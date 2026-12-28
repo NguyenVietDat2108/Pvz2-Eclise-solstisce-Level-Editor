@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HarvestableBoostPacket | VTable: 0x24bbfd0 (56 virtual slots) | type_info 0x24bc1f0
+// Class: HarvestableBoostPacket | VTable: 0x24bbfd0 (56 virtual slots) | type_info 0x24bc1f0 | sizeof: 0x248 (584 bytes)
 // C++ name: HarvestableBoostPacket
 // Inheritance (RTTI primary bases): HarvestableBoostPacket -> SeedPacket -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,6 +10,43 @@
 
 class HarvestableBoostPacket : public SeedPacket {
 public:
+    // Member Fields (35 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    uint64_t m_plantType; // +0x1a0 (SeedPacket :: RtWeakPtr<PlantType>)
+    void* m_contentsTypeName; // +0x1a8 (SeedPacket :: std::string, default="")
+    int32_t m_packetFlags; // +0x1c0 (SeedPacket :: SeedPacketFlags, default=0)
+    float m_cooldownEndTime; // +0x1c4 (SeedPacket :: float, default=3.4028235e+38)
+    int32_t m_flashingColor; // +0x1c8 (SeedPacket :: long, default=16772676)
+    bool m_usesCooldownTimer; // +0x1d0 (SeedPacket :: bool, default=true)
+    bool m_useBoostedBackground; // +0x1d2 (SeedPacket :: bool, default=false)
+    bool m_renderBackground; // +0x1d3 (SeedPacket :: bool, default=true)
+    bool m_shouldShowLevel; // +0x1d5 (SeedPacket :: bool, default=false)
+    bool m_shouldShowXp; // +0x1d6 (SeedPacket :: bool, default=false)
+    int32_t m_scoreBonusFactor; // +0x1e0 (SeedPacket :: long, default=0)
+    bool m_shouldShowBonusFactor; // +0x1e4 (SeedPacket :: bool, default=false)
+    int32_t m_plantLevel; // +0x1e8 (SeedPacket :: long, default=0)
+    int32_t m_plantMasteryLevel; // +0x1ec (SeedPacket :: long, default=-1)
+    int32_t m_plantLevelBadgeTier; // +0x1f0 (SeedPacket :: long, default=-1)
+    bool m_preselected; // +0x1f4 (SeedPacket :: bool, default=false)
+    bool m_skipRVRentIconRendering; // +0x1f5 (SeedPacket :: bool, default=false)
+
     // vtable[0] @ 0x12c2d58 (104 bytes, 26 instructions)
     // strings: ["HarvestableBoostPacket"]
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
@@ -17,11 +54,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258fb30) = call_1_1;
-            auto call_1_2 = sub_1222808();
-            call_1_1->vfunc_8("HarvestableBoostPacket", call_1_2, g_data_0x12c2dc0);
-            sub_12c2e24();
+            auto call_1_2 = SeedPacket_getRtClass_0x1222808();
+            call_1_1->vfunc_8("HarvestableBoostPacket", call_1_2, &HarvestableBoostPacket_construct_0x12c2dc0);
+            HarvestableBoostPacket_registerClass_0x12c2e24();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
         }
         return x0;
@@ -51,390 +88,85 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1222808 (104 bytes, 26 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x1223fb4 (376 bytes, 94 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
-    static auto sub_1222808(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_1223fb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258dfd8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258dfd8) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("SeedPacket", call_1_2, g_data_0x12228d8);
-            sub_1222918();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258dfd8));
-        }
+        sub_5bcd64(arg0);
+        *(int64_t*)(arg0) = &vtable_SeedPacket;
+        *(__int128*)((char*)(arg0) + 0x10) = simd_insert_u64(std::bit_cast<double>((&vtable_SeedPacket + 480)), 1, (&vtable_SeedPacket + 528));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 416));
+        *(int64_t*)((char*)(arg0) + 0x1a8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x1b0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x1b8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x240) = 0;
+        *(int64_t*)((char*)(arg0) + 0x238) = 0;
+        *(int64_t*)((char*)(arg0) + 0x230) = 0;
+        RtWeakPtr_InitNull_0x14d90dc(sp);
+        sub_14d91c8((arg0 + 416), sp);
+        auto call_0_5 = RtWeakPtr_Reset_0x14d9154(sp);
+        *(int64_t*)((char*)(arg0) + 0x1c0) = 0x7f7fffff00000000;
+        *(uint16_t*)((char*)(arg0) + 0x1d0) = 1;
+        *(int64_t*)((char*)(arg0) + 0x220) = 0;
+        *(int64_t*)((char*)(arg0) + 0x218) = 0;
+        *(int64_t*)((char*)(arg0) + 0x210) = 0;
+        *(int64_t*)((char*)(arg0) + 0x208) = 0;
+        *(int64_t*)((char*)(arg0) + 0x1f8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x200) = 0;
+        *(double*)((char*)(arg0) + 0x1c8) = 8.286803e-317;
+        *(int32_t*)((arg0 + 466)) = 0x100;
+        *(uint8_t*)((char*)(arg0) + 0x1d6) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x1e4) = 0;
+        *(int32_t*)((char*)(arg0) + 0x228) = 255;
+        *(int64_t*)((char*)(arg0) + 0x1d8) = 0;
+        *(int32_t*)((char*)(arg0) + 0x1e0) = 0;
+        *(double*)((char*)(arg0) + 0x1e8) = simd_splat_imm(0xffffffff00000000);
+        *(int32_t*)((char*)(arg0) + 0x1f0) = -1;
+        *(uint16_t*)((char*)(arg0) + 0x1f4) = 0;
+        x0 = (int64_t)(call_0_5);
         return x0;
-        // 0x1222808..0x1222870: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x1223fb4..0x122412c: 94 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (2 unwind)
     }
 
-    // helper @ 0x1222918 (3124 bytes, 781 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x12275b4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
     // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
-    static auto sub_1222918(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
-        int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0;
-        local_30 = 0;
-        local_38 = 0;
-        local_30 = 42;
-        local_40 = 0;
-        local_18 = 0;
-        local_20 = 0;
-        std::string sso_30 = "PACKETFLAG_AFFORDABLE";
-        local_28 = 0;
-        local_48 = 1;
-        sub_5baa34(&local_18, &sso_30);
-        sso_30 = "PACKETFLAG_DISABLED";
-        local_48 = 2;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        local_30 = 0;
-        local_38 = 0;
-        local_40 = 0;
-        auto call_6_1 = operator_new@plt(32);
-        local_40 = (int64_t)(call_6_1);
-        *(uint8_t*)((char*)(call_6_1) + 0x18) = 0;
-        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-        *(int64_t*)((char*)(call_6_1) + 0x10) = *(int64_t*)((char*)("PACKETFLAG_EXCLUDELISTED") + 0x10);
-        *(__int128*)(call_6_1) = *(__int128*)("PACKETFLAG_EXCLUDELISTED");
-        local_48 = 4;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&local_30);
-            local_38 = 0;
-            local_40 = 0;
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        local_30 = 0;
-        local_38 = 0;
-        local_40 = 0;
-        auto call_10_1 = operator_new@plt(32);
-        local_40 = (int64_t)(call_10_1);
-        *(uint8_t*)((char*)(call_10_1) + 0x1b) = 0;
-        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-        *(__int128*)((char*)(call_10_1) + 0xb) = *(__int128*)((char*)("PACKETFLAG_ALWAYS_PLANTABLE") + 0xb);
-        *(__int128*)(call_10_1) = *(__int128*)("PACKETFLAG_ALWAYS_PLANTABLE");
-        local_48 = 8;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&local_30);
-            local_38 = 0;
-            local_40 = 0;
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_ON_DISPLAY";
-        local_48 = 16;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_FREE_PLANT";
-        local_48 = 32;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_FLASHING";
-        local_48 = 64;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_SELECTED";
-        local_48 = 128;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_IMITATER";
-        local_48 = 0x100;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_PURCHASABLE";
-        local_48 = 0x200;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_CLAIMABLE";
-        local_48 = 0x400;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        local_30 = 0;
-        local_38 = 0;
-        local_40 = 0;
-        auto call_42_1 = operator_new@plt(32);
-        *(__int128*)(&local_30) = *(__int128*)(&local_0);
-        local_40 = (int64_t)(call_42_1);
-        *(uint8_t*)((char*)(call_42_1) + 0x1b) = 0;
-        *(__int128*)((char*)(call_42_1) + 0xb) = *(__int128*)((char*)("PACKETFLAG_UNOWNED_ON_SPINE") + 0xb);
-        *(__int128*)(call_42_1) = *(__int128*)("PACKETFLAG_UNOWNED_ON_SPINE");
-        local_48 = 0x800;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&local_30);
-            local_38 = 0;
-            local_40 = 0;
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        local_30 = 0;
-        local_38 = 0;
-        local_40 = 0;
-        auto call_46_1 = operator_new@plt(32);
-        local_40 = (int64_t)(call_46_1);
-        *(uint8_t*)((char*)(call_46_1) + 0x1f) = 0;
-        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8cdc0: i32x4={33, 0, 31, 0} */;
-        *(__int128*)((char*)(call_46_1) + 0xf) = *(__int128*)((char*)("PACKETFLAG_PURCHASABLE_FOR_GEMS") + 0xf);
-        *(__int128*)(call_46_1) = *(__int128*)("PACKETFLAG_PURCHASABLE_FOR_GEMS");
-        local_48 = 0x1000;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&local_30);
-            local_38 = 0;
-            local_40 = 0;
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_RENTED";
-        local_48 = 0x2000;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_FAVORITE";
-        local_48 = 0x4000;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_ENVELOPE";
-        local_48 = 0x8000;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        sso_30 = "PACKETFLAG_SHOW_LEVEL";
-        local_48 = 0x10000;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&sso_30);
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        local_30 = 0;
-        local_38 = 0;
-        local_40 = 0;
-        auto call_66_1 = operator_new@plt(48);
-        *(__int128*)(call_66_1) = *(__int128*)("PACKETFLAG_UNLOCKABLE_FOR_PACKETS");
-        *(__int128*)((char*)(call_66_1) + 0x10) = *(__int128*)((char*)("PACKETFLAG_UNLOCKABLE_FOR_PACKETS") + 0x10);
-        *(uint8_t*)((char*)(call_66_1) + 0x20) = 83;
-        local_40 = (int64_t)(call_66_1);
-        *(uint8_t*)((char*)(call_66_1) + 0x21) = 0;
-        *(__int128*)(&local_30) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
-        local_48 = 0x80000;
-        x8 = (int64_t)(local_20);
-        if ((uint64_t)(x8) < (uint64_t)(local_28)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_40;
-            *(__int128*)(x8) = *(__int128*)(&local_30);
-            local_38 = 0;
-            local_40 = 0;
-            local_30 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_48));
-            local_20 = (int64_t)((local_20 + 32));
-        } else {
-            sub_5baa34(&local_18, &local_30);
-            if (((local_30) & 1) != 0) {
-                operator_delete@plt(local_40);
-            }
-        }
-        auto call_70_1 = sub_1624024();
-        if (call_70_1 != 0) {
-            auto call_71_1 = sub_162413c();
-            x0 = (int64_t)(call_71_1);
-            if (x0 != 0) {
-                sso_30 = "SeedPacketFlags";
-                x0->vfunc_6(&sso_30, &local_18, 0);
-            }
-        }
-        if (x20 != 0) {
-            x8 = (int64_t)(local_20);
-            if (x8 != x20) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x20 != x8);
-                x0 = (int64_t)(local_18);
-                goto loc_12233cc;
-            }
-            x0 = (int64_t)(x20);
-            loc_12233cc:
-            operator_delete@plt(x0);
-        }
-        auto call_83_1 = sub_1624024();
-        x0 = (int64_t)(call_83_1);
-        if (x0 != 0) {
-            auto call_84_1 = sub_162413c();
-            x0 = (int64_t)(call_84_1);
-            if (x0 != 0) {
-                sso_30 = "SeedPacket";
-                auto vcall_85_1 = x0->vfunc_5(&sso_30, g_data_0x1223554, 584, 0);
-                x0 = (int64_t)(vcall_85_1);
-            }
-        }
-        return x0;
-        // 0x1222918..0x122354c: 781 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 129 basic blocks (24 unwind)
+    auto SeedPacket_0x10_vfunc_2_0x12275b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return SeedPacket_vfunc_13_0x1227300((this - 16));
+        // 0x12275b4..0x12275bc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12c2e24 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x12c2cf0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12c2e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HarvestableBoostPacket_getRtClass_0x12c2cf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fb30) = call_1_1;
+            auto call_1_2 = SeedPacket_getRtClass_0x1222808();
+            call_1_1->vfunc_8("HarvestableBoostPacket", call_1_2, &HarvestableBoostPacket_construct_0x12c2dc0);
+            HarvestableBoostPacket_registerClass_0x12c2e24();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
+        }
+        return x0;
+        // 0x12c2cf0..0x12c2d58: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c2dc0 (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto HarvestableBoostPacket_construct_0x12c2dc0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(584);
+        sub_1223fb4();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_HarvestableBoostPacket + 480)), 1, (&vtable_HarvestableBoostPacket + 528));
+        *(int64_t*)(call_0_1) = &vtable_HarvestableBoostPacket;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        return call_0_1;
+        // 0x12c2dc0..0x12c2e24: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12c2e24 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto HarvestableBoostPacket_registerClass_0x12c2e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -443,12 +175,76 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HarvestableBoostPacket";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12c2eec, 584, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HarvestableBoostPacket_buildSymbols_0x12c2eec, 584, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x12c2e24..0x12c2ee4: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12c2eec (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto HarvestableBoostPacket_buildSymbols_0x12c2eec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fb30) = call_1_1;
+            auto call_1_2 = SeedPacket_getRtClass_0x1222808();
+            call_1_1->vfunc_8("HarvestableBoostPacket", call_1_2, &HarvestableBoostPacket_construct_0x12c2dc0);
+            HarvestableBoostPacket_registerClass_0x12c2e24();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fb30) = call_3_1;
+            auto call_3_2 = SeedPacket_getRtClass_0x1222808();
+            call_3_1->vfunc_8("HarvestableBoostPacket", call_3_2, &HarvestableBoostPacket_construct_0x12c2dc0);
+            HarvestableBoostPacket_registerClass_0x12c2e24();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb30));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "SeedPacket";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x12c2eec..0x12c3078: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12c30c0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto HarvestableBoostPacket_0x10_vfunc_0_0x12c30c0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return SeedPacket_vfunc_2_0x12251ac((this - 16));
+        // 0x12c30c0..0x12c30c8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c30c8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto HarvestableBoostPacket_0x18_vfunc_0_0x12c30c8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return SeedPacket_vfunc_2_0x12251ac((this - 24));
+        // 0x12c30c8..0x12c30d0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c30f4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto HarvestableBoostPacket_0x10_vfunc_1_0x12c30f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        SeedPacket_vfunc_2_0x12251ac((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x12c30f4..0x12c311c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c311c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto HarvestableBoostPacket_0x18_vfunc_1_0x12c311c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        SeedPacket_vfunc_2_0x12251ac((this - 24));
+        return operator_delete@plt((this - 24));
+        // 0x12c311c..0x12c3144: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (56 slots of 0x24bbfd0) ---

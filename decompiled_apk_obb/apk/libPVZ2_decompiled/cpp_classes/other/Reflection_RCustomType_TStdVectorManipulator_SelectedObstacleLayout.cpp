@@ -222,47 +222,6 @@ public:
         // 0x60418c..0x6043c4: 142 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 35 basic blocks (3 unwind)
     }
 
-    // helper @ 0x6043c4 (288 bytes, 72 instructions, role=helper_d2, classCallers=8)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_6043c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x8 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0;
-        *(int32_t*)(arg0) = ((int32_t)(*(int32_t*)(arg1)));
-        *(int64_t*)((arg0 + 0x8)) = 0;
-        *(int64_t*)((char*)(arg0) + 0x10) = 0;
-        *(int64_t*)((char*)(arg0) + 0x18) = 0;
-        x8 = (int64_t)((arg1 + 0x8));
-        x20 = (int64_t)((arg0 + 0x8));
-        if ((((int32_t)(*(uint8_t*)(x8))) & 1) == 0) {
-            *(int64_t*)((char*)(arg0) + 0x10) = *(int64_t*)((char*)(x8) + 0x10);
-            *(__int128*)(arg0) = *(__int128*)(x8);
-        } else {
-            x22 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x10));
-            if ((uint64_t)(x22) >= (uint64_t)(-16)) goto loc_6044a8;
-            x23 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x18));
-            if ((uint64_t)(x22) < (uint64_t)(23)) {
-                *(uint8_t*)(arg0) = ((int32_t)((x22 << 1)));
-                x24 = (int64_t)((arg0 + 0x1));
-                if (x22 != 0) goto loc_604464;
-                goto loc_604474;
-            }
-            auto call_6_1 = operator_new@plt(((x22 + 16) & 0xfffffffffffffff0));
-            *(int64_t*)((char*)(arg0) + 0x10) = x22;
-            *(int64_t*)((char*)(arg0) + 0x18) = call_6_1;
-            *(int64_t*)((char*)(arg0) + 0x8) = (((x22 + 16) & 0xfffffffffffffff0) | 1);
-            x24 = (int64_t)(call_6_1);
-            loc_604464:
-            memcpy@plt(x24, x23, x22);
-            loc_604474:
-            *(uint8_t*)((char*)(x24) + x22) = 0;
-        }
-        RtWeakPtr_InitNull_0x14d90dc((arg0 + 32));
-        auto call_9_2 = RtWeakPtr_CopyAssign_0x14d920c((arg0 + 32), (arg1 + 32));
-        return call_9_2;
-        loc_6044a8:
-        throw_length_error_0x5ac64c(arg0);
-        // 0x6043c4..0x6044e4: 72 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
-    }
-
     // --- Complete Virtual Slot Table (4 slots of 0x237c488) ---
     //   [0] 0x5b243c  own implementation (rendered above); introduced by N10Reflection11RCustomType21TStdVectorManipulatorI22SelectedObstacleLayoutEE
     //   [1] 0x603ed8  own implementation (rendered above); introduced by N10Reflection11RCustomType21TStdVectorManipulatorI22SelectedObstacleLayoutEE; deleting destructor (calls operator delete)

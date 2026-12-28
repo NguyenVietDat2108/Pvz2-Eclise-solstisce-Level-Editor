@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemScoreTile | VTable: 0x23bfa58 (68 virtual slots) | type_info 0x23bfcb0
+// Class: GridItemScoreTile | VTable: 0x23bfa58 (68 virtual slots) | type_info 0x23bfcb0 | sizeof: 0x140 (320 bytes)
 // C++ name: GridItemScoreTile
 // Inheritance (RTTI primary bases): GridItemScoreTile -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,8 +9,24 @@
 
 class GridItemScoreTile : public GridItemAnimation {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (17 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    int32_t i32_114; // +0x114
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
     int32_t i32_124; // +0x124
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0xa0e25c (104 bytes, 26 instructions)
     // strings: ["GridItemScoreTile"]
@@ -19,11 +35,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25769c8) = call_1_1;
-            auto call_1_2 = sub_76cdbc();
-            call_1_1->vfunc_8("GridItemScoreTile", call_1_2, g_data_0xa0e2c4);
-            sub_a0e31c();
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemScoreTile", call_1_2, &GridItemScoreTile_construct_0xa0e2c4);
+            GridItemScoreTile_registerClass_0xa0e31c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
         }
         return x0;
@@ -80,7 +96,7 @@ public:
         GridItemAnimation_vfunc_61_0x76d4dc(this);
         x20 = (int64_t)RtWeakPtr_Resolve((this + 296));
         if (x20 != 0) {
-            auto call_5_1 = sub_76c644();
+            auto call_5_1 = GridItemAnimationProps_getRtClass_0x76c644();
             auto vcall_5_2 = x20->vfunc_4(call_5_1);
             x20 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x20 : 0));
         }
@@ -102,9 +118,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa0e31c (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xa0e1f4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
-    static auto sub_a0e31c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridItemScoreTile_getRtClass_0xa0e1f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25769c8) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemScoreTile", call_1_2, &GridItemScoreTile_construct_0xa0e2c4);
+            GridItemScoreTile_registerClass_0xa0e31c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
+        }
+        return x0;
+        // 0xa0e1f4..0xa0e25c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa0e2c4 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
+    auto GridItemScoreTile_construct_0xa0e2c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(320);
+        sub_76d2f8();
+        *(int64_t*)(call_0_1) = &vtable_GridItemScoreTile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemScoreTile + 576);
+        return call_0_1;
+        // 0xa0e2c4..0xa0e31c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa0e31c (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
+    static auto GridItemScoreTile_registerClass_0xa0e31c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -113,12 +157,68 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "GridItemScoreTile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa0e3e8, 320, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GridItemScoreTile_buildSymbols_0xa0e3e8, 320, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xa0e31c..0xa0e3e0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa0e3e8 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
+    static auto GridItemScoreTile_buildSymbols_0xa0e3e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25769c8) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemScoreTile", call_1_2, &GridItemScoreTile_construct_0xa0e2c4);
+            GridItemScoreTile_registerClass_0xa0e31c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25769c8) = call_3_1;
+            auto call_3_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_3_1->vfunc_8("GridItemScoreTile", call_3_2, &GridItemScoreTile_construct_0xa0e2c4);
+            GridItemScoreTile_registerClass_0xa0e31c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25769c8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GridItemAnimation";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xa0e3e8..0xa0e570: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa0ea70 (20 bytes, 5 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
+    auto GridItemScoreTile_0x10_vfunc_3_0xa0ea70(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb938(400001, this->i32_114, 0);
+        // 0xa0ea70..0xa0ea84: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa0eb2c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
+    auto GridItemScoreTile_0x10_vfunc_0_0xa0eb2c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        // 0xa0eb2c..0xa0eb34: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa0eb34 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
+    auto GridItemScoreTile_0x10_vfunc_1_0xa0eb34(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xa0eb34..0xa0eb5c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x23bfa58) ---

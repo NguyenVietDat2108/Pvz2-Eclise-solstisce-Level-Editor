@@ -674,7 +674,7 @@ public:
         // 0x18f3b04..0x18f3ed8: 245 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 55 basic blocks (12 unwind)
     }
 
-    // helper @ 0x18f3ed8 (416 bytes, 104 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x18f3ed8 (416 bytes, 104 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f3ed8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0;

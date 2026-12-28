@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: InitialGridItemProperties | VTable: 0x2395028 (18 virtual slots) | type_info 0x23950c0
+// Class: InitialGridItemProperties | VTable: 0x2395028 (18 virtual slots) | type_info 0x23950c0 | sizeof: 0x98 (152 bytes)
 // C++ name: InitialGridItemProperties
 // Inheritance (RTTI primary bases): InitialGridItemProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,9 +8,15 @@
 
 class InitialGridItemProperties : public LevelModuleProperties {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
-    int64_t ptr_88; // +0x88
+    // Member Fields (8 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int64_t InitialGridItemPlacements; // +0x80 (InitialGridItemProperties :: std::vector<GridItemPlacementProperties>, default=[])
+    int64_t InitialGridItemPlacements_end; // +0x88 (InitialGridItemProperties::InitialGridItemPlacements.__end_ :: int64_t)
 
     // vtable[0] @ 0x758790 (104 bytes, 26 instructions)
     // strings: ["InitialGridItemProperties"]
@@ -19,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256f948) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("InitialGridItemProperties", call_1_2, g_data_0x7587f8);
-            sub_758850();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialGridItemProperties", call_1_2, &InitialGridItemProperties_construct_0x7587f8);
+            InitialGridItemProperties_registerClass_0x758850();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
         }
         return x0;
@@ -42,9 +48,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_InitialGridItemProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->InitialGridItemPlacements);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->InitialGridItemPlacements_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -54,12 +60,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->InitialGridItemPlacements);
                 goto loc_759130;
             }
             x0 = (int64_t)(x20);
             loc_759130:
-            this->ptr_88 = x20;
+            this->InitialGridItemPlacements_end = x20;
             operator_delete@plt(x0);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -71,9 +77,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_InitialGridItemProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->InitialGridItemPlacements);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->InitialGridItemPlacements_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -83,12 +89,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->InitialGridItemPlacements);
                 goto loc_7591b0;
             }
             x0 = (int64_t)(x20);
             loc_7591b0:
-            this->ptr_88 = x20;
+            this->InitialGridItemPlacements_end = x20;
             operator_delete@plt(x0);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -104,9 +110,9 @@ public:
         x0 = (int64_t)(this);
         x19 = (int64_t)(arg1);
         x24 = (int64_t)(__tp_idr_el0());
-        x25 = (int64_t)(this->ptr_80);
-        x26 = (int64_t)(this->ptr_88);
-        if (x0->ptr_80 != x0->ptr_88) {
+        x25 = (int64_t)(this->InitialGridItemPlacements);
+        x26 = (int64_t)(this->InitialGridItemPlacements_end);
+        if (x0->InitialGridItemPlacements != x0->InitialGridItemPlacements_end) {
             x23 = (int64_t)((&local_10 | 1));
             x28 = (int64_t)(&vtable_ObjectTypeDirectory_GridItemType);
             do {
@@ -181,11 +187,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256f940));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256f940) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("InitialGridItemPlacer", call_1_2, g_data_0x758228);
-            sub_7582a0();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("InitialGridItemPlacer", call_1_2, &InitialGridItemPlacer_construct_0x758228);
+            InitialGridItemPlacer_registerClass_0x7582a0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256f940));
         }
         return x0;
@@ -193,28 +199,39 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x7582a0 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_7582a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x758728 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto InitialGridItemProperties_getRtClass_0x758728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "InitialGridItemPlacer";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x758370, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256f948) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialGridItemProperties", call_1_2, &InitialGridItemProperties_construct_0x7587f8);
+            InitialGridItemProperties_registerClass_0x758850();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
         }
         return x0;
-        // 0x7582a0..0x758368: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x758728..0x758790: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x758850 (352 bytes, 88 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x7587f8 (88 bytes, 22 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_758850(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto InitialGridItemProperties_construct_0x7587f8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(152);
+        sub_5f5ad8();
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)(call_0_1) = &vtable_InitialGridItemProperties;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        return call_0_1;
+        // 0x7587f8..0x758850: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x758850 (352 bytes, 88 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto InitialGridItemProperties_registerClass_0x758850(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -228,7 +245,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("GridItemPlacementProperties") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("GridItemPlacementProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                x19->vfunc_5(sp, g_data_0x7589b8, 32, 0);
+                x19->vfunc_5(sp, &GridItemPlacementProperties_buildSymbols_0x7589b8, 32, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -247,7 +264,7 @@ public:
                 *(__int128*)((char*)(call_6_1) + 0x9) = *(__int128*)((char*)("InitialGridItemProperties") + 0x9);
                 *(__int128*)(call_6_1) = *(__int128*)("InitialGridItemProperties");
                 *(uint8_t*)((char*)(call_6_1) + 0x19) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x758b84, 152, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &InitialGridItemProperties_buildSymbols_0x758b84, 152, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if (((local_0) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -257,6 +274,128 @@ public:
         }
         return x0;
         // 0x758850..0x7589b0: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x7589b8 (460 bytes, 115 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto GridItemPlacementProperties_buildSymbols_0x7589b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_5 = 0, local_8 = 0;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        local_1 = 0x656d614e65707954;
+        auto vcall_0_1 = arg0->vfunc_7(4, 1);
+        auto vcall_0_2 = arg0->vfunc_10(0, vcall_0_1, 0);
+        arg0->vfunc_13(arg1, sp, 0, vcall_0_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x64697247;
+        local_5 = 88;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 24, vcall_2_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x64697247;
+        local_5 = 89;
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        auto vcall_4_2 = arg0->vfunc_13(arg1, sp, 28, vcall_4_1);
+        x0 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            auto call_5_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_5_1);
+        }
+        return x0;
+        // 0x7589b8..0x758b84: 115 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x758b84 (632 bytes, 158 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto InitialGridItemProperties_buildSymbols_0x758b84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256f948) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialGridItemProperties", call_1_2, &InitialGridItemProperties_construct_0x7587f8);
+            InitialGridItemProperties_registerClass_0x758850();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256f948) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("InitialGridItemProperties", call_3_2, &InitialGridItemProperties_construct_0x7587f8);
+            InitialGridItemProperties_registerClass_0x758850();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256f948));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_30 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x19) = 0;
+        local_0 = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_6_2) + 0x9) = *(__int128*)((char*)("InitialGridItemPlacements") + 0x9);
+        *(__int128*)(call_6_2) = *(__int128*)("InitialGridItemPlacements");
+        local_10 = 0;
+        auto call_6_3 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_3);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8f160: i32x4={49, 0, 40, 0} */;
+        *(int64_t*)((char*)(call_6_3) + 0x20) = *(int64_t*)((char*)("std::vector<GridItemPlacementProperties>") + 0x20);
+        *(__int128*)(call_6_3) = *(__int128*)("std::vector<GridItemPlacementProperties>");
+        *(__int128*)((char*)(call_6_3) + 0x10) = *(__int128*)((char*)("std::vector<GridItemPlacementProperties>") + 0x10);
+        *(uint8_t*)((char*)(call_6_3) + 0x28) = 0;
+        auto call_6_4 = sub_75923c(arg0, sp);
+        auto vcall_6_5 = arg0->vfunc_13(arg1, &local_20, 128, call_6_4);
+        x0 = (int64_t)(vcall_6_5);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0x758b84..0x758dfc: 158 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x75923c (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto sub_75923c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_GridItemPlacementProperties;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x75923c..0x759310: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x2395028) ---

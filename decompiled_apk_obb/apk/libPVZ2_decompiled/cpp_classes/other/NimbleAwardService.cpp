@@ -77,21 +77,6 @@ public:
         // 0xc717b0..0xc71858: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8c8044 (76 bytes, 19 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8c8044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(arg0);
-        if (arg1 != 0) {
-            sub_8c8044(arg0, *(int64_t*)(arg1));
-            sub_8c8044(arg0, *(int64_t*)((char*)(arg1) + 0x8));
-            return operator_delete@plt(arg1);
-        }
-        return x0;
-        // 0x8c8044..0x8c8090: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (2 slots of 0x241f2d8) ---
     //   [0] 0xc7170c  own implementation (rendered above); introduced by N4Sexy13LazySingletonI18NimbleAwardServiceEE; deleting destructor (calls operator delete)
     //   [1] 0xc717b0  own implementation (rendered above); introduced by N4Sexy13LazySingletonI18NimbleAwardServiceEE; deleting destructor (calls operator delete)

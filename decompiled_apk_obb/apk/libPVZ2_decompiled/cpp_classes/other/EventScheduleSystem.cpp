@@ -71,7 +71,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x694a70 (352 bytes, 88 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x694a70 (352 bytes, 88 instructions, role=helper_d1, classCallers=57)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_694a70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;

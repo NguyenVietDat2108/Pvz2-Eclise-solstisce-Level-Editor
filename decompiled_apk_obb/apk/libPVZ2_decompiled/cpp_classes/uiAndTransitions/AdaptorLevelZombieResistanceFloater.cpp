@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorLevelZombieResistanceFloater | VTable: 0x24cf030 (101 virtual slots) | type_info 0x24cf3e0
+// Class: AdaptorLevelZombieResistanceFloater | VTable: 0x24cf030 (101 virtual slots) | type_info 0x24cf3e0 | sizeof: 0x128 (296 bytes)
 // C++ name: AdaptorLevelZombieResistanceFloater
 // Inheritance (RTTI primary bases): AdaptorLevelZombieResistanceFloater -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -23,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593880) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorLevelZombieResistanceFloater", call_1_2, g_data_0x13c0bb0);
-            sub_13c0c1c();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorLevelZombieResistanceFloater", call_1_2, &AdaptorLevelZombieResistanceFloater_construct_0x13c0bb0);
+            AdaptorLevelZombieResistanceFloater_registerClass_0x13c0c1c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
         }
         return x0;
@@ -290,9 +290,41 @@ public:
         // 0xa43e84..0xa43e9c: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13c0c1c (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x13c0ae0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13c0c1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorLevelZombieResistanceFloater_getRtClass_0x13c0ae0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593880) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorLevelZombieResistanceFloater", call_1_2, &AdaptorLevelZombieResistanceFloater_construct_0x13c0bb0);
+            AdaptorLevelZombieResistanceFloater_registerClass_0x13c0c1c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
+        }
+        return x0;
+        // 0x13c0ae0..0x13c0b48: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13c0bb0 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto AdaptorLevelZombieResistanceFloater_construct_0x13c0bb0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(296);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorLevelZombieResistanceFloater + 840)), 1, (&vtable_AdaptorLevelZombieResistanceFloater + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorLevelZombieResistanceFloater;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        return call_0_1;
+        // 0x13c0bb0..0x13c0c1c: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13c0c1c (232 bytes, 58 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto AdaptorLevelZombieResistanceFloater_registerClass_0x13c0c1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -310,7 +342,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorLevelZombieResistanceFloater");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("AdaptorLevelZombieResistanceFloater") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13c0d0c, 296, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorLevelZombieResistanceFloater_buildSymbols_0x13c0d0c, 296, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -320,6 +352,77 @@ public:
         }
         return x0;
         // 0x13c0c1c..0x13c0d04: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13c0d0c (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto AdaptorLevelZombieResistanceFloater_buildSymbols_0x13c0d0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593880) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorLevelZombieResistanceFloater", call_1_2, &AdaptorLevelZombieResistanceFloater_construct_0x13c0bb0);
+            AdaptorLevelZombieResistanceFloater_registerClass_0x13c0c1c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593880) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorLevelZombieResistanceFloater", call_3_2, &AdaptorLevelZombieResistanceFloater_construct_0x13c0bb0);
+            AdaptorLevelZombieResistanceFloater_registerClass_0x13c0c1c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593880));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x13c0d0c..0x13c0e9c: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13c1024 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto AdaptorLevelZombieResistanceFloater_0xb8_vfunc_0_0x13c1024(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorLevelZombieResistanceFloater_vfunc_2_0x13c0ee8((this - 184));
+        // 0x13c1024..0x13c102c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13c102c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto AdaptorLevelZombieResistanceFloater_0xc0_vfunc_0_0x13c102c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorLevelZombieResistanceFloater_vfunc_2_0x13c0ee8((this - 192));
+        // 0x13c102c..0x13c1034: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13c1058 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto AdaptorLevelZombieResistanceFloater_0xb8_vfunc_1_0x13c1058(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorLevelZombieResistanceFloater_vfunc_2_0x13c0ee8((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x13c1058..0x13c1080: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13c1080 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto AdaptorLevelZombieResistanceFloater_0xc0_vfunc_1_0x13c1080(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorLevelZombieResistanceFloater_vfunc_2_0x13c0ee8((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x13c1080..0x13c10a8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13c13ec (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto AdaptorLevelZombieResistanceFloater_0xb8_vfunc_2_0x13c13ec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorLevelZombieResistanceFloater_vfunc_93_0x13c1234((this - 184));
+        // 0x13c13ec..0x13c13f4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x24cf030) ---

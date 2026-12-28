@@ -208,7 +208,7 @@ public:
         // 0x111253c..0x1112770: 141 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 28 basic blocks (3 unwind)
     }
 
-    // helper @ 0x1112770 (236 bytes, 59 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x1112770 (236 bytes, 59 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
     static auto sub_1112770(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x23 = 0, x24 = 0, x25 = 0;

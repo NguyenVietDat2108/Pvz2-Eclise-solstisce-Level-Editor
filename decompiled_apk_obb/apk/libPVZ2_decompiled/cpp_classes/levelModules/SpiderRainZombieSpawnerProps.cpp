@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SpiderRainZombieSpawnerProps | VTable: 0x23b3178 (16 virtual slots) | type_info 0x23b3200
+// Class: SpiderRainZombieSpawnerProps | VTable: 0x23b3178 (16 virtual slots) | type_info 0x23b3200 | sizeof: 0xa8 (168 bytes)
 // C++ name: SpiderRainZombieSpawnerProps
 // Inheritance (RTTI primary bases): SpiderRainZombieSpawnerProps -> ZombieRainSpawnerProps -> ZombieSpawnerActionProps -> WaveActionProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root WaveActionProperties)
@@ -8,11 +8,22 @@
 
 class SpiderRainZombieSpawnerProps : public ZombieRainSpawnerProps {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    uint8_t u8_78; // +0x78
-    int64_t ptr_88; // +0x88
-    uint8_t u8_90; // +0x90
-    int64_t ptr_a0; // +0xa0
+    // Member Fields (15 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (WaveActionProperties :: std::vector<std::string>, default=[])
+    int64_t NotificationEvents; // +0x40 (WaveActionProperties :: std::vector<std::string>, default=[])
+    int32_t GroupSize; // +0x58 (ZombieRainSpawnerProps :: long, default=1)
+    int32_t SpiderCount; // +0x5c (ZombieRainSpawnerProps :: long, default=1)
+    float TimeBetweenGroups; // +0x60 (ZombieRainSpawnerProps :: float, default=1)
+    float TimeBeforeFullSpawn; // +0x64 (ZombieRainSpawnerProps :: float, default=3.4028235e+38)
+    float ZombieFallTime; // +0x68 (ZombieRainSpawnerProps :: float, default=1.5)
+    int32_t ColumnStart; // +0x6c (ZombieRainSpawnerProps :: long, default=5)
+    int32_t ColumnEnd; // +0x70 (ZombieRainSpawnerProps :: long, default=8)
+    void* WaveStartMessage; // +0x78 (ZombieRainSpawnerProps :: std::string, default="[WARNING_SPIDERRAIN]")
+    char* WaveStartMessage_data; // +0x88 (ZombieRainSpawnerProps::WaveStartMessage.__data_ :: char*)
+    void* SpiderZombieName; // +0x90 (ZombieRainSpawnerProps :: std::string, default="")
+    char* SpiderZombieName_data; // +0xa0 (ZombieRainSpawnerProps::SpiderZombieName.__data_ :: char*)
 
     // vtable[0] @ 0x91f9fc (104 bytes, 26 instructions)
     // strings: ["SpiderRainZombieSpawnerProps"]
@@ -21,11 +32,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2574050) = call_1_1;
-            auto call_1_2 = sub_5e2e64();
-            call_1_1->vfunc_8("SpiderRainZombieSpawnerProps", call_1_2, g_data_0x91fa64);
-            sub_91faa4();
+            auto call_1_2 = ZombieRainSpawnerProps_getRtClass_0x5e2e64();
+            call_1_1->vfunc_8("SpiderRainZombieSpawnerProps", call_1_2, &SpiderRainZombieSpawnerProps_construct_0x91fa64);
+            SpiderRainZombieSpawnerProps_registerClass_0x91faa4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
         }
         return x0;
@@ -43,11 +54,11 @@ public:
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ZombieRainSpawnerProps;
-        if (((this->u8_90) & 1) != 0) {
-            operator_delete@plt(this->ptr_a0);
+        if (((this->SpiderZombieName) & 1) != 0) {
+            operator_delete@plt(this->SpiderZombieName_data);
         }
-        if (((this->u8_78) & 1) != 0) {
-            operator_delete@plt(this->ptr_88);
+        if (((this->WaveStartMessage) & 1) != 0) {
+            operator_delete@plt(this->WaveStartMessage_data);
         }
         WaveActionProperties_vfunc_2_0x5e4e58(this);
         return operator_delete@plt(this);
@@ -61,11 +72,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2574048));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2574048) = call_1_1;
-            auto call_1_2 = sub_5e1c1c();
-            call_1_1->vfunc_8("SpiderRainZombieSpawner", call_1_2, g_data_0x91f620);
-            sub_91f6a0();
+            auto call_1_2 = ZombieRainSpawner_getRtClass_0x5e1c1c();
+            call_1_1->vfunc_8("SpiderRainZombieSpawner", call_1_2, &SpiderRainZombieSpawner_construct_0x91f620);
+            SpiderRainZombieSpawner_registerClass_0x91f6a0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2574048));
         }
         return x0;
@@ -73,141 +84,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5e1c1c (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5e1c1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a610));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256a610) = call_1_1;
-            auto call_1_2 = sub_8d025c();
-            call_1_1->vfunc_8("ZombieRainSpawner", call_1_2, g_data_0x5e1cec);
-            sub_5e1d6c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a610));
-        }
-        return x0;
-        // 0x5e1c1c..0x5e1c84: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x5e1d6c (196 bytes, 49 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5e1d6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZombieRainSpawner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x5e1e38, 64, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x5e1d6c..0x5e1e30: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x5e2e64 (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5e2e64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a618));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256a618) = call_1_1;
-            auto call_1_2 = sub_8d0554();
-            call_1_1->vfunc_8("ZombieRainSpawnerProps", call_1_2, g_data_0x5e2f34);
-            sub_5e2fc4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a618));
-        }
-        return x0;
-        // 0x5e2e64..0x5e2ecc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x5e2fc4 (192 bytes, 48 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5e2fc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZombieRainSpawnerProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x5e308c, 168, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x5e2fc4..0x5e3084: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x8d0610 (224 bytes, 56 instructions, role=helper_d3, classCallers=13)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8d0610(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("ZombieSpawnerActionProps") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieSpawnerActionProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8d06f8, 88, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8d0610..0x8d06f0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x91f6a0 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x91f994 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
-    static auto sub_91f6a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("SpiderRainZombieSpawner") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("SpiderRainZombieSpawner");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x91f788, 64, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto SpiderRainZombieSpawnerProps_getRtClass_0x91f994(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2574050) = call_1_1;
+            auto call_1_2 = ZombieRainSpawnerProps_getRtClass_0x5e2e64();
+            call_1_1->vfunc_8("SpiderRainZombieSpawnerProps", call_1_2, &SpiderRainZombieSpawnerProps_construct_0x91fa64);
+            SpiderRainZombieSpawnerProps_registerClass_0x91faa4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
         }
         return x0;
-        // 0x91f6a0..0x91f780: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x91f994..0x91f9fc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x91faa4 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x91fa64 (64 bytes, 16 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
-    static auto sub_91faa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto SpiderRainZombieSpawnerProps_construct_0x91fa64(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(168);
+        sub_91fb84();
+        return call_0_1;
+        // 0x91fa64..0x91faa4: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x91faa4 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto SpiderRainZombieSpawnerProps_registerClass_0x91faa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -223,7 +128,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("SpiderRainZombieSpawnerProps") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("SpiderRainZombieSpawnerProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x91fc64, 168, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &SpiderRainZombieSpawnerProps_buildSymbols_0x91fc64, 168, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -233,6 +138,61 @@ public:
         }
         return x0;
         // 0x91faa4..0x91fb84: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x91fb84 (216 bytes, 54 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto sub_91fb84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        memset@plt((arg0 + 16), 0, 72);
+        *(double*)((char*)(arg0) + 0x58) = simd_splat_imm(0x100000001);
+        *(double*)((char*)(arg0) + 0x60) = 1.4044472580335308e+306;
+        *(int32_t*)((char*)(arg0) + 0x68) = 0x3fc00000;
+        *(int64_t*)((char*)(arg0) + 0x98) = 0;
+        *(int64_t*)((char*)(arg0) + 0xa0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x88) = 0;
+        *(int64_t*)((char*)(arg0) + 0x90) = 0;
+        *(double*)((char*)(arg0) + 0x6c) = 1.697596633e-313;
+        *(int64_t*)((arg0 + 0x78)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x80) = 0;
+        *(int64_t*)(arg0) = &vtable_SpiderRainZombieSpawnerProps;
+        auto call_0_3 = sub_5afa28((arg0 + 0x78), "[WARNING_SPIDERRAIN]", 20);
+        return call_0_3;
+        // 0x91fb84..0x91fc5c: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x91fc64 (388 bytes, 97 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto SpiderRainZombieSpawnerProps_buildSymbols_0x91fc64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2574050) = call_1_1;
+            auto call_1_2 = ZombieRainSpawnerProps_getRtClass_0x5e2e64();
+            call_1_1->vfunc_8("SpiderRainZombieSpawnerProps", call_1_2, &SpiderRainZombieSpawnerProps_construct_0x91fa64);
+            SpiderRainZombieSpawnerProps_registerClass_0x91faa4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2574050) = call_3_1;
+            auto call_3_2 = ZombieRainSpawnerProps_getRtClass_0x5e2e64();
+            call_3_1->vfunc_8("SpiderRainZombieSpawnerProps", call_3_2, &SpiderRainZombieSpawnerProps_construct_0x91fa64);
+            SpiderRainZombieSpawnerProps_registerClass_0x91faa4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2574050));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "ZombieRainSpawnerProps";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x91fc64..0x91fde8: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x23b3178) ---

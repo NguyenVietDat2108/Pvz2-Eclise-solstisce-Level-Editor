@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BoardRegionPowerUp | VTable: 0x24d9308 (18 virtual slots) | type_info 0x24d93a0
+// Class: BoardRegionPowerUp | VTable: 0x24d9308 (18 virtual slots) | type_info 0x24d93a0 | sizeof: 0x28 (40 bytes)
 // C++ name: BoardRegionPowerUp
 // Inheritance (RTTI primary bases): BoardRegionPowerUp -> BoardRegion -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,11 @@
 
 class BoardRegionPowerUp : public BoardRegion {
 public:
+    // Member Fields (3 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_flags; // +0x10 (BoardRegion :: long, default=0)
+    float m_region; // +0x14 (BoardRegion :: FRect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+
     // vtable[0] @ 0x1465060 (172 bytes, 43 instructions)
     // strings: ["BoardRegion","BoardRegionPowerUp"]
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
@@ -15,20 +20,20 @@ public:
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595b98));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595b98) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2595b90));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xb90) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("BoardRegion", call_2_2, g_data_0x1464bdc);
-                sub_1464c34();
+                auto call_2_2 = GameObject_getRtClass_0x8add74();
+                call_2_1->vfunc_8("BoardRegion", call_2_2, &BoardRegion_construct_0x1464bdc);
+                BoardRegion_registerClass_0x1464c34();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb90));
             }
-            ((auto(*)(...))(x22))(x19, "BoardRegionPowerUp", x2, g_data_0x146510c);
+            ((auto(*)(...))(x22))(x19, "BoardRegionPowerUp", x2, &BoardRegionPowerUp_construct_0x146510c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595b98));
         }
         return x0;
@@ -51,23 +56,43 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1464c34 (200 bytes, 50 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x1464fb4 (172 bytes, 43 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_1464c34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BoardRegion";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1464d04, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
+    static auto BoardRegionPowerUp_getRtClass_0x1464fb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595b98));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595b98) = call_1_1;
+            x2 = (int64_t)(*(int64_t*)(&g_data_0x2595b90));
+            x19 = (int64_t)(call_1_1);
+            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
+            if (x2 == 0) {
+                auto call_2_1 = RtClass_construct_0x163a068();
+                *(int64_t*)((char*)(x23) + 0xb90) = call_2_1;
+                auto call_2_2 = GameObject_getRtClass_0x8add74();
+                call_2_1->vfunc_8("BoardRegion", call_2_2, &BoardRegion_construct_0x1464bdc);
+                BoardRegion_registerClass_0x1464c34();
+                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb90));
             }
+            ((auto(*)(...))(x22))(x19, "BoardRegionPowerUp", x2, &BoardRegionPowerUp_construct_0x146510c);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595b98));
         }
         return x0;
-        // 0x1464c34..0x1464cfc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x1464fb4..0x1465060: 43 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x146510c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto BoardRegionPowerUp_construct_0x146510c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_BoardRegionPowerUp;
+        return call_0_1;
+        // 0x146510c..0x1465164: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24d9308) ---

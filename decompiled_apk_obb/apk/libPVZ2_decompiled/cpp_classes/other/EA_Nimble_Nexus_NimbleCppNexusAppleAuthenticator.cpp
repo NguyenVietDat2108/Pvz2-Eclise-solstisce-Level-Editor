@@ -696,7 +696,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x18eab44 (260 bytes, 65 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x18eab44 (260 bytes, 65 instructions, role=helper_d2, classCallers=18)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18eab44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0;
@@ -967,6 +967,18 @@ public:
         // 0x191361c..0x1913738: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (3 unwind)
     }
 
+    // helper @ 0x191da8c (44 bytes, 11 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusAppleAuthenticator_0x48_vfunc_2_0x191da8c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
+        *(uint8_t*)(sret_x8) = 28;
+        *(int64_t*)((char*)(sret_x8) + 0x7) = *(int64_t*)((char*)("NexusAppleAuth") + 0x6);
+        *(int64_t*)((char*)(sret_x8) + 0x1) = *(int64_t*)("NexusAppleAuth");
+        *(uint8_t*)((char*)(sret_x8) + 0xf) = 0;
+        return;
+        // 0x191da8c..0x191dab8: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x191dd14 (416 bytes, 104 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_191dd14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -1055,6 +1067,21 @@ public:
         }
         return x0;
         // 0x191e0b4..0x191e1b8: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1926818 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusAppleAuthenticator_0x48_vfunc_0_0x1926818(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusAppleAuthenticator_vfunc_0_0x19266ac((this - 72));
+        // 0x1926818..0x1926820: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1926820 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusAppleAuthenticator_0x48_vfunc_1_0x1926820(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        EA_Nimble_Nexus_NimbleCppNexusAppleAuthenticator_vfunc_0_0x19266ac((this - 72));
+        return operator_delete@plt((this - 72));
+        // 0x1926820..0x1926848: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x1926cac (812 bytes, 203 instructions, role=helper_d2, classCallers=13)

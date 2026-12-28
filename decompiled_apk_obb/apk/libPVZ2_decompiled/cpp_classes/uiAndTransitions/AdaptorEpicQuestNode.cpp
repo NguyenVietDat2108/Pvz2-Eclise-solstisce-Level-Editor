@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorEpicQuestNode | VTable: 0x23865a0 (101 virtual slots) | type_info 0x2386950
+// Class: AdaptorEpicQuestNode | VTable: 0x23865a0 (101 virtual slots) | type_info 0x2386950 | sizeof: 0x138 (312 bytes)
 // C++ name: AdaptorEpicQuestNode
 // Inheritance (RTTI primary bases): AdaptorEpicQuestNode -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -27,11 +27,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256cba8) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorEpicQuestNode", call_1_2, g_data_0x6910ec);
-            sub_691160();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorEpicQuestNode", call_1_2, &AdaptorEpicQuestNode_construct_0x6910ec);
+            AdaptorEpicQuestNode_registerClass_0x691160();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
         }
         return x0;
@@ -127,9 +127,42 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x691160 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x69101c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_691160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorEpicQuestNode_getRtClass_0x69101c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cba8) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorEpicQuestNode", call_1_2, &AdaptorEpicQuestNode_construct_0x6910ec);
+            AdaptorEpicQuestNode_registerClass_0x691160();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
+        }
+        return x0;
+        // 0x69101c..0x691084: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6910ec (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto AdaptorEpicQuestNode_construct_0x6910ec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(312);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorEpicQuestNode + 840)), 1, (&vtable_AdaptorEpicQuestNode + 928));
+        *(int32_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x114) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorEpicQuestNode;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(uint8_t*)((char*)(call_0_1) + 0x11c) = 0;
+        return call_0_1;
+        // 0x6910ec..0x691160: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x691160 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto AdaptorEpicQuestNode_registerClass_0x691160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -138,12 +171,76 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "AdaptorEpicQuestNode";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x691234, 312, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &AdaptorEpicQuestNode_buildSymbols_0x691234, 312, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x691160..0x69122c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x691234 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto AdaptorEpicQuestNode_buildSymbols_0x691234(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cba8) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorEpicQuestNode", call_1_2, &AdaptorEpicQuestNode_construct_0x6910ec);
+            AdaptorEpicQuestNode_registerClass_0x691160();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cba8) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorEpicQuestNode", call_3_2, &AdaptorEpicQuestNode_construct_0x6910ec);
+            AdaptorEpicQuestNode_registerClass_0x691160();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256cba8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x691234..0x6913c4: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69141c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto AdaptorEpicQuestNode_0xb8_vfunc_0_0x69141c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIAdaptor_vfunc_2_0x81c200((this - 184));
+        // 0x69141c..0x691424: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x691424 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto AdaptorEpicQuestNode_0xc0_vfunc_0_0x691424(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIAdaptor_vfunc_2_0x81c200((this - 192));
+        // 0x691424..0x69142c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x691450 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto AdaptorEpicQuestNode_0xb8_vfunc_1_0x691450(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIAdaptor_vfunc_2_0x81c200((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x691450..0x691478: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x691478 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto AdaptorEpicQuestNode_0xc0_vfunc_1_0x691478(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIAdaptor_vfunc_2_0x81c200((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x691478..0x6914a0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x6914a8 (2480 bytes, 620 instructions, role=helper_d1, classCallers=2)
@@ -382,7 +479,7 @@ public:
         // 0x6914a8..0x691e58: 620 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 21 stack-frame save/restore/adjust; 112 basic blocks (40 unwind)
     }
 
-    // helper @ 0x6af3f4 (128 bytes, 32 instructions, role=helper_d2, classCallers=13)
+    // helper @ 0x6af3f4 (128 bytes, 32 instructions, role=helper_d2, classCallers=19)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     static auto sub_6af3f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x3 = 0;
@@ -417,38 +514,6 @@ public:
         }
         return x0;
         // 0x6af4f4..0x6af558: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x81ca6c (196 bytes, 49 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_81ca6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x20 = 0;
-        auto call_0_1 = sub_125bf1c(*(int64_t*)((char*)(arg0) + 0xe8));
-        x0 = (int64_t)(call_0_1);
-        x20 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_14210f4();
-            auto vcall_1_2 = x20->vfunc_4(call_1_1);
-            if (((vcall_1_2) & 1) != 0) {
-                RtWeakPtr_InitNull_0x14d90dc(sp);
-                RtWeakPtr_CopyAssign_0x14d920c(sp, arg2);
-                sub_1421460(x20, sp);
-                RtWeakPtr_Reset_0x14d9154(sp);
-                x0 = 1;
-            } else {
-                x0 = 0;
-            }
-        }
-        return x0;
-        // 0x81ca6c..0x81cb30: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x9dbcd0 (12 bytes, 3 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9dbcd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x20)) + 0x28) = farg0;
-        return;
-        // 0x9dbcd0..0x9dbcdc: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x23865a0) ---

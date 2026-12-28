@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PickupCollectableTutorialProperties | VTable: 0x238d0a0 (18 virtual slots) | type_info 0x238d130
+// Class: PickupCollectableTutorialProperties | VTable: 0x238d0a0 (18 virtual slots) | type_info 0x238d130 | sizeof: 0xd0 (208 bytes)
 // C++ name: PickupCollectableTutorialProperties
 // Inheritance (RTTI primary bases): PickupCollectableTutorialProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,13 +8,20 @@
 
 class PickupCollectableTutorialProperties : public LevelModuleProperties {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    uint8_t u8_80; // +0x80
-    int64_t ptr_90; // +0x90
-    uint8_t u8_98; // +0x98
-    int64_t ptr_a8; // +0xa8
-    uint8_t u8_b0; // +0xb0
-    int64_t ptr_c0; // +0xc0
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    void* PickupAdvice; // +0x80 (PickupCollectableTutorialProperties :: std::string, default="")
+    char* PickupAdvice_data; // +0x90 (PickupCollectableTutorialProperties::PickupAdvice.__data_ :: char*)
+    void* PostPickupAdvice; // +0x98 (PickupCollectableTutorialProperties :: std::string, default="")
+    char* PostPickupAdvice_data; // +0xa8 (PickupCollectableTutorialProperties::PostPickupAdvice.__data_ :: char*)
+    void* DropperZombieType; // +0xb0 (PickupCollectableTutorialProperties :: std::string, default="")
+    char* DropperZombieType_data; // +0xc0 (PickupCollectableTutorialProperties::DropperZombieType.__data_ :: char*)
+    int32_t LootType; // +0xc8 (PickupCollectableTutorialProperties :: Loot, default=-1)
 
     // vtable[0] @ 0x6d4b00 (104 bytes, 26 instructions)
     // strings: ["PickupCollectableTutorialProperties"]
@@ -23,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256d900));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256d900) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("PickupCollectableTutorialProperties", call_1_2, g_data_0x6d4b68);
-            sub_6d4bd0();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("PickupCollectableTutorialProperties", call_1_2, &PickupCollectableTutorialProperties_construct_0x6d4b68);
+            PickupCollectableTutorialProperties_registerClass_0x6d4bd0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256d900));
         }
         return x0;
@@ -45,21 +52,21 @@ public:
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PickupCollectableTutorialProperties;
-        if (((this->u8_b0) & 1) == 0) {
-            if (((this->u8_98) & 1) != 0) goto loc_6d68e4;
+        if (((this->DropperZombieType) & 1) == 0) {
+            if (((this->PostPickupAdvice) & 1) != 0) goto loc_6d68e4;
             loc_6d68b4: // loop header
-            if (((this->u8_80) & 1) != 0) {
+            if (((this->PickupAdvice) & 1) != 0) {
                 loc_6d68bc: // loop header
-                operator_delete@plt(this->ptr_90);
+                operator_delete@plt(this->PickupAdvice_data);
             }
             loc_6d68c4: // loop header
             return LevelModuleProperties_vfunc_2_0x5f50ac(this);
         }
-        operator_delete@plt(this->ptr_c0);
-        if (((this->u8_98) & 1) == 0) goto loc_6d68b4;
+        operator_delete@plt(this->DropperZombieType_data);
+        if (((this->PostPickupAdvice) & 1) == 0) goto loc_6d68b4;
         loc_6d68e4:
-        operator_delete@plt(this->ptr_a8);
-        if (((this->u8_80) & 1) != 0) goto loc_6d68bc;
+        operator_delete@plt(this->PostPickupAdvice_data);
+        if (((this->PickupAdvice) & 1) != 0) goto loc_6d68bc;
         goto loc_6d68c4;
         // 0x6d6884..0x6d68f8: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
@@ -68,22 +75,22 @@ public:
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PickupCollectableTutorialProperties;
-        if (((this->u8_b0) & 1) == 0) {
-            if (((this->u8_98) & 1) != 0) goto loc_6d6960;
+        if (((this->DropperZombieType) & 1) == 0) {
+            if (((this->PostPickupAdvice) & 1) != 0) goto loc_6d6960;
             loc_6d6928: // loop header
-            if (((this->u8_80) & 1) != 0) {
+            if (((this->PickupAdvice) & 1) != 0) {
                 loc_6d6930: // loop header
-                operator_delete@plt(this->ptr_90);
+                operator_delete@plt(this->PickupAdvice_data);
             }
             loc_6d6938: // loop header
             LevelModuleProperties_vfunc_2_0x5f50ac(this);
             return operator_delete@plt(this);
         }
-        operator_delete@plt(this->ptr_c0);
-        if (((this->u8_98) & 1) == 0) goto loc_6d6928;
+        operator_delete@plt(this->DropperZombieType_data);
+        if (((this->PostPickupAdvice) & 1) == 0) goto loc_6d6928;
         loc_6d6960:
-        operator_delete@plt(this->ptr_a8);
-        if (((this->u8_80) & 1) != 0) goto loc_6d6930;
+        operator_delete@plt(this->PostPickupAdvice_data);
+        if (((this->PickupAdvice) & 1) != 0) goto loc_6d6930;
         goto loc_6d6938;
         // 0x6d68f8..0x6d6974: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
@@ -95,11 +102,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256d908));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256d908) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("PickupCollectableTutorialModule", call_1_2, g_data_0x6d516c);
-            sub_6d51ac();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("PickupCollectableTutorialModule", call_1_2, &PickupCollectableTutorialModule_construct_0x6d516c);
+            PickupCollectableTutorialModule_registerClass_0x6d51ac();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256d908));
         }
         return x0;
@@ -107,9 +114,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6d4bd0 (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x6d4a98 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6d4bd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PickupCollectableTutorialProperties_getRtClass_0x6d4a98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256d900));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d900) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("PickupCollectableTutorialProperties", call_1_2, &PickupCollectableTutorialProperties_construct_0x6d4b68);
+            PickupCollectableTutorialProperties_registerClass_0x6d4bd0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256d900));
+        }
+        return x0;
+        // 0x6d4a98..0x6d4b00: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6d4b68 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto PickupCollectableTutorialProperties_construct_0x6d4b68(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(208);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_PickupCollectableTutorialProperties;
+        memset@plt((call_0_1 + 128), 0, 72);
+        *(int32_t*)((char*)(call_0_1) + 0xc8) = -1;
+        return call_0_1;
+        // 0x6d4b68..0x6d4bd0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6d4bd0 (232 bytes, 58 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto PickupCollectableTutorialProperties_registerClass_0x6d4bd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -127,7 +163,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("PickupCollectableTutorialProperties");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("PickupCollectableTutorialProperties") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6d4cc0, 208, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PickupCollectableTutorialProperties_buildSymbols_0x6d4cc0, 208, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -139,34 +175,67 @@ public:
         // 0x6d4bd0..0x6d4cb8: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x6d51ac (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x6d4cc0 (988 bytes, 247 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6d51ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cdc0: i32x4={33, 0, 31, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("PickupCollectableTutorialModule") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("PickupCollectableTutorialModule");
-                *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6d5364, 72, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto PickupCollectableTutorialProperties_buildSymbols_0x6d4cc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256d900));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x900) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("PickupCollectableTutorialProperties", call_1_2, &PickupCollectableTutorialProperties_construct_0x6d4b68);
+            PickupCollectableTutorialProperties_registerClass_0x6d4bd0();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x900));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x900));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x900) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("PickupCollectableTutorialProperties", call_3_2, &PickupCollectableTutorialProperties_construct_0x6d4b68);
+            PickupCollectableTutorialProperties_registerClass_0x6d4bd0();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x900));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "PickupAdvice";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &sso_20, 128, vcall_6_3);
+        sso_20 = "PostPickupAdvice";
+        auto vcall_8_1 = arg0->vfunc_7(4, 1);
+        auto vcall_8_2 = arg0->vfunc_10(0, vcall_8_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 152, vcall_8_2);
+        sso_20 = "DropperZombieType";
+        auto vcall_10_1 = arg0->vfunc_7(4, 1);
+        auto vcall_10_2 = arg0->vfunc_10(0, vcall_10_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 176, vcall_10_2);
+        local_20 = 0;
+        local_8 = 0;
+        local_8 = 8;
+        local_20 = 16;
+        local_30 = 0;
+        local_18 = 0;
+        auto call_12_1 = sub_161b22c(arg0, &local_8);
+        auto vcall_12_2 = arg0->vfunc_13(arg1, &local_20, 200, call_12_1);
+        x0 = (int64_t)(vcall_12_2);
+        if (((local_8) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_18);
+            x0 = (int64_t)(call_13_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_15_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_15_1);
         }
         return x0;
-        // 0x6d51ac..0x6d528c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x6d4cc0..0x6d509c: 247 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (4 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x238d0a0) ---

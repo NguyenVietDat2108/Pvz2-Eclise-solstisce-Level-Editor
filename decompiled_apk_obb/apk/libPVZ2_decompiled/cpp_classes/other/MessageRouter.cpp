@@ -145,6 +145,31 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x96db14 (112 bytes, 28 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto sub_96db14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0;
+        x0 = (int64_t)(arg0);
+        x21 = (int64_t)(*(int64_t*)(arg0));
+        if (*(int64_t*)(x0) != 0) {
+            x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+            if (x20 == x21) goto loc_96db6c;
+            do {
+                ((RtObject*)((x20 - 0x30)))->vfunc_2();
+                x20 = (int64_t)((x20 - 0x30));
+            } while (x21 != x20);
+            x0 = (int64_t)(*(int64_t*)(arg0));
+            goto loc_96db70;
+        }
+        return x0;
+        loc_96db6c:
+        x0 = (int64_t)(x21);
+        loc_96db70:
+        *(int64_t*)((char*)(arg0) + 0x8) = x21;
+        return operator_delete@plt(x0);
+        // 0x96db14..0x96db84: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
+    }
+
     // helper @ 0x96dc9c (88 bytes, 22 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
     static auto sub_96dc9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

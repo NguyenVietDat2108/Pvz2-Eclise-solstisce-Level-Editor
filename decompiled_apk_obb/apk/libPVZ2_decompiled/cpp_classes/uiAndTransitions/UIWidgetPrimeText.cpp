@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: UIWidgetPrimeText | VTable: 0x24b2fc0 (46 virtual slots) | type_info 0x24b3190
+// Class: UIWidgetPrimeText | VTable: 0x24b2fc0 (46 virtual slots) | type_info 0x24b3190 | sizeof: 0x1b0 (432 bytes)
 // C++ name: UIWidgetPrimeText
 // Inheritance (RTTI primary bases): UIWidgetPrimeText -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,8 +10,27 @@
 
 class UIWidgetPrimeText : public UIWidget {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     __int128 u8_10; // +0x10
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int64_t ptr_198; // +0x198
     int64_t ptr_1a8; // +0x1a8
 
     // vtable[0] @ 0x1230314 (104 bytes, 26 instructions)
@@ -21,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258e080) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("UIWidgetPrimeText", call_1_2, g_data_0x123037c);
-            sub_12303e4();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("UIWidgetPrimeText", call_1_2, &UIWidgetPrimeText_construct_0x123037c);
+            UIWidgetPrimeText_registerClass_0x12303e4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
         }
         return x0;
@@ -75,9 +94,62 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12303e4 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5bd558 (104 bytes, 26 instructions, role=secondary_vtable, classCallers=3)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    auto UIWidget_0x10_vfunc_2_0x5bd558(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(this);
+        if (*(int64_t*)(&g_data_0x256a0d0) == 0) {
+            auto call_1_1 = operator_new@plt(64);
+            *(int64_t*)(call_1_1) = &vtable_CheatManager;
+            *(int64_t*)((call_1_1 + 0x10)) = 0;
+            *(int64_t*)((char*)(call_1_1) + 0x8) = (call_1_1 + 0x10);
+            *(int64_t*)((call_1_1 + 0x28)) = 0;
+            *(int64_t*)(&g_data_0x256a0d0) = call_1_1;
+            *(int32_t*)((char*)(call_1_1) + 0x38) = 1;
+            *(int64_t*)((char*)(call_1_1) + 0x30) = 0;
+            *(int64_t*)((char*)(call_1_1) + 0x18) = 0;
+            *(int64_t*)((char*)(call_1_1) + 0x20) = (call_1_1 + 0x28);
+            *(uint8_t*)((char*)(call_1_1) + 0x3c) = 0;
+            x0 = (int64_t)(call_1_1);
+        }
+        return x0;
+        // 0x5bd558..0x5bd5c0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12302ac (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
-    static auto sub_12303e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto UIWidgetPrimeText_getRtClass_0x12302ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e080) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("UIWidgetPrimeText", call_1_2, &UIWidgetPrimeText_construct_0x123037c);
+            UIWidgetPrimeText_registerClass_0x12303e4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
+        }
+        return x0;
+        // 0x12302ac..0x1230314: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x123037c (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto UIWidgetPrimeText_construct_0x123037c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(432);
+        sub_5bcd64();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_UIWidgetPrimeText + 400)), 1, (&vtable_UIWidgetPrimeText + 448));
+        *(int64_t*)(call_0_1) = &vtable_UIWidgetPrimeText;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x1a8) = 0;
+        return call_0_1;
+        // 0x123037c..0x12303e4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12303e4 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto UIWidgetPrimeText_registerClass_0x12303e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -86,7 +158,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "UIWidgetPrimeText";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12304b0, 432, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &UIWidgetPrimeText_buildSymbols_0x12304b0, 432, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -94,54 +166,118 @@ public:
         // 0x12303e4..0x12304a8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x16b6f58 (276 bytes, 69 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
-    static auto sub_16b6f58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0;
-        x0 = (int64_t)(arg0);
-        x8 = (int64_t)(*(int64_t*)(((arg0 + 0x10) - 0x8)));
-        x20 = (int64_t)(arg1);
-        x21 = (int64_t)(((arg0 + 0x10) - 0x8));
-        x23 = (int64_t)((arg0 + 0x10));
-        if ((uint64_t)(((int64_t)((*(int64_t*)((x0 + 0x10)) - *(int64_t*)(((x0 + 0x10) - 0x8)))) >> 4)) < (uint64_t)(x20)) {
-            auto v1_1 = (((uint64_t)((((x8 - *(int64_t*)(arg0)) != 0) ? ((int64_t)((x8 - *(int64_t*)(arg0))) >> 3) : (0 + 1))) < (uint64_t)((arg1 + ((int64_t)((x8 - *(int64_t*)(arg0))) >> 4)))) ? (arg1 + ((int64_t)((x8 - *(int64_t*)(arg0))) >> 4)) : (((x8 - *(int64_t*)(arg0)) != 0) ? ((int64_t)((x8 - *(int64_t*)(arg0))) >> 3) : (0 + 1)));
-            x1 = (int64_t)(*(int64_t*)(arg0));
-            x24 = (int64_t)(v1_1);
-            if (x24 == 0) goto loc_16b7064;
-            auto vcall_2_1 = ((RtObject*)(*(int64_t*)((char*)(arg0) + 0x18)))->vfunc_2((x24 << 4), 0, *(int32_t*)((char*)(arg0) + 0x20));
-            x1 = (int64_t)(*(int64_t*)(arg0));
-            x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
-            x21 = (int64_t)(vcall_2_1);
-            loc_16b6fd8: // loop header
-            memmove@plt(x21, x1, (x8 - x1));
-            auto call_3_2 = memset@plt((x21 + (x8 - x1)), 0, (arg1 << 4));
-            x0 = (int64_t)(call_3_2);
-            int64_t prev_x1_3 = x1;
-            x1 = (int64_t)(*(int64_t*)(arg0));
-            x20 = (int64_t)(((x21 + (x8 - prev_x1_3)) + (arg1 << 4)));
-            if (x1 != 0) {
-                auto vcall_4_1 = ((RtObject*)(*(int64_t*)((char*)(arg0) + 0x18)))->vfunc_4(x1, (*(int64_t*)((char*)(arg0) + 0x10) - x1));
-                x0 = (int64_t)(vcall_4_1);
-            }
-            *(int64_t*)(arg0) = x21;
-            *(int64_t*)((char*)(arg0) + 0x8) = x20;
-            x8 = (int64_t)((x21 + (x24 << 4)));
-            x21 = (int64_t)(arg0);
-            goto loc_16b704c;
+    // helper @ 0x12304b0 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto UIWidgetPrimeText_buildSymbols_0x12304b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e080) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("UIWidgetPrimeText", call_1_2, &UIWidgetPrimeText_construct_0x123037c);
+            UIWidgetPrimeText_registerClass_0x12303e4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
         }
-        if (arg1 != 0) {
-            auto call_7_1 = memset@plt(x8, 0, (arg1 << 4));
-            x0 = (int64_t)(call_7_1);
-            x8 = (int64_t)(*(int64_t*)(arg0));
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e080) = call_3_1;
+            auto call_3_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_3_1->vfunc_8("UIWidgetPrimeText", call_3_2, &UIWidgetPrimeText_construct_0x123037c);
+            UIWidgetPrimeText_registerClass_0x12303e4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e080));
         }
-        x8 = (int64_t)((x8 + (arg1 << 4)));
-        loc_16b704c:
-        *(int64_t*)(x21) = x8;
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        loc_16b7064:
-        x21 = 0;
-        goto loc_16b6fd8;
-        // 0x16b6f58..0x16b706c: 69 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (0 unwind)
+        // 0x12304b0..0x1230638: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1230724 (96 bytes, 24 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto UIWidgetPrimeText_0x10_vfunc_0_0x1230724(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_UIWidgetPrimeText;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_UIWidgetPrimeText + 400)), 1, (&vtable_UIWidgetPrimeText + 448));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0x10));
+        x20 = (int64_t)(this->ptr_198);
+        if (x20 != 0) {
+            sub_16b5c2c(x20);
+            operator_delete@plt(x20);
+        }
+        this->ptr_1a8 = 0;
+        return UIWidget_vfunc_2_0x5bd120(this);
+        // 0x1230724..0x1230784: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230784 (96 bytes, 24 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto UIWidgetPrimeText_0x18_vfunc_0_0x1230784(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_UIWidgetPrimeText;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_UIWidgetPrimeText + 400)), 1, (&vtable_UIWidgetPrimeText + 448));
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = fv0_1;
+        x19 = (int64_t)((this - 0x18));
+        x20 = (int64_t)(*(int64_t*)((char*)((this - 0x18)) + 0x1a8));
+        if (*(int64_t*)((char*)(x19) + 0x1a8) != 0) {
+            sub_16b5c2c(x20);
+            operator_delete@plt(x20);
+        }
+        this->ptr_1a8 = 0;
+        return UIWidget_vfunc_2_0x5bd120(this);
+        // 0x1230784..0x12307e4: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x123084c (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto UIWidgetPrimeText_0x10_vfunc_1_0x123084c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_UIWidgetPrimeText;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_UIWidgetPrimeText + 400)), 1, (&vtable_UIWidgetPrimeText + 448));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0x10));
+        x20 = (int64_t)(this->ptr_198);
+        if (x20 != 0) {
+            sub_16b5c2c(x20);
+            operator_delete@plt(x20);
+        }
+        this->ptr_1a8 = 0;
+        UIWidget_vfunc_2_0x5bd120(this);
+        return operator_delete@plt(this);
+        // 0x123084c..0x12308b4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12308b4 (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto UIWidgetPrimeText_0x18_vfunc_1_0x12308b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_UIWidgetPrimeText;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_UIWidgetPrimeText + 400)), 1, (&vtable_UIWidgetPrimeText + 448));
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = fv0_1;
+        x19 = (int64_t)((this - 0x18));
+        x20 = (int64_t)(*(int64_t*)((char*)((this - 0x18)) + 0x1a8));
+        if (*(int64_t*)((char*)(x19) + 0x1a8) != 0) {
+            sub_16b5c2c(x20);
+            operator_delete@plt(x20);
+        }
+        this->ptr_1a8 = 0;
+        UIWidget_vfunc_2_0x5bd120(this);
+        return operator_delete@plt(this);
+        // 0x12308b4..0x123091c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (46 slots of 0x24b2fc0) ---

@@ -213,46 +213,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xc6fc8c (460 bytes, 115 instructions, role=helper_d1, classCallers=10)
-    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c6fc8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x3 = 0, x8 = 0, x9 = 0, x21 = 0, x22 = 0, x23 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        local_0 = 0;
-        x8 = (int64_t)((*(int64_t*)(arg0) - 0x18));
-        x9 = (int64_t)((arg0 + *(int64_t*)((*(int64_t*)(arg0) - 0x18))));
-        if (((int32_t)(*(int32_t*)((char*)((arg0 + *(int64_t*)(x8))) + 0x20))) == 0) {
-            if (*(int64_t*)((char*)(x9) + 0x88) != 0) {
-                sub_6373f4();
-                x8 = (int64_t)((*(int64_t*)(arg0) - 24));
-            }
-            local_0 = 1;
-            std_ios_base_getloc@plt((arg0 + *(int64_t*)(x8)), /* sret_x8= */ &local_10);
-            auto call_3_2 = std_locale_use_facet@plt(&local_10, std_num_put_char_std_ostreambuf_iterator_char_std_char_traits_char_id);
-            std_locale_locale_dtor@plt(&local_10);
-            x3 = (int64_t)(*(int32_t*)((char*)((arg0 + *(int64_t*)((char*)(*(int64_t*)(arg0)) - 0x18))) + 0x90));
-            x21 = (int64_t)(call_3_2);
-            x22 = (int64_t)((arg0 + *(int64_t*)((char*)(*(int64_t*)(arg0)) - 0x18)));
-            x23 = (int64_t)(*(int64_t*)((char*)((arg0 + *(int64_t*)((char*)(*(int64_t*)(arg0)) - 0x18))) + 0x28));
-            if (((int32_t)(x3)) == -1) {
-                std_ios_base_getloc@plt(x22, /* sret_x8= */ &local_10);
-                auto call_4_2 = std_locale_use_facet@plt(&local_10, std_ctype_char_id);
-                auto vcall_4_3 = call_4_2->vfunc_7(32);
-                std_locale_locale_dtor@plt(&local_10);
-                *(int32_t*)((char*)(x22) + 0x90) = ((int32_t)((((int32_t)(((int32_t)(vcall_4_3)))) & 255)));
-                x3 = (int64_t)((((int32_t)(((int32_t)(vcall_4_3)))) & 255));
-            }
-            auto vcall_5_1 = x21->vfunc_4(x23, x22, x3, arg1);
-            if (vcall_5_1 == 0) {
-                std_ios_base_clear@plt((arg0 + *(int64_t*)((char*)(*(int64_t*)(arg0)) - 0x18)), (((int32_t)(*(int32_t*)((char*)((arg0 + *(int64_t*)((char*)(*(int64_t*)(arg0)) - 0x18))) + 0x20))) | 5));
-            }
-        }
-        sub_637354(sp);
-        loc_c6fdc0: // loop header
-        return arg0;
-        // 0xc6fc8c..0xc6fe58: 115 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 19 basic blocks (4 unwind)
-    }
-
     // helper @ 0x195bf6c (436 bytes, 109 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
     static auto sub_195bf6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

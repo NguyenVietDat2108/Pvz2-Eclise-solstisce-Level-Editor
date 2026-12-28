@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: TideProperties | VTable: 0x23a10f8 (18 virtual slots) | type_info 0x23a1190
+// Class: TideProperties | VTable: 0x23a10f8 (18 virtual slots) | type_info 0x23a1190 | sizeof: 0x88 (136 bytes)
 // C++ name: TideProperties
 // Inheritance (RTTI primary bases): TideProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,16 @@
 
 class TideProperties : public LevelModuleProperties {
 public:
+    // Member Fields (8 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    float StartingWaveLocation; // +0x7c (TideProperties :: float, default=2)
+    bool ShowTideMarker; // +0x80 (TideProperties :: bool, default=true)
+
     // vtable[0] @ 0x808fcc (104 bytes, 26 instructions)
     // strings: ["TideProperties"]
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
@@ -15,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2571798) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("TideProperties", call_1_2, g_data_0x809034);
-            sub_809094();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("TideProperties", call_1_2, &TideProperties_construct_0x809034);
+            TideProperties_registerClass_0x809094();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
         }
         return x0;
@@ -96,11 +106,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25717a0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25717a0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("TideModule", call_1_2, g_data_0x80975c);
-            sub_80979c();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("TideModule", call_1_2, &TideModule_construct_0x80975c);
+            TideModule_registerClass_0x80979c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25717a0));
         }
         return x0;
@@ -108,9 +118,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x809094 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x808f64 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_809094(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto TideProperties_getRtClass_0x808f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571798) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("TideProperties", call_1_2, &TideProperties_construct_0x809034);
+            TideProperties_registerClass_0x809094();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
+        }
+        return x0;
+        // 0x808f64..0x808fcc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x809034 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    auto TideProperties_construct_0x809034(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_5f5ad8();
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 0x40000000;
+        *(int64_t*)(call_0_1) = &vtable_TideProperties;
+        *(uint8_t*)((char*)(call_0_1) + 0x80) = 1;
+        return call_0_1;
+        // 0x809034..0x809094: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x809094 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto TideProperties_registerClass_0x809094(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -119,7 +158,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "TideProperties";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x809160, 136, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &TideProperties_buildSymbols_0x809160, 136, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -127,23 +166,44 @@ public:
         // 0x809094..0x809158: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x80979c (200 bytes, 50 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x809160 (628 bytes, 157 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_80979c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "TideModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x80986c, 120, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    static auto TideProperties_buildSymbols_0x809160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571798) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("TideProperties", call_1_2, &TideProperties_construct_0x809034);
+            TideProperties_registerClass_0x809094();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571798) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("TideProperties", call_3_2, &TideProperties_construct_0x809034);
+            TideProperties_registerClass_0x809094();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2571798));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "StartingWaveLocation";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 124, vcall_6_2);
+        sso_0 = "ShowTideMarker";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 128, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
         return x0;
-        // 0x80979c..0x809864: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x809160..0x8093d4: 157 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x23a10f8) ---

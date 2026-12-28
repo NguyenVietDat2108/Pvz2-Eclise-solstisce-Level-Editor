@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GameFeatureType | VTable: 0x248cba8 (7 virtual slots) | type_info 0x248cbe0
+// Class: GameFeatureType | VTable: 0x248cba8 (7 virtual slots) | type_info 0x248cbe0 | sizeof: 0x88 (136 bytes)
 // C++ name: GameFeatureType
 // Inheritance (RTTI primary bases): GameFeatureType -> ObjectTypeDescriptor -> Sexy::RtObject
 // Output group: other
@@ -8,17 +8,20 @@
 
 class GameFeatureType : public ObjectTypeDescriptor {
 public:
-    // Member Fields (10 RtClass / accessed offsets):
-    uint8_t u8_8; // +0x8
-    int64_t ptr_18; // +0x18
-    uint8_t u8_20; // +0x20
-    int64_t ptr_30; // +0x30
-    uint8_t u8_38; // +0x38
-    int64_t ptr_48; // +0x48
-    uint8_t u8_50; // +0x50
-    int64_t ptr_60; // +0x60
-    uint8_t u8_70; // +0x70
-    int64_t ptr_80; // +0x80
+    // Member Fields (13 RtClass / accessed offsets):
+    void* TypeName; // +0x8 (ObjectTypeDescriptor :: std::string, default="")
+    char* TypeName_data; // +0x18 (ObjectTypeDescriptor::TypeName.__data_ :: char*)
+    void* LocalizedName; // +0x20 (GameFeatureType :: std::string, default="")
+    char* LocalizedName_data; // +0x30 (GameFeatureType::LocalizedName.__data_ :: char*)
+    void* LocalizedInfo; // +0x38 (GameFeatureType :: std::string, default="")
+    char* LocalizedInfo_data; // +0x48 (GameFeatureType::LocalizedInfo.__data_ :: char*)
+    void* HomeWorld; // +0x50 (GameFeatureType :: std::string, default="modern")
+    char* HomeWorld_data; // +0x60 (GameFeatureType::HomeWorld.__data_ :: char*)
+    int32_t Feature; // +0x68 (GameFeatureType :: GameFeature)
+    bool IsAPowerup; // +0x6c (GameFeatureType :: bool, default=false)
+    bool VisibleInAlmanac; // +0x6d (GameFeatureType :: bool, default=true)
+    void* UpgradeImage; // +0x70 (GameFeatureType :: std::string, default="")
+    char* UpgradeImage_data; // +0x80 (GameFeatureType::UpgradeImage.__data_ :: char*)
 
     // vtable[0] @ 0x107d3cc (104 bytes, 26 instructions)
     // strings: ["GameFeatureType"]
@@ -27,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2589ae0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2589ae0) = call_1_1;
-            auto call_1_2 = sub_9c69dc();
-            call_1_1->vfunc_8("GameFeatureType", call_1_2, g_data_0x107d434);
-            sub_107d474();
+            auto call_1_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_1_1->vfunc_8("GameFeatureType", call_1_2, &GameFeatureType_construct_0x107d434);
+            GameFeatureType_registerClass_0x107d474();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2589ae0));
         }
         return x0;
@@ -49,30 +52,30 @@ public:
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GameFeatureType;
-        if (((this->u8_70) & 1) == 0) {
-            if (((this->u8_50) & 1) != 0) goto loc_1081910;
+        if (((this->UpgradeImage) & 1) == 0) {
+            if (((this->HomeWorld) & 1) != 0) goto loc_1081910;
             loc_10818b8: // loop header
-            if (((this->u8_38) & 1) != 0) goto loc_1081920;
+            if (((this->LocalizedInfo) & 1) != 0) goto loc_1081920;
             loc_10818c0: // loop header
-            if (((this->u8_20) & 1) != 0) {
+            if (((this->LocalizedName) & 1) != 0) {
                 loc_10818c8: // loop header
-                operator_delete@plt(this->ptr_30);
+                operator_delete@plt(this->LocalizedName_data);
             }
             loc_10818d0: // loop header
             this->vtable = &vtable_ObjectTypeDescriptor;
-            if (((this->u8_8) & 1) != 0) {
-                operator_delete@plt(this->ptr_18);
+            if (((this->TypeName) & 1) != 0) {
+                operator_delete@plt(this->TypeName_data);
             }
             return Sexy_RtObject_vfunc_2_0x163b344(this);
         }
-        operator_delete@plt(this->ptr_80);
-        if (((this->u8_50) & 1) == 0) goto loc_10818b8;
+        operator_delete@plt(this->UpgradeImage_data);
+        if (((this->HomeWorld) & 1) == 0) goto loc_10818b8;
         loc_1081910:
-        operator_delete@plt(this->ptr_60);
-        if (((this->u8_38) & 1) == 0) goto loc_10818c0;
+        operator_delete@plt(this->HomeWorld_data);
+        if (((this->LocalizedInfo) & 1) == 0) goto loc_10818c0;
         loc_1081920:
-        operator_delete@plt(this->ptr_48);
-        if (((this->u8_20) & 1) != 0) goto loc_10818c8;
+        operator_delete@plt(this->LocalizedInfo_data);
+        if (((this->LocalizedName) & 1) != 0) goto loc_10818c8;
         goto loc_10818d0;
         // 0x1081888..0x1081934: 43 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
     }
@@ -81,39 +84,65 @@ public:
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GameFeatureType;
-        if (((this->u8_70) & 1) == 0) {
-            if (((this->u8_50) & 1) != 0) goto loc_10819c4;
+        if (((this->UpgradeImage) & 1) == 0) {
+            if (((this->HomeWorld) & 1) != 0) goto loc_10819c4;
             loc_1081964: // loop header
-            if (((this->u8_38) & 1) != 0) goto loc_10819d4;
+            if (((this->LocalizedInfo) & 1) != 0) goto loc_10819d4;
             loc_108196c: // loop header
-            if (((this->u8_20) & 1) != 0) {
+            if (((this->LocalizedName) & 1) != 0) {
                 loc_1081974: // loop header
-                operator_delete@plt(this->ptr_30);
+                operator_delete@plt(this->LocalizedName_data);
             }
             loc_108197c: // loop header
             this->vtable = &vtable_ObjectTypeDescriptor;
-            if (((this->u8_8) & 1) != 0) {
-                operator_delete@plt(this->ptr_18);
+            if (((this->TypeName) & 1) != 0) {
+                operator_delete@plt(this->TypeName_data);
             }
             Sexy_RtObject_vfunc_2_0x163b344(this);
             return operator_delete@plt(this);
         }
-        operator_delete@plt(this->ptr_80);
-        if (((this->u8_50) & 1) == 0) goto loc_1081964;
+        operator_delete@plt(this->UpgradeImage_data);
+        if (((this->HomeWorld) & 1) == 0) goto loc_1081964;
         loc_10819c4:
-        operator_delete@plt(this->ptr_60);
-        if (((this->u8_38) & 1) == 0) goto loc_108196c;
+        operator_delete@plt(this->HomeWorld_data);
+        if (((this->LocalizedInfo) & 1) == 0) goto loc_108196c;
         loc_10819d4:
-        operator_delete@plt(this->ptr_48);
-        if (((this->u8_20) & 1) != 0) goto loc_1081974;
+        operator_delete@plt(this->LocalizedInfo_data);
+        if (((this->LocalizedName) & 1) != 0) goto loc_1081974;
         goto loc_108197c;
         // 0x1081934..0x10819e8: 45 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x107d474 (14228 bytes, 3557 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x107d364 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_107d474(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GameFeatureType_getRtClass_0x107d364(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589ae0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589ae0) = call_1_1;
+            auto call_1_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_1_1->vfunc_8("GameFeatureType", call_1_2, &GameFeatureType_construct_0x107d434);
+            GameFeatureType_registerClass_0x107d474();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589ae0));
+        }
+        return x0;
+        // 0x107d364..0x107d3cc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x107d434 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto GameFeatureType_construct_0x107d434(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_1080c08();
+        return call_0_1;
+        // 0x107d434..0x107d474: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x107d474 (14228 bytes, 3557 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto GameFeatureType_registerClass_0x107d474(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_88 = 0;
         local_70 = 28;
@@ -1847,12 +1876,99 @@ public:
             x0 = (int64_t)(call_380_1);
             if (x0 != 0) {
                 sso_70 = "GameFeatureType";
-                auto vcall_381_1 = x0->vfunc_5(&sso_70, g_data_0x1080d20, 136, 0);
+                auto vcall_381_1 = x0->vfunc_5(&sso_70, &GameFeatureType_buildSymbols_0x1080d20, 136, 0);
                 x0 = (int64_t)(vcall_381_1);
             }
         }
         return x0;
         // 0x107d474..0x1080c08: 3557 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 524 basic blocks (123 unwind)
+    }
+
+    // helper @ 0x1080c08 (272 bytes, 68 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto sub_1080c08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x78) = 0;
+        *(int64_t*)((char*)(arg0) + 0x80) = 0;
+        *(int64_t*)(arg0) = &vtable_GameFeatureType;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((arg0 + 0x70)) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x6c) = 0;
+        memset@plt((arg0 + 32), 0, 72);
+        auto call_0_3 = sub_5afa28((arg0 + 80), "modern", 6);
+        *(uint8_t*)((char*)(arg0) + 0x6d) = 1;
+        return call_0_3;
+        // 0x1080c08..0x1080d18: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1080d20 (1372 bytes, 343 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto GameFeatureType_buildSymbols_0x1080d20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589ae0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xae0) = call_1_1;
+            auto call_1_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_1_1->vfunc_8("GameFeatureType", call_1_2, &GameFeatureType_construct_0x107d434);
+            GameFeatureType_registerClass_0x107d474();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xae0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xae0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xae0) = call_3_1;
+            auto call_3_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_3_1->vfunc_8("GameFeatureType", call_3_2, &GameFeatureType_construct_0x107d434);
+            GameFeatureType_registerClass_0x107d474();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xae0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "ObjectTypeDescriptor";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "LocalizedName";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &sso_20, 32, vcall_6_3);
+        sso_20 = "LocalizedInfo";
+        auto vcall_8_1 = arg0->vfunc_7(4, 1);
+        auto vcall_8_2 = arg0->vfunc_10(0, vcall_8_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 56, vcall_8_2);
+        sso_20 = "UpgradeImage";
+        auto vcall_10_1 = arg0->vfunc_7(4, 1);
+        auto vcall_10_2 = arg0->vfunc_10(0, vcall_10_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 112, vcall_10_2);
+        sso_20 = "HomeWorld";
+        auto vcall_12_1 = arg0->vfunc_7(4, 1);
+        auto vcall_12_2 = arg0->vfunc_10(0, vcall_12_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 80, vcall_12_2);
+        local_20 = 0;
+        local_20 = 14;
+        local_8 = 0;
+        local_8 = 22;
+        local_30 = 0;
+        std::string sso_8 = "GameFeature";
+        auto call_14_1 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &local_20, 104, call_14_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "IsAPowerup";
+        auto vcall_18_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_20, 108, vcall_18_1);
+        sso_20 = "VisibleInAlmanac";
+        auto vcall_20_1 = arg0->vfunc_7(3, 1);
+        auto vcall_20_2 = arg0->vfunc_13(arg1, &sso_20, 109, vcall_20_1);
+        x0 = (int64_t)(vcall_20_2);
+        return x0;
+        // 0x1080d20..0x108127c: 343 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 37 basic blocks (6 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x248cba8) ---

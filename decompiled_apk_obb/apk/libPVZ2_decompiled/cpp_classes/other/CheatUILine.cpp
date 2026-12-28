@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatUILine | VTable: 0x24cf768 (15 virtual slots) | type_info 0x24cf7e0
+// Class: CheatUILine | VTable: 0x24cf768 (15 virtual slots) | type_info 0x24cf7e0 | sizeof: 0x90 (144 bytes)
 // C++ name: CheatUILine
 // Inheritance (RTTI primary bases): CheatUILine -> Sexy::RtObject
 // Output group: other
@@ -28,10 +28,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593a90));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593a90) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("CheatUILine", call_1_2, g_data_0x13c4c60);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("CheatUILine", call_1_2, &CheatUILine_construct_0x13c4c60);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593a90));
         }
         return x0;
@@ -365,64 +365,50 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1664f64 (72 bytes, 18 instructions, role=helper_d2, classCallers=9)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1664f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        auto vcall_0_1 = arg0->vfunc_24(*(int64_t*)((char*)(*(int64_t*)(&g_data_0x25a4628)) + 0x10), 0);
-        x0 = 0;
-        x19 = (int64_t)(*(int64_t*)(&g_data_0x25a4628));
-        if (((int32_t)((((int32_t)(vcall_0_1)) & 255))) != 1) {
-            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x10));
-        }
-        return x0;
-        // 0x1664f64..0x1664fac: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1668f74 (160 bytes, 40 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1668f74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x13c4b98 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto CheatUILine_getRtClass_0x13c4b98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        int64_t local_10 = 0, local_130 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_80 = 0, local_98 = 0, local_c0 = 0, local_d0 = 0, local_e8 = 0;
-        *(__int128*)(&local_70) = farg6;
-        *(__int128*)(&local_80) = farg7;
-        *(__int128*)(&local_50) = farg4;
-        *(__int128*)(&local_60) = farg5;
-        *(__int128*)(&local_30) = farg2;
-        *(__int128*)(&local_40) = farg3;
-        *(__int128*)(&local_10) = farg0;
-        *(__int128*)(&local_20) = farg1;
-        local_98 = (int64_t)(arg3);
-        local_e8 = (int64_t)(&local_130);
-        *(__int128*)(&local_c0) = *(__int128*)(&local_e8);
-        *(__int128*)(&local_d0) = *(__int128*)((char*)(&local_e8) + 0x10);
-        auto vcall_0_1 = arg0->vfunc_38(arg1, arg2, &local_c0);
-        x0 = (int64_t)(vcall_0_1);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593a90));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593a90) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("CheatUILine", call_1_2, &CheatUILine_construct_0x13c4c60);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593a90));
+        }
         return x0;
-        // 0x1668f74..0x1669014: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x13c4b98..0x13c4bfc: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1674d14 (96 bytes, 24 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1674d14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0, x20 = 0;
-        x20 = 0x25a4628;
-        if (*(int64_t*)(x20) != 0) {
-            auto call_1_1 = sub_1664e60();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 == 0) {
-                loc_1674d68:
-                return x0;
-            }
-            auto call_2_1 = sub_1664f64(x19);
-            auto call_2_2 = sub_1668f74(x19, call_2_1, *(int64_t*)((char*)(*(int64_t*)(x20)) + 0xc0));
-            x0 = (int64_t)(((((int32_t)(call_2_2)) & 255) != 0));
-            goto loc_1674d68;
-        }
-        x0 = 0;
-        goto loc_1674d68;
-        // 0x1674d14..0x1674d74: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    // helper @ 0x13c4c60 (168 bytes, 42 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto CheatUILine_construct_0x13c4c60(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(144);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x10) = 18;
+        *(uint8_t*)((char*)(call_0_1) + 0x19) = 35;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = &vtable_Sexy_Delegate1_std_string;
+        *(int64_t*)((char*)(call_0_1) + 0x11) = *(int64_t*)("#INVALID#");
+        *(uint8_t*)((char*)(call_0_1) + 0x1a) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x68) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x78) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatUILine;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x88) = 255;
+        return call_0_1;
+        // 0x13c4c60..0x13c4d08: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (15 slots of 0x24cf768) ---

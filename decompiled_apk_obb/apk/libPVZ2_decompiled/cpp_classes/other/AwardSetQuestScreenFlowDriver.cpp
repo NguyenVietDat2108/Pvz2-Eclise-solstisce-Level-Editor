@@ -53,7 +53,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12c427c (120 bytes, 30 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0x12c427c (120 bytes, 30 instructions, role=helper_d3, classCallers=20)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
     static auto sub_12c427c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -64,51 +64,7 @@ public:
         // 0x12c427c..0x12c42f4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12c436c (120 bytes, 30 instructions, role=helper_d3, classCallers=9)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12c436c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        std::string sso_0 = "StackImageTickets";
-        auto call_0_1 = sub_12c585c(sp, ((int32_t)(((int32_t)(arg0)))));
-        x0 = (int64_t)(call_0_1);
-        return x0;
-        // 0x12c436c..0x12c43e4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x12c445c (120 bytes, 30 instructions, role=helper_d3, classCallers=9)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12c445c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        std::string sso_0 = "StackImageMints";
-        auto call_0_1 = sub_12c585c(sp, ((int32_t)(((int32_t)(arg0)))));
-        x0 = (int64_t)(call_0_1);
-        return x0;
-        // 0x12c445c..0x12c44d4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x12c598c (128 bytes, 32 instructions, role=helper_d3, classCallers=8)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12c598c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        std::string sso_0 = "StackImageCoinsPrize";
-        auto call_0_1 = sub_12c585c(sp, ((int32_t)(((int32_t)(arg0)))));
-        x0 = (int64_t)(call_0_1);
-        return x0;
-        // 0x12c598c..0x12c5a0c: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x12c5a0c (116 bytes, 29 instructions, role=helper_d3, classCallers=6)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12c5a0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        std::string sso_0 = "StackImageSeasonCrowns";
-        auto call_0_1 = sub_12c585c(sp, ((int32_t)(((int32_t)(arg0)))));
-        x0 = (int64_t)(call_0_1);
-        return x0;
-        // 0x12c5a0c..0x12c5a80: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x13e5840 (388 bytes, 97 instructions, role=helper_d3, classCallers=7)
+    // helper @ 0x13e5840 (388 bytes, 97 instructions, role=helper_d3, classCallers=24)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13e5840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -140,7 +96,45 @@ public:
         // 0x13e5840..0x13e59c4: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (5 unwind)
     }
 
-    // helper @ 0x13e5b30 (296 bytes, 74 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x13e59c4 (364 bytes, 91 instructions, role=helper_d4, classCallers=24)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto sub_13e59c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x22 = 0;
+        int64_t local_148 = 0;
+        sub_13e51b0(sp);
+        *(double*)(&local_148) = 7.872604387297e-312;
+        RtWeakPtr_CopyAssign_0x14d920c((sp + 344), arg1);
+        x0 = (int64_t)((sp + 352));
+        x22 = (int64_t)(arg2);
+        if (x0 != x22) {
+            auto v1_1 = (((((int32_t)(*(uint8_t*)(arg2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg2)) >> 1) : *(int64_t*)((char*)(arg2) + 0x8));
+            sub_5ba964(x0, (((((int32_t)(*(uint8_t*)(arg2))) & 1) == 0) ? (arg2 + 4) : *(int64_t*)((char*)(arg2) + 0x10)), v1_1);
+        }
+        x0 = (int64_t)((sp + 376));
+        x22 = (int64_t)(sp);
+        if (x0 != arg3) {
+            auto v3_1 = (((((int32_t)(*(uint8_t*)(arg3))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg3)) >> 1) : *(int64_t*)((char*)(arg3) + 0x8));
+            sub_5ba964(x0, (((((int32_t)(*(uint8_t*)(arg3))) & 1) == 0) ? (arg3 + 4) : *(int64_t*)((char*)(arg3) + 0x10)), v3_1);
+        }
+        x0 = (int64_t)((x22 + 400));
+        if (x0 != arg4) {
+            auto v5_1 = (((((int32_t)(*(uint8_t*)(arg4))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg4)) >> 1) : *(int64_t*)((char*)(arg4) + 0x8));
+            sub_5ba964(x0, (((((int32_t)(*(uint8_t*)(arg4))) & 1) == 0) ? (arg4 + 4) : *(int64_t*)((char*)(arg4) + 0x10)), v5_1);
+        }
+        x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x158));
+        if (x0 != *(int64_t*)((char*)(arg0) + 0x160)) {
+            sub_13ed774(x0, sp);
+            *(int64_t*)((char*)(arg0) + 0x158) = (*(int64_t*)((char*)(arg0) + 0x158) + 456);
+        } else {
+            sub_13ed5cc((arg0 + 336), sp);
+        }
+        auto call_9_1 = sub_13e549c(sp);
+        x0 = (int64_t)(call_9_1);
+        return x0;
+        // 0x13e59c4..0x13e5b30: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13e5b30 (296 bytes, 74 instructions, role=helper_d2, classCallers=21)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13e5b30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -161,7 +155,7 @@ public:
         // 0x13e5b30..0x13e5c58: 74 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (3 unwind)
     }
 
-    // helper @ 0x13e5c58 (296 bytes, 74 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x13e5c58 (296 bytes, 74 instructions, role=helper_d2, classCallers=19)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13e5c58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -182,7 +176,7 @@ public:
         // 0x13e5c58..0x13e5d80: 74 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (3 unwind)
     }
 
-    // helper @ 0x13e5eac (296 bytes, 74 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0x13e5eac (296 bytes, 74 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13e5eac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -203,7 +197,7 @@ public:
         // 0x13e5eac..0x13e5fd4: 74 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (3 unwind)
     }
 
-    // helper @ 0x13e5fd4 (296 bytes, 74 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x13e5fd4 (296 bytes, 74 instructions, role=helper_d2, classCallers=8)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13e5fd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

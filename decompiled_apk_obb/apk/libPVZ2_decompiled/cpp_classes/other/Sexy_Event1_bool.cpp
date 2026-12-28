@@ -344,7 +344,7 @@ public:
         // 0x7df26c..0x7df6b0: 273 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 47 basic blocks (2 unwind)
     }
 
-    // helper @ 0x7df6b0 (396 bytes, 99 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x7df6b0 (396 bytes, 99 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
     static auto sub_7df6b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;

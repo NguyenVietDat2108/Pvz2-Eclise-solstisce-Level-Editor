@@ -216,7 +216,7 @@ public:
         // 0x818b7c..0x818de4: 154 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 31 basic blocks (4 unwind)
     }
 
-    // helper @ 0x818de4 (172 bytes, 43 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x818de4 (172 bytes, 43 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_818de4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         RtWeakPtr_InitNull_0x14d90dc(arg0);

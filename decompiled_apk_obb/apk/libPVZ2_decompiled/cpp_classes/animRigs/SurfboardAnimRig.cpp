@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SurfboardAnimRig | VTable: 0x23cce60 (33 virtual slots) | type_info 0x23dad60
+// Class: SurfboardAnimRig | VTable: 0x23cce60 (33 virtual slots) | type_info 0x23dad60 | sizeof: 0x258 (600 bytes)
 // C++ name: SurfboardAnimRig
 // Inheritance (RTTI primary bases): SurfboardAnimRig -> GravestoneAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,9 +9,29 @@
 
 class SurfboardAnimRig : public GravestoneAnimRig {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int32_t i32_24c; // +0x24c
-    uint8_t u8_250; // +0x250
+    // Member Fields (22 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_queuedDamageStateAnim; // +0x24c (SurfboardAnimRig :: long, default=-1)
+    bool m_inIntroAnim; // +0x250 (SurfboardAnimRig :: bool, default=false)
 
     // vtable[0] @ 0xad52d8 (104 bytes, 26 instructions)
     // strings: ["SurfboardAnimRig"]
@@ -20,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2578998));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2578998) = call_1_1;
-            auto call_1_2 = sub_1496360();
-            call_1_1->vfunc_8("SurfboardAnimRig", call_1_2, g_data_0xad5340);
-            sub_ad53a4();
+            auto call_1_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_1_1->vfunc_8("SurfboardAnimRig", call_1_2, &SurfboardAnimRig_construct_0xad5340);
+            SurfboardAnimRig_registerClass_0xad53a4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2578998));
         }
         return x0;
@@ -50,12 +70,12 @@ public:
     // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
     virtual auto vfunc_22(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0;
-        this->u8_250 = 0;
+        this->m_inIntroAnim = 0;
         x0 = (int64_t)(this);
-        x1 = (int64_t)(this->i32_24c);
-        if ((((int32_t)(x0->i32_24c)) & (1ULL << 31)) == 0) {
+        x1 = (int64_t)(this->m_queuedDamageStateAnim);
+        if ((((int32_t)(x0->m_queuedDamageStateAnim)) & (1ULL << 31)) == 0) {
             auto vcall_1_1 = this->vfunc_32(x1, 0) /* SurfboardAnimRig::vfunc_32 */;
-            this->i32_24c = -1;
+            this->m_queuedDamageStateAnim = -1;
             x0 = (int64_t)(vcall_1_1);
         }
         return x0;
@@ -77,7 +97,7 @@ public:
             if ((((int32_t)(__atomic_load_n((uint8_t*)(g_data_0x25789d8), __ATOMIC_ACQUIRE))) & 1) == 0) goto loc_ad5a80;
             loc_ad5780: // loop header
             x8 = (int64_t)(*(int64_t*)(g_data_0x25789a0));
-            x9 = (int64_t)((((int32_t)(this->u8_250)) == 0));
+            x9 = (int64_t)((((int32_t)(this->m_inIntroAnim)) == 0));
             x24 = (int64_t)(g_data_0x25789a0);
             if (*(int64_t*)((char*)(x24) + 0x8) != x8) {
                 x20 = 0xaaaaaaaaaaaaaaab;
@@ -89,7 +109,7 @@ public:
                     auto call_4_2 = sub_9db8d0(this, (*(int64_t*)((char*)(x27) + 0x9c0) + x25), ((int32_t)((((int32_t)((((int32_t)((x28 == x26))) | ((int32_t)x9)))) & 1))));
                     x0 = (int64_t)(call_4_2);
                     x8 = (int64_t)(*(int64_t*)(x24));
-                    x9 = (int64_t)((((int32_t)(this->u8_250)) == 0));
+                    x9 = (int64_t)((((int32_t)(this->m_inIntroAnim)) == 0));
                     x25 = (int64_t)((x25 + 24));
                     x26 = (int64_t)((x26 + 1));
                 } while ((uint64_t)((((int64_t)((*(int64_t*)((char*)(x24) + 0x8) - x8)) >> 3) * x20)) > (uint64_t)(x26));
@@ -98,7 +118,7 @@ public:
                 auto call_6_1 = GravestoneAnimRig_vfunc_32_0x14966e0(this, ((int32_t)x19), (((int32_t)(local_c)) & 1));
                 x0 = (int64_t)(call_6_1);
             } else {
-                this->i32_24c = ((int32_t)x19);
+                this->m_queuedDamageStateAnim = ((int32_t)x19);
             }
             return x0;
         }
@@ -311,9 +331,39 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xad53a4 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xad5270 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
-    static auto sub_ad53a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SurfboardAnimRig_getRtClass_0xad5270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2578998));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2578998) = call_1_1;
+            auto call_1_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_1_1->vfunc_8("SurfboardAnimRig", call_1_2, &SurfboardAnimRig_construct_0xad5340);
+            SurfboardAnimRig_registerClass_0xad53a4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2578998));
+        }
+        return x0;
+        // 0xad5270..0xad52d8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xad5340 (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    auto SurfboardAnimRig_construct_0xad5340(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(600);
+        sub_9d9c4c();
+        *(int32_t*)((char*)(call_0_1) + 0x24c) = -1;
+        *(int64_t*)(call_0_1) = &vtable_SurfboardAnimRig;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_SurfboardAnimRig + 296);
+        *(uint8_t*)((char*)(call_0_1) + 0x250) = 0;
+        return call_0_1;
+        // 0xad5340..0xad53a4: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xad53a4 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    static auto SurfboardAnimRig_registerClass_0xad53a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -322,7 +372,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "SurfboardAnimRig";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xad546c, 600, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SurfboardAnimRig_buildSymbols_0xad546c, 600, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -330,40 +380,68 @@ public:
         // 0xad53a4..0xad5464: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1496360 (104 bytes, 26 instructions, role=helper_d1, classCallers=11)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1496360(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595e90));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2595e90) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("GravestoneAnimRig", call_1_2, g_data_0x1496430);
-            sub_1496488();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595e90));
+    // helper @ 0xad546c (632 bytes, 158 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    static auto SurfboardAnimRig_buildSymbols_0xad546c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2578998));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x998) = call_1_1;
+            auto call_1_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_1_1->vfunc_8("SurfboardAnimRig", call_1_2, &SurfboardAnimRig_construct_0xad5340);
+            SurfboardAnimRig_registerClass_0xad53a4();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x998));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x998));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x998) = call_3_1;
+            auto call_3_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_3_1->vfunc_8("SurfboardAnimRig", call_3_2, &SurfboardAnimRig_construct_0xad5340);
+            SurfboardAnimRig_registerClass_0xad53a4();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x998));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GravestoneAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0xf) = *(int64_t*)((char*)("m_queuedDamageStateAnim") + 0xf);
+        *(__int128*)(call_6_2) = *(__int128*)("m_queuedDamageStateAnim");
+        *(uint8_t*)((char*)(call_6_2) + 0x17) = 0;
+        auto vcall_6_3 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 588, vcall_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "m_inIntroAnim";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 592, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
         return x0;
-        // 0x1496360..0x14963c8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0xad546c..0xad56e4: 158 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1496488 (196 bytes, 49 instructions, role=helper_d2, classCallers=11)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1496488(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GravestoneAnimRig";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1496554, 592, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1496488..0x149654c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0xbff570 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto SurfboardAnimRig_0x10_vfunc_0_0xbff570(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        // 0xbff570..0xbff578: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xbff578 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto SurfboardAnimRig_0x10_vfunc_1_0xbff578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xbff578..0xbff5a0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (33 slots of 0x23cce60) ---

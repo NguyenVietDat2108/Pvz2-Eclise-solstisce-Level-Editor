@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: JukeboxProgressBarWidget | VTable: 0x23a8368 (103 virtual slots) | type_info 0x23a8bc0
+// Class: JukeboxProgressBarWidget | VTable: 0x23a8368 (103 virtual slots) | type_info 0x23a8bc0 | sizeof: 0x298 (664 bytes)
 // C++ name: JukeboxProgressBarWidget
 // Inheritance (RTTI primary bases): JukeboxProgressBarWidget -> HotUIImage -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -8,10 +8,21 @@
 
 class JukeboxProgressBarWidget : public HotUIImage {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
+    // Member Fields (14 RtClass / accessed offsets):
     float f32_4c; // +0x4c
     int32_t i32_50; // +0x50
-    float f32_290; // +0x290
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
+    float m_finishedPercent; // +0x290 (JukeboxProgressBarWidget :: float, default=0)
 
     // vtable[0] @ 0x8876e8 (104 bytes, 26 instructions)
     // strings: ["JukeboxProgressBarWidget"]
@@ -20,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2572598) = call_1_1;
-            auto call_1_2 = sub_14210f4();
-            call_1_1->vfunc_8("JukeboxProgressBarWidget", call_1_2, g_data_0x887750);
-            sub_8877a4();
+            auto call_1_2 = HotUIImage_getRtClass_0x14210f4();
+            call_1_1->vfunc_8("JukeboxProgressBarWidget", call_1_2, &JukeboxProgressBarWidget_construct_0x887750);
+            JukeboxProgressBarWidget_registerClass_0x8877a4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
         }
         return x0;
@@ -52,16 +63,66 @@ public:
         float s0 = 0.0f;
         *(int64_t*)(sret_x8) = 0;
         s0 = (float)(simd_scvtf(this->f32_4c)); // 0x887acc
-        *(int32_t*)((char*)(sret_x8) + 0x8) = ((int32_t)(((int32_t)((this->f32_290 * s0)))));
+        *(int32_t*)((char*)(sret_x8) + 0x8) = ((int32_t)(((int32_t)((this->m_finishedPercent * s0)))));
         *(int32_t*)((char*)(sret_x8) + 0xc) = ((int32_t)(this->i32_50));
         return;
         // 0x887abc..0x887ae0: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8877a4 (224 bytes, 56 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x7fa17c (364 bytes, 91 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_7fa17c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_69d3dc(arg0);
+        *(uint8_t*)((char*)(arg0) + 0x210) = 0;
+        *(int64_t*)(arg0) = &vtable_HotUIImage;
+        *(__int128*)((arg0 + 532)) = 0.0;
+        *(int64_t*)((char*)(arg0) + 0x250) = 0;
+        *(int64_t*)((char*)(arg0) + 0x248) = 0;
+        *(int64_t*)((char*)(arg0) + 0x240) = 0;
+        *(int64_t*)((char*)(arg0) + 0x238) = 0;
+        *(__int128*)((arg0 + 552)) = 0.0;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 600));
+        *(int64_t*)((char*)(arg0) + 0x270) = 0;
+        *(__int128*)((char*)(arg0) + 0x260) = 0.0;
+        auto call_0_3 = sub_153bc90((arg0 + 632), 1);
+        *(uint8_t*)((char*)(arg0) + 0x288) = 0;
+        *(int32_t*)((char*)(arg0) + 0x28c) = 0x3f800000;
+        return call_0_3;
+        // 0x7fa17c..0x7fa2e8: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x887680 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    static auto sub_8877a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto JukeboxProgressBarWidget_getRtClass_0x887680(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2572598) = call_1_1;
+            auto call_1_2 = HotUIImage_getRtClass_0x14210f4();
+            call_1_1->vfunc_8("JukeboxProgressBarWidget", call_1_2, &JukeboxProgressBarWidget_construct_0x887750);
+            JukeboxProgressBarWidget_registerClass_0x8877a4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
+        }
+        return x0;
+        // 0x887680..0x8876e8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x887750 (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto JukeboxProgressBarWidget_construct_0x887750(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(664);
+        sub_7fa17c();
+        *(int64_t*)(call_0_1) = &vtable_JukeboxProgressBarWidget;
+        *(int32_t*)((char*)(call_0_1) + 0x290) = 0;
+        return call_0_1;
+        // 0x887750..0x8877a4: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8877a4 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    static auto JukeboxProgressBarWidget_registerClass_0x8877a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -77,7 +138,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("JukeboxProgressBarWidget") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("JukeboxProgressBarWidget");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x88788c, 664, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &JukeboxProgressBarWidget_buildSymbols_0x88788c, 664, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -87,6 +148,43 @@ public:
         }
         return x0;
         // 0x8877a4..0x887884: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x88788c (508 bytes, 127 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    static auto JukeboxProgressBarWidget_buildSymbols_0x88788c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2572598) = call_1_1;
+            auto call_1_2 = HotUIImage_getRtClass_0x14210f4();
+            call_1_1->vfunc_8("JukeboxProgressBarWidget", call_1_2, &JukeboxProgressBarWidget_construct_0x887750);
+            JukeboxProgressBarWidget_registerClass_0x8877a4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2572598) = call_3_1;
+            auto call_3_2 = HotUIImage_getRtClass_0x14210f4();
+            call_3_1->vfunc_8("JukeboxProgressBarWidget", call_3_2, &JukeboxProgressBarWidget_construct_0x887750);
+            JukeboxProgressBarWidget_registerClass_0x8877a4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2572598));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIImage";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_finishedPercent";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 656, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x88788c..0x887a88: 127 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (103 slots of 0x23a8368) ---

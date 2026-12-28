@@ -257,34 +257,6 @@ public:
         // 0x1686d50..0x1686d5c: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x16328c4 (96 bytes, 24 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_16328c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x19 = 0;
-        x1 = (int64_t)(arg1);
-        x8 = (int64_t)(arg0);
-        x19 = (int64_t)(arg2);
-        if (x1 != 0) {
-            x0 = (int64_t)(*(int64_t*)((char*)(x8) + 0x30));
-            if (x0 != *(int64_t*)((char*)(x8) + 0x38)) {
-                if (((int32_t)(*(uint8_t*)(x1))) == 36) {
-                    if (((int32_t)(*(uint8_t*)((x1 + 0x1)))) != 0) {
-                        auto call_4_1 = sub_16326cc();
-                        x0 = (int64_t)(call_4_1);
-                    }
-                    if (x0 != 0) {
-                        if (((int32_t)(*(int32_t*)(x0))) == 1) {
-                            x19 = (int64_t)(*(int64_t*)((char*)(x0) + 0x10));
-                        }
-                    }
-                }
-            }
-        }
-        return x19;
-        // 0x16328c4..0x1632924: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (9 slots of 0x24e4038) ---
     //   [0] 0x16866c4  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZZZN4Sexy26NimbleAndroidAuthConnector7ConnectEvENK3$_0clERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEERKNS_8functionIFvRKN2EA6Nimble4Json5ValueERKNSF_4Base14NimbleCppErrorEEEEENKUlvE_clEvEUlRKNS2_14StructuredDataEE_NS8_ISW_EEFvSV_EEE
     //   [1] 0x1686708  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZZZN4Sexy26NimbleAndroidAuthConnector7ConnectEvENK3$_0clERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEERKNS_8functionIFvRKN2EA6Nimble4Json5ValueERKNSF_4Base14NimbleCppErrorEEEEENKUlvE_clEvEUlRKNS2_14StructuredDataEE_NS8_ISW_EEFvSV_EEE; deleting destructor (calls operator delete)

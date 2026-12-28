@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelScoringModule | VTable: 0x238dfa8 (19 virtual slots) | type_info 0x238e040
+// Class: LevelScoringModule | VTable: 0x238dfa8 (19 virtual slots) | type_info 0x238e040 | sizeof: 0x18 (24 bytes)
 // C++ name: LevelScoringModule
 // Inheritance (RTTI primary bases): LevelScoringModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,6 +8,10 @@
 
 class LevelScoringModule : public LevelModule {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x6e6e50 (104 bytes, 26 instructions)
     // strings: ["LevelScoringModule"]
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
@@ -15,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256db48) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelScoringModule", call_1_2, g_data_0x6e6eb8);
-            sub_6e6f30();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelScoringModule", call_1_2, &LevelScoringModule_construct_0x6e6eb8);
+            LevelScoringModule_registerClass_0x6e6f30();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
         }
         return x0;
@@ -52,11 +56,11 @@ public:
         x19 = (int64_t)((call_0_1 + 160));
         x20 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
         if (*(int64_t*)(&g_data_0x256db30) == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256db30) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("LevelScoringSubsystem", call_1_2, g_data_0x6ded00);
-            sub_6ded40();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("LevelScoringSubsystem", call_1_2, &LevelScoringSubsystem_construct_0x6ded00);
+            LevelScoringSubsystem_registerClass_0x6ded40();
         }
         auto call_2_1 = sub_aab864(x20);
         return sub_6e6480(call_2_1, x19);
@@ -77,101 +81,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6ded40 (896 bytes, 224 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6ded40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
-        int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
-        local_18 = 0;
-        local_20 = 0;
-        local_20 = 40;
-        local_8 = 0;
-        local_10 = 0;
-        std::string sso_20 = "STATE_SCORING_NORMAL";
-        local_38 = 0;
-        sub_5baa34(&local_8, &sso_20);
-        sso_20 = "STATE_SCORING_FRENZY";
-        local_38 = 1;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&sso_20);
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_30 = 0;
-        auto call_6_1 = operator_new@plt(32);
-        local_30 = (int64_t)(call_6_1);
-        *(uint8_t*)((char*)(call_6_1) + 0x1d) = 0;
-        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-        *(__int128*)((char*)(call_6_1) + 0xd) = *(__int128*)((char*)("STATE_SCORING_FRENZY_COOLDOWN") + 0xd);
-        *(__int128*)(call_6_1) = *(__int128*)("STATE_SCORING_FRENZY_COOLDOWN");
-        local_38 = 2;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        auto call_10_1 = sub_1624024();
-        if (call_10_1 != 0) {
-            auto call_11_1 = sub_162413c();
-            x0 = (int64_t)(call_11_1);
-            if (x0 != 0) {
-                sso_20 = "ScoringState";
-                x0->vfunc_6(&sso_20, &local_8, 0);
-            }
-        }
-        if (x20 != 0) {
-            x8 = (int64_t)(local_10);
-            if (x8 != x20) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x20 != x8);
-                x0 = (int64_t)(local_8);
-                goto loc_6def8c;
-            }
-            x0 = (int64_t)(x20);
-            loc_6def8c:
-            operator_delete@plt(x0);
-        }
-        auto call_23_1 = sub_1624024();
-        x0 = (int64_t)(call_23_1);
-        if (x0 != 0) {
-            auto call_24_1 = sub_162413c();
-            x0 = (int64_t)(call_24_1);
-            if (x0 != 0) {
-                sso_20 = "LevelScoringSubsystem";
-                auto vcall_25_1 = x0->vfunc_5(&sso_20, g_data_0x6df0c8, 72, 0);
-                x0 = (int64_t)(vcall_25_1);
-            }
-        }
-        return x0;
-        // 0x6ded40..0x6df0c0: 224 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 50 basic blocks (5 unwind)
-    }
-
     // helper @ 0x6e6480 (308 bytes, 77 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
     static auto sub_6e6480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -211,9 +120,38 @@ public:
         // 0x6e6480..0x6e65b4: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 12 basic blocks (2 unwind)
     }
 
-    // helper @ 0x6e6f30 (200 bytes, 50 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x6e6de8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
-    static auto sub_6e6f30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto LevelScoringModule_getRtClass_0x6e6de8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256db48) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelScoringModule", call_1_2, &LevelScoringModule_construct_0x6e6eb8);
+            LevelScoringModule_registerClass_0x6e6f30();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
+        }
+        return x0;
+        // 0x6e6de8..0x6e6e50: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6e6eb8 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    auto LevelScoringModule_construct_0x6e6eb8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_LevelModule;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_LevelScoringModule;
+        return call_0_1;
+        // 0x6e6eb8..0x6e6f30: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x6e6f30 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelScoringModule_registerClass_0x6e6f30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -222,12 +160,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "LevelScoringModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x6e7000, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &LevelScoringModule_buildSymbols_0x6e7000, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x6e6f30..0x6e6ff8: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6e7000 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelScoringModule_buildSymbols_0x6e7000(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256db48) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelScoringModule", call_1_2, &LevelScoringModule_construct_0x6e6eb8);
+            LevelScoringModule_registerClass_0x6e6f30();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256db48) = call_3_1;
+            auto call_3_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_3_1->vfunc_8("LevelScoringModule", call_3_2, &LevelScoringModule_construct_0x6e6eb8);
+            LevelScoringModule_registerClass_0x6e6f30();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256db48));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x6e7000..0x6e718c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x6e8be0 (272 bytes, 68 instructions, role=helper_d2, classCallers=1)
@@ -282,7 +254,7 @@ public:
         // 0x6e8be0..0x6e8cf0: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0xaa390c (176 bytes, 44 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0xaa390c (176 bytes, 44 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aa390c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;

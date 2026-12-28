@@ -56,7 +56,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xcad504 (216 bytes, 54 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xcad504 (216 bytes, 54 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
     static auto sub_cad504(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0;

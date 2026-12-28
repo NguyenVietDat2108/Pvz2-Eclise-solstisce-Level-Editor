@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: Effect_GroundEffectTide | VTable: 0x23af8f0 (24 virtual slots) | type_info 0x23af9b0
+// Class: Effect_GroundEffectTide | VTable: 0x23af8f0 (24 virtual slots) | type_info 0x23af9b0 | sizeof: 0x118 (280 bytes)
 // C++ name: Effect_GroundEffectTide
 // Inheritance (RTTI primary bases): Effect_GroundEffectTide -> Effect_PopAnim -> StandaloneEffect -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,28 @@
 
 class Effect_GroundEffectTide : public Effect_PopAnim {
 public:
+    // Member Fields (20 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_standaloneEffectFlags; // +0x10 (StandaloneEffect :: long, default=0)
+    float m_screenSpaceOrigin; // +0x14 (StandaloneEffect :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_renderLayerOverride; // +0x1c (StandaloneEffect :: long, default=-1)
+    int32_t m_renderLayer; // +0x20 (StandaloneEffect :: long, default=0)
+    uint64_t m_attachmentTarget; // +0x28 (StandaloneEffect :: RtWeakPtr<RealObject>)
+    float m_attachmentScreenSpaceOffset; // +0x30 (StandaloneEffect :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_attachmentRenderLayerOffset; // +0x38 (StandaloneEffect :: long, default=0)
+    int64_t m_onCompletion; // +0x40 (StandaloneEffect :: RtReflectionDelegateBase)
+    bool m_shouldDraw; // +0x98 (StandaloneEffect :: bool, default=true)
+    uint64_t m_rig; // +0xb0 (Effect_PopAnim :: RtWeakPtr<PopAnimRig>)
+    int64_t m_animSequence; // +0xb8 (Effect_PopAnim :: AnimationSequence, default={"m_animationEntries":[]})
+    int32_t m_animSequenceCurrentIndex; // +0xd0 (Effect_PopAnim :: long)
+    float m_animSequenceCurrentIndexStartTime; // +0xd4 (Effect_PopAnim :: float)
+    float m_xFocusFraction; // +0xd8 (Effect_PopAnim :: float)
+    float m_yFocusFraction; // +0xdc (Effect_PopAnim :: float)
+    float m_xScale; // +0xe0 (Effect_PopAnim :: float)
+    float m_yScale; // +0xe4 (Effect_PopAnim :: float)
+    float m_orientation; // +0xe8 (Effect_PopAnim :: float)
+    float m_translation; // +0xec (Effect_PopAnim :: SexyVector2, default={"x":0,"y":0})
+
     // vtable[0] @ 0x9076f0 (100 bytes, 25 instructions)
     // strings: ["Effect_GroundEffectTide"]
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
@@ -15,10 +37,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2573680));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2573680) = call_1_1;
-            auto call_1_2 = sub_1230edc();
-            call_1_1->vfunc_8("Effect_GroundEffectTide", call_1_2, g_data_0x907754);
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            call_1_1->vfunc_8("Effect_GroundEffectTide", call_1_2, &Effect_GroundEffectTide_construct_0x907754);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2573680));
         }
         return x0;
@@ -60,6 +82,32 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x90768c (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto Effect_GroundEffectTide_getRtClass_0x90768c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2573680));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2573680) = call_1_1;
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            call_1_1->vfunc_8("Effect_GroundEffectTide", call_1_2, &Effect_GroundEffectTide_construct_0x907754);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2573680));
+        }
+        return x0;
+        // 0x90768c..0x9076f0: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x907754 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto Effect_GroundEffectTide_construct_0x907754(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(280);
+        sub_1231d4c();
+        *(int64_t*)(call_0_1) = &vtable_Effect_GroundEffectTide;
+        return call_0_1;
+        // 0x907754..0x9077a4: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
     // helper @ 0xac4a38 (96 bytes, 24 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_ac4a38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

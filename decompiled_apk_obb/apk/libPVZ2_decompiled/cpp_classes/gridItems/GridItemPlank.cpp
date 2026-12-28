@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemPlank | VTable: 0x24cb0f0 (64 virtual slots) | type_info 0x24cb320
+// Class: GridItemPlank | VTable: 0x24cb0f0 (64 virtual slots) | type_info 0x24cb320 | sizeof: 0x130 (304 bytes)
 // C++ name: GridItemPlank
 // Inheritance (RTTI primary bases): GridItemPlank -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,8 +9,21 @@
 
 class GridItemPlank : public GridItem {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int32_t i32_120; // +0x120
+    // Member Fields (15 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    int32_t i32_114; // +0x114
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
     int32_t i32_124; // +0x124
 
     // vtable[0] @ 0x1390f08 (104 bytes, 26 instructions)
@@ -20,11 +33,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2592b48) = call_1_1;
-            auto call_1_2 = sub_8051ec();
-            call_1_1->vfunc_8("GridItemPlank", call_1_2, g_data_0x1390f70);
-            sub_1390fc8();
+            auto call_1_2 = GridItem_getRtClass_0x8051ec();
+            call_1_1->vfunc_8("GridItemPlank", call_1_2, &GridItemPlank_construct_0x1390f70);
+            GridItemPlank_registerClass_0x1390fc8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
         }
         return x0;
@@ -78,7 +91,7 @@ public:
         *(float*)((char*)(arg1) + 0x10) = (*(float*)((char*)(arg1) + 0x10) / *(float*)((char*)(arg1) + 0x18));
         *(float*)((char*)(arg1) + 0x14) = (*(float*)((char*)(arg1) + 0x14) / *(float*)((char*)(arg1) + 0x1c));
         x21 = (int64_t)((((int32_t)((((int32_t)(this->i32_124)) * 76))) + 222));
-        x22 = (int64_t)((((int32_t)((((int32_t)(this->i32_120)) << 6))) + 232));
+        x22 = (int64_t)((((int32_t)((((int32_t)(this->m_gridLocation)) << 6))) + 232));
         if (((this->u8_124) & 1) == 0) {
             auto call_1_1 = sub_6d31f0(g_data_0x2592ad0);
             auto call_1_2 = sub_6d0dd4(*(int64_t*)(0x25a4618), (((float)((int32_t)x22)) + -52.0f), ((float)((int32_t)x22)));
@@ -105,7 +118,7 @@ public:
         *(float*)((char*)(arg1) + 0x10) = (*(float*)((char*)(arg1) + 0x10) / *(float*)((char*)(arg1) + 0x18));
         *(float*)((char*)(arg1) + 0x14) = (*(float*)((char*)(arg1) + 0x14) / *(float*)((char*)(arg1) + 0x1c));
         x21 = (int64_t)((((int32_t)((((int32_t)(this->i32_124)) * 76))) + 222));
-        x22 = (int64_t)((((int32_t)((((int32_t)(this->i32_120)) << 6))) + 232));
+        x22 = (int64_t)((((int32_t)((((int32_t)(this->m_gridLocation)) << 6))) + 232));
         if (((this->u8_124) & 1) == 0) {
             auto call_1_1 = sub_6d31f0(g_data_0x2592b20);
             auto call_1_2 = sub_6d0dd4(*(int64_t*)(0x25a4618), (((float)((int32_t)x22)) + -42.0f), ((float)((int32_t)x22)));
@@ -130,7 +143,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6d31f0 (264 bytes, 66 instructions, role=helper_d1, classCallers=8)
+    // helper @ 0x6d31f0 (264 bytes, 66 instructions, role=helper_d1, classCallers=17)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     static auto sub_6d31f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
@@ -163,16 +176,44 @@ public:
         // 0x6d31f0..0x6d32f8: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (2 unwind)
     }
 
-    // helper @ 0xabb948 (32 bytes, 8 instructions, role=helper_d1, classCallers=13)
-    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
-    static auto sub_abb948(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (((int32_t)((((int32_t)(arg1)) + (((int32_t)((5 - ((int32_t)(arg0))))) * -16000)))) + 300000);
-        // 0xabb948..0xabb968: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    // helper @ 0x10b0118 (12 bytes, 3 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto sub_10b0118(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return arg0->vfunc_28();
+        // 0x10b0118..0x10b0124: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1390fc8 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1390ea0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1390fc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridItemPlank_getRtClass_0x1390ea0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2592b48) = call_1_1;
+            auto call_1_2 = GridItem_getRtClass_0x8051ec();
+            call_1_1->vfunc_8("GridItemPlank", call_1_2, &GridItemPlank_construct_0x1390f70);
+            GridItemPlank_registerClass_0x1390fc8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
+        }
+        return x0;
+        // 0x1390ea0..0x1390f08: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1390f70 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto GridItemPlank_construct_0x1390f70(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(304);
+        sub_805c04();
+        *(int64_t*)(call_0_1) = &vtable_GridItemPlank;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemPlank + 544);
+        return call_0_1;
+        // 0x1390f70..0x1390fc8: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1390fc8 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto GridItemPlank_registerClass_0x1390fc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -181,12 +222,100 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "GridItemPlank";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1391098, 304, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GridItemPlank_buildSymbols_0x1391098, 304, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x1390fc8..0x1391090: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1391098 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto GridItemPlank_buildSymbols_0x1391098(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2592b48) = call_1_1;
+            auto call_1_2 = GridItem_getRtClass_0x8051ec();
+            call_1_1->vfunc_8("GridItemPlank", call_1_2, &GridItemPlank_construct_0x1390f70);
+            GridItemPlank_registerClass_0x1390fc8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2592b48) = call_3_1;
+            auto call_3_2 = GridItem_getRtClass_0x8051ec();
+            call_3_1->vfunc_8("GridItemPlank", call_3_2, &GridItemPlank_construct_0x1390f70);
+            GridItemPlank_registerClass_0x1390fc8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2592b48));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1391098..0x1391220: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13915e4 (12 bytes, 3 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto GridItemPlank_0x10_vfunc_3_0x13915e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb948(this->i32_114, 0);
+        // 0x13915e4..0x13915f0: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1391614 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto GridItemPlank_0x10_vfunc_0_0x1391614(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItem_vfunc_2_0x805da0((this - 16));
+        // 0x1391614..0x139161c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x139161c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto GridItemPlank_0x10_vfunc_1_0x139161c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        GridItem_vfunc_2_0x805da0((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x139161c..0x1391644: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1391644 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto sub_1391644(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x1391644..0x1391660: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1391660 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto sub_1391660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x1391660..0x139167c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (64 slots of 0x24cb0f0) ---

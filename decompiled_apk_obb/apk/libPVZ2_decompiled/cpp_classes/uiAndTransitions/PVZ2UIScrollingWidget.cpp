@@ -70,7 +70,22 @@ public:
         // 0x637880..0x637920: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
 
-    // helper @ 0x155e3fc (600 bytes, 150 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x12c01fc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto PVZ2UIScrollingWidget_0xb8_vfunc_0_0x12c01fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Sexy_ScrollWidget_vfunc_2_0x1692868((this - 184));
+        // 0x12c01fc..0x12c0204: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c0204 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto PVZ2UIScrollingWidget_0xb8_vfunc_1_0x12c0204(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_ScrollWidget_vfunc_2_0x1692868((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x12c0204..0x12c022c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x155e3fc (600 bytes, 150 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_155e3fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x2 = 0, x8 = 0, x12 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x27 = 0, x28 = 0;
@@ -137,6 +152,13 @@ public:
         auto call_9_3 = sub_1523624(x24);
         return sub_15506a8(arg0, x24, ((int32_t)(v9_2)), ((int32_t)(*(int32_t*)((char*)(arg1) + 0x4))), ((int32_t)(call_9_3)), *(int32_t*)((char*)(arg1) + 0xc));
         // 0x155e3fc..0x155e654: 150 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x16949b4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
+    auto PVZ2UIScrollingWidget_0xb8_vfunc_2_0x16949b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Sexy_ScrollWidget_vfunc_92_0x16941d0((this - 184));
+        // 0x16949b4..0x16949bc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (93 slots of 0x24bb0f8) ---

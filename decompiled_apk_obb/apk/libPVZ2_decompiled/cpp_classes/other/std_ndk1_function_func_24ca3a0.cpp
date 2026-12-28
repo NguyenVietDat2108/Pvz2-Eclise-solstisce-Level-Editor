@@ -67,14 +67,14 @@ public:
         x19 = (int64_t)(*(int64_t*)(arg1));
         x20 = (int64_t)(this);
         if (x19 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = x19->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
                 auto call_2_1 = sub_c56b90(x19, 8197, this->ptr_8);
                 x8 = (int64_t)((((int32_t)(call_2_1)) ^ 1));
                 goto loc_13838c4;
             }
-            auto call_3_1 = sub_8051ec();
+            auto call_3_1 = GridItem_getRtClass_0x8051ec();
             auto vcall_3_2 = x19->vfunc_4(call_3_1);
             if (((vcall_3_2) & 1) != 0) {
                 return x19->vfunc_52();

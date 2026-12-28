@@ -142,7 +142,7 @@ public:
         // 0x1205098..0x12052a0: 130 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1622dd8 (28 bytes, 7 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x1622dd8 (28 bytes, 7 instructions, role=helper_d2, classCallers=12)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     static auto sub_1622dd8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x70)) + 0xa8)))->vfunc_4(arg0);

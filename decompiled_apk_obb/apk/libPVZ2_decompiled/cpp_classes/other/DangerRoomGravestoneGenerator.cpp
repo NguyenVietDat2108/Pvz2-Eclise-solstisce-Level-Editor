@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomGravestoneGenerator | VTable: 0x24c2b58 (23 virtual slots) | type_info 0x24c2c10
+// Class: DangerRoomGravestoneGenerator | VTable: 0x24c2b58 (23 virtual slots) | type_info 0x24c2c10 | sizeof: 0x70 (112 bytes)
 // C++ name: DangerRoomGravestoneGenerator
 // Inheritance (RTTI primary bases): DangerRoomGravestoneGenerator -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,28 +8,29 @@
 
 class DangerRoomGravestoneGenerator : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (16 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_28; // +0x28
-    float f32_2c; // +0x2c
-    uint8_t u8_30; // +0x30
-    uint8_t u8_31; // +0x31
-    uint8_t u8_32; // +0x32
-    float f32_34; // +0x34
-    uint8_t u8_38; // +0x38
-    uint8_t u8_39; // +0x39
-    float f32_3c; // +0x3c
-    uint8_t u8_40; // +0x40
-    int64_t ptr_48; // +0x48
-    int64_t ptr_50; // +0x50
-    int64_t ptr_58; // +0x58
-    int64_t ptr_60; // +0x60
+    // Member Fields (17 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    uint8_t MinGravestoneCount; // +0x28 (DangerRoomGravestoneGenerator :: unsigned char, default=0)
+    float BaseGravestoneCountPerLevel; // +0x2c (DangerRoomGravestoneGenerator :: float, default=2)
+    uint8_t MaxGeneratedGravestones; // +0x30 (DangerRoomGravestoneGenerator :: unsigned char, default=20)
+    uint8_t MinStartingGravestoneSpawnCol; // +0x31 (DangerRoomGravestoneGenerator :: unsigned char, default=2)
+    uint8_t MaxStartingGravestoneSpawnCol; // +0x32 (DangerRoomGravestoneGenerator :: unsigned char, default=9)
+    float MaxStartingGravestoneSpawnColOffsetPerLevel; // +0x34 (DangerRoomGravestoneGenerator :: float, default=-0.5)
+    uint8_t MinEndingGravestoneSpawnCol; // +0x38 (DangerRoomGravestoneGenerator :: unsigned char, default=9)
+    uint8_t MaxEndingGravestoneSpawnCol; // +0x39 (DangerRoomGravestoneGenerator :: unsigned char, default=9)
+    float MaxEndingGravestoneSpawnColOffsetPerLevel; // +0x3c (DangerRoomGravestoneGenerator :: float, default=0)
+    void* GravestoneTypeName; // +0x40 (DangerRoomGravestoneGenerator :: std::string, default="")
+    uint64_t GravestoneTypeName_size; // +0x48 (DangerRoomGravestoneGenerator::GravestoneTypeName.__size_ :: uint64_t)
+    char* GravestoneTypeName_data; // +0x50 (DangerRoomGravestoneGenerator::GravestoneTypeName.__data_ :: char*)
+    int64_t CanPlaceOnGridTypes; // +0x58 (DangerRoomGravestoneGenerator :: std::vector<DangerRoomBoardGridType>, default=[])
+    int64_t CanPlaceOnGridTypes_end; // +0x60 (DangerRoomGravestoneGenerator::CanPlaceOnGridTypes.__end_ :: int64_t)
 
     // vtable[0] @ 0x1317148 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1317098(this);
+        return DangerRoomGravestoneGenerator_getRtClass_0x1317098(this);
         // 0x1317148..0x131714c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -45,13 +46,13 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_DangerRoomGravestoneGenerator;
-        x0 = (int64_t)(this->ptr_58);
+        x0 = (int64_t)(this->CanPlaceOnGridTypes);
         if (x0 != 0) {
-            this->ptr_60 = x0;
+            this->CanPlaceOnGridTypes_end = x0;
             operator_delete@plt(x0);
         }
-        if (((this->u8_40) & 1) != 0) {
-            operator_delete@plt(this->ptr_50);
+        if (((this->GravestoneTypeName) & 1) != 0) {
+            operator_delete@plt(this->GravestoneTypeName_data);
         }
         return PropertySheetBase_vfunc_2_0x5b32dc(this);
         // 0x131b028..0x131b078: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
@@ -62,18 +63,18 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomGravestoneGenerator;
-        x0 = (int64_t)(this->ptr_58);
+        x0 = (int64_t)(this->CanPlaceOnGridTypes);
         if (x0 != 0) {
-            this->ptr_60 = x0;
+            this->CanPlaceOnGridTypes_end = x0;
             operator_delete@plt(x0);
         }
-        if (((this->u8_40) & 1) != 0) {
-            operator_delete@plt(this->ptr_50);
+        if (((this->GravestoneTypeName) & 1) != 0) {
+            operator_delete@plt(this->GravestoneTypeName_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -83,12 +84,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_131b10c;
             }
             x0 = (int64_t)(x20);
             loc_131b10c:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -147,23 +148,26 @@ public:
         float s0 = 0.0f;
         int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0, local_c = 0;
         s0 = (float)(simd_scvtf(*(float*)(arg1))); // 0x1318000
-        auto v0_1 = (((uint64_t)(((int32_t)(this->u8_30))) < (uint64_t)(((int32_t)(((int32_t)((this->f32_2c * s0))))))) ? ((int32_t)(this->u8_30)) : ((int32_t)(((int32_t)((this->f32_2c * s0))))));
-        auto v0_2 = (((uint64_t)(((int32_t)(v0_1))) < (uint64_t)(((int32_t)(this->u8_28)))) ? ((int32_t)(v0_1)) : ((int32_t)(this->u8_28)));
-        auto call_0_3 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), v0_2, v0_1, (this->f32_2c * s0), this->f32_2c);
+        auto v0_1 = (((uint64_t)(((int32_t)(this->MaxGeneratedGravestones))) < (uint64_t)(((int32_t)(((int32_t)((this->BaseGravestoneCountPerLevel * s0))))))) ? ((int32_t)(this->MaxGeneratedGravestones)) : ((int32_t)(((int32_t)((this->BaseGravestoneCountPerLevel * s0))))));
+        auto v0_2 = (((uint64_t)(((int32_t)(v0_1))) < (uint64_t)(((int32_t)(this->MinGravestoneCount)))) ? ((int32_t)(v0_1)) : ((int32_t)(this->MinGravestoneCount)));
+        auto call_0_3 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), v0_2, v0_1, (this->BaseGravestoneCountPerLevel * s0), this->BaseGravestoneCountPerLevel);
         s0 = (float)(simd_scvtf(*(float*)(arg1))); // 0x1318034
-        auto v0_4 = ((((int32_t)(this->u8_32)) < ((int32_t)(((int32_t)((ceilf((this->f32_34 * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_32))))))))))) ? ((int32_t)(this->u8_32)) : ((int32_t)(((int32_t)((ceilf((this->f32_34 * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_32)))))))))));
-        auto v0_5 = ((((int32_t)(this->u8_39)) < ((int32_t)(((int32_t)((ceilf((this->f32_3c * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_39))))))))))) ? ((int32_t)(this->u8_39)) : ((int32_t)(((int32_t)((ceilf((this->f32_3c * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_39)))))))))));
-        auto call_0_6 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->u8_31, ((((int32_t)(v0_4)) > ((int32_t)(this->u8_31))) ? ((int32_t)(v0_4)) : ((int32_t)(this->u8_31))), (ceilf((this->f32_3c * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_39)))))), (ceilf((this->f32_34 * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_32)))))), ((float)((uint32_t)(((int32_t)(this->u8_39))))));
-        auto v0_7 = ((int32_t)(((((int32_t)(v0_5)) > ((int32_t)(this->u8_38))) ? ((int32_t)(v0_5)) : ((int32_t)(this->u8_38)))));
-        auto call_0_8 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->u8_38, v0_7);
-        auto call_0_9 = sub_873ddc((this + 88));
+        float fv0_4 = (ceilf((this->MaxStartingGravestoneSpawnColOffsetPerLevel * s0)) + ((float)((uint32_t)(((int32_t)(this->MaxStartingGravestoneSpawnCol))))));
+        float fv0_5 = (ceilf((this->MaxEndingGravestoneSpawnColOffsetPerLevel * s0)) + ((float)((uint32_t)(((int32_t)(this->MaxEndingGravestoneSpawnCol))))));
+        auto v0_6 = ((((int32_t)(this->MaxStartingGravestoneSpawnCol)) < ((int32_t)(((int32_t)(fv0_4))))) ? ((int32_t)(this->MaxStartingGravestoneSpawnCol)) : ((int32_t)(((int32_t)(fv0_4)))));
+        auto v0_7 = ((((int32_t)(v0_6)) > ((int32_t)(this->MinStartingGravestoneSpawnCol))) ? ((int32_t)(v0_6)) : ((int32_t)(this->MinStartingGravestoneSpawnCol)));
+        auto v0_8 = ((((int32_t)(this->MaxEndingGravestoneSpawnCol)) < ((int32_t)(((int32_t)(fv0_5))))) ? ((int32_t)(this->MaxEndingGravestoneSpawnCol)) : ((int32_t)(((int32_t)(fv0_5)))));
+        auto v0_9 = ((((int32_t)(v0_8)) > ((int32_t)(this->MinEndingGravestoneSpawnCol))) ? ((int32_t)(v0_8)) : ((int32_t)(this->MinEndingGravestoneSpawnCol)));
+        auto call_0_10 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->MinStartingGravestoneSpawnCol, v0_7, fv0_5, fv0_4, ((float)((uint32_t)(((int32_t)(this->MaxEndingGravestoneSpawnCol))))));
+        auto call_0_11 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->MinEndingGravestoneSpawnCol, ((int32_t)(v0_9)));
+        auto call_0_12 = sub_873ddc(&this->CanPlaceOnGridTypes);
         local_20 = 0;
         local_28 = 0;
         local_30 = 0;
         x20 = (int64_t)(((int32_t)(call_0_3)));
-        x21 = (int64_t)(((int32_t)(call_0_9)));
-        x22 = (int64_t)(((int32_t)(call_0_6)));
-        x23 = (int64_t)(((int32_t)(call_0_8)));
+        x21 = (int64_t)(((int32_t)(call_0_12)));
+        x22 = (int64_t)(((int32_t)(call_0_10)));
+        x23 = (int64_t)(((int32_t)(call_0_11)));
         if (((int32_t)(x22)) < ((int32_t)(x23))) {
             int64_t prev_x22_1 = x22;
             x22 = (int64_t)(((int32_t)(x22)));
@@ -286,7 +290,7 @@ public:
     virtual auto vfunc_21(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
         int64_t local_18 = 0, local_20 = 0, local_40 = 0, local_8 = 0;
-        auto call_0_1 = sub_812988(this);
+        auto call_0_1 = GravestoneSubSystem_getRtClass_0x812988(this);
         auto call_0_2 = sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         sub_1317b50(this, /* sret_x8= */ &local_8);
         x19 = (int64_t)(arg1);
@@ -354,7 +358,7 @@ public:
             if (((uint64_t)(x9) >> 1) != 0) goto loc_1317dec;
             goto loc_1317e80;
         }
-        if (this->ptr_48 != 0) {
+        if (this->GravestoneTypeName_size != 0) {
             loc_1317dec:
             x22 = (int64_t)(*(int64_t*)(&g_data_0x256a198));
             if (x22 == 0) {
@@ -412,10 +416,10 @@ public:
                 if (this != 0) goto loc_1317f2c;
                 goto loc_1317f3c;
             }
-            auto call_21_1 = operator_new@plt(((this + 16) & 0xfffffffffffffff0));
+            auto call_21_1 = operator_new@plt((&this->ScaledProps & 0xfffffffffffffff0), /* sret_x8= */ &this->ScaledProps);
             *(int64_t*)((char*)(sret_x8) + 0x10) = this;
             *(int64_t*)((char*)(sret_x8) + 0x18) = call_21_1;
-            *(int64_t*)((char*)(sret_x8) + 0x8) = (((this + 16) & 0xfffffffffffffff0) | 1);
+            *(int64_t*)((char*)(sret_x8) + 0x8) = ((&this->ScaledProps & 0xfffffffffffffff0) | 1);
             x20 = (int64_t)(call_21_1);
             loc_1317f2c:
             memcpy@plt(x20, x22, this);
@@ -434,43 +438,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x812988 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_812988(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25718b8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25718b8) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("GravestoneSubSystem", call_1_2, g_data_0x812a58);
-            sub_812ab4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25718b8));
-        }
-        return x0;
-        // 0x812988..0x8129f0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x812ab4 (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_812ab4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GravestoneSubSystem";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x812b84, 48, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x812ab4..0x812b7c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x822d38 (436 bytes, 109 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x822d38 (436 bytes, 109 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_822d38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -682,7 +650,25 @@ public:
         // 0x8748e4..0x874ae4: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa76358 (48 bytes, 12 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x926550 (212 bytes, 53 instructions, role=helper_d1, classCallers=8)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto sub_926550(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_DangerRoomBoardGridType;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x926550..0x926624: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa76358 (48 bytes, 12 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a76358(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0;
@@ -716,36 +702,62 @@ public:
         // 0xa76388..0xa763b0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1317098 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1317098 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    auto sub_1317098(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomGravestoneGenerator_getRtClass_0x1317098(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591048));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591048) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x38) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, g_data_0x1315f68);
-                sub_1315fc0();
+                auto call_2_2 = PropertySheetBase_getRtClass_0xd1faf8();
+                call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+                DangerRoomLevelDesigner_registerClass_0x1315fc0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x38));
             }
-            ((auto(*)(...))(x22))(x19, "DangerRoomGravestoneGenerator", x2, g_data_0x131714c);
-            sub_13171ec();
+            ((auto(*)(...))(x22))(x19, "DangerRoomGravestoneGenerator", x2, &DangerRoomGravestoneGenerator_construct_0x131714c);
+            DangerRoomGravestoneGenerator_registerClass_0x13171ec();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591048));
         }
         return x0;
         // 0x1317098..0x1317148: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13171ec (224 bytes, 56 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x131714c (160 bytes, 40 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_13171ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto DangerRoomGravestoneGenerator_construct_0x131714c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(112);
+        sub_8ae3a8();
+        *(int32_t*)((char*)(call_0_1) + 0x2c) = 0x40000000;
+        *(uint16_t*)((char*)(call_0_1) + 0x30) = 532;
+        *(uint8_t*)((char*)(call_0_1) + 0x32) = 9;
+        *(int32_t*)((char*)(call_0_1) + 0x34) = 0xbf000000;
+        *(uint16_t*)((char*)(call_0_1) + 0x38) = 2313;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x64) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x5c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x54) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x4c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x44) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x3c) = 0;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomGravestoneGenerator;
+        *(int32_t*)((char*)(call_0_1) + 0x6c) = 0;
+        return call_0_1;
+        // 0x131714c..0x13171ec: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13171ec (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto DangerRoomGravestoneGenerator_registerClass_0x13171ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -761,7 +773,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("DangerRoomGravestoneGenerator") + 0xd);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomGravestoneGenerator");
                 *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13172d4, 112, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomGravestoneGenerator_buildSymbols_0x13172d4, 112, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -771,6 +783,149 @@ public:
         }
         return x0;
         // 0x13171ec..0x13172cc: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13172d4 (1744 bytes, 436 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto DangerRoomGravestoneGenerator_buildSymbols_0x13172d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0;
+        auto call_0_1 = DangerRoomGravestoneGenerator_getRtClass_0x1317098(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = DangerRoomGravestoneGenerator_getRtClass_0x1317098();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        auto call_0_4 = operator_new@plt(32);
+        local_50 = (int64_t)(call_0_4);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_0_4) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_0_4) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_0_4) + 0x17) = 0;
+        auto vcall_0_5 = arg0->vfunc_11(&local_40);
+        auto vcall_0_6 = vcall_0_5->vfunc_13();
+        x21 = (int64_t)(vcall_0_6);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_40 = "MinGravestoneCount";
+        auto vcall_2_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &sso_40, 40, vcall_2_2);
+        auto call_4_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_4_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_4_1) + 0xb) = *(__int128*)((char*)("BaseGravestoneCountPerLevel") + 0xb);
+        *(__int128*)(call_4_1) = *(__int128*)("BaseGravestoneCountPerLevel");
+        *(uint8_t*)((char*)(call_4_1) + 0x1b) = 0;
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        auto vcall_4_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 44, vcall_4_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_6_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_6_1);
+        *(int64_t*)((char*)(call_6_1) + 0xf) = *(int64_t*)((char*)("MaxGeneratedGravestones") + 0xf);
+        *(__int128*)(call_6_1) = *(__int128*)("MaxGeneratedGravestones");
+        *(__int128*)(&local_40) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_6_1) + 0x17) = 0;
+        auto vcall_6_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 48, vcall_6_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_8_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_8_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_8_1) + 0xd) = *(__int128*)((char*)("MinStartingGravestoneSpawnCol") + 0xd);
+        *(__int128*)(call_8_1) = *(__int128*)("MinStartingGravestoneSpawnCol");
+        *(uint8_t*)((char*)(call_8_1) + 0x1d) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        auto vcall_8_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 49, vcall_8_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_10_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_10_1);
+        *(__int128*)((char*)(call_10_1) + 0xd) = *(__int128*)((char*)("MaxStartingGravestoneSpawnCol") + 0xd);
+        *(__int128*)(call_10_1) = *(__int128*)("MaxStartingGravestoneSpawnCol");
+        *(__int128*)(&local_40) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_10_1) + 0x1d) = 0;
+        auto vcall_10_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 50, vcall_10_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_12_1 = operator_new@plt(48);
+        local_50 = (int64_t)(call_12_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b901e0: i32x4={49, 0, 43, 0} */;
+        *(__int128*)((char*)(call_12_1) + 0x1b) = *(__int128*)((char*)("MaxStartingGravestoneSpawnColOffsetPerLevel") + 0x1b);
+        *(__int128*)(call_12_1) = *(__int128*)("MaxStartingGravestoneSpawnColOffsetPerLevel");
+        *(__int128*)((char*)(call_12_1) + 0x10) = *(__int128*)((char*)("MaxStartingGravestoneSpawnColOffsetPerLevel") + 0x10);
+        *(uint8_t*)((char*)(call_12_1) + 0x2b) = 0;
+        auto vcall_12_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 52, vcall_12_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_14_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_14_1);
+        *(__int128*)((char*)(call_14_1) + 0xb) = *(__int128*)((char*)("MinEndingGravestoneSpawnCol") + 0xb);
+        *(__int128*)(call_14_1) = *(__int128*)("MinEndingGravestoneSpawnCol");
+        *(__int128*)(&local_40) = *(__int128*)(&local_10);
+        *(uint8_t*)((char*)(call_14_1) + 0x1b) = 0;
+        auto vcall_14_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 56, vcall_14_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_16_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_16_1);
+        *(__int128*)((char*)(call_16_1) + 0xb) = *(__int128*)((char*)("MaxEndingGravestoneSpawnCol") + 0xb);
+        *(__int128*)(call_16_1) = *(__int128*)("MaxEndingGravestoneSpawnCol");
+        *(__int128*)(&local_40) = *(__int128*)(&local_10);
+        *(uint8_t*)((char*)(call_16_1) + 0x1b) = 0;
+        auto vcall_16_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 57, vcall_16_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_18_1 = operator_new@plt(48);
+        local_50 = (int64_t)(call_18_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8fba0: i32x4={49, 0, 41, 0} */;
+        *(__int128*)((char*)(call_18_1) + 0x19) = *(__int128*)((char*)("MaxEndingGravestoneSpawnColOffsetPerLevel") + 0x19);
+        *(__int128*)(call_18_1) = *(__int128*)("MaxEndingGravestoneSpawnColOffsetPerLevel");
+        *(__int128*)((char*)(call_18_1) + 0x10) = *(__int128*)((char*)("MaxEndingGravestoneSpawnColOffsetPerLevel") + 0x10);
+        *(uint8_t*)((char*)(call_18_1) + 0x29) = 0;
+        auto vcall_18_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 60, vcall_18_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        sso_40 = "GravestoneTypeName";
+        auto vcall_20_1 = arg0->vfunc_7(4, 1);
+        auto vcall_20_2 = arg0->vfunc_10(0, vcall_20_1, 0);
+        arg0->vfunc_13(arg1, &sso_40, 64, vcall_20_2);
+        sso_40 = "CanPlaceOnGridTypes";
+        local_20 = 0;
+        local_30 = 0;
+        auto call_22_1 = operator_new@plt(48);
+        local_30 = (int64_t)(call_22_1);
+        *(int32_t*)((char*)(call_22_1) + 0x20) = ((int32_t)(0x3e657079 /* 0.22406186f */));
+        *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8dfa0: i32x4={49, 0, 36, 0} */;
+        *(__int128*)(call_22_1) = *(__int128*)("std::vector<DangerRoomBoardGridType>");
+        *(__int128*)((char*)(call_22_1) + 0x10) = *(__int128*)((char*)("std::vector<DangerRoomBoardGridType>") + 0x10);
+        *(uint8_t*)((char*)(call_22_1) + 0x24) = 0;
+        auto call_22_2 = sub_926550(arg0, &local_20);
+        auto vcall_22_3 = arg0->vfunc_13(arg1, &sso_40, 88, call_22_2);
+        x0 = (int64_t)(vcall_22_3);
+        if (((local_20) & 1) != 0) {
+            auto call_23_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_23_1);
+        }
+        return x0;
+        // 0x13172d4..0x13179a4: 436 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 47 basic blocks (12 unwind)
     }
 
     // helper @ 0x1317b50 (592 bytes, 148 instructions, role=helper_d1, classCallers=1)

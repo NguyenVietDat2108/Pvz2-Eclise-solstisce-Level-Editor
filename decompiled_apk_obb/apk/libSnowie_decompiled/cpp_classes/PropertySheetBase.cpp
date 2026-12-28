@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: PropertySheetBase | VTable: 0x0d1008 (7 virtual slots) | type_info 0x0d0d70
+// Class: PropertySheetBase | VTable: 0x0d1008 (7 virtual slots) | type_info 0x0d0d70 | sizeof: 0x28 (40 bytes)
 // C++ name: PropertySheetBase
 // Inheritance (RTTI primary bases): PropertySheetBase -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,10 @@
 
 class PropertySheetBase : public Sexy_RtObject {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+
     // vtable[0] @ 0x048f08 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

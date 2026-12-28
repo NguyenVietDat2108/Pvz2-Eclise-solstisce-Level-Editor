@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: EffectObjectPropertySheet | VTable: 0x24c02f0 (14 virtual slots) | type_info 0x24c0360
+// Class: EffectObjectPropertySheet | VTable: 0x24c02f0 (14 virtual slots) | type_info 0x24c0360 | sizeof: 0x90 (144 bytes)
 // C++ name: EffectObjectPropertySheet
 // Inheritance (RTTI primary bases): EffectObjectPropertySheet -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,15 +8,23 @@
 
 class EffectObjectPropertySheet : public PropertySheetBase {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_28; // +0x28
-    int64_t ptr_38; // +0x38
-    uint8_t u8_48; // +0x48
-    int64_t ptr_58; // +0x58
-    int64_t ptr_60; // +0x60
-    int64_t ptr_68; // +0x68
+    // Member Fields (16 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    void* PopAnim; // +0x28 (EffectObjectPropertySheet :: std::string, default="")
+    char* PopAnim_data; // +0x38 (EffectObjectPropertySheet::PopAnim.__data_ :: char*)
+    float PopAnimRenderOffset; // +0x40 (EffectObjectPropertySheet :: SexyVector2, default={"x":0,"y":0})
+    void* SpawnSoundID; // +0x48 (EffectObjectPropertySheet :: std::string, default="")
+    char* SpawnSoundID_data; // +0x58 (EffectObjectPropertySheet::SpawnSoundID.__data_ :: char*)
+    int64_t SpawnAnimations; // +0x60 (EffectObjectPropertySheet :: std::vector<std::string>, default=[])
+    int64_t SpawnAnimations_end; // +0x68 (EffectObjectPropertySheet::SpawnAnimations.__end_ :: int64_t)
+    bool Centered; // +0x78 (EffectObjectPropertySheet :: bool, default=false)
+    bool CenterInGrid; // +0x79 (EffectObjectPropertySheet :: bool, default=false)
+    float PopAnimScaleX; // +0x7c (EffectObjectPropertySheet :: float, default=1)
+    float PopAnimScaleY; // +0x80 (EffectObjectPropertySheet :: float, default=1)
+    int64_t ShakeBoard; // +0x84 (EffectObjectPropertySheet :: Point, default={"mX":0,"mY":0})
+    int32_t LayerOverride; // +0x8c (EffectObjectPropertySheet :: RenderLayer, default="RENDER_LAYER_INVALID")
 
     // vtable[0] @ 0x12f6828 (104 bytes, 26 instructions)
     // strings: ["EffectObjectPropertySheet"]
@@ -25,11 +33,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590b58) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, g_data_0x12f6890);
-            sub_12f690c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            EffectObjectPropertySheet_registerClass_0x12f690c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         }
         return x0;
@@ -48,9 +56,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_EffectObjectPropertySheet;
-        x20 = (int64_t)(this->ptr_60);
+        x20 = (int64_t)(this->SpawnAnimations);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_68);
+            x8 = (int64_t)(this->SpawnAnimations_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -60,24 +68,24 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_60);
+                x0 = (int64_t)(this->SpawnAnimations);
                 goto loc_66ef24;
             }
             x0 = (int64_t)(x20);
             loc_66ef24:
-            this->ptr_68 = x20;
+            this->SpawnAnimations_end = x20;
             operator_delete@plt(x0);
         }
-        if (((this->u8_48) & 1) != 0) {
-            operator_delete@plt(this->ptr_58);
+        if (((this->SpawnSoundID) & 1) != 0) {
+            operator_delete@plt(this->SpawnSoundID_data);
         }
-        if (((this->u8_28) & 1) != 0) {
-            operator_delete@plt(this->ptr_38);
+        if (((this->PopAnim) & 1) != 0) {
+            operator_delete@plt(this->PopAnim_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -87,12 +95,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_66ef9c;
             }
             x0 = (int64_t)(x20);
             loc_66ef9c:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -108,9 +116,45 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12f690c (8088 bytes, 2022 instructions, role=helper_d1, classCallers=9)
+    // helper @ 0x12f67c0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12f690c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto EffectObjectPropertySheet_getRtClass_0x12f67c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2590b58) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            EffectObjectPropertySheet_registerClass_0x12f690c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
+        }
+        return x0;
+        // 0x12f67c0..0x12f6828: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12f6890 (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto EffectObjectPropertySheet_construct_0x12f6890(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(144);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_EffectObjectPropertySheet;
+        memset@plt((call_0_1 + 40), 0, 82);
+        *(int32_t*)((char*)(call_0_1) + 0x84) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(float*)((char*)(call_0_1) + 0x7c) = 1.0f;
+        *(float*)((char*)(call_0_1) + 0x80) = 1.0f;
+        *(int32_t*)((char*)(call_0_1) + 0x8c) = -1;
+        return call_0_1;
+        // 0x12f6890..0x12f690c: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12f690c (8088 bytes, 2022 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto EffectObjectPropertySheet_registerClass_0x12f690c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_88 = 0, local_90 = 0, local_98 = 0;
         local_80 = 0;
@@ -1193,7 +1237,7 @@ public:
                 *(__int128*)(call_209_1) = *(__int128*)("EffectObjectPropertySheet");
                 *(__int128*)(&local_80) = *(__int128*)(&local_30);
                 *(uint8_t*)((char*)(call_209_1) + 0x19) = 0;
-                auto vcall_209_2 = x19->vfunc_5(&local_80, g_data_0x12f88ac, 144, 0);
+                auto vcall_209_2 = x19->vfunc_5(&local_80, &EffectObjectPropertySheet_buildSymbols_0x12f88ac, 144, 0);
                 x0 = (int64_t)(vcall_209_2);
                 if (((local_80) & 1) != 0) {
                     auto call_210_1 = operator_delete@plt(local_90);
@@ -1203,6 +1247,119 @@ public:
         }
         return x0;
         // 0x12f690c..0x12f88a4: 2022 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 308 basic blocks (79 unwind)
+    }
+
+    // helper @ 0x12f88ac (1852 bytes, 463 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto EffectObjectPropertySheet_buildSymbols_0x12f88ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xb58) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            EffectObjectPropertySheet_registerClass_0x12f690c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb58));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb58));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xb58) = call_3_1;
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_3_1->vfunc_8("EffectObjectPropertySheet", call_3_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            EffectObjectPropertySheet_registerClass_0x12f690c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb58));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PropertySheetBase";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 14;
+        local_21 = 0x6d696e41706f50;
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &local_20, 40, vcall_6_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 38;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 22;
+        local_30 = 0;
+        local_10 = 0;
+        sso_20 = "PopAnimRenderOffset";
+        std::string sso_0 = "SexyVector2";
+        auto call_8_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 64, call_8_1);
+        sso_20 = "SpawnSoundID";
+        auto vcall_12_1 = arg0->vfunc_7(4, 1);
+        auto vcall_12_2 = arg0->vfunc_10(0, vcall_12_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 72, vcall_12_2);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 30;
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        sso_20 = "SpawnAnimations";
+        auto call_14_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_14_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_14_1) + 0x10) = *(int64_t*)((char*)("std::vector<std::string>") + 0x10);
+        *(__int128*)(call_14_1) = *(__int128*)("std::vector<std::string>");
+        *(uint8_t*)((char*)(call_14_1) + 0x18) = 0;
+        auto call_14_2 = sub_5c2ba8(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 96, call_14_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 16;
+        local_21 = 0x64657265746e6543;
+        auto vcall_18_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &local_20, 120, vcall_18_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "CenterInGrid";
+        auto vcall_20_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_20, 121, vcall_20_1);
+        sso_20 = "PopAnimScaleX";
+        auto vcall_22_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 124, vcall_22_1);
+        sso_20 = "PopAnimScaleY";
+        auto vcall_24_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 128, vcall_24_1);
+        sso_20 = "ShakeBoard";
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 10;
+        local_10 = 0;
+        auto call_26_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 132, call_26_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "LayerOverride";
+        sso_0 = "RenderLayer";
+        auto call_30_1 = sub_161b22c(arg0, sp);
+        auto vcall_30_2 = arg0->vfunc_13(arg1, &sso_20, 140, call_30_1);
+        x0 = (int64_t)(vcall_30_2);
+        return x0;
+        // 0x12f88ac..0x12f8fe8: 463 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 54 basic blocks (10 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x24c02f0) ---

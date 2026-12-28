@@ -36,6 +36,56 @@ public:
         // 0x6d0f50..0x6d0fb0: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x6d1000 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto ScaledApp_0x8_vfunc_0_0x6d1000(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ConsoleApp_vfunc_0_0x836c7c((this - 8));
+        // 0x6d1000..0x6d1008: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6d1008 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto ScaledApp_0x8_vfunc_1_0x6d1008(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        ConsoleApp_vfunc_0_0x836c7c((this - 8));
+        return operator_delete@plt((this - 8));
+        // 0x6d1008..0x6d1030: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14e3578 (56 bytes, 14 instructions, role=secondary_vtable, classCallers=5)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto ScaledApp_0x8_vfunc_2_0x14e3578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0;
+        x0 = (int64_t)((this - 8));
+        x1 = (int64_t)(arg1);
+        x2 = (int64_t)(arg2);
+        if (((int32_t)(x2)) != 1001) {
+            if (((int32_t)x2) != 1000) {
+                return x0;
+            }
+            return x0->vfunc_2((((int32_t)x1) + 2000));
+        }
+        return x0->vfunc_2((((int32_t)x1) + 3000));
+        // 0x14e3578..0x14e35b0: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14e35e4 (56 bytes, 14 instructions, role=secondary_vtable, classCallers=5)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto ScaledApp_0x8_vfunc_3_0x14e35e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0;
+        x0 = (int64_t)((this - 8));
+        x1 = (int64_t)(arg1);
+        x2 = (int64_t)(arg2);
+        if (((int32_t)(x2)) != 1001) {
+            if (((int32_t)x2) != 1000) {
+                return x0;
+            }
+            return x0->vfunc_4((((int32_t)x1) + 2000));
+        }
+        return x0->vfunc_4((((int32_t)x1) + 3000));
+        // 0x14e35e4..0x14e361c: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (123 slots of 0x238ca70) ---
     //   [0] 0x836c7c  inherited, implemented by ConsoleApp; introduced by Sexy::SexyAppBase
     //   [1] 0x6d0fb0  own implementation (rendered above); introduced by Sexy::SexyAppBase; deleting destructor (calls operator delete)

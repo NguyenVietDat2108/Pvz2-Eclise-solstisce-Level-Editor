@@ -43,7 +43,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_f5076c();
+            auto call_1_1 = ElectricPeashooterProps_getRtClass_0xf5076c();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -58,7 +58,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_f5076c();
+            auto call_1_1 = ElectricPeashooterProps_getRtClass_0xf5076c();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -73,7 +73,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_f5076c();
+            auto call_1_1 = ElectricPeashooterProps_getRtClass_0xf5076c();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -128,54 +128,6 @@ public:
         }
         return x0;
         // 0x12075e4..0x1207618: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf5076c (104 bytes, 26 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5076c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587580));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2587580) = call_1_1;
-            auto call_1_2 = sub_60fcd0();
-            call_1_1->vfunc_8("ElectricPeashooterProps", call_1_2, g_data_0xf5083c);
-            sub_f508b8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587580));
-        }
-        return x0;
-        // 0xf5076c..0xf507d4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xf508b8 (224 bytes, 56 instructions, role=helper_d2, classCallers=8)
-    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f508b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("ElectricPeashooterProps") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("ElectricPeashooterProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xf509a0, 0x1e0, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xf508b8..0xf50998: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (8 slots of 0x24aa7a8) ---

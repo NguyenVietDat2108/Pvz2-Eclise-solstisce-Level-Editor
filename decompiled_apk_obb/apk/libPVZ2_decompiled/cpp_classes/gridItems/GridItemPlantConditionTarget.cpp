@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemPlantConditionTarget | VTable: 0x2420a30 (75 virtual slots) | type_info 0x2420cc0
+// Class: GridItemPlantConditionTarget | VTable: 0x2420a30 (75 virtual slots) | type_info 0x2420cc0 | sizeof: 0x1a0 (416 bytes)
 // C++ name: GridItemPlantConditionTarget
 // Inheritance (RTTI primary bases): GridItemPlantConditionTarget -> GridItemBoardEntityConditionTarget -> GridItemBreakableTarget -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,12 +9,38 @@
 
 class GridItemPlantConditionTarget : public GridItemBoardEntityConditionTarget {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
+    // Member Fields (31 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
     float f32_140; // +0x140
     float f32_144; // +0x144
-    int64_t ptr_168; // +0x168
-    int32_t i32_198; // +0x198
+    float m_lastTookDamage; // +0x150 (GridItemBreakableTarget :: float)
+    bool m_playingTakeDamageAnim; // +0x154 (GridItemBreakableTarget :: bool, default=false)
+    bool m_playingDeathAnim; // +0x155 (GridItemBreakableTarget :: bool, default=false)
+    bool m_hasPlayedFinalBreakEffect; // +0x156 (GridItemBreakableTarget :: bool, default=false)
+    bool m_isControlled; // +0x157 (GridItemBreakableTarget :: bool, default=false)
+    int32_t m_damagePhase; // +0x158 (GridItemBreakableTarget :: long, default=-1)
+    uint64_t m_owner; // +0x160 (GridItemBoardEntityConditionTarget :: RtWeakPtr<BoardEntity>)
+    int64_t m_groundEffect; // +0x168 (GridItemBoardEntityConditionTarget :: EntityComponent_GroundEffect)
+    float m_startTime; // +0x180 (GridItemBoardEntityConditionTarget :: float, default=3.4028235e+38)
+    float m_endTime; // +0x184 (GridItemBoardEntityConditionTarget :: float, default=3.4028235e+38)
+    float m_startBoardLocation; // +0x188 (GridItemBoardEntityConditionTarget :: SexyVector2, default={"x":0,"y":0})
+    float m_targetBoardLocation; // +0x190 (GridItemBoardEntityConditionTarget :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_conditionToRemoveOnDeath; // +0x198 (GridItemPlantConditionTarget :: PlantConditions)
 
     // vtable[0] @ 0xc9476c (104 bytes, 26 instructions)
     // strings: ["GridItemPlantConditionTarget"]
@@ -23,11 +49,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2582960) = call_1_1;
-            auto call_1_2 = sub_133de20();
-            call_1_1->vfunc_8("GridItemPlantConditionTarget", call_1_2, g_data_0xc947d4);
-            sub_c9482c();
+            auto call_1_2 = GridItemBoardEntityConditionTarget_getRtClass_0x133de20();
+            call_1_1->vfunc_8("GridItemPlantConditionTarget", call_1_2, &GridItemPlantConditionTarget_construct_0xc947d4);
+            GridItemPlantConditionTarget_registerClass_0xc9482c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
         }
         return x0;
@@ -46,10 +72,10 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GridItemBoardEntityConditionTarget;
         this->ptr_10 = (&vtable_GridItemBoardEntityConditionTarget + 632);
-        this->ptr_168 = &vtable_EntityComponent_GroundEffect;
+        this->m_groundEffect = &vtable_EntityComponent_GroundEffect;
         RtWeakPtr_Reset_0x14d9154((this + 376));
-        Sexy_RtObject_vfunc_2_0x163b344((this + 360));
-        RtWeakPtr_Reset_0x14d9154((this + 352));
+        Sexy_RtObject_vfunc_2_0x163b344(&this->m_groundEffect);
+        RtWeakPtr_Reset_0x14d9154(&this->m_owner);
         GridItemAnimation_vfunc_2_0x76d350(this);
         return operator_delete@plt(this);
         // 0xc95f10..0xc95f7c: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -59,7 +85,7 @@ public:
     // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
     virtual auto vfunc_61(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         GridItemBreakableTarget_vfunc_61_0x1329568(this);
-        this->i32_198 = -1;
+        this->m_conditionToRemoveOnDeath = -1;
         return sub_10b013c(this, 2);
         // 0xc95a3c..0xc95a6c: 12 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -70,21 +96,21 @@ public:
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x23 = 0;
         int64_t local_10 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_10);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_10, (this + 352));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_10, &this->m_owner);
         auto call_0_3 = sub_5d8abc(&local_10);
         RtWeakPtr_Reset_0x14d9154(&local_10);
-        x20 = (int64_t)((this + 352));
+        x20 = (int64_t)(&this->m_owner);
         if ((((int32_t)(((int32_t)(call_0_3)))) & 1) != 0) {
-            if (((int32_t)(this->i32_198)) != -1) {
+            if (((int32_t)(this->m_conditionToRemoveOnDeath)) != -1) {
                 x20 = (int64_t)RtWeakPtr_Resolve(x20);
                 if (x20 != 0) {
-                    auto call_7_1 = sub_126b964();
+                    auto call_7_1 = Plant_getRtClass_0x126b964();
                     auto vcall_7_2 = x20->vfunc_4(call_7_1);
                     x0 = (int64_t)(((((vcall_7_2) & 1) != 0) ? x20 : 0));
                 } else {
                     x0 = 0;
                 }
-                sub_1279e44(x0, this->i32_198);
+                sub_1279e44(x0, this->m_conditionToRemoveOnDeath);
             }
         }
         auto vcall_10_1 = ((RtObject*)(*(int64_t*)(0x2513070)))->vfunc_3(g_data_0xc94700);
@@ -119,12 +145,12 @@ public:
         int64_t local_8 = 0;
         GridItemBoardEntityConditionTarget_vfunc_71_0x133ec00(this);
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 352));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->m_owner);
         auto call_0_4 = sub_5d8abc(&local_8);
         if (((call_0_4) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
             if (x20 != 0) {
-                auto call_6_1 = sub_126b964();
+                auto call_6_1 = Plant_getRtClass_0x126b964();
                 auto vcall_6_2 = x20->vfunc_4(call_6_1);
                 if (((vcall_6_2) & 1) != 0) {
                     x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
@@ -147,15 +173,15 @@ public:
         double d0 = 0.0, d1 = 0.0;
         int64_t local_0 = 0, local_10 = 0, local_14 = 0, local_20 = 0, local_24 = 0, local_28 = 0, local_30 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_20);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_20, (this + 352));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_20, &this->m_owner);
         auto call_0_3 = sub_5d8abc(&local_20);
         RtWeakPtr_Reset_0x14d9154(&local_20);
-        x20 = (int64_t)((this + 352));
+        x20 = (int64_t)(&this->m_owner);
         s0 = (float)(0.0f);
         if ((((int32_t)(((int32_t)(call_0_3)))) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(x20);
             if (x20 != 0) {
-                auto call_6_1 = sub_126b964();
+                auto call_6_1 = Plant_getRtClass_0x126b964();
                 auto vcall_6_2 = x20->vfunc_4(call_6_1);
                 x20 = (int64_t)(((((vcall_6_2) & 1) != 0) ? x20 : 0));
             }
@@ -180,7 +206,7 @@ public:
         if (((x0) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve((this + 296));
             if (x20 != 0) {
-                auto call_16_1 = sub_133da84();
+                auto call_16_1 = GridItemBoardEntityConditionTargetProps_getRtClass_0x133da84();
                 auto vcall_16_2 = x20->vfunc_4(call_16_1);
                 x20 = (int64_t)(((((vcall_16_2) & 1) != 0) ? x20 : 0));
             }
@@ -260,27 +286,7 @@ public:
         // 0x8060c4..0x806154: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9ba0b4 (244 bytes, 61 instructions, role=helper_d3, classCallers=15)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9ba0b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_8 = 0;
-        auto call_0_1 = sub_9b9c18();
-        x0 = (int64_t)(call_0_1);
-        x19 = (int64_t)(((int32_t)(arg2)));
-        if (x0 != 0) {
-            sub_1336704(x0, ((int32_t)x19), /* sret_x8= */ &local_8);
-            x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
-            RtWeakPtr_Reset_0x14d9154(&local_8);
-            goto loc_9ba150;
-        }
-        x19 = 0;
-        loc_9ba150:
-        return x19;
-        // 0x9ba0b4..0x9ba1a8: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x9ba23c (264 bytes, 66 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x9ba23c (264 bytes, 66 instructions, role=helper_d2, classCallers=14)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9ba23c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x3 = 0, x8 = 0, x21 = 0, x22 = 0, x24 = 0;
@@ -327,9 +333,44 @@ public:
         // 0xac4a38..0xac4a98: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc9482c (3580 bytes, 895 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xc94700 (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c9482c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_c94700(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xc94700..0xc94704: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc94704 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto GridItemPlantConditionTarget_getRtClass_0xc94704(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582960) = call_1_1;
+            auto call_1_2 = GridItemBoardEntityConditionTarget_getRtClass_0x133de20();
+            call_1_1->vfunc_8("GridItemPlantConditionTarget", call_1_2, &GridItemPlantConditionTarget_construct_0xc947d4);
+            GridItemPlantConditionTarget_registerClass_0xc9482c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
+        }
+        return x0;
+        // 0xc94704..0xc9476c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc947d4 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    auto GridItemPlantConditionTarget_construct_0xc947d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_133e63c();
+        *(int64_t*)(call_0_1) = &vtable_GridItemPlantConditionTarget;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemPlantConditionTarget + 632);
+        return call_0_1;
+        // 0xc947d4..0xc9482c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc9482c (3580 bytes, 895 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto GridItemPlantConditionTarget_registerClass_0xc9482c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_20 = 0;
@@ -723,7 +764,7 @@ public:
                 *(__int128*)((char*)(call_101_1) + 0xc) = *(__int128*)((char*)("GridItemPlantConditionTarget") + 0xc);
                 *(__int128*)(call_101_1) = *(__int128*)("GridItemPlantConditionTarget");
                 *(uint8_t*)((char*)(call_101_1) + 0x1c) = 0;
-                auto vcall_101_2 = x19->vfunc_5(&local_20, g_data_0xc95630, 416, 0);
+                auto vcall_101_2 = x19->vfunc_5(&local_20, &GridItemPlantConditionTarget_buildSymbols_0xc95630, 416, 0);
                 x0 = (int64_t)(vcall_101_2);
                 if (((local_20) & 1) != 0) {
                     auto call_102_1 = operator_delete@plt(local_30);
@@ -735,7 +776,93 @@ public:
         // 0xc9482c..0xc95628: 895 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 144 basic blocks (24 unwind)
     }
 
-    // helper @ 0x12716ec (288 bytes, 72 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0xc95630 (604 bytes, 151 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto GridItemPlantConditionTarget_buildSymbols_0xc95630(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582960) = call_1_1;
+            auto call_1_2 = GridItemBoardEntityConditionTarget_getRtClass_0x133de20();
+            call_1_1->vfunc_8("GridItemPlantConditionTarget", call_1_2, &GridItemPlantConditionTarget_construct_0xc947d4);
+            GridItemPlantConditionTarget_registerClass_0xc9482c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582960) = call_3_1;
+            auto call_3_2 = GridItemBoardEntityConditionTarget_getRtClass_0x133de20();
+            call_3_1->vfunc_8("GridItemPlantConditionTarget", call_3_2, &GridItemPlantConditionTarget_construct_0xc947d4);
+            GridItemPlantConditionTarget_registerClass_0xc9482c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582960));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(48);
+        local_30 = (int64_t)(call_4_1);
+        *(uint16_t*)((char*)(call_4_1) + 0x20) = 29797;
+        *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8ec00: i32x4={49, 0, 34, 0} */;
+        *(__int128*)(call_4_1) = *(__int128*)("GridItemBoardEntityConditionTarget");
+        *(__int128*)((char*)(call_4_1) + 0x10) = *(__int128*)((char*)("GridItemBoardEntityConditionTarget") + 0x10);
+        *(uint8_t*)((char*)(call_4_1) + 0x22) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_20);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_8 = 0;
+        local_8 = 30;
+        *(__int128*)((char*)(call_6_2) + 0xa) = *(__int128*)((char*)("m_conditionToRemoveOnDeath") + 0xa);
+        local_30 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x1a) = 0;
+        *(__int128*)(call_6_2) = *(__int128*)("m_conditionToRemoveOnDeath");
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        std::string sso_8 = "PlantConditions";
+        auto call_6_3 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &local_20, 408, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_20) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0xc95630..0xc9588c: 151 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc95f7c (112 bytes, 28 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    auto GridItemPlantConditionTarget_0x10_vfunc_0_0xc95f7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemBoardEntityConditionTarget;
+        this->vtable = (&vtable_GridItemBoardEntityConditionTarget + 632);
+        this->ptr_158 = &vtable_EntityComponent_GroundEffect;
+        RtWeakPtr_Reset_0x14d9154((this + 360));
+        Sexy_RtObject_vfunc_2_0x163b344((this + 344));
+        RtWeakPtr_Reset_0x14d9154((this + 336));
+        return GridItemAnimation_vfunc_2_0x76d350((this - 0x10));
+        // 0xc95f7c..0xc95fec: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc95fec (120 bytes, 30 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    auto GridItemPlantConditionTarget_0x10_vfunc_1_0xc95fec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemBoardEntityConditionTarget;
+        this->vtable = (&vtable_GridItemBoardEntityConditionTarget + 632);
+        this->ptr_158 = &vtable_EntityComponent_GroundEffect;
+        RtWeakPtr_Reset_0x14d9154((this + 360));
+        Sexy_RtObject_vfunc_2_0x163b344((this + 344));
+        RtWeakPtr_Reset_0x14d9154((this + 336));
+        GridItemAnimation_vfunc_2_0x76d350((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0xc95fec..0xc96064: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12716ec (288 bytes, 72 instructions, role=helper_d3, classCallers=17)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_12716ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x20 = 0, x21 = 0, x23 = 0;
@@ -773,7 +900,7 @@ public:
         // 0x12716ec..0x127180c: 72 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1271b1c (652 bytes, 163 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x1271b1c (652 bytes, 163 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_1271b1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x21 = 0, x22 = 0, x24 = 0;
@@ -851,7 +978,7 @@ public:
         // 0x1271b1c..0x1271da8: 163 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 19 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1279e44 (48 bytes, 12 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x1279e44 (48 bytes, 12 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_1279e44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(double*)((char*)(*(int64_t*)((char*)(arg0) + 0x1b0)) + (((int64_t)((uint64_t)(arg1) << 32)) >> 28)) = simd_splat_gpr(0x7f7fffff);
@@ -861,130 +988,38 @@ public:
         // 0x1279e44..0x1279e74: 12 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13282ac (224 bytes, 56 instructions, role=helper_d3, classCallers=15)
+    // helper @ 0x13294e8 (80 bytes, 20 instructions, role=helper_d2, classCallers=14)
     // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_13282ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("GridItemBreakableTargetProps") + 0xc);
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemBreakableTargetProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1328394, 472, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x13282ac..0x132838c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_13294e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_76d2f8(arg0);
+        *(int64_t*)(arg0) = &vtable_GridItemBreakableTarget;
+        *(int64_t*)((char*)(arg0) + 0x10) = (&vtable_GridItemBreakableTarget + 600);
+        *(__int128*)((char*)(arg0) + 0x140) = *(__int128*)(&g_data_0x1c2a010) /* rodata 0x1c2a010: f32x4={0.0f, 0.0f, 1.0f, 1.0f} */;
+        *(double*)((arg0 + 340)) = simd_splat_imm(0xffffffff00000000);
+        return call_0_1;
+        // 0x13294e8..0x1329538: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x133da84 (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x133e63c (136 bytes, 34 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133da84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591498));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2591498) = call_1_1;
-            auto call_1_2 = sub_132819c();
-            call_1_1->vfunc_8("GridItemBoardEntityConditionTargetProps", call_1_2, g_data_0x133db54);
-            sub_133dba4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591498));
-        }
-        return x0;
-        // 0x133da84..0x133daec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    static auto sub_133e63c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_13294e8(arg0);
+        *(int64_t*)(arg0) = &vtable_GridItemBoardEntityConditionTarget;
+        *(int64_t*)((char*)(arg0) + 0x10) = (&vtable_GridItemBoardEntityConditionTarget + 632);
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 352));
+        auto call_0_3 = sub_13eeea8((arg0 + 360));
+        *(double*)((char*)(arg0) + 0x180) = simd_splat_gpr(0x7f7fffff);
+        *(int64_t*)((char*)(arg0) + 0x188) = 0;
+        *(int64_t*)((char*)(arg0) + 0x190) = 0;
+        return call_0_3;
+        // 0x133e63c..0x133e6c4: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
     }
 
-    // helper @ 0x133dba4 (224 bytes, 56 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x133e9dc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=6)
     // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133dba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b9aab0: i32x4={49, 0, 39, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x1f) = *(int64_t*)((char*)("GridItemBoardEntityConditionTargetProps") + 0x1f);
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemBoardEntityConditionTargetProps");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridItemBoardEntityConditionTargetProps") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x27) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x133dc8c, 472, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x133dba4..0x133dc84: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x133de20 (104 bytes, 26 instructions, role=helper_d1, classCallers=15)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133de20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25914a0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25914a0) = call_1_1;
-            auto call_1_2 = sub_1328a54();
-            call_1_1->vfunc_8("GridItemBoardEntityConditionTarget", call_1_2, g_data_0x133def0);
-            sub_133df90();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25914a0));
-        }
-        return x0;
-        // 0x133de20..0x133de88: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x133df90 (224 bytes, 56 instructions, role=helper_d2, classCallers=11)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133df90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint16_t*)((char*)(call_2_1) + 0x20) = 29797;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ec00: i32x4={49, 0, 34, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemBoardEntityConditionTarget");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridItemBoardEntityConditionTarget") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x22) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x133e078, 408, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x133df90..0x133e070: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    auto GridItemEightiesArcadeCabinet_0x10_vfunc_3_0x133e9dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItemBoardEntityConditionTarget_vfunc_44_0x133e894((this - 16));
+        // 0x133e9dc..0x133e9e4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (75 slots of 0x2420a30) ---

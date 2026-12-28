@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SunBank | VTable: 0x2423b80 (46 virtual slots) | type_info 0x2423d50
+// Class: SunBank | VTable: 0x2423b80 (46 virtual slots) | type_info 0x2423d50 | sizeof: 0x1c0 (448 bytes)
 // C++ name: SunBank
 // Inheritance (RTTI primary bases): SunBank -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,8 +10,26 @@
 
 class SunBank : public UIWidget {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (26 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     __int128 u8_10; // +0x10
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
     int32_t i32_19c; // +0x19c
     int32_t i32_1a0; // +0x1a0
     float f32_1a4; // +0x1a4
@@ -27,11 +45,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2583038) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("SunBank", call_1_2, g_data_0xce7d30);
-            sub_ce7db0();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("SunBank", call_1_2, &SunBank_construct_0xce7d30);
+            SunBank_registerClass_0xce7db0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
         }
         return x0;
@@ -272,9 +290,55 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xce7db0 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5fe6b4 (4 bytes, 1 instructions, role=helper_d1, classCallers=8)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe6b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe6b4..0x5fe6b8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5fe6c4 (4 bytes, 1 instructions, role=helper_d1, classCallers=12)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe6c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe6c4..0x5fe6c8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce7c60 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_ce7db0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SunBank_getRtClass_0xce7c60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583038) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("SunBank", call_1_2, &SunBank_construct_0xce7d30);
+            SunBank_registerClass_0xce7db0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
+        }
+        return x0;
+        // 0xce7c60..0xce7cc8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce7d30 (128 bytes, 32 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto SunBank_construct_0xce7d30(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x1c0);
+        sub_5bcd64();
+        *(__int128*)((char*)(call_0_1) + 0x10) = simd_insert_u64(std::bit_cast<double>((&vtable_SunBank + 400)), 1, (&vtable_SunBank + 448));
+        *(int64_t*)(call_0_1) = &vtable_SunBank;
+        *(__int128*)((call_0_1 + 420)) = *(__int128*)(&g_data_0x1bebce0) /* rodata 0x1bebce0: u32x4={0x7f7fffff, 0x7f7fffff, 0x0, 0x0} */;
+        *(int32_t*)((char*)(call_0_1) + 0x1a0) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x19c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1b8) = 0;
+        return call_0_1;
+        // 0xce7d30..0xce7db0: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xce7db0 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto SunBank_registerClass_0xce7db0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -286,7 +350,7 @@ public:
                 local_0 = 0;
                 local_0 = 14;
                 local_10 = 0;
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xce7e78, 0x1c0, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SunBank_buildSymbols_0xce7e78, 0x1c0, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -296,6 +360,160 @@ public:
         }
         return x0;
         // 0xce7db0..0xce7e70: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xce7e78 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto SunBank_buildSymbols_0xce7e78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583038) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("SunBank", call_1_2, &SunBank_construct_0xce7d30);
+            SunBank_registerClass_0xce7db0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583038) = call_3_1;
+            auto call_3_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_3_1->vfunc_8("SunBank", call_3_2, &SunBank_construct_0xce7d30);
+            SunBank_registerClass_0xce7db0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2583038));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xce7e78..0xce8000: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xce80bc (96 bytes, 24 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto SunBank_0x10_vfunc_0_0xce80bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_SunBank;
+        this->vtable = simd_insert_u64(std::bit_cast<double>((&vtable_SunBank + 400)), 1, (&vtable_SunBank + 448));
+        x0 = (int64_t)(this->ptr_1a8);
+        x19 = (int64_t)((this - 0x10));
+        if (x0 != 0) {
+            x0->vfunc_3();
+            this->ptr_1b8 = 0;
+        }
+        return UIWidget_vfunc_2_0x5bd120(this);
+        // 0xce80bc..0xce811c: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce811c (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto SunBank_0x18_vfunc_0_0xce811c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_SunBank;
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = simd_insert_u64(std::bit_cast<double>((&vtable_SunBank + 400)), 1, (&vtable_SunBank + 448));
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0x18)) + 0x1b8));
+        x19 = (int64_t)((this - 0x18));
+        if (x0 != 0) {
+            x0->vfunc_3();
+            this->ptr_1b8 = 0;
+        }
+        return UIWidget_vfunc_2_0x5bd120(this);
+        // 0xce811c..0xce8178: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce81dc (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto SunBank_0x10_vfunc_1_0xce81dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_SunBank;
+        this->vtable = simd_insert_u64(std::bit_cast<double>((&vtable_SunBank + 400)), 1, (&vtable_SunBank + 448));
+        x0 = (int64_t)(this->ptr_1a8);
+        x19 = (int64_t)((this - 0x10));
+        if (x0 != 0) {
+            x0->vfunc_3();
+            this->ptr_1b8 = 0;
+        }
+        UIWidget_vfunc_2_0x5bd120(this);
+        return operator_delete@plt(this);
+        // 0xce81dc..0xce8244: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce8244 (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto SunBank_0x18_vfunc_1_0xce8244(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_SunBank;
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = simd_insert_u64(std::bit_cast<double>((&vtable_SunBank + 400)), 1, (&vtable_SunBank + 448));
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0x18)) + 0x1b8));
+        x19 = (int64_t)((this - 0x18));
+        if (x0 != 0) {
+            x0->vfunc_3();
+            this->ptr_1b8 = 0;
+        }
+        UIWidget_vfunc_2_0x5bd120(this);
+        return operator_delete@plt(this);
+        // 0xce8244..0xce82a8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce8448 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce8448(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        uint32_t nzcv = 0;
+        int64_t x0 = 0, x20 = 0, x21 = 0;
+        float s0 = 0.0f;
+        *(int32_t*)((char*)(arg0) + 0x19c) = ((int32_t)(((int32_t)(arg1))));
+        x0 = (int64_t)(arg0);
+        x20 = (int64_t)(((int32_t)(arg1)));
+        x21 = (int64_t)TimeMgr::GetInstance();
+        *(float*)((char*)(arg0) + 0x1ac) = (((TimeMgr*)(x21))->m_curTime + 0.33f);
+        auto v2_1 = (((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1a0))) - ((int32_t)x20)) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1a0))) - ((int32_t)x20)))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1a0))) - ((int32_t)x20))))));
+        nzcv = arm64_fcmp_nzcv((0.005f * ((float)((int32_t)(((int32_t)(v2_1)))))), 0.25f); // 0xce84d8
+        s0 = (float)((((0.005f * ((float)((int32_t)(((int32_t)(v2_1)))))) < 0.25f) ? (0.005f * ((float)((int32_t)(((int32_t)(v2_1)))))) : 0.25f)); // 0xce84dc
+        *(float*)((char*)(arg0) + 0x1b0) = (s0 + ((TimeMgr*)(x21))->m_curTime);
+        return (s0 + ((TimeMgr*)(x21))->m_curTime);
+        // 0xce8448..0xce84f8: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce84f8 (160 bytes, 40 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce84f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        uint32_t nzcv = 0;
+        int64_t x0 = 0, x20 = 0;
+        float s8 = 0.0f;
+        *(int32_t*)((char*)(arg0) + 0x19c) = ((int32_t)(arg1));
+        auto v0_1 = (((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1a0))) - ((int32_t)(arg1))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1a0))) - ((int32_t)(arg1))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1a0))) - ((int32_t)(arg1)))))));
+        nzcv = arm64_fcmp_nzcv((0.005f * ((float)((int32_t)(((int32_t)(v0_1)))))), 0.25f); // 0xce8540
+        s8 = (float)((((0.005f * ((float)((int32_t)(((int32_t)(v0_1)))))) < 0.25f) ? (0.005f * ((float)((int32_t)(((int32_t)(v0_1)))))) : 0.25f)); // 0xce8544
+        x0 = (int64_t)(arg0);
+        x20 = (int64_t)TimeMgr::GetInstance();
+        *(float*)((char*)(arg0) + 0x1b0) = (s8 + ((TimeMgr*)(x20))->m_curTime);
+        return (s8 + ((TimeMgr*)(x20))->m_curTime);
+        // 0xce84f8..0xce8598: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce8598 (116 bytes, 29 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce8598(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        x0 = (int64_t)(arg0);
+        x20 = (int64_t)TimeMgr::GetInstance();
+        *(float*)((char*)(arg0) + 0x1a8) = ((TimeMgr*)(x20))->m_curTime;
+        *(float*)((char*)(arg0) + 0x1a4) = (((TimeMgr*)(x20))->m_curTime + 0.7f);
+        return (((TimeMgr*)(x20))->m_curTime + 0.7f);
+        // 0xce8598..0xce860c: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xce8870 (724 bytes, 181 instructions, role=helper_d1, classCallers=1)
@@ -361,6 +579,39 @@ public:
         }
         return x0;
         // 0xce8870..0xce8b44: 181 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 27 basic blocks (4 unwind)
+    }
+
+    // helper @ 0xce8b44 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto SunBank_0x10_vfunc_2_0xce8b44(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return SunBank_vfunc_13_0xce8610((this - 16));
+        // 0xce8b44..0xce8b4c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce8de0 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce8de0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0xce8de0..0xce8dfc: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce8dfc (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce8dfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0xce8dfc..0xce8e18: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (46 slots of 0x2423b80) ---

@@ -124,60 +124,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x11982d4 (216 bytes, 54 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_11982d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
-        x0 = (int64_t)(arg0);
-        if ((((int32_t)(*(uint8_t*)((char*)(x0) + 0x68))) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x78));
-            x0 = (int64_t)(call_1_1);
-        }
-        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x48));
-        if (x21 != 0) {
-            x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x50));
-            if (x20 != x21) {
-                do {
-                    ((RtObject*)((x20 - 0xb0)))->vfunc_2();
-                    x20 = (int64_t)((x20 - 0xb0));
-                } while (x21 != x20);
-                x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x48));
-                goto loc_1198330;
-            }
-            x0 = (int64_t)(x21);
-            loc_1198330:
-            *(int64_t*)((char*)(arg0) + 0x50) = x21;
-            auto call_7_1 = operator_delete@plt(x0);
-            x0 = (int64_t)(call_7_1);
-        }
-        x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x30));
-        if (x20 != 0) {
-            x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x38));
-            if (x8 != x20) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x18));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x20 != x8);
-                x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x30));
-                goto loc_1198378;
-            }
-            x0 = (int64_t)(x20);
-            loc_1198378:
-            *(int64_t*)((char*)(arg0) + 0x38) = x20;
-            auto call_16_1 = operator_delete@plt(x0);
-            x0 = (int64_t)(call_16_1);
-        }
-        if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x8))) & 1) == 0) {
-            return x0;
-        }
-        return operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x18));
-        // 0x11982d4..0x11983ac: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
-    }
-
     // helper @ 0x11988c0 (680 bytes, 170 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
     static auto sub_11988c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

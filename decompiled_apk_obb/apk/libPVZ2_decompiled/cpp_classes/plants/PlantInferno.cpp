@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantInferno | VTable: 0x2483098 (121 virtual slots) | type_info 0x2483460
+// Class: PlantInferno | VTable: 0x2483098 (121 virtual slots) | type_info 0x2483460 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantInferno
 // Inheritance (RTTI primary bases): PlantInferno -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,8 +8,9 @@
 
 class PlantInferno : public PlantFramework {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (2 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
+    uint64_t m_warmingRadius; // +0x10 (PlantInferno :: RtWeakPtr<ComponentWarmingRadius>)
 
     // vtable[0] @ 0xfe0ea0 (104 bytes, 26 instructions)
     // strings: ["PlantInferno"]
@@ -18,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2588128));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2588128) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantInferno", call_1_2, g_data_0xfe0f08);
-            sub_fe0f70();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantInferno", call_1_2, &PlantInferno_construct_0xfe0f08);
+            PlantInferno_registerClass_0xfe0f70();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2588128));
         }
         return x0;
@@ -71,10 +72,10 @@ public:
         RtWeakPtr_InitNull_0x14d90dc(&local_38);
         RtWeakPtr_CopyAssign_0x14d920c(&local_38, (call_0_6 + 8));
         sub_14d90fc(&local_40, &local_38);
-        sub_14d91c8((this + 16), &local_40);
+        sub_14d91c8(&this->m_warmingRadius, &local_40);
         RtWeakPtr_Reset_0x14d9154(&local_40);
         RtWeakPtr_Reset_0x14d9154(&local_38);
-        x19 = (int64_t)((this + 16));
+        x19 = (int64_t)(&this->m_warmingRadius);
         x20 = (int64_t)(this);
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_28);
@@ -85,7 +86,7 @@ public:
         sub_cb8138((x20 + 176), 2, 0, /* sret_x8= */ &local_8);
         x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
         if (x20 != 0) {
-            auto call_15_1 = sub_13bbb0c();
+            auto call_15_1 = PowerPropsWarmingRadius_getRtClass_0x13bbb0c();
             auto vcall_15_2 = x20->vfunc_4(call_15_1);
             x8 = (int64_t)(((((vcall_15_2) & 1) != 0) ? x20 : 0));
         } else {
@@ -116,11 +117,11 @@ public:
         if (((vcall_0_1) & 1) != 0) {
             *(int32_t*)((char*)(x8) + 0x108) = 1;
             auto call_1_1 = sub_1276144(x8, 0, 1);
-            auto call_1_2 = sub_fe198c(this);
-            *(float*)((char*)(call_1_1) + 0x1a8) = *(float*)((char*)(call_1_2) + 0x1c8);
+            InfernoProps* props_1_2 = Get_InfernoProps_0xfe198c(this);
+            *(float*)((char*)(call_1_1) + 0x1a8) = props_1_2->PFTornadoDuration;
             x20 = (int64_t)(call_1_1);
             x21 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-            s8 = (float)(*(float*)((char*)(call_1_2) + 0x1c8));
+            s8 = (float)(props_1_2->PFTornadoDuration);
             if (x21 == 0) {
                 auto call_2_1 = operator_new@plt(104);
                 memset@plt(call_2_1, 0, 104);
@@ -129,14 +130,14 @@ public:
                 x21 = (int64_t)(call_2_1);
             }
             *(float*)((char*)(x20) + 0x19c) = (s8 + *(float*)((char*)(x21) + 0x24));
-            auto call_3_1 = sub_fe198c(this);
-            *(int32_t*)((char*)(x20) + 0x1c8) = ((int32_t)(*(int32_t*)((char*)(call_3_1) + 0x1cc)));
-            *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+            InfernoProps* props_3_1 = Get_InfernoProps_0xfe198c(this);
+            *(int32_t*)((char*)(x20) + 0x1c8) = ((int32_t)(props_3_1->CycloneZombieCap));
+            this->m_plant->m_currentPlantActionIdx = -1;
             goto loc_fe17f8;
         }
         auto call_4_1 = sub_1276144(x8, 0, 0);
-        auto call_4_2 = sub_fe198c(this);
-        *(int32_t*)((char*)(call_4_1) + 0x1a8) = ((int32_t)(*(int32_t*)((char*)(call_4_2) + 0x1c4)));
+        InfernoProps* props_4_2 = Get_InfernoProps_0xfe198c(this);
+        *(int32_t*)((char*)(call_4_1) + 0x1a8) = ((int32_t)(std::bit_cast<int32_t>(props_4_2->TornadoDuration)));
         x20 = (int64_t)(call_4_1);
         loc_fe17f8:
         return x20;
@@ -150,7 +151,7 @@ public:
         auto call_0_1 = sub_12718f0(this->m_plant);
         x0 = (int64_t)(call_0_1);
         if (((x0) & 1) == 0) {
-            x20 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c));
+            x20 = (int64_t)(this->m_plant->m_state);
             do {
                 if (((int32_t)x20) == 4) {
                     Plant_GetAnimRig_0x783f8c();
@@ -160,9 +161,9 @@ public:
                         props_4_1->vfunc_33();
                     }
                 }
-                bool cond_5 = (((int32_t)x20) != ((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))));
+                bool cond_5 = (((int32_t)x20) != ((int32_t)(this->m_plant->m_state)));
                 x0 = (int64_t)(this->m_plant);
-                x20 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))));
+                x20 = (int64_t)(((int32_t)(this->m_plant->m_state)));
             } while (cond_5);
         }
         return x0;
@@ -172,7 +173,7 @@ public:
     // vtable[40] @ 0xfe1af0 (20 bytes, 5 instructions)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
     virtual auto vfunc_40(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) != 11);
+        return (((int32_t)(this->m_plant->m_state)) != 11);
         // 0xfe1af0..0xfe1b04: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -180,7 +181,7 @@ public:
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PlantFramework_vfunc_41_0x7c8834(this);
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 11;
+        this->m_plant->m_state = 11;
         return call_0_1;
         // 0xfe1b04..0xfe1b30: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -189,7 +190,7 @@ public:
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
     virtual auto vfunc_42(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PlantFramework_vfunc_42_0x7c8cc4(this);
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 4;
+        this->m_plant->m_state = 4;
         return call_0_1;
         // 0xfe1b30..0xfe1b5c: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -202,60 +203,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x77b9d0 (104 bytes, 26 instructions, role=helper_d2, classCallers=11)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_77b9d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256fed0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256fed0) = call_1_1;
-            auto call_1_2 = sub_1123990();
-            call_1_1->vfunc_8("ComponentWarmingRadius", call_1_2, g_data_0x77baa0);
-            sub_77bae0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256fed0));
-        }
-        return x0;
-        // 0x77b9d0..0x77ba38: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x77bae0 (328 bytes, 82 instructions, role=helper_d3, classCallers=12)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_77bae0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("ComponentWarmingRadiusProps") + 0xb);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentWarmingRadiusProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                x19->vfunc_5(sp, g_data_0x77bc30, 0x180, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ComponentWarmingRadius";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x77bee4, 760, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0x77bae0..0x77bc28: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
     // helper @ 0x77d090 (44 bytes, 11 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_77d090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -364,7 +311,7 @@ public:
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
     static auto sub_e7231c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x20 = 0;
-        auto call_0_1 = sub_77b9d0(arg0);
+        auto call_0_1 = ComponentWarmingRadius_getRtClass_0x77b9d0(arg0);
         auto call_0_2 = sub_8ae4cc(call_0_1, 65, 0);
         RtWeakPtr_InitNull_0x14d90dc(sp);
         RtWeakPtr_CopyAssign_0x14d920c(sp, arg1);
@@ -375,28 +322,38 @@ public:
         // 0xe7231c..0xe723d8: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
-    // helper @ 0xfe0a8c (204 bytes, 51 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0xfe0e38 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    static auto sub_fe0a8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantInferno_getRtClass_0xfe0e38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "InfernoProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfe0b60, 464, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2588128));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2588128) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantInferno", call_1_2, &PlantInferno_construct_0xfe0f08);
+            PlantInferno_registerClass_0xfe0f70();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2588128));
         }
         return x0;
-        // 0xfe0a8c..0xfe0b58: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xfe0e38..0xfe0ea0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xfe0f70 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xfe0f08 (104 bytes, 26 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    static auto sub_fe0f70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantInferno_construct_0xfe0f08(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantInferno;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 16));
+        return call_0_1;
+        // 0xfe0f08..0xfe0f70: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xfe0f70 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto PlantInferno_registerClass_0xfe0f70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -405,7 +362,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantInferno";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfe1044, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantInferno_buildSymbols_0xfe1044, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -413,9 +370,69 @@ public:
         // 0xfe0f70..0xfe103c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xfe1044 (728 bytes, 182 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto PlantInferno_buildSymbols_0xfe1044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2588128));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x128) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantInferno", call_1_2, &PlantInferno_construct_0xfe0f08);
+            PlantInferno_registerClass_0xfe0f70();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x128));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x128));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x128) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantInferno", call_3_2, &PlantInferno_construct_0xfe0f08);
+            PlantInferno_registerClass_0xfe0f70();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x128));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_18 = 0;
+        local_18 = 30;
+        local_0 = 0;
+        local_10 = 0;
+        std::string sso_18 = "m_warmingRadius";
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x20) = 62;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_6_2) = *(__int128*)("RtWeakPtr<ComponentWarmingRadius>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("RtWeakPtr<ComponentWarmingRadius>") + 0x10);
+        *(uint8_t*)((char*)(call_6_2) + 0x21) = 0;
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_6_4 = sub_161b22c(arg0, &local_30);
+        auto vcall_6_5 = arg0->vfunc_10(3, call_6_4, 0);
+        x21 = (int64_t)(vcall_6_5);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto vcall_8_1 = ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 16, x21);
+        x0 = (int64_t)(vcall_8_1);
+        if (((local_0) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0xfe1044..0xfe131c: 182 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
+    }
+
     // helper @ 0xfe198c (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    auto sub_fe198c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_InfernoProps_0xfe198c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -423,63 +440,6 @@ public:
         }
         return x19;
         // 0xfe198c..0xfe1ae8: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x13bbb0c (176 bytes, 44 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13bbb0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25937c8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25937c8) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x25937b0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x7b0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("PowerPropertySheet", call_2_2, g_data_0x13ba1dc);
-                sub_13ba238();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x7b0));
-            }
-            ((auto(*)(...))(x22))(x19, "PowerPropsWarmingRadius", x2, g_data_0x13bbbc0);
-            sub_13bbc00();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25937c8));
-        }
-        return x0;
-        // 0x13bbb0c..0x13bbbbc: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x13bbc00 (224 bytes, 56 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13bbc00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("PowerPropsWarmingRadius") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("PowerPropsWarmingRadius");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13bbedc, 0x1c0, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x13bbc00..0x13bbce0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x2483098) ---

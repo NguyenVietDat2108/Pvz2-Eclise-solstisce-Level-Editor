@@ -25109,7 +25109,7 @@ auto sub_1676ac0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4f50));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a4f50) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("SoundBank", call_1_2, g_data_0x1676b38);
@@ -25152,7 +25152,7 @@ auto sub_1676b48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4f58));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a4f58) = call_1_1;
             auto call_1_2 = sub_1676ac0();
             auto vcall_1_3 = call_1_1->vfunc_8("WwiseSoundBank", call_1_2, g_data_0x1676c10);
@@ -25170,7 +25170,7 @@ auto Sexy_WwiseSoundBank_vfunc_0_0x1676bac(void* arg0 = nullptr, void* arg1 = nu
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4f58));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a4f58) = call_1_1;
             auto call_1_2 = sub_1676ac0();
             auto vcall_1_3 = call_1_1->vfunc_8("WwiseSoundBank", call_1_2, g_data_0x1676c10);
@@ -25682,13 +25682,13 @@ auto sub_1677608(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4f60));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a4f60) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a4f58));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_1631720();
+                auto call_2_1 = ResourceClass_construct_0x1631720();
                 *(int64_t*)((char*)(x23) + 0xf58) = call_2_1;
                 auto call_2_2 = sub_1676ac0();
                 auto vcall_2_3 = call_2_1->vfunc_8("WwiseSoundBank", call_2_2, g_data_0x1676c10);
@@ -25709,13 +25709,13 @@ auto Sexy_DecodedSoundbank_vfunc_0_0x16776b0(void* arg0 = nullptr, void* arg1 = 
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4f60));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a4f60) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a4f58));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_1631720();
+                auto call_2_1 = ResourceClass_construct_0x1631720();
                 *(int64_t*)((char*)(x23) + 0xf58) = call_2_1;
                 auto call_2_2 = sub_1676ac0();
                 auto vcall_2_3 = call_2_1->vfunc_8("WwiseSoundBank", call_2_2, g_data_0x1676c10);
@@ -35513,17 +35513,17 @@ auto sub_1682c64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_a0 = 0, local_b0 = 0, local_c8 = 0, local_d0 = 0;
         local_0 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1683ce0(this);
+        auto call_0_1 = sub_1683ce0(arg0);
         auto vcall_0_2 = call_0_1->vfunc_2();
         x0 = (int64_t)(vcall_0_2);
         if ((((int32_t)(x0)) & 1) != 0) {
-            x8 = (int64_t)(*(uint8_t*)((this + 0x8)));
-            x20 = (int64_t)((this + 0x8));
+            x8 = (int64_t)(*(uint8_t*)((arg0 + 0x8)));
+            x20 = (int64_t)((arg0 + 0x8));
             if ((((int32_t)(x8)) & 1) == 0) {
                 if (((uint64_t)(x8) >> 1) != 0) goto loc_1682cc0;
                 goto loc_1682e78;
             }
-            if (this->ptr_10 != 0) {
+            if (*(int64_t*)((char*)(arg0) + 0x10) != 0) {
                 loc_1682cc0:
                 auto call_5_1 = sub_19b6460(/* sret_x8= */ &local_18);
                 auto call_5_2 = EA_Nimble_Base_NimbleCppAgeComplianceService_getService@plt(/* sret_x8= */ &local_8);
@@ -35535,7 +35535,7 @@ auto sub_1682c64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(&local_80) + 0x8) = simd_insert_u64(0.0, 0, g_data_0x1682fb4);
                 local_50 = (int64_t)((v5_4 + 16));
                 local_20 = (int64_t)((v5_4 + 16));
-                local_c8 = (int64_t)(this);
+                local_c8 = (int64_t)(arg0);
                 local_d0 = (int64_t)(&local_b0);
                 *(__int128*)(&local_28) = simd_insert_u64(0.0, 0, g_data_0x1682fcc);
                 *(__int128*)(&local_58) = simd_insert_u64(0.0, 0, g_data_0x1682fc0);
@@ -35581,16 +35581,16 @@ auto sub_1682c64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 auto vcall_24_1 = ((auto(*)(...))(x8))(x0);
                 x0 = (int64_t)(vcall_24_1);
                 loc_1682e40:
-                if (this != 0) {
-                    x8 = (int64_t)((this + 8));
+                if (arg0 != 0) {
+                    x8 = (int64_t)((arg0 + 8));
                     loc_1682e4c: // loop header
                     uint64_t excl_27_1 = *(volatile uint64_t*)(x8);
                     *(volatile uint64_t*)(x8) = (excl_27_1 - 1);
                     x9 = (int64_t)(excl_27_1);
                     if (0 != 0) goto loc_1682e4c;
                     if (x9 == 0) {
-                        auto vcall_29_1 = this->vfunc_2() /* Sexy::NimbleSubsystem::vfunc_2 */;
-                        auto call_29_2 = std_shared_weak_count_release_weak@plt(this);
+                        auto vcall_29_1 = arg0->vfunc_2();
+                        auto call_29_2 = std_shared_weak_count_release_weak@plt(arg0);
                         x0 = (int64_t)(call_29_2);
                     }
                 }

@@ -40,30 +40,6 @@ public:
         // 0x137e354..0x137e3c4: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1381714 (132 bytes, 33 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1381714(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(arg0);
-        if (arg1 != 0) {
-            sub_1381714(arg0, *(int64_t*)(arg1));
-            sub_1381714(arg0, *(int64_t*)((char*)(arg1) + 0x8));
-            if ((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xf8))) & 1) != 0) {
-                operator_delete@plt(*(int64_t*)((char*)(arg1) + 0x108));
-            }
-            RtWeakPtr_Reset_0x14d9154((arg1 + 96));
-            RtWeakPtr_Reset_0x14d9154((arg1 + 72));
-            RtWeakPtr_Reset_0x14d9154((arg1 + 64));
-            if ((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x20))) & 1) != 0) {
-                operator_delete@plt(*(int64_t*)((char*)(arg1) + 0x30));
-            }
-            return operator_delete@plt(arg1);
-        }
-        return x0;
-        // 0x1381714..0x1381798: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (2 slots of 0x24c9f00) ---
     //   [0] 0x137e2e8  own implementation (rendered above); introduced by N4Sexy13LazySingletonI15SeedPacketUtilsEE
     //   [1] 0x137e354  own implementation (rendered above); introduced by N4Sexy13LazySingletonI15SeedPacketUtilsEE; deleting destructor (calls operator delete)

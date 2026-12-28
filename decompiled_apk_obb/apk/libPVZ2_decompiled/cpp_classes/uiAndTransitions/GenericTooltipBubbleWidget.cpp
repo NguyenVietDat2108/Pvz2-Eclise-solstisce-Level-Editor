@@ -104,7 +104,7 @@ public:
         // 0x125b838..0x125b988: 84 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1550d44 (312 bytes, 78 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x1550d44 (312 bytes, 78 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_1550d44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0;

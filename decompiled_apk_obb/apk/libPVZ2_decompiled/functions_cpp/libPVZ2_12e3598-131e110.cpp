@@ -103,15 +103,15 @@ template <typename T> inline T arm64_atomic_fetch_umin(T* p, T v) { T old = *p; 
 // @ 0x12e3598 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x134381c, 0x12e36c0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e3598(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Tutorial_getRtClass_0x12e3598(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590300) = call_1_1;
-            auto call_1_2 = sub_134381c();
-            auto vcall_1_3 = call_1_1->vfunc_8("ZombieAnimRig_Tutorial", call_1_2, g_data_0x12e3668);
-            auto call_1_4 = sub_12e36c0();
+            auto call_1_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+            auto vcall_1_3 = call_1_1->vfunc_8("ZombieAnimRig_Tutorial", call_1_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+            auto call_1_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         }
         return x0;
@@ -126,11 +126,11 @@ auto ZombieAnimRig_Tutorial_vfunc_0_0x12e3600(void* arg0 = nullptr, void* arg1 =
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590300) = call_1_1;
-            auto call_1_2 = sub_134381c();
-            auto vcall_1_3 = call_1_1->vfunc_8("ZombieAnimRig_Tutorial", call_1_2, g_data_0x12e3668);
-            auto call_1_4 = sub_12e36c0();
+            auto call_1_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+            auto vcall_1_3 = call_1_1->vfunc_8("ZombieAnimRig_Tutorial", call_1_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+            auto call_1_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         }
         return x0;
@@ -140,7 +140,7 @@ auto ZombieAnimRig_Tutorial_vfunc_0_0x12e3600(void* arg0 = nullptr, void* arg1 =
 // @ 0x12e3668 (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1343e0c, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e3668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Tutorial_construct_0x12e3668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(680);
         auto call_0_2 = sub_1343e0c();
@@ -158,7 +158,7 @@ auto sub_12e3668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12e36c0 (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e36c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Tutorial_registerClass_0x12e36c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -172,7 +172,7 @@ auto sub_12e36c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_1) = *(__int128*)("ZombieAnimRig_Tutorial");
                 local_f = (int64_t)(*(int64_t*)((char*)("ZombieAnimRig_Tutorial") + 0xe));
                 local_17 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12e3788, 680, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ZombieAnimRig_Tutorial_buildSymbols_0x12e3788, 680, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -201,27 +201,27 @@ auto ZombieAnimRig_Tutorial_vfunc_1_0x12e3780(void* arg0 = nullptr, void* arg1 =
 // @ 0x12e3788 (396 bytes, 99 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x134381c, 0x12e36c0, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e3788(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Tutorial_buildSymbols_0x12e3788(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590300) = call_1_1;
-            auto call_1_2 = sub_134381c();
-            auto vcall_1_3 = call_1_1->vfunc_8("ZombieAnimRig_Tutorial", call_1_2, g_data_0x12e3668);
-            auto call_1_4 = sub_12e36c0();
+            auto call_1_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+            auto vcall_1_3 = call_1_1->vfunc_8("ZombieAnimRig_Tutorial", call_1_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+            auto call_1_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590300) = call_3_1;
-            auto call_3_2 = sub_134381c();
-            auto vcall_3_3 = call_3_1->vfunc_8("ZombieAnimRig_Tutorial", call_3_2, g_data_0x12e3668);
-            auto call_3_4 = sub_12e36c0();
+            auto call_3_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+            auto vcall_3_3 = call_3_1->vfunc_8("ZombieAnimRig_Tutorial", call_3_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+            auto call_3_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -569,25 +569,25 @@ auto ZombieAnimRig_Tutorial_vfunc_77_0x12e3f44(void* arg0 = nullptr, void* arg1 
 // @ 0x12e413c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x134381c, 0x12e36c0, 0x12e4248
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e413c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialBirthday_getRtClass_0x12e413c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590520));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590520) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x300) = call_2_1;
-                auto call_2_2 = sub_134381c();
-                auto vcall_2_3 = call_2_1->vfunc_8("ZombieAnimRig_Tutorial", call_2_2, g_data_0x12e3668);
-                auto call_2_4 = sub_12e36c0();
+                auto call_2_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+                auto vcall_2_3 = call_2_1->vfunc_8("ZombieAnimRig_Tutorial", call_2_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+                auto call_2_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x300));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "ZombieAnimRig_TutorialBirthday", x2, g_data_0x12e41f0);
-            auto call_3_2 = sub_12e4248();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "ZombieAnimRig_TutorialBirthday", x2, &ZombieAnimRig_TutorialBirthday_construct_0x12e41f0);
+            auto call_3_2 = ZombieAnimRig_TutorialBirthday_registerClass_0x12e4248();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590520));
         }
         return x0;
@@ -598,14 +598,14 @@ auto sub_12e413c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: ZombieAnimRig_TutorialBirthday::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto ZombieAnimRig_TutorialBirthday_vfunc_0_0x12e41ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12e413c(this);
+        return ZombieAnimRig_TutorialBirthday_getRtClass_0x12e413c(this);
         // 0x12e41ec..0x12e41f0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12e41f0 (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1343e0c, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e41f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialBirthday_construct_0x12e41f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(680);
         auto call_0_2 = sub_1343e0c();
@@ -623,7 +623,7 @@ auto sub_12e41f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12e4248 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialBirthday_registerClass_0x12e4248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -640,7 +640,7 @@ auto sub_12e4248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("ZombieAnimRig_TutorialBirthday") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieAnimRig_TutorialBirthday");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12e4330, 680, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombieAnimRig_TutorialBirthday_buildSymbols_0x12e4330, 680, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -669,13 +669,13 @@ auto ZombieAnimRig_TutorialBirthday_vfunc_1_0x12e4328(void* arg0 = nullptr, void
 // @ 0x12e4330 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12e413c, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4330(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialBirthday_buildSymbols_0x12e4330(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12e413c(arg0);
+        auto call_0_1 = ZombieAnimRig_TutorialBirthday_getRtClass_0x12e413c(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12e413c();
+        auto call_0_3 = ZombieAnimRig_TutorialBirthday_getRtClass_0x12e413c();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("ZombieAnimRig_Tutorial");
@@ -792,25 +792,25 @@ auto ZombieAnimRig_TutorialBirthday_vfunc_55_0x12e459c(void* arg0 = nullptr, voi
 // @ 0x12e470c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x134381c, 0x12e36c0, 0x12e481c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e470c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSpring_getRtClass_0x12e470c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590598));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590598) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x300) = call_2_1;
-                auto call_2_2 = sub_134381c();
-                auto vcall_2_3 = call_2_1->vfunc_8("ZombieAnimRig_Tutorial", call_2_2, g_data_0x12e3668);
-                auto call_2_4 = sub_12e36c0();
+                auto call_2_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+                auto vcall_2_3 = call_2_1->vfunc_8("ZombieAnimRig_Tutorial", call_2_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+                auto call_2_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x300));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "ZombieAnimRig_TutorialSpring", x2, g_data_0x12e47c0);
-            auto call_3_2 = sub_12e481c();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "ZombieAnimRig_TutorialSpring", x2, &ZombieAnimRig_TutorialSpring_construct_0x12e47c0);
+            auto call_3_2 = ZombieAnimRig_TutorialSpring_registerClass_0x12e481c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590598));
         }
         return x0;
@@ -821,14 +821,14 @@ auto sub_12e470c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: ZombieAnimRig_TutorialSpring::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto ZombieAnimRig_TutorialSpring_vfunc_0_0x12e47bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12e470c(this);
+        return ZombieAnimRig_TutorialSpring_getRtClass_0x12e470c(this);
         // 0x12e47bc..0x12e47c0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12e47c0 (92 bytes, 23 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1343e0c, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e47c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSpring_construct_0x12e47c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(688);
         auto call_0_2 = sub_1343e0c();
@@ -847,7 +847,7 @@ auto sub_12e47c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12e481c (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e481c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSpring_registerClass_0x12e481c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -864,7 +864,7 @@ auto sub_12e481c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("ZombieAnimRig_TutorialSpring") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieAnimRig_TutorialSpring");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12e4904, 688, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombieAnimRig_TutorialSpring_buildSymbols_0x12e4904, 688, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -893,13 +893,13 @@ auto ZombieAnimRig_TutorialSpring_vfunc_1_0x12e48fc(void* arg0 = nullptr, void* 
 // @ 0x12e4904 (360 bytes, 90 instructions, sizeSource=fde)
 // calls: 0x12e470c, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSpring_buildSymbols_0x12e4904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_6 = 0, local_8 = 0, local_e = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12e470c(arg0);
+        auto call_0_1 = ZombieAnimRig_TutorialSpring_getRtClass_0x12e470c(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12e470c();
+        auto call_0_3 = ZombieAnimRig_TutorialSpring_getRtClass_0x12e470c();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("ZombieAnimRig_Tutorial");
@@ -1077,25 +1077,25 @@ auto ZombieAnimRig_TutorialSpring_vfunc_83_0x12e4cb8(void* arg0 = nullptr, void*
 // @ 0x12e4d90 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x134381c, 0x12e36c0, 0x12e4e9c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4d90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSummer_getRtClass_0x12e4d90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590610));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590610) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590300));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x300) = call_2_1;
-                auto call_2_2 = sub_134381c();
-                auto vcall_2_3 = call_2_1->vfunc_8("ZombieAnimRig_Tutorial", call_2_2, g_data_0x12e3668);
-                auto call_2_4 = sub_12e36c0();
+                auto call_2_2 = ZombieAnimRig_Basic_getRtClass_0x134381c();
+                auto vcall_2_3 = call_2_1->vfunc_8("ZombieAnimRig_Tutorial", call_2_2, &ZombieAnimRig_Tutorial_construct_0x12e3668);
+                auto call_2_4 = ZombieAnimRig_Tutorial_registerClass_0x12e36c0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x300));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "ZombieAnimRig_TutorialSummer", x2, g_data_0x12e4e44);
-            auto call_3_2 = sub_12e4e9c();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "ZombieAnimRig_TutorialSummer", x2, &ZombieAnimRig_TutorialSummer_construct_0x12e4e44);
+            auto call_3_2 = ZombieAnimRig_TutorialSummer_registerClass_0x12e4e9c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590610));
         }
         return x0;
@@ -1106,14 +1106,14 @@ auto sub_12e4d90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: ZombieAnimRig_TutorialSummer::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto ZombieAnimRig_TutorialSummer_vfunc_0_0x12e4e40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12e4d90(this);
+        return ZombieAnimRig_TutorialSummer_getRtClass_0x12e4d90(this);
         // 0x12e4e40..0x12e4e44: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12e4e44 (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1343e0c, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4e44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSummer_construct_0x12e4e44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(680);
         auto call_0_2 = sub_1343e0c();
@@ -1131,7 +1131,7 @@ auto sub_12e4e44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12e4e9c (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4e9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSummer_registerClass_0x12e4e9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -1148,7 +1148,7 @@ auto sub_12e4e9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("ZombieAnimRig_TutorialSummer") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieAnimRig_TutorialSummer");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12e4f84, 680, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombieAnimRig_TutorialSummer_buildSymbols_0x12e4f84, 680, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -1177,13 +1177,13 @@ auto ZombieAnimRig_TutorialSummer_vfunc_1_0x12e4f7c(void* arg0 = nullptr, void* 
 // @ 0x12e4f84 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12e4d90, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_TutorialSummer_buildSymbols_0x12e4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12e4d90(arg0);
+        auto call_0_1 = ZombieAnimRig_TutorialSummer_getRtClass_0x12e4d90(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12e4d90();
+        auto call_0_3 = ZombieAnimRig_TutorialSummer_getRtClass_0x12e4d90();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("ZombieAnimRig_Tutorial");
@@ -1305,11 +1305,11 @@ auto ZombieAnimRig_TutorialSummer_vfunc_75_0x12e51d8(void* arg0 = nullptr, void*
 auto ZombieAnimRig_Tutorial_vfunc_3_0x12e5318(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ZombieAnimRig;
         this->ptr_10 = (&vtable_ZombieAnimRig + 568);
-        if ((((int32_t)(this->u8_280)) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(this->ptr_290);
+        if ((((int32_t)(this->m_zombieType)) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(this->m_zombieType_data);
         }
-        if ((((int32_t)(this->u8_250)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_260);
+        if ((((int32_t)(this->m_groundTrackName)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->m_groundTrackName_data);
         }
         auto call_4_1 = PopAnimRig_vfunc_2_0x9d9ee8(this);
         return operator_delete@plt(this);
@@ -1362,11 +1362,11 @@ auto ZombieAnimRig_Tutorial_0x10_vfunc_1_0x12e53d0(void* arg0 = nullptr, void* a
 auto ZombieAnimRig_TutorialSpring_vfunc_3_0x12e5430(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ZombieAnimRig;
         this->ptr_10 = (&vtable_ZombieAnimRig + 568);
-        if ((((int32_t)(this->u8_280)) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(this->ptr_290);
+        if ((((int32_t)(this->m_zombieType)) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(this->m_zombieType_data);
         }
-        if ((((int32_t)(this->u8_250)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_260);
+        if ((((int32_t)(this->m_groundTrackName)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->m_groundTrackName_data);
         }
         auto call_4_1 = PopAnimRig_vfunc_2_0x9d9ee8(this);
         return operator_delete@plt(this);
@@ -1419,11 +1419,11 @@ auto ZombieAnimRig_TutorialSpring_0x10_vfunc_1_0x12e54e8(void* arg0 = nullptr, v
 auto ZombieAnimRig_TutorialBirthday_vfunc_3_0x12e5548(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ZombieAnimRig;
         this->ptr_10 = (&vtable_ZombieAnimRig + 568);
-        if ((((int32_t)(this->u8_280)) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(this->ptr_290);
+        if ((((int32_t)(this->m_zombieType)) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(this->m_zombieType_data);
         }
-        if ((((int32_t)(this->u8_250)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_260);
+        if ((((int32_t)(this->m_groundTrackName)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->m_groundTrackName_data);
         }
         auto call_4_1 = PopAnimRig_vfunc_2_0x9d9ee8(this);
         return operator_delete@plt(this);
@@ -1476,11 +1476,11 @@ auto ZombieAnimRig_TutorialBirthday_0x10_vfunc_1_0x12e5600(void* arg0 = nullptr,
 auto ZombieAnimRig_TutorialSummer_vfunc_3_0x12e5660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ZombieAnimRig;
         this->ptr_10 = (&vtable_ZombieAnimRig + 568);
-        if ((((int32_t)(this->u8_280)) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(this->ptr_290);
+        if ((((int32_t)(this->m_zombieType)) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(this->m_zombieType_data);
         }
-        if ((((int32_t)(this->u8_250)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_260);
+        if ((((int32_t)(this->m_groundTrackName)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->m_groundTrackName_data);
         }
         auto call_4_1 = PopAnimRig_vfunc_2_0x9d9ee8(this);
         return operator_delete@plt(this);
@@ -1529,7 +1529,7 @@ auto ZombieAnimRig_TutorialSummer_0x10_vfunc_1_0x12e5718(void* arg0 = nullptr, v
 // @ 0x12e5778 (24 bytes, 6 instructions, sizeSource=fde)
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto sub_12e5778(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_13e0 = 0;
+        this->SecurityGourdState = 0;
         return this->vfunc_19(0, 1) /* SecurityGourdModule::vfunc_19 */;
         // 0x12e5778..0x12e5790: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
@@ -2071,9 +2071,9 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
             if (((int32_t)x2) != 3) {
                 if (((int32_t)x2) != 1) goto loc_12e8be8;
                 auto call_4_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-                auto call_4_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_4_1, (this + 24), /* sret_x8= */ &local_70);
+                auto call_4_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_4_1, &this->m_targetZombie, /* sret_x8= */ &local_70);
                 auto call_4_3 = RtWeakPtr_IsNull_0x14d926c(&local_70);
-                x20 = (int64_t)((this + 24));
+                x20 = (int64_t)(&this->m_targetZombie);
                 x21 = (int64_t)(call_4_1);
                 if ((((int32_t)(call_4_3)) & 1) != 0) goto loc_12e6e6c;
                 auto call_5_1 = RtWeakPtr_GetTableId_0x14d9178(&local_70);
@@ -2141,8 +2141,8 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
             auto call_9_2 = sub_aa473c();
             auto call_9_3 = sub_ce4d8c();
             auto call_9_4 = sub_ab5e6c(call_9_3, 0);
-            auto call_9_5 = RtObjectIdMgr_GetInstance_0x14d925c((this + 24));
-            x20 = (int64_t)((this + 24));
+            auto call_9_5 = RtObjectIdMgr_GetInstance_0x14d925c(&this->m_targetZombie);
+            x20 = (int64_t)(&this->m_targetZombie);
             if ((((int32_t)(call_9_5)) & 1) == 0) goto loc_12e83b4;
             auto call_10_1 = RtObjectIdMgr_GetInstance_0x14ead90();
             auto call_10_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_10_1, x20, /* sret_x8= */ &local_70);
@@ -2244,7 +2244,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         loc_12e6474:
         if (((int32_t)x2) == 1) {
             auto call_20_1 = sub_ce4d8c();
-            auto call_20_2 = sub_1230edc();
+            auto call_20_2 = Effect_PopAnim_getRtClass_0x1230edc();
             auto call_20_3 = sub_aa1efc(call_20_1, call_20_2);
             auto call_20_4 = RtWeakPtr_InitNull_0x14d90dc(&local_68);
             auto call_20_5 = RtWeakPtr_CopyAssign_0x14d920c(&local_68, (call_20_3 + 8));
@@ -2360,7 +2360,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
             loc_12e6788:
             auto call_47_1 = RtWeakPtr_Reset_0x14d9154(&local_70);
             auto call_47_2 = RtWeakPtr_InitNull_0x14d90dc(&local_8);
-            auto call_47_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 8));
+            auto call_47_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->m_thisPtr);
             auto call_47_4 = sub_14d90fc(&local_10, &local_8);
             local_70 = (int64_t)(0);
             local_78 = (int64_t)(0);
@@ -2554,9 +2554,9 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         if (((int32_t)x2) != 2) {
             if (((int32_t)x2) != 1) goto loc_12e8be8;
             auto call_25_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-            auto call_25_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_25_1, (this + 24), /* sret_x8= */ &local_70);
+            auto call_25_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_25_1, &this->m_targetZombie, /* sret_x8= */ &local_70);
             auto call_25_3 = RtWeakPtr_IsNull_0x14d926c(&local_70);
-            x20 = (int64_t)((this + 24));
+            x20 = (int64_t)(&this->m_targetZombie);
             x21 = (int64_t)(call_25_1);
             if ((((int32_t)(call_25_3)) & 1) != 0) goto loc_12e6ed8;
             auto call_26_1 = RtWeakPtr_GetTableId_0x14d9178(&local_70);
@@ -2579,11 +2579,11 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_13e8); // 0x12e6cf4
         if (*(float*)((char*)(x20) + 0x24) > this->f32_13e8) {
             if (((int32_t)(*(uint8_t*)((char*)(this) + 5124))) != 0) {
-                x1 = (int64_t)(this->i32_13e0);
+                x1 = (int64_t)(this->SecurityGourdState);
                 if (((int32_t)(x1)) != -1) {
                     auto vcall_94_1 = this->vfunc_19(x1, 3) /* SecurityGourdModule::vfunc_19 */;
                 }
-                this->i32_13e0 = 3;
+                this->SecurityGourdState = 3;
                 auto vcall_95_1 = this->vfunc_19(3, 1) /* SecurityGourdModule::vfunc_19 */;
                 x0 = (int64_t)(vcall_95_1);
             }
@@ -2602,9 +2602,9 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_13e4); // 0x12e6de4
         if (*(float*)((char*)(x20) + 0x24) >= this->f32_13e4) {
             auto call_102_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-            auto call_102_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_102_1, (this + 24), /* sret_x8= */ &local_70);
+            auto call_102_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_102_1, &this->m_targetZombie, /* sret_x8= */ &local_70);
             auto call_102_3 = RtWeakPtr_IsNull_0x14d926c(&local_70);
-            x20 = (int64_t)((this + 24));
+            x20 = (int64_t)(&this->m_targetZombie);
             x21 = (int64_t)(call_102_1);
             if ((((int32_t)(call_102_3)) & 1) == 0) {
                 auto call_103_1 = RtWeakPtr_GetTableId_0x14d9178(&local_70);
@@ -2699,11 +2699,11 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_13e8); // 0x12e8b94
         if (*(float*)((char*)(x20) + 0x24) >= this->f32_13e8) {
             if (((int32_t)(*(uint8_t*)((char*)(this) + 5124))) != 0) {
-                x1 = (int64_t)(this->i32_13e0);
+                x1 = (int64_t)(this->SecurityGourdState);
                 if (((int32_t)(x1)) != -1) {
                     auto vcall_371_1 = this->vfunc_19(x1, 3) /* SecurityGourdModule::vfunc_19 */;
                 }
-                this->i32_13e0 = 4;
+                this->SecurityGourdState = 4;
                 auto vcall_372_1 = this->vfunc_19(4, 1) /* SecurityGourdModule::vfunc_19 */;
                 x0 = (int64_t)(vcall_372_1);
             }
@@ -2735,7 +2735,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         s8 = (float)(((((int32_t)(*(int32_t*)((char*)(x21) + 0x70))) == 2) ? -10.0f : 0.0f)); // 0x12e6ff0
         auto call_120_2 = RtWeakPtr_Reset_0x14d9154(&local_60, 0.0f, -10.0f);
         auto call_120_3 = sub_ce4d8c();
-        auto call_120_4 = sub_1230edc();
+        auto call_120_4 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_120_5 = sub_aa1efc(call_120_3, call_120_4);
         auto call_120_6 = RtWeakPtr_InitNull_0x14d90dc(&local_68);
         auto call_120_7 = RtWeakPtr_CopyAssign_0x14d920c(&local_68, (call_120_5 + 8));
@@ -2878,7 +2878,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         loc_12e7390:
         auto call_152_1 = RtWeakPtr_Reset_0x14d9154(&local_70);
         auto call_152_2 = RtWeakPtr_InitNull_0x14d90dc(&local_48);
-        auto call_152_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_48, (this + 8));
+        auto call_152_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_48, &this->m_thisPtr);
         auto call_152_4 = sub_14d90fc(&local_50, &local_48);
         local_70 = (int64_t)(0);
         local_78 = (int64_t)(0);
@@ -2945,7 +2945,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         auto call_166_1 = RtWeakPtr_Reset_0x14d9154(&local_70);
         auto call_166_2 = sub_ac5370(x21, 1);
         auto call_166_3 = sub_ce4d8c();
-        auto call_166_4 = sub_1230edc();
+        auto call_166_4 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_166_5 = sub_aa1efc(call_166_3, call_166_4);
         auto call_166_6 = RtWeakPtr_InitNull_0x14d90dc(&local_68);
         auto call_166_7 = RtWeakPtr_CopyAssign_0x14d920c(&local_68, (call_166_5 + 8));
@@ -3125,7 +3125,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         auto vcall_202_2 = x22->vfunc_44();
         *(int32_t*)((char*)(x21) + 0x1c) = ((int32_t)((((int32_t)(vcall_202_2)) + 1)));
         auto call_202_3 = sub_ce4d8c();
-        auto call_202_4 = sub_1230edc();
+        auto call_202_4 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_202_5 = sub_aa1efc(call_202_3, call_202_4);
         auto call_202_6 = RtWeakPtr_InitNull_0x14d90dc(&local_68);
         auto call_202_7 = RtWeakPtr_CopyAssign_0x14d920c(&local_68, (call_202_5 + 8));
@@ -3333,7 +3333,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
             loc_12e83dc:
             auto call_299_1 = RtWeakPtr_Reset_0x14d9154(&local_40);
             auto call_299_2 = sub_ce4d8c();
-            auto call_299_3 = sub_1230edc();
+            auto call_299_3 = Effect_PopAnim_getRtClass_0x1230edc();
             auto call_299_4 = sub_aa1efc(call_299_2, call_299_3);
             auto call_299_5 = RtWeakPtr_InitNull_0x14d90dc(&local_68);
             auto call_299_6 = RtWeakPtr_CopyAssign_0x14d920c(&local_68, (call_299_4 + 8));
@@ -3363,7 +3363,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         loc_12e7d30:
         auto call_236_1 = RtWeakPtr_Reset_0x14d9154(&local_70);
         auto call_236_2 = RtWeakPtr_InitNull_0x14d90dc(&local_18);
-        auto call_236_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_18, (this + 8));
+        auto call_236_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_18, &this->m_thisPtr);
         auto call_236_4 = sub_14d90fc(&local_20, &local_18);
         local_70 = (int64_t)(44);
         *(__int128*)(&local_71) = *(__int128*)("onVineUpEffectComplete");
@@ -3514,7 +3514,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         this->f32_13e4 = (*(float*)((char*)(x20) + 0x24) + 0.05f);
         this->f32_13e8 = ((*(float*)((char*)(x20) + 0x24) + 0.05f) + 1.0f);
         auto call_275_1 = RtObjectIdMgr_GetInstance_0x14ead90(((*(float*)((char*)(x20) + 0x24) + 0.05f) + 1.0f), 0.05f, 1.0f);
-        auto call_275_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_275_1, (this + 24), /* sret_x8= */ &local_70);
+        auto call_275_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_275_1, &this->m_targetZombie, /* sret_x8= */ &local_70);
         auto call_275_3 = RtWeakPtr_IsNull_0x14d926c(&local_70);
         x20 = (int64_t)(call_275_1);
         if ((((int32_t)(call_275_3)) & 1) == 0) {
@@ -3681,7 +3681,7 @@ auto SecurityGourdModule_vfunc_19_0x12e62cc(void* arg0 = nullptr, void* arg1 = n
         loc_12e86f4:
         auto call_325_1 = RtWeakPtr_Reset_0x14d9154(&local_70);
         auto call_325_2 = RtWeakPtr_InitNull_0x14d90dc(&local_30);
-        auto call_325_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_30, (this + 8));
+        auto call_325_3 = RtWeakPtr_CopyAssign_0x14d920c(&local_30, &this->m_thisPtr);
         auto call_325_4 = sub_14d90fc(&local_38, &local_30);
         local_70 = (int64_t)(0);
         local_78 = (int64_t)(0);
@@ -4404,15 +4404,15 @@ auto sub_12e921c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12e9238 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e9238(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorTabbedInterface_getRtClass_0x12e9238(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590778) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorTabbedInterface", call_1_2, g_data_0x12e9308);
-            auto call_1_4 = sub_12e9348();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorTabbedInterface", call_1_2, &AdaptorTabbedInterface_construct_0x12e9308);
+            auto call_1_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         }
         return x0;
@@ -4427,11 +4427,11 @@ auto AdaptorTabbedInterface_vfunc_0_0x12e92a0(void* arg0 = nullptr, void* arg1 =
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590778) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorTabbedInterface", call_1_2, g_data_0x12e9308);
-            auto call_1_4 = sub_12e9348();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorTabbedInterface", call_1_2, &AdaptorTabbedInterface_construct_0x12e9308);
+            auto call_1_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         }
         return x0;
@@ -4441,7 +4441,7 @@ auto AdaptorTabbedInterface_vfunc_0_0x12e92a0(void* arg0 = nullptr, void* arg1 =
 // @ 0x12e9308 (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x12e95a0, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e9308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorTabbedInterface_construct_0x12e9308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(416);
         auto call_0_2 = sub_12e95a0();
@@ -4457,7 +4457,7 @@ auto sub_12e9308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12e9348 (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e9348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorTabbedInterface_registerClass_0x12e9348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -4471,7 +4471,7 @@ auto sub_12e9348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_1) = *(__int128*)("AdaptorTabbedInterface");
                 local_f = (int64_t)(*(int64_t*)((char*)("AdaptorTabbedInterface") + 0xe));
                 local_17 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12e9410, 416, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &AdaptorTabbedInterface_buildSymbols_0x12e9410, 416, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -4500,27 +4500,27 @@ auto AdaptorTabbedInterface_vfunc_1_0x12e9408(void* arg0 = nullptr, void* arg1 =
 // @ 0x12e9410 (400 bytes, 100 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12e9410(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorTabbedInterface_buildSymbols_0x12e9410(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590778) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorTabbedInterface", call_1_2, g_data_0x12e9308);
-            auto call_1_4 = sub_12e9348();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorTabbedInterface", call_1_2, &AdaptorTabbedInterface_construct_0x12e9308);
+            auto call_1_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590778) = call_3_1;
-            auto call_3_2 = sub_81bcec();
-            auto vcall_3_3 = call_3_1->vfunc_8("AdaptorTabbedInterface", call_3_2, g_data_0x12e9308);
-            auto call_3_4 = sub_12e9348();
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_3_3 = call_3_1->vfunc_8("AdaptorTabbedInterface", call_3_2, &AdaptorTabbedInterface_construct_0x12e9308);
+            auto call_3_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -5131,25 +5131,25 @@ auto AdaptorTabbedInterface_vfunc_41_0x12ea184(void* arg0 = nullptr, void* arg1 
 // @ 0x12ea1a4 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348, 0x12ea2bc
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea1a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590780));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590780) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                auto call_2_4 = sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                auto call_2_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorJoustTabbedInterface", x2, g_data_0x12ea258);
-            auto call_3_2 = sub_12ea2bc();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorJoustTabbedInterface", x2, &AdaptorJoustTabbedInterface_construct_0x12ea258);
+            auto call_3_2 = AdaptorJoustTabbedInterface_registerClass_0x12ea2bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590780));
         }
         return x0;
@@ -5160,14 +5160,14 @@ auto sub_12ea1a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: AdaptorJoustTabbedInterface::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto AdaptorJoustTabbedInterface_vfunc_0_0x12ea254(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12ea1a4(this);
+        return AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4(this);
         // 0x12ea254..0x12ea258: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12ea258 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x531190, 0x12e95a0, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea258(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustTabbedInterface_construct_0x12ea258(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(416);
         auto call_0_2 = sub_12e95a0();
@@ -5186,7 +5186,7 @@ auto sub_12ea258(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12ea2bc (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea2bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustTabbedInterface_registerClass_0x12ea2bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -5203,7 +5203,7 @@ auto sub_12ea2bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("AdaptorJoustTabbedInterface") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustTabbedInterface");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12ea3a4, 416, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustTabbedInterface_buildSymbols_0x12ea3a4, 416, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -5232,13 +5232,13 @@ auto AdaptorJoustTabbedInterface_vfunc_1_0x12ea39c(void* arg0 = nullptr, void* a
 // @ 0x12ea3a4 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12ea1a4, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea3a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustTabbedInterface_buildSymbols_0x12ea3a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12ea1a4(arg0);
+        auto call_0_1 = AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12ea1a4();
+        auto call_0_3 = AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("AdaptorTabbedInterface");
@@ -5307,25 +5307,25 @@ auto AdaptorJoustTabbedInterface_vfunc_98_0x12ea498(void* arg0 = nullptr, void* 
 // @ 0x12ea588 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348, 0x12ea67c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea588(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590788));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590788) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                auto call_2_4 = sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                auto call_2_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorPerkLibraryTabbedDialog", x2, g_data_0x12ea63c);
-            auto call_3_2 = sub_12ea67c();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorPerkLibraryTabbedDialog", x2, &AdaptorPerkLibraryTabbedDialog_construct_0x12ea63c);
+            auto call_3_2 = AdaptorPerkLibraryTabbedDialog_registerClass_0x12ea67c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590788));
         }
         return x0;
@@ -5336,14 +5336,14 @@ auto sub_12ea588(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: AdaptorPerkLibraryTabbedDialog::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto AdaptorPerkLibraryTabbedDialog_vfunc_0_0x12ea638(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12ea588(this);
+        return AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588(this);
         // 0x12ea638..0x12ea63c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12ea63c (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x12ea94c, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea63c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorPerkLibraryTabbedDialog_construct_0x12ea63c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(416);
         auto call_0_2 = sub_12ea94c();
@@ -5359,7 +5359,7 @@ auto sub_12ea63c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12ea67c (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea67c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorPerkLibraryTabbedDialog_registerClass_0x12ea67c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -5376,7 +5376,7 @@ auto sub_12ea67c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("AdaptorPerkLibraryTabbedDialog") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorPerkLibraryTabbedDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12ea764, 416, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorPerkLibraryTabbedDialog_buildSymbols_0x12ea764, 416, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -5405,13 +5405,13 @@ auto AdaptorPerkLibraryTabbedDialog_vfunc_1_0x12ea75c(void* arg0 = nullptr, void
 // @ 0x12ea764 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12ea588, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ea764(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorPerkLibraryTabbedDialog_buildSymbols_0x12ea764(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12ea588(arg0);
+        auto call_0_1 = AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12ea588();
+        auto call_0_3 = AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("AdaptorTabbedInterface");
@@ -5619,25 +5619,25 @@ auto AdaptorPerkLibraryTabbedDialog_0xc0_vfunc_1_0x12eabdc(void* arg0 = nullptr,
 // @ 0x12eac04 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348, 0x12eacf8
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12eac04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorCalendarTabbedDialog_getRtClass_0x12eac04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590880));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590880) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                auto call_2_4 = sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                auto call_2_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorCalendarTabbedDialog", x2, g_data_0x12eacb8);
-            auto call_3_2 = sub_12eacf8();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorCalendarTabbedDialog", x2, &AdaptorCalendarTabbedDialog_construct_0x12eacb8);
+            auto call_3_2 = AdaptorCalendarTabbedDialog_registerClass_0x12eacf8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590880));
         }
         return x0;
@@ -5648,14 +5648,14 @@ auto sub_12eac04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: AdaptorCalendarTabbedDialog::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto AdaptorCalendarTabbedDialog_vfunc_0_0x12eacb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12eac04(this);
+        return AdaptorCalendarTabbedDialog_getRtClass_0x12eac04(this);
         // 0x12eacb4..0x12eacb8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12eacb8 (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x12eaed4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12eacb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorCalendarTabbedDialog_construct_0x12eacb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(464);
         auto call_0_2 = sub_12eaed4();
@@ -5671,7 +5671,7 @@ auto sub_12eacb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12eacf8 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12eacf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorCalendarTabbedDialog_registerClass_0x12eacf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -5688,7 +5688,7 @@ auto sub_12eacf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("AdaptorCalendarTabbedDialog") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorCalendarTabbedDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12eade0, 464, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorCalendarTabbedDialog_buildSymbols_0x12eade0, 464, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -5717,13 +5717,13 @@ auto AdaptorCalendarTabbedDialog_vfunc_1_0x12eadd8(void* arg0 = nullptr, void* a
 // @ 0x12eade0 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12eac04, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12eade0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorCalendarTabbedDialog_buildSymbols_0x12eade0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12eac04(arg0);
+        auto call_0_1 = AdaptorCalendarTabbedDialog_getRtClass_0x12eac04(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12eac04();
+        auto call_0_3 = AdaptorCalendarTabbedDialog_getRtClass_0x12eac04();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("AdaptorTabbedInterface");
@@ -7086,25 +7086,25 @@ auto AdaptorCalendarTabbedDialog_vfunc_103_0x12ec2b8(void* arg0 = nullptr, void*
 // @ 0x12ecb2c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348, 0x12ecc20
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ecb2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorQuestTabbedDialog_getRtClass_0x12ecb2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590978));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590978) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                auto call_2_4 = sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                auto call_2_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorQuestTabbedDialog", x2, g_data_0x12ecbe0);
-            auto call_3_2 = sub_12ecc20();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorQuestTabbedDialog", x2, &AdaptorQuestTabbedDialog_construct_0x12ecbe0);
+            auto call_3_2 = AdaptorQuestTabbedDialog_registerClass_0x12ecc20();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590978));
         }
         return x0;
@@ -7115,14 +7115,14 @@ auto sub_12ecb2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: AdaptorQuestTabbedDialog::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto AdaptorQuestTabbedDialog_vfunc_0_0x12ecbdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12ecb2c(this);
+        return AdaptorQuestTabbedDialog_getRtClass_0x12ecb2c(this);
         // 0x12ecbdc..0x12ecbe0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12ecbe0 (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x12ecdfc, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ecbe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorQuestTabbedDialog_construct_0x12ecbe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(544);
         auto call_0_2 = sub_12ecdfc();
@@ -7138,7 +7138,7 @@ auto sub_12ecbe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12ecc20 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ecc20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorQuestTabbedDialog_registerClass_0x12ecc20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -7155,7 +7155,7 @@ auto sub_12ecc20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("AdaptorQuestTabbedDialog") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorQuestTabbedDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12ecd08, 544, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorQuestTabbedDialog_buildSymbols_0x12ecd08, 544, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -7184,13 +7184,13 @@ auto AdaptorQuestTabbedDialog_vfunc_1_0x12ecd00(void* arg0 = nullptr, void* arg1
 // @ 0x12ecd08 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12ecb2c, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ecd08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorQuestTabbedDialog_buildSymbols_0x12ecd08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12ecb2c(arg0);
+        auto call_0_1 = AdaptorQuestTabbedDialog_getRtClass_0x12ecb2c(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12ecb2c();
+        auto call_0_3 = AdaptorQuestTabbedDialog_getRtClass_0x12ecb2c();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("AdaptorTabbedInterface");
@@ -7555,8 +7555,9 @@ auto sub_12ed55c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x15 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x26 = 0, x27 = 0, x28 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
+        auto v0_1 = (((int64_t)((*(int64_t*)((char*)(arg0) + 0x1a8) - *(int64_t*)((char*)(arg0) + 0x1a0))) >> 3) * 0xaaaaaaaaaaaaaaab);
         x26 = (int64_t)(((int32_t)(arg1)));
-        if ((uint64_t)((((int64_t)((this->ptr_1a8 - this->ptr_1a0)) >> 3) * 0xaaaaaaaaaaaaaaab)) > (uint64_t)(x26)) {
+        if ((uint64_t)(v0_1) > (uint64_t)(x26)) {
             local_8 = (int64_t)((&local_10 | 1));
             local_0 = (int64_t)(&vtable_ObjectTypeDirectory_QuestTabCategoryData);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2574880));
@@ -7635,13 +7636,13 @@ auto sub_12ed55c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 loc_12ed76c:
                 *(uint8_t*)((char*)(x23) + x21) = 0;
             }
-            auto v20_1 = (((((int32_t)(*(uint8_t*)((this->ptr_1a0 + (x26 * 24))))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((this->ptr_1a0 + (x26 * 24)))) >> 1) : *(int64_t*)((char*)((this->ptr_1a0 + (x26 * 24))) + 0x8));
+            auto v20_1 = (((((int32_t)(*(uint8_t*)((*(int64_t*)((char*)(arg0) + 0x1a0) + (x26 * 24))))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((*(int64_t*)((char*)(arg0) + 0x1a0) + (x26 * 24)))) >> 1) : *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x1a0) + (x26 * 24))) + 0x8));
             x2 = (int64_t)((((((int32_t)(local_10)) & 1) == 0) ? ((uint64_t)(local_10) >> 1) : local_18));
             x8 = (int64_t)(local_10);
             x9 = (int64_t)(((uint64_t)(local_10) >> 1));
-            x10 = (int64_t)(this->ptr_1a0);
-            x11 = (int64_t)((this->ptr_1a0 + (x26 * 24)));
-            x12 = (int64_t)(*(uint8_t*)((this->ptr_1a0 + (x26 * 24))));
+            x10 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x1a0));
+            x11 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x1a0) + (x26 * 24)));
+            x12 = (int64_t)(*(uint8_t*)((*(int64_t*)((char*)(arg0) + 0x1a0) + (x26 * 24))));
             x15 = (int64_t)(24);
             if (x2 == v20_1) {
                 x1 = (int64_t)((((((int32_t)x12) & 1) != 0) ? *(int64_t*)((char*)((x10 + (x26 * x15))) + 0x10) : (x11 + 1)));
@@ -7809,15 +7810,15 @@ auto sub_12edab0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
         int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        x0 = (int64_t)(this);
-        if (x0->ptr_1a8 != x0->ptr_1a0) {
+        x0 = (int64_t)(arg0);
+        if (*(int64_t*)((char*)(x0) + 0x1a8) != *(int64_t*)((char*)(x0) + 0x1a0)) {
             x20 = (int64_t)(0);
             x21 = (int64_t)(g_data_0x25909c8);
             x22 = (int64_t)(g_data_0x2590980);
             x23 = (int64_t)("%d");
             x26 = (int64_t)(0xaaaaaaaaaaaaaaab);
             loc_12edb0c: // loop header
-            auto call_2_1 = sub_12ed55c(this, ((int32_t)x20));
+            auto call_2_1 = sub_12ed55c(arg0, ((int32_t)x20));
             x0 = (int64_t)(call_2_1);
             if (x0 != 0) {
                 auto call_3_1 = sub_12edc30(x0, x0);
@@ -7825,10 +7826,10 @@ auto sub_12edab0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             } else {
                 x24 = (int64_t)(0);
             }
-            auto call_5_1 = sub_81cc84(this, x22, (((int32_t)x24) > 0));
+            auto call_5_1 = sub_81cc84(arg0, x22, (((int32_t)x24) > 0));
             auto call_5_2 = sub_14d5764(x23, ((int32_t)x24), /* sret_x8= */ &local_8);
             auto call_5_3 = sub_14cfd1c(&local_8, /* sret_x8= */ &local_20);
-            auto call_5_4 = sub_81c924(this, x21, &local_20);
+            auto call_5_4 = sub_81c924(arg0, x21, &local_20);
             x0 = (int64_t)(call_5_4);
             if ((((int32_t)(local_20)) & 1) != 0) {
                 auto call_6_1 = operator_delete@plt(local_30);
@@ -7841,7 +7842,7 @@ auto sub_12edab0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             x20 = (int64_t)((x20 + 1));
             x21 = (int64_t)((x21 + 24));
             x22 = (int64_t)((x22 + 24));
-            if ((uint64_t)((((int64_t)((this->ptr_1a8 - this->ptr_1a0)) >> 3) * x26)) > (uint64_t)(x20)) goto loc_12edb0c;
+            if ((uint64_t)((((int64_t)((*(int64_t*)((char*)(arg0) + 0x1a8) - *(int64_t*)((char*)(arg0) + 0x1a0))) >> 3) * x26)) > (uint64_t)(x20)) goto loc_12edb0c;
         }
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_38) { __stack_chk_fail@plt(); }
         return x0;
@@ -8986,7 +8987,7 @@ auto sub_12ef274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             auto vcall_1_1 = arg1->vfunc_0();
             x0 = (int64_t)(vcall_1_1);
             if (x0 != 0) {
-                auto call_2_1 = sub_7229e4();
+                auto call_2_1 = ChosenZombiesKillCountQuest_getRtClass_0x7229e4();
                 auto vcall_2_2 = arg1->vfunc_4(call_2_1);
                 if ((((int32_t)(vcall_2_2)) & 1) != 0) {
                     auto vcall_3_1 = arg1->vfunc_43();
@@ -9560,25 +9561,25 @@ auto AdaptorQuestTabbedDialog_vfunc_37_0x12efed4(void* arg0 = nullptr, void* arg
 // @ 0x12eff74 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12e9348, 0x12f0068
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12eff74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorThymedEventTabbedDialog_getRtClass_0x12eff74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590a10));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590a10) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                auto call_2_4 = sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                auto vcall_2_3 = call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                auto call_2_4 = AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorThymedEventTabbedDialog", x2, g_data_0x12f0028);
-            auto call_3_2 = sub_12f0068();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "AdaptorThymedEventTabbedDialog", x2, &AdaptorThymedEventTabbedDialog_construct_0x12f0028);
+            auto call_3_2 = AdaptorThymedEventTabbedDialog_registerClass_0x12f0068();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590a10));
         }
         return x0;
@@ -9589,14 +9590,14 @@ auto sub_12eff74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: AdaptorThymedEventTabbedDialog::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto AdaptorThymedEventTabbedDialog_vfunc_0_0x12f0024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12eff74(this);
+        return AdaptorThymedEventTabbedDialog_getRtClass_0x12eff74(this);
         // 0x12f0024..0x12f0028: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x12f0028 (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x12f0244, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f0028(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorThymedEventTabbedDialog_construct_0x12f0028(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(0x1e0);
         auto call_0_2 = sub_12f0244();
@@ -9612,7 +9613,7 @@ auto sub_12f0028(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f0068 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f0068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorThymedEventTabbedDialog_registerClass_0x12f0068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -9629,7 +9630,7 @@ auto sub_12f0068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("AdaptorThymedEventTabbedDialog") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorThymedEventTabbedDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12f0150, 0x1e0, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorThymedEventTabbedDialog_buildSymbols_0x12f0150, 0x1e0, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -9658,13 +9659,13 @@ auto AdaptorThymedEventTabbedDialog_vfunc_1_0x12f0148(void* arg0 = nullptr, void
 // @ 0x12f0150 (244 bytes, 61 instructions, sizeSource=fde)
 // calls: 0x12eff74, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f0150(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorThymedEventTabbedDialog_buildSymbols_0x12f0150(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_12eff74(arg0);
+        auto call_0_1 = AdaptorThymedEventTabbedDialog_getRtClass_0x12eff74(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_12eff74();
+        auto call_0_3 = AdaptorThymedEventTabbedDialog_getRtClass_0x12eff74();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         local_0 = (int64_t)(44);
         *(__int128*)(&local_1) = *(__int128*)("AdaptorTabbedInterface");
@@ -10141,7 +10142,7 @@ auto sub_12f0a40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         auto call_0_7 = sub_5beed8(&local_18, 1);
         x20 = (int64_t)(call_0_7);
         if (x20 != 0) {
-            auto call_1_1 = sub_1256c44();
+            auto call_1_1 = EnergyBank_getRtClass_0x1256c44();
             auto vcall_1_2 = x20->vfunc_4(call_1_1);
             x8 = (int64_t)((((((int32_t)(vcall_1_2)) & 1) != 0) ? x20 : 0));
         } else {
@@ -10986,15 +10987,15 @@ auto sub_12f1b00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f1b20 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xa3da7c, 0x12f1c54
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f1b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EASquaredPennyFuelBankButton_getRtClass_0x12f1b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590a78) = call_1_1;
-            auto call_1_2 = sub_a3da7c();
-            auto vcall_1_3 = call_1_1->vfunc_8("EASquaredPennyFuelBankButton", call_1_2, g_data_0x12f1bf0);
-            auto call_1_4 = sub_12f1c54();
+            auto call_1_2 = EASquaredBankButton_getRtClass_0xa3da7c();
+            auto vcall_1_3 = call_1_1->vfunc_8("EASquaredPennyFuelBankButton", call_1_2, &EASquaredPennyFuelBankButton_construct_0x12f1bf0);
+            auto call_1_4 = EASquaredPennyFuelBankButton_registerClass_0x12f1c54();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         }
         return x0;
@@ -11009,11 +11010,11 @@ auto EASquaredPennyFuelBankButton_vfunc_0_0x12f1b88(void* arg0 = nullptr, void* 
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590a78) = call_1_1;
-            auto call_1_2 = sub_a3da7c();
-            auto vcall_1_3 = call_1_1->vfunc_8("EASquaredPennyFuelBankButton", call_1_2, g_data_0x12f1bf0);
-            auto call_1_4 = sub_12f1c54();
+            auto call_1_2 = EASquaredBankButton_getRtClass_0xa3da7c();
+            auto vcall_1_3 = call_1_1->vfunc_8("EASquaredPennyFuelBankButton", call_1_2, &EASquaredPennyFuelBankButton_construct_0x12f1bf0);
+            auto call_1_4 = EASquaredPennyFuelBankButton_registerClass_0x12f1c54();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         }
         return x0;
@@ -11023,7 +11024,7 @@ auto EASquaredPennyFuelBankButton_vfunc_0_0x12f1b88(void* arg0 = nullptr, void* 
 // @ 0x12f1bf0 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x531190, 0xa3dde8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f1bf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EASquaredPennyFuelBankButton_construct_0x12f1bf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(552);
         auto call_0_2 = sub_a3dde8();
@@ -11042,7 +11043,7 @@ auto sub_12f1bf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f1c54 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f1c54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EASquaredPennyFuelBankButton_registerClass_0x12f1c54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -11059,7 +11060,7 @@ auto sub_12f1c54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("EASquaredPennyFuelBankButton") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("EASquaredPennyFuelBankButton");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12f1d3c, 552, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &EASquaredPennyFuelBankButton_buildSymbols_0x12f1d3c, 552, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -11088,27 +11089,27 @@ auto EASquaredPennyFuelBankButton_vfunc_1_0x12f1d34(void* arg0 = nullptr, void* 
 // @ 0x12f1d3c (396 bytes, 99 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xa3da7c, 0x12f1c54, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f1d3c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EASquaredPennyFuelBankButton_buildSymbols_0x12f1d3c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590a78) = call_1_1;
-            auto call_1_2 = sub_a3da7c();
-            auto vcall_1_3 = call_1_1->vfunc_8("EASquaredPennyFuelBankButton", call_1_2, g_data_0x12f1bf0);
-            auto call_1_4 = sub_12f1c54();
+            auto call_1_2 = EASquaredBankButton_getRtClass_0xa3da7c();
+            auto vcall_1_3 = call_1_1->vfunc_8("EASquaredPennyFuelBankButton", call_1_2, &EASquaredPennyFuelBankButton_construct_0x12f1bf0);
+            auto call_1_4 = EASquaredPennyFuelBankButton_registerClass_0x12f1c54();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590a78) = call_3_1;
-            auto call_3_2 = sub_a3da7c();
-            auto vcall_3_3 = call_3_1->vfunc_8("EASquaredPennyFuelBankButton", call_3_2, g_data_0x12f1bf0);
-            auto call_3_4 = sub_12f1c54();
+            auto call_3_2 = EASquaredBankButton_getRtClass_0xa3da7c();
+            auto vcall_3_3 = call_3_1->vfunc_8("EASquaredPennyFuelBankButton", call_3_2, &EASquaredPennyFuelBankButton_construct_0x12f1bf0);
+            auto call_3_4 = EASquaredPennyFuelBankButton_registerClass_0x12f1c54();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590a78));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -11157,8 +11158,8 @@ auto EASquaredPennyFuelBankButton_vfunc_49_0x12f1ec8(void* arg0 = nullptr, void*
         x20 = (int64_t)(call_0_5);
         x21 = (int64_t)(call_0_2);
         d8 = (double)(call_0_4);
-        s9 = (float)(this->f32_64);
-        s10 = (float)(this->f32_60);
+        s9 = (float)(this->m_boundingRect_mHeight);
+        s10 = (float)(this->m_boundingRect_mWidth);
         if ((((int32_t)(local_40)) & 1) == 0) {
             local_20 = (int64_t)(local_50);
             *(__int128*)(&local_10) = *(__int128*)(&local_40);
@@ -11243,7 +11244,7 @@ auto EASquaredPennyFuelBankButton_vfunc_52_0x12f20b8(void* arg0 = nullptr, void*
                 x21 = (int64_t)((((((int32_t)(vcall_6_2)) & 1) != 0) ? x21 : 0));
             }
             auto call_7_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
-            auto call_7_2 = sub_9d8dac();
+            auto call_7_2 = PopAnimRig_getRtClass_0x9d8dac();
             auto call_7_3 = sub_9da30c(x21, call_7_2);
             this->ptr_200 = call_7_3;
             auto call_7_4 = sub_153bc90(&local_10, 1);
@@ -11549,15 +11550,15 @@ auto sub_12f281c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f2838 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x9e3d14, 0x12f2970
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2838(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntroProperties_getRtClass_0x12f2838(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ad8) = call_1_1;
-            auto call_1_2 = sub_9e3d14();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntroProperties", call_1_2, g_data_0x12f2908);
-            auto call_1_4 = sub_12f2970();
+            auto call_1_2 = StandardLevelIntroProperties_getRtClass_0x9e3d14();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntroProperties", call_1_2, &PlantfoodTutorialIntroProperties_construct_0x12f2908);
+            auto call_1_4 = PlantfoodTutorialIntroProperties_registerClass_0x12f2970();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         }
         return x0;
@@ -11572,11 +11573,11 @@ auto PlantfoodTutorialIntroProperties_vfunc_0_0x12f28a0(void* arg0 = nullptr, vo
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ad8) = call_1_1;
-            auto call_1_2 = sub_9e3d14();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntroProperties", call_1_2, g_data_0x12f2908);
-            auto call_1_4 = sub_12f2970();
+            auto call_1_2 = StandardLevelIntroProperties_getRtClass_0x9e3d14();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntroProperties", call_1_2, &PlantfoodTutorialIntroProperties_construct_0x12f2908);
+            auto call_1_4 = PlantfoodTutorialIntroProperties_registerClass_0x12f2970();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         }
         return x0;
@@ -11586,7 +11587,7 @@ auto PlantfoodTutorialIntroProperties_vfunc_0_0x12f28a0(void* arg0 = nullptr, vo
 // @ 0x12f2908 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x531190, 0x5f5ad8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntroProperties_construct_0x12f2908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(160);
         auto call_0_2 = sub_5f5ad8();
@@ -11605,7 +11606,7 @@ auto sub_12f2908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f2970 (216 bytes, 54 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2970(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntroProperties_registerClass_0x12f2970(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -11622,7 +11623,7 @@ auto sub_12f2970(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
                 *(__int128*)(call_2_1) = *(__int128*)("PlantfoodTutorialIntroProperties");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("PlantfoodTutorialIntroProperties") + 0x10);
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12f2a50, 160, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PlantfoodTutorialIntroProperties_buildSymbols_0x12f2a50, 160, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -11651,27 +11652,27 @@ auto PlantfoodTutorialIntroProperties_vfunc_1_0x12f2a48(void* arg0 = nullptr, vo
 // @ 0x12f2a50 (396 bytes, 99 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x9e3d14, 0x12f2970, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2a50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntroProperties_buildSymbols_0x12f2a50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_16 = 0, local_18 = 0, local_8 = 0, local_e = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ad8) = call_1_1;
-            auto call_1_2 = sub_9e3d14();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntroProperties", call_1_2, g_data_0x12f2908);
-            auto call_1_4 = sub_12f2970();
+            auto call_1_2 = StandardLevelIntroProperties_getRtClass_0x9e3d14();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntroProperties", call_1_2, &PlantfoodTutorialIntroProperties_construct_0x12f2908);
+            auto call_1_4 = PlantfoodTutorialIntroProperties_registerClass_0x12f2970();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ad8) = call_3_1;
-            auto call_3_2 = sub_9e3d14();
-            auto vcall_3_3 = call_3_1->vfunc_8("PlantfoodTutorialIntroProperties", call_3_2, g_data_0x12f2908);
-            auto call_3_4 = sub_12f2970();
+            auto call_3_2 = StandardLevelIntroProperties_getRtClass_0x9e3d14();
+            auto vcall_3_3 = call_3_1->vfunc_8("PlantfoodTutorialIntroProperties", call_3_2, &PlantfoodTutorialIntroProperties_construct_0x12f2908);
+            auto call_3_4 = PlantfoodTutorialIntroProperties_registerClass_0x12f2970();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ad8));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -11793,15 +11794,15 @@ auto PlantfoodTutorialIntroProperties_vfunc_13_0x12f2bdc(void* arg0 = nullptr, v
 // @ 0x12f2dac (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x9e4680, 0x12f2f48
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntro_getRtClass_0x12f2dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ae0) = call_1_1;
-            auto call_1_2 = sub_9e4680();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, g_data_0x12f2e7c);
-            auto call_1_4 = sub_12f2f48();
+            auto call_1_2 = StandardLevelIntro_getRtClass_0x9e4680();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, &PlantfoodTutorialIntro_construct_0x12f2e7c);
+            auto call_1_4 = PlantfoodTutorialIntro_registerClass_0x12f2f48();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         }
         return x0;
@@ -11816,11 +11817,11 @@ auto PlantfoodTutorialIntro_vfunc_0_0x12f2e14(void* arg0 = nullptr, void* arg1 =
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ae0) = call_1_1;
-            auto call_1_2 = sub_9e4680();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, g_data_0x12f2e7c);
-            auto call_1_4 = sub_12f2f48();
+            auto call_1_2 = StandardLevelIntro_getRtClass_0x9e4680();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, &PlantfoodTutorialIntro_construct_0x12f2e7c);
+            auto call_1_4 = PlantfoodTutorialIntro_registerClass_0x12f2f48();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         }
         return x0;
@@ -11830,7 +11831,7 @@ auto PlantfoodTutorialIntro_vfunc_0_0x12f2e14(void* arg0 = nullptr, void* arg1 =
 // @ 0x12f2e7c (204 bytes, 51 instructions, sizeSource=fde)
 // calls: 0x531190, 0xdc8828, 0x14d90dc, 0x14d9154, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntro_construct_0x12f2e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
         auto call_0_1 = operator_new@plt(144);
         auto call_0_2 = sub_dc8828();
@@ -11868,7 +11869,7 @@ auto sub_12f2e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f2f48 (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f2f48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntro_registerClass_0x12f2f48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -11882,7 +11883,7 @@ auto sub_12f2f48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_1) = *(__int128*)("PlantfoodTutorialIntro");
                 local_f = (int64_t)(*(int64_t*)((char*)("PlantfoodTutorialIntro") + 0xe));
                 local_17 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12f3010, 144, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantfoodTutorialIntro_buildSymbols_0x12f3010, 144, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -11911,27 +11912,27 @@ auto PlantfoodTutorialIntro_vfunc_1_0x12f3008(void* arg0 = nullptr, void* arg1 =
 // @ 0x12f3010 (1788 bytes, 447 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x9e4680, 0x12f2f48, 0x163b0dc, 0x531570, 0x161b388, 0x161b22c, 0x161be6c, 0x531190, 0x63fcbc, 0x5317e0, 0x53bb10, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f3010(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodTutorialIntro_buildSymbols_0x12f3010(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_10 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_21 = 0, local_27 = 0, local_28 = 0, local_2f = 0, local_30 = 0, local_40 = 0, local_41 = 0, local_46 = 0, local_48 = 0, local_49 = 0, local_4d = 0, local_4e = 0, local_50 = 0, local_51 = 0, local_53 = 0, local_58 = 0, local_8 = 0, local_9 = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xae0) = call_1_1;
-            auto call_1_2 = sub_9e4680();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, g_data_0x12f2e7c);
-            auto call_1_4 = sub_12f2f48();
+            auto call_1_2 = StandardLevelIntro_getRtClass_0x9e4680();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, &PlantfoodTutorialIntro_construct_0x12f2e7c);
+            auto call_1_4 = PlantfoodTutorialIntro_registerClass_0x12f2f48();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xae0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xae0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xae0) = call_3_1;
-            auto call_3_2 = sub_9e4680();
-            auto vcall_3_3 = call_3_1->vfunc_8("PlantfoodTutorialIntro", call_3_2, g_data_0x12f2e7c);
-            auto call_3_4 = sub_12f2f48();
+            auto call_3_2 = StandardLevelIntro_getRtClass_0x9e4680();
+            auto vcall_3_3 = call_3_1->vfunc_8("PlantfoodTutorialIntro", call_3_2, &PlantfoodTutorialIntro_construct_0x12f2e7c);
+            auto call_3_4 = PlantfoodTutorialIntro_registerClass_0x12f2f48();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xae0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -12159,14 +12160,14 @@ auto PlantfoodTutorialIntro_vfunc_17_0x12f370c(void* arg0 = nullptr, void* arg1 
         x0 = (int64_t)(call_0_2);
         x19 = (int64_t)(this);
         if ((((int32_t)(x0)) & 1) == 0) {
-            this->u8_70 = 0;
-            this->i32_5c = -1;
-            auto call_1_1 = sub_1444ed4();
+            this->m_plantfoodUsed = 0;
+            this->m_state = -1;
+            auto call_1_1 = AnimationMgr_getRtClass_0x1444ed4();
             auto call_1_2 = sub_8ae4cc(call_1_1, 65, 1);
             auto call_1_3 = RtWeakPtr_InitNull_0x14d90dc(&local_8);
             auto call_1_4 = RtWeakPtr_CopyAssign_0x14d920c(&local_8, (call_1_2 + 8));
             auto call_1_5 = sub_14d90fc(&local_10, &local_8);
-            auto call_1_6 = sub_14d91c8((this + 104), &local_10);
+            auto call_1_6 = sub_14d91c8(&this->m_animationMgr, &local_10);
             auto call_1_7 = RtWeakPtr_Reset_0x14d9154(&local_10);
             auto call_1_8 = RtWeakPtr_Reset_0x14d9154(&local_8);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2569fa8));
@@ -12607,7 +12608,7 @@ auto sub_12f42b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         x0 = (int64_t)(arg0);
         if (arg1 != 0) {
             if (((int32_t)(*(int32_t*)((char*)(arg0) + 0x5c))) == 3) {
-                auto call_2_1 = sub_c34984();
+                auto call_2_1 = PlantfoodCursor_getRtClass_0xc34984();
                 auto vcall_2_2 = arg1->vfunc_4(call_2_1);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(x0)) & 1) != 0) {
@@ -12631,7 +12632,7 @@ auto sub_12f4324(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             x0 = (int64_t)(call_1_1);
             if (arg1 != 0) {
                 if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x70))) == 0) {
-                    auto call_3_1 = sub_c34984();
+                    auto call_3_1 = PlantfoodCursor_getRtClass_0xc34984();
                     auto vcall_3_2 = arg1->vfunc_4(call_3_1);
                     x0 = (int64_t)(vcall_3_2);
                     if ((((int32_t)(x0)) & 1) != 0) {
@@ -13226,7 +13227,7 @@ auto sub_12f4f50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x19 = 0;
         int64_t local_10 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1040f64(arg0);
+        auto call_0_1 = Effect_BouncingArrow_getRtClass_0x1040f64(arg0);
         auto call_0_2 = sub_8ae4cc(call_0_1, 75, 1);
         auto call_0_3 = RtObjectIdMgr_GetInstance_0x681fec(g_data_0x2590ab0, /* sret_x8= */ &local_10);
         auto call_0_4 = RtWeakPtr_InitNull_0x14d90dc(&local_8);
@@ -13292,7 +13293,7 @@ auto sub_12f50e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_18 = (int64_t)(0);
         local_20 = (int64_t)(0);
         auto call_0_1 = sub_5b5b84(&local_10, "[", 23);
-        auto call_0_2 = sub_d281a8();
+        auto call_0_2 = ShowAdvice_getRtClass_0xd281a8();
         auto call_0_3 = sub_8ae4cc(call_0_2, 65, 1);
         auto call_0_4 = sub_74770c(call_0_3, &local_10, 14);
         x19 = (int64_t)(arg0);
@@ -13607,7 +13608,7 @@ auto sub_12f57b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_18 = (int64_t)(0);
         local_20 = (int64_t)(0);
         auto call_0_1 = sub_5b5b84(&local_10, "[", 23);
-        auto call_0_2 = sub_d281a8();
+        auto call_0_2 = ShowAdvice_getRtClass_0xd281a8();
         auto call_0_3 = sub_8ae4cc(call_0_2, 65, 1);
         auto call_0_4 = sub_74770c(call_0_3, &local_10, 14);
         x19 = (int64_t)(call_0_3);
@@ -13898,7 +13899,7 @@ auto sub_12f5a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_19 = (int64_t)(*(int64_t*)("introduceDave"));
         local_1e = (int64_t)(*(int64_t*)((char*)("introduceDave") + 0x5));
         local_26 = (int64_t)(0);
-        auto call_37_5 = sub_1444abc();
+        auto call_37_5 = TimeEvent_getRtClass_0x1444abc();
         auto call_37_6 = sub_8ae4cc(call_37_5, 65, 1);
         auto call_37_7 = sub_14d90fc(&local_50, &local_8);
         auto call_37_8 = sub_68c2dc(call_37_6, &local_50, &local_18);
@@ -14218,11 +14219,11 @@ auto PlantfoodTutorialIntroProperties_vfunc_14_0x12f6518(void* arg0 = nullptr, v
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ae0) = call_1_1;
-            auto call_1_2 = sub_9e4680();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, g_data_0x12f2e7c);
-            auto call_1_4 = sub_12f2f48();
+            auto call_1_2 = StandardLevelIntro_getRtClass_0x9e4680();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodTutorialIntro", call_1_2, &PlantfoodTutorialIntro_construct_0x12f2e7c);
+            auto call_1_4 = PlantfoodTutorialIntro_registerClass_0x12f2f48();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ae0));
         }
         return x0;
@@ -14236,23 +14237,23 @@ auto PlantfoodTutorialIntroProperties_vfunc_14_0x12f6518(void* arg0 = nullptr, v
 auto PlantfoodTutorialIntro_vfunc_2_0x12f6580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantfoodTutorialIntro;
-        x21 = (int64_t)(this->ptr_78);
+        x21 = (int64_t)(this->m_bouncingArrows);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_80);
+            x20 = (int64_t)(this->m_bouncingArrows_end);
             if (x20 != x21) {
                 loc_12f65b8: // loop header
                 auto call_2_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
                 if (x21 != x20) goto loc_12f65b8;
-                x0 = (int64_t)(this->ptr_78);
+                x0 = (int64_t)(this->m_bouncingArrows);
                 goto loc_12f65d8;
             }
             x0 = (int64_t)(x21);
             loc_12f65d8:
-            this->ptr_80 = x21;
+            this->m_bouncingArrows_end = x21;
             auto call_5_1 = operator_delete@plt(x0);
         }
-        auto call_6_1 = RtWeakPtr_Reset_0x14d9154((this + 104));
+        auto call_6_1 = RtWeakPtr_Reset_0x14d9154(&this->m_animationMgr);
         this->vtable = &vtable_StandardLevelIntro;
         auto call_6_2 = RtWeakPtr_Reset_0x14d9154((this + 0x50));
         this->vtable = &vtable_LevelModule;
@@ -14268,23 +14269,23 @@ auto PlantfoodTutorialIntro_vfunc_2_0x12f6580(void* arg0 = nullptr, void* arg1 =
 auto PlantfoodTutorialIntro_vfunc_3_0x12f662c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantfoodTutorialIntro;
-        x21 = (int64_t)(this->ptr_78);
+        x21 = (int64_t)(this->m_bouncingArrows);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_80);
+            x20 = (int64_t)(this->m_bouncingArrows_end);
             if (x20 != x21) {
                 loc_12f6664: // loop header
                 auto call_2_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
                 if (x21 != x20) goto loc_12f6664;
-                x0 = (int64_t)(this->ptr_78);
+                x0 = (int64_t)(this->m_bouncingArrows);
                 goto loc_12f6684;
             }
             x0 = (int64_t)(x21);
             loc_12f6684:
-            this->ptr_80 = x21;
+            this->m_bouncingArrows_end = x21;
             auto call_5_1 = operator_delete@plt(x0);
         }
-        auto call_6_1 = RtWeakPtr_Reset_0x14d9154((this + 104));
+        auto call_6_1 = RtWeakPtr_Reset_0x14d9154(&this->m_animationMgr);
         this->vtable = &vtable_StandardLevelIntro;
         auto call_6_2 = RtWeakPtr_Reset_0x14d9154((this + 0x50));
         this->vtable = &vtable_LevelModule;
@@ -14401,15 +14402,15 @@ auto sub_12f67a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f67c0 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x12f690c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f67c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObjectPropertySheet_getRtClass_0x12f67c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590b58) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, g_data_0x12f6890);
-            auto call_1_4 = sub_12f690c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            auto call_1_4 = EffectObjectPropertySheet_registerClass_0x12f690c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         }
         return x0;
@@ -14424,11 +14425,11 @@ auto EffectObjectPropertySheet_vfunc_0_0x12f6828(void* arg0 = nullptr, void* arg
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590b58) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, g_data_0x12f6890);
-            auto call_1_4 = sub_12f690c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            auto call_1_4 = EffectObjectPropertySheet_registerClass_0x12f690c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         }
         return x0;
@@ -14438,7 +14439,7 @@ auto EffectObjectPropertySheet_vfunc_0_0x12f6828(void* arg0 = nullptr, void* arg
 // @ 0x12f6890 (124 bytes, 31 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x52ff00, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f6890(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObjectPropertySheet_construct_0x12f6890(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(144);
         auto call_0_2 = sub_8ae3a8();
@@ -14464,7 +14465,7 @@ auto sub_12f6890(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f690c (8088 bytes, 2022 instructions, sizeSource=fde)
 // calls: 0x5baa34, 0x531570, 0x531190, 0x1624024, 0x162413c, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f690c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObjectPropertySheet_registerClass_0x12f690c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_81 = 0, local_88 = 0, local_89 = 0, local_8e = 0, local_8f = 0, local_90 = 0, local_91 = 0, local_93 = 0, local_95 = 0, local_96 = 0, local_97 = 0, local_98 = 0, local_a8 = 0;
         local_a8 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -15697,7 +15698,7 @@ auto sub_12f690c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(call_209_1) = *(__int128*)("EffectObjectPropertySheet");
                 *(__int128*)(&local_80) = *(__int128*)(&local_30);
                 *(uint8_t*)((char*)(call_209_1) + 0x19) = 0;
-                auto vcall_209_2 = x19->vfunc_5(&local_80, g_data_0x12f88ac, 144, 0);
+                auto vcall_209_2 = x19->vfunc_5(&local_80, &EffectObjectPropertySheet_buildSymbols_0x12f88ac, 144, 0);
                 x0 = (int64_t)(vcall_209_2);
                 if ((((int32_t)(local_80)) & 1) != 0) {
                     auto call_210_1 = operator_delete@plt(local_90);
@@ -15914,27 +15915,27 @@ auto EffectObjectPropertySheet_vfunc_1_0x12f88a4(void* arg0 = nullptr, void* arg
 // @ 0x12f88ac (1852 bytes, 463 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x12f690c, 0x163b0dc, 0x531570, 0x161b22c, 0x531190, 0x5c2ba8, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f88ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObjectPropertySheet_buildSymbols_0x12f88ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_26 = 0, local_28 = 0, local_29 = 0, local_2b = 0, local_2d = 0, local_2e = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_5 = 0, local_8 = 0, local_9 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590b58));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xb58) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, g_data_0x12f6890);
-            auto call_1_4 = sub_12f690c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("EffectObjectPropertySheet", call_1_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            auto call_1_4 = EffectObjectPropertySheet_registerClass_0x12f690c();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb58));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb58));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xb58) = call_3_1;
-            auto call_3_2 = sub_d1faf8();
-            auto vcall_3_3 = call_3_1->vfunc_8("EffectObjectPropertySheet", call_3_2, g_data_0x12f6890);
-            auto call_3_4 = sub_12f690c();
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_3_3 = call_3_1->vfunc_8("EffectObjectPropertySheet", call_3_2, &EffectObjectPropertySheet_construct_0x12f6890);
+            auto call_3_4 = EffectObjectPropertySheet_registerClass_0x12f690c();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb58));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -16155,15 +16156,15 @@ auto sub_12f88ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f8fe8 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1230edc, 0x12f9120
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f8fe8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObject_getRtClass_0x12f8fe8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590b60) = call_1_1;
-            auto call_1_2 = sub_1230edc();
-            auto vcall_1_3 = call_1_1->vfunc_8("EffectObject", call_1_2, g_data_0x12f90b8);
-            auto call_1_4 = sub_12f9120();
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            auto vcall_1_3 = call_1_1->vfunc_8("EffectObject", call_1_2, &EffectObject_construct_0x12f90b8);
+            auto call_1_4 = EffectObject_registerClass_0x12f9120();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
         }
         return x0;
@@ -16178,11 +16179,11 @@ auto EffectObject_vfunc_0_0x12f9050(void* arg0 = nullptr, void* arg1 = nullptr, 
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590b60) = call_1_1;
-            auto call_1_2 = sub_1230edc();
-            auto vcall_1_3 = call_1_1->vfunc_8("EffectObject", call_1_2, g_data_0x12f90b8);
-            auto call_1_4 = sub_12f9120();
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            auto vcall_1_3 = call_1_1->vfunc_8("EffectObject", call_1_2, &EffectObject_construct_0x12f90b8);
+            auto call_1_4 = EffectObject_registerClass_0x12f9120();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
         }
         return x0;
@@ -16192,7 +16193,7 @@ auto EffectObject_vfunc_0_0x12f9050(void* arg0 = nullptr, void* arg1 = nullptr, 
 // @ 0x12f90b8 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1231d4c, 0x14d90dc, 0x1232ed4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f90b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObject_construct_0x12f90b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         auto call_0_1 = operator_new@plt(288);
         auto call_0_2 = sub_1231d4c();
@@ -16216,7 +16217,7 @@ auto sub_12f90b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f9120 (204 bytes, 51 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f9120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObject_registerClass_0x12f9120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -16233,7 +16234,7 @@ auto sub_12f9120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_9 = (int64_t)(0x7463656a);
                 local_1 = (int64_t)(*(int64_t*)("EffectObject"));
                 local_d = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12f91f4, 288, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &EffectObject_buildSymbols_0x12f91f4, 288, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -16262,27 +16263,27 @@ auto EffectObject_vfunc_1_0x12f91ec(void* arg0 = nullptr, void* arg1 = nullptr, 
 // @ 0x12f91f4 (692 bytes, 173 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1230edc, 0x12f9120, 0x163b0dc, 0x531570, 0x161b388, 0x161b22c, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f91f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto EffectObject_buildSymbols_0x12f91f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_1f = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_37 = 0, local_3f = 0, local_40 = 0, local_48 = 0, local_8 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xb60) = call_1_1;
-            auto call_1_2 = sub_1230edc();
-            auto vcall_1_3 = call_1_1->vfunc_8("EffectObject", call_1_2, g_data_0x12f90b8);
-            auto call_1_4 = sub_12f9120();
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            auto vcall_1_3 = call_1_1->vfunc_8("EffectObject", call_1_2, &EffectObject_construct_0x12f90b8);
+            auto call_1_4 = EffectObject_registerClass_0x12f9120();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb60));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb60));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xb60) = call_3_1;
-            auto call_3_2 = sub_1230edc();
-            auto vcall_3_3 = call_3_1->vfunc_8("EffectObject", call_3_2, g_data_0x12f90b8);
-            auto call_3_4 = sub_12f9120();
+            auto call_3_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            auto vcall_3_3 = call_3_1->vfunc_8("EffectObject", call_3_2, &EffectObject_construct_0x12f90b8);
+            auto call_3_4 = EffectObject_registerClass_0x12f9120();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb60));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -16442,8 +16443,8 @@ auto sub_12f94a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             if (((int32_t)(*(int32_t*)((char*)(x24) + 0x88))) == 0) goto loc_12f96ec;
         }
         auto call_15_1 = sub_ce4d8c();
-        auto call_15_2 = sub_abb580(call_15_1, *(int32_t*)((char*)(x24) + 0x84), *(int32_t*)((char*)(x24) + 0x88), 0.0f);
-        x0 = (int64_t)(call_15_2);
+        ShakeBoard* props_15_2 = Get_ShakeBoard_0xabb580(call_15_1, *(int32_t*)((char*)(x24) + 0x84), *(int32_t*)((char*)(x24) + 0x88), 0.0f);
+        x0 = (int64_t)(props_15_2);
         loc_12f96ec:
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_28) { __stack_chk_fail@plt(); }
         return x0;
@@ -16569,7 +16570,7 @@ auto EffectObjectPropertySheet_vfunc_3_0x12f9940(void* arg0 = nullptr, void* arg
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto EffectObject_vfunc_3_0x12f9964(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_EffectObject;
-        auto call_0_1 = RtWeakPtr_Reset_0x14d9154((this + 280));
+        auto call_0_1 = RtWeakPtr_Reset_0x14d9154(&this->m_type);
         auto call_0_2 = Effect_PopAnim_vfunc_2_0x1232ed4(this);
         return operator_delete@plt(this);
         // 0x12f9964..0x12f99a4: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -16592,15 +16593,15 @@ auto sub_12f99a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f99ac (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12f9aec
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f99ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorAgeGate_getRtClass_0x12f99ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorAgeGate", call_1_2, g_data_0x12f9a7c);
-            auto call_1_4 = sub_12f9aec();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorAgeGate", call_1_2, &AdaptorAgeGate_construct_0x12f9a7c);
+            auto call_1_4 = AdaptorAgeGate_registerClass_0x12f9aec();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         }
         return x0;
@@ -16615,11 +16616,11 @@ auto AdaptorAgeGate_vfunc_0_0x12f9a14(void* arg0 = nullptr, void* arg1 = nullptr
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorAgeGate", call_1_2, g_data_0x12f9a7c);
-            auto call_1_4 = sub_12f9aec();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorAgeGate", call_1_2, &AdaptorAgeGate_construct_0x12f9a7c);
+            auto call_1_4 = AdaptorAgeGate_registerClass_0x12f9aec();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         }
         return x0;
@@ -16629,7 +16630,7 @@ auto AdaptorAgeGate_vfunc_0_0x12f9a14(void* arg0 = nullptr, void* arg1 = nullptr
 // @ 0x12f9a7c (112 bytes, 28 instructions, sizeSource=fde)
 // calls: 0x531190, 0x81c094, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f9a7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorAgeGate_construct_0x12f9a7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(304);
         auto call_0_2 = sub_81c094();
@@ -16652,7 +16653,7 @@ auto sub_12f9a7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12f9aec (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f9aec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorAgeGate_registerClass_0x12f9aec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_7 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -16667,7 +16668,7 @@ auto sub_12f9aec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_1 = (int64_t)(*(int64_t*)("AdaptorAgeGate"));
                 local_7 = (int64_t)(*(int64_t*)((char*)("AdaptorAgeGate") + 0x6));
                 local_f = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12f9bb8, 304, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &AdaptorAgeGate_buildSymbols_0x12f9bb8, 304, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -16696,27 +16697,27 @@ auto AdaptorAgeGate_vfunc_1_0x12f9bb0(void* arg0 = nullptr, void* arg1 = nullptr
 // @ 0x12f9bb8 (400 bytes, 100 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x12f9aec, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12f9bb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorAgeGate_buildSymbols_0x12f9bb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorAgeGate", call_1_2, g_data_0x12f9a7c);
-            auto call_1_4 = sub_12f9aec();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorAgeGate", call_1_2, &AdaptorAgeGate_construct_0x12f9a7c);
+            auto call_1_4 = AdaptorAgeGate_registerClass_0x12f9aec();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba0) = call_3_1;
-            auto call_3_2 = sub_81bcec();
-            auto vcall_3_3 = call_3_1->vfunc_8("AdaptorAgeGate", call_3_2, g_data_0x12f9a7c);
-            auto call_3_4 = sub_12f9aec();
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_3_3 = call_3_1->vfunc_8("AdaptorAgeGate", call_3_2, &AdaptorAgeGate_construct_0x12f9a7c);
+            auto call_3_4 = AdaptorAgeGate_registerClass_0x12f9aec();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -17030,7 +17031,7 @@ auto AdaptorAgeGate_vfunc_99_0x12fa264(void* arg0 = nullptr, void* arg1 = nullpt
             auto call_9_1 = operator_delete@plt(local_10);
         }
         if (x20 != 0) {
-            auto call_11_1 = sub_1083238();
+            auto call_11_1 = HotUISlider_getRtClass_0x1083238();
             auto vcall_11_2 = x20->vfunc_4(call_11_1);
             if ((((int32_t)(vcall_11_2)) & 1) != 0) {
                 auto call_12_1 = sub_1083fd8(x20, 0.0);
@@ -17439,15 +17440,15 @@ auto AdaptorAgeGate_0xc0_vfunc_1_0x12faca0(void* arg0 = nullptr, void* arg1 = nu
 // @ 0x12facfc (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x12fae4c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12facfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotData_getRtClass_0x12facfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba8) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("OttoBotData", call_1_2, g_data_0x12fadcc);
-            auto call_1_4 = sub_12fae4c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("OttoBotData", call_1_2, &OttoBotData_construct_0x12fadcc);
+            auto call_1_4 = OttoBotScriptData_registerClass_0x12fae4c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         }
         return x0;
@@ -17462,11 +17463,11 @@ auto OttoBotData_vfunc_0_0x12fad64(void* arg0 = nullptr, void* arg1 = nullptr, v
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba8) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("OttoBotData", call_1_2, g_data_0x12fadcc);
-            auto call_1_4 = sub_12fae4c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("OttoBotData", call_1_2, &OttoBotData_construct_0x12fadcc);
+            auto call_1_4 = OttoBotScriptData_registerClass_0x12fae4c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         }
         return x0;
@@ -17476,7 +17477,7 @@ auto OttoBotData_vfunc_0_0x12fad64(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x12fadcc (128 bytes, 32 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x52ff00, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fadcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotData_construct_0x12fadcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(184);
         auto call_0_2 = sub_8ae3a8();
@@ -17503,7 +17504,7 @@ auto sub_12fadcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12fae4c (6848 bytes, 1712 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x5baa34, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotScriptData_registerClass_0x12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_1e = 0, local_1f = 0, local_20 = 0, local_21 = 0, local_23 = 0, local_25 = 0, local_26 = 0, local_28 = 0, local_29 = 0, local_2b = 0, local_2e = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -17519,7 +17520,7 @@ auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_19 = (int64_t)(*(int64_t*)("OttoBotConfig"));
                 local_1e = (int64_t)(*(int64_t*)((char*)("OttoBotConfig") + 0x5));
                 local_26 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_18, g_data_0x12fc914, 48, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_18, &OttoBotConfig_buildSymbols_0x12fc914, 48, 0);
                 if ((((int32_t)(local_18)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_28);
                 }
@@ -18405,7 +18406,7 @@ auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_18 = (int64_t)(32);
                 *(__int128*)(&local_19) = *(__int128*)("OttoBotPlantData");
                 local_29 = (int64_t)(0);
-                auto vcall_169_1 = x0->vfunc_5(&local_18, g_data_0x12fcb2c, 48, 0);
+                auto vcall_169_1 = x0->vfunc_5(&local_18, &OttoBotPlantData_buildSymbols_0x12fcb2c, 48, 0);
                 if ((((int32_t)(local_18)) & 1) != 0) {
                     auto call_170_1 = operator_delete@plt(local_28);
                 }
@@ -18423,7 +18424,7 @@ auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_29 = (int64_t)(24948);
                 *(__int128*)(&local_19) = *(__int128*)("OttoBotLoadoutData");
                 local_2b = (int64_t)(0);
-                auto vcall_173_1 = x0->vfunc_5(&local_18, g_data_0x12fccf4, 32, 0);
+                auto vcall_173_1 = x0->vfunc_5(&local_18, &OttoBotLoadoutData_buildSymbols_0x12fccf4, 32, 0);
                 if ((((int32_t)(local_18)) & 1) != 0) {
                     auto call_174_1 = operator_delete@plt(local_28);
                 }
@@ -18441,7 +18442,7 @@ auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_29 = (int64_t)(24948);
                 *(__int128*)(&local_19) = *(__int128*)("OttoBotKeywordData");
                 local_2b = (int64_t)(0);
-                auto vcall_177_1 = x0->vfunc_5(&local_18, g_data_0x12fcea4, 48, 0);
+                auto vcall_177_1 = x0->vfunc_5(&local_18, &OttoBotKeywordData_buildSymbols_0x12fcea4, 48, 0);
                 if ((((int32_t)(local_18)) & 1) != 0) {
                     auto call_178_1 = operator_delete@plt(local_28);
                 }
@@ -18552,7 +18553,7 @@ auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_28 = (int64_t)(0);
                 *(__int128*)(&local_19) = *(__int128*)("OttoBotScriptData");
                 local_29 = (int64_t)(97);
-                auto vcall_204_1 = x0->vfunc_5(&local_18, g_data_0x12fd058, 32, 0);
+                auto vcall_204_1 = x0->vfunc_5(&local_18, &OttoBotScriptData_buildSymbols_0x12fd058, 32, 0);
                 if ((((int32_t)(local_18)) & 1) != 0) {
                     auto call_205_1 = operator_delete@plt(local_28);
                 }
@@ -18570,7 +18571,7 @@ auto sub_12fae4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_28 = (int64_t)(0);
                 local_21 = (int64_t)(0x617461);
                 local_19 = (int64_t)(*(int64_t*)("OttoBotData"));
-                auto vcall_208_1 = x0->vfunc_5(&local_18, g_data_0x12fd23c, 184, 0);
+                auto vcall_208_1 = x0->vfunc_5(&local_18, &OttoBotData_buildSymbols_0x12fd23c, 184, 0);
                 x0 = (int64_t)(vcall_208_1);
                 if ((((int32_t)(local_18)) & 1) != 0) {
                     auto call_209_1 = operator_delete@plt(local_28);
@@ -18746,7 +18747,7 @@ auto OttoBotData_vfunc_1_0x12fc90c(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x12fc914 (536 bytes, 134 instructions, sizeSource=fde)
 // calls: 0x531190, 0x605330, 0x531570, 0xc79964, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fc914(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotConfig_buildSymbols_0x12fc914(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_2d = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -18833,7 +18834,7 @@ auto sub_12fc914(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12fcb2c (456 bytes, 114 instructions, sizeSource=fde)
 // calls: 0x531570, 0x531190, 0x12fe0ec, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fcb2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotPlantData_buildSymbols_0x12fcb2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -18900,7 +18901,7 @@ auto sub_12fcb2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12fccf4 (432 bytes, 108 instructions, sizeSource=fde)
 // calls: 0x531570, 0x531190, 0x5c2ba8, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fccf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotLoadoutData_buildSymbols_0x12fccf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -18967,7 +18968,7 @@ auto sub_12fccf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12fcea4 (436 bytes, 109 instructions, sizeSource=fde)
 // calls: 0x531570, 0x5fd9c4, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fcea4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotKeywordData_buildSymbols_0x12fcea4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_10 = 0, local_18 = 0, local_19 = 0, local_1b = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0, local_9 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -19029,7 +19030,7 @@ auto sub_12fcea4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12fd058 (484 bytes, 121 instructions, sizeSource=fde)
 // calls: 0x161b22c, 0x531570, 0x531190, 0x5c2ba8, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fd058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotScriptData_buildSymbols_0x12fd058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_16 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0, local_e = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -19104,27 +19105,27 @@ auto sub_12fd058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12fd23c (1332 bytes, 333 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x12fae4c, 0x163b0dc, 0x531570, 0x161b22c, 0x531190, 0x12fe414, 0x12fe98c, 0x12fef58, 0x12ff4d0, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12fd23c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto OttoBotData_buildSymbols_0x12fd23c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_16 = 0, local_18 = 0, local_1e = 0, local_20 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_37 = 0, local_38 = 0, local_39 = 0, local_3b = 0, local_40 = 0, local_41 = 0, local_48 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba8) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("OttoBotData", call_1_2, g_data_0x12fadcc);
-            auto call_1_4 = sub_12fae4c();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("OttoBotData", call_1_2, &OttoBotData_construct_0x12fadcc);
+            auto call_1_4 = OttoBotScriptData_registerClass_0x12fae4c();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ba8) = call_3_1;
-            auto call_3_2 = sub_d1faf8();
-            auto vcall_3_3 = call_3_1->vfunc_8("OttoBotData", call_3_2, g_data_0x12fadcc);
-            auto call_3_4 = sub_12fae4c();
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_3_3 = call_3_1->vfunc_8("OttoBotData", call_3_2, &OttoBotData_construct_0x12fadcc);
+            auto call_3_4 = OttoBotScriptData_registerClass_0x12fae4c();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ba8));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -19694,9 +19695,9 @@ auto sub_12fde1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto OttoBotData_vfunc_2_0x12fde64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         this->vtable = &vtable_OttoBotData;
-        x20 = (int64_t)(this->ptr_a0);
+        x20 = (int64_t)(this->ScriptData);
         if (x20 != 0) {
-            x21 = (int64_t)(this->ptr_a8);
+            x21 = (int64_t)(this->ScriptData_end);
             if (x21 != x20) {
                 loc_12fdea0: // loop header
                 x22 = (int64_t)((x21 - 32));
@@ -19722,17 +19723,17 @@ auto OttoBotData_vfunc_2_0x12fde64(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x21 = (int64_t)(x22);
                 if (x21 != x20) goto loc_12fdea0;
-                x0 = (int64_t)(this->ptr_a0);
+                x0 = (int64_t)(this->ScriptData);
                 goto loc_12fdf04;
             }
             x0 = (int64_t)(x20);
             loc_12fdf04:
-            this->ptr_a8 = x20;
+            this->ScriptData_end = x20;
             auto call_14_1 = operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_88);
+        x20 = (int64_t)(this->KeywordData);
         if (x20 != 0) {
-            x21 = (int64_t)(this->ptr_90);
+            x21 = (int64_t)(this->KeywordData_end);
             if (x21 != x20) {
                 loc_12fdf20: // loop header
                 x0 = (int64_t)(*(int64_t*)((char*)(x21) - 0x18));
@@ -19746,17 +19747,17 @@ auto OttoBotData_vfunc_2_0x12fde64(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x21 = (int64_t)(x22);
                 if (x20 != x21) goto loc_12fdf20;
-                x0 = (int64_t)(this->ptr_88);
+                x0 = (int64_t)(this->KeywordData);
                 goto loc_12fdf5c;
             }
             x0 = (int64_t)(x20);
             loc_12fdf5c:
-            this->ptr_90 = x20;
+            this->KeywordData_end = x20;
             auto call_24_1 = operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_70);
+        x20 = (int64_t)(this->Loadouts);
         if (x20 != 0) {
-            x21 = (int64_t)(this->ptr_78);
+            x21 = (int64_t)(this->Loadouts_end);
             if (x21 != x20) {
                 loc_12fdf78: // loop header
                 x22 = (int64_t)((x21 - 32));
@@ -19782,17 +19783,17 @@ auto OttoBotData_vfunc_2_0x12fde64(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x21 = (int64_t)(x22);
                 if (x21 != x20) goto loc_12fdf78;
-                x0 = (int64_t)(this->ptr_70);
+                x0 = (int64_t)(this->Loadouts);
                 goto loc_12fdfdc;
             }
             x0 = (int64_t)(x20);
             loc_12fdfdc:
-            this->ptr_78 = x20;
+            this->Loadouts_end = x20;
             auto call_39_1 = operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_58);
+        x20 = (int64_t)(this->PlantData);
         if (x20 != 0) {
-            x21 = (int64_t)(this->ptr_60);
+            x21 = (int64_t)(this->PlantData_end);
             if (x21 != x20) {
                 loc_12fdff8: // loop header
                 x0 = (int64_t)(*(int64_t*)((char*)(x21) - 0x18));
@@ -19806,20 +19807,20 @@ auto OttoBotData_vfunc_2_0x12fde64(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x21 = (int64_t)(x22);
                 if (x20 != x21) goto loc_12fdff8;
-                x0 = (int64_t)(this->ptr_58);
+                x0 = (int64_t)(this->PlantData);
                 goto loc_12fe034;
             }
             x0 = (int64_t)(x20);
             loc_12fe034:
-            this->ptr_60 = x20;
+            this->PlantData_end = x20;
             auto call_49_1 = operator_delete@plt(x0);
         }
         auto call_50_1 = sub_5afb78((this + 64), this->ptr_48);
-        auto call_50_2 = sub_6080a8((this + 40), this->ptr_30);
+        auto call_50_2 = sub_6080a8(&this->Config, this->ptr_30);
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_12fe080: // loop header
@@ -19829,12 +19830,12 @@ auto OttoBotData_vfunc_2_0x12fde64(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_12fe080;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_12fe0a8;
             }
             x0 = (int64_t)(x20);
             loc_12fe0a8:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_58_1 = operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -21144,15 +21145,15 @@ auto sub_12ffa9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12ffbfc (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x12ffd28
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ffbfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamagePhase_getRtClass_0x12ffbfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bb0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("DamagePhase", call_1_2, g_data_0x12ffccc);
-            auto call_1_4 = sub_12ffd28();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("DamagePhase", call_1_2, &DamagePhase_construct_0x12ffccc);
+            auto call_1_4 = DamagePhase_registerClass_0x12ffd28();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb0));
         }
         return x0;
@@ -21167,11 +21168,11 @@ auto DamagePhase_vfunc_0_0x12ffc64(void* arg0 = nullptr, void* arg1 = nullptr, v
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bb0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("DamagePhase", call_1_2, g_data_0x12ffccc);
-            auto call_1_4 = sub_12ffd28();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("DamagePhase", call_1_2, &DamagePhase_construct_0x12ffccc);
+            auto call_1_4 = DamagePhase_registerClass_0x12ffd28();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb0));
         }
         return x0;
@@ -21181,7 +21182,7 @@ auto DamagePhase_vfunc_0_0x12ffc64(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x12ffccc (92 bytes, 23 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1639f68, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ffccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamagePhase_construct_0x12ffccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(64);
         auto call_0_2 = Sexy_RtObject_InitVtable_0x1639f68();
@@ -21204,7 +21205,7 @@ auto sub_12ffccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x12ffd28 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ffd28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamagePhase_registerClass_0x12ffd28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -21220,7 +21221,7 @@ auto sub_12ffd28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_10 = (int64_t)(0);
                 local_9 = (int64_t)(0x657361);
                 local_1 = (int64_t)(*(int64_t*)("DamagePhase"));
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12ffdf8, 64, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DamagePhase_buildSymbols_0x12ffdf8, 64, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -21249,27 +21250,27 @@ auto DamagePhase_vfunc_1_0x12ffdf0(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x12ffdf8 (744 bytes, 186 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x12ffd28, 0x163b0dc, 0x531570, 0x531190, 0x5c2ba8, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_12ffdf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamagePhase_buildSymbols_0x12ffdf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x23 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bb0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xbb0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("DamagePhase", call_1_2, g_data_0x12ffccc);
-            auto call_1_4 = sub_12ffd28();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("DamagePhase", call_1_2, &DamagePhase_construct_0x12ffccc);
+            auto call_1_4 = DamagePhase_registerClass_0x12ffd28();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbb0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbb0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xbb0) = call_3_1;
-            auto call_3_2 = sub_1639f80();
-            auto vcall_3_3 = call_3_1->vfunc_8("DamagePhase", call_3_2, g_data_0x12ffccc);
-            auto call_3_4 = sub_12ffd28();
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_3_3 = call_3_1->vfunc_8("DamagePhase", call_3_2, &DamagePhase_construct_0x12ffccc);
+            auto call_3_4 = DamagePhase_registerClass_0x12ffd28();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbb0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -21351,15 +21352,15 @@ auto sub_12ffdf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13000e0 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x1300204
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13000e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamageLifetime_getRtClass_0x13000e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bb8) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("DamageLifetime", call_1_2, g_data_0x13001b0);
-            auto call_1_4 = sub_1300204();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("DamageLifetime", call_1_2, &DamageLifetime_construct_0x13001b0);
+            auto call_1_4 = DamageLifetime_registerClass_0x1300204();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         }
         return x0;
@@ -21374,11 +21375,11 @@ auto DamageLifetime_vfunc_0_0x1300148(void* arg0 = nullptr, void* arg1 = nullptr
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bb8) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("DamageLifetime", call_1_2, g_data_0x13001b0);
-            auto call_1_4 = sub_1300204();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("DamageLifetime", call_1_2, &DamageLifetime_construct_0x13001b0);
+            auto call_1_4 = DamageLifetime_registerClass_0x1300204();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         }
         return x0;
@@ -21388,7 +21389,7 @@ auto DamageLifetime_vfunc_0_0x1300148(void* arg0 = nullptr, void* arg1 = nullptr
 // @ 0x13001b0 (84 bytes, 21 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1639f68, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13001b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamageLifetime_construct_0x13001b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(32);
         auto call_0_2 = Sexy_RtObject_InitVtable_0x1639f68();
@@ -21408,7 +21409,7 @@ auto sub_13001b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1300204 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1300204(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamageLifetime_registerClass_0x1300204(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_7 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -21423,7 +21424,7 @@ auto sub_1300204(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_1 = (int64_t)(*(int64_t*)("DamageLifetime"));
                 local_7 = (int64_t)(*(int64_t*)((char*)("DamageLifetime") + 0x6));
                 local_f = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x13002d0, 32, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DamageLifetime_buildSymbols_0x13002d0, 32, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -21452,27 +21453,27 @@ auto DamageLifetime_vfunc_1_0x13002c8(void* arg0 = nullptr, void* arg1 = nullptr
 // @ 0x13002d0 (492 bytes, 123 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x1300204, 0x163b0dc, 0x531190, 0x1300ac4, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13002d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DamageLifetime_buildSymbols_0x13002d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bb8) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("DamageLifetime", call_1_2, g_data_0x13001b0);
-            auto call_1_4 = sub_1300204();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("DamageLifetime", call_1_2, &DamageLifetime_construct_0x13001b0);
+            auto call_1_4 = DamageLifetime_registerClass_0x1300204();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bb8) = call_3_1;
-            auto call_3_2 = sub_1639f80();
-            auto vcall_3_3 = call_3_1->vfunc_8("DamageLifetime", call_3_2, g_data_0x13001b0);
-            auto call_3_4 = sub_1300204();
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_3_3 = call_3_1->vfunc_8("DamageLifetime", call_3_2, &DamageLifetime_construct_0x13001b0);
+            auto call_3_4 = DamageLifetime_registerClass_0x1300204();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bb8));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -21765,9 +21766,9 @@ auto sub_13008a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto DamagePhase_vfunc_2_0x13008a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DamagePhase;
-        x20 = (int64_t)(this->ptr_28);
+        x20 = (int64_t)(this->Layers);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_30);
+            x8 = (int64_t)(this->Layers_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_13008e0: // loop header
@@ -21777,16 +21778,16 @@ auto DamagePhase_vfunc_2_0x13008a4(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_13008e0;
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->Layers);
                 goto loc_1300908;
             }
             x0 = (int64_t)(x20);
             loc_1300908:
-            this->ptr_30 = x20;
+            this->Layers_end = x20;
             auto call_8_1 = operator_delete@plt(x0);
         }
-        if ((((int32_t)(this->u8_10)) & 1) != 0) {
-            auto call_10_1 = operator_delete@plt(this->ptr_20);
+        if ((((int32_t)(this->Animation)) & 1) != 0) {
+            auto call_10_1 = operator_delete@plt(this->Animation_data);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         // 0x13008a4..0x1300934: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
@@ -21799,9 +21800,9 @@ auto DamagePhase_vfunc_2_0x13008a4(void* arg0 = nullptr, void* arg1 = nullptr, v
 auto DamagePhase_vfunc_3_0x1300934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DamagePhase;
-        x20 = (int64_t)(this->ptr_28);
+        x20 = (int64_t)(this->Layers);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_30);
+            x8 = (int64_t)(this->Layers_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_1300970: // loop header
@@ -21811,16 +21812,16 @@ auto DamagePhase_vfunc_3_0x1300934(void* arg0 = nullptr, void* arg1 = nullptr, v
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_1300970;
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->Layers);
                 goto loc_1300998;
             }
             x0 = (int64_t)(x20);
             loc_1300998:
-            this->ptr_30 = x20;
+            this->Layers_end = x20;
             auto call_8_1 = operator_delete@plt(x0);
         }
-        if ((((int32_t)(this->u8_10)) & 1) != 0) {
-            auto call_10_1 = operator_delete@plt(this->ptr_20);
+        if ((((int32_t)(this->Animation)) & 1) != 0) {
+            auto call_10_1 = operator_delete@plt(this->Animation_data);
         }
         auto call_11_1 = Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
@@ -21834,20 +21835,20 @@ auto DamagePhase_vfunc_3_0x1300934(void* arg0 = nullptr, void* arg1 = nullptr, v
 auto DamageLifetime_vfunc_2_0x13009cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DamageLifetime;
-        x21 = (int64_t)(this->ptr_8);
+        x21 = (int64_t)(this->Phases);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_10);
+            x20 = (int64_t)(this->Phases_end);
             if (x20 != x21) {
                 loc_1300a04: // loop header
                 auto vcall_2_1 = ((RtObject*)((x20 - 0x40)))->vfunc_2();
                 x20 = (int64_t)((x20 - 0x40));
                 if (x21 != x20) goto loc_1300a04;
-                x0 = (int64_t)(this->ptr_8);
+                x0 = (int64_t)(this->Phases);
                 goto loc_1300a28;
             }
             x0 = (int64_t)(x21);
             loc_1300a28:
-            this->ptr_10 = x21;
+            this->Phases_end = x21;
             auto call_5_1 = operator_delete@plt(x0);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -21861,20 +21862,20 @@ auto DamageLifetime_vfunc_2_0x13009cc(void* arg0 = nullptr, void* arg1 = nullptr
 auto DamageLifetime_vfunc_3_0x1300a44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DamageLifetime;
-        x21 = (int64_t)(this->ptr_8);
+        x21 = (int64_t)(this->Phases);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_10);
+            x20 = (int64_t)(this->Phases_end);
             if (x20 != x21) {
                 loc_1300a7c: // loop header
                 auto vcall_2_1 = ((RtObject*)((x20 - 0x40)))->vfunc_2();
                 x20 = (int64_t)((x20 - 0x40));
                 if (x21 != x20) goto loc_1300a7c;
-                x0 = (int64_t)(this->ptr_8);
+                x0 = (int64_t)(this->Phases);
                 goto loc_1300aa0;
             }
             x0 = (int64_t)(x21);
             loc_1300aa0:
-            this->ptr_10 = x21;
+            this->Phases_end = x21;
             auto call_5_1 = operator_delete@plt(x0);
         }
         auto call_6_1 = Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -22158,15 +22159,15 @@ auto sub_1300e0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130105c (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x8ccd10, 0x130118c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130105c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveActionProps_getRtClass_0x130105c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc0) = call_1_1;
-            auto call_1_2 = sub_8ccd10();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveActionProps", call_1_2, g_data_0x130112c);
-            auto call_1_4 = sub_130118c();
+            auto call_1_2 = WaveActionProperties_getRtClass_0x8ccd10();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveActionProps", call_1_2, &SunDropperWaveActionProps_construct_0x130112c);
+            auto call_1_4 = SunDropperWaveActionProps_registerClass_0x130118c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         }
         return x0;
@@ -22181,11 +22182,11 @@ auto SunDropperWaveActionProps_vfunc_0_0x13010c4(void* arg0 = nullptr, void* arg
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc0) = call_1_1;
-            auto call_1_2 = sub_8ccd10();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveActionProps", call_1_2, g_data_0x130112c);
-            auto call_1_4 = sub_130118c();
+            auto call_1_2 = WaveActionProperties_getRtClass_0x8ccd10();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveActionProps", call_1_2, &SunDropperWaveActionProps_construct_0x130112c);
+            auto call_1_4 = SunDropperWaveActionProps_registerClass_0x130118c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         }
         return x0;
@@ -22195,7 +22196,7 @@ auto SunDropperWaveActionProps_vfunc_0_0x13010c4(void* arg0 = nullptr, void* arg
 // @ 0x130112c (96 bytes, 24 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x52ff00, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130112c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveActionProps_construct_0x130112c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(96);
         auto call_0_2 = sub_8ae3a8();
@@ -22213,7 +22214,7 @@ auto sub_130112c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130118c (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130118c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveActionProps_registerClass_0x130118c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -22230,7 +22231,7 @@ auto sub_130118c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("SunDropperWaveActionProps") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("SunDropperWaveActionProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1301274, 96, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &SunDropperWaveActionProps_buildSymbols_0x1301274, 96, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -22259,27 +22260,27 @@ auto SunDropperWaveActionProps_vfunc_1_0x130126c(void* arg0 = nullptr, void* arg
 // @ 0x1301274 (512 bytes, 128 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x8ccd10, 0x130118c, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveActionProps_buildSymbols_0x1301274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc0) = call_1_1;
-            auto call_1_2 = sub_8ccd10();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveActionProps", call_1_2, g_data_0x130112c);
-            auto call_1_4 = sub_130118c();
+            auto call_1_2 = WaveActionProperties_getRtClass_0x8ccd10();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveActionProps", call_1_2, &SunDropperWaveActionProps_construct_0x130112c);
+            auto call_1_4 = SunDropperWaveActionProps_registerClass_0x130118c();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc0) = call_3_1;
-            auto call_3_2 = sub_8ccd10();
-            auto vcall_3_3 = call_3_1->vfunc_8("SunDropperWaveActionProps", call_3_2, g_data_0x130112c);
-            auto call_3_4 = sub_130118c();
+            auto call_3_2 = WaveActionProperties_getRtClass_0x8ccd10();
+            auto vcall_3_3 = call_3_1->vfunc_8("SunDropperWaveActionProps", call_3_2, &SunDropperWaveActionProps_construct_0x130112c);
+            auto call_3_4 = SunDropperWaveActionProps_registerClass_0x130118c();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -22327,15 +22328,15 @@ auto sub_1301274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1301474 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x8cd1d8, 0x13015bc
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301474(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveAction_getRtClass_0x1301474(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
-            auto call_1_2 = sub_8cd1d8();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, g_data_0x1301544);
-            auto call_1_4 = sub_13015bc();
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            auto call_1_4 = SunDropperWaveAction_registerClass_0x13015bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         }
         return x0;
@@ -22350,11 +22351,11 @@ auto SunDropperWaveAction_vfunc_0_0x13014dc(void* arg0 = nullptr, void* arg1 = n
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
-            auto call_1_2 = sub_8cd1d8();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, g_data_0x1301544);
-            auto call_1_4 = sub_13015bc();
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            auto call_1_4 = SunDropperWaveAction_registerClass_0x13015bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         }
         return x0;
@@ -22364,7 +22365,7 @@ auto SunDropperWaveAction_vfunc_0_0x13014dc(void* arg0 = nullptr, void* arg1 = n
 // @ 0x1301544 (120 bytes, 30 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x14d90dc, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301544(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveAction_construct_0x1301544(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         auto call_0_1 = operator_new@plt(32);
         auto call_0_2 = sub_8ae3a8();
@@ -22389,7 +22390,7 @@ auto sub_1301544(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13015bc (204 bytes, 51 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13015bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveAction_registerClass_0x13015bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -22406,7 +22407,7 @@ auto sub_13015bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_11 = (int64_t)(0x6e6f6974);
                 *(__int128*)(&local_1) = *(__int128*)("SunDropperWaveAction");
                 local_15 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1301690, 32, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SunDropperWaveAction_buildSymbols_0x1301690, 32, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -22435,27 +22436,27 @@ auto SunDropperWaveAction_vfunc_1_0x1301688(void* arg0 = nullptr, void* arg1 = n
 // @ 0x1301690 (624 bytes, 156 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x8cd1d8, 0x13015bc, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SunDropperWaveAction_buildSymbols_0x1301690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_17 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_b = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
-            auto call_1_2 = sub_8cd1d8();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, g_data_0x1301544);
-            auto call_1_4 = sub_13015bc();
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            auto call_1_4 = SunDropperWaveAction_registerClass_0x13015bc();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc8) = call_3_1;
-            auto call_3_2 = sub_8cd1d8();
-            auto vcall_3_3 = call_3_1->vfunc_8("SunDropperWaveAction", call_3_2, g_data_0x1301544);
-            auto call_3_4 = sub_13015bc();
+            auto call_3_2 = WaveAction_getRtClass_0x8cd1d8();
+            auto vcall_3_3 = call_3_1->vfunc_8("SunDropperWaveAction", call_3_2, &SunDropperWaveAction_construct_0x1301544);
+            auto call_3_4 = SunDropperWaveAction_registerClass_0x13015bc();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -22513,7 +22514,7 @@ auto sub_1301690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: SunDropperWaveAction::v13
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto SunDropperWaveAction_vfunc_13_0x1301900(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->ptr_18 = 0x7f7fffff00000000;
+        this->m_totalSunDroppedSoFar = 0x7f7fffff00000000;
         return sub_8cd6a0(this);
         // 0x1301900..0x1301910: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
@@ -22528,7 +22529,7 @@ auto SunDropperWaveAction_vfunc_14_0x1301910(void* arg0 = nullptr, void* arg1 = 
         float s0 = 0.0f;
         auto call_0_1 = sub_13019fc(this);
         x0 = (int64_t)(call_0_1);
-        if (((int32_t)(this->i32_18)) < ((int32_t)(*(int32_t*)((char*)(x0) + 0x58)))) {
+        if (((int32_t)(this->m_totalSunDroppedSoFar)) < ((int32_t)(*(int32_t*)((char*)(x0) + 0x58)))) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
@@ -22538,8 +22539,8 @@ auto SunDropperWaveAction_vfunc_14_0x1301910(void* arg0 = nullptr, void* arg1 = 
                 x0 = (int64_t)(call_2_2);
                 x20 = (int64_t)(call_2_1);
             }
-            nzcv = arm64_fcmp_nzcv(this->f32_1c, 3.4028235e+38f); // 0x130197c
-            s0 = (float)(this->f32_1c);
+            nzcv = arm64_fcmp_nzcv(this->m_lastSunDroppedTime, 3.4028235e+38f); // 0x130197c
+            s0 = (float)(this->m_lastSunDroppedTime);
             if (s0 != 3.4028235e+38f) {
                 nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), (s0 + 0.1f)); // 0x1301994
                 if (*(float*)((char*)(x20) + 0x24) <= (s0 + 0.1f)) {
@@ -22549,7 +22550,7 @@ auto SunDropperWaveAction_vfunc_14_0x1301910(void* arg0 = nullptr, void* arg1 = 
             }
             auto call_5_1 = sub_ce4d8c();
             auto call_5_2 = sub_ab5ae8();
-            this->i32_18 = ((int32_t)((((int32_t)(this->i32_18)) + 50)));
+            this->m_totalSunDroppedSoFar = ((int32_t)((((int32_t)(this->m_totalSunDroppedSoFar)) + 50)));
             x0 = (int64_t)(call_5_2);
             x20 = (int64_t)(*(int64_t*)((char*)(x21) + 0x10));
             if (x20 == 0) {
@@ -22560,7 +22561,7 @@ auto SunDropperWaveAction_vfunc_14_0x1301910(void* arg0 = nullptr, void* arg1 = 
                 x0 = (int64_t)(call_6_2);
                 x20 = (int64_t)(call_6_1);
             }
-            this->i32_1c = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
+            this->m_lastSunDroppedTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
         }
         goto loc_13019ec;
         // 0x1301910..0x13019fc: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
@@ -22574,7 +22575,7 @@ auto sub_13019fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t local_8 = 0;
         local_8 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
-        auto call_0_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (this + 16), /* sret_x8= */ sp);
+        auto call_0_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, &this->m_propertySheetPtr, /* sret_x8= */ sp);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
         x19 = (int64_t)(call_0_1);
         if ((((int32_t)(call_0_3)) & 1) == 0) {
@@ -22626,11 +22627,11 @@ auto SunDropperWaveActionProps_vfunc_14_0x1301ae0(void* arg0 = nullptr, void* ar
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
-            auto call_1_2 = sub_8cd1d8();
-            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, g_data_0x1301544);
-            auto call_1_4 = sub_13015bc();
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            auto vcall_1_3 = call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            auto call_1_4 = SunDropperWaveAction_registerClass_0x13015bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         }
         return x0;
@@ -22659,15 +22660,15 @@ auto sub_1301b84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1301b88 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd84eec, 0x1301c98
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301b88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordingBaseSubsystem_getRtClass_0x1301b88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bd0) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            auto vcall_1_3 = call_1_1->vfunc_8("LevelRecordingBaseSubsystem", call_1_2, g_data_0x1301c58);
-            auto call_1_4 = sub_1301c98();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            auto vcall_1_3 = call_1_1->vfunc_8("LevelRecordingBaseSubsystem", call_1_2, &LevelRecordingBaseSubsystem_construct_0x1301c58);
+            auto call_1_4 = LevelRecordingBaseSubsystem_registerClass_0x1301c98();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         }
         return x0;
@@ -22682,11 +22683,11 @@ auto LevelRecordingBaseSubsystem_vfunc_0_0x1301bf0(void* arg0 = nullptr, void* a
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bd0) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            auto vcall_1_3 = call_1_1->vfunc_8("LevelRecordingBaseSubsystem", call_1_2, g_data_0x1301c58);
-            auto call_1_4 = sub_1301c98();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            auto vcall_1_3 = call_1_1->vfunc_8("LevelRecordingBaseSubsystem", call_1_2, &LevelRecordingBaseSubsystem_construct_0x1301c58);
+            auto call_1_4 = LevelRecordingBaseSubsystem_registerClass_0x1301c98();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         }
         return x0;
@@ -22696,7 +22697,7 @@ auto LevelRecordingBaseSubsystem_vfunc_0_0x1301bf0(void* arg0 = nullptr, void* a
 // @ 0x1301c58 (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301c58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordingBaseSubsystem_construct_0x1301c58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(24);
         auto call_0_2 = sub_1301f40();
@@ -22712,7 +22713,7 @@ auto sub_1301c58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1301c98 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301c98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordingBaseSubsystem_registerClass_0x1301c98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -22729,7 +22730,7 @@ auto sub_1301c98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("LevelRecordingBaseSubsystem") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("LevelRecordingBaseSubsystem");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1301d80, 24, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &LevelRecordingBaseSubsystem_buildSymbols_0x1301d80, 24, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -22758,27 +22759,27 @@ auto LevelRecordingBaseSubsystem_vfunc_1_0x1301d78(void* arg0 = nullptr, void* a
 // @ 0x1301d80 (396 bytes, 99 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd84eec, 0x1301c98, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1301d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordingBaseSubsystem_buildSymbols_0x1301d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_6 = 0, local_8 = 0, local_e = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bd0) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            auto vcall_1_3 = call_1_1->vfunc_8("LevelRecordingBaseSubsystem", call_1_2, g_data_0x1301c58);
-            auto call_1_4 = sub_1301c98();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            auto vcall_1_3 = call_1_1->vfunc_8("LevelRecordingBaseSubsystem", call_1_2, &LevelRecordingBaseSubsystem_construct_0x1301c58);
+            auto call_1_4 = LevelRecordingBaseSubsystem_registerClass_0x1301c98();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bd0) = call_3_1;
-            auto call_3_2 = sub_d84eec();
-            auto vcall_3_3 = call_3_1->vfunc_8("LevelRecordingBaseSubsystem", call_3_2, g_data_0x1301c58);
-            auto call_3_4 = sub_1301c98();
+            auto call_3_2 = GameSubSystem_getRtClass_0xd84eec();
+            auto vcall_3_3 = call_3_1->vfunc_8("LevelRecordingBaseSubsystem", call_3_2, &LevelRecordingBaseSubsystem_construct_0x1301c58);
+            auto call_3_4 = LevelRecordingBaseSubsystem_registerClass_0x1301c98();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -22811,7 +22812,7 @@ auto sub_1301d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // calls: 0x6dec30
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto sub_1301f0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_6dec30();
+        auto call_0_1 = LevelScoringSubsystem_getRtClass_0x6dec30();
         return sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         // 0x1301f0c..0x1301f40: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
@@ -22890,25 +22891,25 @@ auto sub_130210c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130211c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd84eec, 0x1301c98, 0x1302244
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130211c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordSubsystem_getRtClass_0x130211c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bd8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bd8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xbd0) = call_2_1;
-                auto call_2_2 = sub_d84eec();
-                auto vcall_2_3 = call_2_1->vfunc_8("LevelRecordingBaseSubsystem", call_2_2, g_data_0x1301c58);
-                auto call_2_4 = sub_1301c98();
+                auto call_2_2 = GameSubSystem_getRtClass_0xd84eec();
+                auto vcall_2_3 = call_2_1->vfunc_8("LevelRecordingBaseSubsystem", call_2_2, &LevelRecordingBaseSubsystem_construct_0x1301c58);
+                auto call_2_4 = LevelRecordingBaseSubsystem_registerClass_0x1301c98();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbd0));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "LevelRecordSubsystem", x2, g_data_0x13021d0);
-            auto call_3_2 = sub_1302244();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "LevelRecordSubsystem", x2, &LevelRecordSubsystem_construct_0x13021d0);
+            auto call_3_2 = LevelReplayHeader_registerClass_0x1302244();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bd8));
         }
         return x0;
@@ -22919,14 +22920,14 @@ auto sub_130211c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: LevelRecordSubsystem::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto LevelRecordSubsystem_vfunc_0_0x13021cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_130211c(this);
+        return LevelRecordSubsystem_getRtClass_0x130211c(this);
         // 0x13021cc..0x13021d0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x13021d0 (116 bytes, 29 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13021d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordSubsystem_construct_0x13021d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(144);
         auto call_0_2 = sub_1301f40();
@@ -22955,7 +22956,7 @@ auto sub_13021d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1302244 (1244 bytes, 311 instructions, sizeSource=fde)
 // calls: 0x5baa34, 0x531570, 0x1624024, 0x162413c, 0x531190, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplayHeader_registerClass_0x1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_22 = 0, local_28 = 0, local_2f = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_37 = 0, local_38 = 0, local_48 = 0, local_8 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -23063,7 +23064,7 @@ auto sub_1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_20 = (int64_t)(32);
                 *(__int128*)(&local_21) = *(__int128*)("LevelReplayEvent");
                 local_31 = (int64_t)(0);
-                auto vcall_25_1 = x0->vfunc_5(&local_20, g_data_0x1302728, 8, 0);
+                auto vcall_25_1 = x0->vfunc_5(&local_20, &LevelReplayEvent_buildSymbols_0x1302728, 8, 0);
                 if ((((int32_t)(local_20)) & 1) != 0) {
                     auto call_26_1 = operator_delete@plt(local_30);
                 }
@@ -23078,7 +23079,7 @@ auto sub_1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_21) = *(__int128*)("JoustPlayerLoadoutData");
                 local_2f = (int64_t)(*(int64_t*)((char*)("JoustPlayerLoadoutData") + 0xe));
                 local_37 = (int64_t)(0);
-                auto vcall_29_1 = x0->vfunc_5(&local_20, g_data_0x13028b0, 24, 0);
+                auto vcall_29_1 = x0->vfunc_5(&local_20, &JoustPlayerLoadoutData_buildSymbols_0x13028b0, 24, 0);
                 if ((((int32_t)(local_20)) & 1) != 0) {
                     auto call_30_1 = operator_delete@plt(local_30);
                 }
@@ -23095,7 +23096,7 @@ auto sub_1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_30 = (int64_t)(0);
                 *(__int128*)(&local_21) = *(__int128*)("LevelReplayHeader");
                 local_31 = (int64_t)(114);
-                auto vcall_33_1 = x0->vfunc_5(&local_20, g_data_0x13029f8, 40, 0);
+                auto vcall_33_1 = x0->vfunc_5(&local_20, &LevelReplayHeader_buildSymbols_0x13029f8, 40, 0);
                 if ((((int32_t)(local_20)) & 1) != 0) {
                     auto call_34_1 = operator_delete@plt(local_30);
                 }
@@ -23113,7 +23114,7 @@ auto sub_1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_20 = (int64_t)(30);
                 local_21 = (int64_t)(*(int64_t*)("LevelReplayData"));
                 local_30 = (int64_t)(0);
-                auto vcall_37_1 = x0->vfunc_5(&local_20, g_data_0x1302b20, 96, 0);
+                auto vcall_37_1 = x0->vfunc_5(&local_20, &LevelReplayData_buildSymbols_0x1302b20, 96, 0);
                 if ((((int32_t)(local_20)) & 1) != 0) {
                     auto call_38_1 = operator_delete@plt(local_30);
                 }
@@ -23132,7 +23133,7 @@ auto sub_1302244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_31 = (int64_t)(0x6d657473);
                 *(__int128*)(&local_21) = *(__int128*)("LevelRecordSubsystem");
                 local_35 = (int64_t)(0);
-                auto vcall_41_1 = x0->vfunc_5(&local_20, g_data_0x1302e14, 144, 0);
+                auto vcall_41_1 = x0->vfunc_5(&local_20, &LevelRecordSubsystem_buildSymbols_0x1302e14, 144, 0);
                 x0 = (int64_t)(vcall_41_1);
                 if ((((int32_t)(local_20)) & 1) != 0) {
                     auto call_42_1 = operator_delete@plt(local_30);
@@ -23208,7 +23209,7 @@ auto LevelRecordSubsystem_vfunc_1_0x1302720(void* arg0 = nullptr, void* arg1 = n
 // @ 0x1302728 (392 bytes, 98 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161b22c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1302728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplayEvent_buildSymbols_0x1302728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_22 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -23272,7 +23273,7 @@ auto sub_1302728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13028b0 (328 bytes, 82 instructions, sizeSource=fde)
 // calls: 0x531190, 0x13087ac, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13028b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto JoustPlayerLoadoutData_buildSymbols_0x13028b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -23327,7 +23328,7 @@ auto sub_13028b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13029f8 (296 bytes, 74 instructions, sizeSource=fde)
 // calls: 0x161b22c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13029f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplayHeader_buildSymbols_0x13029f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_17 = 0, local_18 = 0, local_1f = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_2d = 0, local_30 = 0, local_38 = 0, local_8 = 0, local_9 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -23372,7 +23373,7 @@ auto sub_13029f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1302b20 (756 bytes, 189 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1308c50, 0x531570, 0x161b22c, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1302b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplayData_buildSymbols_0x1302b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_2d = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -23476,13 +23477,13 @@ auto sub_1302b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1302e14 (1116 bytes, 279 instructions, sizeSource=fde)
 // calls: 0x130211c, 0x163b0dc, 0x531190, 0x531570, 0x161b22c, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1302e14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelRecordSubsystem_buildSymbols_0x1302e14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_8 = 0, local_9 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_130211c(arg0);
+        auto call_0_1 = LevelRecordSubsystem_getRtClass_0x130211c(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_130211c();
+        auto call_0_3 = LevelRecordSubsystem_getRtClass_0x130211c();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_30 = (int64_t)(call_0_4);
@@ -23656,11 +23657,11 @@ auto LevelRecordSubsystem_vfunc_15_0x13032c4(void* arg0 = nullptr, void* arg1 = 
             *(int64_t*)(call_1_1) = &vtable_TimeMgr;
             x20 = (int64_t)(call_1_1);
         }
-        this->ptr_20 = 0;
-        this->i32_28 = 0;
-        this->u8_2c = 1;
-        this->i32_14 = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
-        this->i32_18 = 0;
+        this->m_lastScore = 0;
+        this->m_lastMultiplier = std::bit_cast<float>((int32_t)(0));
+        this->m_recording = 1;
+        this->m_lastEventTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
+        this->m_nextEventDelta = std::bit_cast<float>((int32_t)(0));
         x0 = (int64_t)((this + 72));
         x8 = (int64_t)((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + 232));
         x9 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
@@ -23909,11 +23910,11 @@ auto sub_130337c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto LevelRecordSubsystem_vfunc_16_0x13037f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_2d)) != 0) {
-            if (((int32_t)(this->u8_2c)) != 0) {
+        if (((int32_t)(x0->m_loadoutCached)) != 0) {
+            if (((int32_t)(this->m_recording)) != 0) {
                 loc_1303814: // loop header
                 auto call_2_1 = sub_1303840(this);
-                this->u8_2c = 0;
+                this->m_recording = 0;
                 x0 = (int64_t)(call_2_1);
             }
             loc_1303820: // loop header
@@ -23921,7 +23922,7 @@ auto LevelRecordSubsystem_vfunc_16_0x13037f4(void* arg0 = nullptr, void* arg1 = 
         }
         auto call_4_1 = sub_130337c(this);
         x0 = (int64_t)(call_4_1);
-        if (((int32_t)(this->u8_2c)) != 0) goto loc_1303814;
+        if (((int32_t)(this->m_recording)) != 0) goto loc_1303814;
         goto loc_1303820;
         // 0x13037f4..0x1303840: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
 }
@@ -23935,10 +23936,10 @@ auto sub_1303840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         float s0 = 0.0f;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_6dec30(this);
+        auto call_0_1 = LevelScoringSubsystem_getRtClass_0x6dec30(this);
         auto call_0_2 = sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         x20 = (int64_t)(call_0_2);
-        if (*(int64_t*)((char*)(x20) + 0x18) == this->ptr_20) {
+        if (*(int64_t*)((char*)(x20) + 0x18) == this->m_lastScore) {
             x0 = (int64_t)(0);
         } else {
             auto call_2_1 = sub_1303c78(this);
@@ -23948,16 +23949,16 @@ auto sub_1303840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             local_0 = (int64_t)(34);
             *(__int128*)(&local_1) = *(__int128*)("LevelReplayRecord");
             local_11 = (int64_t)(100);
-            auto call_2_2 = sub_5b619c((this + 48), 1, sp, ((float)((uint64_t)(*(int64_t*)((char*)(x20) + 0x18)))));
+            auto call_2_2 = sub_5b619c(&this->m_data, 1, sp, ((float)((uint64_t)(*(int64_t*)((char*)(x20) + 0x18)))));
             if ((((int32_t)(local_0)) & 1) != 0) {
                 auto call_3_1 = operator_delete@plt(local_10);
             }
-            this->ptr_20 = *(int64_t*)((char*)(x20) + 0x18);
+            this->m_lastScore = *(int64_t*)((char*)(x20) + 0x18);
             x0 = (int64_t)(1);
         }
         s0 = (float)(simd_scvtf(*(float*)((char*)(x20) + 0x20))); // 0x130390c
-        nzcv = arm64_fcmp_nzcv(this->f32_28, s0); // 0x1303910
-        if (this->f32_28 != s0) {
+        nzcv = arm64_fcmp_nzcv(this->m_lastMultiplier, s0); // 0x1303910
+        if (this->m_lastMultiplier != s0) {
             auto call_6_1 = sub_1303c78(this);
             local_0 = (int64_t)(0);
             local_8 = (int64_t)(0);
@@ -23966,12 +23967,12 @@ auto sub_1303840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             s0 = (float)(simd_scvtf(*(float*)((char*)(x20) + 0x20))); // 0x1303948
             *(__int128*)(&local_1) = *(__int128*)("LevelReplayRecord");
             local_11 = (int64_t)(100);
-            auto call_6_2 = sub_5b619c((this + 48), 2, sp, s0);
+            auto call_6_2 = sub_5b619c(&this->m_data, 2, sp, s0);
             if ((((int32_t)(local_0)) & 1) != 0) {
                 auto call_7_1 = operator_delete@plt(local_10);
             }
             s0 = (float)(simd_scvtf(*(float*)((char*)(x20) + 0x20))); // 0x1303978
-            this->f32_28 = s0;
+            this->m_lastMultiplier = s0;
             x0 = (int64_t)(1);
         }
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_18) { __stack_chk_fail@plt(); }
@@ -24073,7 +24074,7 @@ auto LevelRecordSubsystem_vfunc_13_0x1303aec(void* arg0 = nullptr, void* arg1 = 
         uint32_t nzcv = 0;
         int64_t x0 = 0, x20 = 0, x21 = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_2c)) != 0) {
+        if (((int32_t)(x0->m_recording)) != 0) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
@@ -24083,8 +24084,8 @@ auto LevelRecordSubsystem_vfunc_13_0x1303aec(void* arg0 = nullptr, void* arg1 = 
                 x0 = (int64_t)(call_2_2);
                 x20 = (int64_t)(call_2_1);
             }
-            nzcv = arm64_fcmp_nzcv((*(float*)((char*)(x20) + 0x24) - this->f32_14), this->f32_18); // 0x1303b4c
-            if ((*(float*)((char*)(x20) + 0x24) - this->f32_14) > this->f32_18) {
+            nzcv = arm64_fcmp_nzcv((*(float*)((char*)(x20) + 0x24) - this->m_lastEventTime), this->m_nextEventDelta); // 0x1303b4c
+            if ((*(float*)((char*)(x20) + 0x24) - this->m_lastEventTime) > this->m_nextEventDelta) {
                 return sub_1303840(this);
             }
         }
@@ -24214,25 +24215,25 @@ auto sub_1303c78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1303eb0 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd84eec, 0x1301c98, 0x130404c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1303eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplaySubsystem_getRtClass_0x1303eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590be0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590be0) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590bd0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xbd0) = call_2_1;
-                auto call_2_2 = sub_d84eec();
-                auto vcall_2_3 = call_2_1->vfunc_8("LevelRecordingBaseSubsystem", call_2_2, g_data_0x1301c58);
-                auto call_2_4 = sub_1301c98();
+                auto call_2_2 = GameSubSystem_getRtClass_0xd84eec();
+                auto vcall_2_3 = call_2_1->vfunc_8("LevelRecordingBaseSubsystem", call_2_2, &LevelRecordingBaseSubsystem_construct_0x1301c58);
+                auto call_2_4 = LevelRecordingBaseSubsystem_registerClass_0x1301c98();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbd0));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "LevelReplaySubsystem", x2, g_data_0x1303f64);
-            auto call_3_2 = sub_130404c();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "LevelReplaySubsystem", x2, &LevelReplaySubsystem_construct_0x1303f64);
+            auto call_3_2 = LevelReplaySubsystem_registerClass_0x130404c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590be0));
         }
         return x0;
@@ -24243,14 +24244,14 @@ auto sub_1303eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: LevelReplaySubsystem::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto LevelReplaySubsystem_vfunc_0_0x1303f60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1303eb0(this);
+        return LevelReplaySubsystem_getRtClass_0x1303eb0(this);
         // 0x1303f60..0x1303f64: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1303f64 (232 bytes, 58 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x96c3ec, 0x52f110, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1303f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplaySubsystem_construct_0x1303f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -24281,7 +24282,7 @@ auto sub_1303f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130404c (204 bytes, 51 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130404c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplaySubsystem_registerClass_0x130404c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -24298,7 +24299,7 @@ auto sub_130404c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_11 = (int64_t)(0x6d657473);
                 *(__int128*)(&local_1) = *(__int128*)("LevelReplaySubsystem");
                 local_15 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1304120, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &LevelReplaySubsystem_buildSymbols_0x1304120, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -24327,13 +24328,13 @@ auto LevelReplaySubsystem_vfunc_1_0x1304118(void* arg0 = nullptr, void* arg1 = n
 // @ 0x1304120 (720 bytes, 180 instructions, sizeSource=fde)
 // calls: 0x1303eb0, 0x163b0dc, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto LevelReplaySubsystem_buildSymbols_0x1304120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1303eb0(arg0);
+        auto call_0_1 = LevelReplaySubsystem_getRtClass_0x1303eb0(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_1303eb0();
+        auto call_0_3 = LevelReplaySubsystem_getRtClass_0x1303eb0();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_10 = (int64_t)(call_0_4);
@@ -24447,7 +24448,7 @@ auto LevelReplaySubsystem_vfunc_15_0x13044bc(void* arg0 = nullptr, void* arg1 = 
         int64_t x0 = 0, x20 = 0, x21 = 0;
         float s0 = 0.0f, s1 = 0.0f;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_24)) == 0) {
+        if (((int32_t)(x0->m_playing)) == 0) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
@@ -24456,11 +24457,11 @@ auto LevelReplaySubsystem_vfunc_15_0x13044bc(void* arg0 = nullptr, void* arg1 = 
                 *(int64_t*)(call_2_1) = &vtable_TimeMgr;
                 x20 = (int64_t)(call_2_1);
             }
-            this->i32_14 = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
+            this->m_startTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
             this->ptr_28 = 0;
             this->i32_30 = 0;
-            this->u8_24 = 1;
-            this->i32_1c = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
+            this->m_playing = 1;
+            this->m_nextEventTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
             auto vcall_3_1 = this->vfunc_24(0) /* LevelReplaySubsystem::vfunc_24 */;
             auto vcall_3_2 = this->vfunc_27() /* LevelReplaySubsystem::vfunc_27 */;
             nzcv = arm64_fcmp_nzcv(vcall_3_2, 3.4028235e+38f); // 0x130455c
@@ -24468,9 +24469,9 @@ auto LevelReplaySubsystem_vfunc_15_0x13044bc(void* arg0 = nullptr, void* arg1 = 
             s0 = (float)(vcall_3_2);
             s1 = (float)(3.4028235e+38f);
             if (x0 != s1) {
-                s1 = (float)((s0 + this->f32_1c));
+                s1 = (float)((s0 + this->m_nextEventTime));
             }
-            this->f32_1c = s1;
+            this->m_nextEventTime = s1;
         }
         return x0;
         // 0x13044bc..0x1304580: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -24499,7 +24500,7 @@ auto sub_1304580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: LevelReplaySubsystem::v16, MimicPlayerReplaySubsystem::v16, DataDrivenLevelReplaySubsystem::v16, SavedLevelReplaySubsystem::v16, GeneratedLevelReplaySubsystem::v16
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto LevelReplaySubsystem_vfunc_16_0x13045c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->u8_24 = 0;
+        this->m_playing = 0;
         return;
         // 0x13045c4..0x13045cc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
@@ -24522,9 +24523,9 @@ auto LevelReplaySubsystem_vfunc_13_0x13045d8(void* arg0 = nullptr, void* arg1 = 
         auto vcall_0_1 = this->vfunc_26() /* LevelReplaySubsystem::vfunc_26 */;
         x0 = (int64_t)(vcall_0_1);
         if ((((int32_t)(x0)) & 1) != 0) {
-            if (((int32_t)(this->u8_24)) != 0) {
-                nzcv = arm64_fcmp_nzcv(this->f32_20, 0.0f); // 0x130460c
-                s8 = (float)(this->f32_20);
+            if (((int32_t)(this->m_playing)) != 0) {
+                nzcv = arm64_fcmp_nzcv(this->m_forcedStopDuration, 0.0f); // 0x130460c
+                s8 = (float)(this->m_forcedStopDuration);
                 if (s8 > 0.0f) {
                     x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
                     if (x20 == 0) {
@@ -24535,11 +24536,11 @@ auto LevelReplaySubsystem_vfunc_13_0x13045d8(void* arg0 = nullptr, void* arg1 = 
                         x0 = (int64_t)(call_4_2);
                         x20 = (int64_t)(call_4_1);
                     }
-                    nzcv = arm64_fcmp_nzcv((*(float*)((char*)(x20) + 0x24) - this->f32_14), s8); // 0x1304658
-                    if ((*(float*)((char*)(x20) + 0x24) - this->f32_14) > s8) {
+                    nzcv = arm64_fcmp_nzcv((*(float*)((char*)(x20) + 0x24) - this->m_startTime), s8); // 0x1304658
+                    if ((*(float*)((char*)(x20) + 0x24) - this->m_startTime) > s8) {
                         auto vcall_6_1 = this->vfunc_16() /* LevelReplaySubsystem::vfunc_16 */;
                         x0 = (int64_t)(vcall_6_1);
-                        if (((int32_t)(this->u8_24)) == 0) {
+                        if (((int32_t)(this->m_playing)) == 0) {
                             loc_13046ec:
                             return x0;
                         }
@@ -24557,14 +24558,14 @@ auto LevelReplaySubsystem_vfunc_13_0x13045d8(void* arg0 = nullptr, void* arg1 = 
                     x0 = (int64_t)(call_9_2);
                     x20 = (int64_t)(call_9_1);
                 }
-                nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_1c); // 0x13046c0
-                s0 = (float)(this->f32_1c);
+                nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->m_nextEventTime); // 0x13046c0
+                s0 = (float)(this->m_nextEventTime);
                 if (*(float*)((char*)(x20) + 0x24) > s0) {
                     nzcv = arm64_fcmp_nzcv(s0, s8); // 0x13046c8
                     if (s0 != s8) {
                         auto vcall_12_1 = this->vfunc_24(1) /* LevelReplaySubsystem::vfunc_24 */;
                         x0 = (int64_t)(vcall_12_1);
-                        if (((int32_t)(this->u8_24)) != 0) goto loc_1304690;
+                        if (((int32_t)(this->m_playing)) != 0) goto loc_1304690;
                     }
                 }
             }
@@ -24608,15 +24609,15 @@ auto sub_1304700(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13047c4 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1303eb0, 0x130498c
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13047c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MimicPlayerReplaySubsystem_getRtClass_0x13047c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590be8) = call_1_1;
-            auto call_1_2 = sub_1303eb0();
-            auto vcall_1_3 = call_1_1->vfunc_8("MimicPlayerReplaySubsystem", call_1_2, g_data_0x1304894);
-            auto call_1_4 = sub_130498c();
+            auto call_1_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_1_3 = call_1_1->vfunc_8("MimicPlayerReplaySubsystem", call_1_2, &MimicPlayerReplaySubsystem_construct_0x1304894);
+            auto call_1_4 = MimicPlayerReplaySubsystem_registerClass_0x130498c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         }
         return x0;
@@ -24631,11 +24632,11 @@ auto MimicPlayerReplaySubsystem_vfunc_0_0x130482c(void* arg0 = nullptr, void* ar
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590be8) = call_1_1;
-            auto call_1_2 = sub_1303eb0();
-            auto vcall_1_3 = call_1_1->vfunc_8("MimicPlayerReplaySubsystem", call_1_2, g_data_0x1304894);
-            auto call_1_4 = sub_130498c();
+            auto call_1_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_1_3 = call_1_1->vfunc_8("MimicPlayerReplaySubsystem", call_1_2, &MimicPlayerReplaySubsystem_construct_0x1304894);
+            auto call_1_4 = MimicPlayerReplaySubsystem_registerClass_0x130498c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         }
         return x0;
@@ -24645,7 +24646,7 @@ auto MimicPlayerReplaySubsystem_vfunc_0_0x130482c(void* arg0 = nullptr, void* ar
 // @ 0x1304894 (248 bytes, 62 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x96c3ec, 0x52f110, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304894(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MimicPlayerReplaySubsystem_construct_0x1304894(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -24677,7 +24678,7 @@ auto sub_1304894(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130498c (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130498c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MimicPlayerReplaySubsystem_registerClass_0x130498c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -24694,7 +24695,7 @@ auto sub_130498c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("MimicPlayerReplaySubsystem") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("MimicPlayerReplaySubsystem");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1304a74, 56, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &MimicPlayerReplaySubsystem_buildSymbols_0x1304a74, 56, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -24723,27 +24724,27 @@ auto MimicPlayerReplaySubsystem_vfunc_1_0x1304a6c(void* arg0 = nullptr, void* ar
 // @ 0x1304a74 (400 bytes, 100 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1303eb0, 0x130498c, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304a74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MimicPlayerReplaySubsystem_buildSymbols_0x1304a74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590be8) = call_1_1;
-            auto call_1_2 = sub_1303eb0();
-            auto vcall_1_3 = call_1_1->vfunc_8("MimicPlayerReplaySubsystem", call_1_2, g_data_0x1304894);
-            auto call_1_4 = sub_130498c();
+            auto call_1_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_1_3 = call_1_1->vfunc_8("MimicPlayerReplaySubsystem", call_1_2, &MimicPlayerReplaySubsystem_construct_0x1304894);
+            auto call_1_4 = MimicPlayerReplaySubsystem_registerClass_0x130498c();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590be8) = call_3_1;
-            auto call_3_2 = sub_1303eb0();
-            auto vcall_3_3 = call_3_1->vfunc_8("MimicPlayerReplaySubsystem", call_3_2, g_data_0x1304894);
-            auto call_3_4 = sub_130498c();
+            auto call_3_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_3_3 = call_3_1->vfunc_8("MimicPlayerReplaySubsystem", call_3_2, &MimicPlayerReplaySubsystem_construct_0x1304894);
+            auto call_3_4 = MimicPlayerReplaySubsystem_registerClass_0x130498c();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590be8));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -24782,7 +24783,7 @@ auto MimicPlayerReplaySubsystem_vfunc_13_0x1304c04(void* arg0 = nullptr, void* a
         double d8 = 0.0;
         x0 = (int64_t)(this);
         x21 = (int64_t)(this);
-        if (((int32_t)(x0->u8_24)) != 0) {
+        if (((int32_t)(x0->m_playing)) != 0) {
             auto call_1_1 = sub_74b864();
             this->ptr_28 = call_1_1;
             auto vcall_1_2 = ((RtObject*)(*(int64_t*)(0x2513070)))->vfunc_3(g_data_0x1301b84);
@@ -24825,15 +24826,15 @@ auto MimicPlayerReplaySubsystem_vfunc_20_0x1304cdc(void* arg0 = nullptr, void* a
 // @ 0x1304cf4 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1303eb0, 0x1304edc
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304cf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DataDrivenLevelReplaySubsystem_getRtClass_0x1304cf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bf0) = call_1_1;
-            auto call_1_2 = sub_1303eb0();
-            auto vcall_1_3 = call_1_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_1_2, g_data_0x1304dc4);
-            auto call_1_4 = sub_1304edc();
+            auto call_1_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_1_3 = call_1_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_1_2, &DataDrivenLevelReplaySubsystem_construct_0x1304dc4);
+            auto call_1_4 = DataDrivenLevelReplaySubsystem_registerClass_0x1304edc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
         }
         return x0;
@@ -24848,11 +24849,11 @@ auto DataDrivenLevelReplaySubsystem_vfunc_0_0x1304d5c(void* arg0 = nullptr, void
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bf0) = call_1_1;
-            auto call_1_2 = sub_1303eb0();
-            auto vcall_1_3 = call_1_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_1_2, g_data_0x1304dc4);
-            auto call_1_4 = sub_1304edc();
+            auto call_1_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_1_3 = call_1_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_1_2, &DataDrivenLevelReplaySubsystem_construct_0x1304dc4);
+            auto call_1_4 = DataDrivenLevelReplaySubsystem_registerClass_0x1304edc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
         }
         return x0;
@@ -24862,7 +24863,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_0_0x1304d5c(void* arg0 = nullptr, void
 // @ 0x1304dc4 (280 bytes, 70 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x96c3ec, 0x52f110, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304dc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DataDrivenLevelReplaySubsystem_construct_0x1304dc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -24905,7 +24906,7 @@ auto sub_1304dc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1304edc (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DataDrivenLevelReplaySubsystem_registerClass_0x1304edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -24922,7 +24923,7 @@ auto sub_1304edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("DataDrivenLevelReplaySubsystem") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("DataDrivenLevelReplaySubsystem");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1304fc4, 160, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DataDrivenLevelReplaySubsystem_buildSymbols_0x1304fc4, 160, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -24951,27 +24952,27 @@ auto DataDrivenLevelReplaySubsystem_vfunc_1_0x1304fbc(void* arg0 = nullptr, void
 // @ 0x1304fc4 (708 bytes, 177 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1303eb0, 0x1304edc, 0x163b0dc, 0x531570, 0x161b22c, 0x531190, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1304fc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DataDrivenLevelReplaySubsystem_buildSymbols_0x1304fc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_38 = 0, local_8 = 0, local_9 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xbf0) = call_1_1;
-            auto call_1_2 = sub_1303eb0();
-            auto vcall_1_3 = call_1_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_1_2, g_data_0x1304dc4);
-            auto call_1_4 = sub_1304edc();
+            auto call_1_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_1_3 = call_1_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_1_2, &DataDrivenLevelReplaySubsystem_construct_0x1304dc4);
+            auto call_1_4 = DataDrivenLevelReplaySubsystem_registerClass_0x1304edc();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbf0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbf0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xbf0) = call_3_1;
-            auto call_3_2 = sub_1303eb0();
-            auto vcall_3_3 = call_3_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_3_2, g_data_0x1304dc4);
-            auto call_3_4 = sub_1304edc();
+            auto call_3_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+            auto vcall_3_3 = call_3_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_3_2, &DataDrivenLevelReplaySubsystem_construct_0x1304dc4);
+            auto call_3_4 = DataDrivenLevelReplaySubsystem_registerClass_0x1304edc();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbf0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -25052,7 +25053,7 @@ auto sub_1304fc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DataDrivenLevelReplaySubsystem_vfunc_18_0x1305288(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_5b67ac((this + 56), 1);
+        auto call_0_1 = sub_5b67ac(&this->m_data, 1);
         x0 = (int64_t)(call_0_1);
         if (x0 != 0) {
             x0 = (int64_t)(((uint64_t)(*(float*)((char*)(x0) + 0x4))));
@@ -25067,7 +25068,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_18_0x1305288(void* arg0 = nullptr, voi
 // vtable slots: DataDrivenLevelReplaySubsystem::v27, SavedLevelReplaySubsystem::v27, GeneratedLevelReplaySubsystem::v27
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DataDrivenLevelReplaySubsystem_vfunc_27_0x13052c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_5b6210((this + 56), this->i32_98);
+        return sub_5b6210(&this->m_data, this->m_lastConsumedEventIndex);
         // 0x13052c4..0x13052d0: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
@@ -25083,7 +25084,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_24_0x13052d0(void* arg0 = nullptr, voi
         int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_4c = 0, local_50 = 0, local_60 = 0, local_68 = 0;
         local_68 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x21 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        x23 = (int64_t)(((uint64_t)((this->ptr_40 - this->ptr_38)) >> 3));
+        x23 = (int64_t)(((uint64_t)((this->ptr_40 - this->m_data)) >> 3));
         if (x21 == 0) {
             auto call_1_1 = operator_new@plt(104);
             auto call_1_2 = memset@plt(call_1_1, 0, 104);
@@ -25091,17 +25092,17 @@ auto DataDrivenLevelReplaySubsystem_vfunc_24_0x13052d0(void* arg0 = nullptr, voi
             *(int64_t*)(call_1_1) = &vtable_TimeMgr;
             x21 = (int64_t)(call_1_1);
         }
-        auto call_2_1 = sub_14d5764(" %d sec >> ", ((int64_t)((*(float*)((char*)(x21) + 0x24) - this->f32_14))), (*(float*)((char*)(x21) + 0x24) - this->f32_14), this->f32_14, /* sret_x8= */ &local_50);
+        auto call_2_1 = sub_14d5764(" %d sec >> ", ((int64_t)((*(float*)((char*)(x21) + 0x24) - this->m_startTime))), (*(float*)((char*)(x21) + 0x24) - this->m_startTime), this->m_startTime, /* sret_x8= */ &local_50);
         x0 = (int64_t)(call_2_1);
-        x8 = (int64_t)(this->i32_98);
+        x8 = (int64_t)(this->m_lastConsumedEventIndex);
         if (((int32_t)(x8)) < ((int32_t)x23)) {
             local_0 = (int64_t)((&local_18 | 1));
             x21 = (int64_t)(g_data_0x1c7dc30);
             x24 = (int64_t)("\n");
             x28 = (int64_t)(g_data_0x1c33700);
             loc_13053a8: // loop header
-            local_48 = (int64_t)(*(int64_t*)((char*)(this->ptr_38) + (((int64_t)(int32_t)(((int32_t)x8))) << 3)));
-            this->i32_98 = ((int32_t)((((int32_t)x8) + 1)));
+            local_48 = (int64_t)(*(int64_t*)((char*)(this->m_data) + (((int64_t)(int32_t)(((int32_t)x8))) << 3)));
+            this->m_lastConsumedEventIndex = ((int32_t)((((int32_t)x8) + 1)));
             auto call_4_1 = sub_5b6ecc(&local_48, /* sret_x8= */ &local_18);
             auto call_4_2 = sub_655b84(&local_50, &local_18, /* sret_x8= */ &local_30);
             if ((((int32_t)(local_18)) & 1) != 0) {
@@ -25125,11 +25126,11 @@ auto DataDrivenLevelReplaySubsystem_vfunc_24_0x13052d0(void* arg0 = nullptr, voi
             }
             loc_1305670: // loop header
             if ((((int32_t)x27) & 1) == 0) goto loc_13056b8;
-            x8 = (int64_t)(this->i32_98);
+            x8 = (int64_t)(this->m_lastConsumedEventIndex);
             if ((((int32_t)((((int32_t)x26) | ((int32_t)((((int32_t)(x8)) >= ((int32_t)x23))))))) & 1) == 0) goto loc_13053a8;
             if ((((nzcv >> 3) & 1u) != (nzcv & 1u))) goto loc_13056b8;
         }
-        this->u8_24 = 0;
+        this->m_playing = 0;
         loc_13056b8:
         if ((((int32_t)(local_50)) & 1) != 0) {
             auto call_42_1 = operator_delete@plt(local_60);
@@ -25297,9 +25298,9 @@ auto DataDrivenLevelReplaySubsystem_vfunc_15_0x1305790(void* arg0 = nullptr, voi
         uint32_t nzcv = 0;
         int64_t x0 = 0, x20 = 0, x21 = 0;
         float s0 = 0.0f, s1 = 0.0f;
-        this->i32_98 = 0;
+        this->m_lastConsumedEventIndex = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_24)) == 0) {
+        if (((int32_t)(x0->m_playing)) == 0) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
@@ -25310,9 +25311,9 @@ auto DataDrivenLevelReplaySubsystem_vfunc_15_0x1305790(void* arg0 = nullptr, voi
             }
             this->ptr_28 = 0;
             this->i32_30 = 0;
-            this->i32_14 = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
-            this->i32_1c = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
-            this->u8_24 = 1;
+            this->m_startTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
+            this->m_nextEventTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
+            this->m_playing = 1;
             auto vcall_3_1 = this->vfunc_24(0) /* DataDrivenLevelReplaySubsystem::vfunc_24 */;
             auto vcall_3_2 = this->vfunc_27() /* DataDrivenLevelReplaySubsystem::vfunc_27 */;
             nzcv = arm64_fcmp_nzcv(vcall_3_2, 3.4028235e+38f); // 0x1305830
@@ -25320,9 +25321,9 @@ auto DataDrivenLevelReplaySubsystem_vfunc_15_0x1305790(void* arg0 = nullptr, voi
             s0 = (float)(vcall_3_2);
             s1 = (float)(3.4028235e+38f);
             if (x0 != s1) {
-                s1 = (float)((s0 + this->f32_1c));
+                s1 = (float)((s0 + this->m_nextEventTime));
             }
-            this->f32_1c = s1;
+            this->m_nextEventTime = s1;
         }
         return x0;
         // 0x1305790..0x1305854: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -25331,25 +25332,25 @@ auto DataDrivenLevelReplaySubsystem_vfunc_15_0x1305790(void* arg0 = nullptr, voi
 // @ 0x1305854 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1303eb0, 0x1304edc, 0x1305a24
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305854(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SavedLevelReplaySubsystem_getRtClass_0x1305854(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bf8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bf8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xbf0) = call_2_1;
-                auto call_2_2 = sub_1303eb0();
-                auto vcall_2_3 = call_2_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_2_2, g_data_0x1304dc4);
-                auto call_2_4 = sub_1304edc();
+                auto call_2_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+                auto vcall_2_3 = call_2_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_2_2, &DataDrivenLevelReplaySubsystem_construct_0x1304dc4);
+                auto call_2_4 = DataDrivenLevelReplaySubsystem_registerClass_0x1304edc();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbf0));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "SavedLevelReplaySubsystem", x2, g_data_0x1305908);
-            auto call_3_2 = sub_1305a24();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "SavedLevelReplaySubsystem", x2, &SavedLevelReplaySubsystem_construct_0x1305908);
+            auto call_3_2 = SavedLevelReplaySubsystem_registerClass_0x1305a24();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bf8));
         }
         return x0;
@@ -25360,14 +25361,14 @@ auto sub_1305854(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: SavedLevelReplaySubsystem::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto SavedLevelReplaySubsystem_vfunc_0_0x1305904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1305854(this);
+        return SavedLevelReplaySubsystem_getRtClass_0x1305854(this);
         // 0x1305904..0x1305908: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1305908 (284 bytes, 71 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x96c3ec, 0x52f110, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SavedLevelReplaySubsystem_construct_0x1305908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -25406,7 +25407,7 @@ auto sub_1305908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1305a24 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SavedLevelReplaySubsystem_registerClass_0x1305a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -25423,7 +25424,7 @@ auto sub_1305a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("SavedLevelReplaySubsystem") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("SavedLevelReplaySubsystem");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1305b0c, 160, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &SavedLevelReplaySubsystem_buildSymbols_0x1305b0c, 160, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -25452,13 +25453,13 @@ auto SavedLevelReplaySubsystem_vfunc_1_0x1305b04(void* arg0 = nullptr, void* arg
 // @ 0x1305b0c (260 bytes, 65 instructions, sizeSource=fde)
 // calls: 0x1305854, 0x163b0dc, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305b0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SavedLevelReplaySubsystem_buildSymbols_0x1305b0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1305854(arg0);
+        auto call_0_1 = SavedLevelReplaySubsystem_getRtClass_0x1305854(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_1305854();
+        auto call_0_3 = SavedLevelReplaySubsystem_getRtClass_0x1305854();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_10 = (int64_t)(call_0_4);
@@ -25499,7 +25500,7 @@ auto SavedLevelReplaySubsystem_vfunc_25_0x1305c10(void* arg0 = nullptr, void* ar
         x0 = (int64_t)(call_0_1);
         if ((((int32_t)(x0)) & 1) != 0) {
             auto call_1_1 = sub_752fac(/* sret_x8= */ &local_18);
-            auto call_1_2 = sub_5b6928((this + 56), &local_18);
+            auto call_1_2 = sub_5b6928(&this->m_data, &local_18);
             auto call_1_3 = Sexy_Buffer_vfunc_0_0x153c1bc(&local_18);
             x0 = (int64_t)(call_1_3);
         }
@@ -25526,25 +25527,25 @@ auto SavedLevelReplaySubsystem_vfunc_25_0x1305c10(void* arg0 = nullptr, void* ar
 // @ 0x1305ccc (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1303eb0, 0x1304edc, 0x1305ebc
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedLevelReplaySubsystem_getRtClass_0x1305ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590c00));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590c00) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590bf0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xbf0) = call_2_1;
-                auto call_2_2 = sub_1303eb0();
-                auto vcall_2_3 = call_2_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_2_2, g_data_0x1304dc4);
-                auto call_2_4 = sub_1304edc();
+                auto call_2_2 = LevelReplaySubsystem_getRtClass_0x1303eb0();
+                auto vcall_2_3 = call_2_1->vfunc_8("DataDrivenLevelReplaySubsystem", call_2_2, &DataDrivenLevelReplaySubsystem_construct_0x1304dc4);
+                auto call_2_4 = DataDrivenLevelReplaySubsystem_registerClass_0x1304edc();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbf0));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "GeneratedLevelReplaySubsystem", x2, g_data_0x1305d80);
-            auto call_3_2 = sub_1305ebc();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "GeneratedLevelReplaySubsystem", x2, &GeneratedLevelReplaySubsystem_construct_0x1305d80);
+            auto call_3_2 = GeneratedLevelReplaySubsystem_registerClass_0x1305ebc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590c00));
         }
         return x0;
@@ -25555,14 +25556,14 @@ auto sub_1305ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: GeneratedLevelReplaySubsystem::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto GeneratedLevelReplaySubsystem_vfunc_0_0x1305d7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1305ccc(this);
+        return GeneratedLevelReplaySubsystem_getRtClass_0x1305ccc(this);
         // 0x1305d7c..0x1305d80: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1305d80 (316 bytes, 79 instructions, sizeSource=fde)
 // calls: 0x531190, 0x1301f40, 0x96c3ec, 0x52f110, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedLevelReplaySubsystem_construct_0x1305d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -25605,7 +25606,7 @@ auto sub_1305d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1305ebc (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305ebc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedLevelReplaySubsystem_registerClass_0x1305ebc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -25622,7 +25623,7 @@ auto sub_1305ebc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("GeneratedLevelReplaySubsystem") + 0xd);
                 *(__int128*)(call_2_1) = *(__int128*)("GeneratedLevelReplaySubsystem");
                 *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1305fa4, 192, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &GeneratedLevelReplaySubsystem_buildSymbols_0x1305fa4, 192, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -25651,13 +25652,13 @@ auto GeneratedLevelReplaySubsystem_vfunc_1_0x1305f9c(void* arg0 = nullptr, void*
 // @ 0x1305fa4 (376 bytes, 94 instructions, sizeSource=fde)
 // calls: 0x1305ccc, 0x163b0dc, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1305fa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedLevelReplaySubsystem_buildSymbols_0x1305fa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_16 = 0, local_18 = 0, local_8 = 0, local_e = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1305ccc(arg0);
+        auto call_0_1 = GeneratedLevelReplaySubsystem_getRtClass_0x1305ccc(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_1305ccc();
+        auto call_0_3 = GeneratedLevelReplaySubsystem_getRtClass_0x1305ccc();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_10 = (int64_t)(call_0_4);
@@ -25702,15 +25703,15 @@ auto sub_1305fa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130611c (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1306248
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130611c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedGradientPropertySheet_getRtClass_0x130611c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590c08) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("GeneratedGradientPropertySheet", call_1_2, g_data_0x13061ec);
-            auto call_1_4 = sub_1306248();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("GeneratedGradientPropertySheet", call_1_2, &GeneratedGradientPropertySheet_construct_0x13061ec);
+            auto call_1_4 = GeneratedGradientProps_registerClass_0x1306248();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         }
         return x0;
@@ -25725,11 +25726,11 @@ auto GeneratedGradientPropertySheet_vfunc_0_0x1306184(void* arg0 = nullptr, void
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590c08) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("GeneratedGradientPropertySheet", call_1_2, g_data_0x13061ec);
-            auto call_1_4 = sub_1306248();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("GeneratedGradientPropertySheet", call_1_2, &GeneratedGradientPropertySheet_construct_0x13061ec);
+            auto call_1_4 = GeneratedGradientProps_registerClass_0x1306248();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         }
         return x0;
@@ -25739,7 +25740,7 @@ auto GeneratedGradientPropertySheet_vfunc_0_0x1306184(void* arg0 = nullptr, void
 // @ 0x13061ec (92 bytes, 23 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13061ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedGradientPropertySheet_construct_0x13061ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(64);
         auto call_0_2 = sub_8ae3a8();
@@ -25762,7 +25763,7 @@ auto sub_13061ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1306248 (328 bytes, 82 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x531190, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1306248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedGradientProps_registerClass_0x1306248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -25775,7 +25776,7 @@ auto sub_1306248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_1) = *(__int128*)("GeneratedGradientProps");
                 local_f = (int64_t)(*(int64_t*)((char*)("GeneratedGradientProps") + 0xe));
                 local_17 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1306398, 88, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GeneratedGradientProps_buildSymbols_0x1306398, 88, 0);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
                 }
@@ -25794,7 +25795,7 @@ auto sub_1306248(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_6_1) + 0xe) = *(__int128*)((char*)("GeneratedGradientPropertySheet") + 0xe);
                 *(__int128*)(call_6_1) = *(__int128*)("GeneratedGradientPropertySheet");
                 *(uint8_t*)((char*)(call_6_1) + 0x1e) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x1306bac, 64, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &GeneratedGradientPropertySheet_buildSymbols_0x1306bac, 64, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -25826,7 +25827,7 @@ auto GeneratedGradientPropertySheet_vfunc_1_0x1306390(void* arg0 = nullptr, void
 // @ 0x1306398 (2068 bytes, 517 instructions, sizeSource=fde)
 // calls: 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1306398(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedGradientProps_buildSymbols_0x1306398(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_5 = 0, local_6 = 0, local_7 = 0, local_8 = 0, local_9 = 0, local_d = 0, local_e = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -26074,27 +26075,27 @@ auto sub_1306398(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1306bac (624 bytes, 156 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1306248, 0x163b0dc, 0x531570, 0x531190, 0x13090f0, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1306bac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GeneratedGradientPropertySheet_buildSymbols_0x1306bac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590c08) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("GeneratedGradientPropertySheet", call_1_2, g_data_0x13061ec);
-            auto call_1_4 = sub_1306248();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("GeneratedGradientPropertySheet", call_1_2, &GeneratedGradientPropertySheet_construct_0x13061ec);
+            auto call_1_4 = GeneratedGradientProps_registerClass_0x1306248();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590c08) = call_3_1;
-            auto call_3_2 = sub_d1faf8();
-            auto vcall_3_3 = call_3_1->vfunc_8("GeneratedGradientPropertySheet", call_3_2, g_data_0x13061ec);
-            auto call_3_4 = sub_1306248();
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_3_3 = call_3_1->vfunc_8("GeneratedGradientPropertySheet", call_3_2, &GeneratedGradientPropertySheet_construct_0x13061ec);
+            auto call_3_4 = GeneratedGradientProps_registerClass_0x1306248();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590c08));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -26172,7 +26173,7 @@ auto GeneratedLevelReplaySubsystem_vfunc_28_0x1306e1c(void* arg0 = nullptr, void
         double d0 = 0.0, d8 = 0.0;
         int64_t local_0 = 0, local_10 = 0, local_28 = 0;
         local_28 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_6dec30(this);
+        auto call_0_1 = LevelScoringSubsystem_getRtClass_0x6dec30(this);
         auto call_0_2 = sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         d0 = (double)(simd_ucvtf(*(double*)((char*)(call_0_2) + 0x18))); // 0x1306e7c
         auto v0_3 = (((uint64_t)(this->ptr_28) > (uint64_t)(((uint64_t)((((double)(farg0)) * d0))))) ? this->ptr_28 : ((uint64_t)((((double)(farg0)) * d0))));
@@ -26191,7 +26192,7 @@ auto GeneratedLevelReplaySubsystem_vfunc_28_0x1306e1c(void* arg0 = nullptr, void
                 *(int64_t*)(call_2_1) = &vtable_TimeMgr;
                 x21 = (int64_t)(call_2_1);
             }
-            float fv3_1 = (((float)((int64_t)(((int64_t)((*(float*)((char*)(x21) + 0x24) - this->f32_14)))))) / ((float)((int64_t)(x20))));
+            float fv3_1 = (((float)((int64_t)(((int64_t)((*(float*)((char*)(x21) + 0x24) - this->m_startTime)))))) / ((float)((int64_t)(x20))));
             s1 = (float)(simd_scvtf(this->f32_b8)); // 0x1306f00
             x8 = (int64_t)(((int32_t)(((int32_t)((fminf(fv3_1, 1.0f) * s1))))));
             goto loc_1306f18;
@@ -26291,8 +26292,8 @@ auto GeneratedLevelReplaySubsystem_vfunc_15_0x1307134(void* arg0 = nullptr, void
         uint32_t nzcv = 0;
         int64_t x20 = 0, x21 = 0;
         float s0 = 0.0f, s1 = 0.0f;
-        this->i32_98 = 0;
-        if (((int32_t)(this->u8_24)) == 0) {
+        this->m_lastConsumedEventIndex = 0;
+        if (((int32_t)(this->m_playing)) == 0) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
@@ -26303,18 +26304,18 @@ auto GeneratedLevelReplaySubsystem_vfunc_15_0x1307134(void* arg0 = nullptr, void
             }
             this->ptr_28 = 0;
             this->i32_30 = 0;
-            this->i32_14 = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
-            this->i32_1c = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
-            this->u8_24 = 1;
+            this->m_startTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
+            this->m_nextEventTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
+            this->m_playing = 1;
             auto vcall_3_1 = this->vfunc_24(0) /* DataDrivenLevelReplaySubsystem::vfunc_24 */;
             auto vcall_3_2 = this->vfunc_27() /* DataDrivenLevelReplaySubsystem::vfunc_27 */;
             nzcv = arm64_fcmp_nzcv(vcall_3_2, 3.4028235e+38f); // 0x13071d4
             s0 = (float)(vcall_3_2);
             s1 = (float)(3.4028235e+38f);
             if (s0 != s1) {
-                s1 = (float)((s0 + this->f32_1c));
+                s1 = (float)((s0 + this->m_nextEventTime));
             }
-            this->f32_1c = s1;
+            this->m_nextEventTime = s1;
         }
         return sub_13071fc(this);
         // 0x1307134..0x13071fc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -26332,7 +26333,7 @@ auto sub_13071fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x0 = (int64_t)(this);
         x19 = (int64_t)(this);
-        if (((int32_t)(x0->i32_bc)) == 1) {
+        if (((int32_t)(x0->m_generatorDifficulty)) == 1) {
             auto call_1_1 = sub_75c2b8();
             local_40 = (int64_t)(0);
             local_30 = (int64_t)(28);
@@ -26441,7 +26442,7 @@ auto sub_13071fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_30 = (int64_t)(0);
         local_38 = (int64_t)(0);
         local_40 = (int64_t)(0);
-        auto call_9_40 = sub_5b619c((this + 56), 0, &local_30, (*(float*)((char*)(x20) + 0x18) + (fminf(*(float*)((char*)(x20) + 0x1c), 0.0f) + fv9_12)));
+        auto call_9_40 = sub_5b619c(&this->m_data, 0, &local_30, (*(float*)((char*)(x20) + 0x18) + (fminf(*(float*)((char*)(x20) + 0x1c), 0.0f) + fv9_12)));
         auto v9_41 = (((uint64_t)(*(int64_t*)((char*)(call_9_13) + (*(int64_t*)((char*)(call_9_13) + 0x1380) << 3))) >> 11) & 0xffffffff);
         auto v9_42 = (((uint64_t)(*(int64_t*)((char*)(call_9_19) + (*(int64_t*)((char*)(call_9_19) + 0x1380) << 3))) >> 11) & 0xffffffff);
         auto v9_43 = (((uint64_t)(*(int64_t*)((char*)(call_9_25) + (*(int64_t*)((char*)(call_9_25) + 0x1380) << 3))) >> 11) & 0xffffffff);
@@ -26465,7 +26466,7 @@ auto sub_13071fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         float fv9_61 = ((*(float*)(&local_28) + (fminf(*(float*)((char*)(x20) + 0x24), 0.0f) + fv9_55)) * (((float)((int64_t)(call_9_38))) / 180.0f));
         float fv9_62 = ((*(float*)((char*)(x20) + 0x28) + (fminf(*(float*)((char*)(x20) + 0x2c), 0.0f) + fv9_56)) * (((float)((int64_t)(call_9_38))) / 180.0f));
         *(float*)(&local_c) = (fv9_62 * 0.5f);
-        x19 = (int64_t)((this + 56));
+        x19 = (int64_t)(&this->m_data);
         x22 = (int64_t)(0xefc60000);
         x23 = (int64_t)(0x9d2c5680);
         x24 = (int64_t)(0x9908b0df);
@@ -27013,7 +27014,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_2_0x13082d0(void* arg0 = nullptr, void
         if ((((int32_t)(this->u8_50)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_60);
         }
-        x0 = (int64_t)(this->ptr_38);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_40 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -27037,7 +27038,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_3_0x1308330(void* arg0 = nullptr, void
         if ((((int32_t)(this->u8_50)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_60);
         }
-        x0 = (int64_t)(this->ptr_38);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_40 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -27051,7 +27052,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_3_0x1308330(void* arg0 = nullptr, void
 // vtable slots: DataDrivenLevelReplaySubsystem::v17, SavedLevelReplaySubsystem::v17, GeneratedLevelReplaySubsystem::v17
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DataDrivenLevelReplaySubsystem_vfunc_17_0x1308398(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_5b691c((this + 56));
+        return sub_5b691c(&this->m_data);
         // 0x1308398..0x13083a0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
@@ -27099,7 +27100,7 @@ auto DataDrivenLevelReplaySubsystem_vfunc_23_0x13083c8(void* arg0 = nullptr, voi
 // vtable slots: DataDrivenLevelReplaySubsystem::v26, SavedLevelReplaySubsystem::v26, GeneratedLevelReplaySubsystem::v26
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DataDrivenLevelReplaySubsystem_vfunc_26_0x13083d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (this->ptr_40 != this->ptr_38);
+        return (this->ptr_40 != this->m_data);
         // 0x13083d0..0x13083e0: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
@@ -27126,7 +27127,7 @@ auto SavedLevelReplaySubsystem_vfunc_3_0x13083e4(void* arg0 = nullptr, void* arg
         if ((((int32_t)(this->u8_50)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_60);
         }
-        x0 = (int64_t)(this->ptr_38);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_40 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -27151,9 +27152,9 @@ auto SavedLevelReplaySubsystem_vfunc_23_0x130844c(void* arg0 = nullptr, void* ar
 auto GeneratedGradientPropertySheet_vfunc_2_0x1308454(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_GeneratedGradientPropertySheet;
-        x20 = (int64_t)(this->ptr_28);
+        x20 = (int64_t)(this->Gradients);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_30);
+            x8 = (int64_t)(this->Gradients_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_1308490: // loop header
@@ -27163,18 +27164,18 @@ auto GeneratedGradientPropertySheet_vfunc_2_0x1308454(void* arg0 = nullptr, void
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_1308490;
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->Gradients);
                 goto loc_13084b8;
             }
             x0 = (int64_t)(x20);
             loc_13084b8:
-            this->ptr_30 = x20;
+            this->Gradients_end = x20;
             auto call_8_1 = operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_13084e8: // loop header
@@ -27184,12 +27185,12 @@ auto GeneratedGradientPropertySheet_vfunc_2_0x1308454(void* arg0 = nullptr, void
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_13084e8;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_1308510;
             }
             x0 = (int64_t)(x20);
             loc_1308510:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_17_1 = operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -27203,9 +27204,9 @@ auto GeneratedGradientPropertySheet_vfunc_2_0x1308454(void* arg0 = nullptr, void
 auto GeneratedGradientPropertySheet_vfunc_3_0x130852c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_GeneratedGradientPropertySheet;
-        x20 = (int64_t)(this->ptr_28);
+        x20 = (int64_t)(this->Gradients);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_30);
+            x8 = (int64_t)(this->Gradients_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_1308568: // loop header
@@ -27215,18 +27216,18 @@ auto GeneratedGradientPropertySheet_vfunc_3_0x130852c(void* arg0 = nullptr, void
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_1308568;
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->Gradients);
                 goto loc_1308590;
             }
             x0 = (int64_t)(x20);
             loc_1308590:
-            this->ptr_30 = x20;
+            this->Gradients_end = x20;
             auto call_8_1 = operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_13085c0: // loop header
@@ -27236,12 +27237,12 @@ auto GeneratedGradientPropertySheet_vfunc_3_0x130852c(void* arg0 = nullptr, void
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_13085c0;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_13085e8;
             }
             x0 = (int64_t)(x20);
             loc_13085e8:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_17_1 = operator_delete@plt(x0);
         }
         auto call_18_1 = GameObject_vfunc_2_0x8ae3f4(this);
@@ -27264,7 +27265,7 @@ auto GeneratedLevelReplaySubsystem_vfunc_2_0x130860c(void* arg0 = nullptr, void*
         if ((((int32_t)(this->u8_50)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_60);
         }
-        x0 = (int64_t)(this->ptr_38);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_40 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -27288,7 +27289,7 @@ auto GeneratedLevelReplaySubsystem_vfunc_3_0x130866c(void* arg0 = nullptr, void*
         if ((((int32_t)(this->u8_50)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_60);
         }
-        x0 = (int64_t)(this->ptr_38);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_40 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -27329,7 +27330,7 @@ auto LevelRecordSubsystem_vfunc_2_0x13086e4(void* arg0 = nullptr, void* arg1 = n
         if ((((int32_t)(this->u8_48)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_58);
         }
-        x0 = (int64_t)(this->ptr_30);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_38 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -27353,7 +27354,7 @@ auto LevelRecordSubsystem_vfunc_3_0x1308744(void* arg0 = nullptr, void* arg1 = n
         if ((((int32_t)(this->u8_48)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_58);
         }
-        x0 = (int64_t)(this->ptr_30);
+        x0 = (int64_t)(this->m_data);
         if (x0 != 0) {
             this->ptr_38 = x0;
             auto call_5_1 = operator_delete@plt(x0);
@@ -28826,15 +28827,15 @@ auto EventEnergyAwardFulfiller_vfunc_1_0x130a5bc(void* arg0 = nullptr, void* arg
 // @ 0x130a60c (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x81bcec, 0x130a770
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130a60c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustPlayMeterHUD_getRtClass_0x130a60c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590d88));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590d88) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_1_2, g_data_0x130a6dc);
-            auto call_1_4 = sub_130a770();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_1_2, &AdaptorJoustPlayMeterHUD_construct_0x130a6dc);
+            auto call_1_4 = AdaptorJoustPlayMeterHUD_registerClass_0x130a770();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590d88));
         }
         return x0;
@@ -28849,11 +28850,11 @@ auto AdaptorJoustPlayMeterHUD_vfunc_0_0x130a674(void* arg0 = nullptr, void* arg1
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590d88));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590d88) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_1_2, g_data_0x130a6dc);
-            auto call_1_4 = sub_130a770();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_1_3 = call_1_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_1_2, &AdaptorJoustPlayMeterHUD_construct_0x130a6dc);
+            auto call_1_4 = AdaptorJoustPlayMeterHUD_registerClass_0x130a770();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590d88));
         }
         return x0;
@@ -28863,7 +28864,7 @@ auto AdaptorJoustPlayMeterHUD_vfunc_0_0x130a674(void* arg0 = nullptr, void* arg1
 // @ 0x130a6dc (148 bytes, 37 instructions, sizeSource=fde)
 // calls: 0x531190, 0x81c094, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130a6dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustPlayMeterHUD_construct_0x130a6dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(352);
         auto call_0_2 = sub_81c094();
@@ -28889,7 +28890,7 @@ auto sub_130a6dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x130a770 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130a770(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustPlayMeterHUD_registerClass_0x130a770(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -28906,7 +28907,7 @@ auto sub_130a770(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("AdaptorJoustPlayMeterHUD") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustPlayMeterHUD");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x130a858, 352, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustPlayMeterHUD_buildSymbols_0x130a858, 352, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -28935,7 +28936,7 @@ auto AdaptorJoustPlayMeterHUD_vfunc_1_0x130a850(void* arg0 = nullptr, void* arg1
 // @ 0x130a858 (1352 bytes, 338 instructions, sizeSource=fde)
 // calls: 0x531570, 0x163a068, 0x81bcec, 0x130a770, 0x163b0dc, 0x531190, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_130a858(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto AdaptorJoustPlayMeterHUD_buildSymbols_0x130a858(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_1e = 0, local_20 = 0, local_21 = 0, local_26 = 0, local_28 = 0;
         local_28 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -28955,21 +28956,21 @@ auto sub_130a858(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590d88));
         if (x0 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xd88) = call_3_1;
-            auto call_3_2 = sub_81bcec();
-            auto vcall_3_3 = call_3_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_3_2, g_data_0x130a6dc);
-            auto call_3_4 = sub_130a770();
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_3_3 = call_3_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_3_2, &AdaptorJoustPlayMeterHUD_construct_0x130a6dc);
+            auto call_3_4 = AdaptorJoustPlayMeterHUD_registerClass_0x130a770();
             x0 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd88));
         }
         auto call_4_1 = sub_163b0dc(x0, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd88));
         if (x8 == 0) {
-            auto call_5_1 = sub_163a068();
+            auto call_5_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xd88) = call_5_1;
-            auto call_5_2 = sub_81bcec();
-            auto vcall_5_3 = call_5_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_5_2, g_data_0x130a6dc);
-            auto call_5_4 = sub_130a770();
+            auto call_5_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            auto vcall_5_3 = call_5_1->vfunc_8("AdaptorJoustPlayMeterHUD", call_5_2, &AdaptorJoustPlayMeterHUD_construct_0x130a6dc);
+            auto call_5_4 = AdaptorJoustPlayMeterHUD_registerClass_0x130a770();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd88));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -29212,7 +29213,7 @@ auto sub_130b058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         float s9 = 0.0f, s10 = 0.0f;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_4 = 0, local_6 = 0, local_7 = 0, local_8 = 0, local_c = 0, local_e = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        this->f32_128 = farg0;
+        *(float*)((char*)(arg0) + 0x128) = farg0;
         auto call_0_1 = sub_6d0e74(*(int64_t*)(0x25a4618), 304);
         local_0 = (int64_t)(0);
         local_8 = (int64_t)(0);
@@ -29220,8 +29221,8 @@ auto sub_130b058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_10 = (int64_t)(0);
         local_11 = (int64_t)(0x746665);
         *(__int128*)(&local_1) = *(__int128*)("BackgroundImageLeft");
-        auto call_0_2 = sub_125bf1c(this->ptr_e8, sp);
-        x19 = (int64_t)(this);
+        auto call_0_2 = sub_125bf1c(*(int64_t*)((char*)(arg0) + 0xe8), sp);
+        x19 = (int64_t)(arg0);
         x20 = (int64_t)(call_0_2);
         x23 = (int64_t)(0x25a4618);
         s9 = (float)(((float)((int32_t)(((int32_t)(((int32_t)(call_0_1))))))));
@@ -29236,7 +29237,7 @@ auto sub_130b058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_11 = (int64_t)(0x74686769);
         *(__int128*)(&local_1) = *(__int128*)("BackgroundImageRight");
         local_15 = (int64_t)(0);
-        auto call_2_1 = sub_125bf1c(this->ptr_e8, sp);
+        auto call_2_1 = sub_125bf1c(*(int64_t*)((char*)(arg0) + 0xe8), sp);
         x20 = (int64_t)(call_2_1);
         x21 = (int64_t)(((int32_t)((s9 * farg0))));
         if ((((int32_t)(local_0)) & 1) != 0) {
@@ -29251,7 +29252,7 @@ auto sub_130b058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_10 = (int64_t)(0);
         local_11 = (int64_t)(0x746573);
         *(__int128*)(&local_1) = *(__int128*)("GauntletScoreOffset");
-        auto call_4_2 = sub_125bf1c(this->ptr_e8, sp);
+        auto call_4_2 = sub_125bf1c(*(int64_t*)((char*)(arg0) + 0xe8), sp);
         x20 = (int64_t)(call_4_2);
         s10 = (float)(((1.0f - farg0) * s9));
         if ((((int32_t)(local_0)) & 1) != 0) {
@@ -29265,7 +29266,7 @@ auto sub_130b058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_e = (int64_t)(0);
         local_6 = (int64_t)(*(int64_t*)((char*)("PoleImageLeft") + 0x5));
         local_1 = (int64_t)(*(int64_t*)("PoleImageLeft"));
-        auto call_6_1 = sub_125bf1c(this->ptr_e8, sp, ((farg0 + -0.5f) * s9));
+        auto call_6_1 = sub_125bf1c(*(int64_t*)((char*)(arg0) + 0xe8), sp, ((farg0 + -0.5f) * s9));
         x20 = (int64_t)(call_6_1);
         if ((((int32_t)(local_0)) & 1) != 0) {
             auto call_7_1 = operator_delete@plt(local_10);
@@ -29280,7 +29281,7 @@ auto sub_130b058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_7 = (int64_t)(*(int64_t*)((char*)("PoleImageRight") + 0x6));
         local_1 = (int64_t)(*(int64_t*)("PoleImageRight"));
         local_f = (int64_t)(0);
-        auto call_8_2 = sub_125bf1c(this->ptr_e8, sp);
+        auto call_8_2 = sub_125bf1c(*(int64_t*)((char*)(arg0) + 0xe8), sp);
         x19 = (int64_t)(call_8_2);
         if ((((int32_t)(local_0)) & 1) != 0) {
             auto call_9_1 = operator_delete@plt(local_10);
@@ -29374,7 +29375,7 @@ auto sub_130b468(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_0 = (int64_t)(16);
         local_1 = (int64_t)(0x746f446e69617242);
         local_9 = (int64_t)(0);
-        auto call_0_1 = sub_81cc84(this, sp, this->u8_158);
+        auto call_0_1 = sub_81cc84(arg0, sp, *(uint8_t*)((char*)(arg0) + 0x158));
         if ((((int32_t)(local_0)) & 1) != 0) {
             auto call_1_1 = operator_delete@plt(local_10);
         }
@@ -29384,7 +29385,7 @@ auto sub_130b468(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_10 = (int64_t)(0);
         local_9 = (int64_t)(50);
         local_1 = (int64_t)(*(int64_t*)("BrainDot2"));
-        auto call_2_1 = sub_81cc84(this, sp, this->u8_158);
+        auto call_2_1 = sub_81cc84(arg0, sp, *(uint8_t*)((char*)(arg0) + 0x158));
         x0 = (int64_t)(call_2_1);
         if ((((int32_t)(local_0)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(local_10);
@@ -29637,7 +29638,7 @@ auto AdaptorJoustPlayMeterHUD_vfunc_33_0x130b9c8(void* arg0 = nullptr, void* arg
         auto call_0_2 = sub_130bb48(this);
         x0 = (int64_t)(call_0_2);
         if (((int32_t)(this->u8_151)) != 0) {
-            this->u8_152 = ((int32_t)(((uint64_t)(this->ptr_110) >= (uint64_t)(this->ptr_118))));
+            this->u8_152 = ((int32_t)(((uint64_t)(this->m_leftScore) >= (uint64_t)(this->m_rightScore))));
             return sub_130c1b8(this);
         }
         return x0;
@@ -29651,10 +29652,10 @@ auto sub_130ba18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         uint32_t nzcv = 0;
         int64_t x0 = 0, x20 = 0, x21 = 0;
         float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s8 = 0.0f;
-        nzcv = arm64_fcmp_nzcv(this->f32_130, 3.4028235e+38f); // 0x130ba3c
+        nzcv = arm64_fcmp_nzcv(this->m_endScoreRatioLerp, 3.4028235e+38f); // 0x130ba3c
         x0 = (int64_t)(this);
-        s8 = (float)(this->f32_130);
-        if (x0->f32_130 != 3.4028235e+38f) {
+        s8 = (float)(this->m_endScoreRatioLerp);
+        if (x0->m_endScoreRatioLerp != 3.4028235e+38f) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
@@ -29666,16 +29667,16 @@ auto sub_130ba18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), s8); // 0x130ba80
             s0 = (float)(*(float*)((char*)(x20) + 0x24));
             if (s0 <= s8) goto loc_130bab0;
-            auto call_4_1 = sub_130b058(this, this->f32_124);
-            this->i32_130 = 0x7f7fffff;
+            auto call_4_1 = sub_130b058(this, this->m_desiredCenterScoreRatio);
+            this->m_endScoreRatioLerp = std::bit_cast<float>((int32_t)(0x7f7fffff));
             x0 = (int64_t)(call_4_1);
         }
         return x0;
         loc_130bab0:
-        nzcv = arm64_fcmp_nzcv(fabsf((s8 - this->f32_12c)), 0.001f); // 0x130bac8
+        nzcv = arm64_fcmp_nzcv(fabsf((s8 - this->m_startScoreRatioLerp)), 0.001f); // 0x130bac8
         x0 = (int64_t)(this->i32_138);
-        s1 = (float)(this->f32_12c);
-        s2 = (float)((s8 - this->f32_12c));
+        s1 = (float)(this->m_startScoreRatioLerp);
+        s2 = (float)((s8 - this->m_startScoreRatioLerp));
         if (fabsf((s8 - s1)) >= 0.001f) {
             nzcv = arm64_fcmp_nzcv(((s0 - s1) / s2), 0.0f); // 0x130bad8
             s0 = (float)(((s0 - s1) / s2));
@@ -29683,6 +29684,7 @@ auto sub_130ba18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             nzcv = arm64_fcmp_nzcv(s0, 1.0f); // 0x130bae4
             if (s0 < 1.0f) {
                 auto call_9_1 = sub_7ca638();
+                float fv9_2 = (this->m_previousCenterScoreRatio + (call_9_1 * (this->m_desiredCenterScoreRatio - this->m_previousCenterScoreRatio)));
                 goto loc_130bb28;
             }
         }
@@ -29706,7 +29708,7 @@ auto sub_130bb48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         float s0 = 0.0f, s1 = 0.0f, s8 = 0.0f;
         double d0 = 0.0, d1 = 0.0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_150)) != 0) {
+        if (((int32_t)(x0->m_isPulseWinningScoreEnabled)) != 0) {
             auto v1_1 = (((uint64_t)(*(int64_t*)((char*)(x0) + 0x110)) < (uint64_t)(*(int64_t*)((char*)(x0) + 0x118))) ? (x0 + 328) : (x0 + 320));
             x19 = (int64_t)(*(int64_t*)(((*(int64_t*)(v1_1) == *(int64_t*)((char*)(x0) + 0x140)) ? (x0 + 328) : (x0 + 320))));
             x20 = (int64_t)(*(int64_t*)(v1_1));
@@ -29990,7 +29992,7 @@ auto sub_130c1b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             *(int64_t*)(call_1_1) = &vtable_TimeMgr;
             x20 = (int64_t)(call_1_1);
         }
-        auto call_2_1 = fmod@plt(((double)((*(float*)((char*)(x20) + 0x24) - this->f32_154))), 3.0);
+        auto call_2_1 = fmod@plt(((double)((*(float*)((char*)(x20) + 0x24) - *(float*)((char*)(arg0) + 0x154)))), 3.0);
         nzcv = arm64_fcmp_nzcv((((float)(call_2_1)) / 3.0f), 0.0f); // 0x130c238
         x20 = (int64_t)(0);
         s0 = (float)((((float)(call_2_1)) / 3.0f));
@@ -30001,10 +30003,10 @@ auto sub_130c1b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 x20 = (int64_t)(((int32_t)((((call_4_1 * 0.45f) + 0.0f) * 255.0f))));
             }
         }
-        auto call_5_1 = sub_153bc90(&local_18, ((((int32_t)(this->u8_152)) == 0) ? 2 : 6));
+        auto call_5_1 = sub_153bc90(&local_18, ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x152))) == 0) ? 2 : 6));
         local_24 = (int64_t)(((int32_t)x20));
         auto call_5_2 = sub_153bb9c(&local_8, &local_18);
-        auto call_5_3 = sub_81cbe8(this, g_data_0x2590d70, &local_8);
+        auto call_5_3 = sub_81cbe8(arg0, g_data_0x2590d70, &local_8);
         x0 = (int64_t)(call_5_3);
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_28) { __stack_chk_fail@plt(); }
         return x0;
@@ -32029,7 +32031,7 @@ auto QuestMainlineNote_vfunc_2_0x130e900(void* arg0 = nullptr, void* arg1 = null
                     loc_130ea4c:
                     auto call_15_1 = RtWeakPtr_Reset_0x14d9154(&local_20);
                     if (x22 != 0) {
-                        auto call_16_1 = sub_60e898();
+                        auto call_16_1 = LevelQuest_getRtClass_0x60e898();
                         auto vcall_16_2 = x22->vfunc_4(call_16_1);
                         if ((((int32_t)(vcall_16_2)) & 1) != 0) goto loc_130eb68;
                     }
@@ -32538,7 +32540,7 @@ auto QuestMeteredNote_vfunc_2_0x130f36c(void* arg0 = nullptr, void* arg1 = nullp
                     loc_130f4bc:
                     auto call_15_1 = RtWeakPtr_Reset_0x14d9154(&local_20);
                     if (x22 != 0) {
-                        auto call_16_1 = sub_7229e4();
+                        auto call_16_1 = ChosenZombiesKillCountQuest_getRtClass_0x7229e4();
                         auto vcall_16_2 = x22->vfunc_4(call_16_1);
                         if ((((int32_t)(vcall_16_2)) & 1) != 0) goto loc_130f5d8;
                     }
@@ -33174,15 +33176,15 @@ auto sub_131023c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1310240 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x5bb1e0, 0x13103a0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1310240(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodUI_getRtClass_0x1310240(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590f58) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodUI", call_1_2, g_data_0x1310310);
-            auto call_1_4 = sub_13103a0();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodUI", call_1_2, &PlantfoodUI_construct_0x1310310);
+            auto call_1_4 = PlantfoodUI_registerClass_0x13103a0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         }
         return x0;
@@ -33197,11 +33199,11 @@ auto PlantfoodUI_vfunc_0_0x13102a8(void* arg0 = nullptr, void* arg1 = nullptr, v
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590f58) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodUI", call_1_2, g_data_0x1310310);
-            auto call_1_4 = sub_13103a0();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodUI", call_1_2, &PlantfoodUI_construct_0x1310310);
+            auto call_1_4 = PlantfoodUI_registerClass_0x13103a0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         }
         return x0;
@@ -33211,7 +33213,7 @@ auto PlantfoodUI_vfunc_0_0x13102a8(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x1310310 (144 bytes, 36 instructions, sizeSource=fde)
 // calls: 0x531190, 0x5bcd64, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1310310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodUI_construct_0x1310310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(464);
         auto call_0_2 = sub_5bcd64();
@@ -33237,7 +33239,7 @@ auto sub_1310310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13103a0 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13103a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodUI_registerClass_0x13103a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -33253,7 +33255,7 @@ auto sub_13103a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_10 = (int64_t)(0);
                 local_9 = (int64_t)(0x495564);
                 local_1 = (int64_t)(*(int64_t*)("PlantfoodUI"));
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1310470, 464, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantfoodUI_buildSymbols_0x1310470, 464, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -33282,27 +33284,27 @@ auto PlantfoodUI_vfunc_1_0x1310468(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x1310470 (1076 bytes, 269 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x5bb1e0, 0x13103a0, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1310470(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto PlantfoodUI_buildSymbols_0x1310470(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_13 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590f58) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodUI", call_1_2, g_data_0x1310310);
-            auto call_1_4 = sub_13103a0();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            auto vcall_1_3 = call_1_1->vfunc_8("PlantfoodUI", call_1_2, &PlantfoodUI_construct_0x1310310);
+            auto call_1_4 = PlantfoodUI_registerClass_0x13103a0();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590f58) = call_3_1;
-            auto call_3_2 = sub_5bb1e0();
-            auto vcall_3_3 = call_3_1->vfunc_8("PlantfoodUI", call_3_2, g_data_0x1310310);
-            auto call_3_4 = sub_13103a0();
+            auto call_3_2 = UIWidget_getRtClass_0x5bb1e0();
+            auto vcall_3_3 = call_3_1->vfunc_8("PlantfoodUI", call_3_2, &PlantfoodUI_construct_0x1310310);
+            auto call_3_4 = PlantfoodUI_registerClass_0x13103a0();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590f58));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -33706,11 +33708,11 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
         auto call_0_1 = UIWidget_vfunc_13_0x5bd3f0(this);
         auto call_0_2 = sub_154e9ac(arg1);
         auto call_0_3 = sub_5bdd40(this, arg1);
-        if ((((int32_t)(this->u8_90)) & (1ULL << 2)) != 0) {
+        if ((((int32_t)(this->m_flags)) & (1ULL << 2)) != 0) {
             auto call_1_1 = sub_1482b60((this + 24));
             if ((((int32_t)(call_1_1)) & 1) == 0) goto loc_13110fc;
         }
-        if (((int32_t)(this->u8_1a4)) == 0) {
+        if (((int32_t)(this->m_levelEnded)) == 0) {
             auto call_3_1 = sub_153bc10(&local_60, 128, 128, 128);
             *(uint8_t*)((char*)(arg1) + 0x54) = 1;
             *(__int128*)((char*)(arg1) + 0x38) = *(__int128*)(&local_60);
@@ -33790,7 +33792,7 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
             *(int64_t*)((char*)(call_8_1) + 0x20) = (call_8_1 + 0x28);
             *(uint8_t*)((char*)(call_8_1) + 0x3c) = 0;
         }
-        x24 = (int64_t)((((int32_t)(this->i32_1a8)) > 0));
+        x24 = (int64_t)((((int32_t)(this->m_collecting)) > 0));
         if (((int32_t)x21) >= 1) {
             local_10 = (int64_t)(((int32_t)(((int32_t)((s8 * -3.0f))))));
             local_c = (int64_t)(((int32_t)(((int32_t)((s8 * -2.0f))))));
@@ -33800,7 +33802,7 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
             s10 = (float)((s8 * 59.0f));
             s11 = (float)((s8 * 18.75f));
             loc_1311340: // loop header
-            x8 = (int64_t)(this->i32_1a0);
+            x8 = (int64_t)(this->m_count);
             if (((int32_t)((((int32_t)(x8)) - ((int32_t)x24)))) > ((int32_t)x23)) {
                 auto call_12_1 = sub_5e7aa4(g_data_0x2590df0);
                 auto call_12_2 = sub_6d0e88(*(int64_t*)(x22), d11);
@@ -33816,7 +33818,7 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
                 auto call_12_12 = sub_15506a8(arg1, call_12_1, ((int32_t)((fv12_11 + ((float)((int32_t)(((int32_t)(((int32_t)(call_12_4)))))))))), ((int32_t)((call_12_5 + ((float)((int32_t)(((int32_t)(((int32_t)(call_12_6)))))))))), ((int32_t)((s8 * ((float)((int32_t)(((int32_t)(((int32_t)(call_12_8)))))))))), ((int32_t)((s8 * ((float)((int32_t)(((int32_t)(call_12_10)))))))), (fv12_11 + ((float)((int32_t)(((int32_t)(((int32_t)(call_12_4)))))))), (s8 * ((float)((int32_t)(((int32_t)(call_12_10)))))), ((float)((int32_t)(((int32_t)(((int32_t)(call_12_4))))))));
             } else {
                 if (((int32_t)x8) > ((int32_t)x23)) {
-                    if (((int32_t)(this->i32_1a8)) != 0) {
+                    if (((int32_t)(this->m_collecting)) != 0) {
                         auto call_15_1 = sub_5e7aa4(g_data_0x2590e18);
                         auto call_15_2 = sub_6d0e88(*(int64_t*)(x22), d11);
                         auto call_15_3 = sub_6d0e88(*(int64_t*)(x22), d10);
@@ -33835,9 +33837,9 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
             x23 = (int64_t)((((int32_t)x23) + 1));
             if (((int32_t)(x23)) < ((int32_t)x21)) goto loc_1311340;
         }
-        nzcv = arm64_fcmp_nzcv(this->f32_1ac, 3.4028235e+38f); // 0x131152c
+        nzcv = arm64_fcmp_nzcv(this->m_collectStartTime, 3.4028235e+38f); // 0x131152c
         x25 = (int64_t)(0x2593760);
-        s9 = (float)(this->f32_1ac);
+        s9 = (float)(this->m_collectStartTime);
         if (s9 < 3.4028235e+38f) {
             x21 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             if (x21 == 0) {
@@ -33851,7 +33853,7 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
             s0 = (float)((*(float*)((char*)(x21) + 0x24) - s9));
             s1 = (float)(1.0f);
             if (s0 > s1) {
-                this->i32_1ac = 0x7f7fffff;
+                this->m_collectStartTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
             } else {
                 nzcv = arm64_fcmp_nzcv(s0, 0.0f); // 0x1311590
                 s9 = (float)(0.0f);
@@ -33899,16 +33901,16 @@ auto PlantfoodUI_vfunc_13_0x1311060(void* arg0 = nullptr, void* arg1 = nullptr, 
         }
         auto call_29_1 = sub_a504ac(*(int64_t*)((char*)(*(int64_t*)(x25)) + 0xbb0));
         x21 = (int64_t)(((int32_t)(call_29_1)));
-        x22 = (int64_t)(this->i32_1a0);
-        if (((int32_t)(this->u8_1a5)) != 0) {
+        x22 = (int64_t)(this->m_count);
+        if (((int32_t)(this->m_showPlusButton)) != 0) {
             auto call_30_1 = sub_153bc10(&local_60, 128, 128, 128);
             *(uint8_t*)((char*)(arg1) + 0x54) = 1;
             *(__int128*)((char*)(arg1) + 0x38) = *(__int128*)(&local_60);
             if (((int32_t)x22) < ((int32_t)x21)) {
-                if ((((int32_t)(this->u8_90)) & (1ULL << 2)) != 0) {
+                if ((((int32_t)(this->m_flags)) & (1ULL << 2)) != 0) {
                     auto call_32_1 = sub_1482b60((this + 24));
                     if ((((int32_t)(call_32_1)) & 1) == 0) {
-                        if (((int32_t)(this->u8_1a4)) == 0) {
+                        if (((int32_t)(this->m_levelEnded)) == 0) {
                             *(uint8_t*)((char*)(arg1) + 0x54) = 0;
                         }
                     }
@@ -34201,7 +34203,7 @@ auto PlantfoodUI_vfunc_18_0x1311f90(void* arg0 = nullptr, void* arg1 = nullptr, 
         int64_t local_10 = 0, local_14 = 0, local_18 = 0, local_1c = 0, local_20 = 0, local_24 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_c = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x20 = (int64_t)(arg1);
-        if ((((int32_t)(this->u8_90)) & (1ULL << 2)) != 0) {
+        if ((((int32_t)(this->m_flags)) & (1ULL << 2)) != 0) {
             auto call_1_1 = sub_1482b60((this + 24));
             if ((((int32_t)(call_1_1)) & 1) == 0) {
                 auto vcall_2_1 = this->vfunc_21() /* UIWidget::vfunc_21 */;
@@ -34211,7 +34213,7 @@ auto PlantfoodUI_vfunc_18_0x1311f90(void* arg0 = nullptr, void* arg1 = nullptr, 
                     auto call_3_3 = sub_1311ba4(this, /* sret_x8= */ &local_10);
                     x22 = (int64_t)(v3_1);
                     x26 = (int64_t)(v3_2);
-                    if (((int32_t)(this->u8_1a5)) != 0) {
+                    if (((int32_t)(this->m_showPlusButton)) != 0) {
                         x8 = (int64_t)(local_10);
                         if (((int32_t)(x8)) <= ((int32_t)x26)) {
                             if (((int32_t)((((int32_t)(local_18)) + ((int32_t)x8)))) > ((int32_t)x26)) {
@@ -34339,7 +34341,7 @@ auto PlantfoodUI_vfunc_18_0x1311f90(void* arg0 = nullptr, void* arg1 = nullptr, 
         }
         loc_1312318:
         auto call_36_1 = sub_a504ac(*(int64_t*)((char*)(*(int64_t*)(x24)) + 0xbb0));
-        if (((int32_t)((((int32_t)x25) & ((int32_t)((((int32_t)(this->i32_1a0)) < ((int32_t)(call_36_1)))))))) == 1) {
+        if (((int32_t)((((int32_t)x25) & ((int32_t)((((int32_t)(this->m_count)) < ((int32_t)(call_36_1)))))))) == 1) {
             this->ptr_1b8 = *(int64_t*)(arg1);
             x21 = (int64_t)(1);
         }
@@ -34386,7 +34388,7 @@ auto sub_13123cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         auto call_0_1 = sub_a504ac(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0xbb0));
         x0 = (int64_t)(call_0_1);
         x22 = (int64_t)(0x2593760);
-        if (((int32_t)(this->i32_1a0)) < ((int32_t)(x0))) {
+        if (((int32_t)(this->m_count)) < ((int32_t)(x0))) {
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2569fa8));
             if (x0 == 0) {
                 auto call_2_1 = operator_new@plt(232);
@@ -34468,11 +34470,11 @@ auto sub_13123cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 auto call_15_1 = sub_96c98c(x21);
                 x0 = (int64_t)(call_15_1);
             }
-            x8 = (int64_t)((((int32_t)(this->i32_19c)) - 1));
+            x8 = (int64_t)((((int32_t)(this->m_purchasesLeft)) - 1));
             if (x8 >= 0) {
-                this->i32_19c = ((int32_t)x8);
+                this->m_purchasesLeft = ((int32_t)x8);
                 if ((nzcv & 4u) != 0u) {
-                    this->u8_1a5 = 0;
+                    this->m_showPlusButton = 0;
                 }
             }
         }
@@ -34516,11 +34518,11 @@ auto PlantfoodUI_vfunc_19_0x13126ec(void* arg0 = nullptr, void* arg1 = nullptr, 
         auto call_4_1 = UIWidget_vfunc_19_0x5c16c4(this, ((int32_t)x20), ((int32_t)x19));
         if ((((int32_t)(call_4_1)) & 1) != 0) {
             if (((int32_t)x23) == 0) goto loc_1312824;
-            if (((int32_t)(this->u8_1a5)) != 0) goto loc_131282c;
+            if (((int32_t)(this->m_showPlusButton)) != 0) goto loc_131282c;
             goto loc_1312854;
         }
         if (((int32_t)x23) != 0) {
-            if (((int32_t)(this->u8_1a5)) != 0) goto loc_131282c;
+            if (((int32_t)(this->m_showPlusButton)) != 0) goto loc_131282c;
         }
         if (((int32_t)(this->u8_1b1)) != 0) {
             auto call_11_1 = sub_1311ba4(this, /* sret_x8= */ &local_18);
@@ -34548,7 +34550,7 @@ auto PlantfoodUI_vfunc_19_0x13126ec(void* arg0 = nullptr, void* arg1 = nullptr, 
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_28) { __stack_chk_fail@plt(); }
         return x0;
         loc_1312824:
-        if (((int32_t)(this->i32_1a0)) != 0) {
+        if (((int32_t)(this->m_count)) != 0) {
             loc_131282c:
             x0 = (int64_t)(1);
         } else {
@@ -34629,7 +34631,7 @@ auto PlantfoodUI_vfunc_46_0x13129b4(void* arg0 = nullptr, void* arg1 = nullptr, 
         int64_t x0 = 0;
         x0 = (int64_t)(this);
         if (arg1 != 0) {
-            auto call_1_1 = sub_c34984();
+            auto call_1_1 = PlantfoodCursor_getRtClass_0xc34984();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x0 = (int64_t)(vcall_1_2);
             if ((((int32_t)(x0)) & 1) != 0) {
@@ -34644,7 +34646,7 @@ auto PlantfoodUI_vfunc_46_0x13129b4(void* arg0 = nullptr, void* arg1 = nullptr, 
 // vtable slots: PlantfoodUI::v47
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto PlantfoodUI_vfunc_47_0x1312a1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_1a0 = ((int32_t)(arg1));
+        this->m_count = ((int32_t)(arg1));
         return;
         // 0x1312a1c..0x1312a24: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
@@ -34658,11 +34660,11 @@ auto PlantfoodUI_vfunc_49_0x1312a24(void* arg0 = nullptr, void* arg1 = nullptr, 
         x0 = (int64_t)(this);
         x20 = (int64_t)(arg1);
         if (x20 != 0) {
-            auto call_1_1 = sub_cef8e0();
+            auto call_1_1 = CollectablePlantfood_getRtClass_0xcef8e0();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x0 = (int64_t)(vcall_1_2);
             if ((((int32_t)(x0)) & 1) != 0) {
-                this->i32_1a8 = ((int32_t)((((int32_t)(this->i32_1a8)) + 1)));
+                this->m_collecting = ((int32_t)((((int32_t)(this->m_collecting)) + 1)));
                 x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
                 if (x20 == 0) {
                     auto call_3_1 = operator_new@plt(104);
@@ -34672,7 +34674,7 @@ auto PlantfoodUI_vfunc_49_0x1312a24(void* arg0 = nullptr, void* arg1 = nullptr, 
                     x0 = (int64_t)(call_3_2);
                     x20 = (int64_t)(call_3_1);
                 }
-                this->i32_1ac = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
+                this->m_collectStartTime = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
             }
         }
         return x0;
@@ -34687,11 +34689,11 @@ auto PlantfoodUI_vfunc_48_0x1312ab8(void* arg0 = nullptr, void* arg1 = nullptr, 
         int64_t x0 = 0;
         x0 = (int64_t)(this);
         if (arg1 != 0) {
-            auto call_1_1 = sub_cef8e0();
+            auto call_1_1 = CollectablePlantfood_getRtClass_0xcef8e0();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x0 = (int64_t)(vcall_1_2);
             if ((((int32_t)(x0)) & 1) != 0) {
-                this->i32_1a8 = ((int32_t)((((int32_t)(this->i32_1a8)) - 1)));
+                this->m_collecting = ((int32_t)((((int32_t)(this->m_collecting)) - 1)));
             }
         }
         return x0;
@@ -34730,7 +34732,7 @@ auto PlantfoodUI_vfunc_30_0x1312b0c(void* arg0 = nullptr, void* arg1 = nullptr, 
         loc_1312bc0:
         auto call_4_1 = RtWeakPtr_Reset_0x14d9154(&local_10);
         auto call_4_2 = RtWeakPtr_Reset_0x14d9154(&local_8);
-        this->u8_1a5 = ((int32_t)((((((int32_t)x20) & 1) != 0) ? ((int32_t)((((int32_t)(*(uint8_t*)((char*)(x21) + 0x2c0))) ^ 1))) : 0)));
+        this->m_showPlusButton = ((int32_t)((((((int32_t)x20) & 1) != 0) ? ((int32_t)((((int32_t)(*(uint8_t*)((char*)(x21) + 0x2c0))) ^ 1))) : 0)));
         auto call_4_3 = sub_6d0db8(*(int64_t*)(x23));
         auto call_4_4 = sub_a504ac(*(int64_t*)((char*)(*(int64_t*)(x23)) + 0xbb0), (((float)((int32_t)(((int32_t)(call_4_3))))) / 1536.0f), 48.0f, ((float)((int32_t)(((int32_t)(call_4_3))))));
         auto call_4_5 = sub_5d7904(g_data_0x2590e68);
@@ -34740,7 +34742,7 @@ auto PlantfoodUI_vfunc_30_0x1312b0c(void* arg0 = nullptr, void* arg1 = nullptr, 
         s0 = (float)(((((int32_t)(((int32_t)(call_4_4)))) > 3) ? fv4_8 : (((float)((int32_t)(((int32_t)(call_4_6))))) - fv4_7))); // 0x1312c40
         s8 = (float)(((((int32_t)(((int32_t)(call_4_4)))) > 4) ? (((((float)((int32_t)(((int32_t)(call_4_3))))) / 1536.0f) * 48.0f) + s0) : s0)); // 0x1312c4c
         auto call_4_9 = sub_5beae8(s0, (((((float)((int32_t)(((int32_t)(call_4_3))))) / 1536.0f) * 48.0f) + s0));
-        this->i32_60 = ((int32_t)(((int32_t)((call_4_9 * s8)))));
+        this->m_boundingRect_mWidth = ((int32_t)(((int32_t)((call_4_9 * s8)))));
         x0 = (int64_t)(call_4_9);
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_18) { __stack_chk_fail@plt(); }
         return x0;
@@ -34895,15 +34897,15 @@ auto sub_1312e18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1312e34 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x876464, 0x1312f78
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1312e34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableView_getRtClass_0x1312e34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb0) = call_1_1;
-            auto call_1_2 = sub_876464();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, g_data_0x1312f04);
-            auto call_1_4 = sub_1312f78();
+            auto call_1_2 = HotUILayoutList_getRtClass_0x876464();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, &HotUITableView_construct_0x1312f04);
+            auto call_1_4 = HotUITableView_registerClass_0x1312f78();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         }
         return x0;
@@ -34918,11 +34920,11 @@ auto HotUITableView_vfunc_0_0x1312e9c(void* arg0 = nullptr, void* arg1 = nullptr
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb0) = call_1_1;
-            auto call_1_2 = sub_876464();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, g_data_0x1312f04);
-            auto call_1_4 = sub_1312f78();
+            auto call_1_2 = HotUILayoutList_getRtClass_0x876464();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, &HotUITableView_construct_0x1312f04);
+            auto call_1_4 = HotUITableView_registerClass_0x1312f78();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         }
         return x0;
@@ -34932,7 +34934,7 @@ auto HotUITableView_vfunc_0_0x1312e9c(void* arg0 = nullptr, void* arg1 = nullptr
 // @ 0x1312f04 (116 bytes, 29 instructions, sizeSource=fde)
 // calls: 0x531190, 0x69d3dc, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1312f04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableView_construct_0x1312f04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(608);
         auto call_0_2 = sub_69d3dc();
@@ -34955,7 +34957,7 @@ auto sub_1312f04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1312f78 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1312f78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableView_registerClass_0x1312f78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_7 = 0, local_f = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -34970,7 +34972,7 @@ auto sub_1312f78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_1 = (int64_t)(*(int64_t*)("HotUITableView"));
                 local_7 = (int64_t)(*(int64_t*)((char*)("HotUITableView") + 0x6));
                 local_f = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1313044, 608, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUITableView_buildSymbols_0x1313044, 608, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -34999,27 +35001,27 @@ auto HotUITableView_vfunc_1_0x131303c(void* arg0 = nullptr, void* arg1 = nullptr
 // @ 0x1313044 (392 bytes, 98 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x876464, 0x1312f78, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1313044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableView_buildSymbols_0x1313044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb0) = call_1_1;
-            auto call_1_2 = sub_876464();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, g_data_0x1312f04);
-            auto call_1_4 = sub_1312f78();
+            auto call_1_2 = HotUILayoutList_getRtClass_0x876464();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, &HotUITableView_construct_0x1312f04);
+            auto call_1_4 = HotUITableView_registerClass_0x1312f78();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb0) = call_3_1;
-            auto call_3_2 = sub_876464();
-            auto vcall_3_3 = call_3_1->vfunc_8("HotUITableView", call_3_2, g_data_0x1312f04);
-            auto call_3_4 = sub_1312f78();
+            auto call_3_2 = HotUILayoutList_getRtClass_0x876464();
+            auto vcall_3_3 = call_3_1->vfunc_8("HotUITableView", call_3_2, &HotUITableView_construct_0x1312f04);
+            auto call_3_4 = HotUITableView_registerClass_0x1312f78();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -35051,15 +35053,15 @@ auto sub_1313044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13131cc (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x875f50, 0x13132dc
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13131cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableViewProperties_getRtClass_0x13131cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb8) = call_1_1;
-            auto call_1_2 = sub_875f50();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableViewProperties", call_1_2, g_data_0x131329c);
-            auto call_1_4 = sub_13132dc();
+            auto call_1_2 = HotUILayoutListProperties_getRtClass_0x875f50();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableViewProperties", call_1_2, &HotUITableViewProperties_construct_0x131329c);
+            auto call_1_4 = HotUITableViewProperties_registerClass_0x13132dc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         }
         return x0;
@@ -35074,11 +35076,11 @@ auto HotUITableViewProperties_vfunc_0_0x1313234(void* arg0 = nullptr, void* arg1
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb8) = call_1_1;
-            auto call_1_2 = sub_875f50();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableViewProperties", call_1_2, g_data_0x131329c);
-            auto call_1_4 = sub_13132dc();
+            auto call_1_2 = HotUILayoutListProperties_getRtClass_0x875f50();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableViewProperties", call_1_2, &HotUITableViewProperties_construct_0x131329c);
+            auto call_1_4 = HotUITableViewProperties_registerClass_0x13132dc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         }
         return x0;
@@ -35088,7 +35090,7 @@ auto HotUITableViewProperties_vfunc_0_0x1313234(void* arg0 = nullptr, void* arg1
 // @ 0x131329c (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x13133bc, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131329c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableViewProperties_construct_0x131329c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(608);
         auto call_0_2 = sub_13133bc();
@@ -35104,7 +35106,7 @@ auto sub_131329c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13132dc (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13132dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableViewProperties_registerClass_0x13132dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -35121,7 +35123,7 @@ auto sub_13132dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("HotUITableViewProperties") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("HotUITableViewProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13134b4, 608, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &HotUITableViewProperties_buildSymbols_0x13134b4, 608, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -35196,27 +35198,27 @@ auto HotUITableViewProperties_vfunc_1_0x13134ac(void* arg0 = nullptr, void* arg1
 // @ 0x13134b4 (588 bytes, 147 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x875f50, 0x13132dc, 0x163b0dc, 0x531190, 0x531570, 0x161b22c, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13134b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto HotUITableViewProperties_buildSymbols_0x13134b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_8 = 0, local_9 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb8) = call_1_1;
-            auto call_1_2 = sub_875f50();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableViewProperties", call_1_2, g_data_0x131329c);
-            auto call_1_4 = sub_13132dc();
+            auto call_1_2 = HotUILayoutListProperties_getRtClass_0x875f50();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableViewProperties", call_1_2, &HotUITableViewProperties_construct_0x131329c);
+            auto call_1_4 = HotUITableViewProperties_registerClass_0x13132dc();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb8) = call_3_1;
-            auto call_3_2 = sub_875f50();
-            auto vcall_3_3 = call_3_1->vfunc_8("HotUITableViewProperties", call_3_2, g_data_0x131329c);
-            auto call_3_4 = sub_13132dc();
+            auto call_3_2 = HotUILayoutListProperties_getRtClass_0x875f50();
+            auto vcall_3_3 = call_3_1->vfunc_8("HotUITableViewProperties", call_3_2, &HotUITableViewProperties_construct_0x131329c);
+            auto call_3_4 = HotUITableViewProperties_registerClass_0x13132dc();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2590fb8));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -35523,11 +35525,11 @@ auto sub_1313b48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto HotUITableViewProperties_vfunc_2_0x1313c3c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_HotUITableViewProperties;
-        if ((((int32_t)(this->u8_240)) & 1) != 0) {
+        if ((((int32_t)(this->SpaceBetweenRows)) & 1) != 0) {
             auto call_1_1 = operator_delete@plt(this->ptr_250);
         }
         this->vtable = &vtable_HotUILayoutListProperties;
-        if ((((int32_t)(this->u8_220)) & 1) != 0) {
+        if ((((int32_t)(this->CompactLayoutGap)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_230);
         }
         return HotUIWidgetProperties_vfunc_2_0x63a0e4(this);
@@ -35540,11 +35542,11 @@ auto HotUITableViewProperties_vfunc_2_0x1313c3c(void* arg0 = nullptr, void* arg1
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto HotUITableViewProperties_vfunc_3_0x1313c9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_HotUITableViewProperties;
-        if ((((int32_t)(this->u8_240)) & 1) != 0) {
+        if ((((int32_t)(this->SpaceBetweenRows)) & 1) != 0) {
             auto call_1_1 = operator_delete@plt(this->ptr_250);
         }
         this->vtable = &vtable_HotUILayoutListProperties;
-        if ((((int32_t)(this->u8_220)) & 1) != 0) {
+        if ((((int32_t)(this->CompactLayoutGap)) & 1) != 0) {
             auto call_3_1 = operator_delete@plt(this->ptr_230);
         }
         auto call_4_1 = HotUIWidgetProperties_vfunc_2_0x63a0e4(this);
@@ -35560,11 +35562,11 @@ auto HotUITableViewProperties_vfunc_14_0x1313d04(void* arg0 = nullptr, void* arg
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590fb0) = call_1_1;
-            auto call_1_2 = sub_876464();
-            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, g_data_0x1312f04);
-            auto call_1_4 = sub_1312f78();
+            auto call_1_2 = HotUILayoutList_getRtClass_0x876464();
+            auto vcall_1_3 = call_1_1->vfunc_8("HotUITableView", call_1_2, &HotUITableView_construct_0x1312f04);
+            auto call_1_4 = HotUITableView_registerClass_0x1312f78();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590fb0));
         }
         return x0;
@@ -35815,15 +35817,15 @@ auto sub_1314004(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1314120 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x13141f8
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1314120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Quest_getRtClass_0x1314120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ff0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ff0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
             auto vcall_1_3 = call_1_1->vfunc_8("Quest", call_1_2, g_data_0x13141f0);
-            auto call_1_4 = sub_13141f8();
+            auto call_1_4 = Quest_registerClass_0x13141f8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ff0));
         }
         return x0;
@@ -35838,11 +35840,11 @@ auto Quest_vfunc_0_0x1314188(void* arg0 = nullptr, void* arg1 = nullptr, void* a
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ff0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590ff0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
             auto vcall_1_3 = call_1_1->vfunc_8("Quest", call_1_2, g_data_0x13141f0);
-            auto call_1_4 = sub_13141f8();
+            auto call_1_4 = Quest_registerClass_0x13141f8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590ff0));
         }
         return x0;
@@ -35859,7 +35861,7 @@ auto sub_13141f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13141f8 (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13141f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Quest_registerClass_0x13141f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_5 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -35875,7 +35877,7 @@ auto sub_13141f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_1 = (int64_t)(0x73657551);
                 local_10 = (int64_t)(0);
                 local_5 = (int64_t)(116);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x13142c0, 128, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &Quest_buildSymbols_0x13142c0, 128, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -35904,27 +35906,27 @@ auto Quest_vfunc_1_0x13142b8(void* arg0 = nullptr, void* arg1 = nullptr, void* a
 // @ 0x13142c0 (1536 bytes, 384 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x13141f8, 0x163b0dc, 0x531570, 0x161b388, 0x161b22c, 0x531190, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13142c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Quest_buildSymbols_0x13142c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_37 = 0, local_38 = 0, local_3e = 0, local_3f = 0, local_40 = 0, local_41 = 0, local_45 = 0, local_46 = 0, local_48 = 0, local_8 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2590ff0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xff0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
             auto vcall_1_3 = call_1_1->vfunc_8("Quest", call_1_2, g_data_0x13141f0);
-            auto call_1_4 = sub_13141f8();
+            auto call_1_4 = Quest_registerClass_0x13141f8();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xff0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xff0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xff0) = call_3_1;
-            auto call_3_2 = sub_1639f80();
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
             auto vcall_3_3 = call_3_1->vfunc_8("Quest", call_3_2, g_data_0x13141f0);
-            auto call_3_4 = sub_13141f8();
+            auto call_3_4 = Quest_registerClass_0x13141f8();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xff0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -36107,13 +36109,13 @@ auto Quest_vfunc_2_0x13148c0(void* arg0 = nullptr, void* arg1 = nullptr, void* a
         int64_t x0 = 0, x19 = 0;
         this->vtable = &vtable_Quest;
         auto call_0_1 = sub_96cad4(*(int64_t*)(0x2513070), this);
-        auto call_0_2 = RtWeakPtr_Reset_0x14d9154((this + 112));
+        auto call_0_2 = RtWeakPtr_Reset_0x14d9154(&this->m_thisPtr);
         auto call_0_3 = RtWeakPtr_Reset_0x14d9154((this + 104));
-        if ((((int32_t)(this->u8_30)) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(this->ptr_40);
+        if ((((int32_t)(this->QuestIssueDateString)) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(this->QuestIssueDateString_data);
         }
-        if ((((int32_t)(this->u8_10)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_20);
+        if ((((int32_t)(this->QuestID)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->QuestID_data);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
@@ -36481,10 +36483,10 @@ auto sub_1314f40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto sub_131501c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0;
         if (arg0 != 0) {
-            auto call_1_1 = sub_68ce5c();
+            auto call_1_1 = EpicQuest_getRtClass_0x68ce5c();
             auto vcall_1_2 = arg0->vfunc_4(call_1_1);
             if ((((int32_t)(vcall_1_2)) & 1) != 0) {
-                auto call_2_1 = sub_68f5bc();
+                auto call_2_1 = MultiStageQuest_getRtClass_0x68f5bc();
                 auto vcall_2_2 = arg0->vfunc_4(call_2_1);
                 x8 = (int64_t)((((int32_t)(vcall_2_2)) ^ 1));
                 goto loc_1315070;
@@ -36509,7 +36511,7 @@ auto Quest_vfunc_17_0x1315080(void* arg0 = nullptr, void* arg1 = nullptr, void* 
         x19 = (int64_t)(this);
         if ((((((int32_t)(x8)) & 1) == 0) ? ((uint64_t)(x8) >> 1) : local_8) != 0) {
             auto vcall_1_1 = this->vfunc_39() /* Quest::vfunc_39 */;
-            this->i32_8 = 1;
+            this->Status = 1;
             auto call_1_2 = sub_ce4dc8();
             auto call_1_3 = sub_ce4dc8();
             auto call_1_4 = sub_cad7cc(call_1_2, sp, *(int32_t*)((char*)(call_1_3) + 0x1340));
@@ -36522,7 +36524,7 @@ auto Quest_vfunc_17_0x1315080(void* arg0 = nullptr, void* arg1 = nullptr, void* 
                 x20 = (int64_t)(call_2_1);
             }
             auto call_3_1 = sub_111b214(x20);
-            this->ptr_58 = call_3_1;
+            this->QuestLastPlayTime = call_3_1;
             auto vcall_3_2 = this->vfunc_40() /* Quest::vfunc_40 */;
             x19 = (int64_t)(1);
             if (((int32_t)((((int32_t)(local_0)) & 1))) != 0) {
@@ -36577,22 +36579,22 @@ auto Quest_vfunc_16_0x13151c8(void* arg0 = nullptr, void* arg1 = nullptr, void* 
                 *(int64_t*)((char*)(g_data_0x2591018) + 0x10) = local_10;
                 *(__int128*)(g_data_0x2591018) = *(__int128*)(&local_0);
             }
-            x23 = (int64_t)((this + 16));
+            x23 = (int64_t)(&this->QuestID);
             if (x23 != arg1) {
                 auto v9_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
                 auto call_9_2 = sub_5afa28(x23, (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), v9_1);
             }
-            auto call_10_1 = RtWeakPtr_CopyAssign_0x14d920c((this + 112), arg2);
-            this->ptr_28 = x22;
-            x0 = (int64_t)((this + 48));
+            auto call_10_1 = RtWeakPtr_CopyAssign_0x14d920c(&this->m_thisPtr, arg2);
+            this->QuestIssueDate = x22;
+            x0 = (int64_t)(&this->QuestIssueDateString);
             x8 = (int64_t)(g_data_0x2591018);
             if (x0 != x8) {
                 auto v11_1 = (((((int32_t)(*(uint8_t*)(x8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x8)) >> 1) : *(int64_t*)((char*)(x8) + 0x8));
                 auto call_11_2 = sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(x8))) & 1) != 0) ? *(int64_t*)((char*)(x8) + 0x10) : (x8 + 1)), v11_1);
             }
-            this->ptr_50 = 0;
-            this->ptr_58 = 0;
-            this->ptr_60 = 0;
+            this->QuestCompletionTime = 0;
+            this->QuestLastPlayTime = 0;
+            this->QuestEndTimeDisplayFallback = 0;
             auto call_12_1 = sub_d6f850();
             auto call_12_2 = sub_d6f0c8(call_12_1, x23, /* sret_x8= */ sp);
             auto call_12_3 = sub_14d91c8((this + 104), sp);
@@ -36697,7 +36699,7 @@ auto Quest_vfunc_9_0x1315578(void* arg0 = nullptr, void* arg1 = nullptr, void* a
         *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
         x8 = (int64_t)(sret_x8);
-        if (((int32_t)(this->i32_8)) >= 2) {
+        if (((int32_t)(this->Status)) >= 2) {
             return sub_5b5b84(x8, "[", 17);
         }
         return sub_5b5b84(x8, g_data_0x1c48058, 0);
@@ -36810,7 +36812,7 @@ auto Quest_vfunc_18_0x1315714(void* arg0 = nullptr, void* arg1 = nullptr, void* 
                 auto call_9_1 = operator_delete@plt(local_10);
             }
         }
-        this->i32_8 = 3;
+        this->Status = 3;
         this->u8_78 = 1;
         auto vcall_10_1 = ((RtObject*)(*(int64_t*)(0x2513070)))->vfunc_3(g_data_0x1313ecc);
         *(int32_t*)((char*)(*(int64_t*)(0x2513070)) + 0x50) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(*(int64_t*)(0x2513070)) + 0x50))) + 1)));
@@ -37111,15 +37113,15 @@ auto Quest_vfunc_11_0x1315e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* 
 // @ 0x1315e98 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1315fc0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1315e98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomLevelDesigner_getRtClass_0x1315e98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591038) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("DangerRoomLevelDesigner", call_1_2, g_data_0x1315f68);
-            auto call_1_4 = sub_1315fc0();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("DangerRoomLevelDesigner", call_1_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+            auto call_1_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         }
         return x0;
@@ -37134,11 +37136,11 @@ auto DangerRoomLevelDesigner_vfunc_0_0x1315f00(void* arg0 = nullptr, void* arg1 
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591038) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("DangerRoomLevelDesigner", call_1_2, g_data_0x1315f68);
-            auto call_1_4 = sub_1315fc0();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("DangerRoomLevelDesigner", call_1_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+            auto call_1_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         }
         return x0;
@@ -37148,7 +37150,7 @@ auto DangerRoomLevelDesigner_vfunc_0_0x1315f00(void* arg0 = nullptr, void* arg1 
 // @ 0x1315f68 (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1315f68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomLevelDesigner_construct_0x1315f68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(40);
         auto call_0_2 = sub_8ae3a8();
@@ -37168,7 +37170,7 @@ auto sub_1315f68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1315fc0 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1315fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomLevelDesigner_registerClass_0x1315fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -37185,7 +37187,7 @@ auto sub_1315fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomLevelDesigner");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13160a8, 40, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomLevelDesigner_buildSymbols_0x13160a8, 40, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -37214,27 +37216,27 @@ auto DangerRoomLevelDesigner_vfunc_1_0x13160a0(void* arg0 = nullptr, void* arg1 
 // @ 0x13160a8 (392 bytes, 98 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1315fc0, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13160a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomLevelDesigner_buildSymbols_0x13160a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591038) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            auto vcall_1_3 = call_1_1->vfunc_8("DangerRoomLevelDesigner", call_1_2, g_data_0x1315f68);
-            auto call_1_4 = sub_1315fc0();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_1_3 = call_1_1->vfunc_8("DangerRoomLevelDesigner", call_1_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+            auto call_1_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591038) = call_3_1;
-            auto call_3_2 = sub_d1faf8();
-            auto vcall_3_3 = call_3_1->vfunc_8("DangerRoomLevelDesigner", call_3_2, g_data_0x1315f68);
-            auto call_3_4 = sub_1315fc0();
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            auto vcall_3_3 = call_3_1->vfunc_8("DangerRoomLevelDesigner", call_3_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+            auto call_3_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -37292,25 +37294,25 @@ auto sub_1316230(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13162d4 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1315fc0, 0x13163f4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13162d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomJitteredWaveGenerator_getRtClass_0x13162d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591040));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591040) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x38) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, g_data_0x1315f68);
-                auto call_2_4 = sub_1315fc0();
+                auto call_2_2 = PropertySheetBase_getRtClass_0xd1faf8();
+                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+                auto call_2_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x38));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "DangerRoomJitteredWaveGenerator", x2, g_data_0x1316388);
-            auto call_3_2 = sub_13163f4();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "DangerRoomJitteredWaveGenerator", x2, &DangerRoomJitteredWaveGenerator_construct_0x1316388);
+            auto call_3_2 = DangerRoomJitteredWaveGenerator_registerClass_0x13163f4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591040));
         }
         return x0;
@@ -37321,14 +37323,14 @@ auto sub_13162d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: DangerRoomJitteredWaveGenerator::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DangerRoomJitteredWaveGenerator_vfunc_0_0x1316384(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_13162d4(this);
+        return DangerRoomJitteredWaveGenerator_getRtClass_0x13162d4(this);
         // 0x1316384..0x1316388: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1316388 (108 bytes, 27 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1316388(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomJitteredWaveGenerator_construct_0x1316388(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(72);
         auto call_0_2 = sub_8ae3a8();
@@ -37352,7 +37354,7 @@ auto sub_1316388(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13163f4 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13163f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomJitteredWaveGenerator_registerClass_0x13163f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -37369,7 +37371,7 @@ auto sub_13163f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("DangerRoomJitteredWaveGenerator") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomJitteredWaveGenerator");
                 *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13164dc, 72, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomJitteredWaveGenerator_buildSymbols_0x13164dc, 72, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -37398,13 +37400,13 @@ auto DangerRoomJitteredWaveGenerator_vfunc_1_0x13164d4(void* arg0 = nullptr, voi
 // @ 0x13164dc (960 bytes, 240 instructions, sizeSource=fde)
 // calls: 0x13162d4, 0x163b0dc, 0x531190, 0x531570, 0x63fcbc, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13164dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomJitteredWaveGenerator_buildSymbols_0x13164dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_27 = 0, local_28 = 0, local_29 = 0, local_2b = 0, local_2f = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_13162d4(arg0);
+        auto call_0_1 = DangerRoomJitteredWaveGenerator_getRtClass_0x13162d4(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_13162d4();
+        auto call_0_3 = DangerRoomJitteredWaveGenerator_getRtClass_0x13162d4();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_30 = (int64_t)(call_0_4);
@@ -37937,25 +37939,25 @@ auto sub_1316a10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1317098 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1315fc0, 0x13171ec
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1317098(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomGravestoneGenerator_getRtClass_0x1317098(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591048));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591048) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x38) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, g_data_0x1315f68);
-                auto call_2_4 = sub_1315fc0();
+                auto call_2_2 = PropertySheetBase_getRtClass_0xd1faf8();
+                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+                auto call_2_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x38));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "DangerRoomGravestoneGenerator", x2, g_data_0x131714c);
-            auto call_3_2 = sub_13171ec();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "DangerRoomGravestoneGenerator", x2, &DangerRoomGravestoneGenerator_construct_0x131714c);
+            auto call_3_2 = DangerRoomGravestoneGenerator_registerClass_0x13171ec();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591048));
         }
         return x0;
@@ -37966,14 +37968,14 @@ auto sub_1317098(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: DangerRoomGravestoneGenerator::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DangerRoomGravestoneGenerator_vfunc_0_0x1317148(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1317098(this);
+        return DangerRoomGravestoneGenerator_getRtClass_0x1317098(this);
         // 0x1317148..0x131714c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x131714c (160 bytes, 40 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131714c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomGravestoneGenerator_construct_0x131714c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(112);
         auto call_0_2 = sub_8ae3a8();
@@ -38006,7 +38008,7 @@ auto sub_131714c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x13171ec (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13171ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomGravestoneGenerator_registerClass_0x13171ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -38023,7 +38025,7 @@ auto sub_13171ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("DangerRoomGravestoneGenerator") + 0xd);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomGravestoneGenerator");
                 *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13172d4, 112, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomGravestoneGenerator_buildSymbols_0x13172d4, 112, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -38052,13 +38054,13 @@ auto DangerRoomGravestoneGenerator_vfunc_1_0x13172cc(void* arg0 = nullptr, void*
 // @ 0x13172d4 (1744 bytes, 436 instructions, sizeSource=fde)
 // calls: 0x1317098, 0x163b0dc, 0x531190, 0x531570, 0x926550, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_13172d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomGravestoneGenerator_buildSymbols_0x13172d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_41 = 0, local_48 = 0, local_50 = 0, local_51 = 0, local_53 = 0, local_58 = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1317098(arg0);
+        auto call_0_1 = DangerRoomGravestoneGenerator_getRtClass_0x1317098(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_1317098();
+        auto call_0_3 = DangerRoomGravestoneGenerator_getRtClass_0x1317098();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_50 = (int64_t)(call_0_4);
@@ -38487,7 +38489,7 @@ auto DangerRoomGravestoneGenerator_vfunc_22_0x1317da0(void* arg0 = nullptr, void
             if (((uint64_t)(x9) >> 1) != 0) goto loc_1317dec;
             goto loc_1317e80;
         }
-        if (this->ptr_48 != 0) {
+        if (this->GravestoneTypeName_size != 0) {
             loc_1317dec:
             x22 = (int64_t)(*(int64_t*)(&g_data_0x256a198));
             if (x22 == 0) {
@@ -38546,10 +38548,10 @@ auto DangerRoomGravestoneGenerator_vfunc_22_0x1317da0(void* arg0 = nullptr, void
                 if (this != 0) goto loc_1317f2c;
                 goto loc_1317f3c;
             }
-            auto call_21_1 = operator_new@plt(((this + 16) & 0xfffffffffffffff0));
+            auto call_21_1 = operator_new@plt((&this->ScaledProps & 0xfffffffffffffff0), /* sret_x8= */ &this->ScaledProps);
             *(int64_t*)((char*)(sret_x8) + 0x10) = this;
             *(int64_t*)((char*)(sret_x8) + 0x18) = call_21_1;
-            *(int64_t*)((char*)(sret_x8) + 0x8) = (((this + 16) & 0xfffffffffffffff0) | 1);
+            *(int64_t*)((char*)(sret_x8) + 0x8) = ((&this->ScaledProps & 0xfffffffffffffff0) | 1);
             x20 = (int64_t)(call_21_1);
             loc_1317f2c:
             auto call_22_1 = memcpy@plt(x20, x22, this);
@@ -38590,23 +38592,26 @@ auto DangerRoomGravestoneGenerator_vfunc_15_0x1317fc0(void* arg0 = nullptr, void
         int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0, local_c = 0;
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         s0 = (float)(simd_scvtf(*(float*)(arg1))); // 0x1318000
-        auto v0_1 = (((uint64_t)(((int32_t)(this->u8_30))) < (uint64_t)(((int32_t)(((int32_t)((this->f32_2c * s0))))))) ? ((int32_t)(this->u8_30)) : ((int32_t)(((int32_t)((this->f32_2c * s0))))));
-        auto v0_2 = (((uint64_t)(((int32_t)(v0_1))) < (uint64_t)(((int32_t)(this->u8_28)))) ? ((int32_t)(v0_1)) : ((int32_t)(this->u8_28)));
-        auto call_0_3 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), v0_2, v0_1, (this->f32_2c * s0), this->f32_2c);
+        auto v0_1 = (((uint64_t)(((int32_t)(this->MaxGeneratedGravestones))) < (uint64_t)(((int32_t)(((int32_t)((this->BaseGravestoneCountPerLevel * s0))))))) ? ((int32_t)(this->MaxGeneratedGravestones)) : ((int32_t)(((int32_t)((this->BaseGravestoneCountPerLevel * s0))))));
+        auto v0_2 = (((uint64_t)(((int32_t)(v0_1))) < (uint64_t)(((int32_t)(this->MinGravestoneCount)))) ? ((int32_t)(v0_1)) : ((int32_t)(this->MinGravestoneCount)));
+        auto call_0_3 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), v0_2, v0_1, (this->BaseGravestoneCountPerLevel * s0), this->BaseGravestoneCountPerLevel);
         s0 = (float)(simd_scvtf(*(float*)(arg1))); // 0x1318034
-        auto v0_4 = ((((int32_t)(this->u8_32)) < ((int32_t)(((int32_t)((ceilf((this->f32_34 * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_32))))))))))) ? ((int32_t)(this->u8_32)) : ((int32_t)(((int32_t)((ceilf((this->f32_34 * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_32)))))))))));
-        auto v0_5 = ((((int32_t)(this->u8_39)) < ((int32_t)(((int32_t)((ceilf((this->f32_3c * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_39))))))))))) ? ((int32_t)(this->u8_39)) : ((int32_t)(((int32_t)((ceilf((this->f32_3c * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_39)))))))))));
-        auto call_0_6 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->u8_31, ((((int32_t)(v0_4)) > ((int32_t)(this->u8_31))) ? ((int32_t)(v0_4)) : ((int32_t)(this->u8_31))), (ceilf((this->f32_3c * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_39)))))), (ceilf((this->f32_34 * s0)) + ((float)((uint32_t)(((int32_t)(this->u8_32)))))), ((float)((uint32_t)(((int32_t)(this->u8_39))))));
-        auto v0_7 = ((int32_t)(((((int32_t)(v0_5)) > ((int32_t)(this->u8_38))) ? ((int32_t)(v0_5)) : ((int32_t)(this->u8_38)))));
-        auto call_0_8 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->u8_38, v0_7);
-        auto call_0_9 = sub_873ddc((this + 88));
+        float fv0_4 = (ceilf((this->MaxStartingGravestoneSpawnColOffsetPerLevel * s0)) + ((float)((uint32_t)(((int32_t)(this->MaxStartingGravestoneSpawnCol))))));
+        float fv0_5 = (ceilf((this->MaxEndingGravestoneSpawnColOffsetPerLevel * s0)) + ((float)((uint32_t)(((int32_t)(this->MaxEndingGravestoneSpawnCol))))));
+        auto v0_6 = ((((int32_t)(this->MaxStartingGravestoneSpawnCol)) < ((int32_t)(((int32_t)(fv0_4))))) ? ((int32_t)(this->MaxStartingGravestoneSpawnCol)) : ((int32_t)(((int32_t)(fv0_4)))));
+        auto v0_7 = ((((int32_t)(v0_6)) > ((int32_t)(this->MinStartingGravestoneSpawnCol))) ? ((int32_t)(v0_6)) : ((int32_t)(this->MinStartingGravestoneSpawnCol)));
+        auto v0_8 = ((((int32_t)(this->MaxEndingGravestoneSpawnCol)) < ((int32_t)(((int32_t)(fv0_5))))) ? ((int32_t)(this->MaxEndingGravestoneSpawnCol)) : ((int32_t)(((int32_t)(fv0_5)))));
+        auto v0_9 = ((((int32_t)(v0_8)) > ((int32_t)(this->MinEndingGravestoneSpawnCol))) ? ((int32_t)(v0_8)) : ((int32_t)(this->MinEndingGravestoneSpawnCol)));
+        auto call_0_10 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->MinStartingGravestoneSpawnCol, v0_7, fv0_5, fv0_4, ((float)((uint32_t)(((int32_t)(this->MaxEndingGravestoneSpawnCol))))));
+        auto call_0_11 = sub_1557fec(*(int64_t*)((char*)(arg1) + 0x8), this->MinEndingGravestoneSpawnCol, ((int32_t)(v0_9)));
+        auto call_0_12 = sub_873ddc(&this->CanPlaceOnGridTypes);
         local_20 = (int64_t)(0);
         local_28 = (int64_t)(0);
         local_30 = (int64_t)(0);
         x20 = (int64_t)(((int32_t)(call_0_3)));
-        x21 = (int64_t)(((int32_t)(call_0_9)));
-        x22 = (int64_t)(((int32_t)(call_0_6)));
-        x23 = (int64_t)(((int32_t)(call_0_8)));
+        x21 = (int64_t)(((int32_t)(call_0_12)));
+        x22 = (int64_t)(((int32_t)(call_0_10)));
+        x23 = (int64_t)(((int32_t)(call_0_11)));
         if (((int32_t)(x22)) < ((int32_t)(x23))) {
             int64_t prev_x22_1 = x22;
             x22 = (int64_t)(((int32_t)(x22)));
@@ -38909,7 +38914,7 @@ auto DangerRoomGravestoneGenerator_vfunc_21_0x1318638(void* arg0 = nullptr, void
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
         int64_t local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_58 = 0, local_8 = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_812988(this);
+        auto call_0_1 = GravestoneSubSystem_getRtClass_0x812988(this);
         auto call_0_2 = sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         auto call_0_3 = sub_1317b50(this, /* sret_x8= */ &local_8);
         x19 = (int64_t)(arg1);
@@ -39253,25 +39258,25 @@ auto sub_1318b2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1318ce4 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1315fc0, 0x1318e04
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1318ce4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomBoardGridMapPlacer_getRtClass_0x1318ce4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591050));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591050) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x38) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, g_data_0x1315f68);
-                auto call_2_4 = sub_1315fc0();
+                auto call_2_2 = PropertySheetBase_getRtClass_0xd1faf8();
+                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+                auto call_2_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x38));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "DangerRoomBoardGridMapPlacer", x2, g_data_0x1318d98);
-            auto call_3_2 = sub_1318e04();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "DangerRoomBoardGridMapPlacer", x2, &DangerRoomBoardGridMapPlacer_construct_0x1318d98);
+            auto call_3_2 = DangerRoomBoardGridMapPlacer_registerClass_0x1318e04();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591050));
         }
         return x0;
@@ -39282,14 +39287,14 @@ auto sub_1318ce4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: DangerRoomBoardGridMapPlacer::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto DangerRoomBoardGridMapPlacer_vfunc_0_0x1318d94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1318ce4(this);
+        return DangerRoomBoardGridMapPlacer_getRtClass_0x1318ce4(this);
         // 0x1318d94..0x1318d98: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1318d98 (108 bytes, 27 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1318d98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomBoardGridMapPlacer_construct_0x1318d98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(120);
         auto call_0_2 = sub_8ae3a8();
@@ -39318,7 +39323,7 @@ auto sub_1318d98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1318e04 (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1318e04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomBoardGridMapPlacer_registerClass_0x1318e04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -39335,7 +39340,7 @@ auto sub_1318e04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("DangerRoomBoardGridMapPlacer") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomBoardGridMapPlacer");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1318eec, 120, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomBoardGridMapPlacer_buildSymbols_0x1318eec, 120, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -39364,13 +39369,13 @@ auto DangerRoomBoardGridMapPlacer_vfunc_1_0x1318ee4(void* arg0 = nullptr, void* 
 // @ 0x1318eec (1048 bytes, 262 instructions, sizeSource=fde)
 // calls: 0x1318ce4, 0x163b0dc, 0x531190, 0x531570, 0x10763c4, 0x5c2ba8, 0x161b22c, 0x926550, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1318eec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto DangerRoomBoardGridMapPlacer_buildSymbols_0x1318eec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_31 = 0, local_36 = 0, local_38 = 0, local_39 = 0, local_3e = 0, local_40 = 0, local_41 = 0, local_48 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1318ce4(arg0);
+        auto call_0_1 = DangerRoomBoardGridMapPlacer_getRtClass_0x1318ce4(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_1318ce4();
+        auto call_0_3 = DangerRoomBoardGridMapPlacer_getRtClass_0x1318ce4();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_40 = (int64_t)(call_0_4);
@@ -39527,9 +39532,9 @@ auto DangerRoomBoardGridMapPlacer_vfunc_13_0x1319304(void* arg0 = nullptr, void*
         int64_t local_10 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x0 = (int64_t)(this);
-        x19 = (int64_t)(this->ptr_40);
-        x24 = (int64_t)(this->ptr_48);
-        if (x0->ptr_40 != x0->ptr_48) {
+        x19 = (int64_t)(this->GridItemTypes);
+        x24 = (int64_t)(this->GridItemTypes_end);
+        if (x0->GridItemTypes != x0->GridItemTypes_end) {
             x26 = (int64_t)(&vtable_ObjectTypeDirectory_GridItemType);
             x27 = (int64_t)(-1);
             loc_1319354: // loop header
@@ -39607,22 +39612,22 @@ auto DangerRoomBoardGridMapPlacer_vfunc_22_0x13194a4(void* arg0 = nullptr, void*
         int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_8 = 0;
         local_28 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x0 = (int64_t)(this);
-        x9 = (int64_t)(this->ptr_28);
+        x9 = (int64_t)(this->GridMaps);
         x20 = (int64_t)(this);
-        if (x0->ptr_30 != x0->ptr_28) {
+        if (x0->GridMaps_end != x0->GridMaps) {
             x21 = (int64_t)(0);
             x22 = (int64_t)(0);
             loc_13194ec: // loop header
             auto call_2_1 = sub_5d8abc((x9 + x22));
             x0 = (int64_t)(call_2_1);
             if ((((int32_t)(x0)) & 1) == 0) goto loc_13195f8;
-            x9 = (int64_t)(this->ptr_28);
+            x9 = (int64_t)(this->GridMaps);
             x21 = (int64_t)((x21 + 1));
             x22 = (int64_t)((x22 + 8));
-            if ((uint64_t)(((int64_t)((this->ptr_30 - x9)) >> 3)) > (uint64_t)(x21)) goto loc_13194ec;
+            if ((uint64_t)(((int64_t)((x9_end - x9)) >> 3)) > (uint64_t)(x21)) goto loc_13194ec;
         }
-        x23 = (int64_t)(this->ptr_40);
-        if (this->ptr_48 != x23) {
+        x23 = (int64_t)(this->GridItemTypes);
+        if (x23_end != x23) {
             x21 = (int64_t)(0);
             x25 = (int64_t)(0);
             x27 = (int64_t)(0xaaaaaaaaaaaaaaab);
@@ -39656,9 +39661,9 @@ auto DangerRoomBoardGridMapPlacer_vfunc_22_0x13194a4(void* arg0 = nullptr, void*
             auto call_12_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
             x0 = (int64_t)(call_12_1);
             x21 = (int64_t)((x21 + 1));
-            x23 = (int64_t)(this->ptr_40);
+            x23 = (int64_t)(this->GridItemTypes);
             x25 = (int64_t)((x25 + 24));
-            if ((uint64_t)((((int64_t)((this->ptr_48 - x23)) >> 3) * x27)) > (uint64_t)(x21)) goto loc_1319540;
+            if ((uint64_t)((((int64_t)((x23_end - x23)) >> 3) * x27)) > (uint64_t)(x21)) goto loc_1319540;
         }
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x18) = 0;
@@ -39703,7 +39708,7 @@ auto DangerRoomBoardGridMapPlacer_vfunc_22_0x13194a4(void* arg0 = nullptr, void*
         }
         goto loc_131977c;
         loc_1319660:
-        x8 = (int64_t)(this->ptr_40);
+        x8 = (int64_t)(this->GridItemTypes);
         if ((((int32_t)(*(uint8_t*)((char*)(x8) + x25))) & 1) == 0) {
         } else {
         }
@@ -39776,10 +39781,10 @@ auto DangerRoomBoardGridMapPlacer_vfunc_15_0x1319810(void* arg0 = nullptr, void*
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_873ddc((this + 96));
-        auto call_0_2 = sub_1557fc0(*(int64_t*)((char*)(arg1) + 0x8), ((uint64_t)((this->ptr_30 - this->ptr_28)) >> 3));
+        auto call_0_1 = sub_873ddc(&this->CanPlaceOnGridTypes);
+        auto call_0_2 = sub_1557fc0(*(int64_t*)((char*)(arg1) + 0x8), ((uint64_t)((this->GridMaps_end - this->GridMaps)) >> 3));
         auto call_0_3 = RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        auto call_0_4 = RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this->ptr_28 + (((int64_t)(int32_t)(((int32_t)(((int32_t)(call_0_2)))))) << 3)));
+        auto call_0_4 = RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this->GridMaps + (((int64_t)(int32_t)(((int32_t)(((int32_t)(call_0_2)))))) << 3)));
         auto call_0_5 = sub_5d8abc(&local_8);
         x21 = (int64_t)(((int32_t)(call_0_1)));
         if ((((int32_t)(call_0_5)) & 1) != 0) {
@@ -39802,7 +39807,7 @@ auto DangerRoomBoardGridMapPlacer_vfunc_15_0x1319810(void* arg0 = nullptr, void*
             auto call_5_1 = RtWeakPtr_Reset_0x14d9154(&local_10);
             auto call_5_2 = RtWeakPtr_InitNull_0x14d90dc(sp);
             auto call_5_3 = RtWeakPtr_CopyAssign_0x14d920c(sp, &local_8);
-            auto call_5_4 = sub_10ee858(*(int64_t*)((char*)(arg1) + 0x18), ((int32_t)(this->i32_58)), this, sp);
+            auto call_5_4 = sub_10ee858(*(int64_t*)((char*)(arg1) + 0x18), ((int32_t)(this->GridType)), this, sp);
             auto call_5_5 = RtWeakPtr_Reset_0x14d9154(sp);
             x23 = (int64_t)(0);
             x27 = (int64_t)(24);
@@ -39815,9 +39820,9 @@ auto DangerRoomBoardGridMapPlacer_vfunc_15_0x1319810(void* arg0 = nullptr, void*
             if (((int32_t)(x25)) != 0) {
                 auto call_8_1 = sub_874878(*(int64_t*)((char*)(arg1) + 0x10), x23, x24, ((int32_t)x21));
                 if ((((int32_t)(call_8_1)) & 1) != 0) {
-                    auto call_9_1 = sub_8742cc(*(int64_t*)((char*)(arg1) + 0x10), x23, x24, this->i32_58);
-                    auto v9_2 = (this->ptr_40 + ((uint64_t)(uint32_t)(((int32_t)((((int32_t)x25) - 1)))) * (uint64_t)(uint32_t)(((int32_t)x27))));
-                    auto call_9_3 = sub_874434(*(int64_t*)((char*)(arg1) + 0x10), x23, x24, this->i32_58, v9_2);
+                    auto call_9_1 = sub_8742cc(*(int64_t*)((char*)(arg1) + 0x10), x23, x24, this->GridType);
+                    auto v9_2 = (this->GridItemTypes + ((uint64_t)(uint32_t)(((int32_t)((((int32_t)x25) - 1)))) * (uint64_t)(uint32_t)(((int32_t)x27))));
+                    auto call_9_3 = sub_874434(*(int64_t*)((char*)(arg1) + 0x10), x23, x24, this->GridType, v9_2);
                 }
             }
             x28 = (int64_t)((x28 + 1));
@@ -39870,7 +39875,7 @@ auto DangerRoomBoardGridMapPlacer_vfunc_21_0x1319a30(void* arg0 = nullptr, void*
         *(__int128*)((char*)(call_0_1) + 0x20) = *(__int128*)((char*)(arg1) + 0x10);
         local_20 = (int64_t)(call_0_1);
         *(__int128*)((char*)(call_0_1) + 0x10) = *(__int128*)(arg1);
-        auto call_0_3 = sub_8748e4(*(int64_t*)((char*)(arg1) + 0x10), ((int32_t)(this->i32_58)), sp);
+        auto call_0_3 = sub_8748e4(*(int64_t*)((char*)(arg1) + 0x10), ((int32_t)(this->GridType)), sp);
         x0 = (int64_t)(local_20);
         if (sp != x0) {
             if (x0 == 0) goto loc_1319acc;
@@ -39904,25 +39909,25 @@ auto DangerRoomBoardGridMapPlacer_vfunc_21_0x1319a30(void* arg0 = nullptr, void*
 // @ 0x1319b30 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x163a068, 0xd1faf8, 0x1315fc0, 0x1319cd4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1319b30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GridItemPatternPlacer_getRtClass_0x1319b30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591058));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591058) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2591038));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x38) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, g_data_0x1315f68);
-                auto call_2_4 = sub_1315fc0();
+                auto call_2_2 = PropertySheetBase_getRtClass_0xd1faf8();
+                auto vcall_2_3 = call_2_1->vfunc_8("DangerRoomLevelDesigner", call_2_2, &DangerRoomLevelDesigner_construct_0x1315f68);
+                auto call_2_4 = DangerRoomLevelDesigner_registerClass_0x1315fc0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x38));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "GridItemPatternPlacer", x2, g_data_0x1319be4);
-            auto call_3_2 = sub_1319cd4();
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "GridItemPatternPlacer", x2, &GridItemPatternPlacer_construct_0x1319be4);
+            auto call_3_2 = GridItemPatternPlacer_registerClass_0x1319cd4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591058));
         }
         return x0;
@@ -39933,14 +39938,14 @@ auto sub_1319b30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: GridItemPatternPlacer::v0
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
 auto GridItemPatternPlacer_vfunc_0_0x1319be0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1319b30(this);
+        return GridItemPatternPlacer_getRtClass_0x1319b30(this);
         // 0x1319be0..0x1319be4: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1319be4 (240 bytes, 60 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x122c894, 0x531570, 0x8ae3f4, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1319be4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GridItemPatternPlacer_construct_0x1319be4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
         int64_t local_8 = 0;
         auto call_0_1 = operator_new@plt(0x100);
@@ -39992,7 +39997,7 @@ auto sub_1319be4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1319cd4 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1319cd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GridItemPatternPlacer_registerClass_0x1319cd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_16 = 0, local_18 = 0, local_8 = 0, local_e = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -40009,7 +40014,7 @@ auto sub_1319cd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(__int128*)(&local_1) = *(__int128*)("GridItemPatternPlacer");
                 local_e = (int64_t)(*(int64_t*)((char*)("GridItemPatternPlacer") + 0xd));
                 local_16 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1319da4, 0x100, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GridItemPatternPlacer_buildSymbols_0x1319da4, 0x100, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -40038,13 +40043,13 @@ auto GridItemPatternPlacer_vfunc_1_0x1319d9c(void* arg0 = nullptr, void* arg1 = 
 // @ 0x1319da4 (664 bytes, 166 instructions, sizeSource=fde)
 // calls: 0x1319b30, 0x163b0dc, 0x531190, 0x531570, 0x161b22c, 0x78a2e8, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_1319da4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto GridItemPatternPlacer_buildSymbols_0x1319da4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_30 = 0, local_31 = 0, local_36 = 0, local_38 = 0, local_3e = 0, local_40 = 0, local_48 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1319b30(arg0);
+        auto call_0_1 = GridItemPatternPlacer_getRtClass_0x1319b30(arg0);
         auto call_0_2 = sub_163b0dc(call_0_1, arg1);
-        auto call_0_3 = sub_1319b30();
+        auto call_0_3 = GridItemPatternPlacer_getRtClass_0x1319b30();
         *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
         auto call_0_4 = operator_new@plt(32);
         local_40 = (int64_t)(call_0_4);
@@ -40140,11 +40145,11 @@ auto GridItemPatternPlacer_vfunc_13_0x131a03c(void* arg0 = nullptr, void* arg1 =
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_58 = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x0 = (int64_t)(this);
-        x19 = (int64_t)(this->ptr_d0);
+        x19 = (int64_t)(this->GridItemSpawnerPatterns);
         x20 = (int64_t)(arg1);
         x25 = (int64_t)(__tp_idr_el0());
-        x26 = (int64_t)(this->ptr_d8);
-        if (x0->ptr_d0 != x0->ptr_d8) {
+        x26 = (int64_t)(this->GridItemSpawnerPatterns_end);
+        if (x0->GridItemSpawnerPatterns != x0->GridItemSpawnerPatterns_end) {
             local_10 = (int64_t)(&vtable_ObjectTypeDirectory_GridItemType);
             x27 = (int64_t)((&local_20 | 1));
             loc_131a094: // loop header
@@ -40168,7 +40173,7 @@ auto GridItemPatternPlacer_vfunc_13_0x131a03c(void* arg0 = nullptr, void* arg1 =
             loc_131a0f8:
             auto call_6_1 = RtWeakPtr_Reset_0x14d9154(&local_20);
             if (x21 != 0) {
-                auto call_7_1 = sub_758728();
+                auto call_7_1 = InitialGridItemProperties_getRtClass_0x758728();
                 auto vcall_7_2 = x21->vfunc_4(call_7_1);
                 if ((((int32_t)(vcall_7_2)) & 1) != 0) {
                     x23 = (int64_t)(*(int64_t*)((char*)(x21) + 0x88));
@@ -40308,8 +40313,8 @@ auto GridItemPatternPlacer_vfunc_22_0x131a3cc(void* arg0 = nullptr, void* arg1 =
         local_38 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x0 = (int64_t)(this);
         x21 = (int64_t)(this);
-        x22 = (int64_t)(this->ptr_d0);
-        if (x0->ptr_d8 == x0->ptr_d0) {
+        x22 = (int64_t)(this->GridItemSpawnerPatterns);
+        if (x0->GridItemSpawnerPatterns_end == x0->GridItemSpawnerPatterns) {
             loc_131a40c: // loop header
             *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
             *(int64_t*)((char*)(sret_x8) + 0x18) = 0;
@@ -40344,7 +40349,7 @@ auto GridItemPatternPlacer_vfunc_22_0x131a3cc(void* arg0 = nullptr, void* arg1 =
             loc_131a4d0:
             auto call_10_1 = RtWeakPtr_Reset_0x14d9154(&local_10);
             if (x22 != 0) {
-                auto call_11_1 = sub_758728();
+                auto call_11_1 = InitialGridItemProperties_getRtClass_0x758728();
                 auto vcall_11_2 = x22->vfunc_4(call_11_1);
                 if ((((int32_t)(vcall_11_2)) & 1) != 0) {
                     x25 = (int64_t)(*(int64_t*)((char*)(x22) + 0x80));
@@ -40353,8 +40358,8 @@ auto GridItemPatternPlacer_vfunc_22_0x131a3cc(void* arg0 = nullptr, void* arg1 =
                         auto call_13_1 = RtWeakPtr_Reset_0x14d9154(&local_28);
                         x0 = (int64_t)(call_13_1);
                         x20 = (int64_t)((x20 + 1));
-                        x22 = (int64_t)(this->ptr_d0);
-                        if ((uint64_t)(((int64_t)((this->ptr_d8 - x22)) >> 3)) > (uint64_t)(x20)) goto loc_131a460;
+                        x22 = (int64_t)(this->GridItemSpawnerPatterns);
+                        if ((uint64_t)(((int64_t)((x22_end - x22)) >> 3)) > (uint64_t)(x20)) goto loc_131a460;
                         goto loc_131a40c;
                     }
                     x27 = (int64_t)(0);
@@ -40447,9 +40452,9 @@ auto GridItemPatternPlacer_vfunc_22_0x131a3cc(void* arg0 = nullptr, void* arg1 =
                 if (x21 != 0) goto loc_131a80c;
                 goto loc_131a81c;
             }
-            auto call_52_1 = operator_new@plt(((this + 16) & 0xfffffffffffffff0));
+            auto call_52_1 = operator_new@plt((&this->ScaledProps & 0xfffffffffffffff0), /* sret_x8= */ &this->ScaledProps);
             x20 = (int64_t)(call_52_1);
-            x23 = (int64_t)(((this + 16) & 0xfffffffffffffff0));
+            x23 = (int64_t)((&this->ScaledProps & 0xfffffffffffffff0));
             loc_131a800:
             *(int64_t*)((char*)(sret_x8) + 0x10) = x21;
             *(int64_t*)((char*)(sret_x8) + 0x18) = x20;
@@ -40485,10 +40490,10 @@ auto GridItemPatternPlacer_vfunc_22_0x131a3cc(void* arg0 = nullptr, void* arg1 =
                 if (this != 0) goto loc_131a7bc;
                 goto loc_131a7cc;
             }
-            auto call_47_1 = operator_new@plt(((this + 16) & 0xfffffffffffffff0));
+            auto call_47_1 = operator_new@plt((&this->ScaledProps & 0xfffffffffffffff0), /* sret_x8= */ &this->ScaledProps);
             *(int64_t*)((char*)(sret_x8) + 0x10) = this;
             *(int64_t*)((char*)(sret_x8) + 0x18) = call_47_1;
-            *(int64_t*)((char*)(sret_x8) + 0x8) = (((this + 16) & 0xfffffffffffffff0) | 1);
+            *(int64_t*)((char*)(sret_x8) + 0x8) = ((&this->ScaledProps & 0xfffffffffffffff0) | 1);
             x20 = (int64_t)(call_47_1);
             loc_131a7bc:
             auto call_48_1 = memcpy@plt(x20, x22, this);
@@ -40561,7 +40566,7 @@ auto GridItemPatternPlacer_vfunc_21_0x131a8e8(void* arg0 = nullptr, void* arg1 =
         int64_t x0 = 0, x1 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_2c = 0, local_30 = 0, local_38 = 0, local_4 = 0, local_40 = 0, local_48 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_13f4154((this + 40), *(int32_t*)(arg1), *(int64_t*)((char*)(arg1) + 0x8));
+        auto call_0_1 = sub_13f4154(&this->NumberOfTiles, *(int32_t*)(arg1), *(int64_t*)((char*)(arg1) + 0x8));
         x0 = (int64_t)(call_0_1);
         x19 = (int64_t)(arg1);
         x21 = (int64_t)(this);
@@ -40715,9 +40720,9 @@ auto sub_131abb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x19 = 0;
         int64_t local_8 = 0;
         local_8 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_1557fc0(arg2, ((uint64_t)((this->ptr_d8 - this->ptr_d0)) >> 3));
+        auto call_0_1 = sub_1557fc0(arg2, ((uint64_t)((this->GridItemSpawnerPatterns_end - this->GridItemSpawnerPatterns)) >> 3));
         auto call_0_2 = RtObjectIdMgr_GetInstance_0x14ead90();
-        auto call_0_3 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_2, (this->ptr_d0 + (((int64_t)(int32_t)(((int32_t)(((int32_t)(call_0_1)))))) << 3)), /* sret_x8= */ sp);
+        auto call_0_3 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_2, (this->GridItemSpawnerPatterns + (((int64_t)(int32_t)(((int32_t)(((int32_t)(call_0_1)))))) << 3)), /* sret_x8= */ sp);
         auto call_0_4 = RtWeakPtr_IsNull_0x14d926c(sp);
         x19 = (int64_t)(call_0_2);
         if ((((int32_t)(call_0_4)) & 1) == 0) {
@@ -40734,7 +40739,7 @@ auto sub_131abb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         loc_131ac44:
         auto call_4_1 = RtWeakPtr_Reset_0x14d9154(sp);
         if (x19 != 0) {
-            auto call_5_1 = sub_758728();
+            auto call_5_1 = InitialGridItemProperties_getRtClass_0x758728();
             auto vcall_5_2 = x19->vfunc_4(call_5_1);
             x0 = (int64_t)((((((int32_t)(vcall_5_2)) & 1) != 0) ? x19 : 0));
         } else {
@@ -40846,9 +40851,9 @@ auto sub_131acb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto DangerRoomLevelDesigner_vfunc_3_0x131ae58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_131ae94: // loop header
@@ -40858,12 +40863,12 @@ auto DangerRoomLevelDesigner_vfunc_3_0x131ae58(void* arg0 = nullptr, void* arg1 
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_131ae94;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_131aebc;
             }
             x0 = (int64_t)(x20);
             loc_131aebc:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_8_1 = operator_delete@plt(x0);
         }
         auto call_9_1 = GameObject_vfunc_2_0x8ae3f4(this);
@@ -40878,20 +40883,20 @@ auto DangerRoomLevelDesigner_vfunc_3_0x131ae58(void* arg0 = nullptr, void* arg1 
 auto DangerRoomJitteredWaveGenerator_vfunc_2_0x131aee0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomJitteredWaveGenerator;
-        x21 = (int64_t)(this->ptr_30);
+        x21 = (int64_t)(this->ZombiePool);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_38);
+            x20 = (int64_t)(this->ZombiePool_end);
             if (x20 != x21) {
                 loc_131af18: // loop header
                 auto call_2_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
                 if (x21 != x20) goto loc_131af18;
-                x0 = (int64_t)(this->ptr_30);
+                x0 = (int64_t)(this->ZombiePool);
                 goto loc_131af38;
             }
             x0 = (int64_t)(x21);
             loc_131af38:
-            this->ptr_38 = x21;
+            this->ZombiePool_end = x21;
             auto call_5_1 = operator_delete@plt(x0);
         }
         return PropertySheetBase_vfunc_2_0x5b32dc(this);
@@ -40905,26 +40910,26 @@ auto DangerRoomJitteredWaveGenerator_vfunc_2_0x131aee0(void* arg0 = nullptr, voi
 auto DangerRoomJitteredWaveGenerator_vfunc_3_0x131af54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomJitteredWaveGenerator;
-        x21 = (int64_t)(this->ptr_30);
+        x21 = (int64_t)(this->ZombiePool);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_38);
+            x20 = (int64_t)(this->ZombiePool_end);
             if (x20 != x21) {
                 loc_131af8c: // loop header
                 auto call_2_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
                 if (x21 != x20) goto loc_131af8c;
-                x0 = (int64_t)(this->ptr_30);
+                x0 = (int64_t)(this->ZombiePool);
                 goto loc_131afac;
             }
             x0 = (int64_t)(x21);
             loc_131afac:
-            this->ptr_38 = x21;
+            this->ZombiePool_end = x21;
             auto call_5_1 = operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_131afdc: // loop header
@@ -40934,12 +40939,12 @@ auto DangerRoomJitteredWaveGenerator_vfunc_3_0x131af54(void* arg0 = nullptr, voi
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_131afdc;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_131b004;
             }
             x0 = (int64_t)(x20);
             loc_131b004:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_14_1 = operator_delete@plt(x0);
         }
         auto call_15_1 = GameObject_vfunc_2_0x8ae3f4(this);
@@ -40954,13 +40959,13 @@ auto DangerRoomJitteredWaveGenerator_vfunc_3_0x131af54(void* arg0 = nullptr, voi
 auto DangerRoomGravestoneGenerator_vfunc_2_0x131b028(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_DangerRoomGravestoneGenerator;
-        x0 = (int64_t)(this->ptr_58);
+        x0 = (int64_t)(this->CanPlaceOnGridTypes);
         if (x0 != 0) {
-            this->ptr_60 = x0;
+            this->CanPlaceOnGridTypes_end = x0;
             auto call_1_1 = operator_delete@plt(x0);
         }
-        if ((((int32_t)(this->u8_40)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_50);
+        if ((((int32_t)(this->GravestoneTypeName)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->GravestoneTypeName_data);
         }
         return PropertySheetBase_vfunc_2_0x5b32dc(this);
         // 0x131b028..0x131b078: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
@@ -40973,18 +40978,18 @@ auto DangerRoomGravestoneGenerator_vfunc_2_0x131b028(void* arg0 = nullptr, void*
 auto DangerRoomGravestoneGenerator_vfunc_3_0x131b078(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomGravestoneGenerator;
-        x0 = (int64_t)(this->ptr_58);
+        x0 = (int64_t)(this->CanPlaceOnGridTypes);
         if (x0 != 0) {
-            this->ptr_60 = x0;
+            this->CanPlaceOnGridTypes_end = x0;
             auto call_1_1 = operator_delete@plt(x0);
         }
-        if ((((int32_t)(this->u8_40)) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(this->ptr_50);
+        if ((((int32_t)(this->GravestoneTypeName)) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(this->GravestoneTypeName_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_131b0e4: // loop header
@@ -40994,12 +40999,12 @@ auto DangerRoomGravestoneGenerator_vfunc_3_0x131b078(void* arg0 = nullptr, void*
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_131b0e4;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_131b10c;
             }
             x0 = (int64_t)(x20);
             loc_131b10c:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_12_1 = operator_delete@plt(x0);
         }
         auto call_13_1 = GameObject_vfunc_2_0x8ae3f4(this);
@@ -41019,27 +41024,27 @@ auto GridItemPatternPlacer_vfunc_2_0x131b130(void* arg0 = nullptr, void* arg1 = 
             this->ptr_f0 = x0;
             auto call_1_1 = operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_d0);
+        x21 = (int64_t)(this->GridItemSpawnerPatterns);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_d8);
+            x20 = (int64_t)(this->GridItemSpawnerPatterns_end);
             if (x20 != x21) {
                 loc_131b178: // loop header
                 auto call_4_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
                 if (x21 != x20) goto loc_131b178;
-                x0 = (int64_t)(this->ptr_d0);
+                x0 = (int64_t)(this->GridItemSpawnerPatterns);
                 goto loc_131b198;
             }
             x0 = (int64_t)(x21);
             loc_131b198:
-            this->ptr_d8 = x21;
+            this->GridItemSpawnerPatterns_end = x21;
             auto call_7_1 = operator_delete@plt(x0);
         }
-        auto call_8_1 = BoundedRandomRegion_vfunc_2_0x122c994((this + 40));
+        auto call_8_1 = BoundedRandomRegion_vfunc_2_0x122c994(&this->NumberOfTiles);
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_131b1d0: // loop header
@@ -41049,12 +41054,12 @@ auto GridItemPatternPlacer_vfunc_2_0x131b130(void* arg0 = nullptr, void* arg1 = 
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_131b1d0;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_131b1f8;
             }
             x0 = (int64_t)(x20);
             loc_131b1f8:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_16_1 = operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -41078,14 +41083,14 @@ auto GridItemPatternPlacer_vfunc_3_0x131b214(void* arg0 = nullptr, void* arg1 = 
 auto DangerRoomBoardGridMapPlacer_vfunc_2_0x131b238(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomBoardGridMapPlacer;
-        x0 = (int64_t)(this->ptr_60);
+        x0 = (int64_t)(this->CanPlaceOnGridTypes);
         if (x0 != 0) {
-            this->ptr_68 = x0;
+            this->CanPlaceOnGridTypes_end = x0;
             auto call_1_1 = operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_40);
+        x20 = (int64_t)(this->GridItemTypes);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_48);
+            x8 = (int64_t)(this->GridItemTypes_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_131b284: // loop header
@@ -41095,34 +41100,34 @@ auto DangerRoomBoardGridMapPlacer_vfunc_2_0x131b238(void* arg0 = nullptr, void* 
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_131b284;
-                x0 = (int64_t)(this->ptr_40);
+                x0 = (int64_t)(this->GridItemTypes);
                 goto loc_131b2ac;
             }
             x0 = (int64_t)(x20);
             loc_131b2ac:
-            this->ptr_48 = x20;
+            this->GridItemTypes_end = x20;
             auto call_10_1 = operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_28);
+        x21 = (int64_t)(this->GridMaps);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_30);
+            x20 = (int64_t)(this->GridMaps_end);
             if (x20 != x21) {
                 loc_131b2c8: // loop header
                 auto call_13_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
                 if (x21 != x20) goto loc_131b2c8;
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->GridMaps);
                 goto loc_131b2e8;
             }
             x0 = (int64_t)(x21);
             loc_131b2e8:
-            this->ptr_30 = x21;
+            this->GridMaps_end = x21;
             auto call_16_1 = operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 loc_131b318: // loop header
@@ -41132,12 +41137,12 @@ auto DangerRoomBoardGridMapPlacer_vfunc_2_0x131b238(void* arg0 = nullptr, void* 
                 }
                 x8 = (int64_t)(x21);
                 if (x20 != x8) goto loc_131b318;
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_131b340;
             }
             x0 = (int64_t)(x20);
             loc_131b340:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             auto call_25_1 = operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -42312,15 +42317,15 @@ auto sub_131c420(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x131c684 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x11c7604, 0x131c7bc
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131c684(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallengeProps_getRtClass_0x131c684(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591060) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, g_data_0x131c754);
-            auto call_1_4 = sub_131c7bc();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, &MoldColonyChallengeProps_construct_0x131c754);
+            auto call_1_4 = MoldColonyChallengeProps_registerClass_0x131c7bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         }
         return x0;
@@ -42335,11 +42340,11 @@ auto MoldColonyChallengeProps_vfunc_0_0x131c6ec(void* arg0 = nullptr, void* arg1
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591060) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, g_data_0x131c754);
-            auto call_1_4 = sub_131c7bc();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, &MoldColonyChallengeProps_construct_0x131c754);
+            auto call_1_4 = MoldColonyChallengeProps_registerClass_0x131c7bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         }
         return x0;
@@ -42349,7 +42354,7 @@ auto MoldColonyChallengeProps_vfunc_0_0x131c6ec(void* arg0 = nullptr, void* arg1
 // @ 0x131c754 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x531190, 0x5f5ad8, 0x14d90dc, 0x5f50ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131c754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallengeProps_construct_0x131c754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         auto call_0_1 = operator_new@plt(136);
         auto call_0_2 = sub_5f5ad8();
@@ -42373,7 +42378,7 @@ auto sub_131c754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x131c7bc (224 bytes, 56 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531190, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131c7bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallengeProps_registerClass_0x131c7bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -42390,7 +42395,7 @@ auto sub_131c7bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("MoldColonyChallengeProps") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("MoldColonyChallengeProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x131c8a4, 136, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &MoldColonyChallengeProps_buildSymbols_0x131c8a4, 136, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -42419,27 +42424,27 @@ auto MoldColonyChallengeProps_vfunc_1_0x131c89c(void* arg0 = nullptr, void* arg1
 // @ 0x131c8a4 (732 bytes, 183 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x11c7604, 0x131c7bc, 0x163b0dc, 0x531570, 0x531190, 0x161b388, 0x161b22c, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131c8a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallengeProps_buildSymbols_0x131c8a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_3e = 0, local_40 = 0, local_46 = 0, local_48 = 0, local_8 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0x60) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, g_data_0x131c754);
-            auto call_1_4 = sub_131c7bc();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, &MoldColonyChallengeProps_construct_0x131c754);
+            auto call_1_4 = MoldColonyChallengeProps_registerClass_0x131c7bc();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0x60) = call_3_1;
-            auto call_3_2 = sub_11c7604();
-            auto vcall_3_3 = call_3_1->vfunc_8("MoldColonyChallengeProps", call_3_2, g_data_0x131c754);
-            auto call_3_4 = sub_131c7bc();
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            auto vcall_3_3 = call_3_1->vfunc_8("MoldColonyChallengeProps", call_3_2, &MoldColonyChallengeProps_construct_0x131c754);
+            auto call_3_4 = MoldColonyChallengeProps_registerClass_0x131c7bc();
             x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -42536,15 +42541,15 @@ auto sub_131c8a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x131cb80 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x788e2c, 0x131cce8
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131cb80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallenge_getRtClass_0x131cb80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591068) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, g_data_0x131cc50);
-            auto call_1_4 = sub_131cce8();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, &MoldColonyChallenge_construct_0x131cc50);
+            auto call_1_4 = MoldColonyChallenge_registerClass_0x131cce8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         }
         return x0;
@@ -42559,11 +42564,11 @@ auto MoldColonyChallenge_vfunc_0_0x131cbe8(void* arg0 = nullptr, void* arg1 = nu
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591068) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, g_data_0x131cc50);
-            auto call_1_4 = sub_131cce8();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, &MoldColonyChallenge_construct_0x131cc50);
+            auto call_1_4 = MoldColonyChallenge_registerClass_0x131cce8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         }
         return x0;
@@ -42573,7 +42578,7 @@ auto MoldColonyChallenge_vfunc_0_0x131cbe8(void* arg0 = nullptr, void* arg1 = nu
 // @ 0x131cc50 (152 bytes, 38 instructions, sizeSource=fde)
 // calls: 0x531190, 0x8ae3a8, 0x14d90dc, 0x8ae3f4, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131cc50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallenge_construct_0x131cc50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         auto call_0_1 = operator_new@plt(88);
         auto call_0_2 = sub_8ae3a8();
@@ -42606,7 +42611,7 @@ auto sub_131cc50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x131cce8 (308 bytes, 77 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131cce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallenge_registerClass_0x131cce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -42621,7 +42626,7 @@ auto sub_131cce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_10 = (int64_t)(0);
                 local_9 = (int64_t)(100);
                 local_1 = (int64_t)(*(int64_t*)("BoundMold"));
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x131ce24, 16, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &BoundMold_buildSymbols_0x131ce24, 16, 0);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
                 }
@@ -42639,7 +42644,7 @@ auto sub_131cce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_10 = (int64_t)(0);
                 *(__int128*)(&local_1) = *(__int128*)("MoldColonyChallenge");
                 local_11 = (int64_t)(0x65676e);
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x131d0a4, 88, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &MoldColonyChallenge_buildSymbols_0x131d0a4, 88, 0);
                 x0 = (int64_t)(vcall_6_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -42671,7 +42676,7 @@ auto MoldColonyChallenge_vfunc_1_0x131ce1c(void* arg0 = nullptr, void* arg1 = nu
 // @ 0x131ce24 (640 bytes, 160 instructions, sizeSource=fde)
 // calls: 0x161b388, 0x161b22c, 0x531570, 0x531190, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131ce24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto BoundMold_buildSymbols_0x131ce24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_17 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_8 = 0, local_f = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -42770,27 +42775,27 @@ auto sub_131ce24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x131d0a4 (1380 bytes, 345 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x788e2c, 0x131cce8, 0x163b0dc, 0x531570, 0x531190, 0xd31794, 0x131f790, 0x161b238, 0x161b22c, 0x161be6c, 0x5317e0, 0x53bb10, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_12e3598-131e110.asm
-auto sub_131d0a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto MoldColonyChallenge_buildSymbols_0x131d0a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_10 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_21 = 0, local_26 = 0, local_28 = 0, local_2e = 0, local_2f = 0, local_30 = 0, local_37 = 0, local_40 = 0, local_41 = 0, local_45 = 0, local_47 = 0, local_48 = 0, local_49 = 0, local_50 = 0, local_58 = 0, local_8 = 0, local_9 = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x22) + 0x68) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, g_data_0x131cc50);
-            auto call_1_4 = sub_131cce8();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            auto vcall_1_3 = call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, &MoldColonyChallenge_construct_0x131cc50);
+            auto call_1_4 = MoldColonyChallenge_registerClass_0x131cce8();
             x8 = (int64_t)(*(int64_t*)((char*)(x22) + 0x68));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x22) + 0x68));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x22) + 0x68) = call_3_1;
-            auto call_3_2 = sub_788e2c();
-            auto vcall_3_3 = call_3_1->vfunc_8("MoldColonyChallenge", call_3_2, g_data_0x131cc50);
-            auto call_3_4 = sub_131cce8();
+            auto call_3_2 = Challenge_getRtClass_0x788e2c();
+            auto vcall_3_3 = call_3_1->vfunc_8("MoldColonyChallenge", call_3_2, &MoldColonyChallenge_construct_0x131cc50);
+            auto call_3_4 = MoldColonyChallenge_registerClass_0x131cce8();
             x8 = (int64_t)(*(int64_t*)((char*)(x22) + 0x68));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -42967,7 +42972,7 @@ auto MoldColonyChallenge_vfunc_29_0x131d608(void* arg0 = nullptr, void* arg1 = n
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_5 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        this->i32_20 = 2;
+        this->m_moldState = 2;
         local_0 = (int64_t)(0);
         local_8 = (int64_t)(0);
         local_10 = (int64_t)(0);
@@ -43001,8 +43006,8 @@ auto sub_131d6a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         local_8 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x0 = (int64_t)(this);
         x19 = (int64_t)(((int32_t)(arg2)));
-        x26 = (int64_t)(this->ptr_28);
-        if (x0->ptr_30 != x0->ptr_28) {
+        x26 = (int64_t)(this->m_mold);
+        if (x0->m_mold_end != x0->m_mold) {
             x24 = (int64_t)(0);
             x25 = (int64_t)(0);
             s8 = (float)(3.4028235e+38f);
@@ -43035,11 +43040,11 @@ auto sub_131d6a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             }
             x24 = (int64_t)((x24 + 8));
             x25 = (int64_t)((x25 + 1));
-            x26 = (int64_t)(this->ptr_28);
-            if ((uint64_t)(((int64_t)((this->ptr_30 - x26)) >> 3)) > (uint64_t)(x25)) goto loc_131d6fc;
+            x26 = (int64_t)(this->m_mold);
+            if ((uint64_t)(((int64_t)((x26_end - x26)) >> 3)) > (uint64_t)(x25)) goto loc_131d6fc;
         }
-        x26 = (int64_t)(this->ptr_40);
-        if (this->ptr_48 != x26) {
+        x26 = (int64_t)(this->m_boundMold);
+        if (x26_end != x26) {
             x24 = (int64_t)(0);
             x25 = (int64_t)(8);
             s8 = (float)(3.4028235e+38f);
@@ -43072,8 +43077,8 @@ auto sub_131d6a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             }
             x24 = (int64_t)((x24 + 1));
             x25 = (int64_t)((x25 + 16));
-            x26 = (int64_t)(this->ptr_40);
-            if ((uint64_t)(((int64_t)((this->ptr_48 - x26)) >> 4)) > (uint64_t)(x24)) goto loc_131d7ac;
+            x26 = (int64_t)(this->m_boundMold);
+            if ((uint64_t)(((int64_t)((x26_end - x26)) >> 4)) > (uint64_t)(x24)) goto loc_131d7ac;
         }
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_8) { __stack_chk_fail@plt(); }
         return x0;

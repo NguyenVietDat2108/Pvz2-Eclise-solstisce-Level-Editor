@@ -204,7 +204,7 @@ public:
         // 0x131fae0..0x131fd2c: 147 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 29 basic blocks (3 unwind)
     }
 
-    // helper @ 0x131fd2c (248 bytes, 62 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x131fd2c (248 bytes, 62 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
     static auto sub_131fd2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x23 = 0, x24 = 0, x25 = 0;

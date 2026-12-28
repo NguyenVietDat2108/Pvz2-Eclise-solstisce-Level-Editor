@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: MissileToeTargetCursor | VTable: 0x2437470 (12 virtual slots) | type_info 0x24374d0
+// Class: MissileToeTargetCursor | VTable: 0x2437470 (12 virtual slots) | type_info 0x24374d0 | sizeof: 0x48 (72 bytes)
 // C++ name: MissileToeTargetCursor
 // Inheritance (RTTI primary bases): MissileToeTargetCursor -> BaseCursor -> Sexy::RtObject
 // Output group: other
@@ -22,10 +22,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25859b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25859b0) = call_1_1;
-            auto call_1_2 = sub_7607ec();
-            call_1_1->vfunc_8("MissileToeTargetCursor", call_1_2, g_data_0xdd730c);
+            auto call_1_2 = BaseCursor_getRtClass_0x7607ec();
+            call_1_1->vfunc_8("MissileToeTargetCursor", call_1_2, &MissileToeTargetCursor_construct_0xdd730c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25859b0));
         }
         return x0;
@@ -109,7 +109,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x71ba0c (76 bytes, 19 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0x71ba0c (76 bytes, 19 instructions, role=helper_d3, classCallers=18)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
     static auto sub_71ba0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0;
@@ -135,7 +135,7 @@ public:
         // 0x71ba0c..0x71ba58: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
     }
 
-    // helper @ 0x760e90 (76 bytes, 19 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x760e90 (76 bytes, 19 instructions, role=helper_d1, classCallers=8)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_760e90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0;
@@ -186,7 +186,7 @@ public:
         // 0x761074..0x761118: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
-    // helper @ 0x761118 (188 bytes, 47 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x761118 (188 bytes, 47 instructions, role=helper_d2, classCallers=14)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_761118(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
@@ -211,7 +211,7 @@ public:
         // 0x761118..0x7611d4: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
     }
 
-    // helper @ 0x9b163c (104 bytes, 26 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x9b163c (104 bytes, 26 instructions, role=helper_d2, classCallers=6)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9b163c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         auto v0_1 = ((((int32_t)((((int32_t)(arg0)) - 200))) < 0) ? ((int32_t)((((int32_t)(arg0)) - 137))) : ((int32_t)((((int32_t)(arg0)) - 200))));
@@ -265,30 +265,48 @@ public:
         // 0xabc634..0xabc6f8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 11 basic blocks (0 unwind)
     }
 
-    // helper @ 0xabc7a8 (16 bytes, 4 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
-    static auto sub_abc7a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (*(int64_t*)((char*)(arg0) + 0x408) == arg1);
-        // 0xabc7a8..0xabc7b8: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xf35400 (196 bytes, 49 instructions, role=helper_d3, classCallers=6)
-    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f35400(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0xdd7244 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto MissileToeTargetCursor_getRtClass_0xdd7244(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "MissileToeProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf354cc, 0x1e0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25859b0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25859b0) = call_1_1;
+            auto call_1_2 = BaseCursor_getRtClass_0x7607ec();
+            call_1_1->vfunc_8("MissileToeTargetCursor", call_1_2, &MissileToeTargetCursor_construct_0xdd730c);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25859b0));
         }
         return x0;
-        // 0xf35400..0xf354c4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xdd7244..0xdd72a8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdd730c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    auto MissileToeTargetCursor_construct_0xdd730c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(72);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)(call_0_1) = &vtable_MissileToeTargetCursor;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        return call_0_1;
+        // 0xdd730c..0xdd7364: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf352b4 (4 bytes, 1 instructions, role=helper_d3, classCallers=3)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto sub_f352b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xf352b4..0xf352b8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xf352b8 (4 bytes, 1 instructions, role=helper_d3, classCallers=3)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto sub_f352b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xf352b8..0xf352bc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xf35e9c (1436 bytes, 359 instructions, role=helper_d2, classCallers=2)
@@ -439,7 +457,7 @@ public:
 
     // helper @ 0xf37714 (348 bytes, 87 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f37714(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_MissileToeProps_0xf37714(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {
@@ -573,16 +591,16 @@ public:
             if (((int32_t)(local_20)) == -1) goto loc_f3846c;
             if (((int32_t)(local_24)) == -1) goto loc_f3846c;
             x20 = (int64_t)TimeMgr::GetInstance();
-            auto call_13_1 = sub_f37714(arg0);
+            MissileToeProps* props_13_1 = Get_MissileToeProps_0xf37714(arg0);
             int64_t prev_x20_13 = x20;
             x20 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
-            s8 = (float)((*(float*)((char*)(prev_x20_13) + 0x24) + *(float*)((char*)(call_13_1) + 0x1c8)));
+            s8 = (float)((*(float*)((char*)(prev_x20_13) + 0x24) + props_13_1->FireTime));
             if (*(int64_t*)(&g_data_0x25874b8) == 0) {
-                auto call_14_1 = sub_163a068();
+                auto call_14_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x4b8) = call_14_1;
-                auto call_14_2 = sub_d84eec();
-                call_14_1->vfunc_8("MissileToeLauncherSubSystem", call_14_2, g_data_0xf3b024);
-                sub_f3b07c();
+                auto call_14_2 = GameSubSystem_getRtClass_0xd84eec();
+                call_14_1->vfunc_8("MissileToeLauncherSubSystem", call_14_2, &MissileToeLauncherSubSystem_construct_0xf3b024);
+                MissileToeLauncherSubSystem_registerClass_0xf3b07c();
             }
             auto call_15_1 = sub_aab864(x20);
             sub_f36b8c(call_15_1, arg0, &local_20, d8);
@@ -621,53 +639,6 @@ public:
         // 0xf382c4..0xf38520: 151 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 28 basic blocks (1 unwind)
     }
 
-    // helper @ 0xf3b07c (352 bytes, 88 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f3b07c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("MissileToeLauncherEntry") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("MissileToeLauncherEntry");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                x19->vfunc_5(sp, g_data_0xf3b1e4, 32, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-                *(__int128*)((char*)(call_6_1) + 0xb) = *(__int128*)((char*)("MissileToeLauncherSubSystem") + 0xb);
-                *(__int128*)(call_6_1) = *(__int128*)("MissileToeLauncherSubSystem");
-                *(uint8_t*)((char*)(call_6_1) + 0x1b) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0xf3b590, 40, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0xf3b07c..0xf3b1dc: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
     // helper @ 0xf3b7fc (352 bytes, 88 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     static auto sub_f3b7fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -692,6 +663,43 @@ public:
         x0 = (int64_t)(call_0_14);
         return x0;
         // 0xf3b7fc..0xf3b95c: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 13 basic blocks (6 unwind)
+    }
+
+    // helper @ 0x102fe58 (264 bytes, 66 instructions, role=helper_d4, classCallers=3)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_102fe58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x24 = 0, x25 = 0, x26 = 0;
+        x0 = (int64_t)(arg0);
+        x24 = (int64_t)(*(int64_t*)(arg0));
+        x26 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if (*(int64_t*)((char*)(x0) + 0x8) != *(int64_t*)(x0)) {
+            x25 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x8));
+            do {
+                RtWeakPtr_InitNull_0x14d90dc((x25 - 32));
+                RtWeakPtr_CopyAssign_0x14d920c((x25 - 32), (x26 - 32));
+                RtWeakPtr_InitNull_0x14d90dc((x25 - 24));
+                auto call_2_4 = RtWeakPtr_CopyAssign_0x14d920c((x25 - 24), (x26 - 24));
+                *(int64_t*)((char*)(x25) - 0x10) = *(int64_t*)((char*)(x26) - 0x10);
+                *(int32_t*)((char*)(x25) - 0x8) = ((int32_t)(*(int32_t*)((char*)(x26) - 0x8)));
+                *(int64_t*)((char*)(arg1) + 0x8) = (*(int64_t*)((char*)(arg1) + 0x8) - 32);
+                x0 = (int64_t)(call_2_4);
+                x25 = (int64_t)((*(int64_t*)((char*)(arg1) + 0x8) - 32));
+                x26 = (int64_t)((x26 - 32));
+            } while (x24 != x26);
+            x24 = (int64_t)(*(int64_t*)(arg0));
+            goto loc_102fef0;
+        }
+        x25 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x8));
+        loc_102fef0:
+        *(int64_t*)(arg0) = x25;
+        *(int64_t*)((char*)(arg1) + 0x8) = x24;
+        *(int64_t*)((char*)(arg0) + 0x8) = *(int64_t*)((char*)(arg1) + 0x10);
+        *(int64_t*)((char*)(arg1) + 0x10) = *(int64_t*)((char*)(arg0) + 0x8);
+        *(int64_t*)((char*)(arg0) + 0x10) = *(int64_t*)((char*)(arg1) + 0x18);
+        *(int64_t*)((char*)(arg1) + 0x18) = *(int64_t*)((char*)(arg0) + 0x10);
+        *(int64_t*)(arg1) = *(int64_t*)((char*)(arg1) + 0x8);
+        return x0;
+        // 0x102fe58..0x102ff60: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 10 basic blocks (2 unwind)
     }
 
     // helper @ 0x103a120 (524 bytes, 131 instructions, role=helper_d3, classCallers=2)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ChosenPlantsLevelQuestData | VTable: 0x238bf48 (16 virtual slots) | type_info 0x238bfd0
+// Class: ChosenPlantsLevelQuestData | VTable: 0x238bf48 (16 virtual slots) | type_info 0x238bfd0 | sizeof: 0x1e8 (488 bytes)
 // C++ name: ChosenPlantsLevelQuestData
 // Inheritance (RTTI primary bases): ChosenPlantsLevelQuestData -> QuestData -> Sexy::RtObject
 // Output group: other
@@ -8,18 +8,34 @@
 
 class ChosenPlantsLevelQuestData : public QuestData {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    uint8_t u8_1a0; // +0x1a0
-    int64_t ptr_1b0; // +0x1b0
-    int64_t ptr_1b8; // +0x1b8
-    int64_t ptr_1c0; // +0x1c0
-    uint8_t u8_1d0; // +0x1d0
-    int64_t ptr_1e0; // +0x1e0
+    // Member Fields (22 RtClass / accessed offsets):
+    int64_t Prerequisites; // +0x8 (QuestData :: QuestPrerequisites)
+    int64_t CompletionAwards; // +0x80 (QuestData :: GeneralAwardSet, default={"Awards":[]})
+    int64_t QuestsToResetOnCompletion; // +0xa0 (QuestData :: std::vector<std::string>, default=[])
+    int32_t Priority; // +0xb8 (QuestData :: QuestPriority, default="Secondary")
+    int32_t Slot; // +0xbc (QuestData :: QuestSlot, default=0)
+    void* UniqueID; // +0xc0 (QuestData :: std::string, default="")
+    void* QuestName; // +0xd8 (QuestData :: std::string, default="")
+    void* Description; // +0xf0 (QuestData :: std::string, default="")
+    void* FeatureItemAndroid; // +0x108 (QuestData :: std::string, default="")
+    void* FeatureItemIOS; // +0x120 (QuestData :: std::string, default="")
+    void* OverrideQuestTheme; // +0x138 (QuestData :: std::string, default="")
+    void* QuestCategory; // +0x150 (QuestData :: std::string, default="Unknown")
+    void* OverridePanelImage; // +0x168 (QuestData :: std::string, default="")
+    void* OverrideClaimedBorderImage; // +0x180 (QuestData :: std::string, default="")
+    bool Disabled; // +0x198 (QuestData :: bool, default=false)
+    bool Repeatable; // +0x199 (QuestData :: bool, default=false)
+    void* LevelName; // +0x1a0 (ChosenPlantsLevelQuestData :: std::string, default="")
+    char* LevelName_data; // +0x1b0 (ChosenPlantsLevelQuestData::LevelName.__data_ :: char*)
+    int64_t PresetPlants; // +0x1b8 (ChosenPlantsLevelQuestData :: std::vector<PresetPlantEntry>, default=[])
+    int64_t PresetPlants_end; // +0x1c0 (ChosenPlantsLevelQuestData::PresetPlants.__end_ :: int64_t)
+    void* PresetSeedBankSelectionMethod; // +0x1d0 (ChosenPlantsLevelQuestData :: std::string, default="")
+    char* PresetSeedBankSelectionMethod_data; // +0x1e0 (ChosenPlantsLevelQuestData::PresetSeedBankSelectionMethod.__data_ :: char*)
 
     // vtable[0] @ 0x6c86c4 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_6c8614(this);
+        return ChosenPlantsLevelQuestData_getRtClass_0x6c8614(this);
         // 0x6c86c4..0x6c86c8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -36,12 +52,12 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ChosenPlantsLevelQuestData;
-        if (((this->u8_1d0) & 1) != 0) {
-            operator_delete@plt(this->ptr_1e0);
+        if (((this->PresetSeedBankSelectionMethod) & 1) != 0) {
+            operator_delete@plt(this->PresetSeedBankSelectionMethod_data);
         }
-        x20 = (int64_t)(this->ptr_1b8);
+        x20 = (int64_t)(this->PresetPlants);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_1c0);
+            x8 = (int64_t)(this->PresetPlants_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -51,16 +67,16 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_1b8);
+                x0 = (int64_t)(this->PresetPlants);
                 goto loc_6ca654;
             }
             x0 = (int64_t)(x20);
             loc_6ca654:
-            this->ptr_1c0 = x20;
+            this->PresetPlants_end = x20;
             operator_delete@plt(x0);
         }
-        if (((this->u8_1a0) & 1) != 0) {
-            operator_delete@plt(this->ptr_1b0);
+        if (((this->LevelName) & 1) != 0) {
+            operator_delete@plt(this->LevelName_data);
         }
         return QuestData_vfunc_2_0x6c90b4(this);
         // 0x6ca5e0..0x6ca680: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
@@ -72,12 +88,12 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ChosenPlantsLevelQuestData;
-        if (((this->u8_1d0) & 1) != 0) {
-            operator_delete@plt(this->ptr_1e0);
+        if (((this->PresetSeedBankSelectionMethod) & 1) != 0) {
+            operator_delete@plt(this->PresetSeedBankSelectionMethod_data);
         }
-        x20 = (int64_t)(this->ptr_1b8);
+        x20 = (int64_t)(this->PresetPlants);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_1c0);
+            x8 = (int64_t)(this->PresetPlants_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -87,16 +103,16 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_1b8);
+                x0 = (int64_t)(this->PresetPlants);
                 goto loc_6ca6f4;
             }
             x0 = (int64_t)(x20);
             loc_6ca6f4:
-            this->ptr_1c0 = x20;
+            this->PresetPlants_end = x20;
             operator_delete@plt(x0);
         }
-        if (((this->u8_1a0) & 1) != 0) {
-            operator_delete@plt(this->ptr_1b0);
+        if (((this->LevelName) & 1) != 0) {
+            operator_delete@plt(this->LevelName_data);
         }
         QuestData_vfunc_2_0x6c90b4(this);
         return operator_delete@plt(this);
@@ -106,7 +122,7 @@ public:
     // vtable[7] @ 0x6c8b98 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_884a4c(this);
+        return ChosenPlantsLevelQuest_getRtClass_0x884a4c(this);
         // 0x6c8b98..0x6c8b9c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -114,41 +130,76 @@ public:
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_1429ba8(this);
-        return sub_d95a2c(call_0_1, (this + 416));
+        return sub_d95a2c(call_0_1, &this->LevelName);
         // 0x6c8b9c..0x6c8bc0: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6c8614 (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x6c8614 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6c8614(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ChosenPlantsLevelQuestData_getRtClass_0x6c8614(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256d688));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256d688) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x256d5d0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x5d0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
                 call_2_1->vfunc_8("QuestData", call_2_2, g_data_0x6bd6fc);
-                sub_6bd704();
+                QuestPrerequisites_registerClass_0x6bd704();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x5d0));
             }
-            ((auto(*)(...))(x22))(x19, "ChosenPlantsLevelQuestData", x2, g_data_0x6c86c8);
-            sub_6c87b8();
+            ((auto(*)(...))(x22))(x19, "ChosenPlantsLevelQuestData", x2, &ChosenPlantsLevelQuestData_construct_0x6c86c8);
+            ChosenPlantsLevelQuestData_registerClass_0x6c87b8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256d688));
         }
         return x0;
         // 0x6c8614..0x6c86c4: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x6c87b8 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x6c86c8 (240 bytes, 60 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6c87b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto ChosenPlantsLevelQuestData_construct_0x6c86c8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(488);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        memset@plt((call_0_1 + 8), 0, 96);
+        *(uint8_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x7c) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x74) = -1;
+        *(int64_t*)((char*)(call_0_1) + 0xa8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xb0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x98) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xa0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(double*)((char*)(call_0_1) + 0x68) = simd_splat_imm(0xffffffffffffffff);
+        *(uint8_t*)((char*)(call_0_1) + 0x78) = 1;
+        *(int32_t*)((char*)(call_0_1) + 0xb8) = 1;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = &vtable_GeneralAwardSet;
+        memset@plt((call_0_1 + 188), 0, 172);
+        *(uint8_t*)((char*)(call_0_1) + 0x150) = 14;
+        *(int64_t*)((call_0_1 + 337)) = 0x6e776f6e6b6e55;
+        *(int64_t*)((char*)(call_0_1) + 0x188) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x190) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x178) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x168) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x170) = 0;
+        *(uint16_t*)((char*)(call_0_1) + 0x198) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ChosenPlantsLevelQuestData;
+        memset@plt((call_0_1 + 416), 0, 72);
+        return call_0_1;
+        // 0x6c86c8..0x6c87b8: 60 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6c87b8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto ChosenPlantsLevelQuestData_registerClass_0x6c87b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -164,7 +215,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("ChosenPlantsLevelQuestData") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("ChosenPlantsLevelQuestData");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6c88a0, 488, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ChosenPlantsLevelQuestData_buildSymbols_0x6c88a0, 488, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -176,40 +227,73 @@ public:
         // 0x6c87b8..0x6c8898: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x884a4c (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    auto sub_884a4c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572520));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572520) = call_1_1;
-            auto call_1_2 = sub_1314120();
-            call_1_1->vfunc_8("ChosenPlantsLevelQuest", call_1_2, g_data_0x884b1c);
-            sub_884b6c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572520));
+    // helper @ 0x6c88a0 (760 bytes, 190 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto ChosenPlantsLevelQuestData_buildSymbols_0x6c88a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0;
+        auto call_0_1 = ChosenPlantsLevelQuestData_getRtClass_0x6c8614(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = ChosenPlantsLevelQuestData_getRtClass_0x6c8614();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_30 = "QuestData";
+        auto vcall_0_4 = arg0->vfunc_11(&sso_30);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_30 = "LevelName";
+        auto vcall_2_2 = arg0->vfunc_7(4, 1);
+        auto vcall_2_3 = arg0->vfunc_10(0, vcall_2_2, 0);
+        arg0->vfunc_13(arg1, &sso_30, 416, vcall_2_3);
+        sso_30 = "PresetPlants";
+        local_10 = 0;
+        local_20 = 0;
+        auto call_4_1 = operator_new@plt(32);
+        local_20 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_4_1) + 0xd) = *(__int128*)((char*)("std::vector<PresetPlantEntry>") + 0xd);
+        *(__int128*)(call_4_1) = *(__int128*)("std::vector<PresetPlantEntry>");
+        *(uint8_t*)((char*)(call_4_1) + 0x1d) = 0;
+        auto call_4_2 = sub_6cc284(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 440, call_4_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        auto call_8_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_8_1);
+        *(uint8_t*)((char*)(call_8_1) + 0x1d) = 0;
+        *(__int128*)((char*)(call_8_1) + 0xd) = *(__int128*)((char*)("PresetSeedBankSelectionMethod") + 0xd);
+        *(__int128*)(&local_30) = *(__int128*)(&local_0);
+        *(__int128*)(call_8_1) = *(__int128*)("PresetSeedBankSelectionMethod");
+        auto vcall_8_2 = arg0->vfunc_7(4, 1);
+        auto vcall_8_3 = arg0->vfunc_10(0, vcall_8_2, 0);
+        auto vcall_8_4 = arg0->vfunc_13(arg1, &local_30, 464, vcall_8_3);
+        x0 = (int64_t)(vcall_8_4);
+        if (((local_30) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_9_1);
         }
         return x0;
-        // 0x884a4c..0x884ab4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x6c88a0..0x6c8b98: 190 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 22 basic blocks (3 unwind)
     }
 
-    // helper @ 0x884b6c (192 bytes, 48 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    static auto sub_884b6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ChosenPlantsLevelQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x884c34, 128, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    // helper @ 0x6cc284 (212 bytes, 53 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto sub_6cc284(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_PresetPlantEntry;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
         }
-        return x0;
-        // 0x884b6c..0x884c2c: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return x19;
+        // 0x6cc284..0x6cc358: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x238bf48) ---

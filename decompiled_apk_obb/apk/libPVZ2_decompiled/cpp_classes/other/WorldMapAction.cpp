@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: WorldMapAction | VTable: 0x23782a8 (11 virtual slots) | type_info 0x2378300
+// Class: WorldMapAction | VTable: 0x23782a8 (11 virtual slots) | type_info 0x2378300 | sizeof: 0x10 (16 bytes)
 // C++ name: WorldMapAction
 // Inheritance (RTTI primary bases): WorldMapAction -> CustomAction -> Sexy::RtObject
 // Output group: other
@@ -15,10 +15,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256a200));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256a200) = call_1_1;
-            auto call_1_2 = sub_12ce8b4();
-            call_1_1->vfunc_8("WorldMapAction", call_1_2, g_data_0x5d0ac4);
+            auto call_1_2 = CustomAction_getRtClass_0x12ce8b4();
+            call_1_1->vfunc_8("WorldMapAction", call_1_2, &WorldMapAction_construct_0x5d0ac4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256a200));
         }
         return x0;
@@ -47,6 +47,34 @@ public:
     virtual auto vfunc_10(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
         // 0x5d4c44..0x5d4c48: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x5d09fc (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto WorldMapAction_getRtClass_0x5d09fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a200));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a200) = call_1_1;
+            auto call_1_2 = CustomAction_getRtClass_0x12ce8b4();
+            call_1_1->vfunc_8("WorldMapAction", call_1_2, &WorldMapAction_construct_0x5d0ac4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a200));
+        }
+        return x0;
+        // 0x5d09fc..0x5d0a60: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5d0ac4 (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto WorldMapAction_construct_0x5d0ac4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(uint16_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)(call_0_1) = &vtable_WorldMapAction;
+        return call_0_1;
+        // 0x5d0ac4..0x5d0b18: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (11 slots of 0x23782a8) ---

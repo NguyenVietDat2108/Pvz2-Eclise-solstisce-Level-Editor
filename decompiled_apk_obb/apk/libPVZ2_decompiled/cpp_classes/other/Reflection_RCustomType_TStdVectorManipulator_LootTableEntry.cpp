@@ -270,7 +270,7 @@ public:
         // 0x895c08..0x895e7c: 157 instructions, 0 as __asm__ (0 UNLIFTED_REG), 1 hint/nop, 11 stack-frame save/restore/adjust; 21 basic blocks (0 unwind)
     }
 
-    // helper @ 0x895e7c (208 bytes, 52 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x895e7c (208 bytes, 52 instructions, role=helper_d3, classCallers=5)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     static auto sub_895e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;

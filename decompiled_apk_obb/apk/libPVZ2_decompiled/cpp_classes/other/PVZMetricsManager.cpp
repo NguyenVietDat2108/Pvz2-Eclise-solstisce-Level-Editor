@@ -42,6 +42,82 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x837078 (44 bytes, 11 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    auto PVZMetricsManager_0x8_vfunc_11_0x837078(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_87d38c();
+        auto call_0_2 = sub_87d088(call_0_1, arg1);
+        return call_0_2;
+        // 0x837078..0x8370a4: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x866558 (56 bytes, 14 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x8_vfunc_0_0x866558(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = Sexy_MetricsManager_vfunc_0_0x154ba58(this);
+        *(int64_t*)((char*)(this) - 0x8) = &vtable_Sexy_LazySingleton_PVZMetricsManager;
+        *(int64_t*)(&g_data_0x2572040) = 0;
+        return call_0_1;
+        // 0x866558..0x866590: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x866590 (60 bytes, 15 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x8_vfunc_1_0x866590(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_MetricsManager_vfunc_0_0x154ba58(this);
+        *(int64_t*)((this - 0x8)) = &vtable_Sexy_LazySingleton_PVZMetricsManager;
+        *(int64_t*)(&g_data_0x2572040) = 0;
+        return operator_delete@plt((this - 0x8));
+        // 0x866590..0x8665cc: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x866728 (60 bytes, 15 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x10_vfunc_0_0x866728(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = Sexy_MetricsManager_vfunc_0_0x154ba58((this - 8));
+        *(int64_t*)((char*)(this) - 0x10) = &vtable_Sexy_LazySingleton_PVZMetricsManager;
+        *(int64_t*)(&g_data_0x2572040) = 0;
+        return call_0_1;
+        // 0x866728..0x866764: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x866764 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x10_vfunc_1_0x866764(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_MetricsManager_vfunc_0_0x154ba58((this - 8));
+        *(int64_t*)((this - 0x10)) = &vtable_Sexy_LazySingleton_PVZMetricsManager;
+        *(int64_t*)(&g_data_0x2572040) = 0;
+        return operator_delete@plt((this - 0x10));
+        // 0x866764..0x8667a4: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8667a4 (60 bytes, 15 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x18_vfunc_0_0x8667a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = Sexy_MetricsManager_vfunc_0_0x154ba58((this - 16));
+        *(int64_t*)((char*)(this) - 0x18) = &vtable_Sexy_LazySingleton_PVZMetricsManager;
+        *(int64_t*)(&g_data_0x2572040) = 0;
+        return call_0_1;
+        // 0x8667a4..0x8667e0: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8667e0 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x18_vfunc_1_0x8667e0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_MetricsManager_vfunc_0_0x154ba58((this - 16));
+        *(int64_t*)((this - 0x18)) = &vtable_Sexy_LazySingleton_PVZMetricsManager;
+        *(int64_t*)(&g_data_0x2572040) = 0;
+        return operator_delete@plt((this - 0x18));
+        // 0x8667e0..0x866820: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x866820 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    auto PVZMetricsManager_0x18_vfunc_3_0x866820(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x866820..0x866824: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x87d088 (220 bytes, 55 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
     static auto sub_87d088(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -87,6 +163,25 @@ public:
         }
         goto loc_87d154;
         // 0x87d088..0x87d164: 55 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x154d950 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
+    auto PVZMetricsManager_0x18_vfunc_2_0x154d950(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Sexy_MetricsManager_vfunc_13_0x154d860((this - 16));
+        // 0x154d950..0x154d958: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x154e10c (16 bytes, 4 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
+    auto PVZMetricsManager_0x10_vfunc_2_0x154e10c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(this);
+        if (((int32_t)(arg1)) != 0) {
+            return sub_154c78c((x0 - 8));
+        }
+        return x0;
+        // 0x154e10c..0x154e11c: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (3 slots of 0x23a43b0) ---

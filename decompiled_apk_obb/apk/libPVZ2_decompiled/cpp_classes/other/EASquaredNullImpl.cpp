@@ -250,6 +250,25 @@ public:
         // 0xc60d48..0xc60d4c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0xc60d4c (28 bytes, 7 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    auto EASquaredNullImpl_0x8_vfunc_0_0xc60d4c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_Sexy_LazySingleton_EASquaredNullImpl;
+        *(int64_t*)(&g_data_0x2582488) = 0;
+        return;
+        // 0xc60d4c..0xc60d68: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc60d68 (28 bytes, 7 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    auto EASquaredNullImpl_0x8_vfunc_1_0xc60d68(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_Sexy_LazySingleton_EASquaredNullImpl;
+        *(int64_t*)(&g_data_0x2582488) = 0;
+        return operator_delete@plt((this - 0x8));
+        // 0xc60d68..0xc60d84: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (32 slots of 0x241e3e8) ---
     //   [0] 0xc60c14  own implementation (rendered above); introduced by EASquaredNullImpl
     //   [1] 0xc60c30  own implementation (rendered above); introduced by EASquaredNullImpl; deleting destructor (calls operator delete)

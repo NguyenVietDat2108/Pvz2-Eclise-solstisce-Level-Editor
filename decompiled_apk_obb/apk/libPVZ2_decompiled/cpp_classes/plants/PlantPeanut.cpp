@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantPeanut | VTable: 0x2461308 (122 virtual slots) | type_info 0x24616e0
+// Class: PlantPeanut | VTable: 0x2461308 (122 virtual slots) | type_info 0x24616e0 | sizeof: 0x30 (48 bytes)
 // C++ name: PlantPeanut
 // Inheritance (RTTI primary bases): PlantPeanut -> PlantPeashooter -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,14 +8,15 @@
 
 class PlantPeanut : public PlantPeashooter {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (3 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_2c; // +0x2c
+    int64_t m_plantfood; // +0x10 (PlantPeashooter :: PeashooterPlantfood, default={"m_shotsPerSecond":0,"m_startTime":0,"m_shotsFired":0,"m_shotTotal":0,"m_backwardsProjectiles":false})
+    float m_shieldHealth; // +0x2c (PlantPeanut :: float)
 
     // vtable[0] @ 0xecb008 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_ecaf58(this);
+        return PlantPeanut_getRtClass_0xecaf58(this);
         // 0xecb008..0xecb00c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -38,7 +39,7 @@ public:
     // floats: [0]
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_2c = 0xbf800000;
+        this->m_shieldHealth = std::bit_cast<float>((int32_t)(0xbf800000));
         return this->vfunc_121(0.0f) /* PlantPeanut::vfunc_121 */;
         // 0xecb2bc..0xecb2d4: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -75,7 +76,7 @@ public:
             x19 = (int64_t)(call_2_1);
             x20 = (int64_t)(props_2_2);
             PlantAnimRig_Peanut* cast_vcall_4_1 = rt_dynamic_cast<PlantAnimRig_Peanut>((void*)(x20));
-            if (((int32_t)(*(uint8_t*)((char*)cast_vcall_4_1 + 0x424))) != 0) {
+            if (((int32_t)(cast_vcall_4_1->m_attackTopBottomToggle)) != 0) {
                 local_8 = (int64_t)(((int32_t)(*(int32_t*)((char*)(x19) + 0x18))));
                 *(float*)(&local_c) = (*(float*)((char*)(x19) + 0x1c) + 20.0f);
                 x19->vfunc_13(&local_8, (*(float*)((char*)(x19) + 0x1c) + 20.0f), 20.0f);
@@ -91,7 +92,7 @@ public:
     virtual auto vfunc_19(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         float s0 = 0.0f;
         PlantAnimRig* props_0_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
-        s0 = (float)(((((int32_t)(*(int32_t*)((char*)(props_0_1) + 0x28c))) > 1) ? 2.0f : 1.0f)); // 0xecba50
+        s0 = (float)(((((int32_t)(props_0_1->m_currentDamageStateIndex)) > 1) ? 2.0f : 1.0f)); // 0xecba50
         return props_0_1;
         // 0xecba30..0xecba5c: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -101,12 +102,12 @@ public:
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t local_8 = 0;
         sub_1274648(this->m_plant);
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 5;
+        this->m_plant->m_state = 5;
         PlantFramework_vfunc_41_0x7c8834(this);
-        auto call_0_3 = sub_e1ef70(this);
+        PeashooterProps* props_0_3 = Get_PeashooterProps_0xe1ef70(this);
         PlantAnimRig* props_0_4 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         auto vcall_0_5 = props_0_4->vfunc_49(0);
-        sub_7d7c80((this + 16), *(int32_t*)((char*)(call_0_3) + 0x1c4), *(float*)((char*)(call_0_3) + 0x54), vcall_0_5);
+        sub_7d7c80(&this->m_plantfood, props_0_3->PlantFoodProjectileCount, props_0_3->PlantFoodDurationSeconds, vcall_0_5);
         local_8 = (int64_t)(*(int64_t*)((char*)(this->vtable) + 0x3c8));
         auto call_0_7 = sub_ecb400(this);
         return ((auto(*)(...))(local_8))(this, local_8, *(float*)((char*)(call_0_7) + 0x1c8));
@@ -121,15 +122,15 @@ public:
         int64_t x0 = 0;
         float s8 = 0.0f;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_78 = 0, local_8 = 0, local_80 = 0;
-        nzcv = arm64_fcmp_nzcv(this->f32_2c, 0.0f); // 0xecb6e4
-        if (this->f32_2c > 0.0f) {
+        nzcv = arm64_fcmp_nzcv(this->m_shieldHealth, 0.0f); // 0xecb6e4
+        if (this->m_shieldHealth > 0.0f) {
             sub_7ca164(&local_8, arg1);
-            nzcv = arm64_fcmp_nzcv((this->f32_2c - *(float*)((char*)(arg1) + 0x8)), 0.0f); // 0xecb714
-            s8 = (float)((((this->f32_2c - *(float*)((char*)(arg1) + 0x8)) < 0.0f) ? (-(this->f32_2c - *(float*)((char*)(arg1) + 0x8))) : 0.0f)); // 0xecb718
-            auto vcall_1_2 = this->vfunc_121(fmaxf((this->f32_2c - *(float*)((char*)(arg1) + 0x8)), 0.0f), (-(this->f32_2c - *(float*)((char*)(arg1) + 0x8))), 0.0f) /* PlantPeanut::vfunc_121 */;
-            nzcv = arm64_fcmp_nzcv(this->f32_2c, 0.0f); // 0xecb72c
+            nzcv = arm64_fcmp_nzcv((this->m_shieldHealth - *(float*)((char*)(arg1) + 0x8)), 0.0f); // 0xecb714
+            s8 = (float)((((this->m_shieldHealth - *(float*)((char*)(arg1) + 0x8)) < 0.0f) ? (-(this->m_shieldHealth - *(float*)((char*)(arg1) + 0x8))) : 0.0f)); // 0xecb718
+            auto vcall_1_2 = this->vfunc_121(fmaxf((this->m_shieldHealth - *(float*)((char*)(arg1) + 0x8)), 0.0f), (-(this->m_shieldHealth - *(float*)((char*)(arg1) + 0x8))), 0.0f) /* PlantPeanut::vfunc_121 */;
+            nzcv = arm64_fcmp_nzcv(this->m_shieldHealth, 0.0f); // 0xecb72c
             x0 = (int64_t)(vcall_1_2);
-            if (this->f32_2c <= 0.0f) goto loc_ecb74c;
+            if (this->m_shieldHealth <= 0.0f) goto loc_ecb74c;
             local_10 = 0;
             goto loc_ecb750;
         }
@@ -169,9 +170,9 @@ public:
     virtual auto vfunc_81(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
         int64_t x0 = 0;
-        nzcv = arm64_fcmp_nzcv(this->f32_2c, 0.0f); // 0xecb9d4
+        nzcv = arm64_fcmp_nzcv(this->m_shieldHealth, 0.0f); // 0xecb9d4
         x0 = (int64_t)(this);
-        if (x0->f32_2c > 0.0f) {
+        if (x0->m_shieldHealth > 0.0f) {
             return x0->vfunc_121(0.0f);
         }
         return sub_1273244(*(int64_t*)((char*)(x0) + 0x8), 0x1000000000, 0);
@@ -183,9 +184,9 @@ public:
     virtual auto vfunc_83(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
         int64_t x0 = 0;
-        nzcv = arm64_fcmp_nzcv(this->f32_2c, 0.0f); // 0xecba00
+        nzcv = arm64_fcmp_nzcv(this->m_shieldHealth, 0.0f); // 0xecba00
         x0 = (int64_t)(this);
-        if (x0->f32_2c > 0.0f) {
+        if (x0->m_shieldHealth > 0.0f) {
             x0->vfunc_81();
             return 1;
         }
@@ -203,22 +204,22 @@ public:
         float s0 = 0.0f;
         int64_t local_0 = 0, local_4 = 0;
         *(float*)(&local_0) = farg0;
-        nzcv = arm64_fcmp_nzcv(this->f32_2c, farg0); // 0xecb308
+        nzcv = arm64_fcmp_nzcv(this->m_shieldHealth, farg0); // 0xecb308
         x0 = (int64_t)(this);
         s0 = (float)(farg0);
-        if (x0->f32_2c != s0) {
+        if (x0->m_shieldHealth != s0) {
             nzcv = arm64_fcmp_nzcv(s0, 0.0f); // 0xecb310
             local_4 = 0;
-            this->i32_2c = ((int32_t)(*(int32_t*)(((s0 > 0.0f) ? sp : &local_4))));
+            this->m_shieldHealth = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)(((s0 > 0.0f) ? sp : &local_4))))));
             PlantAnimRig* props_1_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
             x20 = (int64_t)(props_1_1);
             if (x20 != 0) {
                 x20 = (int64_t)rt_dynamic_cast<PlantAnimRig_Peanut>((void*)(x20));
             }
             auto call_5_1 = sub_ecb400(this);
-            nzcv = arm64_fcmp_nzcv(this->f32_2c, 0.0f); // 0xecb3bc
-            float fv5_2 = (((*(float*)((char*)(call_5_1) + 0x1c8) - this->f32_2c) / *(float*)((char*)(call_5_1) + 0x1c8)) * 3.0f);
-            auto call_5_3 = sub_ecb514(x20, (this->f32_2c > 0.0f), ((int32_t)(fv5_2)), fv5_2, this->f32_2c, 3.0f, (*(float*)((char*)(call_5_1) + 0x1c8) - this->f32_2c));
+            float fv5_2 = ((*(float*)((char*)(call_5_1) + 0x1c8) - this->m_shieldHealth) / *(float*)((char*)(call_5_1) + 0x1c8));
+            nzcv = arm64_fcmp_nzcv(this->m_shieldHealth, 0.0f); // 0xecb3bc
+            auto call_5_3 = sub_ecb514(x20, (this->m_shieldHealth > 0.0f), ((int32_t)((fv5_2 * 3.0f))), (fv5_2 * 3.0f), this->m_shieldHealth, 3.0f, (*(float*)((char*)(call_5_1) + 0x1c8) - this->m_shieldHealth));
             x0 = (int64_t)(call_5_3);
         }
         return x0;
@@ -226,6 +227,18 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x7d7c70 (16 bytes, 4 instructions, role=helper_d1, classCallers=7)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_7d7c70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int32_t*)((char*)(arg0) + 0x14) = 0;
+        *(int32_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x10) = 0;
+        return;
+        // 0x7d7c70..0x7d7c80: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x7d7c80 (136 bytes, 34 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
     static auto sub_7d7c80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -242,56 +255,9 @@ public:
         // 0x7d7c80..0x7d7d08: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe1e4e0 (196 bytes, 49 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1e4e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PeashooterProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe1e5ac, 456, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe1e4e0..0xe1e5a4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xe1e8ec (308 bytes, 77 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1e8ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PeashooterPlantfood";
-                x0->vfunc_5(sp, g_data_0xe1ea28, 28, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                sso_0 = "PlantPeashooter";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xe1ecc4, 48, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0xe1e8ec..0xe1ea20: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
     // helper @ 0xe1ef70 (348 bytes, 87 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1ef70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_PeashooterProps_0xe1ef70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {
@@ -301,82 +267,49 @@ public:
         // 0xe1ef70..0xe1f0cc: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0xecabfc (176 bytes, 44 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xecaf58 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ecabfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587058));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2587058) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x25861c8));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x1c8) = call_2_1;
-                auto call_2_2 = sub_60fcd0();
-                call_2_1->vfunc_8("PeashooterProps", call_2_2, g_data_0xe1e488);
-                sub_e1e4e0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1c8));
-            }
-            ((auto(*)(...))(x22))(x19, "PeanutProps", x2, g_data_0xecacb0);
-            sub_ecad0c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587058));
-        }
-        return x0;
-        // 0xecabfc..0xecacac: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xecad0c (200 bytes, 50 instructions, role=helper_d3, classCallers=2)
-    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ecad0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PeanutProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xecaddc, 464, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xecad0c..0xecadd4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xecaf58 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    auto sub_ecaf58(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantPeanut_getRtClass_0xecaf58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587060));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587060) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x1d0) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantPeashooter", call_2_2, g_data_0xe1e884);
-                sub_e1e8ec();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantPeashooter", call_2_2, &PlantPeashooter_construct_0xe1e884);
+                PlantPeashooter_registerClass_0xe1e8ec();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1d0));
             }
-            ((auto(*)(...))(x22))(x19, "PlantPeanut", x2, g_data_0xecb00c);
-            sub_ecb084();
+            ((auto(*)(...))(x22))(x19, "PlantPeanut", x2, &PlantPeanut_construct_0xecb00c);
+            PlantPeanut_registerClass_0xecb084();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587060));
         }
         return x0;
         // 0xecaf58..0xecb008: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xecb084 (200 bytes, 50 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xecb00c (120 bytes, 30 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ecb084(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantPeanut_construct_0xecb00c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantPeashooter;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        sub_7d7c70((call_0_1 + 16));
+        *(int64_t*)(call_0_1) = &vtable_PlantPeanut;
+        return call_0_1;
+        // 0xecb00c..0xecb084: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xecb084 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantPeanut_registerClass_0xecb084(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -385,12 +318,33 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantPeanut";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xecb154, 48, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantPeanut_buildSymbols_0xecb154, 48, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xecb084..0xecb14c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xecb154 (360 bytes, 90 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantPeanut_buildSymbols_0xecb154(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PlantPeanut_getRtClass_0xecaf58(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantPeanut_getRtClass_0xecaf58();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PlantPeashooter";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_shieldHealth";
+        auto vcall_2_2 = arg0->vfunc_7(8, 4);
+        auto vcall_2_3 = arg0->vfunc_13(arg1, sp, 44, vcall_2_2);
+        x0 = (int64_t)(vcall_2_3);
+        return x0;
+        // 0xecb154..0xecb2bc: 90 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
     // helper @ 0xecb400 (276 bytes, 69 instructions, role=helper_d1, classCallers=1)
@@ -399,7 +353,7 @@ public:
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
-            auto call_5_1 = sub_ecabfc();
+            auto call_5_1 = PeanutProps_getRtClass_0xecabfc();
             auto vcall_5_2 = x19->vfunc_4(call_5_1);
             x19 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x19 : 0));
         }
@@ -451,25 +405,6 @@ public:
         loc_ecb664:
         return x0;
         // 0xecb514..0xecb6b0: 103 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 19 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xecbcc4 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ecbcc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantAnimRig_Peanut";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xecbd94, 1072, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xecbcc4..0xecbd8c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (122 slots of 0x2461308) ---

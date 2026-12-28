@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CarnivalStage | VTable: 0x23c9a30 (28 virtual slots) | type_info 0x23c9b10
+// Class: CarnivalStage | VTable: 0x23c9a30 (28 virtual slots) | type_info 0x23c9b10 | sizeof: 0xa8 (168 bytes)
 // C++ name: CarnivalStage
 // Inheritance (RTTI primary bases): CarnivalStage -> StageModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root StageModule)
@@ -8,6 +8,21 @@
 
 class CarnivalStage : public StageModule {
 public:
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+    bool m_sendAlternateHugeWaveEvent; // +0x18 (StageModule :: bool)
+    void* m_musicTriggerOverride; // +0x20 (StageModule :: std::string, default="")
+    bool m_shouldStopMusic; // +0x50 (StageModule :: bool)
+    bool m_shouldStartMusic; // +0x51 (StageModule :: bool)
+    bool m_startMusicOnLastStandStart; // +0x52 (StageModule :: bool)
+    int32_t m_musicState; // +0x54 (StageModule :: long)
+    bool m_suppressMusicStateChangeEvents; // +0x58 (StageModule :: bool)
+    int32_t m_lastWaveIntroMusic; // +0x5c (StageModule :: long, default=-1)
+    uint64_t m_backImage; // +0x60 (StageModule :: RtWeakPtr<RtObject>)
+    uint64_t m_backImageRight; // +0x68 (StageModule :: RtWeakPtr<RtObject>)
+    uint64_t m_backImageLeft; // +0x70 (StageModule :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0xa82804 (104 bytes, 26 instructions)
     // strings: ["CarnivalStage"]
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
@@ -15,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577e80) = call_1_1;
-            auto call_1_2 = sub_8201fc();
-            call_1_1->vfunc_8("CarnivalStage", call_1_2, g_data_0xa8286c);
-            sub_a828bc();
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("CarnivalStage", call_1_2, &CarnivalStage_construct_0xa8286c);
+            CarnivalStage_registerClass_0xa828bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
         }
         return x0;
@@ -56,9 +71,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa828bc (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xa8279c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a828bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto CarnivalStage_getRtClass_0xa8279c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577e80) = call_1_1;
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("CarnivalStage", call_1_2, &CarnivalStage_construct_0xa8286c);
+            CarnivalStage_registerClass_0xa828bc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
+        }
+        return x0;
+        // 0xa8279c..0xa82804: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa8286c (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto CarnivalStage_construct_0xa8286c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(168);
+        sub_820c10();
+        *(int64_t*)(call_0_1) = &vtable_CarnivalStage;
+        return call_0_1;
+        // 0xa8286c..0xa828bc: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa828bc (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto CarnivalStage_registerClass_0xa828bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -67,12 +109,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "CarnivalStage";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa8298c, 168, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &CarnivalStage_buildSymbols_0xa8298c, 168, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xa828bc..0xa82984: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa8298c (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto CarnivalStage_buildSymbols_0xa8298c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577e80) = call_1_1;
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("CarnivalStage", call_1_2, &CarnivalStage_construct_0xa8286c);
+            CarnivalStage_registerClass_0xa828bc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577e80) = call_3_1;
+            auto call_3_2 = StageModule_getRtClass_0x8201fc();
+            call_3_1->vfunc_8("CarnivalStage", call_3_2, &CarnivalStage_construct_0xa8286c);
+            CarnivalStage_registerClass_0xa828bc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577e80));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "StageModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xa8298c..0xa82b18: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (28 slots of 0x23c9a30) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorJoustSeasonEventSmall | VTable: 0x249c500 (101 virtual slots) | type_info 0x249c8b0
+// Class: AdaptorJoustSeasonEventSmall | VTable: 0x249c500 (101 virtual slots) | type_info 0x249c8b0 | sizeof: 0x128 (296 bytes)
 // C++ name: AdaptorJoustSeasonEventSmall
 // Inheritance (RTTI primary bases): AdaptorJoustSeasonEventSmall -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -22,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258c350) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorJoustSeasonEventSmall", call_1_2, g_data_0x11537b4);
-            sub_1153820();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorJoustSeasonEventSmall", call_1_2, &AdaptorJoustSeasonEventSmall_construct_0x11537b4);
+            AdaptorJoustSeasonEventSmall_registerClass_0x1153820();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
         }
         return x0;
@@ -90,14 +90,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x65fe58 (12 bytes, 3 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_65fe58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return *(int64_t*)(&g_data_0x256bb28);
-        // 0x65fe58..0x65fe64: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x749de8 (88 bytes, 22 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x749de8 (88 bytes, 22 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_749de8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0;
@@ -112,7 +105,7 @@ public:
         // 0x749de8..0x749e40: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
-    // helper @ 0x752998 (388 bytes, 97 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0x752998 (388 bytes, 97 instructions, role=helper_d3, classCallers=4)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_752998(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x26 = 0;
@@ -176,7 +169,7 @@ public:
         // 0x752998..0x752b1c: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (1 unwind)
     }
 
-    // helper @ 0x757e0c (504 bytes, 126 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0x757e0c (504 bytes, 126 instructions, role=helper_d3, classCallers=4)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_757e0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0;
@@ -193,7 +186,7 @@ public:
         do {
             x21 = (int64_t)RtWeakPtr_Resolve((x8 + x23));
             if (x21 != 0) {
-                auto call_10_1 = sub_1130530();
+                auto call_10_1 = SeedBankProperties_getRtClass_0x1130530();
                 auto vcall_10_2 = x21->vfunc_4(call_10_1);
                 if (((vcall_10_2) & 1) != 0) {
                     auto call_11_1 = RtObjectIdMgr_GetInstance_0x14ead90();
@@ -223,7 +216,7 @@ public:
         loc_757f90:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         if (x20 != 0) {
-            auto call_20_1 = sub_1130530();
+            auto call_20_1 = SeedBankProperties_getRtClass_0x1130530();
             auto vcall_20_2 = x20->vfunc_4(call_20_1);
             x20 = (int64_t)(((((vcall_20_2) & 1) != 0) ? x20 : 0));
             x21 = 0;
@@ -248,7 +241,57 @@ public:
         // 0xa43e84..0xa43e9c: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa7c0dc (280 bytes, 70 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0xa44aa0 (324 bytes, 81 instructions, role=helper_d4, classCallers=6)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto sub_a44aa0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
+        x0 = (int64_t)(arg0);
+        x8 = (int64_t)((((int64_t)((*(int64_t*)((char*)(arg0) + 0x8) - *(int64_t*)(arg0))) >> 3) + 1));
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(*(int64_t*)(arg0));
+        x21 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x8) - *(int64_t*)(arg0)));
+        x22 = (int64_t)(arg1);
+        x24 = (int64_t)(((int64_t)((*(int64_t*)((char*)(arg0) + 0x8) - *(int64_t*)(arg0))) >> 3));
+        if (((uint64_t)((((int64_t)((*(int64_t*)((char*)(x0) + 0x8) - *(int64_t*)(x0))) >> 3) + 1)) >> 61) == 0) {
+            x9 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x10) - x20));
+            if ((uint64_t)(((int64_t)(x9) >> 3)) <= (uint64_t)(0xffffffffffffffe)) {
+                x25 = (int64_t)((((uint64_t)(((int64_t)(x9) >> 2)) < (uint64_t)(x8)) ? x8 : ((int64_t)(x9) >> 2)));
+                if (x25 == 0) goto loc_a44bc0;
+                if (((uint64_t)(x25) >> 61) == 0) goto loc_a44b4c;
+                auto call_4_1 = __cxa_allocate_exception@plt(16);
+                std_logic_error_logic_error_ctor@plt(call_4_1, "allocator<T>::allocate(size_t n) 'n' exceeds maximum supported size");
+                *(int64_t*)(call_4_1) = (vtable_for_St12length_error + 16);
+                __cxa_throw@plt(call_4_1, typeinfo_for_St12length_error, std_length_error_length_error_dtor);
+            }
+            x25 = 0x1fffffffffffffff;
+            loc_a44b4c:
+            auto call_6_1 = operator_new@plt((x25 << 3));
+            x0 = (int64_t)(call_6_1);
+            x23 = (int64_t)(call_6_1);
+            loc_a44b58: // loop header
+            *(int64_t*)((x23 + (x24 << 3))) = *(int64_t*)(arg1);
+            x22 = (int64_t)((x23 + (x25 << 3)));
+            x24 = (int64_t)(((x23 + (x24 << 3)) + 0x8));
+            if (x21 >= 1) {
+                auto call_8_1 = memcpy@plt(x23, x20, x21);
+                x0 = (int64_t)(call_8_1);
+            }
+            *(int64_t*)(arg0) = x23;
+            *(int64_t*)((char*)(arg0) + 0x8) = x24;
+            *(int64_t*)((char*)(arg0) + 0x10) = x22;
+            if (x20 != 0) {
+                return operator_delete@plt(x20);
+            }
+            return x0;
+        }
+        throw_length_error_0x5ac8b8(arg0);
+        loc_a44bc0:
+        x23 = 0;
+        goto loc_a44b58;
+        // 0xa44aa0..0xa44be4: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa7c0dc (280 bytes, 70 instructions, role=helper_d3, classCallers=4)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a7c0dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
@@ -310,84 +353,7 @@ public:
         // 0xa7c0dc..0xa7c1f4: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa7c518 (272 bytes, 68 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a7c518(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
-        x1 = (int64_t)(arg1);
-        x19 = (int64_t)((arg0 + 0x8));
-        x23 = (int64_t)(*(int64_t*)((arg0 + 0x8)));
-        if (*(int64_t*)(x19) != 0) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x1)) >> 1) : *(int64_t*)((char*)(x1) + 0x8));
-            x20 = (int64_t)(arg0);
-            x21 = (int64_t)((((((int32_t)(*(uint8_t*)(x1))) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)));
-            x22 = (int64_t)(v1_1);
-            do {
-                auto v2_1 = (((((int32_t)(*(uint8_t*)((x23 + 0x20)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x23 + 0x20))) >> 1) : *(int64_t*)((char*)((x23 + 0x20)) + 0x8));
-                x8 = (int64_t)((x23 + 0x20));
-                x9 = (int64_t)(*(uint8_t*)((x23 + 0x20)));
-                x24 = (int64_t)(v2_1);
-                if ((((uint64_t)(x22) < (uint64_t)(x24)) ? x22 : x24) != 0) {
-                    auto call_3_1 = memcmp@plt((((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x23) + 0x30) : (x8 + 1)), x21);
-                    x0 = (int64_t)(call_3_1);
-                    if (((int32_t)(x0)) != 0) goto loc_a7c5a0;
-                }
-                x0 = (int64_t)((((uint64_t)(x24) >= (uint64_t)(x22)) ? ((int32_t)(((uint64_t)(x22) < (uint64_t)(x24)))) : (~0)));
-                loc_a7c5a0:
-                x20 = (int64_t)(((((int32_t)x0) < 0) ? x20 : x23));
-                x23 = (int64_t)(*(int64_t*)(((((int32_t)x0) < 0) ? (x23 + 8) : x23)));
-            } while (x23 != 0);
-            if (x20 != arg0) {
-                auto v7_1 = (((((int32_t)(*(uint8_t*)((x20 + 0x20)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x20 + 0x20))) >> 1) : *(int64_t*)((char*)((x20 + 0x20)) + 0x8));
-                x8 = (int64_t)((x20 + 0x20));
-                x9 = (int64_t)(*(uint8_t*)((x20 + 0x20)));
-                x23 = (int64_t)(v7_1);
-                if ((((uint64_t)(x23) < (uint64_t)(x22)) ? x23 : x22) != 0) {
-                    auto call_8_1 = memcmp@plt(x21, (((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x20) + 0x30) : (x8 + 1)));
-                    x0 = (int64_t)(call_8_1);
-                    if (((int32_t)(x0)) != 0) {
-                        if ((((int32_t)x0) & (1ULL << 31)) != 0) goto loc_a7c60c;
-                        goto loc_a7c610;
-                    }
-                }
-                if ((uint64_t)(x22) >= (uint64_t)(x23)) {
-                    loc_a7c610:
-                    return x20;
-                }
-            }
-        }
-        loc_a7c60c:
-        x20 = (int64_t)(arg0);
-        goto loc_a7c610;
-        // 0xa7c518..0xa7c628: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xc6f2f8 (280 bytes, 70 instructions, role=helper_d3, classCallers=15)
-    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c6f2f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
-        sub_14cf18c((arg0 + 8), /* sret_x8= */ &local_30);
-        sub_14d5764("[%s]", ((((local_30) & 1) == 0) ? (&local_30 | 1) : local_40), /* sret_x8= */ sp);
-        if (((local_30) & 1) != 0) {
-            operator_delete@plt(local_40);
-        }
-        sub_14cf60c(sp, /* sret_x8= */ &local_18);
-        auto call_2_2 = sub_14a2e4c(&local_18, /* sret_x8= */ sret_x8);
-        x0 = (int64_t)(call_2_2);
-        if (((local_18) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(local_28);
-            x0 = (int64_t)(call_3_1);
-        }
-        if (((local_0) & 1) != 0) {
-            auto call_5_1 = operator_delete@plt(local_10);
-            x0 = (int64_t)(call_5_1);
-        }
-        return x0;
-        // 0xc6f2f8..0xc6f410: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 18 basic blocks (3 unwind)
-    }
-
-    // helper @ 0xc9a72c (224 bytes, 56 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0xc9a72c (224 bytes, 56 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
     static auto sub_c9a72c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x21 = 0, x23 = 0, x24 = 0;
@@ -418,7 +384,7 @@ public:
         // 0xc9a72c..0xc9a80c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
     }
 
-    // helper @ 0xce5ec0 (988 bytes, 247 instructions, role=helper_d3, classCallers=14)
+    // helper @ 0xce5ec0 (988 bytes, 247 instructions, role=helper_d3, classCallers=59)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
     static auto sub_ce5ec0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -558,7 +524,7 @@ public:
         do {
             x21 = (int64_t)RtWeakPtr_Resolve((x8 + x23));
             if (x21 != 0) {
-                auto call_10_1 = sub_96572c();
+                auto call_10_1 = LastStandMinigameProperties_getRtClass_0x96572c();
                 auto vcall_10_2 = x21->vfunc_4(call_10_1);
                 if (((vcall_10_2) & 1) != 0) {
                     auto call_11_1 = RtObjectIdMgr_GetInstance_0x14ead90();
@@ -588,7 +554,7 @@ public:
         loc_d4e190:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         if (x20 != 0) {
-            auto call_20_1 = sub_96572c();
+            auto call_20_1 = LastStandMinigameProperties_getRtClass_0x96572c();
             auto vcall_20_2 = x20->vfunc_4(call_20_1);
             x20 = (int64_t)(((((vcall_20_2) & 1) != 0) ? x20 : 0));
             x21 = 0;
@@ -616,7 +582,7 @@ public:
         do {
             x21 = (int64_t)RtWeakPtr_Resolve((x8 + x23));
             if (x21 != 0) {
-                auto call_10_1 = sub_cb4fd0();
+                auto call_10_1 = ZombieResistancesModuleProperties_getRtClass_0xcb4fd0();
                 auto vcall_10_2 = x21->vfunc_4(call_10_1);
                 if (((vcall_10_2) & 1) != 0) {
                     auto call_11_1 = RtObjectIdMgr_GetInstance_0x14ead90();
@@ -646,7 +612,7 @@ public:
         loc_d4e388:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         if (x20 != 0) {
-            auto call_20_1 = sub_cb4fd0();
+            auto call_20_1 = ZombieResistancesModuleProperties_getRtClass_0xcb4fd0();
             auto vcall_20_2 = x20->vfunc_4(call_20_1);
             x20 = (int64_t)(((((vcall_20_2) & 1) != 0) ? x20 : 0));
             x21 = 0;
@@ -674,7 +640,7 @@ public:
         do {
             x21 = (int64_t)RtWeakPtr_Resolve((x8 + x23));
             if (x21 != 0) {
-                auto call_10_1 = sub_a6247c();
+                auto call_10_1 = JoustGameModuleProperties_getRtClass_0xa6247c();
                 auto vcall_10_2 = x21->vfunc_4(call_10_1);
                 if (((vcall_10_2) & 1) != 0) {
                     auto call_11_1 = RtObjectIdMgr_GetInstance_0x14ead90();
@@ -704,7 +670,7 @@ public:
         loc_d4e580:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         if (x20 != 0) {
-            auto call_20_1 = sub_a6247c();
+            auto call_20_1 = JoustGameModuleProperties_getRtClass_0xa6247c();
             auto vcall_20_2 = x20->vfunc_4(call_20_1);
             x20 = (int64_t)(((((vcall_20_2) & 1) != 0) ? x20 : 0));
             x21 = 0;
@@ -715,62 +681,25 @@ public:
         // 0xd4e3fc..0xd4e5f4: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 29 basic blocks (3 unwind)
     }
 
-    // helper @ 0x106aecc (104 bytes, 26 instructions, role=helper_d2, classCallers=13)
-    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_106aecc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0;
-        x1 = (int64_t)(arg1);
-        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x28));
-        x9 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x30));
-        if (x9 != x8) {
-            x10 = (int64_t)(x8);
-            loc_106aedc: // loop header
-            if (*(int64_t*)(x10) != x1) {
-                x10 = (int64_t)((x10 + 136));
-                if (x9 != x10) goto loc_106aedc;
-                goto loc_106af18;
-            }
-            x10 = (int64_t)((((int64_t)((x10 - x8)) >> 3) * 0xf0f0f0f0f0f0f0f1));
-            if ((((int32_t)(x10)) & (1ULL << 31)) == 0) {
-                x10 = (int64_t)(((int32_t)(x10)));
-                goto loc_106af28;
-            }
+    // helper @ 0xdc05c0 (100 bytes, 25 instructions, role=helper_d4, classCallers=4)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto sub_dc05c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((char*)(arg0) + 0x110) = arg1;
+        x0 = (int64_t)((arg0 + 280));
+        x19 = (int64_t)(((int32_t)(arg3)));
+        if (x0 != arg2) {
+            auto v1_1 = (((((int32_t)(*(uint8_t*)(arg2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg2)) >> 1) : *(int64_t*)((char*)(arg2) + 0x8));
+            auto call_1_2 = sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(arg2))) & 1) != 0) ? *(int64_t*)((char*)(arg2) + 0x10) : (arg2 + 1)), v1_1);
+            x0 = (int64_t)(call_1_2);
         }
-        loc_106af18:
-        x0 = 0;
-        x10 = 0;
-        if (x8 != x9) {
-            loc_106af28:
-            x0 = (int64_t)((x8 + (x10 * 136)));
-        }
+        *(int32_t*)((char*)(arg0) + 0x138) = ((int32_t)x19);
+        *(int64_t*)((char*)(arg0) + 0x130) = *(int64_t*)((char*)(arg2) + 0x18);
         return x0;
-        // 0x106aecc..0x106af34: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+        // 0xdc05c0..0xdc0624: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x106b30c (280 bytes, 70 instructions, role=helper_d3, classCallers=7)
-    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_106b30c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
-        local_0 = (int64_t)(((int32_t)(*(int32_t*)(arg2))));
-        auto call_0_1 = sub_14d8788(arg0);
-        sub_14d89c4(call_0_1, ((int32_t)(*(int32_t*)(arg2))));
-        auto call_0_3 = sub_14d8788();
-        auto call_0_4 = sub_14d896c(call_0_3, ((int32_t)(*(int32_t*)(arg2))));
-        local_8 = (int64_t)(call_0_4);
-        sub_11bedc4(arg0, ((int32_t)(((int32_t)(arg1)))), sp, /* sret_x8= */ &local_10);
-        auto call_0_6 = sub_14d8788();
-        sub_14d89ec(call_0_6, local_0);
-        local_8 = (int64_t)(g_data_0x1c48058);
-        RtWeakPtr_InitNull_0x14d90dc(sret_x8);
-        RtWeakPtr_CopyAssign_0x14d920c(sret_x8, &local_10);
-        auto call_0_10 = RtWeakPtr_Reset_0x14d9154(&local_10);
-        x0 = (int64_t)(call_0_10);
-        return x0;
-        // 0x106b30c..0x106b424: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x106cc28 (572 bytes, 143 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x106cc28 (572 bytes, 143 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     static auto sub_106cc28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0, x20 = 0, x22 = 0, x23 = 0;
@@ -816,7 +745,7 @@ public:
         // 0x106cc28..0x106ce64: 143 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 20 basic blocks (4 unwind)
     }
 
-    // helper @ 0x106ce64 (280 bytes, 70 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0x106ce64 (280 bytes, 70 instructions, role=helper_d3, classCallers=9)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     static auto sub_106ce64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0;
@@ -839,9 +768,41 @@ public:
         // 0x106ce64..0x106cf7c: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1153820 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x11536e4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1153820(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorJoustSeasonEventSmall_getRtClass_0x11536e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258c350) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorJoustSeasonEventSmall", call_1_2, &AdaptorJoustSeasonEventSmall_construct_0x11537b4);
+            AdaptorJoustSeasonEventSmall_registerClass_0x1153820();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
+        }
+        return x0;
+        // 0x11536e4..0x115374c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11537b4 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto AdaptorJoustSeasonEventSmall_construct_0x11537b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(296);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustSeasonEventSmall + 840)), 1, (&vtable_AdaptorJoustSeasonEventSmall + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorJoustSeasonEventSmall;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        return call_0_1;
+        // 0x11537b4..0x1153820: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1153820 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto AdaptorJoustSeasonEventSmall_registerClass_0x1153820(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -857,7 +818,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("AdaptorJoustSeasonEventSmall") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustSeasonEventSmall");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1153908, 296, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustSeasonEventSmall_buildSymbols_0x1153908, 296, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -867,6 +828,40 @@ public:
         }
         return x0;
         // 0x1153820..0x1153900: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1153908 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto AdaptorJoustSeasonEventSmall_buildSymbols_0x1153908(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258c350) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorJoustSeasonEventSmall", call_1_2, &AdaptorJoustSeasonEventSmall_construct_0x11537b4);
+            AdaptorJoustSeasonEventSmall_registerClass_0x1153820();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258c350) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorJoustSeasonEventSmall", call_3_2, &AdaptorJoustSeasonEventSmall_construct_0x11537b4);
+            AdaptorJoustSeasonEventSmall_registerClass_0x1153820();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258c350));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1153908..0x1153a98: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x1153b0c (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
@@ -890,6 +885,56 @@ public:
         *(int64_t*)((char*)(arg0) + 0x118) = x21;
         return x0;
         // 0x1153b0c..0x1153bf4: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1153bf4 (120 bytes, 30 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto AdaptorJoustSeasonEventSmall_0xb8_vfunc_0_0x1153bf4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustSeasonEventSmall + 840)), 1, (&vtable_AdaptorJoustSeasonEventSmall + 928));
+        this->vtable = fv0_1;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorJoustSeasonEventSmall;
+        sub_1153b0c((this - 0xb8));
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0xb8)) + 0x110));
+        x19 = (int64_t)((this - 0xb8));
+        if (x0 != 0) {
+            *(int64_t*)((char*)(x19) + 0x118) = x0;
+            operator_delete@plt(x0);
+        }
+        return HotUIAdaptor_vfunc_2_0x81c200(x19);
+        // 0x1153bf4..0x1153c6c: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1153c6c (120 bytes, 30 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto AdaptorJoustSeasonEventSmall_0xc0_vfunc_0_0x1153c6c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorJoustSeasonEventSmall;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustSeasonEventSmall + 840)), 1, (&vtable_AdaptorJoustSeasonEventSmall + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        sub_1153b0c((this - 0xc0));
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0xc0)) + 0x110));
+        x19 = (int64_t)((this - 0xc0));
+        if (x0 != 0) {
+            this->ptr_118 = x0;
+            operator_delete@plt(x0);
+        }
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0x1153c6c..0x1153ce4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1153d60 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto AdaptorJoustSeasonEventSmall_0xb8_vfunc_1_0x1153d60(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorJoustSeasonEventSmall_vfunc_3_0x1153ce4((this - 184));
+        // 0x1153d60..0x1153d68: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1153d68 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto AdaptorJoustSeasonEventSmall_0xc0_vfunc_1_0x1153d68(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorJoustSeasonEventSmall_vfunc_3_0x1153ce4((this - 192));
+        // 0x1153d68..0x1153d70: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x1153de8 (792 bytes, 198 instructions, role=helper_d1, classCallers=1)
@@ -1306,7 +1351,7 @@ public:
         // 0x1154c54..0x1154de8: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 16 basic blocks (3 unwind)
     }
 
-    // helper @ 0x125eb40 (584 bytes, 146 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0x125eb40 (584 bytes, 146 instructions, role=helper_d3, classCallers=13)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_125eb40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0;

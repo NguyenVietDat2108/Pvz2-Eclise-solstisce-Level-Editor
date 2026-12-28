@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ChallengeZombieComboUI | VTable: 0x237fa00 (48 virtual slots) | type_info 0x237fbe0
+// Class: ChallengeZombieComboUI | VTable: 0x237fa00 (48 virtual slots) | type_info 0x237fbe0 | sizeof: 0x1e8 (488 bytes)
 // C++ name: ChallengeZombieComboUI
 // Inheritance (RTTI primary bases): ChallengeZombieComboUI -> ChallengeUI -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,11 +10,35 @@
 
 class ChallengeZombieComboUI : public ChallengeUI {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int32_t i32_60; // +0x60
-    int32_t i32_64; // +0x64
-    float f32_1e0; // +0x1e0
-    float f32_1e4; // +0x1e4
+    // Member Fields (28 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boundingRect_mWidth; // +0x60 (UIWidget::m_boundingRect.mWidth :: int32_t)
+    int32_t m_boundingRect_mHeight; // +0x64 (UIWidget::m_boundingRect.mHeight :: int32_t)
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    uint64_t m_icon; // +0x1b0 (ChallengeUI :: RtWeakPtr<Image>)
+    int32_t m_succeeded; // +0x1b8 (ChallengeUI :: long, default=0)
+    int64_t m_textColor; // +0x1bc (ChallengeUI :: Color, default={"mRed":255,"mGreen":255,"mBlue":255,"mAlpha":255})
+    uint64_t m_stateIcon; // +0x1d0 (ChallengeUI :: RtWeakPtr<Image>)
+    float m_failTime; // +0x1d8 (ChallengeUI :: float, default=3.4028235e+38)
+    bool m_drawBox; // +0x1dc (ChallengeUI :: bool, default=true)
+    int32_t m_count; // +0x1e0 (ChallengeZombieComboUI :: long, default=0)
+    int32_t m_target; // +0x1e4 (ChallengeZombieComboUI :: long, default=0)
 
     // vtable[0] @ 0x638168 (104 bytes, 26 instructions)
     // strings: ["ChallengeZombieComboUI"]
@@ -23,11 +47,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256b308) = call_1_1;
-            auto call_1_2 = sub_810408();
-            call_1_1->vfunc_8("ChallengeZombieComboUI", call_1_2, g_data_0x6381d0);
-            sub_638210();
+            auto call_1_2 = ChallengeUI_getRtClass_0x810408();
+            call_1_1->vfunc_8("ChallengeZombieComboUI", call_1_2, &ChallengeZombieComboUI_construct_0x6381d0);
+            ChallengeZombieComboUI_registerClass_0x638210();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
         }
         return x0;
@@ -67,42 +91,69 @@ public:
         auto call_0_3 = sub_6d0e74(*(int64_t*)(0x25a4618), 4);
         sub_5d7904(g_data_0x256b2b8);
         auto call_0_5 = sub_152362c();
-        auto v0_6 = ((((int32_t)((((int32_t)(this->i32_64)) - ((int32_t)(call_0_5))))) >= 0) ? ((int32_t)((((int32_t)(this->i32_64)) - ((int32_t)(call_0_5))))) : (((int32_t)((((int32_t)(this->i32_64)) - ((int32_t)(call_0_5))))) + 1));
+        auto v0_6 = ((((int32_t)((((int32_t)(this->m_boundingRect_mHeight)) - ((int32_t)(call_0_5))))) >= 0) ? ((int32_t)((((int32_t)(this->m_boundingRect_mHeight)) - ((int32_t)(call_0_5))))) : (((int32_t)((((int32_t)(this->m_boundingRect_mHeight)) - ((int32_t)(call_0_5))))) + 1));
         sub_5d7904(g_data_0x256b2b8);
         auto call_0_8 = sub_152362c();
         auto call_0_9 = sub_6d0e74(*(int64_t*)(0x25a4618), 1);
-        auto v0_10 = ((((int32_t)((((int32_t)(this->i32_64)) - ((int32_t)((((int32_t)(call_0_9)) + ((int32_t)(((int32_t)(call_0_8)))))))))) >= 0) ? ((int32_t)((((int32_t)(this->i32_64)) - ((int32_t)((((int32_t)(call_0_9)) + ((int32_t)(((int32_t)(call_0_8)))))))))) : (((int32_t)((((int32_t)(this->i32_64)) - ((int32_t)((((int32_t)(call_0_9)) + ((int32_t)(((int32_t)(call_0_8)))))))))) + 1));
-        auto call_0_11 = sub_6d0e74(*(int64_t*)(0x25a4618), 8);
-        auto v0_12 = (((int32_t)((((int32_t)(this->i32_60)) - ((int32_t)((((int32_t)(call_0_3)) + ((int32_t)(((int32_t)(call_0_2)))))))))) - ((int32_t)(call_0_11)));
+        auto v0_10 = (((int32_t)(this->m_boundingRect_mHeight)) - ((int32_t)((((int32_t)(call_0_9)) + ((int32_t)(((int32_t)(call_0_8))))))));
+        auto v0_11 = ((int32_t)(((int32_t)(((((int32_t)(v0_10)) >= 0) ? ((int32_t)(v0_10)) : (((int32_t)(v0_10)) + 1))))) >> 1);
+        auto v0_12 = (((int32_t)(this->m_boundingRect_mWidth)) - ((int32_t)((((int32_t)(call_0_3)) + ((int32_t)(((int32_t)(call_0_2))))))));
+        auto call_0_13 = sub_6d0e74(*(int64_t*)(0x25a4618), 8);
         local_28 = (int64_t)(((int32_t)((((int32_t)(call_0_3)) + ((int32_t)(((int32_t)(call_0_2))))))));
-        local_30 = (int64_t)(((int32_t)(v0_12)));
+        local_30 = (int64_t)(((int32_t)((((int32_t)(v0_12)) - ((int32_t)(call_0_13))))));
         sub_154e9ac(arg1);
         sub_153bb9c(&local_10, (arg1 + 56));
-        auto call_0_15 = sub_153bd5c(&local_10);
-        sub_153bc20(sp, 0, 0, 0, ((int32_t)(call_0_15)));
+        auto call_0_16 = sub_153bd5c(&local_10);
+        sub_153bc20(sp, 0, 0, 0, ((int32_t)(call_0_16)));
         *(__int128*)(&local_10) = *(__int128*)(&local_0);
         *(__int128*)((arg1 + 56)) = *(__int128*)(&local_10);
-        auto call_0_17 = sub_5e7aa4(g_data_0x256b2b8);
-        sub_1551d3c(arg1, &local_28, call_0_17);
+        auto call_0_18 = sub_5e7aa4(g_data_0x256b2b8);
+        sub_1551d3c(arg1, &local_28, call_0_18);
         sub_154eb48(arg1);
-        s0 = (float)(simd_scvtf(this->f32_1e0)); // 0x638820
-        s1 = (float)(simd_scvtf(this->f32_1e4)); // 0x638824
-        float prev_s1_0_20 = s1;
+        s0 = (float)(simd_scvtf(this->m_count)); // 0x638820
+        s1 = (float)(simd_scvtf(this->m_target)); // 0x638824
+        float prev_s1_0_21 = s1;
         s1 = (float)(simd_scvtf(*(float*)(&local_30))); // 0x63882c
         local_10 = (int64_t)(((int32_t)(local_28)));
-        sub_5d7904(g_data_0x256b2b8, ((s0 / prev_s1_0_20) * s1), s1, *(float*)(&local_30));
-        auto call_0_22 = sub_152362c();
-        auto call_0_23 = sub_5e7aa4(g_data_0x256b2b8);
-        auto call_0_24 = sub_1551d3c(arg1, &local_10, call_0_23);
-        x0 = (int64_t)(call_0_24);
+        sub_5d7904(g_data_0x256b2b8, ((s0 / prev_s1_0_21) * s1), s1, *(float*)(&local_30));
+        auto call_0_23 = sub_152362c();
+        auto call_0_24 = sub_5e7aa4(g_data_0x256b2b8);
+        auto call_0_25 = sub_1551d3c(arg1, &local_10, call_0_24);
+        x0 = (int64_t)(call_0_25);
         return x0;
         // 0x6386cc..0x6388c4: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x638210 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x638100 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_638210(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ChallengeZombieComboUI_getRtClass_0x638100(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b308) = call_1_1;
+            auto call_1_2 = ChallengeUI_getRtClass_0x810408();
+            call_1_1->vfunc_8("ChallengeZombieComboUI", call_1_2, &ChallengeZombieComboUI_construct_0x6381d0);
+            ChallengeZombieComboUI_registerClass_0x638210();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
+        }
+        return x0;
+        // 0x638100..0x638168: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6381d0 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto ChallengeZombieComboUI_construct_0x6381d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(488);
+        sub_638540();
+        return call_0_1;
+        // 0x6381d0..0x638210: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x638210 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto ChallengeZombieComboUI_registerClass_0x638210(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -111,7 +162,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ChallengeZombieComboUI";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x6382d8, 488, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ChallengeZombieComboUI_buildSymbols_0x6382d8, 488, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -119,40 +170,153 @@ public:
         // 0x638210..0x6382d0: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x810408 (104 bytes, 26 instructions, role=helper_d1, classCallers=13)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_810408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25718a8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25718a8) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("ChallengeUI", call_1_2, g_data_0x8104d8);
-            sub_810518();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25718a8));
+    // helper @ 0x6382d8 (616 bytes, 154 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto ChallengeZombieComboUI_buildSymbols_0x6382d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b308) = call_1_1;
+            auto call_1_2 = ChallengeUI_getRtClass_0x810408();
+            call_1_1->vfunc_8("ChallengeZombieComboUI", call_1_2, &ChallengeZombieComboUI_construct_0x6381d0);
+            ChallengeZombieComboUI_registerClass_0x638210();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b308) = call_3_1;
+            auto call_3_2 = ChallengeUI_getRtClass_0x810408();
+            call_3_1->vfunc_8("ChallengeZombieComboUI", call_3_2, &ChallengeZombieComboUI_construct_0x6381d0);
+            ChallengeZombieComboUI_registerClass_0x638210();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256b308));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "ChallengeUI";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 14;
+        local_1 = 0x746e756f635f6d;
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 0x1e0, vcall_6_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        local_1 = 0x7465677261745f6d;
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 484, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        if (((local_0) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_9_1);
         }
         return x0;
-        // 0x810408..0x810470: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x6382d8..0x638540: 154 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x810518 (200 bytes, 50 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_810518(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x638540 (260 bytes, 65 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_638540(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ChallengeUI";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x8105e8, 0x1e0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
+        int64_t local_10 = 0, local_8 = 0;
+        sub_810b80(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_ChallengeZombieComboUI + 416)), 1, (&vtable_ChallengeZombieComboUI + 464));
+        *(int64_t*)((char*)(arg0) + 0x1e0) = 0;
+        *(int64_t*)(arg0) = &vtable_ChallengeZombieComboUI;
+        *(__int128*)((char*)(arg0) + 0x10) = fv0_2;
+        *(int64_t*)((arg0 + 412)) = 0;
+        *(int32_t*)((char*)(arg0) + 0x1a4) = 5;
+        *(int64_t*)((char*)(arg0) + 0x1a8) = 0;
+        RtObjectIdMgr_GetInstance_0x5b5c70(g_data_0x256b2e0, /* sret_x8= */ &local_10);
+        RtWeakPtr_InitNull_0x14d90dc(&local_8);
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &local_10);
+        RtWeakPtr_Reset_0x14d9154(&local_10);
+        sub_14d91c8((arg0 + 432), &local_8);
+        auto call_0_8 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        x0 = (int64_t)(call_0_8);
         return x0;
-        // 0x810518..0x8105e0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x638540..0x638644: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x638648 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto ChallengeZombieComboUI_0x10_vfunc_0_0x638648(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ChallengeUI_vfunc_2_0x810ce4((this - 16));
+        // 0x638648..0x638650: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x638650 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto ChallengeZombieComboUI_0x18_vfunc_0_0x638650(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ChallengeUI_vfunc_2_0x810ce4((this - 24));
+        // 0x638650..0x638658: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x63867c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto ChallengeZombieComboUI_0x10_vfunc_1_0x63867c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        ChallengeUI_vfunc_2_0x810ce4((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x63867c..0x6386a4: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6386a4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto ChallengeZombieComboUI_0x18_vfunc_1_0x6386a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        ChallengeUI_vfunc_2_0x810ce4((this - 24));
+        return operator_delete@plt((this - 24));
+        // 0x6386a4..0x6386cc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x810b80 (356 bytes, 89 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto sub_810b80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_8 = 0;
+        sub_5bcd64(arg0);
+        *(int32_t*)((char*)(arg0) + 0x1a0) = 0;
+        *(int32_t*)((char*)(arg0) + 0x19c) = 0;
+        *(int64_t*)(arg0) = &vtable_ChallengeUI;
+        *(__int128*)((char*)(arg0) + 0x10) = simd_insert_u64(std::bit_cast<double>((&vtable_ChallengeUI + 416)), 1, (&vtable_ChallengeUI + 464));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 432));
+        sub_153bb8c((arg0 + 444));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 464));
+        RtWeakPtr_InitNull_0x14d90dc(&local_8);
+        sub_14d91c8((arg0 + 432), &local_8);
+        RtWeakPtr_Reset_0x14d9154(&local_8);
+        *(int32_t*)((char*)((arg0 + 412)) + 0x10) = 0;
+        *(int64_t*)((arg0 + 412)) = 0;
+        *(int64_t*)((char*)((arg0 + 412)) + 0x8) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x1dc) = 1;
+        *(int32_t*)((char*)(arg0) + 0x1b8) = 0;
+        sub_153bc90(&local_8, 1);
+        *(__int128*)((arg0 + 444)) = *(__int128*)(&local_8);
+        RtWeakPtr_InitNull_0x14d90dc(&local_8);
+        RtWeakPtr_CopyAssign_0x14d920c((arg0 + 464), &local_8);
+        auto call_0_11 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        *(int32_t*)((char*)(arg0) + 0x1d8) = 0x7f7fffff;
+        x0 = (int64_t)(call_0_11);
+        return x0;
+        // 0x810b80..0x810ce4: 89 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 12 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x81154c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=7)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    auto ChallengeZombieComboUI_0x10_vfunc_2_0x81154c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ChallengeUI_vfunc_13_0x810efc((this - 16));
+        // 0x81154c..0x811554: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x1551d3c (96 bytes, 24 instructions, role=helper_d1, classCallers=5)

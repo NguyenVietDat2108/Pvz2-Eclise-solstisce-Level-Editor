@@ -24912,18 +24912,18 @@ auto sub_16e5ab8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto sub_16e5c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0;
-        x0 = (int64_t)(this->i32_30);
-        x8 = (int64_t)(this->i32_2c);
+        x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+        x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x2c));
         if (((int32_t)(x0)) != ((int32_t)(x8))) {
             if ((nzcv & 2u) == 0u) {
-                *(int64_t*)((char*)((this + 0x18)) + 0x8) = (*(int64_t*)((char*)((this + 0x18)) + 0x8) + 0x2);
-                auto v2_1 = (*(int64_t*)(*(int64_t*)((this + 0x18))) + (*(int32_t*)((char*)(*(int64_t*)((this + 0x18))) + 0x8) << 1));
-                x10 = (int64_t)(*(int64_t*)((this + 0x18)));
-                x20 = (int64_t)(*(uint16_t*)(*(int64_t*)((char*)((this + 0x18)) + 0x8)));
-                x22 = (int64_t)((this + 0x18));
+                *(int64_t*)((char*)((arg0 + 0x18)) + 0x8) = (*(int64_t*)((char*)((arg0 + 0x18)) + 0x8) + 0x2);
+                auto v2_1 = (*(int64_t*)(*(int64_t*)((arg0 + 0x18))) + (*(int32_t*)((char*)(*(int64_t*)((arg0 + 0x18))) + 0x8) << 1));
+                x10 = (int64_t)(*(int64_t*)((arg0 + 0x18)));
+                x20 = (int64_t)(*(uint16_t*)(*(int64_t*)((char*)((arg0 + 0x18)) + 0x8)));
+                x22 = (int64_t)((arg0 + 0x18));
                 if ((uint64_t)((*(int64_t*)((char*)(x22) + 0x8) + 0x2)) < (uint64_t)(v2_1)) goto loc_16e5ce0;
-                this->ptr_18 = (x10 + 16);
-                x9 = (int64_t)(this->ptr_10);
+                *(int64_t*)((char*)(arg0) + 0x18) = (x10 + 16);
+                x9 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
                 x10 = (int64_t)((x10 + 16));
                 if ((uint64_t)(x10) < (uint64_t)(x9)) {
                     loc_16e5c90: // loop header
@@ -24932,13 +24932,13 @@ auto sub_16e5c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                     x10 = (int64_t)((x10 + 16));
                     if ((uint64_t)(x10) < (uint64_t)(x9)) goto loc_16e5c90;
                 }
-                this->ptr_18 = (x9 - 16);
-                this->ptr_20 = (*(int64_t*)((char*)(x9) - 0x10) + (*(int32_t*)((char*)(x9) - 0x8) << 1));
-                x0 = (int64_t)((((int32_t)x8) - ((int32_t)(this->i32_28))));
+                *(int64_t*)((char*)(arg0) + 0x18) = (x9 - 16);
+                *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(x9) - 0x10) + (*(int32_t*)((char*)(x9) - 0x8) << 1));
+                x0 = (int64_t)((((int32_t)x8) - ((int32_t)(*(int32_t*)((char*)(arg0) + 0x28)))));
                 goto loc_16e5ce4;
             }
             x20 = (int64_t)(0xffff);
-            x22 = (int64_t)((this + 24));
+            x22 = (int64_t)((arg0 + 24));
             loc_16e5ce8:
             x23 = (int64_t)(0x60006);
             x24 = (int64_t)(1);
@@ -24947,7 +24947,7 @@ auto sub_16e5c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             loc_16e5d08: // loop header
             x21 = (int64_t)(((int32_t)x20));
             if ((uint64_t)(((int32_t)x0)) < (uint64_t)(((int32_t)x8))) {
-                x20 = (int64_t)(*(uint16_t*)(this->ptr_20));
+                x20 = (int64_t)(*(uint16_t*)(*(int64_t*)((char*)(arg0) + 0x20)));
                 if (((int32_t)x0) != ((int32_t)x8)) goto loc_16e5d34;
                 goto loc_16e5ea0;
             }
@@ -24984,14 +24984,15 @@ auto sub_16e5c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                                     return ((auto(*)(...))((*(int32_t*)((char*)(x26) + (x8 << 2)) + x26)))(x0);
                                 }
                                 loc_16e5e14:
-                                x0 = (int64_t)(this->i32_30);
-                                x8 = (int64_t)(this->i32_2c);
+                                x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+                                x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x2c));
                                 if ((uint64_t)(((int32_t)(x0))) >= (uint64_t)(((int32_t)(x8)))) goto loc_16e5d08;
-                                this->ptr_20 = (this->ptr_20 + 2);
-                                x10 = (int64_t)(this->ptr_18);
-                                if ((uint64_t)((this->ptr_20 + 2)) < (uint64_t)((*(int64_t*)(x10) + (*(int32_t*)((char*)(x10) + 0x8) << 1)))) goto loc_16e5d00;
-                                this->ptr_18 = (x10 + 16);
-                                x9 = (int64_t)(this->ptr_10);
+                                *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(arg0) + 0x20) + 2);
+                                auto v37_1 = (*(int64_t*)(*(int64_t*)((char*)(arg0) + 0x18)) + (*(int32_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x18)) + 0x8) << 1));
+                                x10 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+                                if ((uint64_t)((*(int64_t*)((char*)(arg0) + 0x20) + 2)) < (uint64_t)(v37_1)) goto loc_16e5d00;
+                                *(int64_t*)((char*)(arg0) + 0x18) = (x10 + 16);
+                                x9 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
                                 x10 = (int64_t)((x10 + 16));
                                 if ((uint64_t)(x10) < (uint64_t)(x9)) {
                                     loc_16e5e54: // loop header
@@ -25000,10 +25001,10 @@ auto sub_16e5c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                                     x10 = (int64_t)((x10 + 16));
                                     if ((uint64_t)(x10) < (uint64_t)(x9)) goto loc_16e5e54;
                                 }
-                                this->ptr_18 = (x9 - 16);
-                                this->i32_30 = ((int32_t)((((int32_t)x8) - ((int32_t)(this->i32_28)))));
-                                this->ptr_20 = (*(int64_t*)((char*)(x9) - 0x10) + (*(int32_t*)((char*)(x9) - 0x8) << 1));
-                                x0 = (int64_t)((((int32_t)x8) - ((int32_t)(this->i32_28))));
+                                *(int64_t*)((char*)(arg0) + 0x18) = (x9 - 16);
+                                *(int32_t*)((char*)(arg0) + 0x30) = ((int32_t)((((int32_t)x8) - ((int32_t)(*(int32_t*)((char*)(arg0) + 0x28))))));
+                                *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(x9) - 0x10) + (*(int32_t*)((char*)(x9) - 0x8) << 1));
+                                x0 = (int64_t)((((int32_t)x8) - ((int32_t)(*(int32_t*)((char*)(arg0) + 0x28)))));
                                 goto loc_16e5d08;
                             }
                         }
@@ -25011,22 +25012,22 @@ auto sub_16e5c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 }
             }
             loc_16e5ea0:
-            x0 = (int64_t)(this->i32_30);
+            x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
         }
         return x0;
         loc_16e5cd8:
-        this->ptr_20 = *(int64_t*)(x10);
+        *(int64_t*)((char*)(arg0) + 0x20) = *(int64_t*)(x10);
         loc_16e5ce0:
         x0 = (int64_t)((((int32_t)x0) + 1));
         loc_16e5ce4:
-        this->i32_30 = ((int32_t)x0);
+        *(int32_t*)((char*)(arg0) + 0x30) = ((int32_t)x0);
         goto loc_16e5ce8;
         loc_16e5d00: // loop header
-        this->i32_30 = ((int32_t)((((int32_t)x0) + 1)));
+        *(int32_t*)((char*)(arg0) + 0x30) = ((int32_t)((((int32_t)x0) + 1)));
         x0 = (int64_t)((((int32_t)x0) + 1));
         goto loc_16e5d08;
         loc_16e5e94:
-        this->ptr_20 = *(int64_t*)(x10);
+        *(int64_t*)((char*)(arg0) + 0x20) = *(int64_t*)(x10);
         goto loc_16e5d00;
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_16e5df0: // DWARF LSDA landing pad
@@ -26005,25 +26006,26 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         uint32_t nzcv = 0;
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
         int64_t local_4 = 0, local_8 = 0, local_c = 0;
-        nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(this->i32_30))), (uint32_t)(((int32_t)(this->i32_2c)))); // 0x16e748c
-        x0 = (int64_t)(this->i32_30);
-        x9 = (int64_t)(this->i32_2c);
+        nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x30)))), (uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x2c))))); // 0x16e748c
+        x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+        x9 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x2c));
         x20 = (int64_t)(((int32_t)(arg1)));
         if ((nzcv & 4u) == 0u) {
             if ((nzcv & 2u) == 0u) {
-                this->ptr_20 = (this->ptr_20 + 0x2);
-                nzcv = arm64_sub_nzcv64((uint64_t)((this->ptr_20 + 0x2)), (uint64_t)((*(int64_t*)(this->ptr_18) + (*(int32_t*)((char*)(this->ptr_18) + 0x8) << 1)))); // 0x16e74b0
-                x8 = (int64_t)(*(uint16_t*)(this->ptr_20));
-                x11 = (int64_t)(this->ptr_18);
+                *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(arg0) + 0x20) + 0x2);
+                auto v2_1 = (*(int64_t*)(*(int64_t*)((char*)(arg0) + 0x18)) + (*(int32_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x18)) + 0x8) << 1));
+                nzcv = arm64_sub_nzcv64((uint64_t)((*(int64_t*)((char*)(arg0) + 0x20) + 0x2)), (uint64_t)(v2_1)); // 0x16e74b0
+                x8 = (int64_t)(*(uint16_t*)(*(int64_t*)((char*)(arg0) + 0x20)));
+                x11 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
                 if ((nzcv & 2u) != 0u) {
-                    x10 = (int64_t)(this->ptr_10);
+                    x10 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
                     loc_16e74bc: // loop header
                     nzcv = arm64_sub_nzcv64((uint64_t)((x11 + 16)), (uint64_t)(x10)); // 0x16e74c0
-                    this->ptr_18 = (x11 + 16);
+                    *(int64_t*)((char*)(arg0) + 0x18) = (x11 + 16);
                     x11 = (int64_t)((x11 + 16));
                     if ((nzcv & 2u) != 0u) goto loc_16e74f8;
                     if (((int32_t)(*(int32_t*)((char*)(x11) + 0x8))) == 0) goto loc_16e74bc;
-                    this->ptr_20 = *(int64_t*)(x11);
+                    *(int64_t*)((char*)(arg0) + 0x20) = *(int64_t*)(x11);
                 }
                 x0 = (int64_t)((((int32_t)x0) + 1));
                 goto loc_16e7518;
@@ -26035,7 +26037,7 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 x21 = (int64_t)(0xffff);
             } else {
                 loc_16e7524:
-                x21 = (int64_t)(*(uint16_t*)(this->ptr_20));
+                x21 = (int64_t)(*(uint16_t*)(*(int64_t*)((char*)(arg0) + 0x20)));
             }
             auto call_13_1 = sub_16fb828(((int32_t)x8));
             nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)((((int32_t)(call_13_1)) - 27)))), (uint32_t)9U); // 0x16e7538
@@ -26070,16 +26072,16 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                     x8 = (int64_t)(*(int32_t*)((char*)(g_data_0x1c60900) + (((int64_t)(int32_t)(((int32_t)x9))) << 2)));
                 }
             }
-            if (((int32_t)(this->u8_44)) != 0) {
+            if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x44))) != 0) {
                 nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)((((int32_t)x22) - 21)))), (uint32_t)5U); // 0x16e75c4
                 nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)((((int32_t)x8) - 21)))), (uint32_t)5U); // 0x16e75d0
                 x8 = (int64_t)((((nzcv & 2u) == 0u) ? 11 : ((int32_t)x8)));
                 x22 = (int64_t)((((nzcv & 2u) == 0u) ? 11 : ((int32_t)x22)));
             }
-            nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(this->i32_30))), (uint32_t)(((int32_t)(this->i32_2c)))); // 0x16e75e0
+            nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x30)))), (uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x2c))))); // 0x16e75e0
             nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)x22)), (uint32_t)29U); // 0x16e75e8
-            x0 = (int64_t)(this->i32_30);
-            x9 = (int64_t)(this->i32_2c);
+            x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+            x9 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x2c));
             x10 = (int64_t)(((nzcv & 4u) != 0u));
             x11 = (int64_t)(8);
             if ((nzcv & 4u) == 0u) {
@@ -26125,22 +26127,23 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         x22 = (int64_t)(30);
                         if ((nzcv & 2u) != 0u) goto loc_16e7660;
                         loc_16e76a4:
-                        this->ptr_20 = (this->ptr_20 + 2);
-                        nzcv = arm64_sub_nzcv64((uint64_t)((this->ptr_20 + 2)), (uint64_t)((*(int64_t*)(this->ptr_18) + (*(int32_t*)((char*)(this->ptr_18) + 0x8) << 1)))); // 0x16e76bc
-                        x10 = (int64_t)(this->ptr_18);
+                        *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(arg0) + 0x20) + 2);
+                        auto v37_1 = (*(int64_t*)(*(int64_t*)((char*)(arg0) + 0x18)) + (*(int32_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x18)) + 0x8) << 1));
+                        nzcv = arm64_sub_nzcv64((uint64_t)((*(int64_t*)((char*)(arg0) + 0x20) + 2)), (uint64_t)(v37_1)); // 0x16e76bc
+                        x10 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
                         if ((nzcv & 2u) != 0u) {
-                            x8 = (int64_t)(this->ptr_10);
+                            x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
                             loc_16e76c8: // loop header
                             nzcv = arm64_sub_nzcv64((uint64_t)((x10 + 16)), (uint64_t)(x8)); // 0x16e76cc
-                            this->ptr_18 = (x10 + 16);
+                            *(int64_t*)((char*)(arg0) + 0x18) = (x10 + 16);
                             x10 = (int64_t)((x10 + 16));
                             if ((nzcv & 2u) != 0u) goto loc_16e76f0;
                             if (((int32_t)(*(int32_t*)((char*)(x10) + 0x8))) == 0) goto loc_16e76c8;
-                            this->ptr_20 = *(int64_t*)(x10);
+                            *(int64_t*)((char*)(arg0) + 0x20) = *(int64_t*)(x10);
                         }
                         x0 = (int64_t)((((int32_t)x0) + 1));
                         loc_16e7710:
-                        this->i32_30 = ((int32_t)x0);
+                        *(int32_t*)((char*)(arg0) + 0x30) = ((int32_t)x0);
                         nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)x0)), (uint32_t)(((int32_t)x9))); // 0x16e7714
                         if ((nzcv & 2u) == 0u) goto loc_16e7668;
                         loc_16e771c:
@@ -26155,12 +26158,12 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                             }
                         }
                         nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)((((int32_t)x8) - 21)))), (uint32_t)5U); // 0x16e7750
-                        nzcv = (((nzcv & 2u) == 0u)) ? arm64_sub_nzcv32((uint32_t)(((int32_t)(this->u8_44))), (uint32_t)(0U)) : 0x4u; // 0x16e7754
-                        nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(this->i32_30))), (uint32_t)(((int32_t)(this->i32_2c)))); // 0x16e775c
+                        nzcv = (((nzcv & 2u) == 0u)) ? arm64_sub_nzcv32((uint32_t)(((int32_t)(*(uint8_t*)((char*)(arg0) + 0x44)))), (uint32_t)(0U)) : 0x4u; // 0x16e7754
+                        nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x30)))), (uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x2c))))); // 0x16e775c
                         nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)x22)), (uint32_t)29U); // 0x16e7764
-                        x0 = (int64_t)(this->i32_30);
+                        x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
                         x8 = (int64_t)((((nzcv & 4u) == 0u) ? ((int32_t)x27) : ((int32_t)x8)));
-                        x9 = (int64_t)(this->i32_2c);
+                        x9 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x2c));
                         x10 = (int64_t)(((nzcv & 4u) != 0u));
                         x11 = (int64_t)(8);
                         if x10 goto loc_16e7850;
@@ -26194,15 +26197,15 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 }
             }
             loc_16e7850: // loop header
-            this->i32_40 = ((int32_t)x11);
+            *(int32_t*)((char*)(arg0) + 0x40) = ((int32_t)x11);
         }
         return x0;
         loc_16e74f8:
-        this->ptr_18 = (x10 - 16);
-        this->ptr_20 = (*(int64_t*)((char*)(x10) - 0x10) + (*(int32_t*)((char*)(x10) - 0x8) << 1));
-        x0 = (int64_t)((((int32_t)x9) - ((int32_t)(this->i32_28))));
+        *(int64_t*)((char*)(arg0) + 0x18) = (x10 - 16);
+        *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(x10) - 0x10) + (*(int32_t*)((char*)(x10) - 0x8) << 1));
+        x0 = (int64_t)((((int32_t)x9) - ((int32_t)(*(int32_t*)((char*)(arg0) + 0x28)))));
         loc_16e7518:
-        this->i32_30 = ((int32_t)x0);
+        *(int32_t*)((char*)(arg0) + 0x30) = ((int32_t)x0);
         nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)x0)), (uint32_t)(((int32_t)x9))); // 0x16e751c
         if ((nzcv & 2u) != 0u) goto loc_16e74f0;
         goto loc_16e7524;
@@ -26211,12 +26214,12 @@ auto sub_16e7460(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         x23 = (int64_t)(29);
         goto loc_16e757c;
         loc_16e76f0:
-        this->ptr_18 = (x8 - 16);
-        this->ptr_20 = (*(int64_t*)((char*)(x8) - 0x10) + (*(int32_t*)((char*)(x8) - 0x8) << 1));
-        x0 = (int64_t)((((int32_t)x9) - ((int32_t)(this->i32_28))));
+        *(int64_t*)((char*)(arg0) + 0x18) = (x8 - 16);
+        *(int64_t*)((char*)(arg0) + 0x20) = (*(int64_t*)((char*)(x8) - 0x10) + (*(int32_t*)((char*)(x8) - 0x8) << 1));
+        x0 = (int64_t)((((int32_t)x9) - ((int32_t)(*(int32_t*)((char*)(arg0) + 0x28)))));
         goto loc_16e7710;
         loc_16e7848:
-        x0 = (int64_t)(this->i32_30);
+        x0 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
         loc_16e784c:
         x11 = (int64_t)(8);
         goto loc_16e7850;
@@ -34599,15 +34602,15 @@ auto sub_16f2588(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // listing: functions_asm/libPVZ2_16ca164-1704b18.asm
 auto sub_16f25fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x19 = 0, x21 = 0;
-        x19 = (int64_t)((this + 0x88));
-        x21 = (int64_t)(*(int64_t*)((this + 0x88)));
+        x19 = (int64_t)((arg0 + 0x88));
+        x21 = (int64_t)(*(int64_t*)((arg0 + 0x88)));
         if (*(int64_t*)(x19) == x19) {
             loc_16f2620: // loop header
-            x0 = (int64_t)(this->vtable);
+            x0 = (int64_t)(*(int64_t*)(arg0));
             if (x0 != 0) {
                 auto vcall_2_1 = x0->vfunc_3();
             }
-            x0 = (int64_t)(this->ptr_150);
+            x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x150));
             if (x0 != 0) {
                 auto call_4_1 = sub_16eb6e4();
                 x0 = (int64_t)(call_4_1);
@@ -34616,14 +34619,14 @@ auto sub_16f25fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             if (x1 != x19) {
                 loc_16f264c: // loop header
                 x21 = (int64_t)(*(int64_t*)(x1));
-                if ((uint64_t)(this->ptr_d0) <= (uint64_t)(x1)) {
-                    if ((uint64_t)(this->ptr_b0) > (uint64_t)(x1)) {
-                        *(int64_t*)(x1) = this->ptr_a0;
-                        this->ptr_a0 = x1;
+                if ((uint64_t)(*(int64_t*)((char*)(arg0) + 0xd0)) <= (uint64_t)(x1)) {
+                    if ((uint64_t)(*(int64_t*)((char*)(arg0) + 0xb0)) > (uint64_t)(x1)) {
+                        *(int64_t*)(x1) = *(int64_t*)((char*)(arg0) + 0xa0);
+                        *(int64_t*)((char*)(arg0) + 0xa0) = x1;
                         goto loc_16f2688;
                     }
                 }
-                auto vcall_9_1 = ((RtObject*)(this->ptr_c0))->vfunc_4(x1, this->ptr_b8);
+                auto vcall_9_1 = ((RtObject*)(*(int64_t*)((char*)(arg0) + 0xc0)))->vfunc_4(x1, *(int64_t*)((char*)(arg0) + 0xb8));
                 x0 = (int64_t)(vcall_9_1);
                 loc_16f2688:
                 x1 = (int64_t)(x21);

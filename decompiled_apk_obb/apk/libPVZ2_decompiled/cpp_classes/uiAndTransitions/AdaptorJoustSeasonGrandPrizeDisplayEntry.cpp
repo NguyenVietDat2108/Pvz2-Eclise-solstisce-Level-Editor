@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorJoustSeasonGrandPrizeDisplayEntry | VTable: 0x2430720 (102 virtual slots) | type_info 0x2430ae0
+// Class: AdaptorJoustSeasonGrandPrizeDisplayEntry | VTable: 0x2430720 (102 virtual slots) | type_info 0x2430ae0 | sizeof: 0x120 (288 bytes)
 // C++ name: AdaptorJoustSeasonGrandPrizeDisplayEntry
 // Inheritance (RTTI primary bases): AdaptorJoustSeasonGrandPrizeDisplayEntry -> AdaptorJoustSeasonPrizeDisplayEntry -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -17,11 +17,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2585150) = call_1_1;
-            auto call_1_2 = sub_1193ad0();
-            call_1_1->vfunc_8("AdaptorJoustSeasonGrandPrizeDisplayEntry", call_1_2, g_data_0xd89c24);
-            sub_d89c94();
+            auto call_1_2 = AdaptorJoustSeasonPrizeDisplayEntry_getRtClass_0x1193ad0();
+            call_1_1->vfunc_8("AdaptorJoustSeasonGrandPrizeDisplayEntry", call_1_2, &AdaptorJoustSeasonGrandPrizeDisplayEntry_construct_0xd89c24);
+            AdaptorJoustSeasonGrandPrizeDisplayEntry_registerClass_0xd89c94();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
         }
         return x0;
@@ -65,9 +65,41 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xd89c94 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd89b54 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d89c94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorJoustSeasonGrandPrizeDisplayEntry_getRtClass_0xd89b54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585150) = call_1_1;
+            auto call_1_2 = AdaptorJoustSeasonPrizeDisplayEntry_getRtClass_0x1193ad0();
+            call_1_1->vfunc_8("AdaptorJoustSeasonGrandPrizeDisplayEntry", call_1_2, &AdaptorJoustSeasonGrandPrizeDisplayEntry_construct_0xd89c24);
+            AdaptorJoustSeasonGrandPrizeDisplayEntry_registerClass_0xd89c94();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
+        }
+        return x0;
+        // 0xd89b54..0xd89bbc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd89c24 (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto AdaptorJoustSeasonGrandPrizeDisplayEntry_construct_0xd89c24(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(288);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustSeasonGrandPrizeDisplayEntry + 848)), 1, (&vtable_AdaptorJoustSeasonGrandPrizeDisplayEntry + 936));
+        *(uint16_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x114) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorJoustSeasonGrandPrizeDisplayEntry;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        return call_0_1;
+        // 0xd89c24..0xd89c94: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd89c94 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto AdaptorJoustSeasonGrandPrizeDisplayEntry_registerClass_0xd89c94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -84,7 +116,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustSeasonGrandPrizeDisplayEntry");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("AdaptorJoustSeasonGrandPrizeDisplayEntry") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x28) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd89d7c, 288, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustSeasonGrandPrizeDisplayEntry_buildSymbols_0xd89d7c, 288, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -96,56 +128,82 @@ public:
         // 0xd89c94..0xd89d74: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1193ad0 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_1193ad0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258cd00));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258cd00) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorJoustSeasonPrizeDisplayEntry", call_1_2, g_data_0x1193ba0);
-            sub_1193c10();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258cd00));
-        }
-        return x0;
-        // 0x1193ad0..0x1193b38: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1193c10 (232 bytes, 58 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_1193c10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
+    // helper @ 0xd89d7c (412 bytes, 103 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto AdaptorJoustSeasonGrandPrizeDisplayEntry_buildSymbols_0xd89d7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint8_t*)((char*)(call_2_1) + 0x22) = 121;
-                *(uint16_t*)((char*)(call_2_1) + 0x20) = 29300;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustSeasonPrizeDisplayEntry");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("AdaptorJoustSeasonPrizeDisplayEntry") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1193d00, 288, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585150) = call_1_1;
+            auto call_1_2 = AdaptorJoustSeasonPrizeDisplayEntry_getRtClass_0x1193ad0();
+            call_1_1->vfunc_8("AdaptorJoustSeasonGrandPrizeDisplayEntry", call_1_2, &AdaptorJoustSeasonGrandPrizeDisplayEntry_construct_0xd89c24);
+            AdaptorJoustSeasonGrandPrizeDisplayEntry_registerClass_0xd89c94();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585150) = call_3_1;
+            auto call_3_2 = AdaptorJoustSeasonPrizeDisplayEntry_getRtClass_0x1193ad0();
+            call_3_1->vfunc_8("AdaptorJoustSeasonGrandPrizeDisplayEntry", call_3_2, &AdaptorJoustSeasonGrandPrizeDisplayEntry_construct_0xd89c24);
+            AdaptorJoustSeasonGrandPrizeDisplayEntry_registerClass_0xd89c94();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2585150));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_4_1);
+        *(uint8_t*)((char*)(call_4_1) + 0x22) = 121;
+        *(uint16_t*)((char*)(call_4_1) + 0x20) = 29300;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(call_4_1) = *(__int128*)("AdaptorJoustSeasonPrizeDisplayEntry");
+        *(__int128*)((char*)(call_4_1) + 0x10) = *(__int128*)((char*)("AdaptorJoustSeasonPrizeDisplayEntry") + 0x10);
+        *(uint8_t*)((char*)(call_4_1) + 0x23) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x1193c10..0x1193cf8: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xd89d7c..0xd89f18: 103 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1240504 (8 bytes, 2 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xd8a02c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto AdaptorJoustSeasonGrandPrizeDisplayEntry_0xb8_vfunc_0_0xd8a02c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIAdaptor_vfunc_2_0x81c200((this - 184));
+        // 0xd8a02c..0xd8a034: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd8a034 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto AdaptorJoustSeasonGrandPrizeDisplayEntry_0xb8_vfunc_1_0xd8a034(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIAdaptor_vfunc_2_0x81c200((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0xd8a034..0xd8a05c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd8a05c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto AdaptorJoustSeasonGrandPrizeDisplayEntry_0xc0_vfunc_0_0xd8a05c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIAdaptor_vfunc_2_0x81c200((this - 192));
+        // 0xd8a05c..0xd8a064: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd8a064 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto AdaptorJoustSeasonGrandPrizeDisplayEntry_0xc0_vfunc_1_0xd8a064(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIAdaptor_vfunc_2_0x81c200((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0xd8a064..0xd8a08c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1240504 (8 bytes, 2 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_1240504(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return *(uint8_t*)((char*)(arg0) + 0x3dc);

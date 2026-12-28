@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: RegeneratingShield | VTable: 0x24d64e8 (18 virtual slots) | type_info 0x24d6580
+// Class: RegeneratingShield | VTable: 0x24d64e8 (18 virtual slots) | type_info 0x24d6580 | sizeof: 0x38 (56 bytes)
 // C++ name: RegeneratingShield
 // Inheritance (RTTI primary bases): RegeneratingShield -> Shield -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,16 +8,21 @@
 
 class RegeneratingShield : public Shield {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int32_t i32_18; // +0x18
-    int32_t i32_1c; // +0x1c
-    int32_t i32_30; // +0x30
-    uint8_t u8_34; // +0x34
+    // Member Fields (9 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_animRig; // +0x10 (Shield :: RtWeakPtr<PlantAnimRig_Shielded>)
+    float m_hitpoints; // +0x18 (Shield :: float, default=0)
+    int64_t m_props; // +0x1c (Shield :: ShieldProps, default={"Hitpoints":0})
+    int32_t m_damageIndex; // +0x24 (Shield :: long, default=-1)
+    float m_regenerationDPS; // +0x28 (RegeneratingShield :: float, default=0)
+    float m_regenerationDelay; // +0x2c (RegeneratingShield :: float, default=0)
+    float m_lastDamageTime; // +0x30 (RegeneratingShield :: float)
+    bool m_shieldActive; // +0x34 (RegeneratingShield :: bool, default=false)
 
     // vtable[0] @ 0x143b6b4 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_143b604(this);
+        return RegeneratingShield_getRtClass_0x143b604(this);
         // 0x143b6b4..0x143b6b8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -42,12 +47,12 @@ public:
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0;
-        this->i32_18 = ((int32_t)(this->i32_1c));
+        this->m_hitpoints = std::bit_cast<float>((int32_t)(((int32_t)(this->m_props))));
         auto call_0_1 = sub_143b0c8(this);
         x0 = (int64_t)(call_0_1);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->u8_34 = 1;
-        this->i32_30 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        this->m_shieldActive = 1;
+        this->m_lastDamageTime = ((TimeMgr*)(x20))->m_curTime;
         return x0;
         // 0x143bbd0..0x143bc48: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -55,9 +60,9 @@ public:
     // vtable[14] @ 0x143bc48 (40 bytes, 10 instructions)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_18 = 0;
+        this->m_hitpoints = std::bit_cast<float>((int32_t)(0));
         auto call_0_1 = sub_143b0c8(this);
-        this->u8_34 = 0;
+        this->m_shieldActive = 0;
         return call_0_1;
         // 0x143bc48..0x143bc70: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -66,11 +71,11 @@ public:
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     virtual auto vfunc_15(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0;
-        this->f32_18 = (this->f32_18 - farg0);
-        auto call_0_1 = sub_143b0c8(this, (this->f32_18 - farg0), this->f32_18);
+        this->m_hitpoints = (this->m_hitpoints - farg0);
+        auto call_0_1 = sub_143b0c8(this, (this->m_hitpoints - farg0), this->m_hitpoints);
         x0 = (int64_t)(call_0_1);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_30 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        this->m_lastDamageTime = ((TimeMgr*)(x20))->m_curTime;
         return x0;
         // 0x143bc70..0x143bce4: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -81,7 +86,7 @@ public:
         int64_t x0 = 0, x20 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_30 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        this->m_lastDamageTime = ((TimeMgr*)(x20))->m_curTime;
         return x0;
         // 0x143bce4..0x143bd48: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -92,46 +97,12 @@ public:
         int64_t x0 = 0, x20 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_30 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        this->m_lastDamageTime = ((TimeMgr*)(x20))->m_curTime;
         return x0;
         // 0x143bd48..0x143bdac: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x143a9b8 (304 bytes, 76 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_143a9b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ShieldProps";
-                x0->vfunc_5(sp, g_data_0x143aaf0, 8, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                local_0 = 12;
-                local_10 = 0;
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x143abc4, 40, 0);
-                x0 = (int64_t)(vcall_6_1);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0x143a9b8..0x143aae8: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
     // helper @ 0x143b0c8 (360 bytes, 90 instructions, role=helper_d1, classCallers=6)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     static auto sub_143b0c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -168,36 +139,52 @@ public:
         // 0x143b0c8..0x143b230: 90 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 16 basic blocks (2 unwind)
     }
 
-    // helper @ 0x143b604 (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x143b604 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_143b604(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto RegeneratingShield_getRtClass_0x143b604(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2594a20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2594a20) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2594a18));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xa18) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("Shield", call_2_2, g_data_0x143a944);
-                sub_143a9b8();
+                auto call_2_2 = GameObject_getRtClass_0x8add74();
+                call_2_1->vfunc_8("Shield", call_2_2, &Shield_construct_0x143a944);
+                ShieldProps_registerClass_0x143a9b8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xa18));
             }
-            ((auto(*)(...))(x22))(x19, "RegeneratingShield", x2, g_data_0x143b6b8);
-            sub_143b744();
+            ((auto(*)(...))(x22))(x19, "RegeneratingShield", x2, &RegeneratingShield_construct_0x143b6b8);
+            RegeneratingShield_registerClass_0x143b744();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2594a20));
         }
         return x0;
         // 0x143b604..0x143b6b4: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x143b744 (200 bytes, 50 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x143b6b8 (140 bytes, 35 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_143b744(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto RegeneratingShield_construct_0x143b6b8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_Shield;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(double*)((char*)(call_0_1) + 0x18) = 0.0f;
+        *(double*)((char*)(call_0_1) + 0x20) = simd_splat_imm(0xffffffff00000000);
+        *(double*)((char*)(call_0_1) + 0x28) = 0.0f;
+        *(int64_t*)(call_0_1) = &vtable_RegeneratingShield;
+        *(uint8_t*)((char*)(call_0_1) + 0x34) = 0;
+        return call_0_1;
+        // 0x143b6b8..0x143b744: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x143b744 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto RegeneratingShield_registerClass_0x143b744(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -206,12 +193,47 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "RegeneratingShield";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x143b814, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &RegeneratingShield_buildSymbols_0x143b814, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x143b744..0x143b80c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x143b814 (692 bytes, 173 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto RegeneratingShield_buildSymbols_0x143b814(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        auto call_0_1 = RegeneratingShield_getRtClass_0x143b604(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = RegeneratingShield_getRtClass_0x143b604();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        local_0 = 12;
+        local_10 = 0;
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_0 = "m_regenerationDPS";
+        auto vcall_2_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 40, vcall_2_2);
+        sso_0 = "m_regenerationDelay";
+        auto vcall_4_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 44, vcall_4_1);
+        sso_0 = "m_lastDamageTime";
+        auto vcall_6_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 48, vcall_6_1);
+        sso_0 = "m_shieldActive";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 52, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0x143b814..0x143bac8: 173 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 19 basic blocks (3 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24d64e8) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BeghouledSeedBankProperties | VTable: 0x2499d18 (20 virtual slots) | type_info 0x2499dc0
+// Class: BeghouledSeedBankProperties | VTable: 0x2499d18 (20 virtual slots) | type_info 0x2499dc0 | sizeof: 0x138 (312 bytes)
 // C++ name: BeghouledSeedBankProperties
 // Inheritance (RTTI primary bases): BeghouledSeedBankProperties -> SeedBankProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,14 +8,30 @@
 
 class BeghouledSeedBankProperties : public SeedBankProperties {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_88; // +0x88
-    int64_t ptr_90; // +0x90
+    // Member Fields (18 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int32_t SelectionMethod; // +0x7c (SeedBankProperties :: SeedBankSelectionMethod, default="beghouled")
+    bool AlwaysUseChooser; // +0x80 (SeedBankProperties :: bool, default=false)
+    int64_t PresetPlantList; // +0x88 (SeedBankProperties :: std::vector<PresetPlantEntry>, default=[])
+    int64_t PresetPlantList_end; // +0x90 (SeedBankProperties::PresetPlantList.__end_ :: int64_t)
+    int64_t PresetPlantCostumeList; // +0xa0 (SeedBankProperties :: std::vector<PresetPlantCostumeEntry>, default=[])
+    int64_t BeghouledUpgradeList; // +0xb8 (SeedBankProperties :: std::vector<std::string>, default=[])
+    int64_t SuggestPlantList; // +0xd0 (SeedBankProperties :: std::vector<std::vector<std::string>>, default=[])
+    int64_t PlantIncludeList; // +0xe8 (SeedBankProperties :: std::vector<std::string>, default=[])
+    int64_t PlantExcludeList; // +0x100 (SeedBankProperties :: std::vector<std::string>, default=[])
+    void* ExcludeListLiftedBy; // +0x118 (SeedBankProperties :: std::string, default="")
+    bool ExcludeListSunProducers; // +0x130 (SeedBankProperties :: bool, default=false)
+    int32_t OverrideSeedSlotsCount; // +0x134 (SeedBankProperties :: long, default=0)
 
     // vtable[0] @ 0x1132bb0 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1132b00(this);
+        return BeghouledSeedBankProperties_getRtClass_0x1132b00(this);
         // 0x1132bb0..0x1132bb4: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -43,9 +59,9 @@ public:
         x0 = (int64_t)(call_0_1);
         x19 = (int64_t)(arg1);
         x20 = (int64_t)(this);
-        x26 = (int64_t)(this->ptr_88);
-        x27 = (int64_t)(this->ptr_90);
-        if (x20->ptr_88 != x20->ptr_90) {
+        x26 = (int64_t)(this->PresetPlantList);
+        x27 = (int64_t)(this->PresetPlantList_end);
+        if (x20->PresetPlantList != x20->PresetPlantList_end) {
             x24 = (int64_t)((&local_20 | 1));
             x25 = (int64_t)(&vtable_ObjectTypeDirectory_PlantType);
             do {
@@ -191,11 +207,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258bc38));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258bc38) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("SeedBankModule", call_1_2, g_data_0x1133350);
-            sub_1133390();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("SeedBankModule", call_1_2, &SeedBankModule_construct_0x1133350);
+            SeedBankModule_registerClass_0x1133390();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258bc38));
         }
         return x0;
@@ -210,261 +226,50 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1130674 (1720 bytes, 430 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x1132b00 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_1130674(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0;
-        int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
-        local_20 = 12;
-        local_25 = 27745;
-        local_28 = 0;
-        local_30 = 0;
-        local_8 = 0;
-        local_10 = 0;
-        local_18 = 0;
-        local_21 = 0x6d726f6e;
-        local_27 = 0;
-        local_38 = 0;
-        sub_5baa34(&local_8, &local_20);
-        if (((local_20) & 1) != 0) {
-            operator_delete@plt(local_30);
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_30 = 0;
-        local_20 = 18;
-        local_29 = 100;
-        local_38 = 1;
-        x8 = (int64_t)(local_10);
-        x19 = (int64_t)(*(int64_t*)("beghouled"));
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 16;
-        local_30 = 0;
-        local_21 = 0x726f7965766e6f63;
-        local_29 = 0;
-        local_38 = 2;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        auto call_10_1 = sub_1624024();
-        if (call_10_1 != 0) {
-            auto call_11_1 = sub_162413c();
-            x0 = (int64_t)(call_11_1);
-            if (x0 != 0) {
-                std::string sso_20 = "SeedBankType";
-                x0->vfunc_6(&sso_20, &local_8, 0);
-            }
-        }
-        if (x21 != 0) {
-            x8 = (int64_t)(local_10);
-            if (x8 != x21) {
-                x22 = (int64_t)(x8);
-                do {
-                    x22 = (int64_t)((x22 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x22))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x22);
-                } while (x21 != x8);
-                x0 = (int64_t)(local_8);
-                goto loc_1130898;
-            }
-            x0 = (int64_t)(x21);
-            loc_1130898:
-            operator_delete@plt(x0);
-        }
-        local_8 = 0;
-        local_10 = 0;
-        local_18 = 0;
-        local_28 = 0;
-        local_30 = 0;
-        local_20 = 12;
-        local_25 = 29797;
-        local_21 = 0x73657270;
-        local_27 = 0;
-        local_38 = 0;
-        sub_5baa34(&local_8, &local_20);
-        if (((local_20) & 1) != 0) {
-            operator_delete@plt(local_30);
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 14;
-        local_21 = 0x7265736f6f6863;
-        local_30 = 0;
-        local_38 = 1;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 18;
-        local_30 = 0;
-        local_29 = 100;
-        local_38 = 2;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        auto call_33_1 = sub_1624024();
-        if (call_33_1 != 0) {
-            auto call_34_1 = sub_162413c();
-            x19 = (int64_t)(call_34_1);
-            if (x19 != 0) {
-                local_20 = 0;
-                local_28 = 0;
-                local_30 = 0;
-                auto call_35_1 = operator_new@plt(32);
-                local_30 = (int64_t)(call_35_1);
-                *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_35_1) + 0xf) = *(int64_t*)((char*)("SeedBankSelectionMethod") + 0xf);
-                *(__int128*)(call_35_1) = *(__int128*)("SeedBankSelectionMethod");
-                *(uint8_t*)((char*)(call_35_1) + 0x17) = 0;
-                x19->vfunc_6(&local_20, &local_8, 0);
-                if (((local_20) & 1) != 0) {
-                    operator_delete@plt(local_30);
-                }
-            }
-        }
-        if (x19 != 0) {
-            x8 = (int64_t)(local_10);
-            if (x8 != x19) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x19 != x8);
-                x0 = (int64_t)(local_8);
-                goto loc_1130aa8;
-            }
-            x0 = (int64_t)(x19);
-            loc_1130aa8:
-            operator_delete@plt(x0);
-        }
-        auto call_46_1 = sub_1624024();
-        if (call_46_1 != 0) {
-            auto call_47_1 = sub_162413c();
-            x0 = (int64_t)(call_47_1);
-            if (x0 != 0) {
-                sso_20 = "PresetPlantEntry";
-                x0->vfunc_5(&sso_20, g_data_0x1130d34, 32, 0);
-            }
-        }
-        auto call_50_1 = sub_1624024();
-        if (call_50_1 != 0) {
-            auto call_51_1 = sub_162413c();
-            x19 = (int64_t)(call_51_1);
-            if (x19 != 0) {
-                auto call_52_1 = operator_new@plt(32);
-                local_30 = (int64_t)(call_52_1);
-                *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_52_1) + 0xf) = *(int64_t*)((char*)("PresetPlantCostumeEntry") + 0xf);
-                *(__int128*)(call_52_1) = *(__int128*)("PresetPlantCostumeEntry");
-                *(uint8_t*)((char*)(call_52_1) + 0x17) = 0;
-                x19->vfunc_5(&local_20, g_data_0x1130e94, 32, 0);
-                if (((local_20) & 1) != 0) {
-                    operator_delete@plt(local_30);
-                }
-            }
-        }
-        auto call_54_1 = sub_1624024();
-        x0 = (int64_t)(call_54_1);
-        if (x0 != 0) {
-            auto call_55_1 = sub_162413c();
-            x0 = (int64_t)(call_55_1);
-            if (x0 != 0) {
-                sso_20 = "SeedBankProperties";
-                auto vcall_56_1 = x0->vfunc_5(&sso_20, g_data_0x1130ff8, 312, 0);
-                x0 = (int64_t)(vcall_56_1);
-            }
-        }
-        return x0;
-        // 0x1130674..0x1130d2c: 430 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 20 stack-frame save/restore/adjust; 97 basic blocks (9 unwind)
-    }
-
-    // helper @ 0x1132b00 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    auto sub_1132b00(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto BeghouledSeedBankProperties_getRtClass_0x1132b00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258bc30));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258bc30) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x258bc20));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xc20) = call_2_1;
-                auto call_2_2 = sub_11c7604();
-                call_2_1->vfunc_8("SeedBankProperties", call_2_2, g_data_0x1130600);
-                sub_1130674();
+                auto call_2_2 = LevelModuleProperties_getRtClass_0x11c7604();
+                call_2_1->vfunc_8("SeedBankProperties", call_2_2, &SeedBankProperties_construct_0x1130600);
+                SeedBankProperties_registerClass_0x1130674();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xc20));
             }
-            ((auto(*)(...))(x22))(x19, "BeghouledSeedBankProperties", x2, g_data_0x1132bb4);
-            sub_1132c24();
+            ((auto(*)(...))(x22))(x19, "BeghouledSeedBankProperties", x2, &BeghouledSeedBankProperties_construct_0x1132bb4);
+            BeghouledSeedBankProperties_registerClass_0x1132c24();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258bc30));
         }
         return x0;
         // 0x1132b00..0x1132bb0: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1132c24 (224 bytes, 56 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x1132bb4 (112 bytes, 28 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_1132c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto BeghouledSeedBankProperties_construct_0x1132bb4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(312);
+        sub_5f5ad8();
+        *(uint8_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x134) = 0;
+        memset@plt((call_0_1 + 136), 0, 169);
+        *(int64_t*)(call_0_1) = &vtable_BeghouledSeedBankProperties;
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 2;
+        return call_0_1;
+        // 0x1132bb4..0x1132c24: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1132c24 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto BeghouledSeedBankProperties_registerClass_0x1132c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -480,7 +285,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("BeghouledSeedBankProperties") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("BeghouledSeedBankProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1132d0c, 312, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &BeghouledSeedBankProperties_buildSymbols_0x1132d0c, 312, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -490,6 +295,24 @@ public:
         }
         return x0;
         // 0x1132c24..0x1132d04: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1132d0c (252 bytes, 63 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto BeghouledSeedBankProperties_buildSymbols_0x1132d0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = BeghouledSeedBankProperties_getRtClass_0x1132b00(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = BeghouledSeedBankProperties_getRtClass_0x1132b00();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "SeedBankProperties";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x1132d0c..0x1132e08: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (20 slots of 0x2499d18) ---

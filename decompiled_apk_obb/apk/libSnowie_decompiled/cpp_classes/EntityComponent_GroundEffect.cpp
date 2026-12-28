@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: EntityComponent_GroundEffect | VTable: 0x0d2ea0 (7 virtual slots) | type_info 0x0d2ed8
+// Class: EntityComponent_GroundEffect | VTable: 0x0d2ea0 (7 virtual slots) | type_info 0x0d2ed8 | sizeof: 0x18 (24 bytes)
 // C++ name: EntityComponent_GroundEffect
 // Inheritance (RTTI primary bases): EntityComponent_GroundEffect -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,10 @@
 
 class EntityComponent_GroundEffect : public Sexy_RtObject {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    int32_t m_type; // +0xc (EntityComponent_GroundEffect :: GroundEffectType, default=-1)
+    uint64_t m_effect; // +0x10 (EntityComponent_GroundEffect :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x048f08 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

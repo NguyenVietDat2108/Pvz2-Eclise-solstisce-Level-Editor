@@ -31,6 +31,25 @@ public:
         // 0x19bf4b0..0x19bf4b4: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x19bf4b4 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // symbol: _ZTv0_n24_N2EA6Nimble15SocialConnector29NimbleCppLineConnectorServiceD1Ev (EA::Nimble::SocialConnector::NimbleCppLineConnectorService::NimbleCppLineConnectorService_dtor)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppLineConnectorService_NimbleCppLineConnectorService_dtor_0x19bf4b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        __builtin_trap();
+        return;
+        // 0x19bf4b4..0x19bf4b8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19bf4b8 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // symbol: _ZTv0_n24_N2EA6Nimble15SocialConnector29NimbleCppLineConnectorServiceD0Ev (EA::Nimble::SocialConnector::NimbleCppLineConnectorService::NimbleCppLineConnectorService_dtor)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppLineConnectorService_NimbleCppLineConnectorService_dtor_0x19bf4b8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        __builtin_trap();
+        return;
+        // 0x19bf4b8..0x19bf4bc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (4 slots of 0x24fbb78) ---
     //   [0] __cxa_pure_virtual (imported)  own or inherited (primary base outside this module); introduced by EA::Nimble::SocialConnector::NimbleCppLineConnectorService
     //   [1] __cxa_pure_virtual (imported)  own or inherited (primary base outside this module); introduced by EA::Nimble::SocialConnector::NimbleCppLineConnectorService

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DailyActivitiesQuest | VTable: 0x248a050 (43 virtual slots) | type_info 0x248a1b0
+// Class: DailyActivitiesQuest | VTable: 0x248a050 (43 virtual slots) | type_info 0x248a1b0 | sizeof: 0x80 (128 bytes)
 // C++ name: DailyActivitiesQuest
 // Inheritance (RTTI primary bases): DailyActivitiesQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,16 @@
 
 class DailyActivitiesQuest : public Quest {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_8; // +0x8
+    // Member Fields (9 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0x105e708 (104 bytes, 26 instructions)
     // strings: ["DailyActivitiesQuest"]
@@ -18,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2589638) = call_1_1;
-            auto call_1_2 = sub_1314120();
-            call_1_1->vfunc_8("DailyActivitiesQuest", call_1_2, g_data_0x105e770);
-            sub_105e7c0();
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("DailyActivitiesQuest", call_1_2, &DailyActivitiesQuest_construct_0x105e770);
+            DailyActivitiesQuest_registerClass_0x105e7c0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
         }
         return x0;
@@ -51,7 +59,7 @@ public:
         sub_14d90fc(sp, arg2);
         Quest_vfunc_16_0x13151c8(this, arg1, sp);
         auto call_0_3 = RtWeakPtr_Reset_0x14d9154(sp);
-        this->i32_8 = 1;
+        this->Status = 1;
         x0 = (int64_t)(call_0_3);
         return x0;
         // 0x105ea18..0x105eaa8: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -81,17 +89,17 @@ public:
             sub_cce944(&local_8, (call_2_1 + 8));
             if (x20 == x26) goto loc_105f000;
             x19 = 0;
-            x22 = (int64_t)(g_data_0x105e770);
+            x22 = (int64_t)(&DailyActivitiesQuest_construct_0x105e770);
             do {
                 x23 = (int64_t)RtWeakPtr_Resolve(x20);
                 if (x23 != 0) {
                     x28 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x23)) + 0x20));
                     if (*(int64_t*)((char*)(x27) + 0x638) == 0) {
-                        auto call_10_1 = sub_163a068();
+                        auto call_10_1 = RtClass_construct_0x163a068();
                         *(int64_t*)((char*)(x27) + 0x638) = call_10_1;
-                        auto call_10_2 = sub_1314120();
+                        auto call_10_2 = Quest_getRtClass_0x1314120();
                         call_10_1->vfunc_8("DailyActivitiesQuest", call_10_2, x22);
-                        sub_105e7c0();
+                        DailyActivitiesQuest_registerClass_0x105e7c0();
                         x21 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_10_1)) + 0x40));
                     }
                     auto vcall_11_1 = ((auto(*)(...))(x28))(x23);
@@ -152,17 +160,17 @@ public:
             sub_cce944(&local_8, (call_2_1 + 8));
             if (x20 == x26) goto loc_105f2b4;
             x19 = 0;
-            x22 = (int64_t)(g_data_0x105e770);
+            x22 = (int64_t)(&DailyActivitiesQuest_construct_0x105e770);
             do {
                 x23 = (int64_t)RtWeakPtr_Resolve(x20);
                 if (x23 != 0) {
                     x28 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x23)) + 0x20));
                     if (*(int64_t*)((char*)(x27) + 0x638) == 0) {
-                        auto call_10_1 = sub_163a068();
+                        auto call_10_1 = RtClass_construct_0x163a068();
                         *(int64_t*)((char*)(x27) + 0x638) = call_10_1;
-                        auto call_10_2 = sub_1314120();
+                        auto call_10_2 = Quest_getRtClass_0x1314120();
                         call_10_1->vfunc_8("DailyActivitiesQuest", call_10_2, x22);
-                        sub_105e7c0();
+                        DailyActivitiesQuest_registerClass_0x105e7c0();
                         x21 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_10_1)) + 0x40));
                     }
                     auto vcall_11_1 = ((auto(*)(...))(x28))(x23);
@@ -250,7 +258,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xcce944 (256 bytes, 64 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xcce944 (256 bytes, 64 instructions, role=helper_d1, classCallers=54)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
     static auto sub_cce944(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -287,7 +295,7 @@ public:
         // 0xcce944..0xccea44: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0xd72814 (224 bytes, 56 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xd72814 (224 bytes, 56 instructions, role=helper_d1, classCallers=82)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
     static auto sub_d72814(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
@@ -300,9 +308,36 @@ public:
         // 0xd72814..0xd728f4: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (2 unwind)
     }
 
-    // helper @ 0x105e7c0 (204 bytes, 51 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x105e6a0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_105e7c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DailyActivitiesQuest_getRtClass_0x105e6a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589638) = call_1_1;
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("DailyActivitiesQuest", call_1_2, &DailyActivitiesQuest_construct_0x105e770);
+            DailyActivitiesQuest_registerClass_0x105e7c0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
+        }
+        return x0;
+        // 0x105e6a0..0x105e708: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x105e770 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto DailyActivitiesQuest_construct_0x105e770(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5d632c();
+        *(int64_t*)(call_0_1) = &vtable_DailyActivitiesQuest;
+        return call_0_1;
+        // 0x105e770..0x105e7c0: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x105e7c0 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto DailyActivitiesQuest_registerClass_0x105e7c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -311,12 +346,52 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "DailyActivitiesQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x105e894, 128, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DailyActivitiesQuest_buildSymbols_0x105e894, 128, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x105e7c0..0x105e88c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x105e894 (388 bytes, 97 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto DailyActivitiesQuest_buildSymbols_0x105e894(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589638) = call_1_1;
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("DailyActivitiesQuest", call_1_2, &DailyActivitiesQuest_construct_0x105e770);
+            DailyActivitiesQuest_registerClass_0x105e7c0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589638) = call_3_1;
+            auto call_3_2 = Quest_getRtClass_0x1314120();
+            call_3_1->vfunc_8("DailyActivitiesQuest", call_3_2, &DailyActivitiesQuest_construct_0x105e770);
+            DailyActivitiesQuest_registerClass_0x105e7c0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2589638));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 10;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x105e894..0x105ea18: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x105eaac (816 bytes, 204 instructions, role=helper_d1, classCallers=1)
@@ -332,17 +407,17 @@ public:
             sub_cce944(&local_8, (call_2_1 + 8));
             if (x19 == x25) goto loc_105ecd4;
             x20 = (int64_t)("DailyActivitiesQuest");
-            x21 = (int64_t)(g_data_0x105e770);
+            x21 = (int64_t)(&DailyActivitiesQuest_construct_0x105e770);
             do {
                 x22 = (int64_t)RtWeakPtr_Resolve(x19);
                 if (x22 != 0) {
                     x27 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x22)) + 0x20));
                     if (*(int64_t*)((char*)(x26) + 0x638) == 0) {
-                        auto call_10_1 = sub_163a068();
+                        auto call_10_1 = RtClass_construct_0x163a068();
                         *(int64_t*)((char*)(x26) + 0x638) = call_10_1;
-                        auto call_10_2 = sub_1314120();
+                        auto call_10_2 = Quest_getRtClass_0x1314120();
                         call_10_1->vfunc_8(x20, call_10_2, x21);
-                        sub_105e7c0();
+                        DailyActivitiesQuest_registerClass_0x105e7c0();
                     }
                     auto vcall_11_1 = ((auto(*)(...))(x27))(x22);
                     if (((vcall_11_1) & 1) != 0) goto loc_105ec94;
@@ -393,6 +468,31 @@ public:
         if (x19 != 0) goto loc_105ecdc;
         goto loc_105ed10;
         // 0x105eaac..0x105eddc: 204 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 24 stack-frame save/restore/adjust; 54 basic blocks (6 unwind)
+    }
+
+    // helper @ 0x105f43c (16 bytes, 4 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto sub_105f43c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(arg0);
+        if (x0 != arg1) {
+            return sub_13156d0();
+        }
+        return x0;
+        // 0x105f43c..0x105f44c: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x105f4b0 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto sub_105f4b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x105f4b0..0x105f4cc: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (43 slots of 0x248a050) ---

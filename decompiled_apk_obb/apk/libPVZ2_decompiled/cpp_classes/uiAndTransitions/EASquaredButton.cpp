@@ -11,7 +11,8 @@
 
 class EASquaredButton : public PVZ2UIButton {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (3 RtClass / accessed offsets):
+    int64_t ptr_148; // +0x148
     int64_t ptr_180; // +0x180
     int64_t ptr_2c8; // +0x2c8
 
@@ -43,6 +44,67 @@ public:
     }
 
     // vtable[104] -> __cxa_pure_virtual (imported function, no body in this module)
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x8f4f28 (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto EASquaredButton_0x180_vfunc_0_0x8f4f28(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 384)) = &vtable_EASquaredButton;
+        this->vtable = (&vtable_EASquaredButton + 872);
+        this->ptr_148 = (&vtable_EASquaredButton + 912);
+        sub_96cad4(*(int64_t*)(0x2513070), (this - 384));
+        return PVZ2UIButton_vfunc_2_0x12ba2a4((this - 384));
+        // 0x8f4f28..0x8f4f90: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8f4f90 (108 bytes, 27 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto EASquaredButton_0x2c8_vfunc_0_0x8f4f90(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 712)) = &vtable_EASquaredButton;
+        *(int64_t*)((this - 328)) = (&vtable_EASquaredButton + 872);
+        this->vtable = (&vtable_EASquaredButton + 912);
+        sub_96cad4(*(int64_t*)(0x2513070), (this - 712));
+        return PVZ2UIButton_vfunc_2_0x12ba2a4((this - 712));
+        // 0x8f4f90..0x8f4ffc: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8f5000 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto EASquaredButton_0x180_vfunc_1_0x8f5000(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        __builtin_trap();
+        return;
+        // 0x8f5000..0x8f5004: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8f5004 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto EASquaredButton_0x2c8_vfunc_1_0x8f5004(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        __builtin_trap();
+        return;
+        // 0x8f5004..0x8f5008: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12ba8f8 (92 bytes, 23 instructions, role=secondary_vtable, classCallers=8)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto ProfilesListEntry_0x180_vfunc_2_0x12ba8f8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x8 = 0, x9 = 0, x19 = 0;
+        x0 = (int64_t)(this);
+        if (*(int64_t*)((x0 - 352)) != 0) {
+            auto call_1_1 = sub_1482b60(((x0 - 384) + 384));
+            x8 = (int64_t)(*(int64_t*)((char*)((x0 - 384)) + 0x20));
+            x9 = (int64_t)(*(int64_t*)(*(int64_t*)((char*)((x0 - 384)) + 0x20)));
+            x19 = (int64_t)((x0 - 384));
+            if (((call_1_1) & 1) == 0) goto loc_12ba93c;
+            x2 = (int64_t)(*(int64_t*)((char*)(x9) + 0x70));
+            goto loc_12ba940;
+        }
+        return x0;
+        loc_12ba93c:
+        x2 = (int64_t)(*(int64_t*)((char*)(x9) + 0x78));
+        loc_12ba940:
+        return ((auto(*)(...))(x2))(x8, x19);
+        // 0x12ba8f8..0x12ba954: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
 
     // --- Complete Virtual Slot Table (105 slots of 0x23ad4d0) ---
     //   [0] 0x14cbab4  inherited, implemented by Sexy::Widget; introduced by Sexy::RtObject

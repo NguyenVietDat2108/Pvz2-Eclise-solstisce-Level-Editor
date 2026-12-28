@@ -16,6 +16,7 @@ import { destroyGridItemWithEffects, shatterSurfboardAt } from "../gridItems/Gri
 import { isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
+import { cppBeginBleedingOut, cppBeginDieClip, cppBeginPlantify, cppStepBleedingOut } from "./ZombieCppDeathBridge.mjs";
 
 // ZombieDarkKing::vfunc_51 @ 0xafae10 / vfunc_52 @ 0xafaaf4: the peasant to knight is a ValidKnightTargets zombie of
 // either side, in the KnightingAreaX x KnightingAreaY cells ending at the king's cell, that is not sunbeaned (condition
@@ -393,6 +394,14 @@ export function stepZombies(sim, dt, ch, caches) {
   for (let i = sim.zombies.length - 1; i >= 0; i--) {
     const z = sim.zombies[i];
     if (!z) continue;
+    // sub_8aeb28 (0x8aeb28): a zombie the C++ core marked as destroyed leaves the board on this frame
+    if (z.m_isBeingDestroyed) {
+      // The listeners of the death event (Zombie::vfunc_74) keep the kill bookkeeping in the game; the sandbox keeps
+      // it in _dropZombieLootAndScoreOnce, so a zombie removed at once still drops its loot and counts.
+      if (typeof sim._dropZombieLootAndScoreOnce === "function") sim._dropZombieLootAndScoreOnce(z);
+      sim.zombies.splice(i, 1);
+      continue;
+    }
     if (z.hp > 0 && !z.bleedingOut && typeof sim._w5c_runZombieAnimEvents === "function" && sim._w5c_runZombieAnimEvents(z)) continue;
     const zm = getZombieMeta(sim, z);
     const zChain = (zm && zm.classChain) || [];
@@ -854,9 +863,11 @@ export function stepZombies(sim, dt, ch, caches) {
         : { y: deathY };
 
       // Zombie::Die (0xc48678: tbnz w8, #13) -> Zombie::vfunc_150/151 (0xc5369c, 0xc53778):
-      // Spore-shroom shrink-to-zero death state precedes ash, electrocute, and headless bleed-out.
-      if (z._sporeShrinkSpec) {
-        // Zombie::vfunc_150 (0xc5369c -> sub_c47e24): pop off remaining head on fatal PlantSporeshroom conversion
+     // Spore-shroom shrink-to-zero death state precedes ash, electrocute, and headless bleed-out.
+     if (z._sporeShrinkSpec) {
+        // C++ core (?engine=cpp): the plantify state of the ported Zombie (vfunc_150) starts with the old shrink
+        cppBeginPlantify(z);
+       // Zombie::vfunc_150 (0xc5369c -> sub_c47e24): pop off remaining head on fatal PlantSporeshroom conversion
         if (!noLimbs && !z.headDropped && !z.skipHeadDropState && !z.keepHeadOnDie && !isGargZ) {
           z.headDropped = true;
           spawnPartDropGuaranteed(sim, z, "head");
@@ -1047,6 +1058,8 @@ export function stepZombies(sim, dt, ch, caches) {
             spawnPartDropGuaranteed(sim, z, "head");
           }
           clearZombieFatalHeadDropConditions(sim, z, false);
+          // C++ core (?engine=cpp): the bleeding-out state of the ported Zombie (vfunc_129) starts with the old bleed-out
+          cppBeginBleedingOut(z);
           if (Array.isArray(z.armors) && z.armors.length > 0) {
             let hadDroppableArmor = false;
             for (const ar of z.armors) {
@@ -1066,8 +1079,10 @@ export function stepZombies(sim, dt, ch, caches) {
           }
         }
 
-        tickZombieConditions(sim, z, dt, false);
-        const bleedCondSpd = sim._getZombieConditionSpeedFactor(z);
+       tickZombieConditions(sim, z, dt, false);
+       const bleedCondSpd = sim._getZombieConditionSpeedFactor(z);
+        // C++ core (?engine=cpp): the ported bleeding-out update (vfunc_130 -> vfunc_77 -> sub_c48338 -> vfunc_74)
+        cppStepBleedingOut(z, dt, bleedCondSpd);
         if (bleedCondSpd > 0) {
           z.animClock = (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0)) + dt * bleedCondSpd;
           if (!z.isStationaryActor && (z.speed || 0) > 0) {
@@ -1139,6 +1154,10 @@ export function stepZombies(sim, dt, ch, caches) {
         ? rigApi.selectZombieDieClip(sim, z, pam)
         : ((rigApi && pam && rigApi.firstExistingClip && rigApi.firstExistingClip(pam, ["die", "death"])) || "die");
       const dieDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, dieKey, 1.833) : 1.833;
+      // C++ core (?engine=cpp): the ported die state starts its clip (vfunc_133 -> vfunc_197: loot, conditions,
+     // ZombieAnimRig::vfunc_37 clip, SoundOnDeath); this entry plays the clip the core selected
+      // ZombieAnimRig::vfunc_37 clip, SoundOnDeath); the entry keeps drawing the clip the old runtime selected per class
+      cppBeginDieClip(z);
       // ZombieChicken::vfunc_185 (0xae7994) skips vfunc_204(0) (0xae79e8) Play_Bird_Explo in ZS_Electrocute (state 5 / isZapDeath, sub_c3e43c @ 0xc3e43c)
       if (dieKey === "feather_burst" && !isZapDeath && typeof sim._playSfx === "function") sim._playSfx("Play_Bird_Explo");
       const preservedChill = Math.max(0, Number(z.chillTimer || 0));
@@ -1198,9 +1217,9 @@ export function stepZombies(sim, dt, ch, caches) {
         healerStaffCol: typeof z._pendingHealerStaffCol === "number" ? z._pendingHealerStaffCol : 0,
         healerStaffRow: typeof z._pendingHealerStaffRow === "number" ? z._pendingHealerStaffRow : deathRow,
         animClock: typeof z.animClock === "number" ? z.animClock : (sim.animTime + (z.animOffset || 0)),
-        row: deathRow,
-        dieKey,
-        hp: 0,
+       row: deathRow,
+       dieKey,
+       hp: 0,
         armorHp: 0,
         chillTimer: preservedChill,
         poisonTimer: preservedPoison,

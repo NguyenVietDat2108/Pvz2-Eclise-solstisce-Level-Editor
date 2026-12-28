@@ -153,7 +153,7 @@ extern int64_t (*orig_pvz2_0x127b220)(...); // bss 0xd7e38 -> libPVZ2.so+0x127b2
 extern int64_t (*orig_pvz2_0xc4bc48)(...); // bss 0xd7e40 -> libPVZ2.so+0xc4bc48 (sub_c4bc48), detour sub_87458
 extern int64_t (*orig_pvz2_0x127a0bc)(...); // bss 0xd7e48 -> libPVZ2.so+0x127a0bc (sub_127a0bc), detour sub_874f8
 extern int64_t (*orig_pvz2_0x7c9694_PlantFramework_vfunc_67)(...); // bss 0xd7e50 -> libPVZ2.so+0x7c9694 (PlantFramework_vfunc_67_0x7c9694), detour sub_877e8
-extern int64_t (*orig_pvz2_0xabb580)(...); // bss 0xd7e58 -> libPVZ2.so+0xabb580 (sub_abb580), detour sub_8799c
+extern int64_t (*orig_pvz2_0xabb580_Get_ShakeBoard)(...); // bss 0xd7e58 -> libPVZ2.so+0xabb580 (Get_ShakeBoard_0xabb580), detour sub_8799c
 extern int64_t (*orig_pvz2_0xabab44_Board_vfunc_37)(...); // bss 0xd7e70 -> libPVZ2.so+0xabab44 (Board_vfunc_37_0xabab44), detour sub_88ca0
 extern int64_t (*orig_pvz2_0xf68600_PlantSpearmint_vfunc_123)(...); // bss 0xd7e78 -> libPVZ2.so+0xf68600 (PlantSpearmint_vfunc_123_0xf68600), detour sub_89240
 extern int64_t (*orig_pvz2_0xf59884_PlantEmpowermint_vfunc_86)(...); // bss 0xd7e80 -> libPVZ2.so+0xf59884 (PlantEmpowermint_vfunc_86_0xf59884), detour sub_89270

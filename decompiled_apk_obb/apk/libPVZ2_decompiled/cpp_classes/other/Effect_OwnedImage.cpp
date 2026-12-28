@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: Effect_OwnedImage | VTable: 0x241e670 (24 virtual slots) | type_info 0x241e730
+// Class: Effect_OwnedImage | VTable: 0x241e670 (24 virtual slots) | type_info 0x241e730 | sizeof: 0xd0 (208 bytes)
 // C++ name: Effect_OwnedImage
 // Inheritance (RTTI primary bases): Effect_OwnedImage -> Effect_ImageCommon -> StandaloneEffect -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,22 @@
 
 class Effect_OwnedImage : public Effect_ImageCommon {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
+    // Member Fields (16 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_standaloneEffectFlags; // +0x10 (StandaloneEffect :: long)
+    float m_screenSpaceOrigin; // +0x14 (StandaloneEffect :: SexyVector2)
+    int32_t m_renderLayerOverride; // +0x1c (StandaloneEffect :: long)
+    int32_t m_renderLayer; // +0x20 (StandaloneEffect :: long)
+    uint64_t m_attachmentTarget; // +0x28 (StandaloneEffect :: RtWeakPtr<RealObject>)
+    float m_attachmentScreenSpaceOffset; // +0x30 (StandaloneEffect :: SexyVector2)
+    int32_t m_attachmentRenderLayerOffset; // +0x38 (StandaloneEffect :: long)
+    int64_t m_onCompletion; // +0x40 (StandaloneEffect :: RtReflectionDelegateBase)
     uint8_t u8_48; // +0x48
     int64_t ptr_58; // +0x58
+    bool m_shouldDraw; // +0x98 (StandaloneEffect :: bool)
+    int64_t m_imageColor; // +0xac (Effect_ImageCommon :: Color)
+    bool m_centered; // +0xbc (Effect_ImageCommon :: bool)
+    float m_scale; // +0xc0 (Effect_ImageCommon :: float)
     int64_t ptr_c8; // +0xc8
 
     // vtable[0] @ 0xc61680 (104 bytes, 26 instructions)
@@ -20,11 +33,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25824a8) = call_1_1;
-            auto call_1_2 = sub_738168();
+            auto call_1_2 = Effect_ImageCommon_getRtClass_0x738168();
             call_1_1->vfunc_8("Effect_OwnedImage", call_1_2, g_data_0xc616e8);
-            sub_c616f0();
+            Effect_OwnedImage_registerClass_0xc616f0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
         }
         return x0;
@@ -52,8 +65,8 @@ public:
         if (((this->u8_48) & 1) != 0) {
             operator_delete@plt(this->ptr_58);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 64));
-        RtWeakPtr_Reset_0x14d9154((this + 40));
+        RtWeakPtr_Reset_0x14d9154(&this->m_onCompletion);
+        RtWeakPtr_Reset_0x14d9154(&this->m_attachmentTarget);
         return GameObject_vfunc_2_0x8ae3f4(this);
         // 0xc6197c..0xc619f4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
@@ -122,42 +135,6 @@ public:
     // vtable[23] -> __cxa_pure_virtual (imported function, no body in this module)
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x738168 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_738168(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256f2f0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256f2f0) = call_1_1;
-            auto call_1_2 = sub_ac3c64();
-            call_1_1->vfunc_8("Effect_ImageCommon", call_1_2, g_data_0x738238);
-            sub_738240();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256f2f0));
-        }
-        return x0;
-        // 0x738168..0x7381d0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x738240 (200 bytes, 50 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_738240(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "Effect_ImageCommon";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x738310, 200, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x738240..0x738308: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x738754 (268 bytes, 67 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_738754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -182,9 +159,33 @@ public:
         // 0x738754..0x738860: 67 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
     }
 
-    // helper @ 0xc616f0 (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xc61618 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c616f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Effect_OwnedImage_getRtClass_0xc61618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25824a8) = call_1_1;
+            auto call_1_2 = Effect_ImageCommon_getRtClass_0x738168();
+            call_1_1->vfunc_8("Effect_OwnedImage", call_1_2, g_data_0xc616e8);
+            Effect_OwnedImage_registerClass_0xc616f0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
+        }
+        return x0;
+        // 0xc61618..0xc61680: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc616e8 (8 bytes, 2 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c616e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0xc616e8..0xc616f0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc616f0 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto Effect_OwnedImage_registerClass_0xc616f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -193,12 +194,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "Effect_OwnedImage";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xc617bc, 208, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &Effect_OwnedImage_buildSymbols_0xc617bc, 208, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xc616f0..0xc617b4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc617bc (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto Effect_OwnedImage_buildSymbols_0xc617bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25824a8) = call_1_1;
+            auto call_1_2 = Effect_ImageCommon_getRtClass_0x738168();
+            call_1_1->vfunc_8("Effect_OwnedImage", call_1_2, g_data_0xc616e8);
+            Effect_OwnedImage_registerClass_0xc616f0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25824a8) = call_3_1;
+            auto call_3_2 = Effect_ImageCommon_getRtClass_0x738168();
+            call_3_1->vfunc_8("Effect_OwnedImage", call_3_2, g_data_0xc616e8);
+            Effect_OwnedImage_registerClass_0xc616f0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25824a8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Effect_ImageCommon";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xc617bc..0xc61948: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x14ce618 (252 bytes, 63 instructions, role=helper_d2, classCallers=3)

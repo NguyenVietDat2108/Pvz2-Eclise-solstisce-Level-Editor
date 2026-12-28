@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CollectableSprout | VTable: 0x24d5ce0 (65 virtual slots) | type_info 0x24d5f20
+// Class: CollectableSprout | VTable: 0x24d5ce0 (65 virtual slots) | type_info 0x24d5f20 | sizeof: 0x1c8 (456 bytes)
 // C++ name: CollectableSprout
 // Inheritance (RTTI primary bases): CollectableSprout -> Collectable -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root BoardEntity)
@@ -9,6 +9,42 @@
 
 class CollectableSprout : public Collectable {
 public:
+    // Member Fields (34 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    uint64_t m_type; // +0x80 (Collectable :: RtWeakPtr<RtObject>)
+    int32_t m_collectableFlags; // +0x88 (Collectable :: long, default=0)
+    float m_creationTime; // +0x8c (Collectable :: float)
+    float m_stateStartTime; // +0x140 (Collectable :: float, default=3.4028235e+38)
+    float m_expirationStartTime; // +0x144 (Collectable :: float, default=3.4028235e+38)
+    uint64_t m_renderEffect; // +0x148 (Collectable :: RtWeakPtr<RtObject>)
+    float m_fadeOutOnCollectTime; // +0x150 (Collectable :: float, default=3.4028235e+38)
+    float m_scale; // +0x154 (Collectable :: float, default=1)
+    uint64_t m_rewardSparkleEffect; // +0x158 (Collectable :: RtWeakPtr<RtObject>)
+    uint64_t m_rewardRaysEffect; // +0x160 (Collectable :: RtWeakPtr<RtObject>)
+    int32_t m_motion; // +0x168 (Collectable :: long, default=0)
+    float m_motionStartTime; // +0x16c (Collectable :: float, default=3.4028235e+38)
+    float m_newton_velocity; // +0x170 (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_newton_acceleration; // +0x17c (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    bool m_newton_stopOnHitGround; // +0x188 (Collectable :: bool, default=false)
+    float m_interp_initialPosition; // +0x18c (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_interp_finalPosition; // +0x198 (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_interp_initialScale; // +0x1a4 (Collectable :: float)
+    float m_interp_finalScale; // +0x1a8 (Collectable :: float)
+    float m_interp_duration; // +0x1ac (Collectable :: float)
+    int32_t m_interp_method; // +0x1b0 (Collectable :: long, default=0)
+    float m_drunk_motionAngle; // +0x1b4 (Collectable :: float, default=0)
+    float m_drunk_motionTurnAngle; // +0x1b8 (Collectable :: float, default=0)
+    float m_drunk_motionTurnAngleSpeed; // +0x1bc (Collectable :: float, default=0)
+    float m_drunk_motionSpeed; // +0x1c0 (Collectable :: float, default=100)
+    bool m_drunk_motionPushToCenter; // +0x1c4 (Collectable :: bool, default=false)
+
     // vtable[0] @ 0x1432950 (100 bytes, 25 instructions)
     // strings: ["CollectableSprout"]
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
@@ -16,10 +52,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25948b8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25948b8) = call_1_1;
-            auto call_1_2 = sub_64c3a8();
-            call_1_1->vfunc_8("CollectableSprout", call_1_2, g_data_0x14329b4);
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectableSprout", call_1_2, &CollectableSprout_construct_0x14329b4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25948b8));
         }
         return x0;
@@ -62,7 +98,7 @@ public:
             x20 = (int64_t)(((int32_t)(call_3_1)));
             if ((((int32_t)x20) & 1) != 0) {
                 auto call_6_1 = sub_ce4d8c();
-                auto call_6_2 = sub_7c45b8();
+                auto call_6_2 = SproutTutorial_getRtClass_0x7c45b8();
                 auto call_6_3 = sub_aabe78(call_6_1, call_6_2);
                 auto call_6_4 = sub_7c5300(call_6_3, this);
                 x0 = (int64_t)(call_6_4);
@@ -128,7 +164,14 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x65026c (28 bytes, 7 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x5fe678 (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe678(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe678..0x5fe67c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x65026c (28 bytes, 7 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     static auto sub_65026c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto v0_1 = ((((arg1) & 1) != 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x88))) | 64))) : ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x88))) & 0xffffffbf))));
@@ -137,7 +180,7 @@ public:
         // 0x65026c..0x650288: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x650704 (204 bytes, 51 instructions, role=helper_d1, classCallers=10)
+    // helper @ 0x650704 (204 bytes, 51 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     static auto sub_650704(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
@@ -209,42 +252,6 @@ public:
         // 0x650b5c..0x650be8: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x7c45b8 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
-    static auto sub_7c45b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a18));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2570a18) = call_1_1;
-            auto call_1_2 = sub_9a17d4();
-            call_1_1->vfunc_8("SproutTutorial", call_1_2, g_data_0x7c4688);
-            sub_7c4734();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a18));
-        }
-        return x0;
-        // 0x7c45b8..0x7c4620: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x7c4734 (196 bytes, 49 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
-    static auto sub_7c4734(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "SproutTutorial";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x7c4800, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x7c4734..0x7c47f8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x7c5300 (368 bytes, 92 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     static auto sub_7c5300(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -290,47 +297,11 @@ public:
         // 0x91eb48..0x91eba4: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9a17d4 (104 bytes, 26 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
-    static auto sub_9a17d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2575460));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2575460) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("DynamicTutorialBase", call_1_2, g_data_0x9a18a4);
-            sub_9a190c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2575460));
-        }
-        return x0;
-        // 0x9a17d4..0x9a183c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x9a190c (200 bytes, 50 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
-    static auto sub_9a190c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "DynamicTutorialBase";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x9a19dc, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x9a190c..0x9a19d4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0xa9f700 (208 bytes, 52 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_a9f700(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0;
-        auto call_0_1 = sub_9a17d4(arg0);
+        auto call_0_1 = DynamicTutorialBase_getRtClass_0x9a17d4(arg0);
         x19 = (int64_t)(call_0_1);
         x20 = (int64_t)(arg0);
         if (((int32_t)(*(int32_t*)((char*)(x20) + 0xe0))) != 13) {
@@ -381,6 +352,55 @@ public:
     static auto sub_aabe78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return sub_aab864(arg0);
         // 0xaabe78..0xaabe7c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14328e8 (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_14328e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x14328e8..0x14328ec: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14328ec (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto CollectableSprout_getRtClass_0x14328ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25948b8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25948b8) = call_1_1;
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectableSprout", call_1_2, &CollectableSprout_construct_0x14329b4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25948b8));
+        }
+        return x0;
+        // 0x14328ec..0x1432950: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14329b4 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    auto CollectableSprout_construct_0x14329b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(456);
+        sub_64df10();
+        *(int64_t*)(call_0_1) = &vtable_CollectableSprout;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_CollectableSprout + 552);
+        return call_0_1;
+        // 0x14329b4..0x1432a0c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1432cc4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    auto CollectableSprout_0x10_vfunc_0_0x1432cc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Collectable_vfunc_2_0x64e0a0((this - 16));
+        // 0x1432cc4..0x1432ccc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1432ccc (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    auto CollectableSprout_0x10_vfunc_1_0x1432ccc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Collectable_vfunc_2_0x64e0a0((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1432ccc..0x1432cf4: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (65 slots of 0x24d5ce0) ---

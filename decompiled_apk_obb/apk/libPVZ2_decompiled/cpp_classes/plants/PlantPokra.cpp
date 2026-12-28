@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantPokra | VTable: 0x2479348 (121 virtual slots) | type_info 0x2479710
+// Class: PlantPokra | VTable: 0x2479348 (121 virtual slots) | type_info 0x2479710 | sizeof: 0x20 (32 bytes)
 // C++ name: PlantPokra
 // Inheritance (RTTI primary bases): PlantPokra -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,9 +10,9 @@ class PlantPokra : public PlantFramework {
 public:
     // Member Fields (4 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int64_t ptr_10; // +0x10
-    int32_t i32_14; // +0x14
-    int32_t i32_18; // +0x18
+    float m_recoveryEndTime; // +0x10 (PlantPokra :: float)
+    int32_t m_currentPhase; // +0x14 (PlantPokra :: AttackPhase)
+    float m_midAttackPauseEndTime; // +0x18 (PlantPokra :: float)
 
     // vtable[0] @ 0xf90748 (104 bytes, 26 instructions)
     // strings: ["PlantPokra"]
@@ -21,11 +21,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587980));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587980) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantPokra", call_1_2, g_data_0xf907b0);
-            sub_f90800();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantPokra", call_1_2, &PlantPokra_construct_0xf907b0);
+            PlantPokra_registerClass_0xf90800();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587980));
         }
         return x0;
@@ -50,9 +50,9 @@ public:
     // vtable[7] @ 0xf90f1c (28 bytes, 7 instructions)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 10;
-        this->ptr_10 = 0x7f7fffff;
-        this->i32_18 = 0x7f7fffff;
+        this->m_plant->m_state = 10;
+        this->m_recoveryEndTime = 0x7f7fffff;
+        this->m_midAttackPauseEndTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
         return;
         // 0xf90f1c..0xf90f38: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -62,7 +62,7 @@ public:
     virtual auto vfunc_36(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
         int64_t x0 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0, x25 = 0;
-        x21 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c));
+        x21 = (int64_t)(this->m_plant->m_state);
         x23 = (int64_t)(&vtable_TimeMgr);
         x24 = (int64_t)(&vtable_TimeMgr);
         x25 = 0x7f7fffff;
@@ -88,11 +88,11 @@ public:
                     *(int64_t*)(call_9_1) = (x23 + 16);
                     x20 = (int64_t)(call_9_1);
                 }
-                nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_18); // 0xf9158c
-                if (*(float*)((char*)(x20) + 0x24) < this->f32_18) goto loc_f915f4;
+                nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->m_midAttackPauseEndTime); // 0xf9158c
+                if (*(float*)((char*)(x20) + 0x24) < this->m_midAttackPauseEndTime) goto loc_f915f4;
                 auto call_11_1 = sub_f91620(this);
                 if (((call_11_1) & 1) == 0) goto loc_f915e8;
-                this->i32_18 = ((int32_t)x25);
+                this->m_midAttackPauseEndTime = std::bit_cast<float>((int32_t)x25);
                 sub_f91794(this);
                 goto loc_f915f4;
             }
@@ -104,16 +104,16 @@ public:
                 *(int64_t*)(call_14_1) = x24;
                 x20 = (int64_t)(call_14_1);
             }
-            nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_10); // 0xf915e0
-            if (*(float*)((char*)(x20) + 0x24) >= this->f32_10) {
+            nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->m_recoveryEndTime); // 0xf915e0
+            if (*(float*)((char*)(x20) + 0x24) >= this->m_recoveryEndTime) {
                 loc_f915e8:
                 loc_f915ec:
                 sub_f91164(this);
             }
             loc_f915f4:
-            bool cond_18 = (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) != ((int32_t)x21));
+            bool cond_18 = (((int32_t)(this->m_plant->m_state)) != ((int32_t)x21));
             x0 = (int64_t)(this->m_plant);
-            x21 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))));
+            x21 = (int64_t)(((int32_t)(this->m_plant->m_state)));
         } while (cond_18);
         return x0;
         // 0xf914d4..0xf91620: 83 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
@@ -136,8 +136,8 @@ public:
         if (x20 != 0) {
             x20 = (int64_t)rt_dynamic_cast<PlantAnimRig_Pokra>((void*)(x20));
         }
-        auto call_4_1 = sub_f91008(this);
-        x20->vfunc_14(*(float*)((char*)(call_4_1) + 0x1ec));
+        PokraProps* props_4_1 = Get_PokraProps_0xf91008(this);
+        x20->vfunc_14(props_4_1->PlantfoodProjectileAttackRateOverrideValue);
         PlantFramework_vfunc_41_0x7c8834(this);
         return sub_f91164(this, 13);
         // 0xf90f40..0xf91008: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
@@ -263,9 +263,9 @@ public:
                 if (x23 != x28) {
                     if ((x23 - x21) != -1) {
                         x19->vfunc_14(1.0f);
-                        if (((int32_t)(this->i32_14)) != 3) goto loc_f92b30;
-                        auto call_24_1 = sub_f91008(this);
-                        x19->vfunc_14(*(float*)((char*)(call_24_1) + 0x1e8));
+                        if (((int32_t)(this->m_currentPhase)) != 3) goto loc_f92b30;
+                        PokraProps* props_24_1 = Get_PokraProps_0xf91008(this);
+                        x19->vfunc_14(props_24_1->BasicProjectileAttackRateOverrideValue);
                         sub_14d90fc(&local_198, &local_m60);
                         local_1a0 = 0;
                         local_1b0 = 0;
@@ -324,7 +324,7 @@ public:
         if (x27 < 3) goto loc_f9299c;
         goto loc_f928b8;
         loc_f92a4c:
-        x8 = (int64_t)(this->i32_14);
+        x8 = (int64_t)(this->m_currentPhase);
         x26 = (int64_t)(&local_90);
         if (((int32_t)(x8)) != 3) {
             if (((int32_t)x8) != 2) {
@@ -444,11 +444,11 @@ public:
         }
         throw_length_error_0x5ac64c();
         loc_f92b30:
-        if (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) != 10) {
+        if (((int32_t)(this->m_plant->m_state)) != 10) {
             x19->vfunc_33();
             x19 = (int64_t)TimeMgr::GetInstance();
-            auto call_54_1 = sub_f91008(this);
-            this->f32_18 = (((TimeMgr*)(x19))->m_curTime + *(float*)((char*)(call_54_1) + 0x1d4));
+            PokraProps* props_54_1 = Get_PokraProps_0xf91008(this);
+            this->m_midAttackPauseEndTime = (((TimeMgr*)(x19))->m_curTime + props_54_1->TimeBetweenAttacks);
             if (((local_m58) & 1) != 0) goto loc_f92c44;
             goto loc_f92c4c;
         }
@@ -558,28 +558,45 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf8ff64 (200 bytes, 50 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f8ff64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PokraProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf90034, 0x1f0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xf8ff64..0xf9002c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0x9da0b4 (12 bytes, 3 instructions, role=helper_d4, classCallers=6)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    static auto sub_9da0b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(uint8_t*)((char*)(arg0) + 0x240) = ((int32_t)((((int32_t)(arg1)) & 1)));
+        return;
+        // 0x9da0b4..0x9da0c0: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf90800 (992 bytes, 248 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf906e0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f90800(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantPokra_getRtClass_0xf906e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587980));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587980) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantPokra", call_1_2, &PlantPokra_construct_0xf907b0);
+            PlantPokra_registerClass_0xf90800();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587980));
+        }
+        return x0;
+        // 0xf906e0..0xf90748: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xf907b0 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    auto PlantPokra_construct_0xf907b0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(32);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantPokra;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xf907b0..0xf90800: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf90800 (992 bytes, 248 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantPokra_registerClass_0xf90800(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
         local_0 = 0;
@@ -682,7 +699,7 @@ public:
             x0 = (int64_t)(call_28_1);
             if (x0 != 0) {
                 sso_18 = "PlantPokra";
-                auto vcall_29_1 = x0->vfunc_5(&sso_18, g_data_0xf90be8, 32, 0);
+                auto vcall_29_1 = x0->vfunc_5(&sso_18, &PlantPokra_buildSymbols_0xf90be8, 32, 0);
                 x0 = (int64_t)(vcall_29_1);
             }
         }
@@ -690,9 +707,66 @@ public:
         // 0xf90800..0xf90be0: 248 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 54 basic blocks (6 unwind)
     }
 
+    // helper @ 0xf90be8 (820 bytes, 205 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantPokra_buildSymbols_0xf90be8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587980));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x980) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantPokra", call_1_2, &PlantPokra_construct_0xf907b0);
+            PlantPokra_registerClass_0xf90800();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x980));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x980));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x980) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantPokra", call_3_2, &PlantPokra_construct_0xf907b0);
+            PlantPokra_registerClass_0xf90800();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x980));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 28;
+        local_8 = 0;
+        local_8 = 22;
+        sso_20 = "m_currentPhase";
+        std::string sso_8 = "AttackPhase";
+        auto call_6_2 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &sso_20, 20, call_6_2);
+        sso_20 = "m_recoveryEndTime";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 16, vcall_10_1);
+        auto call_12_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_12_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_12_1) + 0xf) = *(int64_t*)((char*)("m_midAttackPauseEndTime") + 0xf);
+        *(__int128*)(call_12_1) = *(__int128*)("m_midAttackPauseEndTime");
+        *(uint8_t*)((char*)(call_12_1) + 0x17) = 0;
+        auto vcall_12_2 = arg0->vfunc_7(8, 4);
+        auto vcall_12_3 = arg0->vfunc_13(arg1, &local_20, 24, vcall_12_2);
+        x0 = (int64_t)(vcall_12_3);
+        if (((local_20) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_13_1);
+        }
+        return x0;
+        // 0xf90be8..0xf90f1c: 205 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 25 basic blocks (2 unwind)
+    }
+
     // helper @ 0xf91008 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    auto sub_f91008(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_PokraProps_0xf91008(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -707,7 +781,7 @@ public:
     auto sub_f91164(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
         int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0;
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = ((int32_t)(arg1));
+        this->m_plant->m_state = ((int32_t)(arg1));
         PlantAnimRig* props_0_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x0 = (int64_t)(props_0_1);
         x19 = (int64_t)(this);
@@ -717,19 +791,19 @@ public:
             x0 = (int64_t)((cast_vcall_3_1 != nullptr));
             x20 = (int64_t)cast_vcall_3_1;
         }
-        x8 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c));
+        x8 = (int64_t)(this->m_plant->m_state);
         if (((int32_t)(x8)) != 12) {
             if (((int32_t)x8) != 11) {
                 if (((int32_t)x8) != 10) goto loc_f91384;
-                this->i32_18 = 0x7f7fffff;
+                this->m_midAttackPauseEndTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
                 goto loc_f91384;
             }
             if (((int32_t)(*(int32_t*)((char*)(x20) + 0x24c))) != 14) {
                 *(double*)((x20 + 588)) = 7e-323;
             }
-            this->i32_14 = 0;
-            auto call_10_1 = sub_f91008(this);
-            x20->vfunc_14(*(float*)((char*)(call_10_1) + 0x1d8));
+            this->m_currentPhase = 0;
+            PokraProps* props_10_1 = Get_PokraProps_0xf91008(this);
+            x20->vfunc_14(props_10_1->PhaseOneAttackRateOverrideValue);
             RtWeakPtr_InitNull_0x14d90dc(&local_20);
             RtWeakPtr_CopyAssign_0x14d920c(&local_20, &this->m_plant->m_thisPtr);
             sub_14d90fc(&local_28, &local_20);
@@ -749,9 +823,9 @@ public:
             *(double*)((x20 + 588)) = 5e-324;
         }
         x20 = (int64_t)TimeMgr::GetInstance();
-        auto call_19_1 = sub_f91008(this);
-        this->f32_10 = (((TimeMgr*)(x20))->m_curTime + *(float*)((char*)(call_19_1) + 0x1c4));
-        x0 = (int64_t)(call_19_1);
+        PokraProps* props_19_1 = Get_PokraProps_0xf91008(this);
+        this->m_recoveryEndTime = (((TimeMgr*)(x20))->m_curTime + props_19_1->RecoveryTime);
+        x0 = (int64_t)(props_19_1);
         loc_f91384:
         return x0;
         // 0xf91164..0xf91418: 173 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 32 basic blocks (3 unwind)
@@ -769,14 +843,14 @@ public:
             do {
                 x21 = (int64_t)(*(int64_t*)(x20));
                 if (x21 != 0) {
-                    auto call_2_1 = sub_8051ec();
+                    auto call_2_1 = GridItem_getRtClass_0x8051ec();
                     auto vcall_2_2 = x21->vfunc_4(call_2_1);
                     if (((vcall_2_2) & 1) != 0) {
                         auto vcall_3_1 = x21->vfunc_52();
                         if (((vcall_3_1) & 1) == 0) goto loc_f916fc;
                         goto loc_f91758;
                     }
-                    auto call_5_1 = sub_c36fe4();
+                    auto call_5_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_5_2 = x21->vfunc_4(call_5_1);
                     if (((vcall_5_2) & 1) != 0) {
                         auto call_6_1 = sub_c56b90(x21, 10893, this->m_plant);
@@ -813,9 +887,9 @@ public:
         float s8 = 0.0f;
         double d8 = 0.0;
         int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0;
-        auto call_0_1 = sub_f91008(this);
-        x0 = (int64_t)(call_0_1);
-        x8 = (int64_t)(this->i32_14);
+        PokraProps* props_0_1 = Get_PokraProps_0xf91008(this);
+        x0 = (int64_t)(props_0_1);
+        x8 = (int64_t)(this->m_currentPhase);
         x19 = (int64_t)(this);
         if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(3)) {
             switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1bf889c) + (x8 << 2)) + g_data_0x1bf889c)))))) { // jump table @ 0x1bf889c
@@ -837,10 +911,10 @@ public:
         if (x20 != 0) {
             x20 = (int64_t)rt_dynamic_cast<PlantAnimRig_Pokra>((void*)(x20));
         }
-        if (((int32_t)(*(int32_t*)((char*)(x20) + 0x24c))) != 14) {
+        if (((int32_t)(((PlantAnimRig_Pokra*)(x20))->m_state)) != 14) {
             *(double*)((x20 + 588)) = 7e-323;
         }
-        this->i32_14 = ((int32_t)((((int32_t)(this->i32_14)) + 1)));
+        this->m_currentPhase = ((int32_t)((((int32_t)(this->m_currentPhase)) + 1)));
         x20->vfunc_14(d8);
         RtWeakPtr_InitNull_0x14d90dc(&local_20);
         RtWeakPtr_CopyAssign_0x14d920c(&local_20, &this->m_plant->m_thisPtr);
@@ -977,12 +1051,12 @@ public:
     auto sub_f91e48(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 1;
-        auto call_0_1 = sub_f91008(this);
+        this->m_plant->m_currentPlantActionIdx = 1;
+        PokraProps* props_0_1 = Get_PokraProps_0xf91008(this);
         auto vcall_0_2 = this->vfunc_39() /* PlantFramework::vfunc_39 */;
         auto call_0_3 = sub_1276144(this->m_plant, 0, ((((vcall_0_2) & 1) != 0) ? 1 : (1 + 1)));
         x20 = (int64_t)(call_0_3);
-        x27 = (int64_t)(*(int32_t*)(((((vcall_0_2) & 1) != 0) ? (call_0_1 + 464) : (call_0_1 + 460))));
+        x27 = (int64_t)(*(int32_t*)(((((vcall_0_2) & 1) != 0) ? (props_0_1 + 464) : (props_0_1 + 460))));
         if (x20 != 0) {
             local_30 = 0;
             local_20 = 0;
@@ -1046,7 +1120,7 @@ public:
                 local_10 = (int64_t)(x1);
                 operator_delete@plt(x22);
             }
-            *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+            this->m_plant->m_currentPlantActionIdx = -1;
             x0 = (int64_t)(local_20);
             if (x0 != 0) {
                 *(int64_t*)(x25) = x0;
@@ -1146,14 +1220,14 @@ public:
         local_68 = (int64_t)(this->m_plant);
         *(float*)(&local_70) = s0;
         memset@plt(((char*)(&local_68) + 24), 0, 100);
-        auto call_24_4 = sub_f91008(this);
-        sub_764498(&local_68, 35, *(float*)((char*)(call_24_4) + 0x1c8), 0.0f);
+        PokraProps* props_24_4 = Get_PokraProps_0xf91008(this);
+        sub_764498(&local_68, 35, props_24_4->SlowDuration, 0.0f);
         x21 = (int64_t)(&local_68);
         if (x21 != x23) {
             do {
                 x20 = (int64_t)(*(int64_t*)(x21));
                 if (x20 != 0) {
-                    auto call_26_1 = sub_c36fe4();
+                    auto call_26_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_26_2 = x20->vfunc_4(call_26_1);
                     if (((vcall_26_2) & 1) != 0) {
                         auto call_27_1 = sub_c56b90(x20, 10893, this->m_plant);
@@ -1161,7 +1235,7 @@ public:
                         if ((((int32_t)(*(uint8_t*)((char*)(x20) + 0x173))) & (1ULL << 1)) == 0) goto loc_f92420;
                         goto loc_f92444;
                     }
-                    auto call_30_1 = sub_8051ec();
+                    auto call_30_1 = GridItem_getRtClass_0x8051ec();
                     auto vcall_30_2 = x20->vfunc_4(call_30_1);
                     if (((vcall_30_2) & 1) != 0) {
                         auto vcall_31_1 = x20->vfunc_52();
@@ -1223,7 +1297,7 @@ public:
         // 0xf92134..0xf92684: 340 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 20 stack-frame save/restore/adjust; 96 basic blocks (8 unwind)
     }
 
-    // helper @ 0xf93284 (492 bytes, 123 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf93284 (492 bytes, 123 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
     static auto sub_f93284(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0;
@@ -1372,7 +1446,7 @@ public:
         // 0xf9365c..0xf93840: 121 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 24 basic blocks (2 unwind)
     }
 
-    // helper @ 0xf93840 (492 bytes, 123 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf93840 (492 bytes, 123 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
     static auto sub_f93840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0;
@@ -1561,7 +1635,7 @@ public:
             }
             auto call_3_1 = sub_5d8abc(&local_20);
             if (((call_3_1) & 1) != 0) {
-                auto call_4_1 = sub_1230edc();
+                auto call_4_1 = Effect_PopAnim_getRtClass_0x1230edc();
                 sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_4_1);
                 x22 = (int64_t)(call_4_3);
                 d8 = (double)(*(double*)((char*)(arg2) + 0x18));
@@ -1613,25 +1687,6 @@ public:
         loc_f94320:
         throw_length_error_0x5ac64c(sp);
         // 0xf94060..0xf94398: 206 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 36 basic blocks (6 unwind)
-    }
-
-    // helper @ 0xf9450c (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f9450c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantAnimRig_Pokra";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf945dc, 1152, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xf9450c..0xf945d4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // helper @ 0x12332e8 (452 bytes, 113 instructions, role=helper_d3, classCallers=6)

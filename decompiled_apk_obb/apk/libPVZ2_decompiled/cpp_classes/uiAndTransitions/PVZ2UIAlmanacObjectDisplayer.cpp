@@ -83,7 +83,7 @@ public:
         x24 = (int64_t)(((int32_t)(call_0_3)));
         x25 = (int64_t)(((int32_t)((((float)((int32_t)(((int32_t)(((int32_t)(arg3))))))) - call_0_4))));
         if (x20 != 0) {
-            auto call_1_1 = sub_c6bb70();
+            auto call_1_1 = PlantType_getRtClass_0xc6bb70();
             auto vcall_1_2 = x20->vfunc_4(call_1_1);
             s0 = (float)(((((vcall_1_2) & 1) != 0) ? 170.0f : 220.0f)); // 0x911ce4
         } else {

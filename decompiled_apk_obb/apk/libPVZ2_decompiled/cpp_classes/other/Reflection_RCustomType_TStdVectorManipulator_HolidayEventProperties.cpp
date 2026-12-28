@@ -204,7 +204,7 @@ public:
         // 0xddd2ec..0xddd4d8: 123 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
     }
 
-    // helper @ 0xddd4d8 (2300 bytes, 575 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xddd4d8 (2300 bytes, 575 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
     static auto sub_ddd4d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x27 = 0;
@@ -326,7 +326,7 @@ public:
         // 0xddd4d8..0xddddd4: 575 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 115 basic blocks (6 unwind)
     }
 
-    // helper @ 0xddddd4 (1192 bytes, 298 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0xddddd4 (1192 bytes, 298 instructions, role=helper_d3, classCallers=3)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
     static auto sub_ddddd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0;
@@ -540,7 +540,7 @@ public:
         // 0xdde27c..0xdde3d0: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 27 basic blocks (0 unwind)
     }
 
-    // helper @ 0xdde3d0 (2484 bytes, 621 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0xdde3d0 (2484 bytes, 621 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
     static auto sub_dde3d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x10 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;

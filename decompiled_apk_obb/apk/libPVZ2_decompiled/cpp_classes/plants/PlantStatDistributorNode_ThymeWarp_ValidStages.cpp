@@ -43,7 +43,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e38ea4();
+            auto call_1_1 = ThymeWarpProps_getRtClass_0xe38ea4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -58,7 +58,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e38ea4();
+            auto call_1_1 = ThymeWarpProps_getRtClass_0xe38ea4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -73,7 +73,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e38ea4();
+            auto call_1_1 = ThymeWarpProps_getRtClass_0xe38ea4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -227,43 +227,6 @@ public:
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
         // 0x120f42c..0x120f430: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe38ea4 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    auto sub_e38ea4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25863f8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25863f8) = call_1_1;
-            auto call_1_2 = sub_60fcd0();
-            call_1_1->vfunc_8("ThymeWarpProps", call_1_2, g_data_0xe38f74);
-            sub_e38fdc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25863f8));
-        }
-        return x0;
-        // 0xe38ea4..0xe38f0c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xe38fdc (196 bytes, 49 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e38fdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ThymeWarpProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe390a8, 0x1f0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe38fdc..0xe390a0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (8 slots of 0x24b1118) ---

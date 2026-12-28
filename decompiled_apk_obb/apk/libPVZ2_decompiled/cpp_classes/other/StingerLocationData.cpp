@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: StingerLocationData | VTable: 0x24d9488 (7 virtual slots) | type_info 0x24d94c0
+// Class: StingerLocationData | VTable: 0x24d9488 (7 virtual slots) | type_info 0x24d94c0 | sizeof: 0x8 (8 bytes)
 // C++ name: StingerLocationData
 // Inheritance (RTTI primary bases): StingerLocationData -> Sexy::RtObject
 // Output group: other
@@ -15,11 +15,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595ba8) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("StingerLocationData", call_1_2, g_data_0x147d038);
-            sub_147d088();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("StingerLocationData", call_1_2, &StingerLocationData_construct_0x147d038);
+            StingerLocationStateData_registerClass_0x147d088();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba8));
         }
         return x0;
@@ -42,9 +42,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x147cf68 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto StingerLocationData_getRtClass_0x147cf68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595ba8) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("StingerLocationData", call_1_2, &StingerLocationData_construct_0x147d038);
+            StingerLocationStateData_registerClass_0x147d088();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba8));
+        }
+        return x0;
+        // 0x147cf68..0x147cfd0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147d038 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto StingerLocationData_construct_0x147d038(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(8);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_StingerLocationData;
+        return call_0_1;
+        // 0x147d038..0x147d088: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
     // helper @ 0x147d088 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_147d088(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto StingerLocationStateData_registerClass_0x147d088(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -60,7 +87,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("StingerLocationStateData") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("StingerLocationStateData");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x147d170, 32, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &StingerLocationStateData_buildSymbols_0x147d170, 32, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -70,6 +97,31 @@ public:
         }
         return x0;
         // 0x147d088..0x147d168: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x147d170 (468 bytes, 117 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto StingerLocationStateData_buildSymbols_0x147d170(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_0_1 = arg0->vfunc_7(4, 1);
+        auto vcall_0_2 = arg0->vfunc_10(0, vcall_0_1, 0);
+        arg0->vfunc_13(arg1, sp, 0, vcall_0_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        std::string sso_0 = "RightmostColumn";
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 24, vcall_2_1);
+        sso_0 = "Hitpoints";
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        auto vcall_4_2 = arg0->vfunc_13(arg1, sp, 28, vcall_4_1);
+        x0 = (int64_t)(vcall_4_2);
+        return x0;
+        // 0x147d170..0x147d344: 117 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24d9488) ---

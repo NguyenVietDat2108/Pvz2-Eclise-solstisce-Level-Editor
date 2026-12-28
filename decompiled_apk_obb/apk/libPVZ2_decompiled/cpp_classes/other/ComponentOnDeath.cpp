@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ComponentOnDeath | VTable: 0x23bd340 (18 virtual slots) | type_info 0x23bd3d0
+// Class: ComponentOnDeath | VTable: 0x23bd340 (18 virtual slots) | type_info 0x23bd3d0 | sizeof: 0x40 (64 bytes)
 // C++ name: ComponentOnDeath
 // Inheritance (RTTI primary bases): ComponentOnDeath -> ComponentBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,12 @@
 
 class ComponentOnDeath : public ComponentBase {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    uint8_t u8_10; // +0x10
-    int64_t ptr_20; // +0x20
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_name; // +0x10 (ComponentBase :: std::string, default="")
+    char* m_name_data; // +0x20 (ComponentBase::m_name.__data_ :: char*)
+    int32_t m_state; // +0x28 (ComponentBase :: long, default=0)
+    uint64_t m_owner; // +0x30 (ComponentBase :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0x9d8174 (104 bytes, 26 instructions)
     // strings: ["ComponentOnDeath"]
@@ -19,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2575fc0) = call_1_1;
-            auto call_1_2 = sub_63df08();
-            call_1_1->vfunc_8("ComponentOnDeath", call_1_2, g_data_0x9d81dc);
-            sub_9d8274();
+            auto call_1_2 = ComponentBase_getRtClass_0x63df08();
+            call_1_1->vfunc_8("ComponentOnDeath", call_1_2, &ComponentOnDeath_construct_0x9d81dc);
+            ComponentOnDeath_registerClass_0x9d8274();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
         }
         return x0;
@@ -41,9 +44,9 @@ public:
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ComponentBase;
-        RtWeakPtr_Reset_0x14d9154((this + 48));
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        RtWeakPtr_Reset_0x14d9154(&this->m_owner);
+        if (((this->m_name) & 1) != 0) {
+            operator_delete@plt(this->m_name_data);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
         return operator_delete@plt(this);
@@ -56,7 +59,7 @@ public:
         int64_t x0 = 0, x20 = 0;
         int64_t local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 48));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->m_owner);
         auto call_0_3 = RtObjectIdMgr_GetInstance_0x14d925c(&local_8);
         if (((call_0_3) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
@@ -78,9 +81,42 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9d8274 (192 bytes, 48 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x9d810c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9d8274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ComponentOnDeath_getRtClass_0x9d810c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2575fc0) = call_1_1;
+            auto call_1_2 = ComponentBase_getRtClass_0x63df08();
+            call_1_1->vfunc_8("ComponentOnDeath", call_1_2, &ComponentOnDeath_construct_0x9d81dc);
+            ComponentOnDeath_registerClass_0x9d8274();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
+        }
+        return x0;
+        // 0x9d810c..0x9d8174: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9d81dc (152 bytes, 38 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    auto ComponentOnDeath_construct_0x9d81dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(64);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ComponentBase;
+        *(int64_t*)((call_0_1 + 0x10)) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x28) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 48));
+        *(int64_t*)(call_0_1) = &vtable_ComponentOnDeath;
+        return call_0_1;
+        // 0x9d81dc..0x9d8274: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x9d8274 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    static auto ComponentOnDeath_registerClass_0x9d8274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -89,12 +125,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ComponentOnDeath";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x9d833c, 64, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ComponentOnDeath_buildSymbols_0x9d833c, 64, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x9d8274..0x9d8334: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x9d833c (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    static auto ComponentOnDeath_buildSymbols_0x9d833c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2575fc0) = call_1_1;
+            auto call_1_2 = ComponentBase_getRtClass_0x63df08();
+            call_1_1->vfunc_8("ComponentOnDeath", call_1_2, &ComponentOnDeath_construct_0x9d81dc);
+            ComponentOnDeath_registerClass_0x9d8274();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2575fc0) = call_3_1;
+            auto call_3_2 = ComponentBase_getRtClass_0x63df08();
+            call_3_1->vfunc_8("ComponentOnDeath", call_3_2, &ComponentOnDeath_construct_0x9d81dc);
+            ComponentOnDeath_registerClass_0x9d8274();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2575fc0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "ComponentBase";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x9d833c..0x9d84c8: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x23bd340) ---

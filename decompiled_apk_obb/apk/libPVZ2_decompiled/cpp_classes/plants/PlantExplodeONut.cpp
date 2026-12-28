@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantExplodeONut | VTable: 0x246b2c8 (121 virtual slots) | type_info 0x246b690
+// Class: PlantExplodeONut | VTable: 0x246b2c8 (121 virtual slots) | type_info 0x246b690 | sizeof: 0x28 (40 bytes)
 // C++ name: PlantExplodeONut
 // Inheritance (RTTI primary bases): PlantExplodeONut -> PlantWallnut -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,14 +8,16 @@
 
 class PlantExplodeONut : public PlantWallnut {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (4 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_20; // +0x20
+    uint64_t m_shield; // +0x10 (PlantWallnut :: RtWeakPtr<Shield>)
+    uint64_t m_explodeRadius; // +0x18 (PlantExplodeONut :: RtWeakPtr<ComponentDamageRadius>)
+    int32_t m_currentBeepCount; // +0x20 (PlantExplodeONut :: long)
 
     // vtable[0] @ 0xf2e3b8 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_f2e308(this);
+        return PlantExplodeONut_getRtClass_0xf2e308(this);
         // 0xf2e3b8..0xf2e3bc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -66,10 +68,10 @@ public:
         RtWeakPtr_InitNull_0x14d90dc(&local_38);
         RtWeakPtr_CopyAssign_0x14d920c(&local_38, (call_0_7 + 8));
         sub_14d90fc(&local_40, &local_38);
-        sub_14d91c8((this + 24), &local_40);
+        sub_14d91c8(&this->m_explodeRadius, &local_40);
         RtWeakPtr_Reset_0x14d9154(&local_40);
         RtWeakPtr_Reset_0x14d9154(&local_38);
-        x20 = (int64_t)((this + 24));
+        x20 = (int64_t)(&this->m_explodeRadius);
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_28);
         x21 = (int64_t)RtWeakPtr_Resolve(x20);
@@ -79,7 +81,7 @@ public:
         sub_cb7fa0((x22 + 176), 5, /* sret_x8= */ &local_8);
         x22 = (int64_t)RtWeakPtr_Resolve(&local_8);
         if (x22 != 0) {
-            auto call_15_1 = sub_13bc0bc();
+            auto call_15_1 = PowerPropsDamageRadius_getRtClass_0x13bc0bc();
             auto vcall_15_2 = x22->vfunc_4(call_15_1);
             x8 = (int64_t)(((((vcall_15_2) & 1) != 0) ? x22 : 0));
         } else {
@@ -91,7 +93,7 @@ public:
         x21 = (int64_t)RtWeakPtr_Resolve(x20);
         auto call_21_2 = sub_64be3c(this->m_plant);
         *(int32_t*)((char*)(x20) + 0x170) = ((int32_t)(call_21_2));
-        this->i32_20 = 0;
+        this->m_currentBeepCount = 0;
         x0 = (int64_t)(call_21_2);
         return x0;
         // 0xf2e7f0..0xf2ebd0: 248 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 49 basic blocks (12 unwind)
@@ -106,14 +108,14 @@ public:
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
         x0 = (int64_t)(this->m_plant);
         x19 = (int64_t)(this);
-        if (((int32_t)(*(int32_t*)((char*)(x0) + 0x104))) == ((int32_t)(*(int32_t*)((char*)(x0) + 0x100)))) {
+        if (((int32_t)(x0->m_currentDamageState)) == ((int32_t)(x0->m_damageStates))) {
             auto call_1_1 = sub_12714b0();
-            float fv1_2 = ((float)((int32_t)(((int32_t)(((int32_t)(((int32_t)(call_1_1))) / (int32_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x100))))))))));
-            nzcv = arm64_fcmp_nzcv((*(float*)((char*)(this->m_plant) + 0xa4) / (fv1_2 * 0.125f)), (8.0f - ((float)((int32_t)(((int32_t)(this->i32_20))))))); // 0xf2f150
+            float fv1_2 = ((float)((int32_t)(((int32_t)(((int32_t)(((int32_t)(call_1_1))) / (int32_t)(((int32_t)(this->m_plant->m_damageStates)))))))));
+            nzcv = arm64_fcmp_nzcv((this->m_plant->m_PlantHealth / (fv1_2 * 0.125f)), (8.0f - ((float)((int32_t)(((int32_t)(this->m_currentBeepCount))))))); // 0xf2f150
             x0 = (int64_t)(call_1_1);
-            x8 = (int64_t)(this->i32_20);
-            if ((*(float*)((char*)(this->m_plant) + 0xa4) / (fv1_2 * 0.125f)) < (8.0f - ((float)((int32_t)(((int32_t)(x8))))))) {
-                this->i32_20 = ((int32_t)((((int32_t)x8) + 1)));
+            x8 = (int64_t)(this->m_currentBeepCount);
+            if ((this->m_plant->m_PlantHealth / (fv1_2 * 0.125f)) < (8.0f - ((float)((int32_t)(((int32_t)(x8))))))) {
+                this->m_currentBeepCount = ((int32_t)((((int32_t)x8) + 1)));
                 x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
                 if (x8 == 0) {
                     auto call_3_1 = operator_new@plt(72);
@@ -148,8 +150,8 @@ public:
         int64_t local_10 = 0, local_11 = 0, local_15 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
         x8 = (int64_t)(this->m_plant);
         x19 = (int64_t)(this);
-        if (((int32_t)(*(int32_t*)((char*)(x8) + 0x104))) == ((int32_t)(*(int32_t*)((char*)(x8) + 0x100)))) {
-            this->i32_20 = 0;
+        if (((int32_t)(x8->m_currentDamageState)) == ((int32_t)(x8->m_damageStates))) {
+            this->m_currentBeepCount = 0;
             x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
             if (x8 == 0) {
                 auto call_2_1 = operator_new@plt(72);
@@ -239,9 +241,9 @@ public:
         uint32_t nzcv = 0;
         int64_t x0 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (this + 16), /* sret_x8= */ sp);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, &this->m_shield, /* sret_x8= */ sp);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
-        x21 = (int64_t)((this + 16));
+        x21 = (int64_t)(&this->m_shield);
         x22 = (int64_t)(arg1);
         x23 = (int64_t)(call_0_1);
         if (((call_0_3) & 1) == 0) {
@@ -268,8 +270,8 @@ public:
             x0 = (int64_t)(call_13_2);
             if (((x0) & 1) == 0) goto loc_f2ed48;
         }
-        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(this->m_plant) + 0xa4), *(float*)((char*)(sret_x8) + 0x8)); // 0xf2ed40
-        if (*(float*)((char*)(this->m_plant) + 0xa4) <= *(float*)((char*)(sret_x8) + 0x8)) {
+        nzcv = arm64_fcmp_nzcv(this->m_plant->m_PlantHealth, *(float*)((char*)(sret_x8) + 0x8)); // 0xf2ed40
+        if (this->m_plant->m_PlantHealth <= *(float*)((char*)(sret_x8) + 0x8)) {
             loc_f2ed48:
             auto call_15_1 = sub_f2ee58(this);
             x0 = (int64_t)(call_15_1);
@@ -287,66 +289,12 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9da0b4 (12 bytes, 3 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0x9da0b4 (12 bytes, 3 instructions, role=helper_d3, classCallers=6)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9da0b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(uint8_t*)((char*)(arg0) + 0x240) = ((int32_t)((((int32_t)(arg1)) & 1)));
         return;
         // 0x9da0b4..0x9da0c0: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xcfab64 (104 bytes, 26 instructions, role=helper_d2, classCallers=11)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_cfab64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583568));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2583568) = call_1_1;
-            auto call_1_2 = sub_1123990();
-            call_1_1->vfunc_8("ComponentDamageRadius", call_1_2, g_data_0xcfac34);
-            sub_cfacf4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583568));
-        }
-        return x0;
-        // 0xcfab64..0xcfabcc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xcfacf4 (336 bytes, 84 instructions, role=helper_d3, classCallers=12)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_cfacf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("ComponentDamageRadiusProps") + 0xa);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentDamageRadiusProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                x19->vfunc_5(sp, g_data_0xcfae4c, 336, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ComponentDamageRadius";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xcfb1c0, 712, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0xcfacf4..0xcfae44: 84 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0xcfb434 (44 bytes, 11 instructions, role=helper_d2, classCallers=8)
@@ -409,30 +357,11 @@ public:
         // 0xcfb75c..0xcfb8e0: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe20644 (204 bytes, 51 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e20644(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantWallnut";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe20718, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe20644..0xe20710: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0xe22fa4 (188 bytes, 47 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     static auto sub_e22fa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x20 = 0;
-        auto call_0_1 = sub_cfab64(arg0);
+        auto call_0_1 = ComponentDamageRadius_getRtClass_0xcfab64(arg0);
         auto call_0_2 = sub_8ae4cc(call_0_1, 65, 0);
         RtWeakPtr_InitNull_0x14d90dc(sp);
         RtWeakPtr_CopyAssign_0x14d920c(sp, arg1);
@@ -443,36 +372,50 @@ public:
         // 0xe22fa4..0xe23060: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
-    // helper @ 0xf2e308 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf2e308 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    auto sub_f2e308(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantExplodeONut_getRtClass_0xf2e308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587400));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587400) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25861f0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x1f0) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantWallnut", call_2_2, g_data_0xe205dc);
-                sub_e20644();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantWallnut", call_2_2, &PlantWallnut_construct_0xe205dc);
+                PlantWallnut_registerClass_0xe20644();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1f0));
             }
-            ((auto(*)(...))(x22))(x19, "PlantExplodeONut", x2, g_data_0xf2e3bc);
-            sub_f2e464();
+            ((auto(*)(...))(x22))(x19, "PlantExplodeONut", x2, &PlantExplodeONut_construct_0xf2e3bc);
+            PlantExplodeONut_registerClass_0xf2e464();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587400));
         }
         return x0;
         // 0xf2e308..0xf2e3b8: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf2e464 (192 bytes, 48 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xf2e3bc (168 bytes, 42 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f2e464(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantExplodeONut_construct_0xf2e3bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantWallnut;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 16));
+        *(int64_t*)(call_0_1) = &vtable_PlantExplodeONut;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x18));
+        return call_0_1;
+        // 0xf2e3bc..0xf2e464: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xf2e464 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantExplodeONut_registerClass_0xf2e464(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -481,12 +424,57 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantExplodeONut";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf2e52c, 40, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantExplodeONut_buildSymbols_0xf2e52c, 40, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xf2e464..0xf2e524: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf2e52c (708 bytes, 177 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantExplodeONut_buildSymbols_0xf2e52c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_30 = 0, local_40 = 0;
+        auto call_0_1 = PlantExplodeONut_getRtClass_0xf2e308(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantExplodeONut_getRtClass_0xf2e308();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_30 = "PlantWallnut";
+        auto vcall_0_4 = arg0->vfunc_11(&sso_30);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_18 = 0;
+        local_18 = 30;
+        local_0 = 0;
+        local_10 = 0;
+        std::string sso_18 = "m_explodeRadius";
+        auto call_2_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_2_2);
+        *(uint8_t*)((char*)(call_2_2) + 0x20) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_2_2) = *(__int128*)("RtWeakPtr<ComponentDamageRadius>");
+        *(__int128*)((char*)(call_2_2) + 0x10) = *(__int128*)((char*)("RtWeakPtr<ComponentDamageRadius>") + 0x10);
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_2_4 = sub_161b22c(arg0, &local_30);
+        auto vcall_2_5 = arg0->vfunc_10(3, call_2_4, 0);
+        x21 = (int64_t)(vcall_2_5);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 24, x21);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_30 = "m_currentBeepCount";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, &sso_30, 32, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xf2e52c..0xf2e7f0: 177 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (4 unwind)
     }
 
     // helper @ 0xf2ee58 (672 bytes, 168 instructions, role=helper_d1, classCallers=1)
@@ -497,7 +485,7 @@ public:
         double d0 = 0.0, d8 = 0.0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (this + 24), /* sret_x8= */ sp);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, &this->m_explodeRadius, /* sret_x8= */ sp);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
         x19 = (int64_t)(this);
         x20 = (int64_t)(call_0_1);
@@ -516,7 +504,7 @@ public:
         RtWeakPtr_Reset_0x14d9154(sp);
         sub_cfb434(x20);
         auto call_4_3 = sub_ce4d8c();
-        auto call_4_4 = sub_1230edc();
+        auto call_4_4 = Effect_PopAnim_getRtClass_0x1230edc();
         sub_aa1efc(call_4_3, call_4_4);
         auto call_4_6 = operator_new@plt(48);
         local_10 = (int64_t)(call_4_6);
@@ -527,7 +515,7 @@ public:
         *(uint8_t*)((char*)(call_4_6) + 0x26) = 0;
         sub_105cef0(sp, /* sret_x8= */ &local_18);
         x20 = (int64_t)(call_4_8);
-        d8 = (double)(*(double*)((char*)(this->m_plant) + 0x18));
+        d8 = (double)(this->m_plant->m_position);
         x19 = (int64_t)RtWeakPtr_Resolve(&local_18);
         sub_123251c(x19, x20, 0);
         double prev_d8_8_3 = d8;
@@ -549,7 +537,7 @@ public:
         // 0xf2ee58..0xf2f0f8: 168 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 25 basic blocks (4 unwind)
     }
 
-    // helper @ 0x1125828 (116 bytes, 29 instructions, role=helper_d3, classCallers=12)
+    // helper @ 0x1125828 (116 bytes, 29 instructions, role=helper_d3, classCallers=13)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
     static auto sub_1125828(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0;
@@ -604,52 +592,6 @@ public:
         // 0x12714b0..0x12714fc: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13bc0bc (176 bytes, 44 instructions, role=helper_d1, classCallers=10)
-    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13bc0bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25937d0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25937d0) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x25937b0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x7b0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("PowerPropertySheet", call_2_2, g_data_0x13ba1dc);
-                sub_13ba238();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x7b0));
-            }
-            ((auto(*)(...))(x22))(x19, "PowerPropsDamageRadius", x2, g_data_0x13bc170);
-            sub_13bc1b0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25937d0));
-        }
-        return x0;
-        // 0x13bc0bc..0x13bc16c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x13bc1b0 (192 bytes, 48 instructions, role=helper_d2, classCallers=10)
-    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13bc1b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PowerPropsDamageRadius";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x13bc3c0, 400, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x13bc1b0..0x13bc270: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x143b230 (316 bytes, 79 instructions, role=helper_d1, classCallers=6)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     static auto sub_143b230(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -689,17 +631,6 @@ public:
         nzcv = arm64_fcmp_nzcv(*(float*)((char*)(arg0) + 0x18), 0.0f); // 0x143b370
         return (*(float*)((char*)(arg0) + 0x18) > 0.0f);
         // 0x143b36c..0x143b37c: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x147f82c (200 bytes, 50 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_147f82c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0, x20 = 0;
-        x20 = (int64_t)RtWeakPtr_Resolve(arg1);
-        auto call_4_2 = sub_147dcd8(call_4_1, (x20 + 8), /* sret_x8= */ sret_x8);
-        x0 = (int64_t)(call_4_2);
-        return x0;
-        // 0x147f82c..0x147f8f4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x246b2c8) ---

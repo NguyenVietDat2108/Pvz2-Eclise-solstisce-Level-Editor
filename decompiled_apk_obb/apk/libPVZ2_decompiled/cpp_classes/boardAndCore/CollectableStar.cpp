@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CollectableStar | VTable: 0x24d7790 (65 virtual slots) | type_info 0x24d79d0
+// Class: CollectableStar | VTable: 0x24d7790 (65 virtual slots) | type_info 0x24d79d0 | sizeof: 0x1c8 (456 bytes)
 // C++ name: CollectableStar
 // Inheritance (RTTI primary bases): CollectableStar -> Collectable -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root BoardEntity)
@@ -9,6 +9,42 @@
 
 class CollectableStar : public Collectable {
 public:
+    // Member Fields (34 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    uint64_t m_type; // +0x80 (Collectable :: RtWeakPtr<RtObject>)
+    int32_t m_collectableFlags; // +0x88 (Collectable :: long, default=0)
+    float m_creationTime; // +0x8c (Collectable :: float)
+    float m_stateStartTime; // +0x140 (Collectable :: float, default=3.4028235e+38)
+    float m_expirationStartTime; // +0x144 (Collectable :: float, default=3.4028235e+38)
+    uint64_t m_renderEffect; // +0x148 (Collectable :: RtWeakPtr<RtObject>)
+    float m_fadeOutOnCollectTime; // +0x150 (Collectable :: float, default=3.4028235e+38)
+    float m_scale; // +0x154 (Collectable :: float, default=1)
+    uint64_t m_rewardSparkleEffect; // +0x158 (Collectable :: RtWeakPtr<RtObject>)
+    uint64_t m_rewardRaysEffect; // +0x160 (Collectable :: RtWeakPtr<RtObject>)
+    int32_t m_motion; // +0x168 (Collectable :: long, default=0)
+    float m_motionStartTime; // +0x16c (Collectable :: float, default=3.4028235e+38)
+    float m_newton_velocity; // +0x170 (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_newton_acceleration; // +0x17c (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    bool m_newton_stopOnHitGround; // +0x188 (Collectable :: bool, default=false)
+    float m_interp_initialPosition; // +0x18c (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_interp_finalPosition; // +0x198 (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_interp_initialScale; // +0x1a4 (Collectable :: float)
+    float m_interp_finalScale; // +0x1a8 (Collectable :: float)
+    float m_interp_duration; // +0x1ac (Collectable :: float)
+    int32_t m_interp_method; // +0x1b0 (Collectable :: long, default=0)
+    float m_drunk_motionAngle; // +0x1b4 (Collectable :: float, default=0)
+    float m_drunk_motionTurnAngle; // +0x1b8 (Collectable :: float, default=0)
+    float m_drunk_motionTurnAngleSpeed; // +0x1bc (Collectable :: float, default=0)
+    float m_drunk_motionSpeed; // +0x1c0 (Collectable :: float, default=100)
+    bool m_drunk_motionPushToCenter; // +0x1c4 (Collectable :: bool, default=false)
+
     // vtable[0] @ 0x144b7b0 (100 bytes, 25 instructions)
     // strings: ["CollectableStar"]
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
@@ -16,10 +52,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25950f0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25950f0) = call_1_1;
-            auto call_1_2 = sub_64c3a8();
-            call_1_1->vfunc_8("CollectableStar", call_1_2, g_data_0x144b814);
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectableStar", call_1_2, &CollectableStar_construct_0x144b814);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25950f0));
         }
         return x0;
@@ -39,6 +75,49 @@ public:
         Collectable_vfunc_2_0x64e0a0(this);
         return operator_delete@plt(this);
         // 0x144bbec..0x144bc10: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x144b74c (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto CollectableStar_getRtClass_0x144b74c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25950f0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25950f0) = call_1_1;
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectableStar", call_1_2, &CollectableStar_construct_0x144b814);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25950f0));
+        }
+        return x0;
+        // 0x144b74c..0x144b7b0: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x144b814 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto CollectableStar_construct_0x144b814(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(456);
+        sub_64df10();
+        *(int64_t*)(call_0_1) = &vtable_CollectableStar;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_CollectableStar + 552);
+        return call_0_1;
+        // 0x144b814..0x144b86c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144bc10 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto CollectableStar_0x10_vfunc_0_0x144bc10(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Collectable_vfunc_2_0x64e0a0((this - 16));
+        // 0x144bc10..0x144bc18: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x144bc18 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto CollectableStar_0x10_vfunc_1_0x144bc18(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Collectable_vfunc_2_0x64e0a0((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x144bc18..0x144bc40: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (65 slots of 0x24d7790) ---

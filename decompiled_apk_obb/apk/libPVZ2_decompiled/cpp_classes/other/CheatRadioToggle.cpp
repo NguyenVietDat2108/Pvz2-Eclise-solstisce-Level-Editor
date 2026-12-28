@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatRadioToggle | VTable: 0x24a43a0 (10 virtual slots) | type_info 0x24a43f0
+// Class: CheatRadioToggle | VTable: 0x24a43a0 (10 virtual slots) | type_info 0x24a43f0 | sizeof: 0x38 (56 bytes)
 // C++ name: CheatRadioToggle
 // Inheritance (RTTI primary bases): CheatRadioToggle -> CheatToggle -> Cheat -> Sexy::RtObject
 // Output group: other
@@ -21,10 +21,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d3d0) = call_1_1;
-            auto call_1_2 = sub_6a85a8();
-            call_1_1->vfunc_8("CheatRadioToggle", call_1_2, g_data_0x11cb228);
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatRadioToggle", call_1_2, &CheatRadioToggle_construct_0x11cb228);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d0));
         }
         return x0;
@@ -135,6 +135,40 @@ public:
         x21 = (int64_t)(x9);
         goto loc_11cb2c8;
         // 0x11cb294..0x11cb344: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x11cb160 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto CheatRadioToggle_getRtClass_0x11cb160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d3d0) = call_1_1;
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatRadioToggle", call_1_2, &CheatRadioToggle_construct_0x11cb228);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d0));
+        }
+        return x0;
+        // 0x11cb160..0x11cb1c4: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11cb228 (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto CheatRadioToggle_construct_0x11cb228(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 255;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatRadioToggle;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        return call_0_1;
+        // 0x11cb228..0x11cb28c: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (10 slots of 0x24a43a0) ---

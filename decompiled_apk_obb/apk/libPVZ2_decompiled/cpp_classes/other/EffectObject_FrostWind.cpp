@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: EffectObject_FrostWind | VTable: 0x23847f0 (26 virtual slots) | type_info 0x23848c0
+// Class: EffectObject_FrostWind | VTable: 0x23847f0 (26 virtual slots) | type_info 0x23848c0 | sizeof: 0x128 (296 bytes)
 // C++ name: EffectObject_FrostWind
 // Inheritance (RTTI primary bases): EffectObject_FrostWind -> EffectObject -> Effect_PopAnim -> StandaloneEffect -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,30 @@
 
 class EffectObject_FrostWind : public EffectObject {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    float f32_120; // +0x120
-    int32_t i32_124; // +0x124
+    // Member Fields (23 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_standaloneEffectFlags; // +0x10 (StandaloneEffect :: long, default=0)
+    float m_screenSpaceOrigin; // +0x14 (StandaloneEffect :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_renderLayerOverride; // +0x1c (StandaloneEffect :: long, default=-1)
+    int32_t m_renderLayer; // +0x20 (StandaloneEffect :: long, default=0)
+    uint64_t m_attachmentTarget; // +0x28 (StandaloneEffect :: RtWeakPtr<RealObject>)
+    float m_attachmentScreenSpaceOffset; // +0x30 (StandaloneEffect :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_attachmentRenderLayerOffset; // +0x38 (StandaloneEffect :: long, default=0)
+    int64_t m_onCompletion; // +0x40 (StandaloneEffect :: RtReflectionDelegateBase)
+    bool m_shouldDraw; // +0x98 (StandaloneEffect :: bool, default=true)
+    uint64_t m_rig; // +0xb0 (Effect_PopAnim :: RtWeakPtr<PopAnimRig>)
+    int64_t m_animSequence; // +0xb8 (Effect_PopAnim :: AnimationSequence, default={"m_animationEntries":[]})
+    int32_t m_animSequenceCurrentIndex; // +0xd0 (Effect_PopAnim :: long)
+    float m_animSequenceCurrentIndexStartTime; // +0xd4 (Effect_PopAnim :: float)
+    float m_xFocusFraction; // +0xd8 (Effect_PopAnim :: float)
+    float m_yFocusFraction; // +0xdc (Effect_PopAnim :: float)
+    float m_xScale; // +0xe0 (Effect_PopAnim :: float)
+    float m_yScale; // +0xe4 (Effect_PopAnim :: float)
+    float m_orientation; // +0xe8 (Effect_PopAnim :: float)
+    float m_translation; // +0xec (Effect_PopAnim :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_type; // +0x118 (EffectObject :: RtWeakPtr<RtObject>)
+    float m_timeToApplyFrost; // +0x120 (EffectObject_FrostWind :: float)
+    int32_t m_row; // +0x124 (EffectObject_FrostWind :: long)
 
     // vtable[0] @ 0x67a5c8 (104 bytes, 26 instructions)
     // strings: ["EffectObject_FrostWind"]
@@ -19,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256c740) = call_1_1;
-            auto call_1_2 = sub_12f8fe8();
-            call_1_1->vfunc_8("EffectObject_FrostWind", call_1_2, g_data_0x67a630);
-            sub_67a6a8();
+            auto call_1_2 = EffectObject_getRtClass_0x12f8fe8();
+            call_1_1->vfunc_8("EffectObject_FrostWind", call_1_2, &EffectObject_FrostWind_construct_0x67a630);
+            EffectObject_FrostWind_registerClass_0x67a6a8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
         }
         return x0;
@@ -41,7 +62,7 @@ public:
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_EffectObject;
-        RtWeakPtr_Reset_0x14d9154((this + 280));
+        RtWeakPtr_Reset_0x14d9154(&this->m_type);
         Effect_PopAnim_vfunc_2_0x1232ed4(this);
         return operator_delete@plt(this);
         // 0x67ae18..0x67ae58: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -55,11 +76,11 @@ public:
         auto call_0_1 = EffectObject_vfunc_18_0x12f98a8(this);
         x0 = (int64_t)(call_0_1);
         x20 = (int64_t)TimeMgr::GetInstance();
-        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_120); // 0x67aaac
-        if (((TimeMgr*)(x20))->m_curTime < this->f32_120) {
+        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_timeToApplyFrost); // 0x67aaac
+        if (((TimeMgr*)(x20))->m_curTime < this->m_timeToApplyFrost) {
             return x0;
         }
-        this->i32_120 = 0x7f7fffff;
+        this->m_timeToApplyFrost = std::bit_cast<float>((int32_t)(0x7f7fffff));
         return sub_67aae0(this);
         // 0x67aa54..0x67aae0: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
@@ -72,16 +93,45 @@ public:
         x0 = (int64_t)(this);
         x19 = (int64_t)(((int32_t)(arg3)));
         x21 = (int64_t)TimeMgr::GetInstance();
-        this->i32_124 = ((int32_t)x19);
-        this->f32_120 = (((TimeMgr*)(x21))->m_curTime + 0.5f);
+        this->m_row = ((int32_t)x19);
+        this->m_timeToApplyFrost = (((TimeMgr*)(x21))->m_curTime + 0.5f);
         return (((TimeMgr*)(x21))->m_curTime + 0.5f);
         // 0x67a9e0..0x67aa54: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x67a6a8 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x67a560 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_67a6a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto EffectObject_FrostWind_getRtClass_0x67a560(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256c740) = call_1_1;
+            auto call_1_2 = EffectObject_getRtClass_0x12f8fe8();
+            call_1_1->vfunc_8("EffectObject_FrostWind", call_1_2, &EffectObject_FrostWind_construct_0x67a630);
+            EffectObject_FrostWind_registerClass_0x67a6a8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
+        }
+        return x0;
+        // 0x67a560..0x67a5c8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x67a630 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto EffectObject_FrostWind_construct_0x67a630(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(296);
+        sub_1231d4c();
+        *(int64_t*)(call_0_1) = &vtable_EffectObject;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 280));
+        *(int64_t*)(call_0_1) = &vtable_EffectObject_FrostWind;
+        return call_0_1;
+        // 0x67a630..0x67a6a8: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x67a6a8 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto EffectObject_FrostWind_registerClass_0x67a6a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -90,12 +140,59 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "EffectObject_FrostWind";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x67a770, 296, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &EffectObject_FrostWind_buildSymbols_0x67a770, 296, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x67a6a8..0x67a768: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x67a770 (624 bytes, 156 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto EffectObject_FrostWind_buildSymbols_0x67a770(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256c740) = call_1_1;
+            auto call_1_2 = EffectObject_getRtClass_0x12f8fe8();
+            call_1_1->vfunc_8("EffectObject_FrostWind", call_1_2, &EffectObject_FrostWind_construct_0x67a630);
+            EffectObject_FrostWind_registerClass_0x67a6a8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256c740) = call_3_1;
+            auto call_3_2 = EffectObject_getRtClass_0x12f8fe8();
+            call_3_1->vfunc_8("EffectObject_FrostWind", call_3_2, &EffectObject_FrostWind_construct_0x67a630);
+            EffectObject_FrostWind_registerClass_0x67a6a8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256c740));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "EffectObject";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_timeToApplyFrost";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 288, vcall_6_2);
+        local_0 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 292, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        if (((local_0) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0x67a770..0x67a9e0: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // helper @ 0x67aae0 (768 bytes, 192 instructions, role=helper_d1, classCallers=1)
@@ -112,7 +209,7 @@ public:
             do {
                 x21 = (int64_t)(*(int64_t*)(x19));
                 if (x21 != 0) {
-                    auto call_3_1 = sub_133566c();
+                    auto call_3_1 = PlantGroup_getRtClass_0x133566c();
                     auto vcall_3_2 = x21->vfunc_4(call_3_1);
                     x0 = (int64_t)(vcall_3_2);
                     x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x21)) + 0x20));
@@ -203,42 +300,6 @@ public:
         }
         return x0;
         // 0x67aae0..0x67ade0: 192 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 26 stack-frame save/restore/adjust; 61 basic blocks (3 unwind)
-    }
-
-    // helper @ 0x12f8fe8 (104 bytes, 26 instructions, role=helper_d1, classCallers=11)
-    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12f8fe8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2590b60) = call_1_1;
-            auto call_1_2 = sub_1230edc();
-            call_1_1->vfunc_8("EffectObject", call_1_2, g_data_0x12f90b8);
-            sub_12f9120();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2590b60));
-        }
-        return x0;
-        // 0x12f8fe8..0x12f9050: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x12f9120 (204 bytes, 51 instructions, role=helper_d2, classCallers=12)
-    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12f9120(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "EffectObject";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12f91f4, 288, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x12f9120..0x12f91ec: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (26 slots of 0x23847f0) ---

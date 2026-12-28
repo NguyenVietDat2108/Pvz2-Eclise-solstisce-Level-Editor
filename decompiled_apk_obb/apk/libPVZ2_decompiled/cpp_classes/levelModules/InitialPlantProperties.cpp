@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: InitialPlantProperties | VTable: 0x23802b0 (18 virtual slots) | type_info 0x2380340
+// Class: InitialPlantProperties | VTable: 0x23802b0 (18 virtual slots) | type_info 0x2380340 | sizeof: 0xa0 (160 bytes)
 // C++ name: InitialPlantProperties
 // Inheritance (RTTI primary bases): InitialPlantProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,9 +8,16 @@
 
 class InitialPlantProperties : public LevelModuleProperties {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
-    int64_t ptr_88; // +0x88
+    // Member Fields (9 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int64_t InitialPlantPlacements; // +0x80 (InitialPlantProperties :: std::vector<PlantPlacementProperties>, default=[])
+    int64_t InitialPlantPlacements_end; // +0x88 (InitialPlantProperties::InitialPlantPlacements.__end_ :: int64_t)
+    bool IsInitialIntensiveCarrotPlacements; // +0x98 (InitialPlantProperties :: bool, default=false)
 
     // vtable[0] @ 0x63b6d4 (104 bytes, 26 instructions)
     // strings: ["InitialPlantProperties"]
@@ -19,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3d8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256b3d8) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("InitialPlantProperties", call_1_2, g_data_0x63b73c);
-            sub_63b798();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialPlantProperties", call_1_2, &InitialPlantProperties_construct_0x63b73c);
+            PlantPlacementProperties_registerClass_0x63b798();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3d8));
         }
         return x0;
@@ -43,9 +50,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_InitialPlantProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->InitialPlantPlacements);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->InitialPlantPlacements_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -55,12 +62,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->InitialPlantPlacements);
                 goto loc_63c2d0;
             }
             x0 = (int64_t)(x20);
             loc_63c2d0:
-            this->ptr_88 = x20;
+            this->InitialPlantPlacements_end = x20;
             operator_delete@plt(x0);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -73,9 +80,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_InitialPlantProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->InitialPlantPlacements);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->InitialPlantPlacements_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -85,12 +92,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->InitialPlantPlacements);
                 goto loc_63c350;
             }
             x0 = (int64_t)(x20);
             loc_63c350:
-            this->ptr_88 = x20;
+            this->InitialPlantPlacements_end = x20;
             operator_delete@plt(x0);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -107,9 +114,9 @@ public:
         x0 = (int64_t)(this);
         x19 = (int64_t)(arg1);
         x24 = (int64_t)(__tp_idr_el0());
-        x25 = (int64_t)(this->ptr_80);
-        x26 = (int64_t)(this->ptr_88);
-        if (x0->ptr_80 != x0->ptr_88) {
+        x25 = (int64_t)(this->InitialPlantPlacements);
+        x26 = (int64_t)(this->InitialPlantPlacements_end);
+        if (x0->InitialPlantPlacements != x0->InitialPlantPlacements_end) {
             *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
             local_8 = (int64_t)(&vtable_ObjectTypeDirectory_PlantType);
             x23 = (int64_t)((&local_40 | 1));
@@ -229,11 +236,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3d0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256b3d0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("InitialPlantPlacer", call_1_2, g_data_0x63ab08);
-            sub_63ab88();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("InitialPlantPlacer", call_1_2, &InitialPlantPlacer_construct_0x63ab08);
+            InitialPlantPlacer_registerClass_0x63ab88();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3d0));
         }
         return x0;
@@ -241,28 +248,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x63ab88 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x63b66c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_63ab88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto InitialPlantProperties_getRtClass_0x63b66c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "InitialPlantPlacer";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x63ac58, 48, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3d8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b3d8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialPlantProperties", call_1_2, &InitialPlantProperties_construct_0x63b73c);
+            PlantPlacementProperties_registerClass_0x63b798();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3d8));
         }
         return x0;
-        // 0x63ab88..0x63ac50: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x63b66c..0x63b6d4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x63b798 (328 bytes, 82 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x63b73c (92 bytes, 23 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_63b798(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto InitialPlantProperties_construct_0x63b73c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_5f5ad8();
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int64_t*)(call_0_1) = &vtable_InitialPlantProperties;
+        *(uint8_t*)((char*)(call_0_1) + 0x98) = 0;
+        return call_0_1;
+        // 0x63b73c..0x63b798: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x63b798 (328 bytes, 82 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto PlantPlacementProperties_registerClass_0x63b798(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -276,7 +295,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("PlantPlacementProperties") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("PlantPlacementProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                x19->vfunc_5(sp, g_data_0x63b8e8, 40, 0);
+                x19->vfunc_5(sp, &PlantPlacementProperties_buildSymbols_0x63b8e8, 40, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -289,12 +308,157 @@ public:
             x0 = (int64_t)(call_5_1);
             if (x0 != 0) {
                 std::string sso_0 = "InitialPlantProperties";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x63bbdc, 160, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &InitialPlantProperties_buildSymbols_0x63bbdc, 160, 0);
                 x0 = (int64_t)(vcall_6_1);
             }
         }
         return x0;
         // 0x63b798..0x63b8e0: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x63b8e8 (756 bytes, 189 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto PlantPlacementProperties_buildSymbols_0x63b8e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 16;
+        local_30 = 0;
+        local_21 = 0x656d614e65707954;
+        auto vcall_0_1 = arg0->vfunc_7(4, 1);
+        auto vcall_0_2 = arg0->vfunc_10(0, vcall_0_1, 0);
+        arg0->vfunc_13(arg1, &local_20, 0, vcall_0_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 10;
+        local_21 = 0x64697247;
+        local_25 = 88;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 24, vcall_2_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 10;
+        local_21 = 0x64697247;
+        local_25 = 89;
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 28, vcall_4_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 18;
+        local_8 = 0;
+        local_8 = 30;
+        std::string sso_20 = "Condition";
+        std::string sso_8 = "PlantConditions";
+        auto call_6_1 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &sso_20, 32, call_6_1);
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 10;
+        local_21 = 0x6576654c;
+        local_25 = 108;
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        auto vcall_10_2 = arg0->vfunc_13(arg1, &local_20, 36, vcall_10_1);
+        x0 = (int64_t)(vcall_10_2);
+        if (((local_20) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0x63b8e8..0x63bbdc: 189 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 24 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x63bbdc (732 bytes, 183 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto InitialPlantProperties_buildSymbols_0x63bbdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b3d8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x3d8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialPlantProperties", call_1_2, &InitialPlantProperties_construct_0x63b73c);
+            PlantPlacementProperties_registerClass_0x63b798();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x3d8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x3d8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x3d8) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("InitialPlantProperties", call_3_2, &InitialPlantProperties_construct_0x63b73c);
+            PlantPlacementProperties_registerClass_0x63b798();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x3d8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "InitialPlantPlacements";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0x1d) = *(int64_t*)((char*)("std::vector<PlantPlacementProperties>") + 0x1d);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<PlantPlacementProperties>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<PlantPlacementProperties>") + 0x10);
+        *(uint8_t*)((char*)(call_6_2) + 0x25) = 0;
+        auto call_6_3 = sub_63cac4(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 128, call_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto call_10_1 = operator_new@plt(48);
+        local_30 = (int64_t)(call_10_1);
+        *(uint16_t*)((char*)(call_10_1) + 0x20) = 29556;
+        *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8ec00: i32x4={49, 0, 34, 0} */;
+        *(__int128*)(call_10_1) = *(__int128*)("IsInitialIntensiveCarrotPlacements");
+        *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("IsInitialIntensiveCarrotPlacements") + 0x10);
+        *(uint8_t*)((char*)(call_10_1) + 0x22) = 0;
+        auto vcall_10_2 = arg0->vfunc_7(3, 1);
+        auto vcall_10_3 = arg0->vfunc_13(arg1, &local_20, 152, vcall_10_2);
+        x0 = (int64_t)(vcall_10_3);
+        if (((local_20) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0x63bbdc..0x63beb8: 183 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x63cac4 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_63cac4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_PlantPlacementProperties;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x63cac4..0x63cb98: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x23802b0) ---

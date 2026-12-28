@@ -374,6 +374,27 @@ public:
         // 0x1082318..0x1082428: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
     }
 
+    // helper @ 0x1082824 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto Sexy_GameOverDialog_0xb8_vfunc_0_0x1082824(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0xb8)) = &vtable_Sexy_GameOverDialog;
+        this->vtable = (&vtable_Sexy_GameOverDialog + 808);
+        OwnedResourceManager_vfunc_0_0x134678c((this + 392));
+        return PVZ2UIDialog_vfunc_2_0x10dccf0((this - 0xb8));
+        // 0x1082824..0x1082864: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1082864 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto Sexy_GameOverDialog_0xb8_vfunc_1_0x1082864(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0xb8)) = &vtable_Sexy_GameOverDialog;
+        this->vtable = (&vtable_Sexy_GameOverDialog + 808);
+        OwnedResourceManager_vfunc_0_0x134678c((this + 392));
+        PVZ2UIDialog_vfunc_2_0x10dccf0((this - 0xb8));
+        return operator_delete@plt((this - 0xb8));
+        // 0x1082864..0x10828ac: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x10dda90 (116 bytes, 29 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
     static auto sub_10dda90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -395,6 +416,39 @@ public:
         *(__int128*)((this + 472)) = *(__int128*)(arg1);
         return;
         // 0x10ddba4..0x10ddbb4: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10de49c (184 bytes, 46 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto Sexy_GameOverDialog_0xb8_vfunc_2_0x10de49c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
+        if (x8 == 0) {
+            auto call_1_1 = operator_new@plt(72);
+            memset@plt(call_1_1, 0, 72);
+            *(int64_t*)(call_1_1) = &vtable_AudioMgr;
+            *(int64_t*)((call_1_1 + 0x18)) = 0;
+            *(int64_t*)(&g_data_0x256a180) = call_1_1;
+            *(int64_t*)((char*)(call_1_1) + 0x20) = 0;
+            *(int64_t*)((char*)(call_1_1) + 0x10) = (call_1_1 + 0x18);
+            auto call_1_3 = operator_new@plt(16);
+            *(int32_t*)(call_1_3) = 0;
+            *(int64_t*)((char*)(call_1_3) + 0x8) = 0;
+            __atomic_store_n((uint64_t*)((call_1_1 + 56)), call_1_3, __ATOMIC_RELEASE);
+            __atomic_store_n((uint64_t*)((call_1_1 + 48)), call_1_3, __ATOMIC_RELEASE);
+            *(int64_t*)((char*)(call_1_1) + 0x28) = call_1_3;
+            *(int64_t*)((char*)(call_1_1) + 0x40) = 0;
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
+        }
+        return sub_a38d18(x8, "Play_UI_Menu_Button_General_Press", 0);
+        // 0x10de49c..0x10de554: 46 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10de658 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto Sexy_GameOverDialog_0xb8_vfunc_4_0x10de658(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PVZ2UIDialog_vfunc_94_0x10de554((this - 184));
+        // 0x10de658..0x10de660: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (97 slots of 0x248d010) ---

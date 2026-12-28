@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ActiveQuestsSaveHeader | VTable: 0x24d5f70 (7 virtual slots) | type_info 0x24d5fb0
+// Class: ActiveQuestsSaveHeader | VTable: 0x24d5f70 (7 virtual slots) | type_info 0x24d5fb0 | sizeof: 0x48 (72 bytes)
 // C++ name: ActiveQuestsSaveHeader
 // Inheritance (RTTI primary bases): ActiveQuestsSaveHeader -> Sexy::RtObject
 // Output group: other
@@ -8,11 +8,13 @@
 
 class ActiveQuestsSaveHeader : public Sexy_RtObject {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    uint8_t u8_10; // +0x10
-    int64_t ptr_20; // +0x20
-    uint8_t u8_28; // +0x28
-    int64_t ptr_38; // +0x38
+    // Member Fields (6 RtClass / accessed offsets):
+    int32_t HeaderVersion; // +0x8 (ActiveQuestsSaveHeader :: long, default=0)
+    void* SlotName; // +0x10 (ActiveQuestsSaveHeader :: std::string, default="")
+    char* SlotName_data; // +0x20 (ActiveQuestsSaveHeader::SlotName.__data_ :: char*)
+    void* PlayerID; // +0x28 (ActiveQuestsSaveHeader :: std::string, default="")
+    char* PlayerID_data; // +0x38 (ActiveQuestsSaveHeader::PlayerID.__data_ :: char*)
+    int32_t PlayerIndex; // +0x40 (ActiveQuestsSaveHeader :: long, default=-1)
 
     // vtable[0] @ 0x1432d5c (104 bytes, 26 instructions)
     // strings: ["ActiveQuestsSaveHeader"]
@@ -21,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2594950));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2594950) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("ActiveQuestsSaveHeader", call_1_2, g_data_0x1432dc4);
-            sub_1432e2c();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ActiveQuestsSaveHeader", call_1_2, &ActiveQuestsSaveHeader_construct_0x1432dc4);
+            ActiveQuestsSaveHeader_registerClass_0x1432e2c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2594950));
         }
         return x0;
@@ -43,11 +45,11 @@ public:
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ActiveQuestsSaveHeader;
-        if (((this->u8_28) & 1) != 0) {
-            operator_delete@plt(this->ptr_38);
+        if (((this->PlayerID) & 1) != 0) {
+            operator_delete@plt(this->PlayerID_data);
         }
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        if (((this->SlotName) & 1) != 0) {
+            operator_delete@plt(this->SlotName_data);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         // 0x14335d4..0x1433624: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
@@ -57,11 +59,11 @@ public:
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ActiveQuestsSaveHeader;
-        if (((this->u8_28) & 1) != 0) {
-            operator_delete@plt(this->ptr_38);
+        if (((this->PlayerID) & 1) != 0) {
+            operator_delete@plt(this->PlayerID_data);
         }
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        if (((this->SlotName) & 1) != 0) {
+            operator_delete@plt(this->SlotName_data);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
@@ -69,9 +71,44 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1432e2c (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1432cf4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_1432e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ActiveQuestsSaveHeader_getRtClass_0x1432cf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2594950));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2594950) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ActiveQuestsSaveHeader", call_1_2, &ActiveQuestsSaveHeader_construct_0x1432dc4);
+            ActiveQuestsSaveHeader_registerClass_0x1432e2c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2594950));
+        }
+        return x0;
+        // 0x1432cf4..0x1432d5c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1432dc4 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    auto ActiveQuestsSaveHeader_construct_0x1432dc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(72);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ActiveQuestsSaveHeader;
+        *(int32_t*)((char*)(call_0_1) + 0x40) = -1;
+        return call_0_1;
+        // 0x1432dc4..0x1432e2c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1432e2c (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto ActiveQuestsSaveHeader_registerClass_0x1432e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -80,12 +117,73 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ActiveQuestsSaveHeader";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1432ef4, 72, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ActiveQuestsSaveHeader_buildSymbols_0x1432ef4, 72, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x1432e2c..0x1432eec: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1432ef4 (772 bytes, 193 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto ActiveQuestsSaveHeader_buildSymbols_0x1432ef4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x23 = 0;
+        int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_8 = 0, local_9 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2594950));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x950) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ActiveQuestsSaveHeader", call_1_2, &ActiveQuestsSaveHeader_construct_0x1432dc4);
+            ActiveQuestsSaveHeader_registerClass_0x1432e2c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x950));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x950));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x950) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("ActiveQuestsSaveHeader", call_3_2, &ActiveQuestsSaveHeader_construct_0x1432dc4);
+            ActiveQuestsSaveHeader_registerClass_0x1432e2c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x950));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        local_1 = 0x4449726579616c50;
+        local_9 = 0;
+        auto vcall_4_1 = arg0->vfunc_7(4, 1);
+        auto vcall_4_2 = arg0->vfunc_10(0, vcall_4_1, 0);
+        arg0->vfunc_13(arg1, sp, 40, vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        std::string sso_0 = "PlayerIndex";
+        auto vcall_6_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 64, vcall_6_1);
+        sso_0 = "HeaderVersion";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 8, vcall_8_1);
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        local_1 = 0x656d614e746f6c53;
+        local_9 = 0;
+        auto vcall_10_1 = arg0->vfunc_7(4, 1);
+        auto vcall_10_2 = arg0->vfunc_10(0, vcall_10_1, 0);
+        auto vcall_10_3 = arg0->vfunc_13(arg1, sp, 16, vcall_10_2);
+        x0 = (int64_t)(vcall_10_3);
+        if (((local_0) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0x1432ef4..0x14331f8: 193 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24d5f70) ---

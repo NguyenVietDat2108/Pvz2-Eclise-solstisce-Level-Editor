@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorProgressiveRegistrationError | VTable: 0x24348f0 (101 virtual slots) | type_info 0x2434ca0
+// Class: AdaptorProgressiveRegistrationError | VTable: 0x24348f0 (101 virtual slots) | type_info 0x2434ca0 | sizeof: 0x140 (320 bytes)
 // C++ name: AdaptorProgressiveRegistrationError
 // Inheritance (RTTI primary bases): AdaptorProgressiveRegistrationError -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,7 +10,8 @@
 
 class AdaptorProgressiveRegistrationError : public HotUIAdaptor {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (9 RtClass / accessed offsets):
+    uint8_t u8_70; // +0x70
     __int128 u8_b8; // +0xb8
     int64_t ptr_e8; // +0xe8
     uint8_t u8_110; // +0x110
@@ -27,11 +28,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25856b0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorProgressiveRegistrationError", call_1_2, g_data_0xdbb540);
-            sub_dbb5b0();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorProgressiveRegistrationError", call_1_2, &AdaptorProgressiveRegistrationError_construct_0xdbb540);
+            AdaptorProgressiveRegistrationError_registerClass_0xdbb5b0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
         }
         return x0;
@@ -255,9 +256,44 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xdbb5b0 (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xdbb470 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
-    static auto sub_dbb5b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorProgressiveRegistrationError_getRtClass_0xdbb470(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25856b0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorProgressiveRegistrationError", call_1_2, &AdaptorProgressiveRegistrationError_construct_0xdbb540);
+            AdaptorProgressiveRegistrationError_registerClass_0xdbb5b0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
+        }
+        return x0;
+        // 0xdbb470..0xdbb4d8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbb540 (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AdaptorProgressiveRegistrationError_construct_0xdbb540(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(320);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorProgressiveRegistrationError + 840)), 1, (&vtable_AdaptorProgressiveRegistrationError + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorProgressiveRegistrationError;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        return call_0_1;
+        // 0xdbb540..0xdbb5b0: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xdbb5b0 (232 bytes, 58 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto AdaptorProgressiveRegistrationError_registerClass_0xdbb5b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -275,7 +311,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorProgressiveRegistrationError");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("AdaptorProgressiveRegistrationError") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xdbb6a0, 320, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorProgressiveRegistrationError_buildSymbols_0xdbb6a0, 320, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -285,6 +321,114 @@ public:
         }
         return x0;
         // 0xdbb5b0..0xdbb698: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xdbb6a0 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto AdaptorProgressiveRegistrationError_buildSymbols_0xdbb6a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25856b0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorProgressiveRegistrationError", call_1_2, &AdaptorProgressiveRegistrationError_construct_0xdbb540);
+            AdaptorProgressiveRegistrationError_registerClass_0xdbb5b0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25856b0) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorProgressiveRegistrationError", call_3_2, &AdaptorProgressiveRegistrationError_construct_0xdbb540);
+            AdaptorProgressiveRegistrationError_registerClass_0xdbb5b0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25856b0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xdbb6a0..0xdbb830: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xdbbc10 (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AdaptorProgressiveRegistrationError_0xb8_vfunc_0_0xdbbc10(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorProgressiveRegistrationError;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorProgressiveRegistrationError + 840)), 1, (&vtable_AdaptorProgressiveRegistrationError + 928));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_70) & 1) != 0) {
+            operator_delete@plt(this->ptr_138);
+        }
+        if (((this->u8_110) & 1) != 0) {
+            operator_delete@plt(this->ptr_120);
+        }
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0xdbbc10..0xdbbc74: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbbc74 (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AdaptorProgressiveRegistrationError_0xc0_vfunc_0_0xdbbc74(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorProgressiveRegistrationError;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorProgressiveRegistrationError + 840)), 1, (&vtable_AdaptorProgressiveRegistrationError + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x128))) & 1) != 0) {
+            operator_delete@plt(this->ptr_138);
+        }
+        if (((this->u8_110) & 1) != 0) {
+            operator_delete@plt(this->ptr_120);
+        }
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0xdbbc74..0xdbbcd8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbbd44 (108 bytes, 27 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AdaptorProgressiveRegistrationError_0xb8_vfunc_1_0xdbbd44(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorProgressiveRegistrationError;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorProgressiveRegistrationError + 840)), 1, (&vtable_AdaptorProgressiveRegistrationError + 928));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_70) & 1) != 0) {
+            operator_delete@plt(this->ptr_138);
+        }
+        if (((this->u8_110) & 1) != 0) {
+            operator_delete@plt(this->ptr_120);
+        }
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0xdbbd44..0xdbbdb0: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbbdb0 (108 bytes, 27 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AdaptorProgressiveRegistrationError_0xc0_vfunc_1_0xdbbdb0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorProgressiveRegistrationError;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorProgressiveRegistrationError + 840)), 1, (&vtable_AdaptorProgressiveRegistrationError + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x128))) & 1) != 0) {
+            operator_delete@plt(this->ptr_138);
+        }
+        if (((this->u8_110) & 1) != 0) {
+            operator_delete@plt(this->ptr_120);
+        }
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0xdbbdb0..0xdbbe1c: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // helper @ 0xdbc44c (436 bytes, 109 instructions, role=helper_d1, classCallers=1)
@@ -331,85 +475,17 @@ public:
         // 0xdbc44c..0xdbc600: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 29 basic blocks (2 unwind)
     }
 
-    // helper @ 0x113bbb0 (548 bytes, 137 instructions, role=helper_d3, classCallers=9)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_113bbb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0, x20 = 0, x24 = 0, x26 = 0;
-        int64_t local_1c = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_58 = 0, local_68 = 0, local_78 = 0, local_88 = 0;
-        auto v0_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
-        x0 = (int64_t)(arg0);
-        x24 = (int64_t)(&local_20);
-        if (v0_1 != 0) {
-            auto v1_1 = (ZTCNSt6_ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE0_NS_13basic_istreamIcS2_EE + 64);
-            auto v1_2 = (ZTCNSt6_ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE0_NS_13basic_istreamIcS2_EE + 24);
-            *(int64_t*)((char*)(x24) + 0x80) = v1_1;
-            *(__int128*)(&local_20) = simd_insert_u64(0.0, 0, v1_2);
-            std_ios_base_init@plt((x24 + 128), (x24 + 24));
-            *(int64_t*)((char*)(x24) + 0x108) = 0;
-            double fv1_4 = simd_insert_u64(std::bit_cast<double>((vtable_for_std_basic_stringstream_char + 64)), 1, (vtable_for_std_basic_streambuf_char + 16));
-            local_20 = (int64_t)((vtable_for_std_basic_stringstream_char + 24));
-            *(int64_t*)((char*)(x24) + 0x80) = (vtable_for_std_basic_stringstream_char + 104);
-            *(__int128*)(&local_30) = fv1_4;
-            std_locale_locale_ctor@plt(((char*)(&local_20) + 32));
-            *(__int128*)(&local_68) = 0.0;
-            *(__int128*)(&local_58) = 0.0;
-            *(__int128*)(&local_48) = 0.0;
-            local_38 = (int64_t)((vtable_for_std_basic_stringbuf_char + 16));
-            *(__int128*)(&local_88) = 0.0;
-            *(__int128*)(&local_78) = 0.0;
-            sub_637210((x24 + 24), arg1);
-            sub_1048ec4(&local_20, (arg0 + 40));
-            sub_1048dc4(&local_20, &local_1c);
-            sub_1048ec4(&local_20, (arg0 + 44));
-            sub_1048dc4(&local_20, &local_1c);
-            sub_1048ec4(&local_20, (arg0 + 48));
-            local_20 = (int64_t)((vtable_for_std_basic_stringstream_char + 24));
-            *(int64_t*)((char*)(x24) + 0x80) = (vtable_for_std_basic_stringstream_char + 104);
-            local_30 = (int64_t)((vtable_for_std_basic_stringstream_char + 64));
-            local_38 = (int64_t)((vtable_for_std_basic_stringbuf_char + 16));
-            x19 = (int64_t)((x24 + 128));
-            x20 = (int64_t)(((char*)(&local_20) + 32));
-            x26 = (int64_t)(vtable_for_std_basic_streambuf_char);
-            if (((local_78) & 1) != 0) {
-                operator_delete@plt(local_88);
-            }
-            local_38 = (int64_t)((x26 + 16));
-            std_locale_locale_dtor@plt(x20);
-            auto call_3_2 = std_ios_base_ios_base_dtor@plt(x19);
-            x0 = (int64_t)(call_3_2);
+    // helper @ 0xdbc600 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AdaptorProgressiveRegistrationError_0xb8_vfunc_4_0xdbc600(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        x19 = (int64_t)((this - 184));
+        if (((int32_t)(arg1)) == 101) {
+            sub_dbc44c();
         }
-        return x0;
-        // 0x113bbb0..0x113bdd4: 137 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x113c374 (292 bytes, 73 instructions, role=helper_d2, classCallers=11)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_113c374(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        sub_8ae3a8(sret_x8);
-        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x18) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x20) = 0;
-        *(double*)((char*)(sret_x8) + 0x28) = simd_splat_imm(0xffffffffffffffff);
-        *(int64_t*)(sret_x8) = &vtable_PVZVersion;
-        *(int32_t*)((char*)(sret_x8) + 0x30) = -1;
-        sub_1674f90(/* sret_x8= */ sp);
-        auto call_0_3 = sub_113bbb0(sret_x8, sp);
-        x0 = (int64_t)(call_0_3);
-        if (((local_0) & 1) != 0) {
-            auto call_1_1 = operator_delete@plt(local_10);
-            x0 = (int64_t)(call_1_1);
-        }
-        return x0;
-        // 0x113c374..0x113c498: 73 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 17 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x1674f90 (4 bytes, 1 instructions, role=helper_d3, classCallers=10)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1674f90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1663b38(arg0);
-        // 0x1674f90..0x1674f94: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+        x19->vfunc_44(0);
+        return sub_81c54c(x19);
+        // 0xdbc600..0xdbc640: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x24348f0) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorJoustLeaderboard | VTable: 0x23a0450 (102 virtual slots) | type_info 0x23a0840
+// Class: AdaptorJoustLeaderboard | VTable: 0x23a0450 (102 virtual slots) | type_info 0x23a0840 | sizeof: 0x170 (368 bytes)
 // C++ name: AdaptorJoustLeaderboard
 // Inheritance (RTTI primary bases): AdaptorJoustLeaderboard -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -12,7 +12,8 @@
 
 class AdaptorJoustLeaderboard : public HotUIAdaptor {
 public:
-    // Member Fields (14 RtClass / accessed offsets):
+    // Member Fields (15 RtClass / accessed offsets):
+    int64_t ptr_68; // +0x68
     __int128 u8_b8; // +0xb8
     int64_t ptr_e8; // +0xe8
     int64_t ptr_110; // +0x110
@@ -35,11 +36,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2571620) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorJoustLeaderboard", call_1_2, g_data_0x801a18);
-            sub_801a94();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorJoustLeaderboard", call_1_2, &AdaptorJoustLeaderboard_construct_0x801a18);
+            AdaptorJoustLeaderboard_registerClass_0x801a94();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
         }
         return x0;
@@ -291,9 +292,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x801a94 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x801948 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
-    static auto sub_801a94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorJoustLeaderboard_getRtClass_0x801948(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571620) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorJoustLeaderboard", call_1_2, &AdaptorJoustLeaderboard_construct_0x801a18);
+            AdaptorJoustLeaderboard_registerClass_0x801a94();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
+        }
+        return x0;
+        // 0x801948..0x8019b0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x801a18 (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_construct_0x801a18(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(368);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustLeaderboard + 848)), 1, (&vtable_AdaptorJoustLeaderboard + 936));
+        *(int64_t*)(call_0_1) = &vtable_AdaptorJoustLeaderboard;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = (&vtable_AdaptorJoustLeaderboard + 984);
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        memset@plt((call_0_1 + 296), 0, 72);
+        return call_0_1;
+        // 0x801a18..0x801a94: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x801a94 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto AdaptorJoustLeaderboard_registerClass_0x801a94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -309,7 +341,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("AdaptorJoustLeaderboard") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustLeaderboard");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x801b7c, 368, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustLeaderboard_buildSymbols_0x801b7c, 368, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -319,6 +351,40 @@ public:
         }
         return x0;
         // 0x801a94..0x801b74: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x801b7c (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto AdaptorJoustLeaderboard_buildSymbols_0x801b7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571620) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorJoustLeaderboard", call_1_2, &AdaptorJoustLeaderboard_construct_0x801a18);
+            AdaptorJoustLeaderboard_registerClass_0x801a94();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571620) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorJoustLeaderboard", call_3_2, &AdaptorJoustLeaderboard_construct_0x801a18);
+            AdaptorJoustLeaderboard_registerClass_0x801a94();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2571620));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x801b7c..0x801d0c: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x801d68 (24 bytes, 6 instructions, role=helper_d1, classCallers=1)
@@ -361,6 +427,86 @@ public:
         *(int64_t*)((char*)(arg0) + 0x8) = x20;
         return operator_delete@plt(x0);
         // 0x801f44..0x801fbc: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x801fbc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0xb8_vfunc_0_0x801fbc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorJoustLeaderboard_vfunc_2_0x801d80((this - 184));
+        // 0x801fbc..0x801fc4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x801fc4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0xc0_vfunc_0_0x801fc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorJoustLeaderboard_vfunc_2_0x801d80((this - 192));
+        // 0x801fc4..0x801fcc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x801fcc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0x110_vfunc_0_0x801fcc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorJoustLeaderboard_vfunc_2_0x801d80((this - 272));
+        // 0x801fcc..0x801fd4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x801ff8 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0xb8_vfunc_1_0x801ff8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorJoustLeaderboard_vfunc_2_0x801d80((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x801ff8..0x802020: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x802020 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0xc0_vfunc_1_0x802020(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorJoustLeaderboard_vfunc_2_0x801d80((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x802020..0x802048: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x802048 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0x110_vfunc_1_0x802048(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorJoustLeaderboard_vfunc_2_0x801d80((this - 272));
+        return operator_delete@plt((this - 272));
+        // 0x802048..0x802070: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x80265c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0x110_vfunc_2_0x80265c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorJoustLeaderboard_vfunc_101_0x802540((this - 272));
+        // 0x80265c..0x802664: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x802684 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0xb8_vfunc_2_0x802684(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ((RtObject*)(this->ptr_68))->vfunc_93();
+        // 0x802684..0x802694: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x802694 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0xb8_vfunc_4_0x802694(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ((RtObject*)(this->ptr_68))->vfunc_94();
+        // 0x802694..0x8026a4: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8026a4 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=6)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0x110_vfunc_3_0x8026a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x8026a4..0x8026a8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8026a8 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=6)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto AdaptorJoustLeaderboard_0x110_vfunc_4_0x8026a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x8026a8..0x8026ac: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x804064 (324 bytes, 81 instructions, role=helper_d1, classCallers=1)
@@ -413,7 +559,7 @@ public:
         // 0x804064..0x8041a8: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0x81c668 (16 bytes, 4 instructions, role=helper_d1, classCallers=12)
+    // helper @ 0x81c668 (16 bytes, 4 instructions, role=helper_d1, classCallers=73)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_81c668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

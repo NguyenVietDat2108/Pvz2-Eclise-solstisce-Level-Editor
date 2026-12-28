@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: TidalChangeWaveAction | VTable: 0x239b878 (18 virtual slots) | type_info 0x239b910
+// Class: TidalChangeWaveAction | VTable: 0x239b878 (18 virtual slots) | type_info 0x239b910 | sizeof: 0x18 (24 bytes)
 // C++ name: TidalChangeWaveAction
 // Inheritance (RTTI primary bases): TidalChangeWaveAction -> WaveAction -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root WaveAction)
@@ -8,6 +8,10 @@
 
 class TidalChangeWaveAction : public WaveAction {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (WaveAction :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x7c004c (104 bytes, 26 instructions)
     // strings: ["TidalChangeWaveAction"]
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
@@ -15,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2570a10) = call_1_1;
-            auto call_1_2 = sub_8cd1d8();
-            call_1_1->vfunc_8("TidalChangeWaveAction", call_1_2, g_data_0x7c00b4);
-            sub_7c012c();
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_1_1->vfunc_8("TidalChangeWaveAction", call_1_2, &TidalChangeWaveAction_construct_0x7c00b4);
+            TidalChangeWaveAction_registerClass_0x7c012c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
         }
         return x0;
@@ -50,7 +54,7 @@ public:
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         float s0 = 0.0f;
         auto call_0_1 = sub_ce4d8c(this);
-        auto call_0_2 = sub_80968c();
+        auto call_0_2 = TideModule_getRtClass_0x80968c();
         auto call_0_3 = sub_a84a1c(*(int64_t*)((char*)(call_0_1) + 0x3e0), call_0_2);
         auto call_0_4 = sub_7c0400(this);
         auto call_0_5 = sub_80c94c(call_0_3);
@@ -61,9 +65,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x7c012c (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x7bffe4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
-    static auto sub_7c012c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto TidalChangeWaveAction_getRtClass_0x7bffe4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570a10) = call_1_1;
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_1_1->vfunc_8("TidalChangeWaveAction", call_1_2, &TidalChangeWaveAction_construct_0x7c00b4);
+            TidalChangeWaveAction_registerClass_0x7c012c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
+        }
+        return x0;
+        // 0x7bffe4..0x7c004c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7c00b4 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto TidalChangeWaveAction_construct_0x7c00b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_WaveAction;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_TidalChangeWaveAction;
+        return call_0_1;
+        // 0x7c00b4..0x7c012c: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x7c012c (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto TidalChangeWaveAction_registerClass_0x7c012c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -72,7 +105,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "TidalChangeWaveAction";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x7c01fc, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &TidalChangeWaveAction_buildSymbols_0x7c01fc, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -80,12 +113,46 @@ public:
         // 0x7c012c..0x7c01f4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0x7c01fc (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto TidalChangeWaveAction_buildSymbols_0x7c01fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570a10) = call_1_1;
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_1_1->vfunc_8("TidalChangeWaveAction", call_1_2, &TidalChangeWaveAction_construct_0x7c00b4);
+            TidalChangeWaveAction_registerClass_0x7c012c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570a10) = call_3_1;
+            auto call_3_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_3_1->vfunc_8("TidalChangeWaveAction", call_3_2, &TidalChangeWaveAction_construct_0x7c00b4);
+            TidalChangeWaveAction_registerClass_0x7c012c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2570a10));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "WaveAction";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x7c01fc..0x7c0388: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
     // helper @ 0x7c0400 (188 bytes, 47 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     auto sub_7c0400(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (this + 16), /* sret_x8= */ sp);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, &this->m_propertySheetPtr, /* sret_x8= */ sp);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
         x19 = (int64_t)(call_0_1);
         if (((call_0_3) & 1) == 0) {
@@ -105,40 +172,11 @@ public:
         // 0x7c0400..0x7c04bc: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
     }
 
-    // helper @ 0x80968c (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_80968c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25717a0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25717a0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("TideModule", call_1_2, g_data_0x80975c);
-            sub_80979c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25717a0));
-        }
-        return x0;
-        // 0x80968c..0x8096f4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x80979c (200 bytes, 50 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_80979c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "TideModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x80986c, 120, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x80979c..0x809864: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0x808824 (4 bytes, 1 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_808824(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x808824..0x808828: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x80a334 (496 bytes, 124 instructions, role=helper_d2, classCallers=2)
@@ -217,7 +255,7 @@ public:
         // 0x80a334..0x80a524: 124 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0x80c594 (328 bytes, 82 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x80c594 (328 bytes, 82 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_80c594(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x22 = 0, x23 = 0;
@@ -257,7 +295,7 @@ public:
         // 0x80c594..0x80c6dc: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
     }
 
-    // helper @ 0x80c6dc (624 bytes, 156 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x80c6dc (624 bytes, 156 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_80c6dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -456,7 +494,7 @@ public:
         // 0x8cd8f4..0x8cda4c: 86 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 27 basic blocks (1 unwind)
     }
 
-    // helper @ 0xa38df8 (32 bytes, 8 instructions, role=helper_d3, classCallers=6)
+    // helper @ 0xa38df8 (32 bytes, 8 instructions, role=helper_d3, classCallers=8)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a38df8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0;
@@ -472,7 +510,14 @@ public:
         // 0xa38df8..0xa38e18: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x146526c (168 bytes, 42 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x1464b04 (4 bytes, 1 instructions, role=helper_d4, classCallers=10)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto sub_1464b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x1464b04..0x1464b08: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x146526c (168 bytes, 42 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
     static auto sub_146526c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0;

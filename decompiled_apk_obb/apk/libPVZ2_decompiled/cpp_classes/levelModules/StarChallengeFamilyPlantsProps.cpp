@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: StarChallengeFamilyPlantsProps | VTable: 0x23b8fb8 (18 virtual slots) | type_info 0x23b9050
+// Class: StarChallengeFamilyPlantsProps | VTable: 0x23b8fb8 (18 virtual slots) | type_info 0x23b9050 | sizeof: 0x98 (152 bytes)
 // C++ name: StarChallengeFamilyPlantsProps
 // Inheritance (RTTI primary bases): StarChallengeFamilyPlantsProps -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,10 +8,16 @@
 
 class StarChallengeFamilyPlantsProps : public LevelModuleProperties {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    int32_t i32_7c; // +0x7c
-    uint8_t u8_80; // +0x80
-    int64_t ptr_90; // +0x90
+    // Member Fields (9 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int32_t PlantCount; // +0x7c (StarChallengeFamilyPlantsProps :: long, default=0)
+    void* FamilyName; // +0x80 (StarChallengeFamilyPlantsProps :: std::string, default="")
+    char* FamilyName_data; // +0x90 (StarChallengeFamilyPlantsProps::FamilyName.__data_ :: char*)
 
     // vtable[0] @ 0x999b48 (104 bytes, 26 instructions)
     // strings: ["StarChallengeFamilyPlantsProps"]
@@ -20,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2575290));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2575290) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("StarChallengeFamilyPlantsProps", call_1_2, g_data_0x999bb0);
-            sub_999c10();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("StarChallengeFamilyPlantsProps", call_1_2, &StarChallengeFamilyPlantsProps_construct_0x999bb0);
+            StarChallengeFamilyPlantsProps_registerClass_0x999c10();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2575290));
         }
         return x0;
@@ -42,8 +48,8 @@ public:
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_StarChallengeFamilyPlantsProps;
-        if (((this->u8_80) & 1) != 0) {
-            operator_delete@plt(this->ptr_90);
+        if (((this->FamilyName) & 1) != 0) {
+            operator_delete@plt(this->FamilyName_data);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
         // 0x99b298..0x99b2d8: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -53,8 +59,8 @@ public:
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_StarChallengeFamilyPlantsProps;
-        if (((this->u8_80) & 1) != 0) {
-            operator_delete@plt(this->ptr_90);
+        if (((this->FamilyName) & 1) != 0) {
+            operator_delete@plt(this->FamilyName_data);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
         return operator_delete@plt(this);
@@ -68,11 +74,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2575298));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2575298) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            call_1_1->vfunc_8("StarChallengeFamilyPlants", call_1_2, g_data_0x99a054);
-            sub_99a094();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            call_1_1->vfunc_8("StarChallengeFamilyPlants", call_1_2, &StarChallengeFamilyPlants_construct_0x99a054);
+            StarChallengeFamilyPlants_registerClass_0x99a094();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2575298));
         }
         return x0;
@@ -85,7 +91,7 @@ public:
     virtual auto vfunc_15(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0;
         int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_8 = 0;
-        sub_14d5980("%", this->i32_7c, /* sret_x8= */ &local_50);
+        sub_14d5980("%", this->PlantCount, /* sret_x8= */ &local_50);
         x8 = (int64_t)((this + 0x80));
         if ((((int32_t)(*(uint8_t*)(x8))) & 1) == 0) {
         } else {
@@ -139,9 +145,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x999c10 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x999ae0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
-    static auto sub_999c10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto StarChallengeFamilyPlantsProps_getRtClass_0x999ae0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2575290));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2575290) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("StarChallengeFamilyPlantsProps", call_1_2, &StarChallengeFamilyPlantsProps_construct_0x999bb0);
+            StarChallengeFamilyPlantsProps_registerClass_0x999c10();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2575290));
+        }
+        return x0;
+        // 0x999ae0..0x999b48: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x999bb0 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto StarChallengeFamilyPlantsProps_construct_0x999bb0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(152);
+        sub_5f5ad8();
+        *(int64_t*)((char*)(call_0_1) + 0x8c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x84) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x94) = 0;
+        *(int64_t*)(call_0_1) = &vtable_StarChallengeFamilyPlantsProps;
+        *(int64_t*)((char*)(call_0_1) + 0x7c) = 0;
+        return call_0_1;
+        // 0x999bb0..0x999c10: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x999c10 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto StarChallengeFamilyPlantsProps_registerClass_0x999c10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -157,7 +194,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("StarChallengeFamilyPlantsProps") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("StarChallengeFamilyPlantsProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x999cf8, 152, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &StarChallengeFamilyPlantsProps_buildSymbols_0x999cf8, 152, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -169,34 +206,45 @@ public:
         // 0x999c10..0x999cf0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x99a094 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x999cf8 (652 bytes, 163 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
-    static auto sub_99a094(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("StarChallengeFamilyPlants") + 0x9);
-                *(__int128*)(call_2_1) = *(__int128*)("StarChallengeFamilyPlants");
-                *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x99a21c, 48, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto StarChallengeFamilyPlantsProps_buildSymbols_0x999cf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2575290));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x290) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("StarChallengeFamilyPlantsProps", call_1_2, &StarChallengeFamilyPlantsProps_construct_0x999bb0);
+            StarChallengeFamilyPlantsProps_registerClass_0x999c10();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x290));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x290));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x290) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("StarChallengeFamilyPlantsProps", call_3_2, &StarChallengeFamilyPlantsProps_construct_0x999bb0);
+            StarChallengeFamilyPlantsProps_registerClass_0x999c10();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x290));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "PlantCount";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 124, vcall_6_2);
+        sso_0 = "FamilyName";
+        auto vcall_8_1 = arg0->vfunc_7(4, 1);
+        auto vcall_8_2 = arg0->vfunc_10(0, vcall_8_1, 0);
+        auto vcall_8_3 = arg0->vfunc_13(arg1, sp, 128, vcall_8_2);
+        x0 = (int64_t)(vcall_8_3);
         return x0;
-        // 0x99a094..0x99a174: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x999cf8..0x999f84: 163 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // helper @ 0x14cf268 (356 bytes, 89 instructions, role=helper_d1, classCallers=4)

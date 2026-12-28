@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BeghouledZombieSpawnerModule | VTable: 0x2388ef0 (22 virtual slots) | type_info 0x2388fa0
+// Class: BeghouledZombieSpawnerModule | VTable: 0x2388ef0 (22 virtual slots) | type_info 0x2388fa0 | sizeof: 0x40 (64 bytes)
 // C++ name: BeghouledZombieSpawnerModule
 // Inheritance (RTTI primary bases): BeghouledZombieSpawnerModule -> SimpleZombieSpawnerModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,9 +8,15 @@
 
 class BeghouledZombieSpawnerModule : public SimpleZombieSpawnerModule {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_28; // +0x28
-    int64_t ptr_30; // +0x30
+    // Member Fields (8 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+    float m_nextSpawnTime; // +0x18 (SimpleZombieSpawnerModule :: float)
+    int32_t m_nextPlantFoodZombie; // +0x1c (SimpleZombieSpawnerModule :: long)
+    int32_t m_remainingZombies; // +0x20 (SimpleZombieSpawnerModule :: long)
+    int32_t m_activeStage; // +0x24 (SimpleZombieSpawnerModule :: long)
+    int64_t m_chosenZombieTypes; // +0x28 (SimpleZombieSpawnerModule :: std::vector<std::vector<RtWeakPtr<RtObject>>>, default=[])
+    int64_t m_chosenZombieTypes_end; // +0x30 (SimpleZombieSpawnerModule::m_chosenZombieTypes.__end_ :: int64_t)
 
     // vtable[0] @ 0x6acae8 (104 bytes, 26 instructions)
     // strings: ["BeghouledZombieSpawnerModule"]
@@ -19,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256d280) = call_1_1;
-            auto call_1_2 = sub_10b3b68();
-            call_1_1->vfunc_8("BeghouledZombieSpawnerModule", call_1_2, g_data_0x6acb50);
-            sub_6acbd0();
+            auto call_1_2 = SimpleZombieSpawnerModule_getRtClass_0x10b3b68();
+            call_1_1->vfunc_8("BeghouledZombieSpawnerModule", call_1_2, &BeghouledZombieSpawnerModule_construct_0x6acb50);
+            BeghouledZombieSpawnerModule_registerClass_0x6acbd0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
         }
         return x0;
@@ -42,9 +48,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         this->vtable = &vtable_SimpleZombieSpawnerModule;
-        x21 = (int64_t)(this->ptr_28);
+        x21 = (int64_t)(this->m_chosenZombieTypes);
         if (x21 != 0) {
-            x23 = (int64_t)(this->ptr_30);
+            x23 = (int64_t)(this->m_chosenZombieTypes_end);
             if (x23 != x21) {
                 x22 = (int64_t)(x23);
                 do {
@@ -68,12 +74,12 @@ public:
                     }
                     x23 = (int64_t)(x22);
                 } while (x23 != x21);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->m_chosenZombieTypes);
                 goto loc_6ad954;
             }
             x0 = (int64_t)(x21);
             loc_6ad954:
-            this->ptr_30 = x21;
+            this->m_chosenZombieTypes_end = x21;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_LevelModule;
@@ -165,9 +171,41 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6acbd0 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x6aca80 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6acbd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto BeghouledZombieSpawnerModule_getRtClass_0x6aca80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d280) = call_1_1;
+            auto call_1_2 = SimpleZombieSpawnerModule_getRtClass_0x10b3b68();
+            call_1_1->vfunc_8("BeghouledZombieSpawnerModule", call_1_2, &BeghouledZombieSpawnerModule_construct_0x6acb50);
+            BeghouledZombieSpawnerModule_registerClass_0x6acbd0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
+        }
+        return x0;
+        // 0x6aca80..0x6acae8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6acb50 (128 bytes, 32 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto BeghouledZombieSpawnerModule_construct_0x6acb50(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(64);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_LevelModule;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)(call_0_1) = &vtable_BeghouledZombieSpawnerModule;
+        return call_0_1;
+        // 0x6acb50..0x6acbd0: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x6acbd0 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto BeghouledZombieSpawnerModule_registerClass_0x6acbd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -183,7 +221,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("BeghouledZombieSpawnerModule") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("BeghouledZombieSpawnerModule");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6accb8, 64, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &BeghouledZombieSpawnerModule_buildSymbols_0x6accb8, 64, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -195,51 +233,60 @@ public:
         // 0x6acbd0..0x6accb0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x10b3b68 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10b3b68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258a398));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258a398) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("SimpleZombieSpawnerModule", call_1_2, g_data_0x10b3c38);
-            sub_10b3cb8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258a398));
+    // helper @ 0x6accb8 (404 bytes, 101 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto BeghouledZombieSpawnerModule_buildSymbols_0x6accb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d280) = call_1_1;
+            auto call_1_2 = SimpleZombieSpawnerModule_getRtClass_0x10b3b68();
+            call_1_1->vfunc_8("BeghouledZombieSpawnerModule", call_1_2, &BeghouledZombieSpawnerModule_construct_0x6acb50);
+            BeghouledZombieSpawnerModule_registerClass_0x6acbd0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d280) = call_3_1;
+            auto call_3_2 = SimpleZombieSpawnerModule_getRtClass_0x10b3b68();
+            call_3_1->vfunc_8("BeghouledZombieSpawnerModule", call_3_2, &BeghouledZombieSpawnerModule_construct_0x6acb50);
+            BeghouledZombieSpawnerModule_registerClass_0x6acbd0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256d280));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_4_1) + 0x9) = *(__int128*)((char*)("SimpleZombieSpawnerModule") + 0x9);
+        *(__int128*)(call_4_1) = *(__int128*)("SimpleZombieSpawnerModule");
+        *(uint8_t*)((char*)(call_4_1) + 0x19) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x10b3b68..0x10b3bd0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x6accb8..0x6ace4c: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x10b3cb8 (224 bytes, 56 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10b3cb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("SimpleZombieSpawnerModule") + 0x9);
-                *(__int128*)(call_2_1) = *(__int128*)("SimpleZombieSpawnerModule");
-                *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10b3da0, 64, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    // helper @ 0x6ae064 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto sub_6ae064(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
         }
-        return x0;
-        // 0x10b3cb8..0x10b3d98: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return ((auto(*)(...))(x1))(x0);
+        // 0x6ae064..0x6ae080: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (22 slots of 0x2388ef0) ---

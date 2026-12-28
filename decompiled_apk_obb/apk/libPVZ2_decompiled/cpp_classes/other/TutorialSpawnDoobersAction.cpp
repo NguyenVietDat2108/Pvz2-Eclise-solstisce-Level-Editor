@@ -80,7 +80,7 @@ public:
         d0 = (double)(fv0_1);
         if (((int32_t)(x0)) == 1) {
             *(__int128*)(&local_0) = d0;
-            auto call_1_1 = sub_13db51c();
+            auto call_1_1 = ZenGardenDooberEntity_getRtClass_0x13db51c();
             auto call_1_2 = sub_8ae4cc(call_1_1, 81, 1);
             sub_13dc134(call_1_2, this->i32_38, 1, -1, *(__int128*)(&local_0), *(float*)(&local_4));
             x8 = (int64_t)(this->ptr_20);
@@ -181,7 +181,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5bf3c0 (116 bytes, 29 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x5bf3c0 (116 bytes, 29 instructions, role=helper_d3, classCallers=10)
     // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
     static auto sub_5bf3c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -197,7 +197,7 @@ public:
         // 0x5bf3c0..0x5bf434: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x6d0e94 (16 bytes, 4 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x6d0e94 (16 bytes, 4 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     static auto sub_6d0e94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
@@ -268,60 +268,7 @@ public:
         // 0x732718..0x73285c: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0x7cbc14 (104 bytes, 26 instructions, role=helper_d3, classCallers=7)
-    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
-    static auto sub_7cbc14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2570ab0) = call_1_1;
-            auto call_1_2 = sub_8add74();
-            call_1_1->vfunc_8("ZenGardenEntity", call_1_2, g_data_0x7cbce4);
-            sub_7cbd54();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
-        }
-        return x0;
-        // 0x7cbc14..0x7cbc7c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa28e84 (104 bytes, 26 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a28e84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577180));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2577180) = call_1_1;
-            auto call_1_2 = sub_7cbc14();
-            call_1_1->vfunc_8("ZenGardenPopAnimEntity", call_1_2, g_data_0xa28f54);
-            sub_a28fe0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577180));
-        }
-        return x0;
-        // 0xa28e84..0xa28eec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa28fe0 (192 bytes, 48 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a28fe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZenGardenPopAnimEntity";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa290a8, 112, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa28fe0..0xa290a0: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xa29334 (456 bytes, 114 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0xa29334 (456 bytes, 114 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a29334(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x19 = 0, x21 = 0, x22 = 0;
@@ -367,7 +314,7 @@ public:
             auto v17_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
             sub_5afa28(x21, (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), v17_1);
         }
-        auto call_18_1 = sub_9d8dac();
+        auto call_18_1 = PopAnimRig_getRtClass_0x9d8dac();
         sub_a296f4(call_18_1, x21, call_18_1, 1, /* sret_x8= */ sp);
         sub_14d91c8(x19, sp);
         auto call_18_4 = RtWeakPtr_Reset_0x14d9154(sp);
@@ -377,7 +324,7 @@ public:
         // 0xa29334..0xa294fc: 114 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
     }
 
-    // helper @ 0xa29580 (240 bytes, 60 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0xa29580 (240 bytes, 60 instructions, role=helper_d3, classCallers=8)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a29580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
@@ -395,7 +342,7 @@ public:
         // 0xa29580..0xa29670: 60 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xa296f4 (620 bytes, 155 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0xa296f4 (620 bytes, 155 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a296f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
@@ -438,7 +385,7 @@ public:
         // 0xa296f4..0xa29960: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 35 basic blocks (10 unwind)
     }
 
-    // helper @ 0xa29960 (208 bytes, 52 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0xa29960 (208 bytes, 52 instructions, role=helper_d3, classCallers=9)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a29960(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
@@ -450,7 +397,7 @@ public:
         // 0xa29960..0xa29a30: 52 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xa29b28 (248 bytes, 62 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0xa29b28 (248 bytes, 62 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a29b28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
@@ -468,46 +415,7 @@ public:
         // 0xa29b28..0xa29c20: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1182db0 (284 bytes, 71 instructions, role=helper_d3, classCallers=7)
-    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_1182db0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0, x20 = 0, x21 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        sub_1175f5c(/* sret_x8= */ sp);
-        x20 = (int64_t)(*(int64_t*)(&g_data_0x256a018));
-        if (x20 == 0) {
-            auto call_1_1 = operator_new@plt(64);
-            *(int64_t*)((char*)(call_1_1) + 0x18) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x20) = 0;
-            *(int64_t*)((call_1_1 + 0x10)) = 0;
-            *(int64_t*)((char*)(x21) + 0x18) = call_1_1;
-            *(int64_t*)((char*)(call_1_1) + 0x28) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x30) = 0;
-            *(uint8_t*)((char*)(call_1_1) + 0x38) = 0;
-            *(int64_t*)(call_1_1) = &vtable_ObjectTypeDirectory_PlantType;
-            *(int64_t*)((char*)(call_1_1) + 0x8) = (call_1_1 + 0x10);
-            *(int32_t*)((char*)(call_1_1) + 0x3c) = -1;
-            x20 = (int64_t)(call_1_1);
-        }
-        auto call_2_1 = sub_5badac((x20 + 8), sp);
-        x21 = (int64_t)(call_2_1);
-        if ((x20 + 16) != x21) {
-            RtWeakPtr_InitNull_0x14d90dc(sret_x8);
-            auto call_3_2 = RtWeakPtr_CopyAssign_0x14d920c(sret_x8, (x21 + 56));
-            x0 = (int64_t)(call_3_2);
-        } else {
-            auto call_4_1 = RtWeakPtr_InitNull_0x14d90dc(sret_x8);
-            x0 = (int64_t)(call_4_1);
-        }
-        if (((local_0) & 1) != 0) {
-            auto call_6_1 = operator_delete@plt(local_10);
-            x0 = (int64_t)(call_6_1);
-        }
-        return x0;
-        // 0x1182db0..0x1182ecc: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x12c3144 (1124 bytes, 281 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x12c3144 (1124 bytes, 281 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
     static auto sub_12c3144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -559,42 +467,6 @@ public:
         // 0x12c3144..0x12c35a8: 281 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 53 basic blocks (17 unwind)
     }
 
-    // helper @ 0x13db51c (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_13db51c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593bb0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2593bb0) = call_1_1;
-            auto call_1_2 = sub_a28e84();
-            call_1_1->vfunc_8("ZenGardenDooberEntity", call_1_2, g_data_0x13db5ec);
-            sub_13db62c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593bb0));
-        }
-        return x0;
-        // 0x13db51c..0x13db584: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x13db62c (200 bytes, 50 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_13db62c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZenGardenDooberEntity";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x13db6fc, 344, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x13db62c..0x13db6f4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x13dbecc (616 bytes, 154 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13dbecc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -623,11 +495,11 @@ public:
             loc_13dbf8c: // loop header
             x0 = (int64_t)(*(int64_t*)((char*)(x28) + 0xbb0));
             if (x0 == 0) {
-                auto call_3_1 = sub_163a068();
+                auto call_3_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x28) + 0xbb0) = call_3_1;
-                auto call_3_2 = sub_a28e84();
-                call_3_1->vfunc_8("ZenGardenDooberEntity", call_3_2, g_data_0x13db5ec);
-                sub_13db62c();
+                auto call_3_2 = ZenGardenPopAnimEntity_getRtClass_0xa28e84();
+                call_3_1->vfunc_8("ZenGardenDooberEntity", call_3_2, &ZenGardenDooberEntity_construct_0x13db5ec);
+                ZenGardenDooberEntity_registerClass_0x13db62c();
                 x0 = (int64_t)(*(int64_t*)((char*)(x28) + 0xbb0));
                 x26 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_3_1)) + 0x40));
             }
@@ -904,7 +776,7 @@ public:
         // 0x13dc8c0..0x13dc8cc: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13dcb24 (340 bytes, 85 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x13dcb24 (340 bytes, 85 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13dcb24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
@@ -937,7 +809,7 @@ public:
         // 0x13dd678..0x13dd6ec: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13dda1c (276 bytes, 69 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x13dda1c (276 bytes, 69 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13dda1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0;

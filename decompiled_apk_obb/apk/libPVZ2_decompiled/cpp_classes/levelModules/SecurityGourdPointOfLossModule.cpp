@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SecurityGourdPointOfLossModule | VTable: 0x23c61c0 (32 virtual slots) | type_info 0x23c62c0
+// Class: SecurityGourdPointOfLossModule | VTable: 0x23c61c0 (32 virtual slots) | type_info 0x23c62c0 | sizeof: 0x28 (40 bytes)
 // C++ name: SecurityGourdPointOfLossModule
 // Inheritance (RTTI primary bases): SecurityGourdPointOfLossModule -> PointOfLossModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,8 +8,12 @@
 
 class SecurityGourdPointOfLossModule : public PointOfLossModule {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
     int64_t ptr_18; // +0x18
+    int32_t m_purchaseCount; // +0x20 (PointOfLossModule :: long, default=0)
+    int32_t m_numAdUses; // +0x24 (PointOfLossModule :: long, default=0)
 
     // vtable[0] @ 0xa522c4 (104 bytes, 26 instructions)
     // strings: ["SecurityGourdPointOfLossModule"]
@@ -18,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577a50) = call_1_1;
-            auto call_1_2 = sub_733190();
-            call_1_1->vfunc_8("SecurityGourdPointOfLossModule", call_1_2, g_data_0xa5232c);
-            sub_a5237c();
+            auto call_1_2 = PointOfLossModule_getRtClass_0x733190();
+            call_1_1->vfunc_8("SecurityGourdPointOfLossModule", call_1_2, &SecurityGourdPointOfLossModule_construct_0xa5232c);
+            SecurityGourdPointOfLossModule_registerClass_0xa5237c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
         }
         return x0;
@@ -60,7 +64,7 @@ public:
         x20 = (int64_t)(this);
         if (((call_0_1) & 1) != 0) {
             auto call_1_1 = sub_ce4d8c();
-            auto call_1_2 = sub_a4ac18();
+            auto call_1_2 = SecurityGourdModule_getRtClass_0xa4ac18();
             auto call_1_3 = sub_a84a1c(*(int64_t*)((char*)(call_1_1) + 0x3e0), call_1_2);
             x19 = (int64_t)(call_1_3);
             if (x19 != 0) {
@@ -299,6 +303,20 @@ public:
         // 0x6db8e0..0x6dbb28: 146 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 33 basic blocks (0 unwind)
     }
 
+    // helper @ 0x6dbb28 (24 bytes, 6 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto sub_6dbb28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(arg0);
+        x1 = (int64_t)(arg1);
+        if (((arg2) & 1) != 0) {
+            return x0;
+        }
+        *(int32_t*)((char*)(x0) + 0x114) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(x0) + 0x114))) + ((int32_t)x1))));
+        return sub_6dbb40(x0);
+        // 0x6dbb28..0x6dbb40: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
     // helper @ 0x6dbb40 (732 bytes, 183 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     static auto sub_6dbb40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -346,43 +364,35 @@ public:
         // 0x6dbb40..0x6dbe1c: 183 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (6 unwind)
     }
 
-    // helper @ 0x733190 (104 bytes, 26 instructions, role=helper_d1, classCallers=7)
-    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_733190(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256f098));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256f098) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("PointOfLossModule", call_1_2, g_data_0x733260);
-            sub_7332dc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256f098));
+    // helper @ 0x6dc230 (32 bytes, 8 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto sub_6dc230(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0, x3 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(arg1);
+        x2 = (int64_t)(arg2);
+        x3 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x3 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x3));
         }
-        return x0;
-        // 0x733190..0x7331f8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        return ((auto(*)(...))(x3))(x0, x1, (((int32_t)x2) & 1));
+        // 0x6dc230..0x6dc250: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x7332dc (196 bytes, 49 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x733618 (96 bytes, 24 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_7332dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PointOfLossModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x7333a8, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x7332dc..0x7333a0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_733618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)(arg0) = &vtable_LevelModule;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x10));
+        *(int64_t*)(arg0) = &vtable_PointOfLossModule;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        return call_0_2;
+        // 0x733618..0x733678: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
-    // helper @ 0x9435c0 (204 bytes, 51 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x9435c0 (204 bytes, 51 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_092e350-0968d40.asm | functions_cpp/libPVZ2_092e350-0968d40.cpp
     static auto sub_9435c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -397,40 +407,19 @@ public:
         // 0x9435c0..0x94368c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0xa4ac18 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xa3a9b4 (16 bytes, 4 instructions, role=helper_d4, classCallers=11)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a4ac18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25778c8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25778c8) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("SecurityGourdModule", call_1_2, g_data_0xa4ace8);
-            sub_a4ad28();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25778c8));
-        }
-        return x0;
-        // 0xa4ac18..0xa4ac80: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    static auto sub_a3a9b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(__int128*)((arg0 + 616)) = *(__int128*)(arg1);
+        return sub_a3a9c4(arg0);
+        // 0xa3a9b4..0xa3a9c4: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa4ad28 (200 bytes, 50 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0xa4a32c (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a4ad28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "SecurityGourdModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa4adf8, 5128, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa4ad28..0xa4adf0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_a4a32c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xa4a32c..0xa4a330: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xa4bebc (292 bytes, 73 instructions, role=helper_d1, classCallers=2)
@@ -530,9 +519,36 @@ public:
         // 0xa4bfe0..0xa4c250: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 28 basic blocks (6 unwind)
     }
 
-    // helper @ 0xa5237c (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xa5225c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a5237c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SecurityGourdPointOfLossModule_getRtClass_0xa5225c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577a50) = call_1_1;
+            auto call_1_2 = PointOfLossModule_getRtClass_0x733190();
+            call_1_1->vfunc_8("SecurityGourdPointOfLossModule", call_1_2, &SecurityGourdPointOfLossModule_construct_0xa5232c);
+            SecurityGourdPointOfLossModule_registerClass_0xa5237c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
+        }
+        return x0;
+        // 0xa5225c..0xa522c4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa5232c (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    auto SecurityGourdPointOfLossModule_construct_0xa5232c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_733618();
+        *(int64_t*)(call_0_1) = &vtable_SecurityGourdPointOfLossModule;
+        return call_0_1;
+        // 0xa5232c..0xa5237c: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa5237c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto SecurityGourdPointOfLossModule_registerClass_0xa5237c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -548,7 +564,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("SecurityGourdPointOfLossModule") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("SecurityGourdPointOfLossModule");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xa52464, 40, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &SecurityGourdPointOfLossModule_buildSymbols_0xa52464, 40, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -558,6 +574,40 @@ public:
         }
         return x0;
         // 0xa5237c..0xa5245c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa52464 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto SecurityGourdPointOfLossModule_buildSymbols_0xa52464(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577a50) = call_1_1;
+            auto call_1_2 = PointOfLossModule_getRtClass_0x733190();
+            call_1_1->vfunc_8("SecurityGourdPointOfLossModule", call_1_2, &SecurityGourdPointOfLossModule_construct_0xa5232c);
+            SecurityGourdPointOfLossModule_registerClass_0xa5237c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577a50) = call_3_1;
+            auto call_3_2 = PointOfLossModule_getRtClass_0x733190();
+            call_3_1->vfunc_8("SecurityGourdPointOfLossModule", call_3_2, &SecurityGourdPointOfLossModule_construct_0xa5232c);
+            SecurityGourdPointOfLossModule_registerClass_0xa5237c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577a50));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PointOfLossModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xa52464..0xa525ec: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xa52890 (880 bytes, 220 instructions, role=helper_d1, classCallers=1)
@@ -689,7 +739,7 @@ public:
         // 0xa52890..0xa52c00: 220 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 58 basic blocks (3 unwind)
     }
 
-    // helper @ 0xa52efc (188 bytes, 47 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0xa52efc (188 bytes, 47 instructions, role=helper_d2, classCallers=26)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a52efc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
@@ -722,7 +772,7 @@ public:
         // 0xab8648..0xab8670: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc4cea8 (12 bytes, 3 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0xc4cea8 (12 bytes, 3 instructions, role=helper_d3, classCallers=4)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c4cea8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return ((uint32_t)(((int32_t)(*(uint8_t*)((char*)(arg0) + 0x170)))) >> 7);
@@ -736,7 +786,7 @@ public:
         // 0xce4b58..0xce4b78: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x113f5fc (400 bytes, 100 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0x113f5fc (400 bytes, 100 instructions, role=helper_d3, classCallers=9)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
     static auto sub_113f5fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;

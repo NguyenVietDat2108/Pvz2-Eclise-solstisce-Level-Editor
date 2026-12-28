@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomZombieLineChallengeDesigner | VTable: 0x24a5410 (23 virtual slots) | type_info 0x24a54d0
+// Class: DangerRoomZombieLineChallengeDesigner | VTable: 0x24a5410 (23 virtual slots) | type_info 0x24a54d0 | sizeof: 0x40 (64 bytes)
 // C++ name: DangerRoomZombieLineChallengeDesigner
 // Inheritance (RTTI primary bases): DangerRoomZombieLineChallengeDesigner -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,11 +8,12 @@
 
 class DangerRoomZombieLineChallengeDesigner : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_28; // +0x28
-    int64_t ptr_30; // +0x30
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int64_t TargetDistances; // +0x28 (DangerRoomZombieLineChallengeDesigner :: std::vector<FloatWeightedOption>, default=[])
+    int64_t TargetDistances_end; // +0x30 (DangerRoomZombieLineChallengeDesigner::TargetDistances.__end_ :: int64_t)
 
     // vtable[0] @ 0x11d6804 (104 bytes, 26 instructions)
     // strings: ["DangerRoomZombieLineChallengeDesigner"]
@@ -21,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d510) = call_1_1;
-            auto call_1_2 = sub_1315e98();
-            call_1_1->vfunc_8("DangerRoomZombieLineChallengeDesigner", call_1_2, g_data_0x11d686c);
-            sub_11d68c8();
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomZombieLineChallengeDesigner", call_1_2, &DangerRoomZombieLineChallengeDesigner_construct_0x11d686c);
+            DangerRoomZombieLineChallengeDesigner_registerClass_0x11d68c8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
         }
         return x0;
@@ -44,26 +45,26 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomZombieLineChallengeDesigner;
-        x21 = (int64_t)(this->ptr_28);
+        x21 = (int64_t)(this->TargetDistances);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_30);
+            x20 = (int64_t)(this->TargetDistances_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x10)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x10));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->TargetDistances);
                 goto loc_11d6fd0;
             }
             x0 = (int64_t)(x21);
             loc_11d6fd0:
-            this->ptr_30 = x21;
+            this->TargetDistances_end = x21;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -73,12 +74,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_11d7028;
             }
             x0 = (int64_t)(x20);
             loc_11d7028:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -90,26 +91,26 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomZombieLineChallengeDesigner;
-        x21 = (int64_t)(this->ptr_28);
+        x21 = (int64_t)(this->TargetDistances);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_30);
+            x20 = (int64_t)(this->TargetDistances_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x10)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x10));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->TargetDistances);
                 goto loc_11d70a0;
             }
             x0 = (int64_t)(x21);
             loc_11d70a0:
-            this->ptr_30 = x21;
+            this->TargetDistances_end = x21;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -119,12 +120,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_11d70f8;
             }
             x0 = (int64_t)(x20);
             loc_11d70f8:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -143,9 +144,9 @@ public:
         local_18 = 0;
         local_20 = 0;
         local_10 = 0;
-        x10 = (int64_t)(this->ptr_30);
+        x10 = (int64_t)(this->TargetDistances_end);
         x20 = (int64_t)(arg1);
-        x23 = (int64_t)(this->ptr_28);
+        x23 = (int64_t)(this->TargetDistances);
         if (x23 != x10) {
             x8 = 0;
             x9 = 0;
@@ -192,7 +193,7 @@ public:
         }
         x20 = (int64_t)((x20 - 8));
         loc_11d6e4c:
-        auto call_16_1 = sub_d2f0d4();
+        auto call_16_1 = StarChallengeZombieDistanceProps_getRtClass_0xd2f0d4();
         auto call_16_2 = sub_8ae4cc(call_16_1, 78, 1);
         *(int32_t*)((char*)(call_16_2) + 0x7c) = ((int32_t)(*(int32_t*)((char*)(*(int64_t*)(x20)) + 0x8)));
         RtWeakPtr_InitNull_0x14d90dc(sp);
@@ -230,7 +231,7 @@ public:
         int64_t x0 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0;
         x0 = (int64_t)(this);
-        if (x0->ptr_30 == x0->ptr_28) {
+        if (x0->TargetDistances_end == x0->TargetDistances) {
             auto call_1_1 = operator_new@plt(32);
             *(uint8_t*)((char*)(call_1_1) + 0x17) = 0;
             *(uint8_t*)(sret_x8) = 0;
@@ -260,7 +261,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x60d838 (496 bytes, 124 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x60d838 (496 bytes, 124 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
     static auto sub_60d838(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
@@ -327,56 +328,42 @@ public:
         // 0x60d838..0x60da28: 124 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 26 basic blocks (3 unwind)
     }
 
-    // helper @ 0xd2f0d4 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
-    static auto sub_d2f0d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583d10));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2583d10) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("StarChallengeZombieDistanceProps", call_1_2, g_data_0xd2f1a4);
-            sub_d2f1f8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583d10));
-        }
-        return x0;
-        // 0xd2f0d4..0xd2f13c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xd2f1f8 (216 bytes, 54 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
-    static auto sub_d2f1f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint8_t*)((char*)(call_2_1) + 0x20) = 0;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("StarChallengeZombieDistanceProps");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("StarChallengeZombieDistanceProps") + 0x10);
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd2f2d8, 128, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xd2f1f8..0xd2f2d0: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x11d68c8 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x11d679c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
-    static auto sub_11d68c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomZombieLineChallengeDesigner_getRtClass_0x11d679c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d510) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomZombieLineChallengeDesigner", call_1_2, &DangerRoomZombieLineChallengeDesigner_construct_0x11d686c);
+            DangerRoomZombieLineChallengeDesigner_registerClass_0x11d68c8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
+        }
+        return x0;
+        // 0x11d679c..0x11d6804: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11d686c (92 bytes, 23 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto DangerRoomZombieLineChallengeDesigner_construct_0x11d686c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(64);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomZombieLineChallengeDesigner;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        return call_0_1;
+        // 0x11d686c..0x11d68c8: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11d68c8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto DangerRoomZombieLineChallengeDesigner_registerClass_0x11d68c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -393,7 +380,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomZombieLineChallengeDesigner");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("DangerRoomZombieLineChallengeDesigner") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x25) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x11d69b0, 64, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomZombieLineChallengeDesigner_buildSymbols_0x11d69b0, 64, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -403,6 +390,84 @@ public:
         }
         return x0;
         // 0x11d68c8..0x11d69a8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11d69b0 (620 bytes, 155 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto DangerRoomZombieLineChallengeDesigner_buildSymbols_0x11d69b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d510) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomZombieLineChallengeDesigner", call_1_2, &DangerRoomZombieLineChallengeDesigner_construct_0x11d686c);
+            DangerRoomZombieLineChallengeDesigner_registerClass_0x11d68c8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d510) = call_3_1;
+            auto call_3_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_3_1->vfunc_8("DangerRoomZombieLineChallengeDesigner", call_3_2, &DangerRoomZombieLineChallengeDesigner_construct_0x11d686c);
+            DangerRoomZombieLineChallengeDesigner_registerClass_0x11d68c8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258d510));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_4_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_20);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_20 = 30;
+        local_0 = 0;
+        local_10 = 0;
+        std::string sso_20 = "TargetDistances";
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x20) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<FloatWeightedOption>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<FloatWeightedOption>") + 0x10);
+        auto call_6_3 = sub_11d711c(arg0, sp);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &sso_20, 40, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0x11d69b0..0x11d6c1c: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x11d711c (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto sub_11d711c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ConstWeightedOption_float;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x11d711c..0x11d71f0: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0x11d76d0 (324 bytes, 81 instructions, role=helper_d1, classCallers=1)
@@ -455,7 +520,7 @@ public:
         // 0x11d76d0..0x11d7814: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0x155806c (60 bytes, 15 instructions, role=helper_d1, classCallers=9)
+    // helper @ 0x155806c (60 bytes, 15 instructions, role=helper_d1, classCallers=17)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_155806c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_1557e50();

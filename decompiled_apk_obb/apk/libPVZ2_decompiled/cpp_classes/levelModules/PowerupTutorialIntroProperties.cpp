@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PowerupTutorialIntroProperties | VTable: 0x2437ab0 (18 virtual slots) | type_info 0x2437b40
+// Class: PowerupTutorialIntroProperties | VTable: 0x2437ab0 (18 virtual slots) | type_info 0x2437b40 | sizeof: 0xa0 (160 bytes)
 // C++ name: PowerupTutorialIntroProperties
 // Inheritance (RTTI primary bases): PowerupTutorialIntroProperties -> StandardLevelIntroProperties -> IntroModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,22 @@
 
 class PowerupTutorialIntroProperties : public StandardLevelIntroProperties {
 public:
+    // Member Fields (14 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    float PanStartOffset; // +0x7c (StandardLevelIntroProperties :: float, default=78)
+    float PanEndOffset; // +0x80 (StandardLevelIntroProperties :: float, default=468)
+    float PanRightDuration; // +0x84 (StandardLevelIntroProperties :: float, default=1.5)
+    float PanLeftDuration; // +0x88 (StandardLevelIntroProperties :: float, default=1.5)
+    int32_t NarrationID; // +0x8c (StandardLevelIntroProperties :: long, default=-1)
+    int32_t SubsequentPlayNarrationID; // +0x90 (StandardLevelIntroProperties :: long, default=-1)
+    int32_t AdditionalStartingSun; // +0x94 (StandardLevelIntroProperties :: long, default=0)
+    int32_t PreSeedchooserFlow; // +0x98 (StandardLevelIntroProperties :: PreSeedchooserFlowType, default="none")
+
     // vtable[0] @ 0xde2c20 (100 bytes, 25 instructions)
     // strings: ["PowerupTutorialIntroProperties"]
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
@@ -15,10 +31,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2585ef0) = call_1_1;
-            auto call_1_2 = sub_9e3d14();
-            call_1_1->vfunc_8("PowerupTutorialIntroProperties", call_1_2, g_data_0xde2c84);
+            auto call_1_2 = StandardLevelIntroProperties_getRtClass_0x9e3d14();
+            call_1_1->vfunc_8("PowerupTutorialIntroProperties", call_1_2, &PowerupTutorialIntroProperties_construct_0xde2c84);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef0));
         }
         return x0;
@@ -85,11 +101,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2585ef8) = call_1_1;
-            auto call_1_2 = sub_9e4680();
-            call_1_1->vfunc_8("PowerupTutorialIntro", call_1_2, g_data_0xde2eec);
-            sub_de2f2c();
+            auto call_1_2 = StandardLevelIntro_getRtClass_0x9e4680();
+            call_1_1->vfunc_8("PowerupTutorialIntro", call_1_2, &PowerupTutorialIntro_construct_0xde2eec);
+            PowerupTutorialIntro_registerClass_0xde2f2c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef8));
         }
         return x0;
@@ -97,32 +113,32 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xde2f2c (312 bytes, 78 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xde2bbc (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
-    static auto sub_de2f2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PowerupTutorialIntroProperties_getRtClass_0xde2bbc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PowerupHandAction";
-                x0->vfunc_5(sp, g_data_0xde3274, 56, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                sso_0 = "PowerupTutorialIntro";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xde3624, 296, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585ef0) = call_1_1;
+            auto call_1_2 = StandardLevelIntroProperties_getRtClass_0x9e3d14();
+            call_1_1->vfunc_8("PowerupTutorialIntroProperties", call_1_2, &PowerupTutorialIntroProperties_construct_0xde2c84);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef0));
         }
         return x0;
-        // 0xde2f2c..0xde3064: 78 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+        // 0xde2bbc..0xde2c20: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xde2c84 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    auto PowerupTutorialIntroProperties_construct_0xde2c84(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_5f5ad8();
+        *(__int128*)((char*)(call_0_1) + 0x7c) = *(__int128*)(&g_data_0x1b98620) /* rodata 0x1b98620: f32x4={78.0f, 468.0f, 1.5f, 1.5f} */;
+        *(__int128*)((char*)(call_0_1) + 0x8c) = *(__int128*)(&g_data_0x1b98630) /* rodata 0x1b98630: i32x4={-1, -1, 0, 0} */;
+        *(int64_t*)(call_0_1) = &vtable_PowerupTutorialIntroProperties;
+        return call_0_1;
+        // 0xde2c84..0xde2cec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x2437ab0) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUIProgressBar | VTable: 0x24d1130 (103 virtual slots) | type_info 0x24d1510
+// Class: HotUIProgressBar | VTable: 0x24d1130 (103 virtual slots) | type_info 0x24d1510 | sizeof: 0x248 (584 bytes)
 // C++ name: HotUIProgressBar
 // Inheritance (RTTI primary bases): HotUIProgressBar -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -8,9 +8,20 @@
 
 class HotUIProgressBar : public HotUIWidget {
 public:
-    // Member Fields (7 RtClass / accessed offsets):
+    // Member Fields (18 RtClass / accessed offsets):
     int32_t i32_4c; // +0x4c
     int32_t i32_50; // +0x50
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
     int64_t ptr_210; // +0x210
     uint8_t u8_218; // +0x218
     int64_t ptr_228; // +0x228
@@ -24,11 +35,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593cb0) = call_1_1;
-            auto call_1_2 = sub_8b9b80();
-            call_1_1->vfunc_8("HotUIProgressBar", call_1_2, g_data_0x13f1a38);
-            sub_13f1aa4();
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIProgressBar", call_1_2, &HotUIProgressBar_construct_0x13f1a38);
+            HotUIProgressBar_registerClass_0x13f1aa4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
         }
         return x0;
@@ -164,58 +175,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x65632c (272 bytes, 68 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_65632c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
-        x1 = (int64_t)(arg1);
-        x19 = (int64_t)((arg0 + 0x8));
-        x23 = (int64_t)(*(int64_t*)((arg0 + 0x8)));
-        if (*(int64_t*)(x19) != 0) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x1)) >> 1) : *(int64_t*)((char*)(x1) + 0x8));
-            x20 = (int64_t)(arg0);
-            x21 = (int64_t)((((((int32_t)(*(uint8_t*)(x1))) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)));
-            x22 = (int64_t)(v1_1);
-            do {
-                auto v2_1 = (((((int32_t)(*(uint8_t*)((x23 + 0x20)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x23 + 0x20))) >> 1) : *(int64_t*)((char*)((x23 + 0x20)) + 0x8));
-                x8 = (int64_t)((x23 + 0x20));
-                x9 = (int64_t)(*(uint8_t*)((x23 + 0x20)));
-                x24 = (int64_t)(v2_1);
-                if ((((uint64_t)(x22) < (uint64_t)(x24)) ? x22 : x24) != 0) {
-                    auto call_3_1 = memcmp@plt((((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x23) + 0x30) : (x8 + 1)), x21);
-                    x0 = (int64_t)(call_3_1);
-                    if (((int32_t)(x0)) != 0) goto loc_6563b4;
-                }
-                x0 = (int64_t)((((uint64_t)(x24) >= (uint64_t)(x22)) ? ((int32_t)(((uint64_t)(x22) < (uint64_t)(x24)))) : (~0)));
-                loc_6563b4:
-                x20 = (int64_t)(((((int32_t)x0) < 0) ? x20 : x23));
-                x23 = (int64_t)(*(int64_t*)(((((int32_t)x0) < 0) ? (x23 + 8) : x23)));
-            } while (x23 != 0);
-            if (x20 != arg0) {
-                auto v7_1 = (((((int32_t)(*(uint8_t*)((x20 + 0x20)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x20 + 0x20))) >> 1) : *(int64_t*)((char*)((x20 + 0x20)) + 0x8));
-                x8 = (int64_t)((x20 + 0x20));
-                x9 = (int64_t)(*(uint8_t*)((x20 + 0x20)));
-                x23 = (int64_t)(v7_1);
-                if ((((uint64_t)(x23) < (uint64_t)(x22)) ? x23 : x22) != 0) {
-                    auto call_8_1 = memcmp@plt(x21, (((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x20) + 0x30) : (x8 + 1)));
-                    x0 = (int64_t)(call_8_1);
-                    if (((int32_t)(x0)) != 0) {
-                        if ((((int32_t)x0) & (1ULL << 31)) != 0) goto loc_656420;
-                        goto loc_656424;
-                    }
-                }
-                if ((uint64_t)(x22) >= (uint64_t)(x23)) {
-                    loc_656424:
-                    return x20;
-                }
-            }
-        }
-        loc_656420:
-        x20 = (int64_t)(arg0);
-        goto loc_656424;
-        // 0x65632c..0x65643c: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
-    }
-
     // helper @ 0x8baa5c (56 bytes, 14 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8baa5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -224,9 +183,43 @@ public:
         // 0x8baa5c..0x8baa94: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13f1aa4 (192 bytes, 48 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x13f1968 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_13f1aa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUIProgressBar_getRtClass_0x13f1968(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593cb0) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIProgressBar", call_1_2, &HotUIProgressBar_construct_0x13f1a38);
+            HotUIProgressBar_registerClass_0x13f1aa4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
+        }
+        return x0;
+        // 0x13f1968..0x13f19d0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13f1a38 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    auto HotUIProgressBar_construct_0x13f1a38(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(584);
+        sub_69d3dc();
+        *(int64_t*)((char*)(call_0_1) + 0x240) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x238) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x230) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x228) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x220) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x218) = 0;
+        *(int64_t*)(call_0_1) = &vtable_HotUIProgressBar;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = 0;
+        return call_0_1;
+        // 0x13f1a38..0x13f1aa4: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13f1aa4 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto HotUIProgressBar_registerClass_0x13f1aa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -235,7 +228,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUIProgressBar";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x13f1b6c, 584, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUIProgressBar_buildSymbols_0x13f1b6c, 584, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -243,72 +236,46 @@ public:
         // 0x13f1aa4..0x13f1b64: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x163b934 (252 bytes, 63 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_163b934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        sub_14cbe14(arg0);
-        *(int64_t*)((char*)(arg0) + 0xb8) = arg4;
-        *(int64_t*)((char*)(arg0) + 0xc0) = 0;
-        *(int32_t*)((char*)(arg0) + 0xc8) = ((int32_t)(((int32_t)(arg3))));
-        *(int64_t*)((char*)(arg0) + 0xd0) = arg1;
-        *(int64_t*)((char*)(arg0) + 0xd8) = arg2;
-        *(int64_t*)((char*)(arg0) + 0xf0) = 0;
-        *(int32_t*)((char*)(arg0) + 0x108) = 0;
-        *(uint8_t*)((char*)(arg0) + 0xe0) = 1;
-        *(int64_t*)(arg0) = &vtable_Sexy_Slider;
-        sub_153bc90((arg0 + 288), 1);
-        sub_153bc10((arg0 + 304), 80, 80, 80);
-        auto call_0_4 = sub_153bc90((arg0 + 320), 1);
-        *(double*)((char*)(arg0) + 0x158) = 0.0f;
-        *(double*)((char*)(arg0) + 0xe4) = 0.0f;
-        *(int64_t*)((char*)(arg0) + 0x160) = 0;
-        *(uint8_t*)((char*)(arg0) + 0x168) = 0;
-        *(uint8_t*)((char*)(arg0) + 0xe1) = 0;
-        *(uint8_t*)((char*)(arg0) + 0xfc) = 1;
-        *(uint16_t*)((char*)(arg0) + 0x104) = 0;
-        *(int64_t*)((char*)(arg0) + 0x118) = 0;
-        *(uint8_t*)((char*)(arg0) + 0x10c) = 0;
-        *(int32_t*)((char*)(arg0) + 0x150) = 5;
-        *(int32_t*)((char*)(arg0) + 0x100) = ((int32_t)(0x3c23d70a /* 0.01f */));
-        *(double*)((char*)(arg0) + 0x110) = 5e-324;
-        *(uint8_t*)((char*)(arg0) + 0x154) = 0;
-        return call_0_4;
-        // 0x163b934..0x163ba30: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    // helper @ 0x13f1b6c (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto HotUIProgressBar_buildSymbols_0x13f1b6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593cb0) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIProgressBar", call_1_2, &HotUIProgressBar_construct_0x13f1a38);
+            HotUIProgressBar_registerClass_0x13f1aa4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593cb0) = call_3_1;
+            auto call_3_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_3_1->vfunc_8("HotUIProgressBar", call_3_2, &HotUIProgressBar_construct_0x13f1a38);
+            HotUIProgressBar_registerClass_0x13f1aa4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593cb0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIWidget";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x13f1b6c..0x13f1cf8: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x163baa0 (12 bytes, 3 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x163baa0 (12 bytes, 3 instructions, role=helper_d1, classCallers=15)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     static auto sub_163baa0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(uint8_t*)((char*)(arg0) + 0xe0) = ((int32_t)((((int32_t)(arg1)) & 1)));
         return;
         // 0x163baa0..0x163baac: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x163baac (12 bytes, 3 instructions, role=helper_d1, classCallers=11)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_163baac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int64_t*)((char*)(arg0) + 0xf0) = arg1;
-        *(int32_t*)((char*)(arg0) + 0xf8) = ((int32_t)(arg2));
-        return;
-        // 0x163baac..0x163bab8: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x163bed8 (20 bytes, 5 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_163bed8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(float*)((char*)(arg0) + 0x160) = (((float)((int32_t)(((int32_t)(arg1))))) * 0.5f);
-        return;
-        // 0x163bed8..0x163beec: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x163bef4 (36 bytes, 9 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_163bef4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(uint8_t*)((char*)(arg0) + 0x154) = ((int32_t)((((int32_t)(arg1)) & 1)));
-        auto v0_1 = ((((arg1) & 1) != 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x58))) | 8))) : ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x58))) & 8))));
-        *(int32_t*)((char*)(arg0) + 0x58) = ((int32_t)(v0_1));
-        return;
-        // 0x163bef4..0x163bf18: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (103 slots of 0x24d1130) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantSpikerock | VTable: 0x245de68 (125 virtual slots) | type_info 0x245e250
+// Class: PlantSpikerock | VTable: 0x245de68 (125 virtual slots) | type_info 0x245e250 | sizeof: 0x50 (80 bytes)
 // C++ name: PlantSpikerock
 // Inheritance (RTTI primary bases): PlantSpikerock -> PlantSpikeweed -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,18 +8,19 @@
 
 class PlantSpikerock : public PlantSpikeweed {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
+    // Member Fields (7 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_30; // +0x30
-    int64_t ptr_38; // +0x38
-    int32_t i32_48; // +0x48
+    int64_t m_plantfoodSpikes; // +0x10 (PlantSpikeweed :: std::vector<RtWeakPtr<PopAnimRig>>, default=[])
+    int64_t m_plantfoodSpikes_end; // +0x18 (PlantSpikeweed::m_plantfoodSpikes.__end_ :: int64_t)
+    bool m_plantfoodSpikesActive; // +0x28 (PlantSpikeweed :: bool)
+    int64_t m_zombiesBeingPulled; // +0x30 (PlantSpikeweed :: std::vector<RtWeakPtr<Zombie>>, default=[])
+    int64_t m_zombiesBeingPulled_end; // +0x38 (PlantSpikeweed::m_zombiesBeingPulled.__end_ :: int64_t)
+    int32_t m_remainingSmashes; // +0x48 (PlantSpikerock :: long)
 
     // vtable[0] @ 0xeb9eac (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_eb9dfc(this);
+        return PlantSpikerock_getRtClass_0xeb9dfc(this);
         // 0xeb9eac..0xeb9eb0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -35,36 +36,36 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantSpikeweed;
-        x21 = (int64_t)(this->ptr_30);
+        x21 = (int64_t)(this->m_zombiesBeingPulled);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_38);
+            x20 = (int64_t)(this->m_zombiesBeingPulled_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_30);
+                x0 = (int64_t)(this->m_zombiesBeingPulled);
                 goto loc_1019fa8;
             }
             x0 = (int64_t)(x21);
             loc_1019fa8:
-            this->ptr_38 = x21;
+            this->m_zombiesBeingPulled_end = x21;
             operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)(this->m_plantfoodSpikes);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_18);
+            x20 = (int64_t)(this->m_plantfoodSpikes_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_plantfoodSpikes);
                 goto loc_1019fe4;
             }
             x0 = (int64_t)(x21);
             loc_1019fe4:
-            this->ptr_18 = x21;
+            this->m_plantfoodSpikes_end = x21;
             operator_delete@plt(x0);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -76,7 +77,7 @@ public:
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PlantSpikeweed_vfunc_7_0xeae514(this);
-        this->i32_48 = 3;
+        this->m_remainingSmashes = 3;
         return call_0_1;
         // 0xeba148..0xeba170: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -85,12 +86,12 @@ public:
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_81(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        this->i32_48 = ((int32_t)((((int32_t)(this->i32_48)) - 1)));
+        this->m_remainingSmashes = ((int32_t)((((int32_t)(this->m_remainingSmashes)) - 1)));
         PlantAnimRig* props_0_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
-        *(int32_t*)((char*)(props_0_1) + 0x424) = ((int32_t)((3 - ((int32_t)(this->i32_48)))));
+        *(int32_t*)((char*)(props_0_1) + 0x424) = ((int32_t)((3 - ((int32_t)(this->m_remainingSmashes)))));
         auto call_0_2 = sub_ebac34();
         x0 = (int64_t)(call_0_2);
-        if (((int32_t)(this->i32_48)) > 0) {
+        if (((int32_t)(this->m_remainingSmashes)) > 0) {
             return x0;
         }
         return sub_1273244(this->m_plant, 0x1000000000, 0);
@@ -112,7 +113,7 @@ public:
         *(uint8_t*)((char*)(call_0_1) + 0x2a) = 0;
         sub_105cef0(sp, /* sret_x8= */ &local_18);
         x19 = (int64_t)RtWeakPtr_Resolve(&local_18);
-        auto call_4_2 = sub_139e4ec();
+        auto call_4_2 = EffectAnimRig_SpikeweedSpikes_getRtClass_0x139e4ec();
         auto call_4_3 = sub_9da144(x19, call_4_2);
         RtWeakPtr_Reset_0x14d9154(&local_18);
         x19 = (int64_t)(call_4_3);
@@ -195,55 +196,74 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xeae0a0 (196 bytes, 49 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_eae0a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
+    // helper @ 0x575df8 (92 bytes, 23 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_053c000-0582ed4.asm | functions_cpp/libPVZ2_053c000-0582ed4.cpp
+    static auto sub_575df8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(arg0);
+        x19 = (int64_t)(g_data_0x2586ee8);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x30))) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x40));
             x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantSpikeweed";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xeae16c, 72, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
         }
-        return x0;
-        // 0xeae0a0..0xeae164: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x18))) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x28));
+            x0 = (int64_t)(call_3_1);
+        }
+        if ((((int32_t)(*(uint8_t*)(&g_data_0x2586ee8))) & 1) == 0) {
+            return x0;
+        }
+        return operator_delete@plt(*(int64_t*)((char*)(x19) + 0x10));
+        // 0x575df8..0x575e54: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
-    // helper @ 0xeb9dfc (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xeb9dfc (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    auto sub_eb9dfc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantSpikerock_getRtClass_0xeb9dfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ed8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586ed8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2586db0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xdb0) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantSpikeweed", call_2_2, g_data_0xeae040);
-                sub_eae0a0();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantSpikeweed", call_2_2, &PlantSpikeweed_construct_0xeae040);
+                PlantSpikeweed_registerClass_0xeae0a0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xdb0));
             }
-            ((auto(*)(...))(x22))(x19, "PlantSpikerock", x2, g_data_0xeb9eb0);
-            sub_eb9f10();
+            ((auto(*)(...))(x22))(x19, "PlantSpikerock", x2, &PlantSpikerock_construct_0xeb9eb0);
+            PlantSpikerock_registerClass_0xeb9f10();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ed8));
         }
         return x0;
         // 0xeb9dfc..0xeb9eac: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xeb9f10 (196 bytes, 49 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xeb9eb0 (96 bytes, 24 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_eb9f10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantSpikerock_construct_0xeb9eb0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(80);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantSpikerock;
+        return call_0_1;
+        // 0xeb9eb0..0xeb9f10: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xeb9f10 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantSpikerock_registerClass_0xeb9f10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -252,12 +272,33 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantSpikerock";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xeb9fdc, 80, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantSpikerock_buildSymbols_0xeb9fdc, 80, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xeb9f10..0xeb9fd4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xeb9fdc (364 bytes, 91 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantSpikerock_buildSymbols_0xeb9fdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PlantSpikerock_getRtClass_0xeb9dfc(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantSpikerock_getRtClass_0xeb9dfc();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PlantSpikeweed";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_remainingSmashes";
+        auto vcall_2_2 = arg0->vfunc_7(6, 4);
+        auto vcall_2_3 = arg0->vfunc_13(arg1, sp, 72, vcall_2_2);
+        x0 = (int64_t)(vcall_2_3);
+        return x0;
+        // 0xeb9fdc..0xeba148: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
     // helper @ 0xebac34 (480 bytes, 120 instructions, role=helper_d1, classCallers=1)
@@ -320,22 +361,6 @@ public:
         x0 = (int64_t)(call_9_3);
         goto loc_ebac6c;
         // 0xebac34..0xebae14: 120 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x139e4ec (100 bytes, 25 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_139e4ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2592d90));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2592d90) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("EffectAnimRig_SpikeweedSpikes", call_1_2, g_data_0x139e5b4);
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2592d90));
-        }
-        return x0;
-        // 0x139e4ec..0x139e550: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0x139e614 (196 bytes, 49 instructions, role=helper_d1, classCallers=2)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatLiveConfigToggle | VTable: 0x24a42e0 (10 virtual slots) | type_info 0x24a4d90
+// Class: CheatLiveConfigToggle | VTable: 0x24a42e0 (10 virtual slots) | type_info 0x24a4d90 | sizeof: 0x28 (40 bytes)
 // C++ name: CheatLiveConfigToggle
 // Inheritance (RTTI primary bases): CheatLiveConfigToggle -> CheatToggle -> Cheat -> Sexy::RtObject
 // Output group: other
@@ -20,10 +20,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d470));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d470) = call_1_1;
-            auto call_1_2 = sub_6a85a8();
-            call_1_1->vfunc_8("CheatLiveConfigToggle", call_1_2, g_data_0x11ce8a8);
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatLiveConfigToggle", call_1_2, &CheatLiveConfigToggle_construct_0x11ce8a8);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d470));
         }
         return x0;
@@ -125,6 +125,20 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x6a8468 (4 bytes, 1 instructions, role=helper_d1, classCallers=9)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto sub_6a8468(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x6a8468..0x6a846c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x75c23c (4 bytes, 1 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto sub_75c23c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x75c23c..0x75c240: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x75c374 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_75c374(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -231,6 +245,37 @@ public:
         loc_75c798:
         throw_length_error_0x5ac64c(sp);
         // 0x75c638..0x75c7c0: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11ce7e0 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto CheatLiveConfigToggle_getRtClass_0x11ce7e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d470));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d470) = call_1_1;
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatLiveConfigToggle", call_1_2, &CheatLiveConfigToggle_construct_0x11ce8a8);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d470));
+        }
+        return x0;
+        // 0x11ce7e0..0x11ce844: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11ce8a8 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto CheatLiveConfigToggle_construct_0x11ce8a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 255;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatLiveConfigToggle;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 0;
+        return call_0_1;
+        // 0x11ce8a8..0x11ce908: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (10 slots of 0x24a42e0) ---

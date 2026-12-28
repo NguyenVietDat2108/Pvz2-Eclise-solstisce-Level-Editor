@@ -66,6 +66,20 @@ public:
         // 0x1631688..0x163171c: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
+    // helper @ 0x16317fc (160 bytes, 40 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_16317fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(32);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_Sexy_BaseResource;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x8));
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 16));
+        *(int64_t*)(call_0_1) = &vtable_Sexy_SoundResource;
+        *(int32_t*)((char*)(call_0_1) + 0x18) = -1;
+        return call_0_1;
+        // 0x16317fc..0x163189c: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
+    }
+
     // helper @ 0x164111c (284 bytes, 71 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     static auto sub_164111c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -99,7 +113,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x60) = x24;
                 *(int64_t*)((char*)(call_2_1) + 0x68) = (call_2_1 + 0x70);
                 *(int64_t*)((char*)(x22) + 0x520) = call_2_1;
-                auto call_2_3 = sub_1639f80();
+                auto call_2_3 = RtObject_getRtClass_0x1639f80();
                 Sexy_RtClass_vfunc_8_0x163ac20(call_2_1, "ResourceInfo", call_2_3, g_data_0x1640aec);
                 x2 = (int64_t)(*(int64_t*)((char*)(x22) + 0x520));
             }
@@ -109,6 +123,18 @@ public:
         }
         return x0;
         // 0x164111c..0x1641238: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x164123c (92 bytes, 23 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_164123c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(152);
+        sub_164f978();
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0xbff0000000000000;
+        *(int64_t*)(call_0_1) = &vtable_Sexy_ResourceInfoTypes_SoundRes;
+        *(int32_t*)((char*)(call_0_1) + 0x90) = 0;
+        return call_0_1;
+        // 0x164123c..0x1641298: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // helper @ 0x1641298 (192 bytes, 48 instructions, role=helper_d3, classCallers=2)

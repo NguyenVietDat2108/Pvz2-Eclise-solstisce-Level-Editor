@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridSquareElectricCurrantFencePiece | VTable: 0x23b77c0 (50 virtual slots) | type_info 0x23b7b50
+// Class: GridSquareElectricCurrantFencePiece | VTable: 0x23b77c0 (50 virtual slots) | type_info 0x23b7b50 | sizeof: 0x90 (144 bytes)
 // C++ name: GridSquareElectricCurrantFencePiece
 // Inheritance (RTTI primary bases): GridSquareElectricCurrantFencePiece -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root BoardEntity)
@@ -9,8 +9,20 @@
 
 class GridSquareElectricCurrantFencePiece : public BoardEntity {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    bool m_isVertical; // +0x7c (GridSquareElectricCurrantFencePiece :: bool, default=false)
+    bool m_isPowered; // +0x7d (GridSquareElectricCurrantFencePiece :: bool)
+    int64_t m_gridLocation; // +0x80 (GridSquareElectricCurrantFencePiece :: Point, default={"mX":-1,"mY":-1})
+    uint64_t m_glowEffect; // +0x88 (GridSquareElectricCurrantFencePiece :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0x96eb2c (104 bytes, 26 instructions)
     // strings: ["GridSquareElectricCurrantFencePiece"]
@@ -19,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2574b20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2574b20) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("GridSquareElectricCurrantFencePiece", call_1_2, g_data_0x96eb94);
-            sub_96ec14();
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("GridSquareElectricCurrantFencePiece", call_1_2, &GridSquareElectricCurrantFencePiece_construct_0x96eb94);
+            GridSquareElectricCurrantFencePiece_registerClass_0x96ec14();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2574b20));
         }
         return x0;
@@ -42,7 +54,7 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GridSquareElectricCurrantFencePiece;
         this->ptr_10 = (&vtable_GridSquareElectricCurrantFencePiece + 432);
-        RtWeakPtr_Reset_0x14d9154((this + 136));
+        RtWeakPtr_Reset_0x14d9154(&this->m_glowEffect);
         return BoardEntity_vfunc_2_0x627d98(this);
         // 0x9704e8..0x970528: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -52,7 +64,7 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GridSquareElectricCurrantFencePiece;
         this->ptr_10 = (&vtable_GridSquareElectricCurrantFencePiece + 432);
-        RtWeakPtr_Reset_0x14d9154((this + 136));
+        RtWeakPtr_Reset_0x14d9154(&this->m_glowEffect);
         BoardEntity_vfunc_2_0x627d98(this);
         return operator_delete@plt(this);
         // 0x970528..0x970570: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -63,8 +75,8 @@ public:
     virtual auto vfunc_12(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         ModularRealObject_vfunc_12_0x7befe8(this);
-        auto call_0_2 = sub_5d8abc((this + 136));
-        x19 = (int64_t)((this + 136));
+        auto call_0_2 = sub_5d8abc(&this->m_glowEffect);
+        x19 = (int64_t)(&this->m_glowEffect);
         if (((call_0_2) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(x19);
             sub_8aeb28(x20);
@@ -85,9 +97,41 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x96ec14 (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x96eac4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
-    static auto sub_96ec14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridSquareElectricCurrantFencePiece_getRtClass_0x96eac4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2574b20));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2574b20) = call_1_1;
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("GridSquareElectricCurrantFencePiece", call_1_2, &GridSquareElectricCurrantFencePiece_construct_0x96eb94);
+            GridSquareElectricCurrantFencePiece_registerClass_0x96ec14();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2574b20));
+        }
+        return x0;
+        // 0x96eac4..0x96eb2c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x96eb94 (128 bytes, 32 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto GridSquareElectricCurrantFencePiece_construct_0x96eb94(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(144);
+        sub_627c8c();
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int64_t*)(call_0_1) = &vtable_GridSquareElectricCurrantFencePiece;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridSquareElectricCurrantFencePiece + 432);
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 136));
+        *(uint8_t*)((char*)(call_0_1) + 0x7c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0xffffffffffffffff;
+        return call_0_1;
+        // 0x96eb94..0x96ec14: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x96ec14 (232 bytes, 58 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto GridSquareElectricCurrantFencePiece_registerClass_0x96ec14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -105,7 +149,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("GridSquareElectricCurrantFencePiece");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridSquareElectricCurrantFencePiece") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x96ed04, 144, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &GridSquareElectricCurrantFencePiece_buildSymbols_0x96ed04, 144, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -115,6 +159,96 @@ public:
         }
         return x0;
         // 0x96ec14..0x96ecfc: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x96ed04 (1128 bytes, 282 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto GridSquareElectricCurrantFencePiece_buildSymbols_0x96ed04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2574b20));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xb20) = call_1_1;
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("GridSquareElectricCurrantFencePiece", call_1_2, &GridSquareElectricCurrantFencePiece_construct_0x96eb94);
+            GridSquareElectricCurrantFencePiece_registerClass_0x96ec14();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb20));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb20));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xb20) = call_3_1;
+            auto call_3_2 = BoardEntity_getRtClass_0x624138();
+            call_3_1->vfunc_8("GridSquareElectricCurrantFencePiece", call_3_2, &GridSquareElectricCurrantFencePiece_construct_0x96eb94);
+            GridSquareElectricCurrantFencePiece_registerClass_0x96ec14();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb20));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "BoardEntity";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_30 = "m_isVertical";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_30, 124, vcall_6_2);
+        sso_30 = "m_isPowered";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_30, 125, vcall_8_1);
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 24;
+        local_0 = 0;
+        local_0 = 38;
+        local_28 = 0;
+        std::string sso_18 = "m_glowEffect";
+        std::string sso_0 = "RtWeakPtr<RtObject>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_10_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_10_3 = arg0->vfunc_10(3, call_10_2, 0);
+        x21 = (int64_t)(vcall_10_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 136, x21);
+        sso_30 = "m_gridLocation";
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 10;
+        local_28 = 0;
+        auto call_16_1 = sub_161b22c(arg0, &local_18);
+        auto vcall_16_2 = arg0->vfunc_13(arg1, &sso_30, 128, call_16_1);
+        x0 = (int64_t)(vcall_16_2);
+        if (((local_18) & 1) != 0) {
+            auto call_17_1 = operator_delete@plt(local_28);
+            x0 = (int64_t)(call_17_1);
+        }
+        return x0;
+        // 0x96ed04..0x96f16c: 282 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 41 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x970578 (60 bytes, 15 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto GridSquareElectricCurrantFencePiece_0x10_vfunc_0_0x970578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridSquareElectricCurrantFencePiece;
+        this->vtable = (&vtable_GridSquareElectricCurrantFencePiece + 432);
+        RtWeakPtr_Reset_0x14d9154((this + 0x78));
+        return BoardEntity_vfunc_2_0x627d98((this - 0x10));
+        // 0x970578..0x9705b4: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9705b4 (68 bytes, 17 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto GridSquareElectricCurrantFencePiece_0x10_vfunc_1_0x9705b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridSquareElectricCurrantFencePiece;
+        this->vtable = (&vtable_GridSquareElectricCurrantFencePiece + 432);
+        RtWeakPtr_Reset_0x14d9154((this + 0x78));
+        BoardEntity_vfunc_2_0x627d98((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0x9705b4..0x9705f8: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (50 slots of 0x23b77c0) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorPerkLibraryTabbedDialog | VTable: 0x24beab0 (105 virtual slots) | type_info 0x24bfe40
+// Class: AdaptorPerkLibraryTabbedDialog | VTable: 0x24beab0 (105 virtual slots) | type_info 0x24bfe40 | sizeof: 0x1a0 (416 bytes)
 // C++ name: AdaptorPerkLibraryTabbedDialog
 // Inheritance (RTTI primary bases): AdaptorPerkLibraryTabbedDialog -> AdaptorTabbedInterface -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -16,7 +16,7 @@ public:
     // vtable[0] @ 0x12ea638 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12ea588(this);
+        return AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588(this);
         // 0x12ea638..0x12ea63c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -89,55 +89,58 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12e9348 (192 bytes, 48 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x12ea164 (32 bytes, 8 instructions, role=secondary_vtable, classCallers=6)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12e9348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AdaptorTabbedInterface";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12e9410, 416, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    auto AdaptorTabbedInterface_0xb8_vfunc_4_0x12ea164(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((this - 184));
+        x1 = (int64_t)(arg1);
+        if (((int32_t)(x1)) != 0) {
+            return x0->vfunc_102();
         }
-        return x0;
-        // 0x12e9348..0x12e9408: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return x0->vfunc_101();
+        // 0x12ea164..0x12ea184: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12ea588 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x12ea588 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    auto sub_12ea588(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590788));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590788) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            ((auto(*)(...))(x22))(x19, "AdaptorPerkLibraryTabbedDialog", x2, g_data_0x12ea63c);
-            sub_12ea67c();
+            ((auto(*)(...))(x22))(x19, "AdaptorPerkLibraryTabbedDialog", x2, &AdaptorPerkLibraryTabbedDialog_construct_0x12ea63c);
+            AdaptorPerkLibraryTabbedDialog_registerClass_0x12ea67c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590788));
         }
         return x0;
         // 0x12ea588..0x12ea638: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12ea67c (224 bytes, 56 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x12ea63c (64 bytes, 16 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12ea67c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto AdaptorPerkLibraryTabbedDialog_construct_0x12ea63c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_12ea94c();
+        return call_0_1;
+        // 0x12ea63c..0x12ea67c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12ea67c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto AdaptorPerkLibraryTabbedDialog_registerClass_0x12ea67c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -153,7 +156,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("AdaptorPerkLibraryTabbedDialog") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorPerkLibraryTabbedDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12ea764, 416, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorPerkLibraryTabbedDialog_buildSymbols_0x12ea764, 416, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -163,6 +166,77 @@ public:
         }
         return x0;
         // 0x12ea67c..0x12ea75c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12ea764 (244 bytes, 61 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto AdaptorPerkLibraryTabbedDialog_buildSymbols_0x12ea764(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = AdaptorPerkLibraryTabbedDialog_getRtClass_0x12ea588();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "AdaptorTabbedInterface";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x12ea764..0x12ea858: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12ea94c (280 bytes, 70 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto sub_12ea94c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_12e95a0(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorPerkLibraryTabbedDialog + 872)), 1, (&vtable_AdaptorPerkLibraryTabbedDialog + 960));
+        *(int64_t*)(arg0) = &vtable_AdaptorPerkLibraryTabbedDialog;
+        *(__int128*)((char*)(arg0) + 0xb8) = fv0_2;
+        local_0 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        sub_ce4224(sp);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        std::string sso_0 = "UI_Perk_Progression";
+        auto call_2_1 = sub_ce4224(sp);
+        x0 = (int64_t)(call_2_1);
+        return x0;
+        // 0x12ea94c..0x12eaa64: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12eab80 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorPerkLibraryTabbedDialog_0xb8_vfunc_0_0x12eab80(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorPerkLibraryTabbedDialog_vfunc_2_0x12eaa64((this - 184));
+        // 0x12eab80..0x12eab88: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12eab88 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorPerkLibraryTabbedDialog_0xc0_vfunc_0_0x12eab88(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorPerkLibraryTabbedDialog_vfunc_2_0x12eaa64((this - 192));
+        // 0x12eab88..0x12eab90: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12eabb4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorPerkLibraryTabbedDialog_0xb8_vfunc_1_0x12eabb4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorPerkLibraryTabbedDialog_vfunc_2_0x12eaa64((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x12eabb4..0x12eabdc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12eabdc (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorPerkLibraryTabbedDialog_0xc0_vfunc_1_0x12eabdc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorPerkLibraryTabbedDialog_vfunc_2_0x12eaa64((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x12eabdc..0x12eac04: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (105 slots of 0x24beab0) ---

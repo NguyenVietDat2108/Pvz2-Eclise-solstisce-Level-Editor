@@ -405,6 +405,34 @@ public:
         // 0x1963544..0x1963660: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 21 basic blocks (0 unwind)
     }
 
+    // helper @ 0x1963d38 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppNetworkServiceImpl_0x8_vfunc_0_0x1963d38(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x1963d38..0x1963d3c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1963d3c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppNetworkServiceImpl_0x8_vfunc_1_0x1963d3c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return operator_delete@plt((this - 8));
+        // 0x1963d3c..0x1963d44: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1963d44 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppNetworkServiceImpl_0x8_vfunc_2_0x1963d44(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Base_NimbleCppNetworkServiceImpl_vfunc_8_0x19638f8((this - 8));
+        // 0x1963d44..0x1963d4c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1963d4c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppNetworkServiceImpl_0x8_vfunc_3_0x1963d4c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Base_NimbleCppNetworkServiceImpl_vfunc_9_0x1963a88((this - 8));
+        // 0x1963d4c..0x1963d54: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x1963d54 (400 bytes, 100 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
     static auto sub_1963d54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {

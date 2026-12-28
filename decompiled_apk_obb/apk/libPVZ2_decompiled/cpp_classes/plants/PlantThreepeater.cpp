@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantThreepeater | VTable: 0x245d878 (121 virtual slots) | type_info 0x245dc40
+// Class: PlantThreepeater | VTable: 0x245d878 (121 virtual slots) | type_info 0x245dc40 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantThreepeater
 // Inheritance (RTTI primary bases): PlantThreepeater -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,8 +10,8 @@ class PlantThreepeater : public PlantFramework {
 public:
     // Member Fields (3 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    float f32_10; // +0x10
-    int32_t i32_14; // +0x14
+    float m_nextPlantFoodShotTime; // +0x10 (PlantThreepeater :: float)
+    int32_t m_plantFoodShotAngle; // +0x14 (PlantThreepeater :: long)
 
     // vtable[0] @ 0xeb9184 (104 bytes, 26 instructions)
     // strings: ["PlantThreepeater"]
@@ -20,11 +20,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ec8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586ec8) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantThreepeater", call_1_2, g_data_0xeb91ec);
-            sub_eb923c();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantThreepeater", call_1_2, &PlantThreepeater_construct_0xeb91ec);
+            PlantThreepeater_registerClass_0xeb923c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ec8));
         }
         return x0;
@@ -49,7 +49,7 @@ public:
     // vtable[7] @ 0xeb9974 (8 bytes, 2 instructions)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_14 = 0;
+        this->m_plantFoodShotAngle = 0;
         return;
         // 0xeb9974..0xeb997c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -62,11 +62,11 @@ public:
         int64_t local_10 = 0, local_8 = 0, local_c = 0;
         auto vcall_0_1 = this->vfunc_39() /* PlantFramework::vfunc_39 */;
         if (((vcall_0_1) & 1) != 0) {
-            auto v1_1 = (160 - ((int32_t)((((int32_t)(((((int32_t)(this->i32_14)) > 154) ? -155 : 5))) + ((int32_t)(this->i32_14))))));
-            auto v1_2 = ((((int32_t)((((int32_t)(((((int32_t)(this->i32_14)) > 154) ? -155 : 5))) + ((int32_t)(this->i32_14))))) > 80) ? ((int32_t)(v1_1)) : ((int32_t)((((int32_t)(((((int32_t)(this->i32_14)) > 154) ? -155 : 5))) + ((int32_t)(this->i32_14))))));
-            this->i32_14 = ((int32_t)((((int32_t)(((((int32_t)(this->i32_14)) > 154) ? -155 : 5))) + ((int32_t)(this->i32_14)))));
-            auto call_1_3 = cosf@plt(((((float)((int32_t)(((int32_t)(v1_2))))) * 3.1415927f) / 180.0f), 180.0f, ((float)((int32_t)(((int32_t)(v1_2))))));
-            auto call_1_4 = sinf@plt(((((float)((int32_t)(((int32_t)(v1_2))))) * 3.1415927f) / 180.0f));
+            auto v1_1 = (((int32_t)(((((int32_t)(this->m_plantFoodShotAngle)) > 154) ? -155 : 5))) + ((int32_t)(this->m_plantFoodShotAngle)));
+            float fv1_2 = ((float)((int32_t)(((int32_t)(((((int32_t)(v1_1)) > 80) ? ((int32_t)((160 - ((int32_t)(v1_1))))) : ((int32_t)(v1_1))))))));
+            this->m_plantFoodShotAngle = ((int32_t)(v1_1));
+            auto call_1_3 = cosf@plt(((fv1_2 * 3.1415927f) / 180.0f), 180.0f, fv1_2);
+            auto call_1_4 = sinf@plt(((fv1_2 * 3.1415927f) / 180.0f));
             auto call_1_5 = sub_1276144(this->m_plant, 0, 0);
             *(uint8_t*)((char*)(call_1_5) + 0x171) = 1;
             local_8 = (int64_t)(*(int64_t*)((char*)(call_1_5) + 0x18));
@@ -89,7 +89,7 @@ public:
             x0 = (int64_t)(call_1_9);
         } else {
             auto call_2_1 = sub_ce4d8c();
-            x22 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0xb8));
+            x22 = (int64_t)(this->m_plant->m_row);
             if (((int32_t)((((int32_t)(x22)) + 1))) < ((int32_t)(*(int32_t*)((char*)(call_2_1) + 0xdc)))) {
                 auto call_3_1 = sub_1276144(this->m_plant, 0, 0);
                 local_8 = (int64_t)(((int32_t)(*(int32_t*)((char*)(call_3_1) + 0x18))));
@@ -137,16 +137,16 @@ public:
                 x20 = (int64_t)(call_4_1);
             }
             loc_eb9a50:
-            nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_10); // 0xeb9a58
-            if (*(float*)((char*)(x20) + 0x24) > this->f32_10) goto loc_eb99dc;
+            nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->m_nextPlantFoodShotTime); // 0xeb9a58
+            if (*(float*)((char*)(x20) + 0x24) > this->m_nextPlantFoodShotTime) goto loc_eb99dc;
         }
         return x0;
         loc_eb99dc: // loop header
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
+        this->m_plant->m_currentPlantActionIdx = 0;
         auto vcall_3_1 = this->vfunc_18(0, 0) /* PlantThreepeater::vfunc_18 */;
         local_8 = (int64_t)(*(int64_t*)((char*)(vcall_3_1) + 0x18));
         auto vcall_3_2 = vcall_3_1->vfunc_13(&local_8);
-        this->f32_10 = (this->f32_10 + s8);
+        this->m_nextPlantFoodShotTime = (this->m_nextPlantFoodShotTime + s8);
         x0 = (int64_t)(vcall_3_2);
         x20 = (int64_t)(*(int64_t*)((char*)(x22) + 0x10));
         if (x20 != 0) goto loc_eb9a50;
@@ -167,18 +167,46 @@ public:
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0;
         auto call_0_1 = PlantFramework_vfunc_41_0x7c8834(this);
-        this->i32_14 = 0;
+        this->m_plantFoodShotAngle = 0;
         x0 = (int64_t)(call_0_1);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->f32_10 = (((TimeMgr*)(x20))->m_curTime + 0.06f);
+        this->m_nextPlantFoodShotTime = (((TimeMgr*)(x20))->m_curTime + 0.06f);
         return (((TimeMgr*)(x20))->m_curTime + 0.06f);
         // 0xeb9a98..0xeb9b10: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xeb923c (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xeb911c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_eb923c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantThreepeater_getRtClass_0xeb911c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ec8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586ec8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantThreepeater", call_1_2, &PlantThreepeater_construct_0xeb91ec);
+            PlantThreepeater_registerClass_0xeb923c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ec8));
+        }
+        return x0;
+        // 0xeb911c..0xeb9184: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xeb91ec (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    auto PlantThreepeater_construct_0xeb91ec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantThreepeater;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xeb91ec..0xeb923c: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xeb923c (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantThreepeater_registerClass_0xeb923c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -187,12 +215,61 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantThreepeater";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xeb9304, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantThreepeater_buildSymbols_0xeb9304, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xeb923c..0xeb92fc: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xeb9304 (636 bytes, 159 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantThreepeater_buildSymbols_0xeb9304(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586ec8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xec8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantThreepeater", call_1_2, &PlantThreepeater_construct_0xeb91ec);
+            PlantThreepeater_registerClass_0xeb923c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xec8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xec8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xec8) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantThreepeater", call_3_2, &PlantThreepeater_construct_0xeb91ec);
+            PlantThreepeater_registerClass_0xeb923c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xec8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0xf) = *(int64_t*)((char*)("m_nextPlantFoodShotTime") + 0xf);
+        *(__int128*)(call_6_2) = *(__int128*)("m_nextPlantFoodShotTime");
+        *(uint8_t*)((char*)(call_6_2) + 0x17) = 0;
+        auto vcall_6_3 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 16, vcall_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "m_plantFoodShotAngle";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 20, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xeb9304..0xeb9580: 159 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x245d878) ---

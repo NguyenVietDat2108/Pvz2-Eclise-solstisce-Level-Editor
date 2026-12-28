@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAnimRig_PotatoMine | VTable: 0x244c468 (71 virtual slots) | type_info 0x244c6e0
+// Class: PlantAnimRig_PotatoMine | VTable: 0x244c468 (71 virtual slots) | type_info 0x244c6e0 | sizeof: 0x428 (1064 bytes)
 // C++ name: PlantAnimRig_PotatoMine
 // Inheritance (RTTI primary bases): PlantAnimRig_PotatoMine -> PlantAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,9 +9,38 @@
 
 class PlantAnimRig_PotatoMine : public PlantAnimRig {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int32_t i32_24c; // +0x24c
-    uint8_t u8_424; // +0x424
+    // Member Fields (31 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_state; // +0x24c (PlantAnimRig :: long)
+    int32_t m_stateAnimsCompleted; // +0x250 (PlantAnimRig :: long)
+    int32_t m_plantFoodPlayCount; // +0x288 (PlantAnimRig :: long)
+    int32_t m_currentDamageStateIndex; // +0x28c (PlantAnimRig :: long)
+    int64_t m_onPlantFoodMainStarted; // +0x2f8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainLooped; // +0x350 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainEnded; // +0x3a8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_customizableLayers; // +0x400 (PlantAnimRig :: std::vector<PlantCustomLayers>, default=[])
+    uint64_t m_props; // +0x418 (PlantAnimRig :: RtWeakPtr<PlantAnimRigPropertySheet>)
+    int32_t m_tier; // +0x420 (PlantAnimRig :: long, default=0)
+    bool m_submerged; // +0x424 (PlantAnimRig_PotatoMine :: bool)
 
     // vtable[0] @ 0xe24418 (104 bytes, 26 instructions)
     // strings: ["PlantAnimRig_PotatoMine"]
@@ -20,11 +49,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586280) = call_1_1;
-            auto call_1_2 = sub_5c47c0();
-            call_1_1->vfunc_8("PlantAnimRig_PotatoMine", call_1_2, g_data_0xe24480);
-            sub_e244d8();
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_PotatoMine", call_1_2, &PlantAnimRig_PotatoMine_construct_0xe24480);
+            PlantAnimRig_PotatoMine_registerClass_0xe244d8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
         }
         return x0;
@@ -49,7 +78,7 @@ public:
     // vtable[21] @ 0xe247c4 (12 bytes, 3 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_21(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->u8_424 = 1;
+        this->m_submerged = 1;
         return PlantAnimRig_vfunc_21_0x5c7484(this);
         // 0xe247c4..0xe247d0: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -70,8 +99,8 @@ public:
             operator_delete@plt(local_10);
         }
         if (((int32_t)x20) != -1) {
-            if (((int32_t)(this->i32_24c)) != 14) {
-                *(double*)((this + 588)) = 7e-323;
+            if (((int32_t)(this->m_state)) != 14) {
+                *(double*)(&this->m_state) = 7e-323;
             }
             x0 = 1;
             goto loc_e249ec;
@@ -89,7 +118,7 @@ public:
     virtual auto vfunc_33(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_48 = 0, local_8 = 0;
-        if (((int32_t)(this->u8_424)) != 0) {
+        if (((int32_t)(this->m_submerged)) != 0) {
             local_0 = 0;
             local_8 = 0;
             local_0 = 20;
@@ -111,8 +140,8 @@ public:
             operator_delete@plt(local_10);
         }
         if (((int32_t)x20) != -1) {
-            if (((int32_t)(this->i32_24c)) != 1) {
-                *(double*)((this + 588)) = 5e-324;
+            if (((int32_t)(this->m_state)) != 1) {
+                *(double*)(&this->m_state) = 5e-324;
             }
             x0 = 1;
             goto loc_e248f0;
@@ -126,7 +155,7 @@ public:
     // vtable[46] @ 0xe24a30 (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_46(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->u8_424 = 0;
+        this->m_submerged = 0;
         return this->vfunc_33() /* PlantAnimRig_PotatoMine::vfunc_33 */;
         // 0xe24a30..0xe24a40: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -179,10 +208,10 @@ public:
             operator_delete@plt(local_18);
         }
         if (((int32_t)x20) != -1) {
-            if (((int32_t)(this->i32_24c)) != 15) {
-                *(double*)((this + 588)) = 7.4e-323;
+            if (((int32_t)(this->m_state)) != 15) {
+                *(double*)(&this->m_state) = 7.4e-323;
             }
-            this->u8_424 = 0;
+            this->m_submerged = 0;
             x0 = 1;
             goto loc_e24bd0;
         }
@@ -238,10 +267,10 @@ public:
         }
         RtWeakPtr_Reset_0x14d9154(&local_20);
         if (((int32_t)x20) != -1) {
-            if (((int32_t)(this->i32_24c)) != 15) {
-                *(double*)((this + 588)) = 7.4e-323;
+            if (((int32_t)(this->m_state)) != 15) {
+                *(double*)(&this->m_state) = 7.4e-323;
             }
-            this->u8_424 = 0;
+            this->m_submerged = 0;
             x0 = 1;
             goto loc_e24de8;
         }
@@ -269,9 +298,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe244d8 (224 bytes, 56 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xe243b0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e244d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAnimRig_PotatoMine_getRtClass_0xe243b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586280) = call_1_1;
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_PotatoMine", call_1_2, &PlantAnimRig_PotatoMine_construct_0xe24480);
+            PlantAnimRig_PotatoMine_registerClass_0xe244d8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
+        }
+        return x0;
+        // 0xe243b0..0xe24418: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe24480 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    auto PlantAnimRig_PotatoMine_construct_0xe24480(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(1064);
+        sub_5c5330();
+        *(int64_t*)(call_0_1) = &vtable_PlantAnimRig_PotatoMine;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PlantAnimRig_PotatoMine + 600);
+        return call_0_1;
+        // 0xe24480..0xe244d8: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe244d8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantAnimRig_PotatoMine_registerClass_0xe244d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -287,7 +344,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("PlantAnimRig_PotatoMine") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("PlantAnimRig_PotatoMine");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xe245c0, 1064, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PlantAnimRig_PotatoMine_buildSymbols_0xe245c0, 1064, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -297,6 +354,58 @@ public:
         }
         return x0;
         // 0xe244d8..0xe245b8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe245c0 (516 bytes, 129 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantAnimRig_PotatoMine_buildSymbols_0xe245c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586280) = call_1_1;
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_PotatoMine", call_1_2, &PlantAnimRig_PotatoMine_construct_0xe24480);
+            PlantAnimRig_PotatoMine_registerClass_0xe244d8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586280) = call_3_1;
+            auto call_3_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_3_1->vfunc_8("PlantAnimRig_PotatoMine", call_3_2, &PlantAnimRig_PotatoMine_construct_0xe24480);
+            PlantAnimRig_PotatoMine_registerClass_0xe244d8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586280));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_submerged";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 1060, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xe245c0..0xe247c4: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1013b10 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_PotatoMine_0x10_vfunc_0_0x1013b10(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PlantAnimRig_vfunc_2_0x5c572c((this - 16));
+        // 0x1013b10..0x1013b18: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1013b18 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_PotatoMine_0x10_vfunc_1_0x1013b18(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PlantAnimRig_vfunc_2_0x5c572c((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1013b18..0x1013b40: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (71 slots of 0x244c468) ---

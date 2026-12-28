@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: JoustOutroProperties | VTable: 0x242e788 (18 virtual slots) | type_info 0x242e820
+// Class: JoustOutroProperties | VTable: 0x242e788 (18 virtual slots) | type_info 0x242e820 | sizeof: 0x80 (128 bytes)
 // C++ name: JoustOutroProperties
 // Inheritance (RTTI primary bases): JoustOutroProperties -> OutroModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,14 @@
 
 class JoustOutroProperties : public OutroModuleProperties {
 public:
+    // Member Fields (6 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+
     // vtable[0] @ 0xd66640 (104 bytes, 26 instructions)
     // strings: ["JoustOutroProperties"]
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
@@ -15,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2584a88) = call_1_1;
-            auto call_1_2 = sub_105f4cc();
-            call_1_1->vfunc_8("JoustOutroProperties", call_1_2, g_data_0xd666a8);
-            sub_d666f8();
+            auto call_1_2 = OutroModuleProperties_getRtClass_0x105f4cc();
+            call_1_1->vfunc_8("JoustOutroProperties", call_1_2, &JoustOutroProperties_construct_0xd666a8);
+            JoustOutroProperties_registerClass_0xd666f8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
         }
         return x0;
@@ -48,11 +56,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2584a80));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2584a80) = call_1_1;
-            auto call_1_2 = sub_105f848();
-            call_1_1->vfunc_8("JoustOutro", call_1_2, g_data_0xd65df4);
-            sub_d65e34();
+            auto call_1_2 = OutroModule_getRtClass_0x105f848();
+            call_1_1->vfunc_8("JoustOutro", call_1_2, &JoustOutro_construct_0xd65df4);
+            JoustOutro_registerClass_0xd65e34();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2584a80));
         }
         return x0;
@@ -60,28 +68,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xd65e34 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xd665d8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d65e34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto JoustOutroProperties_getRtClass_0xd665d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "JoustOutro";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd65f04, 304, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584a88) = call_1_1;
+            auto call_1_2 = OutroModuleProperties_getRtClass_0x105f4cc();
+            call_1_1->vfunc_8("JoustOutroProperties", call_1_2, &JoustOutroProperties_construct_0xd666a8);
+            JoustOutroProperties_registerClass_0xd666f8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
         }
         return x0;
-        // 0xd65e34..0xd65efc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xd665d8..0xd66640: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd666f8 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd666a8 (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d666f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto JoustOutroProperties_construct_0xd666a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_JoustOutroProperties;
+        return call_0_1;
+        // 0xd666a8..0xd666f8: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd666f8 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto JoustOutroProperties_registerClass_0xd666f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -90,7 +106,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "JoustOutroProperties";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd667cc, 128, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &JoustOutroProperties_buildSymbols_0xd667cc, 128, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -98,40 +114,38 @@ public:
         // 0xd666f8..0xd667c4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x105f4cc (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
-    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_105f4cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589640));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2589640) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("OutroModuleProperties", call_1_2, g_data_0x105f59c);
-            sub_105f5ec();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589640));
+    // helper @ 0xd667cc (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto JoustOutroProperties_buildSymbols_0xd667cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584a88) = call_1_1;
+            auto call_1_2 = OutroModuleProperties_getRtClass_0x105f4cc();
+            call_1_1->vfunc_8("JoustOutroProperties", call_1_2, &JoustOutroProperties_construct_0xd666a8);
+            JoustOutroProperties_registerClass_0xd666f8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
         }
-        return x0;
-        // 0x105f4cc..0x105f534: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x105f5ec (200 bytes, 50 instructions, role=helper_d2, classCallers=9)
-    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_105f5ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "OutroModuleProperties";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x105f6bc, 128, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584a88) = call_3_1;
+            auto call_3_2 = OutroModuleProperties_getRtClass_0x105f4cc();
+            call_3_1->vfunc_8("JoustOutroProperties", call_3_2, &JoustOutroProperties_construct_0xd666a8);
+            JoustOutroProperties_registerClass_0xd666f8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2584a88));
         }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "OutroModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x105f5ec..0x105f6b4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xd667cc..0xd66958: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x242e788) ---

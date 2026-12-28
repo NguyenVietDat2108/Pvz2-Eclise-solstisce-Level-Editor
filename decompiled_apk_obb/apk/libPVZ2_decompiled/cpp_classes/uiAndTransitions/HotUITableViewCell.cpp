@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUITableViewCell | VTable: 0x24b5bc0 (105 virtual slots) | type_info 0x24b6010
+// Class: HotUITableViewCell | VTable: 0x24b5bc0 (105 virtual slots) | type_info 0x24b6010 | sizeof: 0x2e0 (736 bytes)
 // C++ name: HotUITableViewCell
 // Inheritance (RTTI primary bases): HotUITableViewCell -> HotUIButton -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -9,8 +9,18 @@
 
 class HotUITableViewCell : public HotUIButton {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    uint8_t u8_b6; // +0xb6
+    // Member Fields (11 RtClass / accessed offsets):
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
 
     // vtable[0] @ 0x127d0c8 (104 bytes, 26 instructions)
     // strings: ["HotUITableViewCell"]
@@ -19,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258e6e0) = call_1_1;
-            auto call_1_2 = sub_a39dc0();
-            call_1_1->vfunc_8("HotUITableViewCell", call_1_2, g_data_0x127d130);
-            sub_127d1d8();
+            auto call_1_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_1_1->vfunc_8("HotUITableViewCell", call_1_2, &HotUITableViewCell_construct_0x127d130);
+            HotUITableViewCell_registerClass_0x127d1d8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
         }
         return x0;
@@ -57,7 +67,7 @@ public:
     virtual auto vfunc_92(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_b6)) != 0) {
+        if (((int32_t)(x0->m_anchorDirty)) != 0) {
             *(uint8_t*)((char*)(x0) + 0xb6) = 0;
             sub_8bc154(x0);
             return 1;
@@ -67,9 +77,75 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x127d1d8 (200 bytes, 50 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xa3a12c (212 bytes, 53 instructions, role=helper_d1, classCallers=5)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto sub_a3a12c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_69d3dc(arg0);
+        *(int64_t*)((char*)(arg0) + 0x228) = 0;
+        *(int64_t*)((char*)(arg0) + 0x220) = 0;
+        *(int64_t*)((char*)(arg0) + 0x218) = 0;
+        *(int64_t*)(arg0) = &vtable_HotUIButton;
+        *(int64_t*)((char*)(arg0) + 0x210) = (&vtable_HotUIButton + 872);
+        sub_153bb8c((arg0 + 568));
+        *(int64_t*)((char*)(arg0) + 0x248) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 600));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 608));
+        sub_155dfc8((arg0 + 616));
+        auto call_0_6 = memset@plt((arg0 + 632), 0, 96);
+        return call_0_6;
+        // 0xa3a12c..0xa3a200: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xa3b794 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=5)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    auto HotUIToggleButton_0x210_vfunc_2_0xa3b794(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIButton_vfunc_103_0xa3b68c((this - 528));
+        // 0xa3b794..0xa3b79c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa3b8a4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=5)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    auto HotUIToggleButton_0x210_vfunc_4_0xa3b8a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIButton_vfunc_104_0xa3b79c((this - 528));
+        // 0xa3b8a4..0xa3b8ac: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x127d060 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
-    static auto sub_127d1d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUITableViewCell_getRtClass_0x127d060(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e6e0) = call_1_1;
+            auto call_1_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_1_1->vfunc_8("HotUITableViewCell", call_1_2, &HotUITableViewCell_construct_0x127d130);
+            HotUITableViewCell_registerClass_0x127d1d8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
+        }
+        return x0;
+        // 0x127d060..0x127d0c8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x127d130 (168 bytes, 42 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
+    auto HotUITableViewCell_construct_0x127d130(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_8 = 0;
+        auto call_0_1 = operator_new@plt(736);
+        sub_a3a12c();
+        *(int64_t*)(call_0_1) = &vtable_HotUITableViewCell;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = (&vtable_HotUITableViewCell + 872);
+        sub_69d3dc(&local_8);
+        HotUIWidget_vfunc_2_0x69d5cc(&local_8);
+        x19 = (int64_t)(call_0_1);
+        return x19;
+        // 0x127d130..0x127d1d8: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x127d1d8 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
+    static auto HotUITableViewCell_registerClass_0x127d1d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -78,12 +154,61 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUITableViewCell";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x127d2a8, 736, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUITableViewCell_buildSymbols_0x127d2a8, 736, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x127d1d8..0x127d2a0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x127d2a8 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
+    static auto HotUITableViewCell_buildSymbols_0x127d2a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e6e0) = call_1_1;
+            auto call_1_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_1_1->vfunc_8("HotUITableViewCell", call_1_2, &HotUITableViewCell_construct_0x127d130);
+            HotUITableViewCell_registerClass_0x127d1d8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e6e0) = call_3_1;
+            auto call_3_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_3_1->vfunc_8("HotUITableViewCell", call_3_2, &HotUITableViewCell_construct_0x127d130);
+            HotUITableViewCell_registerClass_0x127d1d8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e6e0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIButton";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x127d2a8..0x127d434: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x127d858 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
+    auto HotUITableViewCell_0x210_vfunc_0_0x127d858(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIButton_vfunc_2_0xa3a200((this - 528));
+        // 0x127d858..0x127d860: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x127d884 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
+    auto HotUITableViewCell_0x210_vfunc_1_0x127d884(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIButton_vfunc_2_0xa3a200((this - 528));
+        return operator_delete@plt((this - 528));
+        // 0x127d884..0x127d8ac: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (105 slots of 0x24b5bc0) ---

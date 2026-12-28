@@ -192,29 +192,6 @@ public:
         // 0x14b70d8..0x14b7278: 104 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 26 basic blocks (2 unwind)
     }
 
-    // helper @ 0x14b7278 (160 bytes, 40 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_14b7278(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_10 = 0, local_130 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_80 = 0, local_98 = 0, local_c0 = 0, local_d0 = 0, local_e8 = 0;
-        *(__int128*)(&local_70) = farg6;
-        *(__int128*)(&local_80) = farg7;
-        *(__int128*)(&local_50) = farg4;
-        *(__int128*)(&local_60) = farg5;
-        *(__int128*)(&local_30) = farg2;
-        *(__int128*)(&local_40) = farg3;
-        *(__int128*)(&local_10) = farg0;
-        *(__int128*)(&local_20) = farg1;
-        local_98 = (int64_t)(arg3);
-        local_e8 = (int64_t)(&local_130);
-        *(__int128*)(&local_c0) = *(__int128*)(&local_e8);
-        *(__int128*)(&local_d0) = *(__int128*)((char*)(&local_e8) + 0x10);
-        auto vcall_0_1 = arg0->vfunc_142(arg1, arg2, &local_c0);
-        x0 = (int64_t)(vcall_0_1);
-        return x0;
-        // 0x14b7278..0x14b7318: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (3 slots of 0x24dc098) ---
     //   [0] 0x14b6e3c  own implementation (rendered above); introduced by PopCap::ServicePlatform::AndroidHtmlAdPresenter
     //   [1] 0x14b6fc4  own implementation (rendered above); introduced by PopCap::ServicePlatform::AndroidHtmlAdPresenter

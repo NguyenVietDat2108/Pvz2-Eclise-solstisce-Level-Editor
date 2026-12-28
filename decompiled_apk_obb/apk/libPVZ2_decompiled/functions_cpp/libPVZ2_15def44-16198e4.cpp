@@ -31209,14 +31209,14 @@ auto sub_16185d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x16185d8 (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16185d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RSymbol_getRtClass_0x16185d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a02f0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RSymbol", call_1_2, g_data_0x16186a8);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RSymbol", call_1_2, &Reflection_RSymbol_construct_0x16186a8);
             auto call_1_4 = sub_16186e8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
         }
@@ -31232,10 +31232,10 @@ auto Reflection_RSymbol_vfunc_0_0x1618640(void* arg0 = nullptr, void* arg1 = nul
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a02f0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RSymbol", call_1_2, g_data_0x16186a8);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RSymbol", call_1_2, &Reflection_RSymbol_construct_0x16186a8);
             auto call_1_4 = sub_16186e8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
         }
@@ -31246,7 +31246,7 @@ auto Reflection_RSymbol_vfunc_0_0x1618640(void* arg0 = nullptr, void* arg1 = nul
 // @ 0x16186a8 (64 bytes, 16 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16186a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RSymbol_construct_0x16186a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(72);
         auto call_0_2 = sub_161a5ac();
@@ -31284,10 +31284,10 @@ auto sub_16186e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
         x19 = (int64_t)(call_0_1);
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a02f0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RSymbol", call_1_2, g_data_0x16186a8);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RSymbol", call_1_2, &Reflection_RSymbol_construct_0x16186a8);
             auto call_1_4 = sub_16186e8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
         }
@@ -31314,10 +31314,10 @@ auto sub_1618810(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         if (arg0 != 0) {
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x20));
             if (*(int64_t*)(&g_data_0x25a02f0) == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x2f0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
-                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, g_data_0x16186a8);
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
+                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, &Reflection_RSymbol_construct_0x16186a8);
                 auto call_2_4 = sub_16186e8();
             }
             auto vcall_3_1 = ((auto(*)(...))(x22))(arg0);
@@ -31332,20 +31332,20 @@ auto sub_1618810(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x16188c0 (172 bytes, 43 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16188c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RType_getRtClass_0x16188c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a02f8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x2f0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
-                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, g_data_0x16186a8);
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
+                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, &Reflection_RSymbol_construct_0x16186a8);
                 auto call_2_4 = sub_16186e8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2f0));
             }
@@ -31364,16 +31364,16 @@ auto Reflection_RType_vfunc_0_0x161896c(void* arg0 = nullptr, void* arg1 = nullp
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a02f8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x2f0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
-                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, g_data_0x16186a8);
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
+                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, &Reflection_RSymbol_construct_0x16186a8);
                 auto call_2_4 = sub_16186e8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2f0));
             }
@@ -31402,33 +31402,33 @@ auto Reflection_RType_vfunc_1_0x1618a20(void* arg0 = nullptr, void* arg1 = nullp
 // @ 0x1618a28 (248 bytes, 62 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618a28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RSimpleType_getRtClass_0x1618a28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0300));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0300) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
             x19 = (int64_t)(call_1_1);
             x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x24) + 0x2f8) = call_2_1;
                 x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
                 x20 = (int64_t)(call_2_1);
                 x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_2_1)) + 0x40));
                 if (x2 == 0) {
-                    auto call_3_1 = sub_163a068();
+                    auto call_3_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x2f0) = call_3_1;
-                    auto call_3_2 = sub_1639f80();
-                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, g_data_0x16186a8);
+                    auto call_3_2 = RtObject_getRtClass_0x1639f80();
+                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, &Reflection_RSymbol_construct_0x16186a8);
                     auto call_3_4 = sub_16186e8();
                     x2 = (int64_t)(*(int64_t*)((char*)(x26) + 0x2f0));
                 }
                 auto vcall_4_1 = ((auto(*)(...))(x25))(x20, "Reflection::RType", x2, g_data_0x1618a18);
                 x2 = (int64_t)(*(int64_t*)((char*)(x24) + 0x2f8));
             }
-            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RSimpleType", x2, g_data_0x1618b24);
+            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RSimpleType", x2, &Reflection_RSimpleType_construct_0x1618b24);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0300));
         }
         return x0;
@@ -31439,14 +31439,14 @@ auto sub_1618a28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: Reflection::RSimpleType::v0
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
 auto Reflection_RSimpleType_vfunc_0_0x1618b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1618a28(this);
+        return Reflection_RSimpleType_getRtClass_0x1618a28(this);
         // 0x1618b20..0x1618b24: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1618b24 (80 bytes, 20 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618b24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RSimpleType_construct_0x1618b24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(96);
         auto call_0_2 = sub_161a5ac();
@@ -31471,33 +31471,33 @@ auto Reflection_RSimpleType_vfunc_1_0x1618b74(void* arg0 = nullptr, void* arg1 =
 // @ 0x1618b7c (248 bytes, 62 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618b7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RReferenceType_getRtClass_0x1618b7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0308));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0308) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
             x19 = (int64_t)(call_1_1);
             x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x24) + 0x2f8) = call_2_1;
                 x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
                 x20 = (int64_t)(call_2_1);
                 x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_2_1)) + 0x40));
                 if (x2 == 0) {
-                    auto call_3_1 = sub_163a068();
+                    auto call_3_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x2f0) = call_3_1;
-                    auto call_3_2 = sub_1639f80();
-                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, g_data_0x16186a8);
+                    auto call_3_2 = RtObject_getRtClass_0x1639f80();
+                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, &Reflection_RSymbol_construct_0x16186a8);
                     auto call_3_4 = sub_16186e8();
                     x2 = (int64_t)(*(int64_t*)((char*)(x26) + 0x2f0));
                 }
                 auto vcall_4_1 = ((auto(*)(...))(x25))(x20, "Reflection::RType", x2, g_data_0x1618a18);
                 x2 = (int64_t)(*(int64_t*)((char*)(x24) + 0x2f8));
             }
-            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RReferenceType", x2, g_data_0x1618c78);
+            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RReferenceType", x2, &Reflection_RReferenceType_construct_0x1618c78);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0308));
         }
         return x0;
@@ -31508,14 +31508,14 @@ auto sub_1618b7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: Reflection::RReferenceType::v0
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
 auto Reflection_RReferenceType_vfunc_0_0x1618c74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1618b7c(this);
+        return Reflection_RReferenceType_getRtClass_0x1618b7c(this);
         // 0x1618c74..0x1618c78: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1618c78 (80 bytes, 20 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618c78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RReferenceType_construct_0x1618c78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(112);
         auto call_0_2 = sub_161a5ac();
@@ -31540,33 +31540,33 @@ auto Reflection_RReferenceType_vfunc_1_0x1618cc8(void* arg0 = nullptr, void* arg
 // @ 0x1618cd0 (248 bytes, 62 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618cd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RFunctionType_getRtClass_0x1618cd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0310));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0310) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
             x19 = (int64_t)(call_1_1);
             x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x24) + 0x2f8) = call_2_1;
                 x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
                 x20 = (int64_t)(call_2_1);
                 x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_2_1)) + 0x40));
                 if (x2 == 0) {
-                    auto call_3_1 = sub_163a068();
+                    auto call_3_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x2f0) = call_3_1;
-                    auto call_3_2 = sub_1639f80();
-                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, g_data_0x16186a8);
+                    auto call_3_2 = RtObject_getRtClass_0x1639f80();
+                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, &Reflection_RSymbol_construct_0x16186a8);
                     auto call_3_4 = sub_16186e8();
                     x2 = (int64_t)(*(int64_t*)((char*)(x26) + 0x2f0));
                 }
                 auto vcall_4_1 = ((auto(*)(...))(x25))(x20, "Reflection::RType", x2, g_data_0x1618a18);
                 x2 = (int64_t)(*(int64_t*)((char*)(x24) + 0x2f8));
             }
-            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RFunctionType", x2, g_data_0x1618dcc);
+            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RFunctionType", x2, &Reflection_RFunctionType_construct_0x1618dcc);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0310));
         }
         return x0;
@@ -31577,14 +31577,14 @@ auto sub_1618cd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: Reflection::RFunctionType::v0
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
 auto Reflection_RFunctionType_vfunc_0_0x1618dc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1618cd0(this);
+        return Reflection_RFunctionType_getRtClass_0x1618cd0(this);
         // 0x1618dc8..0x1618dcc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1618dcc (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RFunctionType_construct_0x1618dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(136);
         auto call_0_2 = sub_161a5ac();
@@ -31612,33 +31612,33 @@ auto Reflection_RFunctionType_vfunc_1_0x1618e24(void* arg0 = nullptr, void* arg1
 // @ 0x1618e2c (248 bytes, 62 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RCustomType_getRtClass_0x1618e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0318));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0318) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
             x19 = (int64_t)(call_1_1);
             x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x24) + 0x2f8) = call_2_1;
                 x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
                 x20 = (int64_t)(call_2_1);
                 x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_2_1)) + 0x40));
                 if (x2 == 0) {
-                    auto call_3_1 = sub_163a068();
+                    auto call_3_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x2f0) = call_3_1;
-                    auto call_3_2 = sub_1639f80();
-                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, g_data_0x16186a8);
+                    auto call_3_2 = RtObject_getRtClass_0x1639f80();
+                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, &Reflection_RSymbol_construct_0x16186a8);
                     auto call_3_4 = sub_16186e8();
                     x2 = (int64_t)(*(int64_t*)((char*)(x26) + 0x2f0));
                 }
                 auto vcall_4_1 = ((auto(*)(...))(x25))(x20, "Reflection::RType", x2, g_data_0x1618a18);
                 x2 = (int64_t)(*(int64_t*)((char*)(x24) + 0x2f8));
             }
-            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RCustomType", x2, g_data_0x1618f28);
+            auto vcall_5_1 = ((auto(*)(...))(x23))(x19, "Reflection::RCustomType", x2, &Reflection_RCustomType_construct_0x1618f28);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0318));
         }
         return x0;
@@ -31649,14 +31649,14 @@ auto sub_1618e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: Reflection::RCustomType::v0
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
 auto Reflection_RCustomType_vfunc_0_0x1618f24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1618e2c(this);
+        return Reflection_RCustomType_getRtClass_0x1618e2c(this);
         // 0x1618f24..0x1618f28: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
 // @ 0x1618f28 (84 bytes, 21 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618f28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RCustomType_construct_0x1618f28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(112);
         auto call_0_2 = sub_161a5ac();
@@ -31682,26 +31682,26 @@ auto Reflection_RCustomType_vfunc_1_0x1618f7c(void* arg0 = nullptr, void* arg1 =
 // @ 0x1618f84 (248 bytes, 62 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1618f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RNamedType_getRtClass_0x1618f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0320));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0320) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
             x19 = (int64_t)(call_1_1);
             x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x24) + 0x2f8) = call_2_1;
                 x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
                 x20 = (int64_t)(call_2_1);
                 x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_2_1)) + 0x40));
                 if (x2 == 0) {
-                    auto call_3_1 = sub_163a068();
+                    auto call_3_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x2f0) = call_3_1;
-                    auto call_3_2 = sub_1639f80();
-                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, g_data_0x16186a8);
+                    auto call_3_2 = RtObject_getRtClass_0x1639f80();
+                    auto vcall_3_3 = call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, &Reflection_RSymbol_construct_0x16186a8);
                     auto call_3_4 = sub_16186e8();
                     x2 = (int64_t)(*(int64_t*)((char*)(x26) + 0x2f0));
                 }
@@ -31719,7 +31719,7 @@ auto sub_1618f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // vtable slots: Reflection::RNamedType::v0
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
 auto Reflection_RNamedType_vfunc_0_0x161907c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1618f84(this);
+        return Reflection_RNamedType_getRtClass_0x1618f84(this);
         // 0x161907c..0x1619080: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
 }
 
@@ -31741,14 +31741,14 @@ auto Reflection_RNamedType_vfunc_1_0x1619088(void* arg0 = nullptr, void* arg1 = 
 // @ 0x1619090 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1618f84
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1619090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RUnknownNamedType_getRtClass_0x1619090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0328));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0328) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RUnknownNamedType", call_1_2, g_data_0x1619158);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RUnknownNamedType", call_1_2, &Reflection_RUnknownNamedType_construct_0x1619158);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0328));
         }
         return x0;
@@ -31763,10 +31763,10 @@ auto Reflection_RUnknownNamedType_vfunc_0_0x16190f4(void* arg0 = nullptr, void* 
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0328));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0328) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RUnknownNamedType", call_1_2, g_data_0x1619158);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RUnknownNamedType", call_1_2, &Reflection_RUnknownNamedType_construct_0x1619158);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0328));
         }
         return x0;
@@ -31776,7 +31776,7 @@ auto Reflection_RUnknownNamedType_vfunc_0_0x16190f4(void* arg0 = nullptr, void* 
 // @ 0x1619158 (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1619158(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RUnknownNamedType_construct_0x1619158(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(112);
         auto call_0_2 = sub_161a5ac();
@@ -31804,14 +31804,14 @@ auto Reflection_RUnknownNamedType_vfunc_1_0x16191b0(void* arg0 = nullptr, void* 
 // @ 0x16191b8 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1618f84
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16191b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RClass_getRtClass_0x16191b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0330));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0330) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClass", call_1_2, g_data_0x1619280);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClass", call_1_2, &Reflection_RClass_construct_0x1619280);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0330));
         }
         return x0;
@@ -31826,10 +31826,10 @@ auto Reflection_RClass_vfunc_0_0x161921c(void* arg0 = nullptr, void* arg1 = null
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0330));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0330) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClass", call_1_2, g_data_0x1619280);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClass", call_1_2, &Reflection_RClass_construct_0x1619280);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0330));
         }
         return x0;
@@ -31839,7 +31839,7 @@ auto Reflection_RClass_vfunc_0_0x161921c(void* arg0 = nullptr, void* arg1 = null
 // @ 0x1619280 (352 bytes, 88 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1619280(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RClass_construct_0x1619280(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(728);
         auto call_0_2 = sub_161a5ac();
@@ -31917,14 +31917,14 @@ auto Reflection_RClass_vfunc_1_0x16193e0(void* arg0 = nullptr, void* arg1 = null
 // @ 0x16193e8 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1618f84
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16193e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RClassRef_getRtClass_0x16193e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0338));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0338) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClassRef", call_1_2, g_data_0x16194b0);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClassRef", call_1_2, &Reflection_RClassRef_construct_0x16194b0);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0338));
         }
         return x0;
@@ -31939,10 +31939,10 @@ auto Reflection_RClassRef_vfunc_0_0x161944c(void* arg0 = nullptr, void* arg1 = n
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0338));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0338) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClassRef", call_1_2, g_data_0x16194b0);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::RClassRef", call_1_2, &Reflection_RClassRef_construct_0x16194b0);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0338));
         }
         return x0;
@@ -31952,7 +31952,7 @@ auto Reflection_RClassRef_vfunc_0_0x161944c(void* arg0 = nullptr, void* arg1 = n
 // @ 0x16194b0 (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16194b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RClassRef_construct_0x16194b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(120);
         auto call_0_2 = sub_161a5ac();
@@ -31980,14 +31980,14 @@ auto Reflection_RClassRef_vfunc_1_0x1619508(void* arg0 = nullptr, void* arg1 = n
 // @ 0x1619510 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1618f84
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1619510(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_REnum_getRtClass_0x1619510(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0340));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0340) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnum", call_1_2, g_data_0x16195d8);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnum", call_1_2, &Reflection_REnum_construct_0x16195d8);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0340));
         }
         return x0;
@@ -32002,10 +32002,10 @@ auto Reflection_REnum_vfunc_0_0x1619574(void* arg0 = nullptr, void* arg1 = nullp
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0340));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0340) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnum", call_1_2, g_data_0x16195d8);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnum", call_1_2, &Reflection_REnum_construct_0x16195d8);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0340));
         }
         return x0;
@@ -32015,7 +32015,7 @@ auto Reflection_REnum_vfunc_0_0x1619574(void* arg0 = nullptr, void* arg1 = nullp
 // @ 0x16195d8 (132 bytes, 33 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_16195d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_REnum_construct_0x16195d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(208);
         auto call_0_2 = sub_161a5ac();
@@ -32053,14 +32053,14 @@ auto Reflection_REnum_vfunc_1_0x161965c(void* arg0 = nullptr, void* arg1 = nullp
 // @ 0x1619664 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1618f84
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_1619664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_REnumRef_getRtClass_0x1619664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0348) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, g_data_0x161972c);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, &Reflection_REnumRef_construct_0x161972c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         }
         return x0;
@@ -32075,10 +32075,10 @@ auto Reflection_REnumRef_vfunc_0_0x16196c8(void* arg0 = nullptr, void* arg1 = nu
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0348) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, g_data_0x161972c);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            auto vcall_1_3 = call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, &Reflection_REnumRef_construct_0x161972c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         }
         return x0;
@@ -32088,7 +32088,7 @@ auto Reflection_REnumRef_vfunc_0_0x16196c8(void* arg0 = nullptr, void* arg1 = nu
 // @ 0x161972c (88 bytes, 22 instructions, sizeSource=fde)
 // calls: 0x531190, 0x161a5ac, 0x531570, 0x1b8abe4
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_161972c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_REnumRef_construct_0x161972c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(120);
         auto call_0_2 = sub_161a5ac();
@@ -32116,24 +32116,24 @@ auto Reflection_REnumRef_vfunc_1_0x1619784(void* arg0 = nullptr, void* arg1 = nu
 // @ 0x161978c (172 bytes, 43 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x1639f80, 0x16186e8
 // listing: functions_asm/libPVZ2_15def44-16198e4.asm
-auto sub_161978c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Reflection_RClassMember_getRtClass_0x161978c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0350));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0350) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x2f0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
-                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, g_data_0x16186a8);
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
+                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, &Reflection_RSymbol_construct_0x16186a8);
                 auto call_2_4 = sub_16186e8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2f0));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "Reflection::RClassMember", x2, g_data_0x16198e4);
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "Reflection::RClassMember", x2, &Reflection_RClassMember_construct_0x16198e4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0350));
         }
         return x0;
@@ -32148,20 +32148,20 @@ auto Reflection_RClassMember_vfunc_0_0x1619838(void* arg0 = nullptr, void* arg1 
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0350));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0350) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x2f0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
-                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, g_data_0x16186a8);
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
+                auto vcall_2_3 = call_2_1->vfunc_8("Reflection::RSymbol", call_2_2, &Reflection_RSymbol_construct_0x16186a8);
                 auto call_2_4 = sub_16186e8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2f0));
             }
-            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "Reflection::RClassMember", x2, g_data_0x16198e4);
+            auto vcall_3_1 = ((auto(*)(...))(x22))(x19, "Reflection::RClassMember", x2, &Reflection_RClassMember_construct_0x16198e4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0350));
         }
         return x0;

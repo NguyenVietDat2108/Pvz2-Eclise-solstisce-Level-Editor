@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PowerupTypeBeghouledShovel | VTable: 0x241b5b8 (7 virtual slots) | type_info 0x241b5f0
+// Class: PowerupTypeBeghouledShovel | VTable: 0x241b5b8 (7 virtual slots) | type_info 0x241b5f0 | sizeof: 0xc0 (192 bytes)
 // C++ name: PowerupTypeBeghouledShovel
 // Inheritance (RTTI primary bases): PowerupTypeBeghouledShovel -> PowerupType -> ObjectTypeDescriptor -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,22 @@
 
 class PowerupTypeBeghouledShovel : public PowerupType {
 public:
+    // Member Fields (14 RtClass / accessed offsets):
+    void* TypeName; // +0x8 (ObjectTypeDescriptor :: std::string, default="")
+    void* ClassName; // +0x20 (PowerupType :: std::string, default="")
+    void* UIImageName; // +0x38 (PowerupType :: std::string, default="")
+    int64_t BoardTimerColor; // +0x50 (PowerupType :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":0})
+    void* AudioOnPowerupSelected; // +0x60 (PowerupType :: std::string, default="")
+    void* MetricName; // +0x78 (PowerupType :: std::string, default="")
+    int32_t Cost; // +0x90 (PowerupType :: long, default=0)
+    float TotalTime; // +0x94 (PowerupType :: float, default=0)
+    float TimePerUse; // +0x98 (PowerupType :: float, default=0)
+    float CooldownTime; // +0x9c (PowerupType :: float, default=0)
+    void* TutorialEventName; // +0xa0 (PowerupType :: std::string, default="")
+    bool HasInventory; // +0xb8 (PowerupType :: bool, default=true)
+    bool Enabled; // +0xb9 (PowerupType :: bool, default=true)
+    bool IgnoresThreats; // +0xba (PowerupType :: bool, default=false)
+
     // vtable[0] @ 0xc2bd60 (104 bytes, 26 instructions)
     // strings: ["PowerupTypeBeghouledShovel"]
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
@@ -15,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2581e68) = call_1_1;
-            auto call_1_2 = sub_814de0();
-            call_1_1->vfunc_8("PowerupTypeBeghouledShovel", call_1_2, g_data_0xc2bdc8);
-            sub_c2be18();
+            auto call_1_2 = PowerupType_getRtClass_0x814de0();
+            call_1_1->vfunc_8("PowerupTypeBeghouledShovel", call_1_2, &PowerupTypeBeghouledShovel_construct_0xc2bdc8);
+            PowerupTypeBeghouledShovel_registerClass_0xc2be18();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
         }
         return x0;
@@ -42,45 +58,63 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x814de0 (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_814de0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x6494a4 (392 bytes, 98 instructions, role=helper_d1, classCallers=8)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_6494a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25718c8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25718c8) = call_1_1;
-            auto call_1_2 = sub_9c69dc();
-            call_1_1->vfunc_8("PowerupType", call_1_2, g_data_0x814eb0);
-            sub_814ef0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25718c8));
-        }
+        int64_t local_8 = 0;
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((arg0 + 0x20)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x40) = 0;
+        *(int64_t*)((char*)(arg0) + 0x48) = 0;
+        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)(arg0) = &vtable_PowerupType;
+        *(int64_t*)((char*)(arg0) + 0x28) = 0;
+        sub_153bb8c((arg0 + 80));
+        memset@plt((arg0 + 96), 0, 88);
+        auto call_0_4 = sub_153bc20(&local_8, 0, 0, 0, 0);
+        *(__int128*)((arg0 + 80)) = *(__int128*)(&local_8);
+        *(uint16_t*)((char*)(arg0) + 0xb8) = 257;
+        *(uint8_t*)((char*)(arg0) + 0xba) = 0;
+        x0 = (int64_t)(call_0_4);
         return x0;
-        // 0x814de0..0x814e48: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x6494a4..0x64962c: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (2 unwind)
     }
 
-    // helper @ 0x814ef0 (200 bytes, 50 instructions, role=helper_d2, classCallers=9)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_814ef0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PowerupType";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x814fc0, 192, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x814ef0..0x814fb8: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xc2be18 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xc2bcf8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c2be18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PowerupTypeBeghouledShovel_getRtClass_0xc2bcf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2581e68) = call_1_1;
+            auto call_1_2 = PowerupType_getRtClass_0x814de0();
+            call_1_1->vfunc_8("PowerupTypeBeghouledShovel", call_1_2, &PowerupTypeBeghouledShovel_construct_0xc2bdc8);
+            PowerupTypeBeghouledShovel_registerClass_0xc2be18();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
+        }
+        return x0;
+        // 0xc2bcf8..0xc2bd60: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc2bdc8 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    auto PowerupTypeBeghouledShovel_construct_0xc2bdc8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(192);
+        sub_6494a4();
+        *(int64_t*)(call_0_1) = &vtable_PowerupTypeBeghouledShovel;
+        return call_0_1;
+        // 0xc2bdc8..0xc2be18: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc2be18 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto PowerupTypeBeghouledShovel_registerClass_0xc2be18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -96,7 +130,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("PowerupTypeBeghouledShovel") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("PowerupTypeBeghouledShovel");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xc2bf00, 192, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PowerupTypeBeghouledShovel_buildSymbols_0xc2bf00, 192, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -106,6 +140,40 @@ public:
         }
         return x0;
         // 0xc2be18..0xc2bef8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc2bf00 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto PowerupTypeBeghouledShovel_buildSymbols_0xc2bf00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2581e68) = call_1_1;
+            auto call_1_2 = PowerupType_getRtClass_0x814de0();
+            call_1_1->vfunc_8("PowerupTypeBeghouledShovel", call_1_2, &PowerupTypeBeghouledShovel_construct_0xc2bdc8);
+            PowerupTypeBeghouledShovel_registerClass_0xc2be18();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2581e68) = call_3_1;
+            auto call_3_2 = PowerupType_getRtClass_0x814de0();
+            call_3_1->vfunc_8("PowerupTypeBeghouledShovel", call_3_2, &PowerupTypeBeghouledShovel_construct_0xc2bdc8);
+            PowerupTypeBeghouledShovel_registerClass_0xc2be18();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e68));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PowerupType";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xc2bf00..0xc2c08c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x241b5b8) ---

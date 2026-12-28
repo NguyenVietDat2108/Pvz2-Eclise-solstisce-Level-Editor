@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GuacodileProjectile | VTable: 0x2446d18 (53 virtual slots) | type_info 0x2446ef0
+// Class: GuacodileProjectile | VTable: 0x2446d18 (53 virtual slots) | type_info 0x2446ef0 | sizeof: 0x180 (384 bytes)
 // C++ name: GuacodileProjectile
 // Inheritance (RTTI primary bases): GuacodileProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,13 +9,53 @@
 
 class GuacodileProjectile : public Projectile {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    int64_t ptr_18; // +0x18
-    int32_t i32_20; // +0x20
-    float f32_ec; // +0xec
-    float f32_174; // +0x174
-    int32_t i32_178; // +0x178
-    int32_t i32_17c; // +0x17c
+    // Member Fields (46 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    float m_nextChompTime; // +0x174 (GuacodileProjectile :: float)
+    int32_t m_state; // +0x178 (GuacodileProjectile :: long)
+    int32_t m_animHandle; // +0x17c (GuacodileProjectile :: long)
 
     // vtable[0] @ 0xdf9554 (104 bytes, 26 instructions)
     // strings: ["GuacodileProjectile"]
@@ -24,11 +64,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586030) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("GuacodileProjectile", call_1_2, g_data_0xdf95bc);
-            sub_df9614();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("GuacodileProjectile", call_1_2, &GuacodileProjectile_construct_0xdf95bc);
+            GuacodileProjectile_registerClass_0xdf9614();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
         }
         return x0;
@@ -82,7 +122,7 @@ public:
         float s8 = 0.0f;
         int64_t local_0 = 0, local_18 = 0, local_8 = 0;
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(this->f32_174);
+        s8 = (float)(this->m_nextChompTime);
         if (x20 == 0) {
             auto call_1_1 = operator_new@plt(104);
             memset@plt(call_1_1, 0, 104);
@@ -103,12 +143,12 @@ public:
                 *(int64_t*)(call_4_1) = &vtable_TimeMgr;
                 x20 = (int64_t)(call_4_1);
             }
-            this->f32_174 = (s8 + *(float*)((char*)(x20) + 0x24));
+            this->m_nextChompTime = (s8 + *(float*)((char*)(x20) + 0x24));
         }
         auto call_6_1 = sub_b78ab0(this);
         x20 = (int64_t)(call_6_1);
-        if (((int32_t)(this->i32_178)) == 0) {
-            auto call_7_1 = sub_9dcbe8(x20, this->i32_17c);
+        if (((int32_t)(this->m_state)) == 0) {
+            auto call_7_1 = sub_9dcbe8(x20, this->m_animHandle);
             if (((call_7_1) & 1) != 0) {
                 local_0 = 0;
                 local_8 = 0;
@@ -116,18 +156,18 @@ public:
                 std::string sso_0 = "special2_projectile";
                 local_18 = (int64_t)(&vtable_Sexy_Delegate3_std_string_const_std_string_const_int);
                 auto call_8_1 = sub_9dbedc(x20, sp, 0, &local_18);
-                this->i32_17c = ((int32_t)(call_8_1));
-                this->i32_178 = 1;
+                this->m_animHandle = ((int32_t)(call_8_1));
+                this->m_state = 1;
             }
         }
-        local_0 = (int64_t)(this->ptr_18);
-        local_8 = (int64_t)(((int32_t)(this->i32_20)));
+        local_0 = (int64_t)(this->m_position);
+        local_8 = (int64_t)(((int32_t)(this->m_position_mZ)));
         auto call_11_1 = sub_aada00(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), sp);
         x0 = (int64_t)(call_11_1);
         x20 = 0x2593760;
         if (((x0) & 1) != 0) {
-            local_0 = (int64_t)(this->ptr_18);
-            local_8 = (int64_t)(((int32_t)(this->i32_20)));
+            local_0 = (int64_t)(this->m_position);
+            local_8 = (int64_t)(((int32_t)(this->m_position_mZ)));
             sub_aadbb0(*(int64_t*)((char*)(*(int64_t*)(x20)) + 0x9a8), sp, 0);
             auto call_12_2 = sub_8aeb28(this);
             x0 = (int64_t)(call_12_2);
@@ -151,8 +191,8 @@ public:
         int64_t x0 = 0, x20 = 0;
         int64_t local_10 = 0, local_8 = 0;
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_174 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-        this->f64_178 = NAN;
+        this->m_nextChompTime = ((TimeMgr*)(x20))->m_curTime;
+        this->m_state = NAN;
         auto call_2_1 = sub_b78ab0(this);
         *(__int128*)(&local_10) = simd_insert_u64(0.0, 0, g_data_0xdf9aa8);
         local_8 = (int64_t)(&vtable_Sexy_Delegate4_std_string_const_float_std_string_const_std_string_const);
@@ -163,16 +203,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9dbc20 (32 bytes, 8 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9dbc20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(__int128*)((arg0 + 284)) = *(__int128*)((char*)(arg1) + 0x14);
-        *(__int128*)((char*)(arg0) + 0x110) = *(__int128*)((char*)(arg1) + 0x8);
-        *(int64_t*)((char*)(arg0) + 0x130) = *(int64_t*)((char*)(arg1) + 0x28);
-        return;
-        // 0x9dbc20..0x9dbc40: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
     // helper @ 0x9dcbe8 (40 bytes, 10 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9dcbe8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -185,68 +215,7 @@ public:
         // 0x9dcbe8..0x9dcc10: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xaad474 (508 bytes, 127 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
-    static auto sub_aad474(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        uint32_t nzcv = 0;
-        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0, x25 = 0;
-        float s0 = 0.0f, s1 = 0.0f;
-        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_4 = 0, local_8 = 0, local_c = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
-        *(int64_t*)(sret_x8) = 0;
-        x0 = (int64_t)(arg0);
-        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x160));
-        x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x168));
-        if (*(int64_t*)((char*)(x0) + 0x160) != *(int64_t*)((char*)(x0) + 0x168)) {
-            do {
-                RtWeakPtr_InitNull_0x14d90dc(&local_18);
-                RtWeakPtr_CopyAssign_0x14d920c(&local_18, x21);
-                auto call_1_3 = sub_5d8abc(&local_18);
-                if (((call_1_3) & 1) != 0) {
-                    x23 = (int64_t)RtWeakPtr_Resolve(&local_18);
-                    sub_1465404(x23, /* sret_x8= */ sp);
-                    nzcv = arm64_fcmp_nzcv(*(float*)(&local_0), *(float*)(arg1)); // 0xaad54c
-                    s0 = (float)(*(float*)(arg1));
-                    s1 = (float)(*(float*)(&local_0));
-                    if (s1 <= s0) {
-                        nzcv = arm64_fcmp_nzcv((s1 + *(float*)(&local_8)), s0); // 0xaad55c
-                        if ((s1 + *(float*)(&local_8)) > s0) {
-                            nzcv = arm64_fcmp_nzcv(*(float*)(&local_4), *(float*)((char*)(arg1) + 0x4)); // 0xaad56c
-                            s0 = (float)(*(float*)((char*)(arg1) + 0x4));
-                            s1 = (float)(*(float*)(&local_4));
-                            if (s1 <= s0) {
-                                nzcv = arm64_fcmp_nzcv((s1 + *(float*)(&local_c)), s0); // 0xaad57c
-                                if ((s1 + *(float*)(&local_c)) > s0) {
-                                    x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
-                                    if (x0 != 0) {
-                                        local_20 = (int64_t)(local_10);
-                                        auto vcall_11_1 = x0->vfunc_6(&local_20);
-                                        if (((vcall_11_1) & 1) == 0) goto loc_aad5d8;
-                                    }
-                                    x8 = (int64_t)(*(int64_t*)((char*)(sret_x8) + 0x8));
-                                    if (x8 != *(int64_t*)((char*)(sret_x8) + 0x10)) {
-                                        *(int64_t*)(x8) = local_10;
-                                        *(int64_t*)((char*)(sret_x8) + 0x8) = (*(int64_t*)((char*)(sret_x8) + 0x8) + 8);
-                                    } else {
-                                        sub_abf1d4(sret_x8, &local_10);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                loc_aad5d8:
-                auto call_15_1 = RtWeakPtr_Reset_0x14d9154(&local_18);
-                x0 = (int64_t)(call_15_1);
-                x21 = (int64_t)((x21 + 8));
-            } while (x25 != x21);
-        }
-        return x0;
-        // 0xaad474..0xaad670: 127 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 28 basic blocks (3 unwind)
-    }
-
-    // helper @ 0xaad670 (648 bytes, 162 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0xaad670 (648 bytes, 162 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aad670(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x21 = 0, x22 = 0;
@@ -335,7 +304,7 @@ public:
         // 0xaad670..0xaad8f8: 162 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 50 basic blocks (3 unwind)
     }
 
-    // helper @ 0xaada00 (220 bytes, 55 instructions, role=helper_d1, classCallers=9)
+    // helper @ 0xaada00 (220 bytes, 55 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aada00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0;
@@ -394,9 +363,37 @@ public:
         // 0xaadbb0..0xaadcf8: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 8 stack-frame save/restore/adjust; 23 basic blocks (2 unwind)
     }
 
-    // helper @ 0xdf9614 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xdf94ec (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
-    static auto sub_df9614(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GuacodileProjectile_getRtClass_0xdf94ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586030) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("GuacodileProjectile", call_1_2, &GuacodileProjectile_construct_0xdf95bc);
+            GuacodileProjectile_registerClass_0xdf9614();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
+        }
+        return x0;
+        // 0xdf94ec..0xdf9554: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdf95bc (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    auto GuacodileProjectile_construct_0xdf95bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x180);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_GuacodileProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GuacodileProjectile + 456);
+        return call_0_1;
+        // 0xdf95bc..0xdf9614: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xdf9614 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto GuacodileProjectile_registerClass_0xdf9614(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -405,12 +402,80 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "GuacodileProjectile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xdf96e4, 0x180, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GuacodileProjectile_buildSymbols_0xdf96e4, 0x180, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xdf9614..0xdf96dc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xdf96e4 (736 bytes, 184 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto GuacodileProjectile_buildSymbols_0xdf96e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586030) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("GuacodileProjectile", call_1_2, &GuacodileProjectile_construct_0xdf95bc);
+            GuacodileProjectile_registerClass_0xdf9614();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586030) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("GuacodileProjectile", call_3_2, &GuacodileProjectile_construct_0xdf95bc);
+            GuacodileProjectile_registerClass_0xdf9614();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586030));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_nextChompTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 372, vcall_6_2);
+        local_0 = 0;
+        local_10 = 0;
+        local_0 = 14;
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 376, vcall_8_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "m_animHandle";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        auto vcall_10_2 = arg0->vfunc_13(arg1, sp, 380, vcall_10_1);
+        x0 = (int64_t)(vcall_10_2);
+        return x0;
+        // 0xdf96e4..0xdf99c4: 184 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xdf9aa8 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto sub_df9aa8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x8 = 0;
+        auto v0_1 = (((((int32_t)(*(uint8_t*)(arg2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg2)) >> 1) : *(int64_t*)((char*)(arg2) + 0x8));
+        x0 = (int64_t)(arg0);
+        x2 = (int64_t)(arg2);
+        x8 = (int64_t)(*(uint8_t*)(arg2));
+        if (v0_1 == 12) {
+            auto call_1_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x2) + 0x10) : (x2 + 1)), "start_motion", 12);
+            x0 = (int64_t)(call_1_1);
+            if (((int32_t)(x0)) == 0) goto loc_df9b00;
+        }
+        return x0;
+        loc_df9b00:
+        return sub_c9daf8(arg0);
+        // 0xdf9aa8..0xdf9b10: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
     }
 
     // helper @ 0xdf9da4 (644 bytes, 161 instructions, role=helper_d1, classCallers=1)
@@ -425,8 +490,8 @@ public:
         local_20 = 0;
         memset@plt(((char*)(&local_18) + 16), 0, 108, /* sret_x8= */ &local_18);
         this->vfunc_50(&local_18) /* Projectile::vfunc_50 */;
-        nzcv = arm64_fcmp_nzcv(this->f32_ec, 0.0f); // 0xdf9e0c
-        s0 = (float)(((this->f32_ec == 0.0f) ? *(float*)((char*)(call_0_1) + 0x284) : this->f32_ec)); // 0xdf9e10
+        nzcv = arm64_fcmp_nzcv(this->m_damageAmount, 0.0f); // 0xdf9e0c
+        s0 = (float)(((this->m_damageAmount == 0.0f) ? *(float*)((char*)(call_0_1) + 0x284) : this->m_damageAmount)); // 0xdf9e10
         *(float*)(&local_20) = s0;
         this->vfunc_51(sp) /* Projectile::vfunc_51 */;
         auto vcall_0_5 = this->vfunc_22() /* Projectile::vfunc_22 */;
@@ -480,6 +545,34 @@ public:
         }
         return x0;
         // 0xdf9da4..0xdfa028: 161 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 21 stack-frame save/restore/adjust; 47 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1012438 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto GuacodileProjectile_0x10_vfunc_0_0x1012438(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0x1012438..0x1012440: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1012440 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto GuacodileProjectile_0x10_vfunc_1_0x1012440(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1012440..0x1012468: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1032d30 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_1032d30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x4 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x4 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x4 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x4));
+        }
+        return ((auto(*)(...))(x4))(x0);
+        // 0x1032d30..0x1032d4c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x2446d18) ---

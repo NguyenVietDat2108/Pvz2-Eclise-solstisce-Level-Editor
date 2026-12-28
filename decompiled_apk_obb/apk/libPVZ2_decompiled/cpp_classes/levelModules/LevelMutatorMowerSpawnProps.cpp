@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelMutatorMowerSpawnProps | VTable: 0x238ff08 (18 virtual slots) | type_info 0x238ffa0
+// Class: LevelMutatorMowerSpawnProps | VTable: 0x238ff08 (18 virtual slots) | type_info 0x238ffa0 | sizeof: 0x80 (128 bytes)
 // C++ name: LevelMutatorMowerSpawnProps
 // Inheritance (RTTI primary bases): LevelMutatorMowerSpawnProps -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,8 +8,14 @@
 
 class LevelMutatorMowerSpawnProps : public LevelModuleProperties {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_7c; // +0x7c
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int32_t SpawnOverride; // +0x7c (LevelMutatorMowerSpawnProps :: MowerSpawnOverride, default="default")
 
     // vtable[0] @ 0x6f5d94 (104 bytes, 26 instructions)
     // strings: ["LevelMutatorMowerSpawnProps"]
@@ -18,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256dff0) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("LevelMutatorMowerSpawnProps", call_1_2, g_data_0x6f5dfc);
-            sub_6f5e50();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorMowerSpawnProps", call_1_2, &LevelMutatorMowerSpawnProps_construct_0x6f5dfc);
+            LevelMutatorMowerSpawnProps_registerClass_0x6f5e50();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
         }
         return x0;
@@ -51,10 +57,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256dff8) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelMutatorMowerSpawnModule", call_1_2, g_data_0x6f6998);
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelMutatorMowerSpawnModule", call_1_2, &LevelMutatorMowerSpawnModule_construct_0x6f6998);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff8));
         }
         return x0;
@@ -68,7 +74,7 @@ public:
         int64_t x0 = 0, x8 = 0, x21 = 0;
         int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_50);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_50, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_50, &this->DifficultyProps);
         *(int64_t*)(sret_x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
@@ -78,7 +84,7 @@ public:
             sub_14cfd1c((x21 + 40), /* sret_x8= */ &local_38);
             local_30 = 0;
             local_20 = 0;
-            x8 = (int64_t)(this->i32_7c);
+            x8 = (int64_t)(this->SpawnOverride);
             if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(4)) {
                 switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1b9ee60) + (x8 << 2)) + g_data_0x1b9ee60)))))) { // jump table @ 0x1b9ee60
                     case 0: {
@@ -134,7 +140,7 @@ public:
         int64_t x0 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_1f = 0, local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->DifficultyProps);
         local_1f = 0;
         local_18 = 0;
         auto call_0_3 = sub_5d8abc(&local_8);
@@ -172,9 +178,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6f5e50 (1128 bytes, 282 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x6f5d2c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
-    static auto sub_6f5e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto LevelMutatorMowerSpawnProps_getRtClass_0x6f5d2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dff0) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorMowerSpawnProps", call_1_2, &LevelMutatorMowerSpawnProps_construct_0x6f5dfc);
+            LevelMutatorMowerSpawnProps_registerClass_0x6f5e50();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
+        }
+        return x0;
+        // 0x6f5d2c..0x6f5d94: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6f5dfc (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    auto LevelMutatorMowerSpawnProps_construct_0x6f5dfc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_LevelMutatorMowerSpawnProps;
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 0;
+        return call_0_1;
+        // 0x6f5dfc..0x6f5e50: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6f5e50 (1128 bytes, 282 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorMowerSpawnProps_registerClass_0x6f5e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_8 = 0;
@@ -310,7 +344,7 @@ public:
                 *(__int128*)((char*)(call_33_1) + 0xb) = *(__int128*)((char*)("LevelMutatorMowerSpawnProps") + 0xb);
                 *(__int128*)(call_33_1) = *(__int128*)("LevelMutatorMowerSpawnProps");
                 *(uint8_t*)((char*)(call_33_1) + 0x1b) = 0;
-                auto vcall_33_2 = x19->vfunc_5(&local_20, g_data_0x6f62c0, 128, 0);
+                auto vcall_33_2 = x19->vfunc_5(&local_20, &LevelMutatorMowerSpawnProps_buildSymbols_0x6f62c0, 128, 0);
                 x0 = (int64_t)(vcall_33_2);
                 if (((local_20) & 1) != 0) {
                     auto call_34_1 = operator_delete@plt(local_30);
@@ -320,6 +354,47 @@ public:
         }
         return x0;
         // 0x6f5e50..0x6f62b8: 282 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 59 basic blocks (7 unwind)
+    }
+
+    // helper @ 0x6f62c0 (592 bytes, 148 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorMowerSpawnProps_buildSymbols_0x6f62c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dff0) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorMowerSpawnProps", call_1_2, &LevelMutatorMowerSpawnProps_construct_0x6f5dfc);
+            LevelMutatorMowerSpawnProps_registerClass_0x6f5e50();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dff0) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("LevelMutatorMowerSpawnProps", call_3_2, &LevelMutatorMowerSpawnProps_construct_0x6f5dfc);
+            LevelMutatorMowerSpawnProps_registerClass_0x6f5e50();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256dff0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_8 = 0;
+        local_8 = 36;
+        sso_20 = "SpawnOverride";
+        std::string sso_8 = "MowerSpawnOverride";
+        auto call_6_2 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, &sso_20, 124, call_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x6f62c0..0x6f6510: 148 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x238ff08) ---

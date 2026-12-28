@@ -10,8 +10,9 @@
 
 class PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver : public PopCap_ServicePlatform_IMarketingGoogleImaDriver {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (5 RtClass / accessed offsets):
     int64_t ptr_10; // +0x10
+    int64_t ptr_18; // +0x18
     int64_t ptr_20; // +0x20
     uint8_t u8_28; // +0x28
     int64_t ptr_30; // +0x30
@@ -264,7 +265,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xd24354 (360 bytes, 90 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0xd24354 (360 bytes, 90 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
     static auto sub_d24354(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0;
@@ -520,6 +521,113 @@ public:
         __android_log_print@plt(6, "JavaMethod", "no jobject to call %s", x4);
         goto loc_14c8a34;
         // 0x14c8900..0x14c8a6c: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14cb3fc (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver_0x18_vfunc_2_0x14cb3fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_14b54e0(g_data_0x25981d0, arg1, arg2, "LoadAd", "(Ljava/lang/String;)V");
+        return sub_14b54e0(g_data_0x25981f8, arg1, arg2, "ShowAd", "()Z");
+        // 0x14cb3fc..0x14cb458: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14cb4e8 (148 bytes, 37 instructions, role=table_helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    static auto sub_14cb4e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x3 = 0, x8 = 0, x20 = 0;
+        int64_t local_4 = 0;
+        x0 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg2) + 0x30)) + 0x20));
+        x3 = (int64_t)(arg3);
+        x20 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x30));
+        if (x0 != 0) {
+            local_4 = (int64_t)(((int32_t)(((((int32_t)x3) & 255) != 0))));
+            x0->vfunc_6(&local_4);
+            x0 = (int64_t)(*(int64_t*)((char*)(x20) + 0x20));
+            if (x20 != x0) {
+                if (x0 == 0) goto loc_14cb554;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_14cb550;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_14cb550:
+            auto vcall_5_1 = ((auto(*)(...))(x8))(x0);
+            x0 = (int64_t)(vcall_5_1);
+            loc_14cb554:
+            *(int64_t*)((char*)(x20) + 0x20) = 0;
+        }
+        return x0;
+        // 0x14cb4e8..0x14cb57c: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14cb684 (144 bytes, 36 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver_0x18_vfunc_3_0x14cb684(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        memcpy@plt(sp, 0x1c4b426, 72);
+        auto call_0_2 = sub_14b5474(arg2);
+        arg1->vfunc_215(call_0_2, sp, 3);
+        auto call_0_4 = sub_14b50c8(arg1);
+        x0 = (int64_t)(call_0_4);
+        return x0;
+        // 0x14cb684..0x14cb714: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14cb8f4 (244 bytes, 61 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver_0x18_vfunc_0_0x14cb8f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver;
+        this->vtable = (&vtable_PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver + 128);
+        this->ptr_18 = 0;
+        x20 = (int64_t)(this->ptr_18);
+        x21 = (int64_t)((this - 0x18));
+        if (x20 != 0) {
+            x0 = (int64_t)(*(int64_t*)((char*)(x20) + 0x80));
+            if ((x20 + 96) != x0) {
+                if (x0 == 0) goto loc_14cb95c;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_14cb958;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_14cb958:
+            ((auto(*)(...))(x8))(x0);
+            loc_14cb95c:
+            x0 = (int64_t)(*(int64_t*)((char*)(x20) + 0x50));
+            if ((x20 + 48) != x0) {
+                if (x0 == 0) goto loc_14cb988;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_14cb984;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_14cb984:
+            ((auto(*)(...))(x8))(x0);
+            loc_14cb988:
+            x0 = (int64_t)(*(int64_t*)((char*)(x20) + 0x20));
+            if (x20 != x0) {
+                if (x0 == 0) goto loc_14cb9b0;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_14cb9ac;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_14cb9ac:
+            ((auto(*)(...))(x8))(x0);
+            loc_14cb9b0:
+            operator_delete@plt(x20);
+        }
+        PopCap_ServicePlatform_JavaBase_vfunc_0_0x14b565c(this);
+        x0 = (int64_t)(this->ptr_10);
+        if (x0 != 0) {
+            return std_shared_weak_count_release_weak@plt();
+        }
+        return x0;
+        // 0x14cb8f4..0x14cb9e8: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14cb9e8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver_0x18_vfunc_1_0x14cb9e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PopCap_ServicePlatform_MarketingAndroidGoogleImaDriver_vfunc_1_0x14cb808((this - 24));
+        // 0x14cb9e8..0x14cb9f0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (12 slots of 0x24dc9d0) ---

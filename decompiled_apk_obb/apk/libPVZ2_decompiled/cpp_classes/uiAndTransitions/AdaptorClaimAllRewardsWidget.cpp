@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorClaimAllRewardsWidget | VTable: 0x24958e0 (101 virtual slots) | type_info 0x2495c90
+// Class: AdaptorClaimAllRewardsWidget | VTable: 0x24958e0 (101 virtual slots) | type_info 0x2495c90 | sizeof: 0x180 (384 bytes)
 // C++ name: AdaptorClaimAllRewardsWidget
 // Inheritance (RTTI primary bases): AdaptorClaimAllRewardsWidget -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -31,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258b138) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorClaimAllRewardsWidget", call_1_2, g_data_0x10f7400);
-            sub_10f7498();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorClaimAllRewardsWidget", call_1_2, &AdaptorClaimAllRewardsWidget_construct_0x10f7400);
+            AdaptorClaimAllRewardsWidget_registerClass_0x10f7498();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
         }
         return x0;
@@ -253,25 +253,50 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x81c1b4 (76 bytes, 19 instructions, role=helper_d1, classCallers=15)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_81c1b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0;
-        x0 = (int64_t)((arg0 + 208));
-        x2 = (int64_t)(arg2);
-        if (x0 != x2) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x2)) >> 1) : *(int64_t*)((char*)(x2) + 0x8));
-            auto call_1_2 = sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(x2))) & 1) != 0) ? *(int64_t*)((char*)(x2) + 0x10) : (x2 + 1)), v1_1);
-            x0 = (int64_t)(call_1_2);
+    // helper @ 0x10f7330 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto AdaptorClaimAllRewardsWidget_getRtClass_0x10f7330(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b138) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorClaimAllRewardsWidget", call_1_2, &AdaptorClaimAllRewardsWidget_construct_0x10f7400);
+            AdaptorClaimAllRewardsWidget_registerClass_0x10f7498();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
         }
-        *(int64_t*)((char*)(arg0) + 0xc8) = arg1;
         return x0;
-        // 0x81c1b4..0x81c200: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x10f7330..0x10f7398: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x10f7498 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x10f7400 (152 bytes, 38 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
-    static auto sub_10f7498(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto AdaptorClaimAllRewardsWidget_construct_0x10f7400(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x180);
+        sub_81c094();
+        *(int64_t*)(call_0_1) = &vtable_AdaptorClaimAllRewardsWidget;
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorClaimAllRewardsWidget + 840)), 1, (&vtable_AdaptorClaimAllRewardsWidget + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x160) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x168) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = &vtable_GeneralAwardSet;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x148) = &vtable_Sexy_Delegate0;
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        return call_0_1;
+        // 0x10f7400..0x10f7498: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10f7498 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto AdaptorClaimAllRewardsWidget_registerClass_0x10f7498(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -287,7 +312,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("AdaptorClaimAllRewardsWidget") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorClaimAllRewardsWidget");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10f7580, 0x180, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorClaimAllRewardsWidget_buildSymbols_0x10f7580, 0x180, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -297,6 +322,40 @@ public:
         }
         return x0;
         // 0x10f7498..0x10f7578: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10f7580 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto AdaptorClaimAllRewardsWidget_buildSymbols_0x10f7580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b138) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorClaimAllRewardsWidget", call_1_2, &AdaptorClaimAllRewardsWidget_construct_0x10f7400);
+            AdaptorClaimAllRewardsWidget_registerClass_0x10f7498();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b138) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorClaimAllRewardsWidget", call_3_2, &AdaptorClaimAllRewardsWidget_construct_0x10f7400);
+            AdaptorClaimAllRewardsWidget_registerClass_0x10f7498();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b138));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x10f7580..0x10f7710: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x10f78e0 (24 bytes, 6 instructions, role=helper_d1, classCallers=1)
@@ -311,6 +370,60 @@ public:
         }
         return x0;
         // 0x10f78e0..0x10f78f8: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f78f8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto AdaptorClaimAllRewardsWidget_0xb8_vfunc_0_0x10f78f8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorClaimAllRewardsWidget_vfunc_2_0x10f7710((this - 184));
+        // 0x10f78f8..0x10f7900: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f7900 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto AdaptorClaimAllRewardsWidget_0xc0_vfunc_0_0x10f7900(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorClaimAllRewardsWidget_vfunc_2_0x10f7710((this - 192));
+        // 0x10f7900..0x10f7908: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f792c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto AdaptorClaimAllRewardsWidget_0xb8_vfunc_1_0x10f792c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorClaimAllRewardsWidget_vfunc_2_0x10f7710((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x10f792c..0x10f7954: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f7954 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto AdaptorClaimAllRewardsWidget_0xc0_vfunc_1_0x10f7954(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorClaimAllRewardsWidget_vfunc_2_0x10f7710((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x10f7954..0x10f797c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f7a84 (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto AdaptorClaimAllRewardsWidget_0xb8_vfunc_4_0x10f7a84(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(this);
+        if (((int32_t)(arg1)) == 1) {
+            ((RtObject*)((x0 - 184)))->vfunc_44(0);
+            auto call_1_2 = sub_81c54c((x0 - 184));
+            bool cond_1 = (*(int64_t*)((char*)((x0 - 184)) + 0x160) != 0);
+            int64_t prev_x0_1 = x0;
+            x0 = (int64_t)(call_1_2);
+            x19 = (int64_t)((prev_x0_1 - 184));
+            if (!cond_1) {
+                if (*(int64_t*)((char*)(x19) + 0x150) == 0) {
+                    loc_10f7adc:
+                    return x0;
+                }
+            }
+            return ((RtObject*)((x19 + 328)))->vfunc_46(*(int64_t*)((char*)(x19) + 0x170));
+        }
+        goto loc_10f7adc;
+        // 0x10f7a84..0x10f7ae8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // helper @ 0x10f7f80 (324 bytes, 81 instructions, role=helper_d1, classCallers=1)

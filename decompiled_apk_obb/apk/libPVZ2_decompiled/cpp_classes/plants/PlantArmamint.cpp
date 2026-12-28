@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantArmamint | VTable: 0x24730a8 (127 virtual slots) | type_info 0x24734a0
+// Class: PlantArmamint | VTable: 0x24730a8 (127 virtual slots) | type_info 0x24734a0 | sizeof: 0x38 (56 bytes)
 // C++ name: PlantArmamint
 // Inheritance (RTTI primary bases): PlantArmamint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,16 +8,18 @@
 
 class PlantArmamint : public PlantEmpowermint {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (6 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    int64_t ptr_28; // +0x28
-    int32_t i32_2c; // +0x2c
+    int32_t m_powerUpFlags; // +0x10 (PlantEmpowermint :: long, default=0)
+    int32_t m_powerUpRegionRect; // +0x14 (PlantEmpowermint :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_state; // +0x28 (PlantEmpowermint :: long)
+    float m_activeEndTime; // +0x2c (PlantEmpowermint :: float)
+    uint64_t m_powerUpRegion; // +0x30 (PlantEmpowermint :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0xf645c0 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_f64510(this);
+        return PlantArmamint_getRtClass_0xf64510(this);
         // 0xf645c0..0xf645c4: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -39,9 +41,9 @@ public:
     // vtable[7] @ 0xf64e14 (60 bytes, 15 instructions)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_10 = 0x1000;
+        this->m_powerUpFlags = 0x1000;
         auto vcall_0_1 = this->vfunc_124(10) /* PlantEmpowermint::vfunc_124 */;
-        this->i32_2c = 0x7f7fffff;
+        this->m_activeEndTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
         return vcall_0_1;
         // 0xf64e14..0xf64e50: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -61,36 +63,53 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf64510 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf64510 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    auto sub_f64510(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantArmamint_getRtClass_0xf64510(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25877a8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25877a8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25876f8));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x6f8) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantEmpowermint", call_2_2, g_data_0xf58514);
-                sub_f5858c();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantEmpowermint", call_2_2, &PlantEmpowermint_construct_0xf58514);
+                PlantEmpowermint_registerClass_0xf5858c();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x6f8));
             }
-            ((auto(*)(...))(x22))(x19, "PlantArmamint", x2, g_data_0xf645c4);
-            sub_f6464c();
+            ((auto(*)(...))(x22))(x19, "PlantArmamint", x2, &PlantArmamint_construct_0xf645c4);
+            PlantArmamint_registerClass_0xf6464c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25877a8));
         }
         return x0;
         // 0xf64510..0xf645c0: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf6464c (200 bytes, 50 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xf645c4 (136 bytes, 34 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f6464c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantArmamint_construct_0xf645c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 1;
+        *(int64_t*)(call_0_1) = &vtable_PlantEmpowermint;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 48));
+        *(int64_t*)(call_0_1) = &vtable_PlantArmamint;
+        return call_0_1;
+        // 0xf645c4..0xf6464c: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xf6464c (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantArmamint_registerClass_0xf6464c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -99,7 +118,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantArmamint";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf6471c, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantArmamint_buildSymbols_0xf6471c, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -107,23 +126,22 @@ public:
         // 0xf6464c..0xf64714: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xf649a0 (200 bytes, 50 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0xf6471c (244 bytes, 61 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f649a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ArmamintProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf64a70, 528, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
+    static auto PlantArmamint_buildSymbols_0xf6471c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PlantArmamint_getRtClass_0xf64510(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantArmamint_getRtClass_0xf64510();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PlantEmpowermint";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
         return x0;
-        // 0xf649a0..0xf64a68: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf6471c..0xf64810: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0xf64e54 (2268 bytes, 567 instructions, role=helper_d1, classCallers=1)
@@ -132,8 +150,8 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
         float s8 = 0.0f, s9 = 0.0f, s10 = 0.0f;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_68 = 0, local_6c = 0, local_70 = 0, local_8 = 0;
-        auto call_0_1 = sub_f65730(this);
-        auto call_0_2 = sub_f65730(this);
+        ArmamintProps* props_0_1 = Get_ArmamintProps_0xf65730(this);
+        ArmamintProps* props_0_2 = Get_ArmamintProps_0xf65730(this);
         local_50 = 0;
         local_58 = 0;
         local_38 = 0;
@@ -144,8 +162,8 @@ public:
         sub_86f340(&local_38, 4, &local_20, -1, -1);
         x0 = (int64_t)((x21 - 0x2593760));
         x20 = 0x2593760;
-        x27 = (int64_t)(*(int32_t*)((char*)(call_0_1) + 0x20c));
-        s9 = (float)(*(float*)((char*)(call_0_2) + 0x208));
+        x27 = (int64_t)(props_0_1->NumProjectiles);
+        s9 = (float)(props_0_2->FireTime);
         if (((int32_t)(((uint64_t)(x0) >> 3))) >= 1) {
             x21 = (int64_t)((((int64_t)((uint64_t)(x0) << 29)) >> 32));
             x22 = (int64_t)(((((int64_t)((uint64_t)(x0) << 29)) >> 29) - 8));
@@ -226,11 +244,11 @@ public:
                         x24 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
                         s10 = (float)(*(float*)((char*)(prev_x24_27) + 0x24));
                         if (*(int64_t*)(&g_data_0x25877b8) == 0) {
-                            auto call_28_1 = sub_163a068();
+                            auto call_28_1 = RtClass_construct_0x163a068();
                             *(int64_t*)(&g_data_0x25877b8) = call_28_1;
-                            auto call_28_2 = sub_d84eec();
-                            call_28_1->vfunc_8("ArmamintLauncherSubSystem", call_28_2, g_data_0xf65abc);
-                            sub_f65b14();
+                            auto call_28_2 = GameSubSystem_getRtClass_0xd84eec();
+                            call_28_1->vfunc_8("ArmamintLauncherSubSystem", call_28_2, &ArmamintLauncherSubSystem_construct_0xf65abc);
+                            ArmamintLauncherSubSystem_registerClass_0xf65b14();
                         }
                         auto call_29_1 = sub_aab864(x24);
                         sub_f65934(call_29_1, this, &local_68, (s8 + s10));
@@ -315,11 +333,11 @@ public:
                 x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
                 s8 = (float)(*(float*)((char*)(prev_x23_55) + 0x24));
                 if (*(int64_t*)((char*)(x26) + 0x7b8) == 0) {
-                    auto call_56_1 = sub_163a068();
+                    auto call_56_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x7b8) = call_56_1;
-                    auto call_56_2 = sub_d84eec();
-                    call_56_1->vfunc_8("ArmamintLauncherSubSystem", call_56_2, g_data_0xf65abc);
-                    sub_f65b14();
+                    auto call_56_2 = GameSubSystem_getRtClass_0xd84eec();
+                    call_56_1->vfunc_8("ArmamintLauncherSubSystem", call_56_2, &ArmamintLauncherSubSystem_construct_0xf65abc);
+                    ArmamintLauncherSubSystem_registerClass_0xf65b14();
                 }
                 auto call_57_1 = sub_aab864(x23);
                 sub_f65934(call_57_1, this, &local_68, ((s9 * ((float)((int32_t)(((int32_t)((((int32_t)x25) + 1))))))) + s8));
@@ -371,11 +389,11 @@ public:
                 x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
                 s10 = (float)(*(float*)((char*)(prev_x23_68) + 0x24));
                 if (*(int64_t*)((char*)(x21) + 0x7b8) == 0) {
-                    auto call_69_1 = sub_163a068();
+                    auto call_69_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x21) + 0x7b8) = call_69_1;
-                    auto call_69_2 = sub_d84eec();
-                    call_69_1->vfunc_8("ArmamintLauncherSubSystem", call_69_2, g_data_0xf65abc);
-                    sub_f65b14();
+                    auto call_69_2 = GameSubSystem_getRtClass_0xd84eec();
+                    call_69_1->vfunc_8("ArmamintLauncherSubSystem", call_69_2, &ArmamintLauncherSubSystem_construct_0xf65abc);
+                    ArmamintLauncherSubSystem_registerClass_0xf65b14();
                 }
                 auto call_70_1 = sub_aab864(x23);
                 sub_f65934(call_70_1, this, &local_68, (s8 + s10));
@@ -392,7 +410,7 @@ public:
         }
         if (((int32_t)x25) < ((int32_t)x27)) {
             x20 = (int64_t)(&vtable_TimeMgr);
-            x21 = (int64_t)(g_data_0xf65abc);
+            x21 = (int64_t)(&ArmamintLauncherSubSystem_construct_0xf65abc);
             do {
                 x22 = (int64_t)(*(int64_t*)((char*)(x24) + 0x10));
                 if (x22 == 0) {
@@ -406,11 +424,11 @@ public:
                 x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
                 s10 = (float)(*(float*)((char*)(prev_x22_77) + 0x24));
                 if (*(int64_t*)((char*)(x26) + 0x7b8) == 0) {
-                    auto call_78_1 = sub_163a068();
+                    auto call_78_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x26) + 0x7b8) = call_78_1;
-                    auto call_78_2 = sub_d84eec();
+                    auto call_78_2 = GameSubSystem_getRtClass_0xd84eec();
                     call_78_1->vfunc_8("ArmamintLauncherSubSystem", call_78_2, x21);
-                    sub_f65b14();
+                    ArmamintLauncherSubSystem_registerClass_0xf65b14();
                 }
                 auto call_79_1 = sub_aab864(x22);
                 sub_f65934(call_79_1, this, &local_68, ((s9 * ((float)((int32_t)(((int32_t)((((int32_t)x25) + 1))))))) + s10));
@@ -453,7 +471,7 @@ public:
 
     // helper @ 0xf65730 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f65730(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_ArmamintProps_0xf65730(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {
@@ -482,45 +500,6 @@ public:
         x0 = (int64_t)(call_3_1);
         return x0;
         // 0xf65934..0xf659ec: 46 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xf65b14 (336 bytes, 84 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f65b14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ArmamintLauncherEntry";
-                x0->vfunc_5(sp, g_data_0xf65c6c, 24, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-                *(__int128*)((char*)(call_6_1) + 0x9) = *(__int128*)((char*)("ArmamintLauncherSubSystem") + 0x9);
-                *(__int128*)(call_6_1) = *(__int128*)("ArmamintLauncherSubSystem");
-                *(uint8_t*)((char*)(call_6_1) + 0x19) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0xf65f30, 40, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0xf65b14..0xf65c64: 84 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0xf66198 (232 bytes, 58 instructions, role=helper_d3, classCallers=1)

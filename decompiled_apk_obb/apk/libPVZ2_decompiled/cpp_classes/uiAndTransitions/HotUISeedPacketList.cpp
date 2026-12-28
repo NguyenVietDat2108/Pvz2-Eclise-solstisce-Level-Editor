@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUISeedPacketList | VTable: 0x23b29d8 (103 virtual slots) | type_info 0x23b2d10
+// Class: HotUISeedPacketList | VTable: 0x23b29d8 (103 virtual slots) | type_info 0x23b2d10 | sizeof: 0x230 (560 bytes)
 // C++ name: HotUISeedPacketList
 // Inheritance (RTTI primary bases): HotUISeedPacketList -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -8,7 +8,18 @@
 
 class HotUISeedPacketList : public HotUIWidget {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (13 RtClass / accessed offsets):
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
     int64_t ptr_210; // +0x210
     int64_t ptr_218; // +0x218
 
@@ -19,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2573ff8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2573ff8) = call_1_1;
-            auto call_1_2 = sub_8b9b80();
-            call_1_1->vfunc_8("HotUISeedPacketList", call_1_2, g_data_0x91c810);
-            sub_91c870();
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUISeedPacketList", call_1_2, &HotUISeedPacketList_construct_0x91c810);
+            HotUISeedPacketList_registerClass_0x91c870();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2573ff8));
         }
         return x0;
@@ -99,9 +110,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x91c870 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x91c740 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
-    static auto sub_91c870(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUISeedPacketList_getRtClass_0x91c740(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2573ff8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2573ff8) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUISeedPacketList", call_1_2, &HotUISeedPacketList_construct_0x91c810);
+            HotUISeedPacketList_registerClass_0x91c870();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2573ff8));
+        }
+        return x0;
+        // 0x91c740..0x91c7a8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x91c810 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto HotUISeedPacketList_construct_0x91c810(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(560);
+        sub_69d3dc();
+        *(int64_t*)((char*)(call_0_1) + 0x220) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x218) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x228) = 0;
+        *(int64_t*)(call_0_1) = &vtable_HotUISeedPacketList;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = 0;
+        return call_0_1;
+        // 0x91c810..0x91c870: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x91c870 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto HotUISeedPacketList_registerClass_0x91c870(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -110,12 +152,48 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUISeedPacketList";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x91c940, 560, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUISeedPacketList_buildSymbols_0x91c940, 560, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x91c870..0x91c938: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x91c940 (388 bytes, 97 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto HotUISeedPacketList_buildSymbols_0x91c940(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        std::string sso_0 = "HotUIWidget";
+        auto vcall_0_1 = arg0->vfunc_11(sp);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2573ff8));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0xff8) = call_3_1;
+            auto call_3_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_3_1->vfunc_8("HotUISeedPacketList", call_3_2, &HotUISeedPacketList_construct_0x91c810);
+            HotUISeedPacketList_registerClass_0x91c870();
+            x0 = (int64_t)(*(int64_t*)((char*)(x21) + 0xff8));
+        }
+        auto call_4_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_4_1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0xff8));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0xff8) = call_5_1;
+            auto call_5_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_5_1->vfunc_8("HotUISeedPacketList", call_5_2, &HotUISeedPacketList_construct_0x91c810);
+            auto call_5_4 = HotUISeedPacketList_registerClass_0x91c870();
+            x0 = (int64_t)(call_5_4);
+            x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0xff8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x91c940..0x91cac4: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (103 slots of 0x23b29d8) ---

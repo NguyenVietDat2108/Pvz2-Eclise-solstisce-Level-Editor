@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: EffectAnimRig_PlantFoodShine | VTable: 0x248a690 (32 virtual slots) | type_info 0x248a7d0
+// Class: EffectAnimRig_PlantFoodShine | VTable: 0x248a690 (32 virtual slots) | type_info 0x248a7d0 | sizeof: 0x250 (592 bytes)
 // C++ name: EffectAnimRig_PlantFoodShine
 // Inheritance (RTTI primary bases): EffectAnimRig_PlantFoodShine -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,8 +9,28 @@
 
 class EffectAnimRig_PlantFoodShine : public PopAnimRig {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_24c; // +0x24c
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_playState; // +0x24c (EffectAnimRig_PlantFoodShine :: long)
 
     // vtable[0] @ 0x1060ae0 (104 bytes, 26 instructions)
     // strings: ["EffectAnimRig_PlantFoodShine"]
@@ -19,11 +39,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25898a0) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("EffectAnimRig_PlantFoodShine", call_1_2, g_data_0x1060b48);
-            sub_1060ba0();
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("EffectAnimRig_PlantFoodShine", call_1_2, &EffectAnimRig_PlantFoodShine_construct_0x1060b48);
+            EffectAnimRig_PlantFoodShine_registerClass_0x1060ba0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
         }
         return x0;
@@ -49,7 +69,7 @@ public:
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     virtual auto vfunc_21(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PopAnimRig_vfunc_21_0x9deb38(this);
-        this->i32_24c = 0;
+        this->m_playState = 0;
         return call_0_1;
         // 0x1060e88..0x1060eac: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -61,8 +81,8 @@ public:
         int64_t x0 = 0, x8 = 0;
         int64_t local_0 = 0, local_18 = 0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)(this->i32_24c);
-        if (((int32_t)(x0->i32_24c)) != 0) {
+        x8 = (int64_t)(this->m_playState);
+        if (((int32_t)(x0->m_playState)) != 0) {
             if (((int32_t)x8) != 3) {
                 if (((int32_t)x8) != 1) goto loc_10611c8;
                 local_0 = 0;
@@ -71,20 +91,48 @@ public:
                 local_18 = (int64_t)(&vtable_Sexy_Delegate3_std_string_const_std_string_const_int);
                 auto call_3_1 = sub_9dbedc(this, sp, 0, &local_18);
                 x0 = (int64_t)(call_3_1);
-                this->i32_24c = 2;
+                this->m_playState = 2;
                 goto loc_10611c8;
             }
         }
-        this->i32_24c = 0;
+        this->m_playState = 0;
         loc_10611c8:
         return x0;
         // 0x106111c..0x1061208: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1060ba0 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1060a78 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_1060ba0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto EffectAnimRig_PlantFoodShine_getRtClass_0x1060a78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25898a0) = call_1_1;
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("EffectAnimRig_PlantFoodShine", call_1_2, &EffectAnimRig_PlantFoodShine_construct_0x1060b48);
+            EffectAnimRig_PlantFoodShine_registerClass_0x1060ba0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
+        }
+        return x0;
+        // 0x1060a78..0x1060ae0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1060b48 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto EffectAnimRig_PlantFoodShine_construct_0x1060b48(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(592);
+        sub_9d9c4c();
+        *(int64_t*)(call_0_1) = &vtable_EffectAnimRig_PlantFoodShine;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_EffectAnimRig_PlantFoodShine + 288);
+        return call_0_1;
+        // 0x1060b48..0x1060ba0: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1060ba0 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto EffectAnimRig_PlantFoodShine_registerClass_0x1060ba0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -100,7 +148,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("EffectAnimRig_PlantFoodShine") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("EffectAnimRig_PlantFoodShine");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1060c88, 592, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &EffectAnimRig_PlantFoodShine_buildSymbols_0x1060c88, 592, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -110,6 +158,58 @@ public:
         }
         return x0;
         // 0x1060ba0..0x1060c80: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1060c88 (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto EffectAnimRig_PlantFoodShine_buildSymbols_0x1060c88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25898a0) = call_1_1;
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("EffectAnimRig_PlantFoodShine", call_1_2, &EffectAnimRig_PlantFoodShine_construct_0x1060b48);
+            EffectAnimRig_PlantFoodShine_registerClass_0x1060ba0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25898a0) = call_3_1;
+            auto call_3_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_3_1->vfunc_8("EffectAnimRig_PlantFoodShine", call_3_2, &EffectAnimRig_PlantFoodShine_construct_0x1060b48);
+            EffectAnimRig_PlantFoodShine_registerClass_0x1060ba0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25898a0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PopAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_playState";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 588, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x1060c88..0x1060e88: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x106122c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto EffectAnimRig_PlantFoodShine_0x10_vfunc_0_0x106122c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        // 0x106122c..0x1061234: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1061234 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto EffectAnimRig_PlantFoodShine_0x10_vfunc_1_0x1061234(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1061234..0x106125c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (32 slots of 0x248a690) ---

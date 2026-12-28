@@ -157,7 +157,7 @@ public:
         // 0xa8a16c..0xa8a254: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 21 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc20ddc (48 bytes, 12 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xc20ddc (48 bytes, 12 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
     static auto sub_c20ddc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_96cad4(*(int64_t*)(0x2513070), arg0);

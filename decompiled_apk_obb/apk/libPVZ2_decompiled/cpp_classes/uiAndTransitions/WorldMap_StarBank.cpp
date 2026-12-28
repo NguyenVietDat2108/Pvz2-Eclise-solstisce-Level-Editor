@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: WorldMap_StarBank | VTable: 0x24d7e50 (46 virtual slots) | type_info 0x24d8020
+// Class: WorldMap_StarBank | VTable: 0x24d7e50 (46 virtual slots) | type_info 0x24d8020 | sizeof: 0x1a0 (416 bytes)
 // C++ name: WorldMap_StarBank
 // Inheritance (RTTI primary bases): WorldMap_StarBank -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,10 +10,28 @@
 
 class WorldMap_StarBank : public UIWidget {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (22 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     __int128 u8_10; // +0x10
-    int32_t i32_60; // +0x60
-    int32_t i32_64; // +0x64
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boundingRect_mWidth; // +0x60 (UIWidget::m_boundingRect.mWidth :: int32_t)
+    int32_t m_boundingRect_mHeight; // +0x64 (UIWidget::m_boundingRect.mHeight :: int32_t)
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
     int32_t i32_19c; // +0x19c
 
     // vtable[0] @ 0x144dd28 (104 bytes, 26 instructions)
@@ -23,11 +41,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595230) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("WorldMap_StarBank", call_1_2, g_data_0x144dd90);
-            sub_144ddd0();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("WorldMap_StarBank", call_1_2, &WorldMap_StarBank_construct_0x144dd90);
+            WorldMap_StarBank_registerClass_0x144ddd0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
         }
         return x0;
@@ -75,14 +93,14 @@ public:
         sub_154e9ac(arg1);
         sub_5bdd40(this, arg1);
         auto call_0_4 = sub_5e7aa4(g_data_0x2595208);
-        sub_15506a8(arg1, call_0_4, 0, 0, this->i32_60, this->i32_64);
+        sub_15506a8(arg1, call_0_4, 0, 0, this->m_boundingRect_mWidth, this->m_boundingRect_mHeight);
         auto call_0_6 = sub_5beae8();
         auto call_0_7 = sub_5e7aa4(g_data_0x25951e0);
         auto call_0_8 = sub_152362c(call_0_7);
         auto call_0_9 = sub_6d0e88(*(int64_t*)(0x25a4618), (call_0_6 * -24.0f));
         auto call_0_10 = sub_6d0e88(*(int64_t*)(0x25a4618), (call_0_6 * 0.0f));
         auto call_0_11 = sub_1523624(call_0_7);
-        float fv0_12 = (((float)((int32_t)(((int32_t)(this->i32_64))))) - (call_0_6 * ((float)((int32_t)(((int32_t)(((int32_t)(call_0_8)))))))));
+        float fv0_12 = (((float)((int32_t)(((int32_t)(this->m_boundingRect_mHeight))))) - (call_0_6 * ((float)((int32_t)(((int32_t)(((int32_t)(call_0_8)))))))));
         sub_15506a8(arg1, call_0_7, ((int32_t)(call_0_9)), ((int32_t)((call_0_10 + (fv0_12 * 0.5f)))), ((int32_t)((call_0_6 * ((float)((int32_t)(((int32_t)(call_0_11)))))))), ((int32_t)((call_0_6 * ((float)((int32_t)(((int32_t)(((int32_t)(call_0_8)))))))))), (call_0_6 * ((float)((int32_t)(((int32_t)(((int32_t)(call_0_8)))))))), (call_0_10 + (fv0_12 * 0.5f)), 0.5f, (call_0_6 * ((float)((int32_t)(((int32_t)(call_0_11)))))));
         sub_14d2960((((int32_t)(this->i32_19c)) & (~((int32_t)(((int32_t)(this->i32_19c))) >> 31))), /* sret_x8= */ &local_40);
         sub_153bc90(&local_30, 1);
@@ -132,9 +150,49 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x144ddd0 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xa25ce8 (4 bytes, 1 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto sub_a25ce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xa25ce8..0xa25cec: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1240c50 (8 bytes, 2 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto sub_1240c50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return *(int32_t*)((char*)(arg0) + 0x128);
+        // 0x1240c50..0x1240c58: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x144dcc0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_144ddd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto WorldMap_StarBank_getRtClass_0x144dcc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595230) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("WorldMap_StarBank", call_1_2, &WorldMap_StarBank_construct_0x144dd90);
+            WorldMap_StarBank_registerClass_0x144ddd0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
+        }
+        return x0;
+        // 0x144dcc0..0x144dd28: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x144dd90 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto WorldMap_StarBank_construct_0x144dd90(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_144e024();
+        return call_0_1;
+        // 0x144dd90..0x144ddd0: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144ddd0 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto WorldMap_StarBank_registerClass_0x144ddd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -143,7 +201,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "WorldMap_StarBank";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x144de9c, 416, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &WorldMap_StarBank_buildSymbols_0x144de9c, 416, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -151,101 +209,144 @@ public:
         // 0x144ddd0..0x144de94: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1558d1c (188 bytes, 47 instructions, role=helper_d2, classCallers=12)
-    // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
-    static auto sub_1558d1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0;
+    // helper @ 0x144de9c (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto WorldMap_StarBank_buildSymbols_0x144de9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
-        x0 = (int64_t)(arg0);
-        if ((((int32_t)(x0)) & (1ULL << 31)) == 0) {
-            auto call_1_1 = sub_1558dd8(/* sret_x8= */ sret_x8);
-            x0 = (int64_t)(call_1_1);
-        } else {
-            sub_1558dd8((-((int32_t)x0)), /* sret_x8= */ sp);
-            auto call_2_2 = sub_7bd5d8(sp, 0, "-", 1);
-            *(int64_t*)((char*)(sret_x8) + 0x10) = *(int64_t*)((char*)(call_2_2) + 0x10);
-            *(__int128*)(sret_x8) = *(__int128*)(call_2_2);
-            *(int64_t*)((char*)(call_2_2) + 0x8) = 0;
-            *(int64_t*)((char*)(call_2_2) + 0x10) = 0;
-            *(int64_t*)(call_2_2) = 0;
-            x0 = (int64_t)(call_2_2);
-            if (((local_0) & 1) != 0) {
-                auto call_3_1 = operator_delete@plt(local_10);
-                x0 = (int64_t)(call_3_1);
-            }
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595230) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("WorldMap_StarBank", call_1_2, &WorldMap_StarBank_construct_0x144dd90);
+            WorldMap_StarBank_registerClass_0x144ddd0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595230) = call_3_1;
+            auto call_3_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_3_1->vfunc_8("WorldMap_StarBank", call_3_2, &WorldMap_StarBank_construct_0x144dd90);
+            WorldMap_StarBank_registerClass_0x144ddd0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2595230));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x1558d1c..0x1558dd8: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x144de9c..0x144e024: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1558dd8 (456 bytes, 114 instructions, role=helper_d3, classCallers=7)
-    // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
-    static auto sub_1558dd8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x20 = 0, x22 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_18 = 0;
-        x20 = (int64_t)(((int32_t)(arg0)));
-        if (((int32_t)(x20)) != 0) {
-            sub_14cfd64(g_data_0x259a008, /* sret_x8= */ sp);
-            x8 = (int64_t)(*(uint8_t*)(((((local_0) & 1) == 0) ? (sp | 1) : local_10)));
-            x22 = (int64_t)(((char*)(&local_18) + 256));
-            if ((uint64_t)(((int32_t)(x8))) < (uint64_t)(49)) goto loc_1558f00;
-            x8 = (int64_t)((((int32_t)x8) + 208));
-            if ((((int32_t)(x8)) & 255) == 0) goto loc_1558f00;
-            auto v3_1 = (((((int32_t)(*(uint8_t*)(g_data_0x259a020))) & 1) == 0) ? (g_data_0x259a020 + 4) : *(int64_t*)((char*)(g_data_0x259a020) + 0x10));
-            x1 = (int64_t)(x22);
-            x9 = 0;
-            x10 = 0xcccccccd;
-            x11 = (int64_t)(((((int32_t)(*(int32_t*)(v3_1))) == 0) ? 160 : ((int32_t)(*(int32_t*)(v3_1)))));
-            x12 = 10;
-            x14 = (int64_t)(x22);
-            do {
-                auto v4_1 = ((uint64_t)(((uint64_t)(uint32_t)(((int32_t)x20)) * (uint64_t)(uint32_t)(((int32_t)x10)))) >> 35);
-                *(int32_t*)((x1 - 0x4)) = ((int32_t)((((int32_t)((((int32_t)x20) - (((int32_t)(v4_1)) * ((int32_t)x12))))) | 48)));
-                bool cond_4 = ((uint64_t)(((int32_t)x20)) < (uint64_t)(10));
-                x1 = (int64_t)((x1 - 0x4));
-                x13 = (int64_t)(((int32_t)x20));
-                x20 = (int64_t)(v4_1);
-                if (!cond_4) {
-                    x9 = (int64_t)((((int32_t)x9) + 1));
-                    if (((int32_t)((((int32_t)(x9)) & 255))) == ((uint8_t)(((int32_t)x8)))) {
-                        *(int32_t*)((x14 - 0x8)) = ((int32_t)x11);
-                        x1 = (int64_t)((x14 - 0x8));
-                        x9 = 0;
-                    }
-                }
-                x14 = (int64_t)(x1);
-            } while ((uint64_t)(((int32_t)x143)) >= (uint64_t)(10));
-            goto loc_1558f30;
+    // helper @ 0x144e024 (304 bytes, 76 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto sub_144e024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_10 = 0, local_8 = 0;
+        sub_5bcd64(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_WorldMap_StarBank + 400)), 1, (&vtable_WorldMap_StarBank + 448));
+        *(int64_t*)(arg0) = &vtable_WorldMap_StarBank;
+        *(__int128*)((char*)(arg0) + 0x10) = fv0_2;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2569fa8));
+        if (x0 == 0) {
+            auto call_1_1 = operator_new@plt(232);
+            sub_9ea554(call_1_1);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2569fa8));
         }
-        *(int64_t*)(sret_x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
-        auto call_9_1 = sub_5b5b84(sret_x8, "0", 1);
-        x0 = (int64_t)(call_9_1);
-        loc_1558f58:
+        x0->vfunc_3();
+        auto call_2_2 = sub_1240c50();
+        *(int32_t*)((char*)(arg0) + 0x19c) = ((int32_t)(call_2_2));
+        local_8 = (int64_t)(&vtable_Sexy_Delegate1_int);
+        *(__int128*)(&local_10) = simd_insert_u64(0.0, 0, g_data_0x144e154);
+        auto call_2_3 = sub_96c4d8(*(int64_t*)(0x2513070), 0xa25ce8, &local_8);
+        x0 = (int64_t)(call_2_3);
         return x0;
-        loc_1558f00:
-        x1 = (int64_t)(x22);
-        do {
-            auto v11_1 = (((int32_t)x20) - (((int32_t)(((uint64_t)(((uint64_t)(uint32_t)(((int32_t)x20)) * (uint64_t)(uint32_t)(0xcccccccd))) >> 35))) * 10));
-            *(int32_t*)((x1 - 0x4)) = ((int32_t)((((int32_t)(v11_1)) | 48)));
-            auto v11_2 = ((int32_t)(((uint64_t)(((uint64_t)(uint32_t)(((int32_t)x20)) * (uint64_t)(uint32_t)(0xcccccccd))) >> 35)));
-            bool cond_11 = ((uint64_t)(((int32_t)x20)) > (uint64_t)(9));
-            x1 = (int64_t)((x1 - 0x4));
-            x20 = (int64_t)(v11_2);
-        } while (cond_11);
-        loc_1558f30:
-        *(int64_t*)(sret_x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
-        auto call_12_1 = sub_5b5b84(sret_x8, x1, ((int64_t)((x22 - x1)) >> 2));
-        x0 = (int64_t)(call_12_1);
-        if (((local_0) & 1) != 0) {
-            auto call_13_1 = operator_delete@plt(local_10);
-            x0 = (int64_t)(call_13_1);
+        // 0x144e024..0x144e154: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144e154 (8 bytes, 2 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto sub_144e154(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int32_t*)((char*)(arg0) + 0x19c) = ((int32_t)(arg1));
+        return;
+        // 0x144e154..0x144e15c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x144e1c8 (108 bytes, 27 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto WorldMap_StarBank_0x10_vfunc_0_0x144e1c8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_WorldMap_StarBank + 400)), 1, (&vtable_WorldMap_StarBank + 448));
+        this->vtable = fv0_1;
+        *(int64_t*)((this - 0x10)) = &vtable_WorldMap_StarBank;
+        sub_96cad4(*(int64_t*)(0x2513070), (this - 0x10));
+        return UIWidget_vfunc_2_0x5bd120((this - 0x10));
+        // 0x144e1c8..0x144e234: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144e234 (108 bytes, 27 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto WorldMap_StarBank_0x18_vfunc_0_0x144e234(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x18)) = &vtable_WorldMap_StarBank;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_WorldMap_StarBank + 400)), 1, (&vtable_WorldMap_StarBank + 448));
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = fv0_1;
+        sub_96cad4(*(int64_t*)(0x2513070), (this - 0x18));
+        return UIWidget_vfunc_2_0x5bd120((this - 0x18));
+        // 0x144e234..0x144e2a0: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144e314 (116 bytes, 29 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto WorldMap_StarBank_0x10_vfunc_1_0x144e314(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_WorldMap_StarBank + 400)), 1, (&vtable_WorldMap_StarBank + 448));
+        this->vtable = fv0_1;
+        *(int64_t*)((this - 0x10)) = &vtable_WorldMap_StarBank;
+        sub_96cad4(*(int64_t*)(0x2513070), (this - 0x10));
+        UIWidget_vfunc_2_0x5bd120((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0x144e314..0x144e388: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144e388 (116 bytes, 29 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto WorldMap_StarBank_0x18_vfunc_1_0x144e388(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x18)) = &vtable_WorldMap_StarBank;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_WorldMap_StarBank + 400)), 1, (&vtable_WorldMap_StarBank + 448));
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = fv0_1;
+        sub_96cad4(*(int64_t*)(0x2513070), (this - 0x18));
+        UIWidget_vfunc_2_0x5bd120((this - 0x18));
+        return operator_delete@plt((this - 0x18));
+        // 0x144e388..0x144e3fc: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x144e6f0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto WorldMap_StarBank_0x10_vfunc_2_0x144e6f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return WorldMap_StarBank_vfunc_13_0x144e3fc((this - 16));
+        // 0x144e6f0..0x144e6f8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x144e7a0 (28 bytes, 7 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto sub_144e7a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
         }
-        goto loc_1558f58;
-        // 0x1558dd8..0x1558fa0: 114 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (1 unwind)
+        return ((auto(*)(...))(x2))(x0);
+        // 0x144e7a0..0x144e7bc: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0x16b534c (176 bytes, 44 instructions, role=helper_d1, classCallers=3)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAnimRig_FirePeashooter | VTable: 0x245f818 (68 virtual slots) | type_info 0x245fa80
+// Class: PlantAnimRig_FirePeashooter | VTable: 0x245f818 (68 virtual slots) | type_info 0x245fa80 | sizeof: 0x440 (1088 bytes)
 // C++ name: PlantAnimRig_FirePeashooter
 // Inheritance (RTTI primary bases): PlantAnimRig_FirePeashooter -> PlantAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,11 +9,41 @@
 
 class PlantAnimRig_FirePeashooter : public PlantAnimRig {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (34 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_state; // +0x24c (PlantAnimRig :: long)
+    int32_t m_stateAnimsCompleted; // +0x250 (PlantAnimRig :: long)
+    int32_t m_plantFoodPlayCount; // +0x288 (PlantAnimRig :: long)
+    int32_t m_currentDamageStateIndex; // +0x28c (PlantAnimRig :: long)
+    int64_t m_onPlantFoodMainStarted; // +0x2f8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainLooped; // +0x350 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainEnded; // +0x3a8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_customizableLayers; // +0x400 (PlantAnimRig :: std::vector<PlantCustomLayers>, default=[])
+    uint64_t m_props; // +0x418 (PlantAnimRig :: RtWeakPtr<PlantAnimRigPropertySheet>)
+    int32_t m_tier; // +0x420 (PlantAnimRig :: long, default=0)
     float f32_424; // +0x424
-    int64_t ptr_428; // +0x428
-    int64_t ptr_430; // +0x430
+    int64_t m_effects; // +0x428 (PlantAnimRig_FirePeashooter :: std::vector<RtWeakPtr<Effect_PopAnim>>, default=[])
+    int64_t m_effects_end; // +0x430 (PlantAnimRig_FirePeashooter::m_effects.__end_ :: int64_t)
 
     // vtable[0] @ 0xec20b0 (104 bytes, 26 instructions)
     // strings: ["PlantAnimRig_FirePeashooter"]
@@ -22,11 +52,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586fb8) = call_1_1;
-            auto call_1_2 = sub_5c47c0();
-            call_1_1->vfunc_8("PlantAnimRig_FirePeashooter", call_1_2, g_data_0xec2118);
-            sub_ec2188();
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_FirePeashooter", call_1_2, &PlantAnimRig_FirePeashooter_construct_0xec2118);
+            PlantAnimRig_FirePeashooter_registerClass_0xec2188();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
         }
         return x0;
@@ -46,20 +76,20 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantAnimRig_FirePeashooter;
         this->ptr_10 = (&vtable_PlantAnimRig_FirePeashooter + 576);
-        x21 = (int64_t)(this->ptr_428);
+        x21 = (int64_t)(this->m_effects);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_430);
+            x20 = (int64_t)(this->m_effects_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_428);
+                x0 = (int64_t)(this->m_effects);
                 goto loc_101a578;
             }
             x0 = (int64_t)(x21);
             loc_101a578:
-            this->ptr_430 = x21;
+            this->m_effects_end = x21;
             operator_delete@plt(x0);
         }
         return PlantAnimRig_vfunc_2_0x5c572c(this);
@@ -72,20 +102,20 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantAnimRig_FirePeashooter;
         this->ptr_10 = (&vtable_PlantAnimRig_FirePeashooter + 576);
-        x21 = (int64_t)(this->ptr_428);
+        x21 = (int64_t)(this->m_effects);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_430);
+            x20 = (int64_t)(this->m_effects_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_428);
+                x0 = (int64_t)(this->m_effects);
                 goto loc_101a5f4;
             }
             x0 = (int64_t)(x21);
             loc_101a5f4:
-            this->ptr_430 = x21;
+            this->m_effects_end = x21;
             operator_delete@plt(x0);
         }
         PlantAnimRig_vfunc_2_0x5c572c(this);
@@ -99,9 +129,9 @@ public:
         int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0;
         int64_t local_10 = 0, local_8 = 0;
         x0 = (int64_t)(this);
-        x19 = (int64_t)(this->ptr_428);
-        x22 = (int64_t)(this->ptr_430);
-        if (x0->ptr_428 != x0->ptr_430) {
+        x19 = (int64_t)(this->m_effects);
+        x22 = (int64_t)(this->m_effects_end);
+        if (x0->m_effects != x0->m_effects_end) {
             do {
                 RtWeakPtr_InitNull_0x14d90dc(&local_8);
                 RtWeakPtr_CopyAssign_0x14d920c(&local_8, x19);
@@ -129,8 +159,8 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
         float s8 = 0.0f;
         x20 = (int64_t)(__tp_idr_el0());
-        x22 = (int64_t)(this->ptr_430);
-        x23 = (int64_t)(this->ptr_428);
+        x22 = (int64_t)(this->m_effects_end);
+        x23 = (int64_t)(this->m_effects);
         if (x22 != x23) {
             x21 = (int64_t)(&vtable_TimeMgr);
             x25 = 0;
@@ -143,11 +173,11 @@ public:
                 if (x22 != 0) {
                     x24 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x22)) + 0x20));
                     if (*(int64_t*)((char*)(x20) + 0xfc8) == 0) {
-                        auto call_8_1 = sub_163a068();
+                        auto call_8_1 = RtClass_construct_0x163a068();
                         *(int64_t*)((char*)(x20) + 0xfc8) = call_8_1;
-                        auto call_8_2 = sub_9d8dac();
-                        call_8_1->vfunc_8("EffectAnimRig_FirePeashooterFireSquare", call_8_2, g_data_0xec2ffc);
-                        sub_ec30d0();
+                        auto call_8_2 = PopAnimRig_getRtClass_0x9d8dac();
+                        call_8_1->vfunc_8("EffectAnimRig_FirePeashooterFireSquare", call_8_2, &EffectAnimRig_FirePeashooterFireSquare_construct_0xec2ffc);
+                        EffectAnimRig_FirePeashooterFireSquare_registerClass_0xec30d0();
                         x28 = 1;
                     }
                     auto vcall_9_1 = ((auto(*)(...))(x24))(x22);
@@ -167,8 +197,8 @@ public:
                 }
                 *(uint8_t*)((char*)(x23) + 0x25c) = ((int32_t)x28);
                 *(float*)((char*)(x23) + 0x258) = (s8 + *(float*)((char*)(x22) + 0x24));
-                x22 = (int64_t)(this->ptr_430);
-                x23 = (int64_t)(this->ptr_428);
+                x22 = (int64_t)(this->m_effects_end);
+                x23 = (int64_t)(this->m_effects);
                 x25 = (int64_t)((x25 + 8));
                 x26 = (int64_t)((x26 + 1));
             } while ((uint64_t)(((int64_t)((x22 - x23)) >> 3)) > (uint64_t)(x26));
@@ -179,7 +209,7 @@ public:
         }
         if (x23 != x22) goto loc_ec2e18;
         loc_ec2e2c:
-        this->ptr_430 = x23;
+        this->m_effects_end = x23;
         auto call_17_1 = PlantAnimRig_vfunc_54_0x5c6fe8(this);
         x0 = (int64_t)(call_17_1);
         return (((int32_t)x0) & 1);
@@ -230,9 +260,67 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xec2188 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xd31794 (316 bytes, 79 instructions, role=helper_d1, classCallers=6)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto sub_d31794(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0, x22 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        sub_161b388(arg1, /* sret_x8= */ &local_8);
+        sub_161b388(&local_8, /* sret_x8= */ &local_20);
+        auto call_0_3 = sub_161b22c(arg0, &local_20);
+        auto vcall_0_4 = arg0->vfunc_10(3, call_0_3, 0);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(vcall_0_4);
+        x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x50));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        auto call_2_1 = operator_new@plt(8);
+        *(int64_t*)(call_2_1) = &vtable_Reflection_RCustomType_TStdVectorManipulator_Sexy_RtWeakPtr_Effect_PopAnim;
+        auto vcall_2_2 = ((auto(*)(...))(x22))(arg0, 2, x20, call_2_1);
+        x19 = (int64_t)(vcall_2_2);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        return x19;
+        // 0xd31794..0xd318d0: 79 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xec2048 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ec2188(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAnimRig_FirePeashooter_getRtClass_0xec2048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586fb8) = call_1_1;
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_FirePeashooter", call_1_2, &PlantAnimRig_FirePeashooter_construct_0xec2118);
+            PlantAnimRig_FirePeashooter_registerClass_0xec2188();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
+        }
+        return x0;
+        // 0xec2048..0xec20b0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xec2118 (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    auto PlantAnimRig_FirePeashooter_construct_0xec2118(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(1088);
+        sub_5c5330();
+        *(int64_t*)((char*)(call_0_1) + 0x438) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x430) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x424) = ((int32_t)(0x3dc8b439 /* 0.098f */));
+        *(int64_t*)(call_0_1) = &vtable_PlantAnimRig_FirePeashooter;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PlantAnimRig_FirePeashooter + 576);
+        *(int64_t*)((char*)(call_0_1) + 0x428) = 0;
+        return call_0_1;
+        // 0xec2118..0xec2188: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xec2188 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantAnimRig_FirePeashooter_registerClass_0xec2188(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -248,7 +336,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("PlantAnimRig_FirePeashooter") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("PlantAnimRig_FirePeashooter");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xec2270, 1088, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PlantAnimRig_FirePeashooter_buildSymbols_0xec2270, 1088, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -260,35 +348,110 @@ public:
         // 0xec2188..0xec2268: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xec30d0 (224 bytes, 56 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xec2270 (624 bytes, 156 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ec30d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
+    static auto PlantAnimRig_FirePeashooter_buildSymbols_0xec2270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8f180: i32x4={49, 0, 38, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x1e) = *(int64_t*)((char*)("EffectAnimRig_FirePeashooterFireSquare") + 0x1e);
-                *(__int128*)(call_2_1) = *(__int128*)("EffectAnimRig_FirePeashooterFireSquare");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("EffectAnimRig_FirePeashooterFireSquare") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x26) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xec31b8, 608, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586fb8) = call_1_1;
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_FirePeashooter", call_1_2, &PlantAnimRig_FirePeashooter_construct_0xec2118);
+            PlantAnimRig_FirePeashooter_registerClass_0xec2188();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586fb8) = call_3_1;
+            auto call_3_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_3_1->vfunc_8("PlantAnimRig_FirePeashooter", call_3_2, &PlantAnimRig_FirePeashooter_construct_0xec2118);
+            PlantAnimRig_FirePeashooter_registerClass_0xec2188();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586fb8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PlantAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_effects";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8f180: i32x4={49, 0, 38, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0x1e) = *(int64_t*)((char*)("std::vector<RtWeakPtr<Effect_PopAnim>>") + 0x1e);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<RtWeakPtr<Effect_PopAnim>>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<Effect_PopAnim>>") + 0x10);
+        *(uint8_t*)((char*)(call_6_2) + 0x26) = 0;
+        auto call_6_3 = sub_d31794(arg0, sp);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &sso_20, 1064, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
         }
         return x0;
-        // 0xec30d0..0xec31b0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xec2270..0xec24e0: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x101a618 (124 bytes, 31 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_FirePeashooter_0x10_vfunc_0_0x101a618(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_PlantAnimRig_FirePeashooter;
+        this->vtable = (&vtable_PlantAnimRig_FirePeashooter + 576);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_418);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_430);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_428);
+                goto loc_101a678;
+            }
+            x0 = (int64_t)(x21);
+            loc_101a678:
+            this->ptr_430 = x21;
+            operator_delete@plt(x0);
+        }
+        return PlantAnimRig_vfunc_2_0x5c572c(this);
+        // 0x101a618..0x101a694: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101a694 (132 bytes, 33 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_FirePeashooter_0x10_vfunc_1_0x101a694(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_PlantAnimRig_FirePeashooter;
+        this->vtable = (&vtable_PlantAnimRig_FirePeashooter + 576);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_418);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_430);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_428);
+                goto loc_101a6f4;
+            }
+            x0 = (int64_t)(x21);
+            loc_101a6f4:
+            this->ptr_430 = x21;
+            operator_delete@plt(x0);
+        }
+        PlantAnimRig_vfunc_2_0x5c572c(this);
+        return operator_delete@plt(this);
+        // 0x101a694..0x101a718: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x245f818) ---

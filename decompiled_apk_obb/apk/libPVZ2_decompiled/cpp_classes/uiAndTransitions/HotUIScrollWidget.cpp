@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUIScrollWidget | VTable: 0x249aa40 (106 virtual slots) | type_info 0x249ae70
+// Class: HotUIScrollWidget | VTable: 0x249aa40 (106 virtual slots) | type_info 0x249ae70 | sizeof: 0x228 (552 bytes)
 // C++ name: HotUIScrollWidget
 // Inheritance (RTTI primary bases): HotUIScrollWidget -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,9 +10,22 @@
 
 class HotUIScrollWidget : public HotUIWidget {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
+    // Member Fields (18 RtClass / accessed offsets):
+    int64_t ptr_8; // +0x8
+    int64_t ptr_10; // +0x10
     int32_t i32_4c; // +0x4c
     int32_t i32_50; // +0x50
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
     int64_t ptr_210; // +0x210
     int64_t ptr_218; // +0x218
     int64_t ptr_220; // +0x220
@@ -24,11 +37,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258bf08) = call_1_1;
-            auto call_1_2 = sub_8b9b80();
-            call_1_1->vfunc_8("HotUIScrollWidget", call_1_2, g_data_0x113e138);
-            sub_113e19c();
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIScrollWidget", call_1_2, &HotUIScrollWidget_construct_0x113e138);
+            HotUIScrollWidget_registerClass_0x113e19c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
         }
         return x0;
@@ -224,9 +237,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x113e19c (196 bytes, 49 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x113e068 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_113e19c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUIScrollWidget_getRtClass_0x113e068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bf08) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIScrollWidget", call_1_2, &HotUIScrollWidget_construct_0x113e138);
+            HotUIScrollWidget_registerClass_0x113e19c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
+        }
+        return x0;
+        // 0x113e068..0x113e0d0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113e138 (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIScrollWidget_construct_0x113e138(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(552);
+        sub_69d3dc();
+        *(int64_t*)(call_0_1) = &vtable_HotUIScrollWidget;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = (&vtable_HotUIScrollWidget + 880);
+        *(__int128*)((call_0_1 + 536)) = 0.0;
+        return call_0_1;
+        // 0x113e138..0x113e19c: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x113e19c (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto HotUIScrollWidget_registerClass_0x113e19c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -235,7 +277,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUIScrollWidget";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x113e268, 552, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUIScrollWidget_buildSymbols_0x113e268, 552, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -243,18 +285,119 @@ public:
         // 0x113e19c..0x113e260: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x155dfd0 (12 bytes, 3 instructions, role=helper_d1, classCallers=15)
-    // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
-    static auto sub_155dfd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int32_t*)(arg0) = ((int32_t)(arg1));
-        *(int32_t*)((char*)(arg0) + 0x4) = ((int32_t)(arg2));
-        *(int32_t*)((char*)(arg0) + 0x8) = ((int32_t)(arg3));
-        *(int32_t*)((char*)(arg0) + 0xc) = ((int32_t)(arg4));
-        return;
-        // 0x155dfd0..0x155dfdc: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    // helper @ 0x113e268 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto HotUIScrollWidget_buildSymbols_0x113e268(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bf08) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIScrollWidget", call_1_2, &HotUIScrollWidget_construct_0x113e138);
+            HotUIScrollWidget_registerClass_0x113e19c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bf08) = call_3_1;
+            auto call_3_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_3_1->vfunc_8("HotUIScrollWidget", call_3_2, &HotUIScrollWidget_construct_0x113e138);
+            HotUIScrollWidget_registerClass_0x113e19c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf08));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIWidget";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x113e268..0x113e3f4: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1692500 (252 bytes, 63 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x113e4ac (116 bytes, 29 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIScrollWidget_0x210_vfunc_0_0x113e4ac(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 528)) = &vtable_HotUIScrollWidget;
+        this->vtable = (&vtable_HotUIScrollWidget + 880);
+        x19 = (int64_t)((this - 528));
+        if (this->ptr_8 != 0) {
+            HotUIWidget_vfunc_12_0x8bd900(x19);
+            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x218));
+            if (x0 != 0) {
+                x0->vfunc_3();
+                *(int64_t*)((char*)(x19) + 0x218) = 0;
+            }
+        }
+        return HotUIWidget_vfunc_2_0x69d5cc(x19);
+        // 0x113e4ac..0x113e520: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x113e59c (124 bytes, 31 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIScrollWidget_0x210_vfunc_1_0x113e59c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 528)) = &vtable_HotUIScrollWidget;
+        this->vtable = (&vtable_HotUIScrollWidget + 880);
+        x19 = (int64_t)((this - 528));
+        if (this->ptr_8 != 0) {
+            HotUIWidget_vfunc_12_0x8bd900(x19);
+            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x218));
+            if (x0 != 0) {
+                x0->vfunc_3();
+                *(int64_t*)((char*)(x19) + 0x218) = 0;
+            }
+        }
+        HotUIWidget_vfunc_2_0x69d5cc(x19);
+        return operator_delete@plt(x19);
+        // 0x113e59c..0x113e618: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x113ea1c (24 bytes, 6 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIScrollWidget_0x210_vfunc_2_0x113ea1c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(this->ptr_10);
+        x1 = (int64_t)(arg1);
+        if (x0 != 0) {
+            return x0->vfunc_2();
+        }
+        return x0;
+        // 0x113ea1c..0x113ea34: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113ea4c (24 bytes, 6 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIScrollWidget_0x210_vfunc_3_0x113ea4c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(this->ptr_10);
+        x1 = (int64_t)(arg1);
+        if (x0 != 0) {
+            return x0->vfunc_3();
+        }
+        return x0;
+        // 0x113ea4c..0x113ea64: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113ea7c (24 bytes, 6 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIScrollWidget_0x210_vfunc_4_0x113ea7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(this->ptr_10);
+        x1 = (int64_t)(arg1);
+        if (x0 != 0) {
+            return x0->vfunc_4();
+        }
+        return x0;
+        // 0x113ea7c..0x113ea94: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1692500 (252 bytes, 63 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_1692500(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         sub_14cbe14(arg0);
@@ -284,7 +427,7 @@ public:
         // 0x1692500..0x16925fc: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0x16925fc (356 bytes, 89 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x16925fc (356 bytes, 89 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_16925fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -332,78 +475,7 @@ public:
         // 0x16925fc..0x1692760: 89 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x169292c (284 bytes, 71 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
-    static auto sub_169292c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        uint32_t nzcv = 0;
-        int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0;
-        float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f, s4 = 0.0f;
-        double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
-        x0 = (int64_t)(arg0);
-        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0xc8));
-        if (*(int64_t*)((char*)(x0) + 0xc8) != 0) {
-            d1 = (double)(simd_sub_2s(*(double*)((char*)(x0) + 0x4c), *(double*)((char*)(x0) + 0x140))); // 0x1692944
-            d1 = (double)(simd_sub_2s(d1, *(double*)((char*)(x8) + 0x4c))); // 0x1692948
-            d3 = (double)(simd_scvtf_2s(d1)); // 0x169294c
-            *(double*)((x0 + 452)) = d3;
-            s4 = (float)(simd_scvtf(*(float*)((char*)(x0) + 0x138))); // 0x1692964
-            s1 = (float)(simd_scvtf(*(float*)((char*)(x0) + 0x13c))); // 0x1692968
-            nzcv = arm64_fcmp_nzcv(d3, s4); // 0x169296c
-            nzcv = arm64_fcmp_nzcv(simd_lane_f32(d3, 1), s1); // 0x1692974
-            auto v1_1 = (((uint32_t)(((int32_t)((d3 < s4)))) & ~0x2ULL) | ((((uint32_t)(((int32_t)((simd_lane_f32(d3, 1) < s1)))) & 0x1ULL)) << 1));
-            *(float*)((char*)(x0) + 0x1cc) = s4;
-            *(float*)((char*)(x0) + 0x1d0) = s1;
-            *(int32_t*)((char*)(x0) + 0x1d4) = ((int32_t)((((int32_t)(v1_1)) & ((int32_t)(*(int32_t*)((char*)(x0) + 0x134))))));
-            x9 = (int64_t)((((int32_t)(v1_1)) & ((int32_t)(*(int32_t*)((char*)(x0) + 0x134)))));
-            d0 = (double)(*(double*)((char*)(x0) + 0x140));
-            s2 = (float)(simd_lane_f32(d3, 1));
-            if (((x9) & 1) != 0) goto loc_16929f0;
-            x10 = (int64_t)(*(int32_t*)((char*)(x0) + 0x12c));
-            if (((int32_t)(x10)) == 3) goto loc_16929d0;
-            if (((int32_t)x10) == 2) goto loc_16929d8;
-            if (((int32_t)x10) != 0) goto loc_16929e8;
-            s4 = (float)(simd_scvtf(*(float*)((char*)(x8) + 0x44))); // 0x16929b0
-            goto loc_16929e8;
-        }
-        *(int32_t*)((char*)(x0) + 0x1d4) = 0;
-        *(int64_t*)((x0 + 460)) = 0;
-        *(int64_t*)((x0 + 452)) = 0;
-        loc_1692a18:
-        return x0;
-        loc_16929d0:
-        d4 = (double)(d3);
-        loc_16929e8:
-        *(float*)((char*)(x0) + 0x1cc) = s4;
-        *(float*)((char*)(x0) + 0x1c4) = s4;
-        loc_16929f0:
-        if ((((int32_t)x9) & (1ULL << 1)) == 0) {
-            x9 = (int64_t)(*(int32_t*)((char*)(x0) + 0x130));
-            if (((int32_t)(x9)) == 3) goto loc_1692a1c;
-            if (((int32_t)x9) == 2) goto loc_1692a24;
-            if (((int32_t)x9) != 0) {
-                loc_1692a3c:
-                *(float*)((char*)(x0) + 0x1d0) = s1;
-                *(float*)((char*)(x0) + 0x1c8) = s1;
-                return x0;
-            }
-            s1 = (float)(simd_scvtf(*(float*)((char*)(x8) + 0x48))); // 0x1692a10
-            goto loc_1692a3c;
-        }
-        goto loc_1692a18;
-        loc_16929d8:
-        s4 = (float)((((s3 - s4) * 0.5f) + s4));
-        goto loc_16929e8;
-        loc_1692a1c:
-        d1 = (double)(d2);
-        goto loc_1692a3c;
-        loc_1692a24:
-        float fv17_1 = (((s2 - ((float)((int32_t)(((int32_t)(std::bit_cast<uint32_t>(s0))))))) * 0.5f) + ((float)((int32_t)(((int32_t)(std::bit_cast<uint32_t>(s0)))))));
-        s1 = (float)(fv17_1);
-        goto loc_1692a3c;
-        // 0x169292c..0x1692a48: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 19 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1692a6c (8 bytes, 2 instructions, role=helper_d1, classCallers=8)
+    // helper @ 0x1692a6c (8 bytes, 2 instructions, role=helper_d1, classCallers=15)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_1692a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(int32_t*)((char*)(arg0) + 0x134) = ((int32_t)(arg1));
@@ -427,7 +499,7 @@ public:
         // 0x1692a84..0x1692a8c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1692ea4 (8 bytes, 2 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x1692ea4 (8 bytes, 2 instructions, role=helper_d1, classCallers=10)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_1692ea4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(int64_t*)((char*)(arg0) + 0xe0) = arg1;
@@ -444,7 +516,7 @@ public:
         // 0x1692eac..0x1692ebc: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1692ed4 (36 bytes, 9 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x1692ed4 (36 bytes, 9 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_1692ed4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         float s0 = 0.0f;
@@ -455,7 +527,7 @@ public:
         // 0x1692ed4..0x1692ef8: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1694b20 (56 bytes, 14 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x1694b20 (56 bytes, 14 instructions, role=helper_d3, classCallers=13)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_1694b20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_14cbe14(arg0);

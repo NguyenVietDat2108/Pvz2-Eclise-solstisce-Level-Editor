@@ -15,9 +15,9 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25781c8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25781c8) = call_1_1;
-            auto call_1_2 = sub_1639f80();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
             call_1_1->vfunc_8("ToolPacketData", call_1_2, g_data_0xac1ca4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25781c8));
         }
@@ -146,7 +146,7 @@ public:
             x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
         if (x20 != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
-            auto call_15_2 = sub_9d8dac();
+            auto call_15_2 = PopAnimRig_getRtClass_0x9d8dac();
             sub_9da30c(x20, call_15_2);
             x21 = (int64_t)(call_15_4);
             x20 = (int64_t)RtWeakPtr_Resolve(x19);
@@ -184,6 +184,30 @@ public:
         s1 = (float)(*(float*)((char*)(x19) + 0xbc));
         return (-s0);
         // 0xac20c4..0xac2188: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0xac1bdc (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    static auto ToolPacketData_getRtClass_0xac1bdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25781c8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25781c8) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ToolPacketData", call_1_2, g_data_0xac1ca4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25781c8));
+        }
+        return x0;
+        // 0xac1bdc..0xac1c40: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xac1ca4 (8 bytes, 2 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    static auto sub_ac1ca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0xac1ca4..0xac1cac: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (13 slots of 0x23cbc60) ---

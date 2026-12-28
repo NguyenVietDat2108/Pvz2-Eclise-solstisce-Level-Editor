@@ -293,7 +293,7 @@ public:
         // 0x12626f8..0x12627bc: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 6 basic blocks (2 unwind)
     }
 
-    // helper @ 0x12627bc (412 bytes, 103 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0x12627bc (412 bytes, 103 instructions, role=helper_d3, classCallers=6)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_12627bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x23 = 0, x25 = 0, x26 = 0;

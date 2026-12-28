@@ -852,7 +852,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x18ea910 (300 bytes, 75 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x18ea910 (300 bytes, 75 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18ea910(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0;
@@ -883,7 +883,7 @@ public:
         // 0x18ea910..0x18eaa3c: 75 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0x18f5978 (436 bytes, 109 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x18f5978 (436 bytes, 109 instructions, role=helper_d2, classCallers=11)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f5978(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(__int128*)((arg0 + 0xb0)) = 0.0;
@@ -911,7 +911,7 @@ public:
         // 0x18f5978..0x18f5b2c: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 28 basic blocks (2 unwind)
     }
 
-    // helper @ 0x18f5b2c (332 bytes, 83 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x18f5b2c (332 bytes, 83 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f5b2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -991,7 +991,7 @@ public:
         // 0x18f5b2c..0x18f5c78: 83 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 25 basic blocks (0 unwind)
     }
 
-    // helper @ 0x190192c (1800 bytes, 450 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x190192c (1800 bytes, 450 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_190192c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x22 = 0;
@@ -1276,7 +1276,7 @@ public:
         // 0x190192c..0x1902034: 450 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 78 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1902034 (516 bytes, 129 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x1902034 (516 bytes, 129 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_1902034(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         if (arg0 != arg1) {

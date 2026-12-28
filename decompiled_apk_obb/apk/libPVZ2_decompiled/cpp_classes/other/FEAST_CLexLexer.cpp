@@ -483,6 +483,573 @@ public:
         // 0x163761c..0x16376fc: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
+    // helper @ 0x16376fc (616 bytes, 154 instructions, role=helper_d4, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_16376fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x21 = 0, x23 = 0, x24 = 0;
+        int64_t local_0 = 0, local_8 = 0;
+        x21 = (int64_t)(*(uint8_t*)(*(int64_t*)(arg1)));
+        x23 = (int64_t)(*(int64_t*)(arg1));
+        if (((int32_t)(x21)) <= 90) {
+            if (((int32_t)x21) == 0) goto loc_16378e4;
+            if (((int32_t)x21) != 40) goto loc_16377bc;
+            *(int64_t*)(arg1) = (x23 + 1);
+            auto call_3_1 = sub_1637240(arg0, arg1);
+            x8 = (int64_t)(*(int64_t*)(arg1));
+            x21 = (int64_t)(call_3_1);
+            if (((int32_t)(*(uint8_t*)(x8))) == 41) goto loc_1637880;
+            x0 = (int64_t)((arg0 + 184));
+            x1 = (int64_t)("Regex Syntax Error: Expecting ')'");
+            goto loc_1637898;
+        }
+        if (((int32_t)x21) != 91) {
+            if (((int32_t)x21) == 92) {
+                *(int64_t*)(arg1) = (x23 + 2);
+                x21 = (int64_t)(*(uint8_t*)((char*)(x23) + 0x1));
+                if (((int32_t)(x21)) == 116) goto loc_16378b4;
+                if (((int32_t)x21) == 110) goto loc_16378ac;
+                if (((int32_t)x21) != 0) goto loc_16378d8;
+                x0 = (int64_t)((arg0 + 184));
+                x1 = (int64_t)("Regex Syntax Error: Literal '\\' without character");
+                goto loc_1637898;
+            }
+            loc_16377bc:
+            *(int64_t*)(arg1) = (x23 + 1);
+            x8 = 0;
+            x24 = 1;
+            if (((int32_t)x21) == 0) goto loc_16378e4;
+            loc_16377d0: // loop header
+            if (((int32_t)x8) != 0) goto loc_16378b8;
+            if (((int32_t)x21) != 46) goto loc_1637914;
+            *(__int128*)(&local_8) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+            auto call_14_1 = sub_1730430(32);
+            local_0 = (int64_t)(call_14_1);
+            *(__int128*)(call_14_1) = 0.0;
+            *(__int128*)((char*)(call_14_1) + 0x10) = 0.0;
+            x0 = (int64_t)(call_14_1);
+            x8 = 1;
+            x9 = 1;
+            do {
+                auto v15_1 = (((int32_t)((((int32_t)x8) << (((int32_t)((((int32_t)x9) & 7))) & 31)))) | ((int32_t)(*(uint8_t*)((char*)(x0) + ((uint64_t)(x9) >> 3)))));
+                *(uint8_t*)((char*)(x0) + ((uint64_t)(x9) >> 3)) = ((int32_t)(v15_1));
+                x0 = (int64_t)(local_0);
+                x9 = (int64_t)((x9 + 1));
+            } while (x9 != 255);
+            *(uint8_t*)((char*)(x0) + 0x1) = ((int32_t)((((int32_t)(*(uint8_t*)((char*)(x0) + 0x1))) & 0xfffffffb)));
+            auto call_16_1 = sub_1637f40(arg0, sp);
+            x21 = (int64_t)(call_16_1);
+            if (local_0 == 0) goto loc_16378e8;
+            sub_1730544();
+            goto loc_16378e8;
+        }
+        *(int64_t*)(arg1) = (x23 + 1);
+        auto call_18_1 = sub_1637e1c(arg0, arg1);
+        x8 = (int64_t)(*(int64_t*)(arg1));
+        x21 = (int64_t)(call_18_1);
+        if (((int32_t)(*(uint8_t*)(x8))) == 93) {
+            loc_1637880:
+            x8 = (int64_t)((x8 + 1));
+            loc_1637884: // loop header
+            *(int64_t*)(arg1) = x8;
+            goto loc_16378e8;
+        }
+        x0 = (int64_t)((arg0 + 184));
+        x1 = (int64_t)("Regex Syntax Error: Expecting ']'");
+        loc_1637898:
+        strncpy@plt(x0, x1, 0x3ff);
+        *(uint8_t*)((char*)(arg0) + 0x4b7) = 0;
+        x21 = 0;
+        loc_16378e8:
+            loc_163793c:
+        x0 = (int64_t)(x21);
+        loc_16378fc:
+        return x0;
+        loc_16378ac:
+        x21 = 10;
+        loc_16378b8: // loop header
+        auto call_25_1 = sub_1638164(arg0, ((int32_t)x21));
+        x0 = (int64_t)(call_25_1);
+            goto loc_163793c;
+        }
+        goto loc_16378fc;
+        loc_16378b4:
+        x21 = 9;
+        goto loc_16378b8;
+        loc_16378d8:
+        x8 = 1;
+        x24 = 2;
+        if (((int32_t)x21) != 0) goto loc_16377d0;
+        loc_16378e4:
+        x21 = 0;
+        goto loc_16378e8;
+        loc_1637914:
+        auto call_32_1 = memchr@plt("[]()*?+^|", ((int32_t)x21), 10);
+        if (call_32_1 == 0) goto loc_16378b8;
+        x8 = (int64_t)(((x23 + x24) - 1));
+        x21 = 0;
+        goto loc_1637884;
+        // 0x16376fc..0x1637964: 154 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 37 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1637964 (404 bytes, 101 instructions, role=helper_d4, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1637964(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
+        int64_t local_0 = 0;
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(*(int64_t*)((char*)(x20) + 0x8)) >= (uint64_t)(x8)) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)", x8);
+            x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x21 + 1);
+        *(__int128*)(&local_0) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x38) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        auto call_2_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x30) = call_2_1;
+        memset@plt(call_2_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x8) = 0;
+        *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) + 0x8) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) + 0x10) = 0;
+        x22 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)));
+        x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+        x24 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18));
+        x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(x25) >= (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x25 + 1);
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x38) = *(__int128*)(&local_0);
+        auto call_4_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x30) = call_4_1;
+        auto call_4_2 = memset@plt(call_4_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x8) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x20) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x28) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x18) = 0;
+        *(uint8_t*)((char*)((x23 + (x21 * 72))) + 0x10) = 0;
+        *(int64_t*)(x22) = (*(int64_t*)(x22) | 1);
+        *(int64_t*)(x24) = *(int64_t*)(arg1);
+        *(int64_t*)((char*)((x23 + (x21 * 72))) + 0x20) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        *(int64_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x18) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        *(int64_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x20) = *(int64_t*)(arg1);
+        *(uint8_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x10) = 0;
+        *(int64_t*)(*(int64_t*)((char*)(arg1) + 0x8)) = (*(int64_t*)(*(int64_t*)((char*)(arg1) + 0x8)) | 1);
+        *(int64_t*)(arg1) = x22;
+        *(int64_t*)((char*)(arg1) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        return call_4_2;
+        // 0x1637964..0x1637af8: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1637af8 (400 bytes, 100 instructions, role=helper_d4, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1637af8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
+        int64_t local_0 = 0;
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(*(int64_t*)((char*)(x20) + 0x8)) >= (uint64_t)(x8)) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)", x8);
+            x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x21 + 1);
+        *(__int128*)(&local_0) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x38) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        auto call_2_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x30) = call_2_1;
+        memset@plt(call_2_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x8) = 0;
+        *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) + 0x8) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) + 0x10) = 0;
+        x22 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)));
+        x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+        x24 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18));
+        x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(x25) >= (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x25 + 1);
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x38) = *(__int128*)(&local_0);
+        auto call_4_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x30) = call_4_1;
+        auto call_4_2 = memset@plt(call_4_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x8) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x20) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x28) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x18) = 0;
+        *(uint8_t*)((char*)((x23 + (x21 * 72))) + 0x10) = 0;
+        *(int64_t*)(x22) = (*(int64_t*)(x22) | 1);
+        *(int64_t*)(x24) = *(int64_t*)(arg1);
+        *(int64_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x18) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        *(int64_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x20) = *(int64_t*)(arg1);
+        *(uint8_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x10) = 0;
+        *(int64_t*)(*(int64_t*)((char*)(arg1) + 0x8)) = (*(int64_t*)(*(int64_t*)((char*)(arg1) + 0x8)) | 1);
+        *(int64_t*)(arg1) = x22;
+        *(int64_t*)((char*)(arg1) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        return call_4_2;
+        // 0x1637af8..0x1637c88: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1637c88 (404 bytes, 101 instructions, role=helper_d4, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1637c88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
+        int64_t local_0 = 0;
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(*(int64_t*)((char*)(x20) + 0x8)) >= (uint64_t)(x8)) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)", x8);
+            x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x21 + 1);
+        *(__int128*)(&local_0) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x38) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        auto call_2_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x30) = call_2_1;
+        memset@plt(call_2_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72))) + 0x8) = 0;
+        *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) + 0x8) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18)) + 0x10) = 0;
+        x22 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)));
+        x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+        x24 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x21 * 72)) + 0x18));
+        x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(x25) >= (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x25 + 1);
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x38) = *(__int128*)(&local_0);
+        auto call_4_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x30) = call_4_1;
+        auto call_4_2 = memset@plt(call_4_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x8) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x20) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x28) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72))) + 0x18) = 0;
+        *(uint8_t*)((char*)((x23 + (x21 * 72))) + 0x10) = 0;
+        *(int64_t*)(x22) = (*(int64_t*)(x22) | 1);
+        *(int64_t*)(x24) = *(int64_t*)(arg1);
+        *(int64_t*)((char*)((x23 + (x21 * 72))) + 0x20) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        *(uint8_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x10) = 0;
+        *(int64_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x18) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        *(int64_t*)((char*)(*(int64_t*)((char*)(arg1) + 0x8)) + 0x20) = 0;
+        *(int64_t*)(*(int64_t*)((char*)(arg1) + 0x8)) = (*(int64_t*)(*(int64_t*)((char*)(arg1) + 0x8)) | 1);
+        *(int64_t*)(arg1) = x22;
+        *(int64_t*)((char*)(arg1) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x18) + (x25 * 72));
+        return call_4_2;
+        // 0x1637c88..0x1637e1c: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1637e1c (292 bytes, 73 instructions, role=helper_d5, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1637e1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x19 = 0, x22 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        *(__int128*)(&local_8) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        auto call_0_1 = sub_1730430(32);
+        local_0 = (int64_t)(call_0_1);
+        *(__int128*)(call_0_1) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
+        x8 = (int64_t)(*(int64_t*)(arg1));
+        x19 = (int64_t)(arg0);
+        if (((int32_t)(*(uint8_t*)(x8))) == 94) {
+            *(int64_t*)(arg1) = (x8 + 1);
+            x22 = 0;
+        } else {
+            x22 = 1;
+        }
+        do {
+            auto call_3_1 = sub_163834c(x19, arg1, sp);
+        } while (((call_3_1) & 1) != 0);
+        if ((((int32_t)((((int32_t)x22) | ((int32_t)((local_10 == 0)))))) & 1) == 0) {
+            x8 = 0;
+            do {
+                *(uint8_t*)((char*)(local_0) + x8) = ((int32_t)((~((int32_t)(*(uint8_t*)((char*)(local_0) + x8))))));
+                x8 = (int64_t)((x8 + 1));
+            } while ((uint64_t)(x8) < (uint64_t)(local_10));
+        }
+        auto call_7_1 = sub_1637f40(x19, sp);
+        x19 = (int64_t)(call_7_1);
+        if (local_0 != 0) {
+            sub_1730544();
+        }
+        return x19;
+        // 0x1637e1c..0x1637f40: 73 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1637f40 (548 bytes, 137 instructions, role=helper_d5, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1637f40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x9 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_8 = 0;
+        auto v0_1 = (((uint64_t)(*(int64_t*)((char*)(arg1) + 0x10)) < (uint64_t)(*(int64_t*)((char*)(arg0) + 0xb0))) ? *(int64_t*)((char*)(arg1) + 0x10) : *(int64_t*)((char*)(arg0) + 0xb0));
+        x8 = (int64_t)(v0_1);
+        x21 = (int64_t)(arg0);
+        if (x8 != 0) {
+            x9 = 0;
+            do {
+                auto v2_1 = (((int32_t)(*(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0xa0)) + x9))) | ((int32_t)(*(uint8_t*)((char*)(*(int64_t*)(arg1)) + x9))));
+                *(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0xa0)) + x9) = ((int32_t)(v2_1));
+                x9 = (int64_t)((x9 + 1));
+            } while ((uint64_t)(x9) < (uint64_t)(x8));
+        }
+        x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x20));
+        if ((uint64_t)(x20) >= (uint64_t)(*(int64_t*)((char*)(arg0) + 0x28))) {
+            sub_1730564("CLexNfaExprFactory: AllocExpr limit exceeded (%d)");
+            x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x20));
+        }
+        *(int64_t*)((char*)(arg0) + 0x20) = (x20 + 1);
+        local_18 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x30));
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x30) + (x20 << 4))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x30) + (x20 << 4))) + 0x8) = 0;
+        x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((uint64_t)(x24) >= (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x24 + 1);
+        *(__int128*)(&local_20) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x38) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        auto call_7_1 = sub_1730430(32);
+        *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x30)) = call_7_1;
+        local_0 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 64));
+        memset@plt(call_7_1, 0, *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 64)));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x8) = 0;
+        *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18)) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18)) + 0x8) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18)) + 0x10) = 0;
+        x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        x25 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)));
+        x26 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+        x27 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18));
+        x28 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x30));
+        if ((uint64_t)(x23) >= (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x23 + 1);
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x38) = *(__int128*)(&local_20);
+        auto call_9_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x30) = call_9_1;
+        memset@plt(call_9_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x8) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x20) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x28) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72))) + 0x18) = 0;
+        *(uint8_t*)((char*)((x26 + (x24 * 72))) + 0x10) = 0;
+        *(int64_t*)(x25) = (*(int64_t*)(x25) | 4);
+        auto v9_3 = (((uint64_t)(*(int64_t*)((char*)(arg1) + 0x10)) < (uint64_t)(*(int64_t*)(local_0))) ? *(int64_t*)((char*)(arg1) + 0x10) : *(int64_t*)(local_0));
+        memcpy@plt(*(int64_t*)(x28), *(int64_t*)(arg1), v9_3);
+        *(int64_t*)(x27) = (*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72));
+        *(int64_t*)(local_8) = x25;
+        *(int64_t*)((char*)((local_18 + (local_10 << 4))) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x18) + (x23 * 72));
+        return local_8;
+        // 0x1637f40..0x1638164: 137 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1638164 (488 bytes, 122 instructions, role=helper_d5, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1638164(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        uint32_t nzcv = 0;
+        int64_t x19 = 0, x20 = 0, x22 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        nzcv = arm64_sub_nzcv32((uint32_t)(((int32_t)(*(uint8_t*)((char*)(arg0) + 0x99)))), (uint32_t)0U); // 0x1638198
+        nzcv = (((nzcv & 4u) != 0u)) ? arm64_sub_nzcv32((uint32_t)(((int32_t)((((int32_t)((((int32_t)(arg1)) - 65))) & 255)))), (uint32_t)(26U)) : 0x2u; // 0x16381a0
+        auto v0_1 = (((uint64_t)((((nzcv & 2u) == 0u) ? ((int32_t)((((int32_t)(arg1)) + 32))) : ((int32_t)(arg1)))) >> 3) & 0x1f);
+        auto v0_2 = (1 << (((int32_t)((((int32_t)((((nzcv & 2u) == 0u) ? ((int32_t)((((int32_t)(arg1)) + 32))) : ((int32_t)(arg1))))) & 7))) & 31));
+        *(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0xa0)) + v0_1) = ((int32_t)((((int32_t)(v0_2)) | ((int32_t)(*(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0xa0)) + v0_1))))));
+        nzcv = arm64_sub_nzcv64((uint64_t)(*(int64_t*)((char*)(arg0) + 0x20)), (uint64_t)(*(int64_t*)((char*)(arg0) + 0x28))); // 0x16381c8
+        x20 = (int64_t)(arg0);
+        x22 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x20));
+        if ((nzcv & 2u) != 0u) {
+            sub_1730564("CLexNfaExprFactory: AllocExpr limit exceeded (%d)");
+            x22 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x20));
+        }
+        *(int64_t*)((char*)(arg0) + 0x20) = (x22 + 1);
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x30) + (x22 << 4))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x30) + (x22 << 4))) + 0x8) = 0;
+        nzcv = arm64_sub_nzcv64((uint64_t)(*(int64_t*)((char*)(arg0) + 0x8)), (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))); // 0x16381f8
+        x19 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x30) + (x22 << 4)));
+        x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((nzcv & 2u) != 0u) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x24 + 1);
+        *(__int128*)(&local_10) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x38) = *(__int128*)(&g_data_0x1c54c00) /* rodata 0x1c54c00: i32x4={256, 0, 32, 0} */;
+        auto call_4_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x30) = call_4_1;
+        memset@plt(call_4_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72))) + 0x8) = 0;
+        *(int64_t*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18)) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18)) + 0x8) = 0;
+        *(int64_t*)((char*)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18)) + 0x10) = 0;
+        nzcv = arm64_sub_nzcv64((uint64_t)(*(int64_t*)((char*)(arg0) + 0x8)), (uint64_t)(*(int64_t*)((char*)(arg0) + 0x10))); // 0x163826c
+        x25 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+        x26 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)));
+        x27 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x18) + (x24 * 72)) + 0x18));
+        x28 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((nzcv & 2u) != 0u) {
+            sub_1730564("CLexNfaNodeFactory: AllocNode limit exceeded (%d)");
+            x28 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        }
+        *(int64_t*)((char*)(arg0) + 0x8) = (x28 + 1);
+        *(__int128*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x38) = *(__int128*)(&local_10);
+        auto call_6_1 = sub_1730430(32);
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x30) = call_6_1;
+        memset@plt(call_6_1, 0, *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x40));
+        *(uint16_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x10) = 0;
+        *(int64_t*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x8) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x20) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x28) = 0;
+        *(int64_t*)((char*)((*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72))) + 0x18) = 0;
+        *(uint8_t*)((char*)((x25 + (x24 * 72))) + 0x10) = ((int32_t)(local_8));
+        *(int64_t*)(x27) = (*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72));
+        *(int64_t*)(x19) = x26;
+        *(int64_t*)((char*)((local_0 + (x22 << 4))) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x18) + (x28 * 72));
+        return x19;
+        // 0x1638164..0x163834c: 122 instructions, 0 as __asm__ (0 UNLIFTED_REG), 1 hint/nop, 17 stack-frame save/restore/adjust; 10 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x163834c (604 bytes, 151 instructions, role=helper_d6, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_163834c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x23 = 0, x24 = 0;
+        x19 = (int64_t)(arg2);
+        x21 = (int64_t)(*(uint8_t*)(*(int64_t*)(arg1)));
+        x24 = (int64_t)(*(int64_t*)(arg1));
+        if (((int32_t)(x21)) != 0) {
+            if (((int32_t)x21) == 92) {
+                *(int64_t*)(arg1) = (x24 + 2);
+                x21 = (int64_t)(*(uint8_t*)((char*)(x24) + 0x1));
+                x23 = (int64_t)((x24 + 2));
+                if (((int32_t)(x21)) == 116) goto loc_1638434;
+                if (((int32_t)x21) == 110) goto loc_163843c;
+                if (((int32_t)x21) != 0) goto loc_1638440;
+                x0 = (int64_t)((arg0 + 184));
+                x1 = (int64_t)("Regex Syntax Error: Literal '\\' without character");
+                goto loc_1638538;
+            }
+            *(int64_t*)(arg1) = (x24 + 1);
+            x23 = (int64_t)((x24 + 1));
+            if (((int32_t)x21) == 46) {
+                x8 = 1;
+                x9 = 1;
+                do {
+                    auto v8_1 = (((int32_t)((((int32_t)x8) << (((int32_t)((((int32_t)x9) & 7))) & 31)))) | ((int32_t)(*(uint8_t*)((char*)(*(int64_t*)(arg2)) + ((uint64_t)(x9) >> 3)))));
+                    *(uint8_t*)((char*)(*(int64_t*)(arg2)) + ((uint64_t)(x9) >> 3)) = ((int32_t)(v8_1));
+                    x9 = (int64_t)((x9 + 1));
+                } while (x9 != 254);
+                *(uint8_t*)((char*)(*(int64_t*)(arg2)) + 0x1) = ((int32_t)((((int32_t)(*(uint8_t*)((char*)(*(int64_t*)(arg2)) + 0x1))) & 0xfffffffb)));
+                x0 = 1;
+                goto loc_1638548;
+            }
+            auto call_10_1 = memchr@plt("[]()*?+^|", ((int32_t)x21), 10);
+            if (call_10_1 == 0) goto loc_1638440;
+            *(int64_t*)(arg1) = x24;
+            if (((int32_t)x21) != 93) goto loc_16384f4;
+        }
+        x0 = 0;
+        loc_1638548: // loop header
+        return x0;
+        loc_1638434:
+        x21 = 9;
+        loc_1638440:
+        if (((int32_t)(*(uint8_t*)(x23))) == 45) {
+            *(int64_t*)(arg1) = (x23 + 1);
+            x24 = (int64_t)(*(uint8_t*)((char*)(x23) + 0x1));
+            if (((int32_t)(x24)) == 92) goto loc_16384b0;
+            if (((int32_t)x24) != 0) goto loc_1638504;
+            x19 = (int64_t)((arg0 + 184));
+            x21 = (int64_t)((arg0 + 1207));
+            loc_163846c: // loop header
+            strncpy@plt(x19, "Regex Syntax Error: '-' found in group without valid ending character", 0x3ff);
+            *(uint8_t*)(x21) = 0;
+            x0 = 0;
+            goto loc_1638548;
+        }
+        auto v20_1 = (((int32_t)((1 << (((int32_t)((x21 & 7))) & 31)))) | ((int32_t)(*(uint8_t*)((char*)(*(int64_t*)(arg2)) + ((uint64_t)(x21) >> 3)))));
+        *(uint8_t*)((char*)(*(int64_t*)(arg2)) + ((uint64_t)(x21) >> 3)) = ((int32_t)(v20_1));
+        x0 = 1;
+        goto loc_1638548;
+        loc_163843c:
+        x21 = 10;
+        goto loc_1638440;
+        loc_16384b0:
+        *(int64_t*)(arg1) = (x23 + 3);
+        x24 = (int64_t)(*(uint8_t*)((char*)(x23) + 0x2));
+        if (((int32_t)(x24)) != 116) {
+            if (((int32_t)x24) == 110) goto loc_1638564;
+            if (((int32_t)x24) != 0) goto loc_1638568;
+            strncpy@plt((arg0 + 184), "Regex Syntax Error: Literal '\\' without character", 0x3ff);
+            *(uint8_t*)((char*)(arg0) + 0x4b7) = 0;
+            x19 = (int64_t)((arg0 + 184));
+            x21 = (int64_t)((arg0 + 1207));
+            goto loc_163846c;
+        }
+        x24 = 9;
+        loc_1638568:
+        x0 = 1;
+        if ((uint64_t)(((int32_t)x21)) > (uint64_t)(((int32_t)x24))) goto loc_1638548;
+        do {
+            auto v33_1 = (((int32_t)((((int32_t)x0) << (((int32_t)((x21 & 7))) & 31)))) | ((int32_t)(*(uint8_t*)((char*)(*(int64_t*)(arg2)) + ((uint64_t)((((int32_t)x21) & 248)) >> 3)))));
+            *(uint8_t*)((char*)(*(int64_t*)(arg2)) + ((uint64_t)((((int32_t)x21) & 248)) >> 3)) = ((int32_t)(v33_1));
+            x21 = (int64_t)((((int32_t)x21) + 1));
+        } while ((uint64_t)(((int32_t)((((int32_t)(x21)) & 255)))) <= (uint64_t)(((int32_t)x24)));
+        goto loc_1638548;
+        loc_16384f4:
+        x0 = (int64_t)((arg0 + 184));
+        x1 = (int64_t)("Regex Syntax Error: Illegal character in group");
+        loc_1638538:
+        strncpy@plt(x0, x1, 0x3ff);
+        *(uint8_t*)((char*)(arg0) + 0x4b7) = 0;
+        x0 = 0;
+        goto loc_1638548;
+        loc_1638504:
+        *(int64_t*)(arg1) = (x23 + 2);
+        auto call_26_1 = memchr@plt(".[]()*?+^|", ((int32_t)x21), 11);
+        if (call_26_1 != 0) {
+            *(int64_t*)(arg1) = (x23 + 1);
+            x0 = (int64_t)((arg0 + 184));
+            x1 = (int64_t)("Regex Syntax Error: Non-literal symbol is not a valid group character");
+            goto loc_1638538;
+        }
+        goto loc_1638568;
+        loc_1638564:
+        x24 = 10;
+        goto loc_1638568;
+        // 0x163834c..0x16385a8: 151 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 35 basic blocks (0 unwind)
+    }
+
     // helper @ 0x16385a8 (2344 bytes, 586 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     auto sub_16385a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1741,7 +2308,7 @@ public:
         // 0x16398cc..0x1639f68: 423 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 95 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1730350 (224 bytes, 56 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0x1730350 (224 bytes, 56 instructions, role=helper_d3, classCallers=8)
     // listing: functions_asm/libPVZ2_1704b18-1742d70.asm | functions_cpp/libPVZ2_1704b18-1742d70.cpp
     static auto sub_1730350(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x19 = 0;
@@ -1770,7 +2337,7 @@ public:
         // 0x1730350..0x1730430: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1730430 (216 bytes, 54 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x1730430 (216 bytes, 54 instructions, role=helper_d2, classCallers=8)
     // listing: functions_asm/libPVZ2_1704b18-1742d70.asm | functions_cpp/libPVZ2_1704b18-1742d70.cpp
     static auto sub_1730430(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
@@ -1803,7 +2370,7 @@ public:
         // 0x1730430..0x1730508: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1730544 (32 bytes, 8 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x1730544 (32 bytes, 8 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_1704b18-1742d70.asm | functions_cpp/libPVZ2_1704b18-1742d70.cpp
     static auto sub_1730544(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0;
@@ -1816,7 +2383,7 @@ public:
         // 0x1730544..0x1730564: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1730564 (212 bytes, 53 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x1730564 (212 bytes, 53 instructions, role=helper_d2, classCallers=8)
     // listing: functions_asm/libPVZ2_1704b18-1742d70.asm | functions_cpp/libPVZ2_1704b18-1742d70.cpp
     static auto sub_1730564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PennyPerkGridIsYoursProperties | VTable: 0x2377fa0 (18 virtual slots) | type_info 0x2378030
+// Class: PennyPerkGridIsYoursProperties | VTable: 0x2377fa0 (18 virtual slots) | type_info 0x2378030 | sizeof: 0x190 (400 bytes)
 // C++ name: PennyPerkGridIsYoursProperties
 // Inheritance (RTTI primary bases): PennyPerkGridIsYoursProperties -> PennyPerkProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,24 +8,36 @@
 
 class PennyPerkGridIsYoursProperties : public PennyPerkProperties {
 public:
-    // Member Fields (17 RtClass / accessed offsets):
-    int64_t ptr_b8; // +0xb8
-    int64_t ptr_c0; // +0xc0
-    int64_t ptr_d0; // +0xd0
-    int64_t ptr_d8; // +0xd8
-    uint8_t u8_f0; // +0xf0
-    int64_t ptr_100; // +0x100
-    uint8_t u8_110; // +0x110
-    int64_t ptr_120; // +0x120
-    uint8_t u8_128; // +0x128
-    int64_t ptr_138; // +0x138
-    uint8_t u8_140; // +0x140
-    int64_t ptr_150; // +0x150
-    uint8_t u8_158; // +0x158
-    int64_t ptr_160; // +0x160
-    int64_t ptr_168; // +0x168
-    int64_t ptr_170; // +0x170
-    int64_t ptr_178; // +0x178
+    // Member Fields (29 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    void* TypeName; // +0x28 (PennyPerkProperties :: std::string, default="")
+    void* ClassName; // +0x40 (PennyPerkProperties :: std::string, default="")
+    void* Description; // +0x58 (PennyPerkProperties :: std::string, default="")
+    void* IconName; // +0x70 (PennyPerkProperties :: std::string, default="")
+    int64_t LevelTypesWhereEnabled; // +0x88 (PennyPerkProperties :: std::vector<MapEventSubType>, default=[])
+    int64_t LevelTypesWhereDisabled; // +0xa0 (PennyPerkProperties :: std::vector<MapEventSubType>, default=[])
+    int64_t SpawnCount; // +0xb8 (PennyPerkGridIsYoursProperties :: std::vector<long>, default=[])
+    int64_t SpawnCount_end; // +0xc0 (PennyPerkGridIsYoursProperties::SpawnCount.__end_ :: int64_t)
+    int64_t TimesBetweenApplications; // +0xd0 (PennyPerkGridIsYoursProperties :: std::vector<long>, default=[])
+    int64_t TimesBetweenApplications_end; // +0xd8 (PennyPerkGridIsYoursProperties::TimesBetweenApplications.__end_ :: int64_t)
+    int32_t MinColumnToTarget; // +0xe8 (PennyPerkGridIsYoursProperties :: long)
+    int32_t MaxColumnToTarget; // +0xec (PennyPerkGridIsYoursProperties :: long)
+    void* GridTypeToSpawn; // +0xf0 (PennyPerkGridIsYoursProperties :: std::string, default="")
+    char* GridTypeToSpawn_data; // +0x100 (PennyPerkGridIsYoursProperties::GridTypeToSpawn.__data_ :: char*)
+    int32_t SortingMethod; // +0x108 (PennyPerkGridIsYoursProperties :: BoardLocationSortingMethod)
+    void* PerkWarning; // +0x110 (PennyPerkGridIsYoursProperties :: std::string, default="")
+    char* PerkWarning_data; // +0x120 (PennyPerkGridIsYoursProperties::PerkWarning.__data_ :: char*)
+    void* SpawnEffectAnimID; // +0x128 (PennyPerkGridIsYoursProperties :: std::string, default="")
+    char* SpawnEffectAnimID_data; // +0x138 (PennyPerkGridIsYoursProperties::SpawnEffectAnimID.__data_ :: char*)
+    void* SpawnEffectAnimToPlay; // +0x140 (PennyPerkGridIsYoursProperties :: std::string, default="animation")
+    char* SpawnEffectAnimToPlay_data; // +0x150 (PennyPerkGridIsYoursProperties::SpawnEffectAnimToPlay.__data_ :: char*)
+    void* SpawnEffectResourceGroup; // +0x158 (PennyPerkGridIsYoursProperties :: std::string, default="")
+    uint64_t SpawnEffectResourceGroup_size; // +0x160 (PennyPerkGridIsYoursProperties::SpawnEffectResourceGroup.__size_ :: uint64_t)
+    char* SpawnEffectResourceGroup_data; // +0x168 (PennyPerkGridIsYoursProperties::SpawnEffectResourceGroup.__data_ :: char*)
+    int64_t GridBlockingTypes; // +0x170 (PennyPerkGridIsYoursProperties :: std::vector<BoardEntityTypeFlag>, default=[])
+    int64_t GridBlockingTypes_end; // +0x178 (PennyPerkGridIsYoursProperties::GridBlockingTypes.__end_ :: int64_t)
+    bool AllowBlockingTypesAsFallbackLocations; // +0x188 (PennyPerkGridIsYoursProperties :: bool, default=false)
 
     // vtable[0] @ 0x5cdf68 (104 bytes, 26 instructions)
     // strings: ["PennyPerkGridIsYoursProperties"]
@@ -34,11 +46,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256a188));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256a188) = call_1_1;
-            auto call_1_2 = sub_1373a48();
-            call_1_1->vfunc_8("PennyPerkGridIsYoursProperties", call_1_2, g_data_0x5cdfd0);
-            sub_5ce08c();
+            auto call_1_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_1_1->vfunc_8("PennyPerkGridIsYoursProperties", call_1_2, &PennyPerkGridIsYoursProperties_construct_0x5cdfd0);
+            PennyPerkGridIsYoursProperties_registerClass_0x5ce08c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256a188));
         }
         return x0;
@@ -57,48 +69,48 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_PennyPerkGridIsYoursProperties;
-        x0 = (int64_t)(this->ptr_170);
+        x0 = (int64_t)(this->GridBlockingTypes);
         if (x0 != 0) {
-            this->ptr_178 = x0;
+            this->GridBlockingTypes_end = x0;
             operator_delete@plt(x0);
         }
-        if (((this->u8_158) & 1) == 0) {
-            if (((this->u8_140) & 1) != 0) goto loc_5cfb30;
+        if (((this->SpawnEffectResourceGroup) & 1) == 0) {
+            if (((this->SpawnEffectAnimToPlay) & 1) != 0) goto loc_5cfb30;
             loc_5cfad8: // loop header
-            if (((this->u8_128) & 1) != 0) goto loc_5cfb40;
+            if (((this->SpawnEffectAnimID) & 1) != 0) goto loc_5cfb40;
             loc_5cfae0: // loop header
-            if (((this->u8_110) & 1) != 0) goto loc_5cfb50;
+            if (((this->PerkWarning) & 1) != 0) goto loc_5cfb50;
             loc_5cfae8: // loop header
-            if (((this->u8_f0) & 1) != 0) goto loc_5cfb60;
+            if (((this->GridTypeToSpawn) & 1) != 0) goto loc_5cfb60;
             loc_5cfaf0: // loop header
-            x0 = (int64_t)(this->ptr_d0);
+            x0 = (int64_t)(this->TimesBetweenApplications);
             if (x0 != 0) {
                 loc_5cfaf8: // loop header
-                this->ptr_d8 = x0;
+                this->TimesBetweenApplications_end = x0;
                 operator_delete@plt(x0);
             }
             loc_5cfb00: // loop header
-            x0 = (int64_t)(this->ptr_b8);
+            x0 = (int64_t)(this->SpawnCount);
             if (x0 != 0) {
-                this->ptr_c0 = x0;
+                this->SpawnCount_end = x0;
                 operator_delete@plt(x0);
             }
             return PennyPerkProperties_vfunc_2_0x5cfbc4(this);
         }
-        operator_delete@plt(this->ptr_168);
-        if (((this->u8_140) & 1) == 0) goto loc_5cfad8;
+        operator_delete@plt(this->SpawnEffectResourceGroup_data);
+        if (((this->SpawnEffectAnimToPlay) & 1) == 0) goto loc_5cfad8;
         loc_5cfb30:
-        operator_delete@plt(this->ptr_150);
-        if (((this->u8_128) & 1) == 0) goto loc_5cfae0;
+        operator_delete@plt(this->SpawnEffectAnimToPlay_data);
+        if (((this->SpawnEffectAnimID) & 1) == 0) goto loc_5cfae0;
         loc_5cfb40:
-        operator_delete@plt(this->ptr_138);
-        if (((this->u8_110) & 1) == 0) goto loc_5cfae8;
+        operator_delete@plt(this->SpawnEffectAnimID_data);
+        if (((this->PerkWarning) & 1) == 0) goto loc_5cfae8;
         loc_5cfb50:
-        operator_delete@plt(this->ptr_120);
-        if (((this->u8_f0) & 1) == 0) goto loc_5cfaf0;
+        operator_delete@plt(this->PerkWarning_data);
+        if (((this->GridTypeToSpawn) & 1) == 0) goto loc_5cfaf0;
         loc_5cfb60:
-        operator_delete@plt(this->ptr_100);
-        x0 = (int64_t)(this->ptr_d0);
+        operator_delete@plt(this->GridTypeToSpawn_data);
+        x0 = (int64_t)(this->TimesBetweenApplications);
         if (x0 != 0) goto loc_5cfaf8;
         goto loc_5cfb00;
         // 0x5cfa98..0x5cfb74: 55 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
@@ -127,16 +139,16 @@ public:
                 sub_13f6710(x21, arg1);
             }
         }
-        x8 = (int64_t)(this->u8_158);
+        x8 = (int64_t)(this->SpawnEffectResourceGroup);
         if (((x8) & 1) == 0) {
             if (((uint64_t)(x8) >> 1) != 0) goto loc_5ced94;
             goto loc_5cedfc;
         }
-        if (this->ptr_160 != 0) {
+        if (this->SpawnEffectResourceGroup_size != 0) {
             loc_5ced94:
-            auto call_15_1 = sub_5cc9b8(arg1, &local_8, (this + 344));
+            auto call_15_1 = sub_5cc9b8(arg1, &local_8, &this->SpawnEffectResourceGroup);
             x20 = (int64_t)(call_15_1);
-            x21 = (int64_t)((this + 344));
+            x21 = (int64_t)(&this->SpawnEffectResourceGroup);
             if (*(int64_t*)(x20) == 0) {
                 sub_5d0634(arg1, x21, /* sret_x8= */ &local_10);
                 *(int64_t*)(local_10) = 0;
@@ -164,8 +176,8 @@ public:
     virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
-        sub_14cfd1c((this + 88), /* sret_x8= */ &local_18);
-        sub_14d5980("%", *(int32_t*)((char*)(this->ptr_b8) + (((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1)))))) << 2)), /* sret_x8= */ sp);
+        sub_14cfd1c(&this->Description, /* sret_x8= */ &local_18);
+        sub_14d5980("%", *(int32_t*)((char*)(this->SpawnCount) + (((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1)))))) << 2)), /* sret_x8= */ sp);
         sub_14a4c04(&local_18, "{", sp, /* sret_x8= */ &local_30);
         x21 = (int64_t)(((int32_t)(arg1)));
         if (((local_0) & 1) != 0) {
@@ -175,7 +187,7 @@ public:
         if (((local_18) & 1) != 0) {
             operator_delete@plt(local_28);
         }
-        sub_14d5980("%", ((int32_t*)(this->ptr_d0))[x21 ], /* sret_x8= */ &local_18);
+        sub_14d5980("%", ((int32_t*)(this->TimesBetweenApplications))[x21 ], /* sret_x8= */ &local_18);
         auto call_4_2 = sub_14a4c04(&local_30, "{", &local_18, /* sret_x8= */ sret_x8);
         x0 = (int64_t)(call_4_2);
         if (((local_18) & 1) != 0) {
@@ -201,9 +213,58 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5ce08c (880 bytes, 220 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5cdf00 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5ce08c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PennyPerkGridIsYoursProperties_getRtClass_0x5cdf00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a188));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a188) = call_1_1;
+            auto call_1_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_1_1->vfunc_8("PennyPerkGridIsYoursProperties", call_1_2, &PennyPerkGridIsYoursProperties_construct_0x5cdfd0);
+            PennyPerkGridIsYoursProperties_registerClass_0x5ce08c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a188));
+        }
+        return x0;
+        // 0x5cdf00..0x5cdf68: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5cdfd0 (188 bytes, 47 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto PennyPerkGridIsYoursProperties_construct_0x5cdfd0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(400);
+        sub_8ae3a8();
+        memset@plt((call_0_1 + 16), 0, 168);
+        *(int64_t*)((char*)(call_0_1) + 0xf8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x100) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xf0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xd8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xe0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xc8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xd0) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PennyPerkGridIsYoursProperties;
+        *(int64_t*)((char*)(call_0_1) + 0xb8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xc0) = 0;
+        memset@plt((call_0_1 + 272), 0, 72);
+        *(uint8_t*)((char*)(call_0_1) + 0x140) = 18;
+        *(uint8_t*)((char*)(call_0_1) + 0x149) = 110;
+        *(int64_t*)((call_0_1 + 321)) = *(int64_t*)("animation");
+        *(uint8_t*)((char*)(call_0_1) + 0x14a) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x178) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x168) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x170) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x160) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x188) = 0;
+        return call_0_1;
+        // 0x5cdfd0..0x5ce08c: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5ce08c (880 bytes, 220 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto PennyPerkGridIsYoursProperties_registerClass_0x5ce08c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_20 = 12;
@@ -314,7 +375,7 @@ public:
                 *(__int128*)((char*)(call_25_1) + 0xe) = *(__int128*)((char*)("PennyPerkGridIsYoursProperties") + 0xe);
                 *(__int128*)(call_25_1) = *(__int128*)("PennyPerkGridIsYoursProperties");
                 *(uint8_t*)((char*)(call_25_1) + 0x1e) = 0;
-                auto vcall_25_2 = x19->vfunc_5(&local_20, g_data_0x5ce404, 400, 0);
+                auto vcall_25_2 = x19->vfunc_5(&local_20, &PennyPerkGridIsYoursProperties_buildSymbols_0x5ce404, 400, 0);
                 x0 = (int64_t)(vcall_25_2);
                 if (((local_20) & 1) != 0) {
                     auto call_26_1 = operator_delete@plt(local_30);
@@ -324,6 +385,152 @@ public:
         }
         return x0;
         // 0x5ce08c..0x5ce3fc: 220 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 50 basic blocks (4 unwind)
+    }
+
+    // helper @ 0x5ce404 (2168 bytes, 542 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto PennyPerkGridIsYoursProperties_buildSymbols_0x5ce404(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a188));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x188) = call_1_1;
+            auto call_1_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_1_1->vfunc_8("PennyPerkGridIsYoursProperties", call_1_2, &PennyPerkGridIsYoursProperties_construct_0x5cdfd0);
+            PennyPerkGridIsYoursProperties_registerClass_0x5ce08c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x188));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x188));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x188) = call_3_1;
+            auto call_3_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_3_1->vfunc_8("PennyPerkGridIsYoursProperties", call_3_2, &PennyPerkGridIsYoursProperties_construct_0x5cdfd0);
+            PennyPerkGridIsYoursProperties_registerClass_0x5ce08c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x188));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "PennyPerkProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_30 = "SpawnCount";
+        local_30 = 20;
+        local_40 = 0;
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        local_10 = 32;
+        *(__int128*)(&local_0) = *(__int128*)("std::vector<int>");
+        std::string sso_10 = "std::vector<int>";
+        auto call_6_2 = sub_5cfcd0(arg0, &sso_10);
+        arg0->vfunc_13(arg1, &local_30, 184, call_6_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_10_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_10_1);
+        *(uint8_t*)((char*)(call_10_1) + 0x18) = 0;
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        local_10 = 32;
+        *(__int128*)(&local_11) = *(__int128*)(&local_0);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_10_1) + 0x10) = *(int64_t*)((char*)("TimesBetweenApplications") + 0x10);
+        *(__int128*)(call_10_1) = *(__int128*)("TimesBetweenApplications");
+        auto call_10_2 = sub_5cfcd0(arg0, &local_10);
+        arg0->vfunc_13(arg1, &local_30, 208, call_10_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_30 = "MinColumnToTarget";
+        auto vcall_14_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_30, 232, vcall_14_1);
+        sso_30 = "MaxColumnToTarget";
+        auto vcall_16_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_30, 236, vcall_16_1);
+        sso_30 = "GridTypeToSpawn";
+        auto vcall_18_1 = arg0->vfunc_7(4, 1);
+        auto vcall_18_2 = arg0->vfunc_10(0, vcall_18_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 240, vcall_18_2);
+        sso_30 = "SortingMethod";
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        auto call_20_1 = operator_new@plt(32);
+        local_20 = (int64_t)(call_20_1);
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)((char*)(call_20_1) + 0xa) = *(__int128*)((char*)("BoardLocationSortingMethod") + 0xa);
+        *(__int128*)(call_20_1) = *(__int128*)("BoardLocationSortingMethod");
+        *(uint8_t*)((char*)(call_20_1) + 0x1a) = 0;
+        auto call_20_2 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 264, call_20_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_30 = "PerkWarning";
+        auto vcall_24_1 = arg0->vfunc_7(4, 1);
+        auto vcall_24_2 = arg0->vfunc_10(0, vcall_24_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 272, vcall_24_2);
+        sso_30 = "SpawnEffectAnimID";
+        auto vcall_26_1 = arg0->vfunc_7(4, 1);
+        auto vcall_26_2 = arg0->vfunc_10(0, vcall_26_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 296, vcall_26_2);
+        sso_30 = "SpawnEffectAnimToPlay";
+        auto vcall_28_1 = arg0->vfunc_7(4, 1);
+        auto vcall_28_2 = arg0->vfunc_10(0, vcall_28_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 320, vcall_28_2);
+        auto call_30_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_30_1);
+        *(uint8_t*)((char*)(call_30_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_30_1) + 0x10) = *(int64_t*)((char*)("SpawnEffectResourceGroup") + 0x10);
+        *(__int128*)(&local_30) = *(__int128*)(&local_0);
+        *(__int128*)(call_30_1) = *(__int128*)("SpawnEffectResourceGroup");
+        auto vcall_30_2 = arg0->vfunc_7(4, 1);
+        auto vcall_30_3 = arg0->vfunc_10(0, vcall_30_2, 0);
+        arg0->vfunc_13(arg1, &local_30, 344, vcall_30_3);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_30 = "GridBlockingTypes";
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        auto call_32_1 = operator_new@plt(48);
+        local_20 = (int64_t)(call_32_1);
+        *(uint8_t*)((char*)(call_32_1) + 0x20) = 0;
+        *(__int128*)(&local_10) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_32_1) = *(__int128*)("std::vector<BoardEntityTypeFlag>");
+        *(__int128*)((char*)(call_32_1) + 0x10) = *(__int128*)((char*)("std::vector<BoardEntityTypeFlag>") + 0x10);
+        auto call_32_2 = sub_5d0188(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 368, call_32_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        auto call_36_1 = operator_new@plt(48);
+        local_40 = (int64_t)(call_36_1);
+        *(__int128*)(&local_30) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
+        *(int64_t*)((char*)(call_36_1) + 0x1d) = *(int64_t*)((char*)("AllowBlockingTypesAsFallbackLocations") + 0x1d);
+        *(__int128*)(call_36_1) = *(__int128*)("AllowBlockingTypesAsFallbackLocations");
+        *(__int128*)((char*)(call_36_1) + 0x10) = *(__int128*)((char*)("AllowBlockingTypesAsFallbackLocations") + 0x10);
+        *(uint8_t*)((char*)(call_36_1) + 0x25) = 0;
+        auto vcall_36_2 = arg0->vfunc_7(3, 1);
+        auto vcall_36_3 = arg0->vfunc_13(arg1, &local_30, 392, vcall_36_2);
+        x0 = (int64_t)(vcall_36_3);
+        if (((local_30) & 1) != 0) {
+            auto call_37_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_37_1);
+        }
+        return x0;
+        // 0x5ce404..0x5cec7c: 542 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 60 basic blocks (12 unwind)
     }
 
     // helper @ 0x5cee5c (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
@@ -357,21 +564,22 @@ public:
         // 0x5cee5c..0x5cef24: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1373a48 (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
-    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1373a48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d40));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2591d40) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("PennyPerkProperties", call_1_2, g_data_0x1373b18);
-            sub_1373b80();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d40));
+    // helper @ 0x5d0188 (212 bytes, 53 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto sub_5d0188(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_BoardEntityTypeFlag;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
         }
-        return x0;
-        // 0x1373a48..0x1373ab0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        return x19;
+        // 0x5d0188..0x5d025c: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x2377fa0) ---

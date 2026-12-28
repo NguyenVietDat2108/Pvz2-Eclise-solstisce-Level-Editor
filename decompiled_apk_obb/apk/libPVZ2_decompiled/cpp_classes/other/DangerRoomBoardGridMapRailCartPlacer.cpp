@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomBoardGridMapRailCartPlacer | VTable: 0x24915e8 (23 virtual slots) | type_info 0x24916a0
+// Class: DangerRoomBoardGridMapRailCartPlacer | VTable: 0x24915e8 (23 virtual slots) | type_info 0x24916a0 | sizeof: 0x70 (112 bytes)
 // C++ name: DangerRoomBoardGridMapRailCartPlacer
 // Inheritance (RTTI primary bases): DangerRoomBoardGridMapRailCartPlacer -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,16 +8,17 @@
 
 class DangerRoomBoardGridMapRailCartPlacer : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (9 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_28; // +0x28
-    int64_t ptr_30; // +0x30
-    int64_t ptr_38; // +0x38
-    int64_t ptr_40; // +0x40
-    int64_t ptr_48; // +0x48
-    int64_t ptr_58; // +0x58
-    int64_t ptr_60; // +0x60
+    // Member Fields (10 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    void* RailcartType; // +0x28 (DangerRoomBoardGridMapRailCartPlacer :: std::string, default="")
+    uint64_t RailcartType_size; // +0x30 (DangerRoomBoardGridMapRailCartPlacer::RailcartType.__size_ :: uint64_t)
+    char* RailcartType_data; // +0x38 (DangerRoomBoardGridMapRailCartPlacer::RailcartType.__data_ :: char*)
+    int64_t GridMaps; // +0x40 (DangerRoomBoardGridMapRailCartPlacer :: std::vector<RtWeakPtr<BoardGridMapProps>>, default=[])
+    int64_t GridMaps_end; // +0x48 (DangerRoomBoardGridMapRailCartPlacer::GridMaps.__end_ :: int64_t)
+    int64_t CanPlaceOnGridTypes; // +0x58 (DangerRoomBoardGridMapRailCartPlacer :: std::vector<DangerRoomBoardGridType>, default=[])
+    int64_t CanPlaceOnGridTypes_end; // +0x60 (DangerRoomBoardGridMapRailCartPlacer::CanPlaceOnGridTypes.__end_ :: int64_t)
 
     // vtable[0] @ 0x10c1cc0 (104 bytes, 26 instructions)
     // strings: ["DangerRoomBoardGridMapRailCartPlacer"]
@@ -26,11 +27,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258a508));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258a508) = call_1_1;
-            auto call_1_2 = sub_1315e98();
-            call_1_1->vfunc_8("DangerRoomBoardGridMapRailCartPlacer", call_1_2, g_data_0x10c1d28);
-            sub_10c1d90();
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomBoardGridMapRailCartPlacer", call_1_2, &DangerRoomBoardGridMapRailCartPlacer_construct_0x10c1d28);
+            DangerRoomBoardGridMapRailCartPlacer_registerClass_0x10c1d90();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258a508));
         }
         return x0;
@@ -49,34 +50,34 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomBoardGridMapRailCartPlacer;
-        x0 = (int64_t)(this->ptr_58);
+        x0 = (int64_t)(this->CanPlaceOnGridTypes);
         if (x0 != 0) {
-            this->ptr_60 = x0;
+            this->CanPlaceOnGridTypes_end = x0;
             operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_40);
+        x21 = (int64_t)(this->GridMaps);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_48);
+            x20 = (int64_t)(this->GridMaps_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_40);
+                x0 = (int64_t)(this->GridMaps);
                 goto loc_10c3098;
             }
             x0 = (int64_t)(x21);
             loc_10c3098:
-            this->ptr_48 = x21;
+            this->GridMaps_end = x21;
             operator_delete@plt(x0);
         }
-        if (((this->u8_28) & 1) != 0) {
-            operator_delete@plt(this->ptr_38);
+        if (((this->RailcartType) & 1) != 0) {
+            operator_delete@plt(this->RailcartType_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -86,12 +87,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_10c3100;
             }
             x0 = (int64_t)(x20);
             loc_10c3100:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -156,11 +157,11 @@ public:
         uint32_t nzcv = 0;
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x27 = 0, x28 = 0;
         int64_t local_8 = 0;
-        sub_873ddc((this + 88));
-        auto call_0_2 = sub_1557fc0(*(int64_t*)((char*)(arg1) + 0x8), ((uint64_t)((this->ptr_48 - this->ptr_40)) >> 3));
+        sub_873ddc(&this->CanPlaceOnGridTypes);
+        auto call_0_2 = sub_1557fc0(*(int64_t*)((char*)(arg1) + 0x8), ((uint64_t)((this->GridMaps_end - this->GridMaps)) >> 3));
         x21 = (int64_t)(call_0_5);
         x22 = (int64_t)(this);
-        x20 = (int64_t)RtWeakPtr_Resolve((this->ptr_40 + (((int64_t)(int32_t)(((int32_t)(((int32_t)(call_0_2)))))) << 3)));
+        x20 = (int64_t)RtWeakPtr_Resolve((this->GridMaps + (((int64_t)(int32_t)(((int32_t)(((int32_t)(call_0_2)))))) << 3)));
         RtWeakPtr_InitNull_0x14d90dc(sp);
         RtWeakPtr_CopyAssign_0x14d920c(sp, &local_8);
         sub_10ee858(*(int64_t*)((char*)(arg1) + 0x18), 8, this, sp);
@@ -278,7 +279,7 @@ public:
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_20 = 0, local_40 = 0, local_50 = 0, local_70 = 0, local_8 = 0;
         auto call_0_1 = sub_ce4d8c(this);
-        auto call_0_2 = sub_1085750();
+        auto call_0_2 = RailcartSubSystem_getRtClass_0x1085750();
         auto call_0_3 = sub_aab864(call_0_1, call_0_2);
         sub_10c23ec(this, /* sret_x8= */ &local_8);
         sub_1085578(call_0_3, &local_8);
@@ -332,7 +333,7 @@ public:
             if (((uint64_t)(x9) >> 1) != 0) goto loc_10c265c;
             goto loc_10c26f0;
         }
-        if (this->ptr_30 != 0) {
+        if (this->RailcartType_size != 0) {
             loc_10c265c:
             x22 = (int64_t)(*(int64_t*)(&g_data_0x256a198));
             if (x22 == 0) {
@@ -363,18 +364,18 @@ public:
             x0 = (int64_t)(call_10_1);
         }
         loc_10c26f0:
-        x8 = (int64_t)(this->ptr_40);
-        if (this->ptr_48 != x8) {
+        x8 = (int64_t)(this->GridMaps);
+        if (x8_end != x8) {
             x21 = 0;
             x22 = 0;
             do {
                 auto call_13_1 = sub_5d8abc((x8 + x22));
                 x0 = (int64_t)(call_13_1);
                 if (((x0) & 1) == 0) goto loc_10c2750;
-                x8 = (int64_t)(this->ptr_40);
+                x8 = (int64_t)(this->GridMaps);
                 x21 = (int64_t)((x21 + 1));
                 x22 = (int64_t)((x22 + 8));
-            } while ((uint64_t)(((int64_t)((this->ptr_48 - x8)) >> 3)) > (uint64_t)(x21));
+            } while ((uint64_t)(((int64_t)((x8_end - x8)) >> 3)) > (uint64_t)(x21));
         }
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x18) = 0;
@@ -403,10 +404,10 @@ public:
                 if (this != 0) goto loc_10c2840;
                 goto loc_10c2850;
             }
-            auto call_31_1 = operator_new@plt(((this + 16) & 0xfffffffffffffff0));
+            auto call_31_1 = operator_new@plt((&this->ScaledProps & 0xfffffffffffffff0), /* sret_x8= */ &this->ScaledProps);
             *(int64_t*)((char*)(sret_x8) + 0x10) = this;
             *(int64_t*)((char*)(sret_x8) + 0x18) = call_31_1;
-            *(int64_t*)((char*)(sret_x8) + 0x8) = (((this + 16) & 0xfffffffffffffff0) | 1);
+            *(int64_t*)((char*)(sret_x8) + 0x8) = ((&this->ScaledProps & 0xfffffffffffffff0) | 1);
             x20 = (int64_t)(call_31_1);
             loc_10c2840:
             memcpy@plt(x20, x22, this);
@@ -462,48 +463,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6043c4 (288 bytes, 72 instructions, role=helper_d3, classCallers=8)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_6043c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x8 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0;
-        *(int32_t*)(arg0) = ((int32_t)(*(int32_t*)(arg1)));
-        *(int64_t*)((arg0 + 0x8)) = 0;
-        *(int64_t*)((char*)(arg0) + 0x10) = 0;
-        *(int64_t*)((char*)(arg0) + 0x18) = 0;
-        x8 = (int64_t)((arg1 + 0x8));
-        x20 = (int64_t)((arg0 + 0x8));
-        if ((((int32_t)(*(uint8_t*)(x8))) & 1) == 0) {
-            *(int64_t*)((char*)(arg0) + 0x10) = *(int64_t*)((char*)(x8) + 0x10);
-            *(__int128*)(arg0) = *(__int128*)(x8);
-        } else {
-            x22 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x10));
-            if ((uint64_t)(x22) >= (uint64_t)(-16)) goto loc_6044a8;
-            x23 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x18));
-            if ((uint64_t)(x22) < (uint64_t)(23)) {
-                *(uint8_t*)(arg0) = ((int32_t)((x22 << 1)));
-                x24 = (int64_t)((arg0 + 0x1));
-                if (x22 != 0) goto loc_604464;
-                goto loc_604474;
-            }
-            auto call_6_1 = operator_new@plt(((x22 + 16) & 0xfffffffffffffff0));
-            *(int64_t*)((char*)(arg0) + 0x10) = x22;
-            *(int64_t*)((char*)(arg0) + 0x18) = call_6_1;
-            *(int64_t*)((char*)(arg0) + 0x8) = (((x22 + 16) & 0xfffffffffffffff0) | 1);
-            x24 = (int64_t)(call_6_1);
-            loc_604464:
-            memcpy@plt(x24, x23, x22);
-            loc_604474:
-            *(uint8_t*)((char*)(x24) + x22) = 0;
-        }
-        RtWeakPtr_InitNull_0x14d90dc((arg0 + 32));
-        auto call_9_2 = RtWeakPtr_CopyAssign_0x14d920c((arg0 + 32), (arg1 + 32));
-        return call_9_2;
-        loc_6044a8:
-        throw_length_error_0x5ac64c(arg0);
-        // 0x6043c4..0x6044e4: 72 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x822eec (436 bytes, 109 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x822eec (436 bytes, 109 instructions, role=helper_d2, classCallers=6)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_822eec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -715,7 +675,25 @@ public:
         // 0x8748e4..0x874ae4: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa76358 (48 bytes, 12 instructions, role=helper_d1, classCallers=12)
+    // helper @ 0x926550 (212 bytes, 53 instructions, role=helper_d1, classCallers=8)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto sub_926550(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_DangerRoomBoardGridType;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x926550..0x926624: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa76358 (48 bytes, 12 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a76358(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0;
@@ -749,7 +727,33 @@ public:
         // 0xa76388..0xa763b0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1085578 (276 bytes, 69 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x10763c4 (316 bytes, 79 instructions, role=helper_d1, classCallers=5)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto sub_10763c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0, x22 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        sub_161b388(arg1, /* sret_x8= */ &local_8);
+        sub_161b388(&local_8, /* sret_x8= */ &local_20);
+        auto call_0_3 = sub_161b22c(arg0, &local_20);
+        auto vcall_0_4 = arg0->vfunc_10(3, call_0_3, 0);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(vcall_0_4);
+        x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x50));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        auto call_2_1 = operator_new@plt(8);
+        *(int64_t*)(call_2_1) = &vtable_Reflection_RCustomType_TStdVectorManipulator_Sexy_RtWeakPtr_BoardGridMapProps;
+        auto vcall_2_2 = ((auto(*)(...))(x22))(arg0, 2, x20, call_2_1);
+        x19 = (int64_t)(vcall_2_2);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        return x19;
+        // 0x10763c4..0x1076500: 79 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1085578 (276 bytes, 69 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     static auto sub_1085578(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -786,45 +790,40 @@ public:
         // 0x1085578..0x108568c: 69 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1085750 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_1085750(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x10c1c58 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto DangerRoomBoardGridMapRailCartPlacer_getRtClass_0x10c1c58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589b38));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258a508));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2589b38) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("RailcartSubSystem", call_1_2, g_data_0x1085820);
-            sub_1085860();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589b38));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258a508) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomBoardGridMapRailCartPlacer", call_1_2, &DangerRoomBoardGridMapRailCartPlacer_construct_0x10c1d28);
+            DangerRoomBoardGridMapRailCartPlacer_registerClass_0x10c1d90();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258a508));
         }
         return x0;
-        // 0x1085750..0x10857b8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x10c1c58..0x10c1cc0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1085860 (196 bytes, 49 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_1085860(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "RailcartSubSystem";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x10859e4, 64, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1085860..0x1085924: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0x10c1d28 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto DangerRoomBoardGridMapRailCartPlacer_construct_0x10c1d28(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(112);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomBoardGridMapRailCartPlacer;
+        memset@plt((call_0_1 + 40), 0, 72);
+        return call_0_1;
+        // 0x10c1d28..0x10c1d90: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
-    // helper @ 0x10c1d90 (228 bytes, 57 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x10c1d90 (228 bytes, 57 instructions, role=register, classCallers=1)
     // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
-    static auto sub_10c1d90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomBoardGridMapRailCartPlacer_registerClass_0x10c1d90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -841,7 +840,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomBoardGridMapRailCartPlacer");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("DangerRoomBoardGridMapRailCartPlacer") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x24) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10c1e7c, 112, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomBoardGridMapRailCartPlacer_buildSymbols_0x10c1e7c, 112, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -851,6 +850,91 @@ public:
         }
         return x0;
         // 0x10c1d90..0x10c1e74: 57 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10c1e7c (964 bytes, 241 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto DangerRoomBoardGridMapRailCartPlacer_buildSymbols_0x10c1e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258a508));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x508) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomBoardGridMapRailCartPlacer", call_1_2, &DangerRoomBoardGridMapRailCartPlacer_construct_0x10c1d28);
+            DangerRoomBoardGridMapRailCartPlacer_registerClass_0x10c1d90();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x508));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x508));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x508) = call_3_1;
+            auto call_3_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_3_1->vfunc_8("DangerRoomBoardGridMapRailCartPlacer", call_3_2, &DangerRoomBoardGridMapRailCartPlacer_construct_0x10c1d28);
+            DangerRoomBoardGridMapRailCartPlacer_registerClass_0x10c1d90();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x508));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_4_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_20);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_20 = "RailcartType";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &sso_20, 40, vcall_6_3);
+        local_20 = 0;
+        local_30 = 0;
+        local_20 = 16;
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_8_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_8_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8fba0: i32x4={49, 0, 41, 0} */;
+        *(__int128*)((char*)(call_8_1) + 0x19) = *(__int128*)((char*)("std::vector<RtWeakPtr<BoardGridMapProps>>") + 0x19);
+        *(__int128*)(call_8_1) = *(__int128*)("std::vector<RtWeakPtr<BoardGridMapProps>>");
+        *(__int128*)((char*)(call_8_1) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<BoardGridMapProps>>") + 0x10);
+        *(uint8_t*)((char*)(call_8_1) + 0x29) = 0;
+        auto call_8_2 = sub_10763c4(arg0, sp);
+        arg0->vfunc_13(arg1, &local_20, 64, call_8_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "CanPlaceOnGridTypes";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_12_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_12_1);
+        *(int32_t*)((char*)(call_12_1) + 0x20) = ((int32_t)(0x3e657079 /* 0.22406186f */));
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8dfa0: i32x4={49, 0, 36, 0} */;
+        *(__int128*)(call_12_1) = *(__int128*)("std::vector<DangerRoomBoardGridType>");
+        *(__int128*)((char*)(call_12_1) + 0x10) = *(__int128*)((char*)("std::vector<DangerRoomBoardGridType>") + 0x10);
+        *(uint8_t*)((char*)(call_12_1) + 0x24) = 0;
+        auto call_12_2 = sub_926550(arg0, sp);
+        auto vcall_12_3 = arg0->vfunc_13(arg1, &sso_20, 88, call_12_2);
+        x0 = (int64_t)(vcall_12_3);
+        if (((local_0) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_13_1);
+        }
+        return x0;
+        // 0x10c1e7c..0x10c2240: 241 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (2 unwind)
     }
 
     // helper @ 0x10c23ec (548 bytes, 137 instructions, role=helper_d1, classCallers=1)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BoardEntityScalingManager | VTable: 0x248eb70 (4 virtual slots) | type_info 0x248ebe0
+// Class: BoardEntityScalingManager | VTable: 0x248eb70 (4 virtual slots) | type_info 0x248ebe0 | sizeof: 0x28 (40 bytes)
 // C++ name: BoardEntityScalingManager
 // Inheritance (RTTI primary bases): BoardEntityScalingManager -> N4Sexy13LazySingletonI25BoardEntityScalingManagerEE
 // Output group: other
@@ -44,11 +44,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2589d68) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("BoardEntityScalingManager", call_1_2, g_data_0x109492c);
-            sub_10949b0();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("BoardEntityScalingManager", call_1_2, &BoardEntityScalingManager_construct_0x109492c);
+            BoardEntityScalingManager_registerClass_0x10949b0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
         }
         return x0;
@@ -56,9 +56,59 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x10949b0 (1160 bytes, 290 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x10947f4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10949b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto BoardEntityScalingManager_getRtClass_0x10947f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589d68) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("BoardEntityScalingManager", call_1_2, &BoardEntityScalingManager_construct_0x109492c);
+            BoardEntityScalingManager_registerClass_0x10949b0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        }
+        return x0;
+        // 0x10947f4..0x109485c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10948c4 (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto BoardEntityScalingManager_0x8_vfunc_0_0x10948c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589d68) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("BoardEntityScalingManager", call_1_2, &BoardEntityScalingManager_construct_0x109492c);
+            BoardEntityScalingManager_registerClass_0x10949b0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        }
+        return x0;
+        // 0x10948c4..0x109492c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x109492c (132 bytes, 33 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto BoardEntityScalingManager_construct_0x109492c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        *(int64_t*)(call_0_1) = &vtable_Sexy_LazySingleton_BoardEntityScalingManager;
+        *(int64_t*)(&g_data_0x2569d00) = call_0_1;
+        Sexy_RtObject_InitVtable_0x1639f68((call_0_1 + 0x8));
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>(&vtable_BoardEntityScalingManager), 1, (&vtable_BoardEntityScalingManager + 64));
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(__int128*)(call_0_1) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0x109492c..0x10949b0: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10949b0 (1160 bytes, 290 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto BoardEntityScalingManager_registerClass_0x10949b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_8 = 0;
@@ -207,7 +257,7 @@ public:
                 *(__int128*)((char*)(call_33_1) + 0x9) = *(__int128*)((char*)("BoardEntityScalingManager") + 0x9);
                 *(__int128*)(call_33_1) = *(__int128*)("BoardEntityScalingManager");
                 *(uint8_t*)((char*)(call_33_1) + 0x19) = 0;
-                auto vcall_33_2 = x19->vfunc_5(&local_20, g_data_0x1094e48, 40, 0);
+                auto vcall_33_2 = x19->vfunc_5(&local_20, &BoardEntityScalingManager_buildSymbols_0x1094e48, 40, 0);
                 x0 = (int64_t)(vcall_33_2);
                 if (((local_20) & 1) != 0) {
                     auto call_34_1 = operator_delete@plt(local_30);
@@ -217,6 +267,63 @@ public:
         }
         return x0;
         // 0x10949b0..0x1094e38: 290 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 60 basic blocks (6 unwind)
+    }
+
+    // helper @ 0x1094e40 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto BoardEntityScalingManager_0x8_vfunc_1_0x1094e40(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x1094e40..0x1094e48: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1094e48 (188 bytes, 47 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto BoardEntityScalingManager_buildSymbols_0x1094e48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589d68) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("BoardEntityScalingManager", call_1_2, &BoardEntityScalingManager_construct_0x109492c);
+            BoardEntityScalingManager_registerClass_0x10949b0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        }
+        auto call_2_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_2_1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589d68) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("BoardEntityScalingManager", call_3_2, &BoardEntityScalingManager_construct_0x109492c);
+            auto call_3_4 = BoardEntityScalingManager_registerClass_0x10949b0();
+            x0 = (int64_t)(call_3_4);
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2589d68));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x1094e48..0x1094f04: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1094fb0 (56 bytes, 14 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto BoardEntityScalingManager_0x8_vfunc_2_0x1094fb0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = Sexy_RtObject_vfunc_2_0x163b344(this);
+        *(int64_t*)((char*)(this) - 0x8) = &vtable_Sexy_LazySingleton_BoardEntityScalingManager;
+        *(int64_t*)(&g_data_0x2569d00) = 0;
+        return call_0_1;
+        // 0x1094fb0..0x1094fe8: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1095028 (60 bytes, 15 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto BoardEntityScalingManager_0x8_vfunc_3_0x1095028(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_vfunc_2_0x163b344(this);
+        *(int64_t*)((this - 0x8)) = &vtable_Sexy_LazySingleton_BoardEntityScalingManager;
+        *(int64_t*)(&g_data_0x2569d00) = 0;
+        return operator_delete@plt((this - 0x8));
+        // 0x1095028..0x1095064: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (4 slots of 0x248eb70) ---

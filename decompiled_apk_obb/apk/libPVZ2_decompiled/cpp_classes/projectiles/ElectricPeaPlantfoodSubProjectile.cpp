@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ElectricPeaPlantfoodSubProjectile | VTable: 0x246ef18 (53 virtual slots) | type_info 0x246f0f0
+// Class: ElectricPeaPlantfoodSubProjectile | VTable: 0x246ef18 (53 virtual slots) | type_info 0x246f0f0 | sizeof: 0x1a0 (416 bytes)
 // C++ name: ElectricPeaPlantfoodSubProjectile
 // Inheritance (RTTI primary bases): ElectricPeaPlantfoodSubProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,16 +9,59 @@
 
 class ElectricPeaPlantfoodSubProjectile : public Projectile {
 public:
-    // Member Fields (9 RtClass / accessed offsets):
+    // Member Fields (52 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    float f32_90; // +0x90
-    float f32_94; // +0x94
-    float f32_98; // +0x98
-    double f64_180; // +0x180
-    float f32_184; // +0x184
-    float f32_188; // +0x188
-    float f32_194; // +0x194
-    float f32_198; // +0x198
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity_mY; // +0x94 (Projectile::m_velocity.mY :: float)
+    float m_velocity_mZ; // +0x98 (Projectile::m_velocity.mZ :: float)
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    int64_t m_ignoreTarget; // +0x178 (ElectricPeaPlantfoodSubProjectile :: RtWeakPtr<ref(BoardEntity)>)
+    float m_initialVelocity; // +0x180 (ElectricPeaPlantfoodSubProjectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_initialVelocity_mY; // +0x184 (ElectricPeaPlantfoodSubProjectile::m_initialVelocity.mY :: float)
+    float m_initialVelocity_mZ; // +0x188 (ElectricPeaPlantfoodSubProjectile::m_initialVelocity.mZ :: float)
+    float m_finalVelocity; // +0x18c (ElectricPeaPlantfoodSubProjectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_finalVelocity_mZ; // +0x194 (ElectricPeaPlantfoodSubProjectile::m_finalVelocity.mZ :: float)
+    float m_tweenAmount; // +0x198 (ElectricPeaPlantfoodSubProjectile :: float)
 
     // vtable[0] @ 0xf4ffb0 (104 bytes, 26 instructions)
     // strings: ["ElectricPeaPlantfoodSubProjectile"]
@@ -27,11 +70,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587578));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587578) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("ElectricPeaPlantfoodSubProjectile", call_1_2, g_data_0xf50018);
-            sub_f50090();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("ElectricPeaPlantfoodSubProjectile", call_1_2, &ElectricPeaPlantfoodSubProjectile_construct_0xf50018);
+            ElectricPeaPlantfoodSubProjectile_registerClass_0xf50090();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587578));
         }
         return x0;
@@ -50,7 +93,7 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ElectricPeaPlantfoodSubProjectile;
         this->ptr_10 = (&vtable_ElectricPeaPlantfoodSubProjectile + 456);
-        RtWeakPtr_Reset_0x14d9154((this + 376));
+        RtWeakPtr_Reset_0x14d9154(&this->m_ignoreTarget);
         return Projectile_vfunc_2_0xc9cd10(this);
         // 0x101fbd4..0x101fc14: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -60,7 +103,7 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_ElectricPeaPlantfoodSubProjectile;
         this->ptr_10 = (&vtable_ElectricPeaPlantfoodSubProjectile + 456);
-        RtWeakPtr_Reset_0x14d9154((this + 376));
+        RtWeakPtr_Reset_0x14d9154(&this->m_ignoreTarget);
         Projectile_vfunc_2_0xc9cd10(this);
         return operator_delete@plt(this);
         // 0x101fc14..0x101fc5c: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -76,22 +119,21 @@ public:
         auto call_0_1 = sub_7e04c0(this);
         x20 = (int64_t)(call_0_1);
         ElectricPeaPlantfoodSubProps* cast_vcall_2_1 = rt_dynamic_cast<ElectricPeaPlantfoodSubProps>((void*)(x20));
-        nzcv = arm64_fcmp_nzcv(this->f32_198, *(float*)((char*)cast_vcall_2_1 + 0x284)); // 0xf50618
+        nzcv = arm64_fcmp_nzcv(this->m_tweenAmount, cast_vcall_2_1->SlowDownTime); // 0xf50618
         x0 = (int64_t)((cast_vcall_2_1 != nullptr));
-        s8 = (float)(*(float*)((char*)cast_vcall_2_1 + 0x284));
-        s9 = (float)(this->f32_198);
+        s8 = (float)(cast_vcall_2_1->SlowDownTime);
+        s9 = (float)(this->m_tweenAmount);
         if (s9 < *(float*)((char*)(((((x0) & 1) != 0) ? x20 : 0)) + 0x284)) {
             x20 = (int64_t)TimeMgr::GetInstance();
             nzcv = arm64_fcmp_nzcv((s9 + ((TimeMgr*)(x20))->m_deltaTime), s8); // 0xf5066c
             s0 = (float)((((s9 + ((TimeMgr*)(x20))->m_deltaTime) > s8) ? s8 : (s9 + ((TimeMgr*)(x20))->m_deltaTime))); // 0xf50670
-            this->f32_198 = s0;
-            double fv5_1 = simd_pack_f32x2((*(float*)((this + 396)) - this->f32_180), (*(float*)((char*)((this + 396)) + 0x4) - this->f32_184));
-            double fv5_2 = simd_pack_f32x2(((*(float*)((this + 396)) - this->f32_180) * (s0 / s8)), ((*(float*)((char*)((this + 396)) + 0x4) - this->f32_184) * (s0 / s8)));
-            float vl5_3_x = (this->f32_180 + ((*(float*)((this + 396)) - this->f32_180) * (s0 / s8)));
-            float vl5_4_y = (this->f32_184 + ((*(float*)((char*)((this + 396)) + 0x4) - this->f32_184) * (s0 / s8)));
-            this->f32_90 = vl5_3_x;
-            this->f32_94 = vl5_4_y;
-            this->f32_98 = (this->f32_188 + ((s0 / s8) * (this->f32_194 - this->f32_188)));
+            this->m_tweenAmount = s0;
+            float vl5_1_y = (*(float*)((char*)(&this->m_finalVelocity) + 0x4) - this->m_initialVelocity_mY);
+            float vl5_2_x = ((*(float*)(&this->m_finalVelocity) - this->m_initialVelocity) * (s0 / s8));
+            double fv5_3 = simd_pack_f32x2((this->m_initialVelocity + vl5_2_x), (this->m_initialVelocity_mY + (vl5_1_y * (s0 / s8))));
+            this->m_velocity = (this->m_initialVelocity + vl5_2_x);
+            this->m_velocity_mY = (this->m_initialVelocity_mY + (vl5_1_y * (s0 / s8)));
+            this->m_velocity_mZ = (this->m_initialVelocity_mZ + ((s0 / s8) * (this->m_finalVelocity_mZ - this->m_initialVelocity_mZ)));
         }
         return x0;
         // 0xf5058c..0xf506bc: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -103,7 +145,7 @@ public:
         int64_t x0 = 0;
         RtWeakPtr_InitNull_0x14d90dc(sp);
         RtWeakPtr_CopyAssign_0x14d920c(sp, (arg1 + 8));
-        auto call_0_3 = sub_5ab660(sp, (this + 376));
+        auto call_0_3 = sub_5ab660(sp, &this->m_ignoreTarget);
         RtWeakPtr_Reset_0x14d9154(sp);
         if ((((int32_t)(((int32_t)(call_0_3)))) & 1) != 0) {
             x0 = 0;
@@ -116,39 +158,41 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf4fbe0 (224 bytes, 56 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xf4ff48 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f4fbe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("ElectricPeaPlantfoodSubProps") + 0xc);
-                *(__int128*)(call_2_1) = *(__int128*)("ElectricPeaPlantfoodSubProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xf4fcc8, 648, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto ElectricPeaPlantfoodSubProjectile_getRtClass_0xf4ff48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587578));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587578) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("ElectricPeaPlantfoodSubProjectile", call_1_2, &ElectricPeaPlantfoodSubProjectile_construct_0xf50018);
+            ElectricPeaPlantfoodSubProjectile_registerClass_0xf50090();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587578));
         }
         return x0;
-        // 0xf4fbe0..0xf4fcc0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf4ff48..0xf4ffb0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf50090 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xf50018 (120 bytes, 30 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f50090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto ElectricPeaPlantfoodSubProjectile_construct_0xf50018(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_ElectricPeaPlantfoodSubProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_ElectricPeaPlantfoodSubProjectile + 456);
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 376));
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x188) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x190) = 0;
+        return call_0_1;
+        // 0xf50018..0xf50090: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xf50090 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto ElectricPeaPlantfoodSubProjectile_registerClass_0xf50090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -165,7 +209,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("ElectricPeaPlantfoodSubProjectile");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ElectricPeaPlantfoodSubProjectile") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x21) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xf50178, 416, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ElectricPeaPlantfoodSubProjectile_buildSymbols_0xf50178, 416, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -175,6 +219,135 @@ public:
         }
         return x0;
         // 0xf50090..0xf50170: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf50178 (1044 bytes, 261 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto ElectricPeaPlantfoodSubProjectile_buildSymbols_0xf50178(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0, local_9 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587578));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x578) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("ElectricPeaPlantfoodSubProjectile", call_1_2, &ElectricPeaPlantfoodSubProjectile_construct_0xf50018);
+            ElectricPeaPlantfoodSubProjectile_registerClass_0xf50090();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x578));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x578));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x578) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("ElectricPeaPlantfoodSubProjectile", call_3_2, &ElectricPeaPlantfoodSubProjectile_construct_0xf50018);
+            ElectricPeaPlantfoodSubProjectile_registerClass_0xf50090();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x578));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_ignoreTarget";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0xf) = *(int64_t*)((char*)("RtWeakPtr<BoardEntity*>") + 0xf);
+        *(__int128*)(call_6_2) = *(__int128*)("RtWeakPtr<BoardEntity*>");
+        *(uint8_t*)((char*)(call_6_2) + 0x17) = 0;
+        auto call_6_3 = sub_1030524(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 376, call_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 34;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 22;
+        local_30 = 0;
+        local_10 = 0;
+        local_9 = 0x33726f;
+        sso_20 = "m_initialVelocity";
+        auto call_10_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 0x180, call_10_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 22;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 30;
+        local_28 = (int64_t)(*(int64_t*)((char*)("m_finalVelocity") + 0x7));
+        local_30 = 0;
+        local_10 = 0;
+        sso_20 = "m_finalVelocity";
+        local_9 = 0x33726f;
+        auto call_14_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 396, call_14_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "m_tweenAmount";
+        auto vcall_18_1 = arg0->vfunc_7(8, 4);
+        auto vcall_18_2 = arg0->vfunc_13(arg1, &sso_20, 408, vcall_18_1);
+        x0 = (int64_t)(vcall_18_2);
+        return x0;
+        // 0xf50178..0xf5058c: 261 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 33 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x101fc5c (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto ElectricPeaPlantfoodSubProjectile_0x10_vfunc_0_0x101fc5c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_ElectricPeaPlantfoodSubProjectile;
+        this->vtable = (&vtable_ElectricPeaPlantfoodSubProjectile + 456);
+        RtWeakPtr_Reset_0x14d9154((this + 360));
+        return Projectile_vfunc_2_0xc9cd10((this - 0x10));
+        // 0x101fc5c..0x101fc9c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101fc9c (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto ElectricPeaPlantfoodSubProjectile_0x10_vfunc_1_0x101fc9c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_ElectricPeaPlantfoodSubProjectile;
+        this->vtable = (&vtable_ElectricPeaPlantfoodSubProjectile + 456);
+        RtWeakPtr_Reset_0x14d9154((this + 360));
+        Projectile_vfunc_2_0xc9cd10((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0x101fc9c..0x101fce4: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1030524 (288 bytes, 72 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_1030524(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0, x22 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        sub_161b388(arg1, /* sret_x8= */ &local_8);
+        sub_161b238(&local_8, /* sret_x8= */ &local_20);
+        auto call_0_3 = sub_161b22c(arg0, &local_20);
+        auto vcall_0_4 = arg0->vfunc_8(1, call_0_3, 0);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(vcall_0_4);
+        x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x50));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        auto vcall_2_1 = ((auto(*)(...))(x22))(arg0, 3, x20, 0);
+        x19 = (int64_t)(vcall_2_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        return x19;
+        // 0x1030524..0x1030644: 72 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x246ef18) ---

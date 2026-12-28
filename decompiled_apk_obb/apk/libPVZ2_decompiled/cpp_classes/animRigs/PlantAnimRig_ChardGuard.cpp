@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAnimRig_ChardGuard | VTable: 0x243bbd8 (68 virtual slots) | type_info 0x2457280
+// Class: PlantAnimRig_ChardGuard | VTable: 0x243bbd8 (68 virtual slots) | type_info 0x2457280 | sizeof: 0x440 (1088 bytes)
 // C++ name: PlantAnimRig_ChardGuard
 // Inheritance (RTTI primary bases): PlantAnimRig_ChardGuard -> PlantAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,12 +9,41 @@
 
 class PlantAnimRig_ChardGuard : public PlantAnimRig {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
+    // Member Fields (34 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int32_t i32_24c; // +0x24c
-    int32_t i32_424; // +0x424
-    uint8_t u8_428; // +0x428
-    int64_t ptr_438; // +0x438
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_state; // +0x24c (PlantAnimRig :: long)
+    int32_t m_stateAnimsCompleted; // +0x250 (PlantAnimRig :: long)
+    int32_t m_plantFoodPlayCount; // +0x288 (PlantAnimRig :: long)
+    int32_t m_currentDamageStateIndex; // +0x28c (PlantAnimRig :: long)
+    int64_t m_onPlantFoodMainStarted; // +0x2f8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainLooped; // +0x350 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainEnded; // +0x3a8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_customizableLayers; // +0x400 (PlantAnimRig :: std::vector<PlantCustomLayers>, default=[])
+    uint64_t m_props; // +0x418 (PlantAnimRig :: RtWeakPtr<PlantAnimRigPropertySheet>)
+    int32_t m_tier; // +0x420 (PlantAnimRig :: long, default=0)
+    int32_t m_leafCount; // +0x424 (PlantAnimRig_ChardGuard :: long, default=3)
+    void* m_lastPlayedIdleAnim; // +0x428 (PlantAnimRig_ChardGuard :: std::string, default="")
+    char* m_lastPlayedIdleAnim_data; // +0x438 (PlantAnimRig_ChardGuard::m_lastPlayedIdleAnim.__data_ :: char*)
 
     // vtable[0] @ 0xe768f0 (104 bytes, 26 instructions)
     // strings: ["PlantAnimRig_ChardGuard"]
@@ -23,11 +52,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586778));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586778) = call_1_1;
-            auto call_1_2 = sub_5c47c0();
-            call_1_1->vfunc_8("PlantAnimRig_ChardGuard", call_1_2, g_data_0xe76958);
-            sub_e769c4();
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_ChardGuard", call_1_2, &PlantAnimRig_ChardGuard_construct_0xe76958);
+            PlantAnimRig_ChardGuard_registerClass_0xe769c4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586778));
         }
         return x0;
@@ -46,8 +75,8 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PlantAnimRig_ChardGuard;
         this->ptr_10 = (&vtable_PlantAnimRig_ChardGuard + 576);
-        if (((this->u8_428) & 1) != 0) {
-            operator_delete@plt(this->ptr_438);
+        if (((this->m_lastPlayedIdleAnim) & 1) != 0) {
+            operator_delete@plt(this->m_lastPlayedIdleAnim_data);
         }
         return PlantAnimRig_vfunc_2_0x5c572c(this);
         // 0x1016760..0x10167a8: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -58,8 +87,8 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PlantAnimRig_ChardGuard;
         this->ptr_10 = (&vtable_PlantAnimRig_ChardGuard + 576);
-        if (((this->u8_428) & 1) != 0) {
-            operator_delete@plt(this->ptr_438);
+        if (((this->m_lastPlayedIdleAnim) & 1) != 0) {
+            operator_delete@plt(this->m_lastPlayedIdleAnim_data);
         }
         PlantAnimRig_vfunc_2_0x5c572c(this);
         return operator_delete@plt(this);
@@ -69,7 +98,7 @@ public:
     // vtable[33] @ 0xe77164 (24 bytes, 6 instructions)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     virtual auto vfunc_33(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        if (((int32_t)(this->i32_24c)) == 1) {
+        if (((int32_t)(this->m_state)) == 1) {
             return sub_e76d9c();
         }
         return 1;
@@ -126,7 +155,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe2e5bc (608 bytes, 152 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0xe2e5bc (608 bytes, 152 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     static auto sub_e2e5bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0, x25 = 0, x26 = 0;
@@ -251,9 +280,41 @@ public:
         // 0xe2e5bc..0xe2e81c: 152 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 41 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe769c4 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xe76888 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_e769c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAnimRig_ChardGuard_getRtClass_0xe76888(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586778));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586778) = call_1_1;
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_ChardGuard", call_1_2, &PlantAnimRig_ChardGuard_construct_0xe76958);
+            PlantAnimRig_ChardGuard_registerClass_0xe769c4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586778));
+        }
+        return x0;
+        // 0xe76888..0xe768f0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe76958 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    auto PlantAnimRig_ChardGuard_construct_0xe76958(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(1088);
+        sub_5c5330();
+        *(int64_t*)((char*)(call_0_1) + 0x438) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x430) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x428) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantAnimRig_ChardGuard;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PlantAnimRig_ChardGuard + 576);
+        *(int32_t*)((char*)(call_0_1) + 0x424) = 3;
+        return call_0_1;
+        // 0xe76958..0xe769c4: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe769c4 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantAnimRig_ChardGuard_registerClass_0xe769c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -269,7 +330,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("PlantAnimRig_ChardGuard") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("PlantAnimRig_ChardGuard");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xe76aac, 1088, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PlantAnimRig_ChardGuard_buildSymbols_0xe76aac, 1088, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -281,6 +342,47 @@ public:
         // 0xe769c4..0xe76aa4: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xe76aac (660 bytes, 165 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantAnimRig_ChardGuard_buildSymbols_0xe76aac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586778));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x778) = call_1_1;
+            auto call_1_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_1_1->vfunc_8("PlantAnimRig_ChardGuard", call_1_2, &PlantAnimRig_ChardGuard_construct_0xe76958);
+            PlantAnimRig_ChardGuard_registerClass_0xe769c4();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x778) = call_3_1;
+            auto call_3_2 = PlantAnimRig_getRtClass_0x5c47c0();
+            call_3_1->vfunc_8("PlantAnimRig_ChardGuard", call_3_2, &PlantAnimRig_ChardGuard_construct_0xe76958);
+            PlantAnimRig_ChardGuard_registerClass_0xe769c4();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_lastPlayedIdleAnim";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, sp, 1064, vcall_6_3);
+        sso_0 = "m_leafCount";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 1060, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xe76aac..0xe76d40: 165 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
+    }
+
     // helper @ 0xe76d9c (968 bytes, 242 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     auto sub_e76d9c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -290,7 +392,7 @@ public:
         local_90 = 0;
         local_70 = 0;
         local_68 = 0;
-        std_to_string@plt(this->i32_424, /* sret_x8= */ &local_38);
+        std_to_string@plt(this->m_leafCount, /* sret_x8= */ &local_38);
         auto call_0_2 = sub_757acc(&local_38, 0, "idle_leaves", 11);
         local_60 = (int64_t)(*(int64_t*)((char*)(call_0_2) + 0x10));
         *(__int128*)(&local_50) = *(__int128*)(call_0_2);
@@ -305,7 +407,7 @@ public:
         if (((local_38) & 1) != 0) {
             operator_delete@plt(local_48);
         }
-        std_to_string@plt(this->i32_424, /* sret_x8= */ &local_38);
+        std_to_string@plt(this->m_leafCount, /* sret_x8= */ &local_38);
         auto call_4_2 = sub_757acc(&local_38, 0, "idle2_leaves", 12);
         local_30 = (int64_t)(*(int64_t*)((char*)(call_4_2) + 0x10));
         *(__int128*)(&local_20) = *(__int128*)(call_4_2);
@@ -319,7 +421,7 @@ public:
         if (((local_38) & 1) != 0) {
             operator_delete@plt(local_48);
         }
-        std_to_string@plt(this->i32_424, /* sret_x8= */ &local_38);
+        std_to_string@plt(this->m_leafCount, /* sret_x8= */ &local_38);
         auto call_8_2 = sub_757acc(&local_38, 0, "idle3_leaves", 12);
         local_10 = (int64_t)(*(int64_t*)((char*)(call_8_2) + 0x10));
         *(__int128*)(&local_0) = *(__int128*)(call_8_2);
@@ -333,17 +435,17 @@ public:
         if (((local_38) & 1) != 0) {
             operator_delete@plt(local_48);
         }
-        sub_e2e5bc(&local_68, (this + 1064), /* sret_x8= */ &local_38);
+        sub_e2e5bc(&local_68, &this->m_lastPlayedIdleAnim, /* sret_x8= */ &local_38);
         local_98 = (int64_t)(&vtable_Sexy_Delegate1_std_string_const);
         auto call_12_2 = sub_9dbce4(this, &local_38, 0, &local_98);
-        x20 = (int64_t)((this + 1064));
+        x20 = (int64_t)(&this->m_lastPlayedIdleAnim);
         if (((int32_t)(call_12_2)) != -1) {
             x8 = (int64_t)(&local_38);
             if (x20 != x8) {
                 sub_5afa28(x20, ((((local_38) & 1) == 0) ? (x8 | 1) : local_48), ((((local_38) & 1) == 0) ? ((uint64_t)(local_38) >> 1) : local_40));
             }
-            if (((int32_t)(this->i32_24c)) != 1) {
-                *(double*)((this + 588)) = 5e-324;
+            if (((int32_t)(this->m_state)) != 1) {
+                *(double*)(&this->m_state) = 5e-324;
             }
             x19 = 1;
             if (((local_38) & 1) != 0) {
@@ -382,6 +484,35 @@ public:
         loc_e77038:
         return ((int32_t)x19);
         // 0xe76d9c..0xe77164: 242 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 69 basic blocks (9 unwind)
+    }
+
+    // helper @ 0x1016800 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_ChardGuard_0x10_vfunc_0_0x1016800(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_PlantAnimRig_ChardGuard;
+        this->vtable = (&vtable_PlantAnimRig_ChardGuard + 576);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_418) & 1) != 0) {
+            operator_delete@plt(this->ptr_438);
+        }
+        return PlantAnimRig_vfunc_2_0x5c572c(this);
+        // 0x1016800..0x1016848: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1016848 (80 bytes, 20 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_ChardGuard_0x10_vfunc_1_0x1016848(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_PlantAnimRig_ChardGuard;
+        this->vtable = (&vtable_PlantAnimRig_ChardGuard + 576);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_418) & 1) != 0) {
+            operator_delete@plt(this->ptr_438);
+        }
+        PlantAnimRig_vfunc_2_0x5c572c(this);
+        return operator_delete@plt(this);
+        // 0x1016848..0x1016898: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x243bbd8) ---

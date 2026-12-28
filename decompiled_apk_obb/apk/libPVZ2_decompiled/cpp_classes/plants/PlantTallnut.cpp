@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantTallnut | VTable: 0x2448bb8 (121 virtual slots) | type_info 0x2448fa0
+// Class: PlantTallnut | VTable: 0x2448bb8 (121 virtual slots) | type_info 0x2448fa0 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantTallnut
 // Inheritance (RTTI primary bases): PlantTallnut -> PlantWallnut -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,13 +8,14 @@
 
 class PlantTallnut : public PlantWallnut {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (2 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
+    uint64_t m_shield; // +0x10 (PlantWallnut :: RtWeakPtr<Shield>)
 
     // vtable[0] @ 0xe0863c (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_e0858c(this);
+        return PlantTallnut_getRtClass_0xe0858c(this);
         // 0xe0863c..0xe08640: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -36,36 +37,49 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe0858c (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe0858c (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    auto sub_e0858c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantTallnut_getRtClass_0xe0858c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25860b8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25860b8) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25861f0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x1f0) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantWallnut", call_2_2, g_data_0xe205dc);
-                sub_e20644();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantWallnut", call_2_2, &PlantWallnut_construct_0xe205dc);
+                PlantWallnut_registerClass_0xe20644();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1f0));
             }
-            ((auto(*)(...))(x22))(x19, "PlantTallnut", x2, g_data_0xe086a8);
-            sub_e08720();
+            ((auto(*)(...))(x22))(x19, "PlantTallnut", x2, &PlantTallnut_construct_0xe086a8);
+            PlantTallnut_registerClass_0xe08720();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25860b8));
         }
         return x0;
         // 0xe0858c..0xe0863c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe08720 (204 bytes, 51 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xe086a8 (120 bytes, 30 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e08720(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantTallnut_construct_0xe086a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantWallnut;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 16));
+        *(int64_t*)(call_0_1) = &vtable_PlantTallnut;
+        return call_0_1;
+        // 0xe086a8..0xe08720: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xe08720 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantTallnut_registerClass_0xe08720(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -74,7 +88,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantTallnut";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe087f4, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantTallnut_buildSymbols_0xe087f4, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -82,23 +96,22 @@ public:
         // 0xe08720..0xe087ec: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xe20644 (204 bytes, 51 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0xe087f4 (256 bytes, 64 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e20644(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantWallnut";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe20718, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
+    static auto PlantTallnut_buildSymbols_0xe087f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PlantTallnut_getRtClass_0xe0858c(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantTallnut_getRtClass_0xe0858c();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PlantWallnut";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
         return x0;
-        // 0xe20644..0xe20710: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xe087f4..0xe088f4: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x2448bb8) ---

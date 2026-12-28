@@ -155,6 +155,21 @@ public:
         // 0x1461134..0x146114c: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
+    // helper @ 0x14611d4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto UniverseWorldClusterNavigator_0xb8_vfunc_0_0x14611d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return UniverseWorldClusterNavigator_vfunc_2_0x146114c((this - 184));
+        // 0x14611d4..0x14611dc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1461200 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto UniverseWorldClusterNavigator_0xb8_vfunc_1_0x1461200(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        UniverseWorldClusterNavigator_vfunc_2_0x146114c((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x1461200..0x1461228: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x1461264 (412 bytes, 103 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
     auto sub_1461264(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -196,6 +211,13 @@ public:
         } while (cond_6);
         return x0;
         // 0x1461264..0x1461400: 103 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x146145c (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto UniverseWorldClusterNavigator_0xb8_vfunc_2_0x146145c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x146145c..0x1461460: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (93 slots of 0x24d8bf0) ---

@@ -18,6 +18,71 @@ public:
         // 0xdbfc08..0xdbfc2c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x5f8998 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=14)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    auto ProfilesDialog_0xb8_vfunc_2_0x5f8998(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5f8998..0x5f899c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbc788 (24 bytes, 6 instructions, role=secondary_vtable, classCallers=3)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AlmanacPage_0xb8_vfunc_4_0xdbc788(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(this->ptr_10);
+        x1 = (int64_t)(arg1);
+        if (x0 != 0) {
+            return x0->vfunc_93();
+        }
+        return x0;
+        // 0xdbc788..0xdbc7a0: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbfb78 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=4)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AlmanacPage_0xc0_vfunc_3_0xdbfb78(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xdbfb78..0xdbfb7c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbfb7c (4 bytes, 1 instructions, role=secondary_vtable, classCallers=4)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto AlmanacPage_0xc0_vfunc_4_0xdbfb7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xdbfb7c..0xdbfb80: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbfc2c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto ZombieAlmanacPage_0xb8_vfunc_0_0xdbfc2c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AlmanacPage_vfunc_2_0xdbfb80((this - 184));
+        // 0xdbfc2c..0xdbfc34: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbfc34 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto ZombieAlmanacPage_0xb8_vfunc_1_0xdbfc34(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AlmanacPage_vfunc_2_0xdbfb80((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0xdbfc34..0xdbfc5c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbfc5c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto ZombieAlmanacPage_0xc0_vfunc_0_0xdbfc5c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AlmanacPage_vfunc_2_0xdbfb80((this - 192));
+        // 0xdbfc5c..0xdbfc64: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xdbfc64 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto ZombieAlmanacPage_0xc0_vfunc_1_0xdbfc64(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AlmanacPage_vfunc_2_0xdbfb80((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0xdbfc64..0xdbfc8c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (96 slots of 0x2435838) ---
     //   [0] 0x14cbab4  inherited, implemented by Sexy::Widget; introduced by Sexy::RtObject
     //   [1] 0x14cbc84  inherited, implemented by Sexy::Widget; introduced by Sexy::RtObject

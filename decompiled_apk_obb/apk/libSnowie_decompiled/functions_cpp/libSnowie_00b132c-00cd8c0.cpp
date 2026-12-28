@@ -125,7 +125,7 @@ extern int64_t (*orig_pvz2_0x127b220)(...); // bss 0xd7e38 -> libPVZ2.so+0x127b2
 extern int64_t (*orig_pvz2_0xc4bc48)(...); // bss 0xd7e40 -> libPVZ2.so+0xc4bc48 (sub_c4bc48), detour sub_87458
 extern int64_t (*orig_pvz2_0x127a0bc)(...); // bss 0xd7e48 -> libPVZ2.so+0x127a0bc (sub_127a0bc), detour sub_874f8
 extern int64_t (*orig_pvz2_0x7c9694_PlantFramework_vfunc_67)(...); // bss 0xd7e50 -> libPVZ2.so+0x7c9694 (PlantFramework_vfunc_67_0x7c9694), detour sub_877e8
-extern int64_t (*orig_pvz2_0xabb580)(...); // bss 0xd7e58 -> libPVZ2.so+0xabb580 (sub_abb580), detour sub_8799c
+extern int64_t (*orig_pvz2_0xabb580_Get_ShakeBoard)(...); // bss 0xd7e58 -> libPVZ2.so+0xabb580 (Get_ShakeBoard_0xabb580), detour sub_8799c
 extern int64_t (*orig_pvz2_0xabab44_Board_vfunc_37)(...); // bss 0xd7e70 -> libPVZ2.so+0xabab44 (Board_vfunc_37_0xabab44), detour sub_88ca0
 extern int64_t (*orig_pvz2_0xf68600_PlantSpearmint_vfunc_123)(...); // bss 0xd7e78 -> libPVZ2.so+0xf68600 (PlantSpearmint_vfunc_123_0xf68600), detour sub_89240
 extern int64_t (*orig_pvz2_0xf59884_PlantEmpowermint_vfunc_86)(...); // bss 0xd7e80 -> libPVZ2.so+0xf59884 (PlantEmpowermint_vfunc_86_0xf59884), detour sub_89270
@@ -351,7 +351,7 @@ auto sub_b18b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b1904 (284 bytes, 71 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48, 0x0adcdc, 0x0b1c9c
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b1904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectile_construct_0xb1904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(408);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -415,7 +415,7 @@ auto sub_b1904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b1a20 (188 bytes, 47 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b1a20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectile_registerClass_0xb1a20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -430,7 +430,7 @@ auto sub_b1a20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_8 = (int64_t)(32);
                 local_19 = (int64_t)(0);
                 *(__int128*)(&local_9) = *(__int128*)("SnowieProjectile");
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb1f4c, 408, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &SnowieProjectile_buildSymbols_0xb1f4c, 408, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -681,7 +681,7 @@ auto sub_b1c9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b1f4c (824 bytes, 206 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b1a20, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b1f4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectile_buildSymbols_0xb1f4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_13 = 0, local_16 = 0, local_18 = 0, local_1c = 0, local_1e = 0, local_8 = 0, local_9 = 0, local_e = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe58c0));
@@ -693,8 +693,8 @@ auto sub_b1f4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x8c0) = call_1_1;
             auto call_1_4 = sub_addc0(0xc9b1e8);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieProjectile", vcall_1_5, g_data_0xb1904);
-            auto call_1_7 = sub_b1a20();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieProjectile", vcall_1_5, &SnowieProjectile_construct_0xb1904);
+            auto call_1_7 = SnowieProjectile_registerClass_0xb1a20();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x8c0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -1202,7 +1202,7 @@ auto sub_b2b28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe58c8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb2c04, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &SnowieExtraEffects_getRtClass_0xb2c04, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe58d0) != 0) {
             return x0;
@@ -1214,8 +1214,8 @@ auto sub_b2b28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe58d0) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieExtraEffects", vcall_2_5, g_data_0xb2cb4);
-        return sub_b2d70();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieExtraEffects", vcall_2_5, &SnowieExtraEffects_construct_0xb2cb4);
+        return SnowieExtraEffects_registerClass_0xb2d70();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b2bf0: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -1227,7 +1227,7 @@ auto sub_b2b28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b2c04 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b2d70, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b2c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieExtraEffects_getRtClass_0xb2c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe58d0));
         if (x0 != 0) {
@@ -1240,8 +1240,8 @@ auto sub_b2c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe58d0) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieExtraEffects", vcall_2_5, g_data_0xb2cb4);
-        auto call_2_7 = sub_b2d70();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieExtraEffects", vcall_2_5, &SnowieExtraEffects_construct_0xb2cb4);
+        auto call_2_7 = SnowieExtraEffects_registerClass_0xb2d70();
         return *(int64_t*)(&g_data_0xe58d0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b2ca0: // DWARF LSDA landing pad
@@ -1254,7 +1254,7 @@ auto sub_b2c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b2cb4 (188 bytes, 47 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b2cb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieExtraEffects_construct_0xb2cb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(352);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -1303,7 +1303,7 @@ auto sub_b2cb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b2d70 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b2d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieExtraEffects_registerClass_0xb2d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_1b = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -1319,7 +1319,7 @@ auto sub_b2d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_19 = (int64_t)(29556);
                 *(__int128*)(&local_9) = *(__int128*)("SnowieExtraEffects");
                 local_1b = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb2e34, 352, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &SnowieExtraEffects_buildSymbols_0xb2e34, 352, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -1342,7 +1342,7 @@ auto sub_b2d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b2e34 (2324 bytes, 581 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b2d70, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b2e34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieExtraEffects_buildSymbols_0xb2e34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_13 = 0, local_16 = 0, local_17 = 0, local_18 = 0, local_19 = 0, local_1b = 0, local_1e = 0, local_8 = 0, local_9 = 0, local_d = 0, local_e = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe58d0));
@@ -1354,8 +1354,8 @@ auto sub_b2e34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x8d0) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieExtraEffects", vcall_1_5, g_data_0xb2cb4);
-            auto call_1_7 = sub_b2d70();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieExtraEffects", vcall_1_5, &SnowieExtraEffects_construct_0xb2cb4);
+            auto call_1_7 = SnowieExtraEffects_registerClass_0xb2d70();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x8d0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -1578,7 +1578,7 @@ auto sub_b3748(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe58d8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb384c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &SnowieIgnoreListEntry_getRtClass_0xb384c, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe58d8), g_data_0xb38fc, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe58d8), g_data_0xb3900, 3);
         x0 = (int64_t)(call_0_5);
@@ -1592,8 +1592,8 @@ auto sub_b3748(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe58e0) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieIgnoreListEntry", vcall_2_5, g_data_0xb3950);
-        return sub_b39bc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieIgnoreListEntry", vcall_2_5, &SnowieIgnoreListEntry_construct_0xb3950);
+        return SnowieIgnoreListEntry_registerClass_0xb39bc();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b3838: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -1605,7 +1605,7 @@ auto sub_b3748(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b384c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b39bc, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b384c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieIgnoreListEntry_getRtClass_0xb384c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe58e0));
         if (x0 != 0) {
@@ -1618,8 +1618,8 @@ auto sub_b384c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe58e0) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieIgnoreListEntry", vcall_2_5, g_data_0xb3950);
-        auto call_2_7 = sub_b39bc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieIgnoreListEntry", vcall_2_5, &SnowieIgnoreListEntry_construct_0xb3950);
+        auto call_2_7 = SnowieIgnoreListEntry_registerClass_0xb39bc();
         return *(int64_t*)(&g_data_0xe58e0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b38e8: // DWARF LSDA landing pad
@@ -1661,7 +1661,7 @@ auto sub_b3900(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b3950 (108 bytes, 27 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b3950(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieIgnoreListEntry_construct_0xb3950(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(72);
         *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
         *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
@@ -1682,7 +1682,7 @@ auto sub_b3950(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b39bc (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b39bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieIgnoreListEntry_registerClass_0xb39bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_16 = 0, local_18 = 0, local_1e = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -1698,7 +1698,7 @@ auto sub_b39bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)(&local_9) = *(__int128*)("SnowieIgnoreListEntry");
                 local_16 = (int64_t)(*(int64_t*)((char*)("SnowieIgnoreListEntry") + 0xd));
                 local_1e = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb3a80, 72, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &SnowieIgnoreListEntry_buildSymbols_0xb3a80, 72, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -1721,7 +1721,7 @@ auto sub_b39bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b3a80 (624 bytes, 156 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b39bc, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b3a80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieIgnoreListEntry_buildSymbols_0xb3a80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_11 = 0, local_13 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe58e0));
@@ -1733,8 +1733,8 @@ auto sub_b3a80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe58e0) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieIgnoreListEntry", vcall_1_5, g_data_0xb3950);
-            auto call_1_7 = sub_b39bc();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieIgnoreListEntry", vcall_1_5, &SnowieIgnoreListEntry_construct_0xb3950);
+            auto call_1_7 = SnowieIgnoreListEntry_registerClass_0xb39bc();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe58e0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -1802,7 +1802,7 @@ auto sub_b3cf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe58e8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb3dcc, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &SnowieProjectileSettings_getRtClass_0xb3dcc, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe58f0) != 0) {
             return x0;
@@ -1814,8 +1814,8 @@ auto sub_b3cf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe58f0) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieProjectileSettings", vcall_2_5, g_data_0xb3e7c);
-        return sub_b3edc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieProjectileSettings", vcall_2_5, &SnowieProjectileSettings_construct_0xb3e7c);
+        return SnowieProjectileSettings_registerClass_0xb3edc();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b3db8: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -1827,7 +1827,7 @@ auto sub_b3cf0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b3dcc (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b3edc, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b3dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectileSettings_getRtClass_0xb3dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe58f0));
         if (x0 != 0) {
@@ -1840,8 +1840,8 @@ auto sub_b3dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe58f0) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieProjectileSettings", vcall_2_5, g_data_0xb3e7c);
-        auto call_2_7 = sub_b3edc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieProjectileSettings", vcall_2_5, &SnowieProjectileSettings_construct_0xb3e7c);
+        auto call_2_7 = SnowieProjectileSettings_registerClass_0xb3edc();
         return *(int64_t*)(&g_data_0xe58f0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b3e68: // DWARF LSDA landing pad
@@ -1854,7 +1854,7 @@ auto sub_b3dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b3e7c (96 bytes, 24 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b3e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectileSettings_construct_0xb3e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(96);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -1873,7 +1873,7 @@ auto sub_b3e7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b3edc (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b3edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectileSettings_registerClass_0xb3edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -1891,7 +1891,7 @@ auto sub_b3edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("SnowieProjectileSettings") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("SnowieProjectileSettings");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xb3fb8, 96, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &SnowieProjectileSettings_buildSymbols_0xb3fb8, 96, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -1914,7 +1914,7 @@ auto sub_b3edc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b3fb8 (1600 bytes, 400 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b3edc, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b3fb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieProjectileSettings_buildSymbols_0xb3fb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_13 = 0, local_4 = 0, local_5 = 0, local_7 = 0, local_8 = 0, local_9 = 0, local_b = 0, local_d = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe58f0));
@@ -1926,8 +1926,8 @@ auto sub_b3fb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x8f0) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieProjectileSettings", vcall_1_5, g_data_0xb3e7c);
-            auto call_1_7 = sub_b3edc();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieProjectileSettings", vcall_1_5, &SnowieProjectileSettings_construct_0xb3e7c);
+            auto call_1_7 = SnowieProjectileSettings_registerClass_0xb3edc();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x8f0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -2618,7 +2618,7 @@ auto sub_b4fd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe58f8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb50b0, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &SnowieRestrictionList_getRtClass_0xb50b0, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5900) != 0) {
             return x0;
@@ -2630,8 +2630,8 @@ auto sub_b4fd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5900) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieRestrictionList", vcall_2_5, g_data_0xb5160);
-        return sub_b51d4();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieRestrictionList", vcall_2_5, &SnowieRestrictionList_construct_0xb5160);
+        return SnowieRestrictionList_registerClass_0xb51d4();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b509c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -2643,7 +2643,7 @@ auto sub_b4fd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b50b0 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b51d4, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b50b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieRestrictionList_getRtClass_0xb50b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5900));
         if (x0 != 0) {
@@ -2656,8 +2656,8 @@ auto sub_b50b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5900) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieRestrictionList", vcall_2_5, g_data_0xb5160);
-        auto call_2_7 = sub_b51d4();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieRestrictionList", vcall_2_5, &SnowieRestrictionList_construct_0xb5160);
+        auto call_2_7 = SnowieRestrictionList_registerClass_0xb51d4();
         return *(int64_t*)(&g_data_0xe5900);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b514c: // DWARF LSDA landing pad
@@ -2670,7 +2670,7 @@ auto sub_b50b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5160 (116 bytes, 29 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieRestrictionList_construct_0xb5160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(96);
         *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x30) = 0.0;
@@ -2694,7 +2694,7 @@ auto sub_b5160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b51d4 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b51d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieRestrictionList_registerClass_0xb51d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_16 = 0, local_18 = 0, local_1e = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -2710,7 +2710,7 @@ auto sub_b51d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)(&local_9) = *(__int128*)("SnowieRestrictionList");
                 local_16 = (int64_t)(*(int64_t*)((char*)("SnowieRestrictionList") + 0xd));
                 local_1e = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb5298, 96, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &SnowieRestrictionList_buildSymbols_0xb5298, 96, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -2733,7 +2733,7 @@ auto sub_b51d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5298 (796 bytes, 199 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b51d4, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5298(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieRestrictionList_buildSymbols_0xb5298(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5900));
@@ -2745,8 +2745,8 @@ auto sub_b5298(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x900) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieRestrictionList", vcall_1_5, g_data_0xb5160);
-            auto call_1_7 = sub_b51d4();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieRestrictionList", vcall_1_5, &SnowieRestrictionList_construct_0xb5160);
+            auto call_1_7 = SnowieRestrictionList_registerClass_0xb51d4();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x900));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -2827,7 +2827,7 @@ auto sub_b55b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5908) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb56b8, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &SnowieSpawnInfo_getRtClass_0xb56b8, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5908), g_data_0xb5768, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5908), g_data_0xb576c, 3);
         x0 = (int64_t)(call_0_5);
@@ -2841,8 +2841,8 @@ auto sub_b55b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5910) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnInfo", vcall_2_5, g_data_0xb57f8);
-        return sub_b5878();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnInfo", vcall_2_5, &SnowieSpawnInfo_construct_0xb57f8);
+        return SnowieSpawnInfo_registerClass_0xb5878();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b56a4: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -2854,7 +2854,7 @@ auto sub_b55b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b56b8 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b5878, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b56b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnInfo_getRtClass_0xb56b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5910));
         if (x0 != 0) {
@@ -2867,8 +2867,8 @@ auto sub_b56b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5910) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnInfo", vcall_2_5, g_data_0xb57f8);
-        auto call_2_7 = sub_b5878();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnInfo", vcall_2_5, &SnowieSpawnInfo_construct_0xb57f8);
+        auto call_2_7 = SnowieSpawnInfo_registerClass_0xb5878();
         return *(int64_t*)(&g_data_0xe5910);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b5754: // DWARF LSDA landing pad
@@ -2924,7 +2924,7 @@ auto sub_b576c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b57f8 (128 bytes, 32 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b57f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnInfo_construct_0xb57f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(120);
         *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
         *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
@@ -2951,7 +2951,7 @@ auto sub_b57f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5878 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5878(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnInfo_registerClass_0xb5878(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -2967,7 +2967,7 @@ auto sub_b5878(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_9 = (int64_t)(*(int64_t*)("SnowieSpawnInfo"));
                 local_10 = (int64_t)(*(int64_t*)((char*)("SnowieSpawnInfo") + 0x7));
                 local_18 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb593c, 120, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &SnowieSpawnInfo_buildSymbols_0xb593c, 120, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -2990,7 +2990,7 @@ auto sub_b5878(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b593c (912 bytes, 228 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b5878, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b593c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnInfo_buildSymbols_0xb593c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5910));
@@ -3002,8 +3002,8 @@ auto sub_b593c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5910) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieSpawnInfo", vcall_1_5, g_data_0xb57f8);
-            auto call_1_7 = sub_b5878();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieSpawnInfo", vcall_1_5, &SnowieSpawnInfo_construct_0xb57f8);
+            auto call_1_7 = SnowieSpawnInfo_registerClass_0xb5878();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5910));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -3096,7 +3096,7 @@ auto sub_b5ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5918) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb5da8, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &SnowieSpawnList_getRtClass_0xb5da8, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5920) != 0) {
             return x0;
@@ -3108,8 +3108,8 @@ auto sub_b5ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5920) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnList", vcall_2_5, g_data_0xb5e58);
-        return sub_b5ecc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnList", vcall_2_5, &SnowieSpawnList_construct_0xb5e58);
+        return SnowieSpawnList_registerClass_0xb5ecc();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b5d94: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -3121,7 +3121,7 @@ auto sub_b5ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5da8 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b5ecc, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5da8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnList_getRtClass_0xb5da8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5920));
         if (x0 != 0) {
@@ -3134,8 +3134,8 @@ auto sub_b5da8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5920) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnList", vcall_2_5, g_data_0xb5e58);
-        auto call_2_7 = sub_b5ecc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SnowieSpawnList", vcall_2_5, &SnowieSpawnList_construct_0xb5e58);
+        auto call_2_7 = SnowieSpawnList_registerClass_0xb5ecc();
         return *(int64_t*)(&g_data_0xe5920);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b5e44: // DWARF LSDA landing pad
@@ -3148,7 +3148,7 @@ auto sub_b5da8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5e58 (116 bytes, 29 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5e58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnList_construct_0xb5e58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(96);
         *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x30) = 0.0;
@@ -3172,7 +3172,7 @@ auto sub_b5e58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5ecc (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5ecc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnList_registerClass_0xb5ecc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -3188,7 +3188,7 @@ auto sub_b5ecc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_9 = (int64_t)(*(int64_t*)("SnowieSpawnList"));
                 local_10 = (int64_t)(*(int64_t*)((char*)("SnowieSpawnList") + 0x7));
                 local_18 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb5f90, 96, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &SnowieSpawnList_buildSymbols_0xb5f90, 96, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -3211,7 +3211,7 @@ auto sub_b5ecc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b5f90 (844 bytes, 211 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b5ecc, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b5f90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SnowieSpawnList_buildSymbols_0xb5f90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_c = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5920));
@@ -3223,8 +3223,8 @@ auto sub_b5f90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x920) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SnowieSpawnList", vcall_1_5, g_data_0xb5e58);
-            auto call_1_7 = sub_b5ecc();
+            auto vcall_1_6 = call_1_1->vfunc_8("SnowieSpawnList", vcall_1_5, &SnowieSpawnList_construct_0xb5e58);
+            auto call_1_7 = SnowieSpawnList_registerClass_0xb5ecc();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x920));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -3312,7 +3312,7 @@ auto sub_b5f90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b62dc (180 bytes, 45 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b6564, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b62dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesWaveAction_getRtClass_0xb62dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         x0 = (int64_t)(*(int64_t*)(0xe5940));
         x20 = (int64_t)(0xe5940);
@@ -3326,8 +3326,8 @@ auto sub_b62dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(x20) = call_2_1;
         auto call_2_4 = sub_addc0(0x5defb4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_2_5, g_data_0xb6530);
-        auto call_2_7 = sub_b6564();
+        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_2_5, &SpawnWhackAZombiesWaveAction_construct_0xb6530);
+        auto call_2_7 = SpawnWhackAZombiesWaveAction_registerClass_0xb6564();
         return *(int64_t*)(x20);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b637c: // DWARF LSDA landing pad
@@ -3345,8 +3345,8 @@ auto sub_b6390(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x2379e38);
         auto call_0_2 = sub_adf14(16, call_0_1, 16);
         *(int64_t*)(&g_data_0xe5928) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb6480, 0);
-        auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5928), g_data_0xb62dc, 14);
+        auto call_0_3 = sub_adf00(call_0_2, &SpawnWhackAZombiesProperties_getRtClass_0xb6480, 0);
+        auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5928), &SpawnWhackAZombiesWaveAction_getRtClass_0xb62dc, 14);
         x0 = (int64_t)(call_0_4);
         if (*(int64_t*)(&g_data_0xe5930) != 0) {
             return x0;
@@ -3358,8 +3358,8 @@ auto sub_b6390(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5930) = call_2_1;
         auto call_2_4 = sub_addc0(0x5df364);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesProperties", vcall_2_5, g_data_0xb67ac);
-        return sub_b67dc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesProperties", vcall_2_5, &SpawnWhackAZombiesProperties_construct_0xb67ac);
+        return SpawnWhackAZombiesProperties_registerClass_0xb67dc();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b646c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -3371,7 +3371,7 @@ auto sub_b6390(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b6480 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b67dc, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b6480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesProperties_getRtClass_0xb6480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5930));
         if (x0 != 0) {
@@ -3384,8 +3384,8 @@ auto sub_b6480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5930) = call_2_1;
         auto call_2_4 = sub_addc0(0x5df364);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesProperties", vcall_2_5, g_data_0xb67ac);
-        auto call_2_7 = sub_b67dc();
+        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesProperties", vcall_2_5, &SpawnWhackAZombiesProperties_construct_0xb67ac);
+        auto call_2_7 = SpawnWhackAZombiesProperties_registerClass_0xb67dc();
         return *(int64_t*)(&g_data_0xe5930);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b651c: // DWARF LSDA landing pad
@@ -3398,7 +3398,7 @@ auto sub_b6480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b6530 (52 bytes, 13 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b6530(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesWaveAction_construct_0xb6530(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_addc0(0x5df068);
         auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
         auto call_0_3 = sub_adf48(vcall_0_2, *(int64_t*)(0xe5938));
@@ -3409,7 +3409,7 @@ auto sub_b6530(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b6564 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b6564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesWaveAction_registerClass_0xb6564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -3427,7 +3427,7 @@ auto sub_b6564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("SpawnWhackAZombiesWaveAction") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("SpawnWhackAZombiesWaveAction");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xb6640, 104, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &SpawnWhackAZombiesWaveAction_buildSymbols_0xb6640, 104, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -3450,7 +3450,7 @@ auto sub_b6564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b6640 (364 bytes, 91 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b6564, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b6640(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesWaveAction_buildSymbols_0xb6640(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_0 = 0, local_10 = 0;
         x21 = (int64_t)(*(int64_t*)(0xe5940));
@@ -3463,8 +3463,8 @@ auto sub_b6640(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(x22) = call_1_1;
             auto call_1_4 = sub_addc0(0x5defb4);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_1_5, g_data_0xb6530);
-            auto call_1_7 = sub_b6564();
+            auto vcall_1_6 = call_1_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_1_5, &SpawnWhackAZombiesWaveAction_construct_0xb6530);
+            auto call_1_7 = SpawnWhackAZombiesWaveAction_registerClass_0xb6564();
             x21 = (int64_t)(*(int64_t*)(x22));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -3507,7 +3507,7 @@ auto sub_b6640(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b67ac (48 bytes, 12 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b67ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesProperties_construct_0xb67ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_addc0(0x5df53c);
         auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
         auto call_0_3 = sub_adf48(vcall_0_2, *(int64_t*)(&g_data_0xe5928));
@@ -3518,7 +3518,7 @@ auto sub_b67ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b67dc (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b67dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesProperties_registerClass_0xb67dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -3536,7 +3536,7 @@ auto sub_b67dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("SpawnWhackAZombiesProperties") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("SpawnWhackAZombiesProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xb68b8, 256, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &SpawnWhackAZombiesProperties_buildSymbols_0xb68b8, 256, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -3559,7 +3559,7 @@ auto sub_b67dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b68b8 (592 bytes, 148 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b67dc, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b68b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto SpawnWhackAZombiesProperties_buildSymbols_0xb68b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_16 = 0, local_8 = 0, local_e = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5930));
@@ -3571,8 +3571,8 @@ auto sub_b68b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5930) = call_1_1;
             auto call_1_4 = sub_addc0(0x5df364);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("SpawnWhackAZombiesProperties", vcall_1_5, g_data_0xb67ac);
-            auto call_1_7 = sub_b67dc();
+            auto vcall_1_6 = call_1_1->vfunc_8("SpawnWhackAZombiesProperties", vcall_1_5, &SpawnWhackAZombiesProperties_construct_0xb67ac);
+            auto call_1_7 = SpawnWhackAZombiesProperties_registerClass_0xb67dc();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5930));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -3655,8 +3655,8 @@ auto sub_b6b08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5940) = call_2_1;
         auto call_2_4 = sub_addc0(0x5defb4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_2_5, g_data_0xb6530);
-        return sub_b6564();
+        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_2_5, &SpawnWhackAZombiesWaveAction_construct_0xb6530);
+        return SpawnWhackAZombiesWaveAction_registerClass_0xb6564();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b6be4: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -3681,8 +3681,8 @@ auto sub_b6bf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5940) = call_2_1;
         auto call_2_4 = sub_addc0(0x5defb4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_2_5, g_data_0xb6530);
-        auto call_2_7 = sub_b6564();
+        auto vcall_2_6 = call_2_1->vfunc_8("SpawnWhackAZombiesWaveAction", vcall_2_5, &SpawnWhackAZombiesWaveAction_construct_0xb6530);
+        auto call_2_7 = SpawnWhackAZombiesWaveAction_registerClass_0xb6564();
         return *(int64_t*)(&g_data_0xe5940);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b6c94: // DWARF LSDA landing pad
@@ -3835,7 +3835,7 @@ auto sub_b6f40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5948) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb7044, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &TypeWithID_getRtClass_0xb7044, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5948), g_data_0xb70f4, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5948), g_data_0xb70f8, 3);
         x0 = (int64_t)(call_0_5);
@@ -3849,8 +3849,8 @@ auto sub_b6f40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5950) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("TypeWithID", vcall_2_5, g_data_0xb7138);
-        return sub_b719c();
+        auto vcall_2_6 = call_2_1->vfunc_8("TypeWithID", vcall_2_5, &TypeWithID_construct_0xb7138);
+        return TypeWithID_registerClass_0xb719c();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b7030: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -3862,7 +3862,7 @@ auto sub_b6f40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7044 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b719c, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto TypeWithID_getRtClass_0xb7044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5950));
         if (x0 != 0) {
@@ -3875,8 +3875,8 @@ auto sub_b7044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5950) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("TypeWithID", vcall_2_5, g_data_0xb7138);
-        auto call_2_7 = sub_b719c();
+        auto vcall_2_6 = call_2_1->vfunc_8("TypeWithID", vcall_2_5, &TypeWithID_construct_0xb7138);
+        auto call_2_7 = TypeWithID_registerClass_0xb719c();
         return *(int64_t*)(&g_data_0xe5950);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b70e0: // DWARF LSDA landing pad
@@ -3915,7 +3915,7 @@ auto sub_b70f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7138 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7138(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto TypeWithID_construct_0xb7138(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(56);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -3935,7 +3935,7 @@ auto sub_b7138(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b719c (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b719c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto TypeWithID_registerClass_0xb719c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_11 = 0, local_13 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -3951,7 +3951,7 @@ auto sub_b719c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_11 = (int64_t)(17481);
                 local_9 = (int64_t)(*(int64_t*)("TypeWithID"));
                 local_13 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb7260, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &TypeWithID_buildSymbols_0xb7260, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -3974,7 +3974,7 @@ auto sub_b719c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7260 (592 bytes, 148 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b719c, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7260(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto TypeWithID_buildSymbols_0xb7260(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_11 = 0, local_13 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5950));
@@ -3986,8 +3986,8 @@ auto sub_b7260(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5950) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("TypeWithID", vcall_1_5, g_data_0xb7138);
-            auto call_1_7 = sub_b719c();
+            auto vcall_1_6 = call_1_1->vfunc_8("TypeWithID", vcall_1_5, &TypeWithID_construct_0xb7138);
+            auto call_1_7 = TypeWithID_registerClass_0xb719c();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5950));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -4152,7 +4152,7 @@ auto sub_b7724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x237d620);
         auto call_0_2 = sub_aded0(call_0_1, 14);
         *(int64_t*)(&g_data_0xe5958) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb77f8, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &UmbrellaLeafProps_getRtClass_0xb77f8, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5960) != 0) {
             return x0;
@@ -4164,8 +4164,8 @@ auto sub_b7724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5960) = call_2_1;
         auto call_2_4 = sub_addc0(0x60fd38);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("UmbrellaLeafProps", vcall_2_5, g_data_0xb78a8);
-        return sub_b7934();
+        auto vcall_2_6 = call_2_1->vfunc_8("UmbrellaLeafProps", vcall_2_5, &UmbrellaLeafProps_construct_0xb78a8);
+        return UmbrellaLeafProps_registerClass_0xb7934();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b77e4: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -4177,7 +4177,7 @@ auto sub_b7724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b77f8 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b7934, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b77f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UmbrellaLeafProps_getRtClass_0xb77f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5960));
         if (x0 != 0) {
@@ -4190,8 +4190,8 @@ auto sub_b77f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5960) = call_2_1;
         auto call_2_4 = sub_addc0(0x60fd38);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("UmbrellaLeafProps", vcall_2_5, g_data_0xb78a8);
-        auto call_2_7 = sub_b7934();
+        auto vcall_2_6 = call_2_1->vfunc_8("UmbrellaLeafProps", vcall_2_5, &UmbrellaLeafProps_construct_0xb78a8);
+        auto call_2_7 = UmbrellaLeafProps_registerClass_0xb7934();
         return *(int64_t*)(&g_data_0xe5960);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b7894: // DWARF LSDA landing pad
@@ -4204,7 +4204,7 @@ auto sub_b77f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b78a8 (140 bytes, 35 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b78a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UmbrellaLeafProps_construct_0xb78a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(504);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -4248,7 +4248,7 @@ auto sub_b78a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7934 (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UmbrellaLeafProps_registerClass_0xb7934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -4263,7 +4263,7 @@ auto sub_b7934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_8 = (int64_t)(34);
                 local_19 = (int64_t)(115);
                 *(__int128*)(&local_9) = *(__int128*)("UmbrellaLeafProps");
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb79f4, 504, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &UmbrellaLeafProps_buildSymbols_0xb79f4, 504, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -4286,7 +4286,7 @@ auto sub_b7934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b79f4 (808 bytes, 202 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b7934, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b79f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UmbrellaLeafProps_buildSymbols_0xb79f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_13 = 0, local_15 = 0, local_18 = 0, local_19 = 0, local_1b = 0, local_1c = 0, local_8 = 0, local_9 = 0, local_d = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5960));
@@ -4298,8 +4298,8 @@ auto sub_b79f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x960) = call_1_1;
             auto call_1_4 = sub_addc0(0x60fd38);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("UmbrellaLeafProps", vcall_1_5, g_data_0xb78a8);
-            auto call_1_7 = sub_b7934();
+            auto vcall_1_6 = call_1_1->vfunc_8("UmbrellaLeafProps", vcall_1_5, &UmbrellaLeafProps_construct_0xb78a8);
+            auto call_1_7 = UmbrellaLeafProps_registerClass_0xb7934();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x960));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -4389,7 +4389,7 @@ auto sub_b7d1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5968) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb7e20, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &UpgradeInfo_getRtClass_0xb7e20, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5968), g_data_0xb7ed0, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5968), g_data_0xb7ed4, 3);
         x0 = (int64_t)(call_0_5);
@@ -4403,8 +4403,8 @@ auto sub_b7d1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5970) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("UpgradeInfo", vcall_2_5, g_data_0xb7f24);
-        return sub_b7f94();
+        auto vcall_2_6 = call_2_1->vfunc_8("UpgradeInfo", vcall_2_5, &UpgradeInfo_construct_0xb7f24);
+        return UpgradeInfo_registerClass_0xb7f94();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b7e0c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -4416,7 +4416,7 @@ auto sub_b7d1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7e20 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b7f94, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7e20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradeInfo_getRtClass_0xb7e20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5970));
         if (x0 != 0) {
@@ -4429,8 +4429,8 @@ auto sub_b7e20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5970) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("UpgradeInfo", vcall_2_5, g_data_0xb7f24);
-        auto call_2_7 = sub_b7f94();
+        auto vcall_2_6 = call_2_1->vfunc_8("UpgradeInfo", vcall_2_5, &UpgradeInfo_construct_0xb7f24);
+        auto call_2_7 = UpgradeInfo_registerClass_0xb7f94();
         return *(int64_t*)(&g_data_0xe5970);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b7ebc: // DWARF LSDA landing pad
@@ -4472,7 +4472,7 @@ auto sub_b7ed4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7f24 (112 bytes, 28 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7f24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradeInfo_construct_0xb7f24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(80);
         *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x30) = 0.0;
@@ -4494,7 +4494,7 @@ auto sub_b7f24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b7f94 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b7f94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradeInfo_registerClass_0xb7f94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_14 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -4510,7 +4510,7 @@ auto sub_b7f94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_10 = (int64_t)(0x6f666e49);
                 local_9 = (int64_t)(*(int64_t*)("UpgradeInfo"));
                 local_14 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb805c, 80, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &UpgradeInfo_buildSymbols_0xb805c, 80, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -4533,7 +4533,7 @@ auto sub_b7f94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b805c (744 bytes, 186 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b7f94, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b805c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradeInfo_buildSymbols_0xb805c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_15 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5970));
@@ -4545,8 +4545,8 @@ auto sub_b805c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5970) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("UpgradeInfo", vcall_1_5, g_data_0xb7f24);
-            auto call_1_7 = sub_b7f94();
+            auto vcall_1_6 = call_1_1->vfunc_8("UpgradeInfo", vcall_1_5, &UpgradeInfo_construct_0xb7f24);
+            auto call_1_7 = UpgradeInfo_registerClass_0xb7f94();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5970));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -4976,7 +4976,7 @@ auto sub_b8adc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5980) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb8be0, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &UpgradePlantsProps_getRtClass_0xb8be0, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5980), g_data_0xb8c90, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5980), g_data_0xb8c94, 3);
         x0 = (int64_t)(call_0_5);
@@ -4990,8 +4990,8 @@ auto sub_b8adc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5988) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("UpgradePlantsProps", vcall_2_5, g_data_0xb8d48);
-        return sub_b8dac();
+        auto vcall_2_6 = call_2_1->vfunc_8("UpgradePlantsProps", vcall_2_5, &UpgradePlantsProps_construct_0xb8d48);
+        return UpgradePlantsProps_registerClass_0xb8dac();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b8bcc: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -5003,7 +5003,7 @@ auto sub_b8adc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b8be0 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b8dac, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b8be0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradePlantsProps_getRtClass_0xb8be0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5988));
         if (x0 != 0) {
@@ -5016,8 +5016,8 @@ auto sub_b8be0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5988) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("UpgradePlantsProps", vcall_2_5, g_data_0xb8d48);
-        auto call_2_7 = sub_b8dac();
+        auto vcall_2_6 = call_2_1->vfunc_8("UpgradePlantsProps", vcall_2_5, &UpgradePlantsProps_construct_0xb8d48);
+        auto call_2_7 = UpgradePlantsProps_registerClass_0xb8dac();
         return *(int64_t*)(&g_data_0xe5988);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b8c7c: // DWARF LSDA landing pad
@@ -5082,7 +5082,7 @@ auto sub_b8c94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b8d48 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b8d48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradePlantsProps_construct_0xb8d48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(48);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -5101,7 +5101,7 @@ auto sub_b8d48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b8dac (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b8dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradePlantsProps_registerClass_0xb8dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_1b = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -5117,7 +5117,7 @@ auto sub_b8dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_19 = (int64_t)(29552);
                 *(__int128*)(&local_9) = *(__int128*)("UpgradePlantsProps");
                 local_1b = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb8e70, 48, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &UpgradePlantsProps_buildSymbols_0xb8e70, 48, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -5140,7 +5140,7 @@ auto sub_b8dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b8e70 (572 bytes, 143 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b8dac, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b8e70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto UpgradePlantsProps_buildSymbols_0xb8e70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5988));
@@ -5152,8 +5152,8 @@ auto sub_b8e70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x988) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("UpgradePlantsProps", vcall_1_5, g_data_0xb8d48);
-            auto call_1_7 = sub_b8dac();
+            auto vcall_1_6 = call_1_1->vfunc_8("UpgradePlantsProps", vcall_1_5, &UpgradePlantsProps_construct_0xb8d48);
+            auto call_1_7 = UpgradePlantsProps_registerClass_0xb8dac();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x988));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -5553,7 +5553,7 @@ auto sub_b9718(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5990) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb981c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &VariantList_getRtClass_0xb981c, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5990), g_data_0xb98cc, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5990), g_data_0xb98d0, 3);
         x0 = (int64_t)(call_0_5);
@@ -5567,8 +5567,8 @@ auto sub_b9718(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5998) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("VariantList", vcall_2_5, g_data_0xb9984);
-        return sub_b99f0();
+        auto vcall_2_6 = call_2_1->vfunc_8("VariantList", vcall_2_5, &VariantList_construct_0xb9984);
+        return VariantList_registerClass_0xb99f0();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b9808: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -5580,7 +5580,7 @@ auto sub_b9718(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b981c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b99f0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b981c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto VariantList_getRtClass_0xb981c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5998));
         if (x0 != 0) {
@@ -5593,8 +5593,8 @@ auto sub_b981c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5998) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("VariantList", vcall_2_5, g_data_0xb9984);
-        auto call_2_7 = sub_b99f0();
+        auto vcall_2_6 = call_2_1->vfunc_8("VariantList", vcall_2_5, &VariantList_construct_0xb9984);
+        auto call_2_7 = VariantList_registerClass_0xb99f0();
         return *(int64_t*)(&g_data_0xe5998);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b98b8: // DWARF LSDA landing pad
@@ -5659,7 +5659,7 @@ auto sub_b98d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b9984 (108 bytes, 27 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b9984(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto VariantList_construct_0xb9984(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(72);
         *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
         *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
@@ -5680,7 +5680,7 @@ auto sub_b9984(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b99f0 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b99f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto VariantList_registerClass_0xb99f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_14 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -5696,7 +5696,7 @@ auto sub_b99f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_10 = (int64_t)(0x7473694c);
                 local_9 = (int64_t)(*(int64_t*)("VariantList"));
                 local_14 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xb9ab8, 72, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &VariantList_buildSymbols_0xb9ab8, 72, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -5719,7 +5719,7 @@ auto sub_b99f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b9ab8 (696 bytes, 174 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b99f0, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b9ab8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto VariantList_buildSymbols_0xb9ab8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_13 = 0, local_17 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5998));
@@ -5731,8 +5731,8 @@ auto sub_b9ab8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x998) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("VariantList", vcall_1_5, g_data_0xb9984);
-            auto call_1_7 = sub_b99f0();
+            auto vcall_1_6 = call_1_1->vfunc_8("VariantList", vcall_1_5, &VariantList_construct_0xb9984);
+            auto call_1_7 = VariantList_registerClass_0xb99f0();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x998));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -5811,7 +5811,7 @@ auto sub_b9d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x242feb0);
         auto call_0_2 = sub_adf14(15, call_0_1, 15);
         *(int64_t*)(&g_data_0xe59a0) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xb9e60, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieVendorSubSystem_getRtClass_0xb9e60, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe59a0), g_data_0xb9f10, 3);
         x0 = (int64_t)(call_0_4);
         if (*(int64_t*)(&g_data_0xe59a8) != 0) {
@@ -5824,8 +5824,8 @@ auto sub_b9d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59a8) = call_2_1;
         auto call_2_4 = sub_addc0(0xd84eec);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVendorSubSystem", vcall_2_5, g_data_0xb9f34);
-        return sub_b9f84();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVendorSubSystem", vcall_2_5, &ZombieVendorSubSystem_construct_0xb9f34);
+        return ZombieVendorSubSystem_registerClass_0xb9f84();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b9e4c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -5837,7 +5837,7 @@ auto sub_b9d70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b9e60 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b9f84, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b9e60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVendorSubSystem_getRtClass_0xb9e60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe59a8));
         if (x0 != 0) {
@@ -5850,8 +5850,8 @@ auto sub_b9e60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59a8) = call_2_1;
         auto call_2_4 = sub_addc0(0xd84eec);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVendorSubSystem", vcall_2_5, g_data_0xb9f34);
-        auto call_2_7 = sub_b9f84();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVendorSubSystem", vcall_2_5, &ZombieVendorSubSystem_construct_0xb9f34);
+        auto call_2_7 = ZombieVendorSubSystem_registerClass_0xb9f84();
         return *(int64_t*)(&g_data_0xe59a8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_b9efc: // DWARF LSDA landing pad
@@ -5873,7 +5873,7 @@ auto sub_b9f10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b9f34 (80 bytes, 20 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b9f34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVendorSubSystem_construct_0xb9f34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(64);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -5889,7 +5889,7 @@ auto sub_b9f34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0b9f84 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_b9f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVendorSubSystem_registerClass_0xb9f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_16 = 0, local_18 = 0, local_1e = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -5905,7 +5905,7 @@ auto sub_b9f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)(&local_9) = *(__int128*)("ZombieVendorSubSystem");
                 local_16 = (int64_t)(*(int64_t*)((char*)("ZombieVendorSubSystem") + 0xd));
                 local_1e = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xba048, 64, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieVendorSubSystem_buildSymbols_0xba048, 64, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -5928,7 +5928,7 @@ auto sub_b9f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0ba048 (760 bytes, 190 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0b9f84, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_ba048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVendorSubSystem_buildSymbols_0xba048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_5 = 0, local_6 = 0, local_7 = 0, local_e = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe59a8));
@@ -5940,8 +5940,8 @@ auto sub_ba048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x9a8) = call_1_1;
             auto call_1_4 = sub_addc0(0xd84eec);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieVendorSubSystem", vcall_1_5, g_data_0xb9f34);
-            auto call_1_7 = sub_b9f84();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieVendorSubSystem", vcall_1_5, &ZombieVendorSubSystem_construct_0xb9f34);
+            auto call_1_7 = ZombieVendorSubSystem_registerClass_0xb9f84();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x9a8));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -6336,7 +6336,7 @@ auto sub_ba970(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe59b0) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbaa74, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &WaterProperties_getRtClass_0xbaa74, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe59b0), g_data_0xbab24, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe59b0), g_data_0xbab28, 3);
         x0 = (int64_t)(call_0_5);
@@ -6350,8 +6350,8 @@ auto sub_ba970(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59b8) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WaterProperties", vcall_2_5, g_data_0xbab48);
-        return sub_baba4();
+        auto vcall_2_6 = call_2_1->vfunc_8("WaterProperties", vcall_2_5, &WaterProperties_construct_0xbab48);
+        return WaterProperties_registerClass_0xbaba4();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_baa60: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -6363,7 +6363,7 @@ auto sub_ba970(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0baa74 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0baba4, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_baa74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WaterProperties_getRtClass_0xbaa74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe59b8));
         if (x0 != 0) {
@@ -6376,8 +6376,8 @@ auto sub_baa74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59b8) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WaterProperties", vcall_2_5, g_data_0xbab48);
-        auto call_2_7 = sub_baba4();
+        auto vcall_2_6 = call_2_1->vfunc_8("WaterProperties", vcall_2_5, &WaterProperties_construct_0xbab48);
+        auto call_2_7 = WaterProperties_registerClass_0xbaba4();
         return *(int64_t*)(&g_data_0xe59b8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bab10: // DWARF LSDA landing pad
@@ -6411,7 +6411,7 @@ auto sub_bab28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bab48 (92 bytes, 23 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bab48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WaterProperties_construct_0xbab48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(40);
         *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
         *(__int128*)(call_0_1) = 0.0;
@@ -6427,7 +6427,7 @@ auto sub_bab48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0baba4 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_baba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WaterProperties_registerClass_0xbaba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -6443,7 +6443,7 @@ auto sub_baba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_9 = (int64_t)(*(int64_t*)("WaterProperties"));
                 local_10 = (int64_t)(*(int64_t*)((char*)("WaterProperties") + 0x7));
                 local_18 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xbac68, 40, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &WaterProperties_buildSymbols_0xbac68, 40, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -6466,7 +6466,7 @@ auto sub_baba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bac68 (908 bytes, 227 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0baba4, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bac68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WaterProperties_buildSymbols_0xbac68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_11 = 0, local_13 = 0, local_15 = 0, local_17 = 0, local_18 = 0, local_19 = 0, local_1b = 0, local_1c = 0, local_8 = 0, local_9 = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe59b8));
@@ -6478,8 +6478,8 @@ auto sub_bac68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe59b8) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("WaterProperties", vcall_1_5, g_data_0xbab48);
-            auto call_1_7 = sub_baba4();
+            auto vcall_1_6 = call_1_1->vfunc_8("WaterProperties", vcall_1_5, &WaterProperties_construct_0xbab48);
+            auto call_1_7 = WaterProperties_registerClass_0xbaba4();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe59b8));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -6578,7 +6578,7 @@ auto sub_baff4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x2490de0);
         auto call_0_2 = sub_adf14(19, call_0_1, 19);
         *(int64_t*)(&g_data_0xe59c0) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbb10c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &WhackAZombieMinigameModule_getRtClass_0xbb10c, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe59c0), g_data_0xbb1bc, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe59c0), g_data_0xbb1c0, 3);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe59c0), g_data_0xbb204, 7);
@@ -6593,8 +6593,8 @@ auto sub_baff4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59c8) = call_2_1;
         auto call_2_4 = sub_addc0(0x10b8ccc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameModule", vcall_2_5, g_data_0xbb2cc);
-        return sub_bb32c();
+        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameModule", vcall_2_5, &WhackAZombieMinigameModule_construct_0xbb2cc);
+        return WhackAZombieMinigameModule_registerClass_0xbb32c();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bb0f8: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -6606,7 +6606,7 @@ auto sub_baff4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bb10c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bb32c, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bb10c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameModule_getRtClass_0xbb10c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe59c8));
         if (x0 != 0) {
@@ -6619,8 +6619,8 @@ auto sub_bb10c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59c8) = call_2_1;
         auto call_2_4 = sub_addc0(0x10b8ccc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameModule", vcall_2_5, g_data_0xbb2cc);
-        auto call_2_7 = sub_bb32c();
+        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameModule", vcall_2_5, &WhackAZombieMinigameModule_construct_0xbb2cc);
+        auto call_2_7 = WhackAZombieMinigameModule_registerClass_0xbb32c();
         return *(int64_t*)(&g_data_0xe59c8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bb1a8: // DWARF LSDA landing pad
@@ -6682,7 +6682,7 @@ auto sub_bb204(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bb2cc (96 bytes, 24 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bb2cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameModule_construct_0xbb2cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(48);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -6699,7 +6699,7 @@ auto sub_bb2cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bb32c (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bb32c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameModule_registerClass_0xbb32c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -6717,7 +6717,7 @@ auto sub_bb32c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("WhackAZombieMinigameModule") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("WhackAZombieMinigameModule");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xbb408, 48, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &WhackAZombieMinigameModule_buildSymbols_0xbb408, 48, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -6740,7 +6740,7 @@ auto sub_bb32c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bb408 (544 bytes, 136 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bb32c, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bb408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameModule_buildSymbols_0xbb408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe59c8));
@@ -6752,8 +6752,8 @@ auto sub_bb408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x9c8) = call_1_1;
             auto call_1_4 = sub_addc0(0x10b8ccc);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("WhackAZombieMinigameModule", vcall_1_5, g_data_0xbb2cc);
-            auto call_1_7 = sub_bb32c();
+            auto vcall_1_6 = call_1_1->vfunc_8("WhackAZombieMinigameModule", vcall_1_5, &WhackAZombieMinigameModule_construct_0xbb2cc);
+            auto call_1_7 = WhackAZombieMinigameModule_registerClass_0xbb32c();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x9c8));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -7264,8 +7264,8 @@ auto sub_bc154(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(x20) = call_2_1;
         auto call_2_4 = sub_addc0(0x10b8ccc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameModule", vcall_2_5, g_data_0xbb2cc);
-        auto call_2_7 = sub_bb32c();
+        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameModule", vcall_2_5, &WhackAZombieMinigameModule_construct_0xbb2cc);
+        auto call_2_7 = WhackAZombieMinigameModule_registerClass_0xbb32c();
         return *(int64_t*)(x20);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bc1f4: // DWARF LSDA landing pad
@@ -7283,7 +7283,7 @@ auto sub_bc208(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x24a3a18);
         auto call_0_2 = sub_adf14(18, call_0_1, 18);
         *(int64_t*)(&g_data_0xe59d0) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbc320, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &WhackAZombieMinigameProps_getRtClass_0xbc320, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe59d0), g_data_0xbc3d0, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe59d0), g_data_0xbc3d4, 3);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe59d0), g_data_0xbc154, 14);
@@ -7298,8 +7298,8 @@ auto sub_bc208(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59d8) = call_2_1;
         auto call_2_4 = sub_addc0(0x11c7604);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameProps", vcall_2_5, g_data_0xbc454);
-        return sub_bc4c0();
+        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameProps", vcall_2_5, &WhackAZombieMinigameProps_construct_0xbc454);
+        return WhackAZombieMinigameProps_registerClass_0xbc4c0();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bc30c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -7311,7 +7311,7 @@ auto sub_bc208(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bc320 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bc4c0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bc320(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameProps_getRtClass_0xbc320(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe59d8));
         if (x0 != 0) {
@@ -7324,8 +7324,8 @@ auto sub_bc320(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59d8) = call_2_1;
         auto call_2_4 = sub_addc0(0x11c7604);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameProps", vcall_2_5, g_data_0xbc454);
-        auto call_2_7 = sub_bc4c0();
+        auto vcall_2_6 = call_2_1->vfunc_8("WhackAZombieMinigameProps", vcall_2_5, &WhackAZombieMinigameProps_construct_0xbc454);
+        auto call_2_7 = WhackAZombieMinigameProps_registerClass_0xbc4c0();
         return *(int64_t*)(&g_data_0xe59d8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bc3bc: // DWARF LSDA landing pad
@@ -7374,7 +7374,7 @@ auto sub_bc3d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bc454 (108 bytes, 27 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bc454(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameProps_construct_0xbc454(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(248);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -7402,7 +7402,7 @@ auto sub_bc454(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bc4c0 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bc4c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameProps_registerClass_0xbc4c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -7420,7 +7420,7 @@ auto sub_bc4c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("WhackAZombieMinigameProps") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("WhackAZombieMinigameProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xbc59c, 248, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &WhackAZombieMinigameProps_buildSymbols_0xbc59c, 248, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -7443,7 +7443,7 @@ auto sub_bc4c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bc59c (1292 bytes, 323 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bc4c0, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bc59c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto WhackAZombieMinigameProps_buildSymbols_0xbc59c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_16 = 0, local_18 = 0, local_1e = 0, local_8 = 0, local_9 = 0, local_d = 0, local_e = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe59d8));
@@ -7455,8 +7455,8 @@ auto sub_bc59c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0x9d8) = call_1_1;
             auto call_1_4 = sub_addc0(0x11c7604);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("WhackAZombieMinigameProps", vcall_1_5, g_data_0xbc454);
-            auto call_1_7 = sub_bc4c0();
+            auto vcall_1_6 = call_1_1->vfunc_8("WhackAZombieMinigameProps", vcall_1_5, &WhackAZombieMinigameProps_construct_0xbc454);
+            auto call_1_7 = WhackAZombieMinigameProps_registerClass_0xbc4c0();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x9d8));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -7590,7 +7590,7 @@ auto sub_bcaa8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23ec798);
         auto call_0_2 = sub_adf14(67, call_0_1, 67);
         *(int64_t*)(&g_data_0xe59e0) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbcbc0, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieAnimRig_CowboyGargantuar_getRtClass_0xbcbc0, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe59e0), g_data_0xbcc70, 22);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe59e0), g_data_0xbcc94, 23);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe59e0), g_data_0xbccb8, 59);
@@ -7605,8 +7605,8 @@ auto sub_bcaa8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59e8) = call_2_1;
         auto call_2_4 = sub_addc0(0x1044118);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_CowboyGargantuar", vcall_2_5, g_data_0xbccec);
-        return sub_bcd40();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_CowboyGargantuar", vcall_2_5, &ZombieAnimRig_CowboyGargantuar_construct_0xbccec);
+        return ZombieAnimRig_CowboyGargantuar_registerClass_0xbcd40();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bcbac: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -7618,7 +7618,7 @@ auto sub_bcaa8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bcbc0 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bcd40, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bcbc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_CowboyGargantuar_getRtClass_0xbcbc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe59e8));
         if (x0 != 0) {
@@ -7631,8 +7631,8 @@ auto sub_bcbc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59e8) = call_2_1;
         auto call_2_4 = sub_addc0(0x1044118);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_CowboyGargantuar", vcall_2_5, g_data_0xbccec);
-        auto call_2_7 = sub_bcd40();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_CowboyGargantuar", vcall_2_5, &ZombieAnimRig_CowboyGargantuar_construct_0xbccec);
+        auto call_2_7 = ZombieAnimRig_CowboyGargantuar_registerClass_0xbcd40();
         return *(int64_t*)(&g_data_0xe59e8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bcc5c: // DWARF LSDA landing pad
@@ -7672,7 +7672,7 @@ auto sub_bccb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bccec (84 bytes, 21 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bccec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_CowboyGargantuar_construct_0xbccec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(688);
         auto call_0_2 = memset@plt(call_0_1, 0, 688);
         auto call_0_3 = sub_addc0(0x1343e0c);
@@ -7686,7 +7686,7 @@ auto sub_bccec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bcd40 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bcd40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_CowboyGargantuar_registerClass_0xbcd40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -7704,7 +7704,7 @@ auto sub_bcd40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("ZombieAnimRig_CowboyGargantuar") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieAnimRig_CowboyGargantuar");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xbce1c, 688, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieAnimRig_CowboyGargantuar_buildSymbols_0xbce1c, 688, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -7727,7 +7727,7 @@ auto sub_bcd40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bce1c (360 bytes, 90 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bcd40, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bce1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_CowboyGargantuar_buildSymbols_0xbce1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe59e8));
@@ -7739,8 +7739,8 @@ auto sub_bce1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe59e8) = call_1_1;
             auto call_1_4 = sub_addc0(0x1044118);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieAnimRig_CowboyGargantuar", vcall_1_5, g_data_0xbccec);
-            auto call_1_7 = sub_bcd40();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieAnimRig_CowboyGargantuar", vcall_1_5, &ZombieAnimRig_CowboyGargantuar_construct_0xbccec);
+            auto call_1_7 = ZombieAnimRig_CowboyGargantuar_registerClass_0xbcd40();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe59e8));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -7787,7 +7787,7 @@ auto sub_bcf84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x24bda80);
         auto call_0_2 = sub_adf14(85, call_0_1, 85);
         *(int64_t*)(&g_data_0xe59f0) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbd0b0, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieAnimRig_PoleVaulter_getRtClass_0xbd0b0, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe59f0), g_data_0xbd160, 58);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe59f0), g_data_0xbd1ac, 59);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe59f0), g_data_0xbd1e8, 61);
@@ -7803,8 +7803,8 @@ auto sub_bcf84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59f8) = call_2_1;
         auto call_2_4 = sub_addc0(0x12e3600);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_PoleVaulter", vcall_2_5, g_data_0xbd270);
-        return sub_bd2e0();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_PoleVaulter", vcall_2_5, &ZombieAnimRig_PoleVaulter_construct_0xbd270);
+        return ZombieAnimRig_PoleVaulter_registerClass_0xbd2e0();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bd09c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -7816,7 +7816,7 @@ auto sub_bcf84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd0b0 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bd2e0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd0b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_PoleVaulter_getRtClass_0xbd0b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe59f8));
         if (x0 != 0) {
@@ -7829,8 +7829,8 @@ auto sub_bd0b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe59f8) = call_2_1;
         auto call_2_4 = sub_addc0(0x12e3600);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_PoleVaulter", vcall_2_5, g_data_0xbd270);
-        auto call_2_7 = sub_bd2e0();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_PoleVaulter", vcall_2_5, &ZombieAnimRig_PoleVaulter_construct_0xbd270);
+        auto call_2_7 = ZombieAnimRig_PoleVaulter_registerClass_0xbd2e0();
         return *(int64_t*)(&g_data_0xe59f8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bd14c: // DWARF LSDA landing pad
@@ -7917,7 +7917,7 @@ auto sub_bd22c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd270 (112 bytes, 28 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48, 0x0adcdc
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_PoleVaulter_construct_0xbd270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(681);
         auto call_0_2 = memset@plt(call_0_1, 0, 681);
         *(uint8_t*)((char*)(call_0_1) + 0x2a8) = 1;
@@ -7933,7 +7933,7 @@ auto sub_bd270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd2e0 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_PoleVaulter_registerClass_0xbd2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -7951,7 +7951,7 @@ auto sub_bd2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ZombieAnimRig_PoleVaulter") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieAnimRig_PoleVaulter");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xbd3bc, 681, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieAnimRig_PoleVaulter_buildSymbols_0xbd3bc, 681, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -7974,7 +7974,7 @@ auto sub_bd2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd3bc (456 bytes, 114 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bd2e0, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd3bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_PoleVaulter_buildSymbols_0xbd3bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_11 = 0, local_17 = 0, local_18 = 0, local_1f = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe59f8));
@@ -7986,8 +7986,8 @@ auto sub_bd3bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe59f8) = call_1_1;
             auto call_1_4 = sub_addc0(0x12e3600);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieAnimRig_PoleVaulter", vcall_1_5, g_data_0xbd270);
-            auto call_1_7 = sub_bd2e0();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieAnimRig_PoleVaulter", vcall_1_5, &ZombieAnimRig_PoleVaulter_construct_0xbd270);
+            auto call_1_7 = ZombieAnimRig_PoleVaulter_registerClass_0xbd2e0();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe59f8));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -8041,7 +8041,7 @@ auto sub_bd584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23abf70);
         auto call_0_2 = sub_adf14(67, call_0_1, 67);
         *(int64_t*)(&g_data_0xe5a00) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbd660, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieAnimRig_Zombotany_getRtClass_0xbd660, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5a08) != 0) {
             return x0;
@@ -8053,8 +8053,8 @@ auto sub_bd584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a08) = call_2_1;
         auto call_2_4 = sub_addc0(0x8dbb08);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_Zombotany", vcall_2_5, g_data_0xbd710);
-        return sub_bd790();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_Zombotany", vcall_2_5, &ZombieAnimRig_Zombotany_construct_0xbd710);
+        return ZombieAnimRig_Zombotany_registerClass_0xbd790();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bd64c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -8066,7 +8066,7 @@ auto sub_bd584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd660 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bd790, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Zombotany_getRtClass_0xbd660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5a08));
         if (x0 != 0) {
@@ -8079,8 +8079,8 @@ auto sub_bd660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a08) = call_2_1;
         auto call_2_4 = sub_addc0(0x8dbb08);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_Zombotany", vcall_2_5, g_data_0xbd710);
-        auto call_2_7 = sub_bd790();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieAnimRig_Zombotany", vcall_2_5, &ZombieAnimRig_Zombotany_construct_0xbd710);
+        auto call_2_7 = ZombieAnimRig_Zombotany_registerClass_0xbd790();
         return *(int64_t*)(&g_data_0xe5a08);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bd6fc: // DWARF LSDA landing pad
@@ -8093,7 +8093,7 @@ auto sub_bd660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd710 (128 bytes, 32 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48, 0x0adcdc
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd710(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Zombotany_construct_0xbd710(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(664);
         auto call_0_2 = memset@plt(call_0_1, 0, 664);
         auto call_0_3 = sub_addc0(0x9d9c4c);
@@ -8112,7 +8112,7 @@ auto sub_bd710(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd790 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd790(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Zombotany_registerClass_0xbd790(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -8130,7 +8130,7 @@ auto sub_bd790(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("ZombieAnimRig_Zombotany") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieAnimRig_Zombotany");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xbd86c, 664, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieAnimRig_Zombotany_buildSymbols_0xbd86c, 664, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -8153,7 +8153,7 @@ auto sub_bd790(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bd86c (344 bytes, 86 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bd790, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bd86c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieAnimRig_Zombotany_buildSymbols_0xbd86c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_16 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_e = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a08));
@@ -8165,8 +8165,8 @@ auto sub_bd86c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a08) = call_1_1;
             auto call_1_4 = sub_addc0(0x8dbb08);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieAnimRig_Zombotany", vcall_1_5, g_data_0xbd710);
-            auto call_1_7 = sub_bd790();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieAnimRig_Zombotany", vcall_1_5, &ZombieAnimRig_Zombotany_construct_0xbd710);
+            auto call_1_7 = ZombieAnimRig_Zombotany_registerClass_0xbd790();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a08));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -8211,7 +8211,7 @@ auto sub_bd9c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x241d430);
         auto call_0_2 = sub_adf14(213, call_0_1, 204);
         *(int64_t*)(&g_data_0xe5a10) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbdb68, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieBungee_getRtClass_0xbdb68, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5a10), g_data_0xbdc18, 49);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5a10), g_data_0xbdc80, 204);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe5a10), g_data_0xbdc84, 205);
@@ -8233,8 +8233,8 @@ auto sub_bd9c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a18) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieBungee", vcall_2_5, g_data_0xbdca4);
-        return sub_bdd74();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieBungee", vcall_2_5, &ZombieBungee_construct_0xbdca4);
+        return ZombieBungee_registerClass_0xbdd74();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bdb54: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -8246,7 +8246,7 @@ auto sub_bd9c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bdb68 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bdd74, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bdb68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieBungee_getRtClass_0xbdb68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5a18));
         if (x0 != 0) {
@@ -8259,8 +8259,8 @@ auto sub_bdb68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a18) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieBungee", vcall_2_5, g_data_0xbdca4);
-        auto call_2_7 = sub_bdd74();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieBungee", vcall_2_5, &ZombieBungee_construct_0xbdca4);
+        auto call_2_7 = ZombieBungee_registerClass_0xbdd74();
         return *(int64_t*)(&g_data_0xe5a18);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bdc04: // DWARF LSDA landing pad
@@ -8349,7 +8349,7 @@ auto sub_bdca0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bdca4 (208 bytes, 52 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bdca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieBungee_construct_0xbdca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(1104);
         auto call_0_2 = memset@plt(call_0_1, 0, 1088);
         *(int64_t*)((char*)(call_0_1) + 0x30) = &vtable_AttachedEffectManager;
@@ -8388,7 +8388,7 @@ auto sub_bdca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bdd74 (668 bytes, 167 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0cd910, 0x0adcdc, 0x0bdd74, 0x0cdb50, 0x0a8178, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bdd74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieBungee_registerClass_0xbdd74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
         int64_t local_18 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_39 = 0, local_3d = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_90 = 0, local_98 = 0, local_a0 = 0, local_b0 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_d8 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -8404,7 +8404,7 @@ auto sub_bdd74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_39 = (int64_t)(0x6565676e);
                 local_31 = (int64_t)(*(int64_t*)("ZombieBungee"));
                 local_3d = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_30, g_data_0xbe010, 1104, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_30, &ZombieBungee_buildSymbols_0xbe010, 1104, 0);
                 if ((((int32_t)(local_30)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_40);
                 }
@@ -8424,8 +8424,8 @@ auto sub_bdd74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x23) + 0xa18) = call_5_1;
             auto call_5_4 = sub_addc0(0xc36fe4);
             auto vcall_5_5 = ((auto(*)(...))(call_5_4))(call_5_4);
-            auto vcall_5_6 = call_5_1->vfunc_8("ZombieBungee", vcall_5_5, g_data_0xbdca4);
-            auto call_5_7 = sub_bdd74();
+            auto vcall_5_6 = call_5_1->vfunc_8("ZombieBungee", vcall_5_5, &ZombieBungee_construct_0xbdca4);
+            auto call_5_7 = ZombieBungee_registerClass_0xbdd74();
         }
         auto vcall_6_1 = ((auto(*)(...))(x20))(x21);
         local_d0 = (int64_t)(0);
@@ -8489,7 +8489,7 @@ auto sub_bdd74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0be010 (528 bytes, 132 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bdd74, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_be010(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieBungee_buildSymbols_0xbe010(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a18));
@@ -8501,8 +8501,8 @@ auto sub_be010(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xa18) = call_1_1;
             auto call_1_4 = sub_addc0(0xc36fe4);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieBungee", vcall_1_5, g_data_0xbdca4);
-            auto call_1_7 = sub_bdd74();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieBungee", vcall_1_5, &ZombieBungee_construct_0xbdca4);
+            auto call_1_7 = ZombieBungee_registerClass_0xbdd74();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xa18));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -8576,8 +8576,8 @@ auto sub_be220(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a28) = call_1_1;
             auto call_1_4 = sub_addc0(0xda5a98);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieCamelProps", vcall_1_5, g_data_0xbe348);
-            auto call_1_7 = sub_be3e0();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieCamelProps", vcall_1_5, &ZombieCamelProps_construct_0xbe348);
+            auto call_1_7 = ZombieCamelProps_registerClass_0xbe3e0();
         }
         return sub_b0404(0x25854c8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
@@ -8610,7 +8610,7 @@ auto sub_be314(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0be348 (152 bytes, 38 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48, 0x0cdb50
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_be348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieCamelProps_construct_0xbe348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(632);
         auto call_0_2 = memset@plt(call_0_1, 0, 632);
         auto call_0_3 = sub_addc0(0xc136a4);
@@ -8630,7 +8630,7 @@ auto sub_be348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0be3e0 (188 bytes, 47 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_be3e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieCamelProps_registerClass_0xbe3e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -8645,7 +8645,7 @@ auto sub_be3e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_8 = (int64_t)(32);
                 local_19 = (int64_t)(0);
                 *(__int128*)(&local_9) = *(__int128*)("ZombieCamelProps");
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xbe49c, 632, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieCamelProps_buildSymbols_0xbe49c, 632, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -8668,7 +8668,7 @@ auto sub_be3e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0be49c (340 bytes, 85 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_be49c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieCamelProps_buildSymbols_0xbe49c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_11 = 0, local_15 = 0, local_18 = 0, local_19 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0xdab8d0);
@@ -8713,7 +8713,7 @@ auto sub_be5f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5a30) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbe6f4, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieConditionProperties_getRtClass_0xbe6f4, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5a30), g_data_0xbe7a4, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5a30), g_data_0xbe7a8, 3);
         x0 = (int64_t)(call_0_5);
@@ -8727,8 +8727,8 @@ auto sub_be5f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a38) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieConditionProperties", vcall_2_5, g_data_0xbeca4);
-        return sub_bed08();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieConditionProperties", vcall_2_5, &ZombieConditionProperties_construct_0xbeca4);
+        return ZombieConditionProperties_registerClass_0xbed08();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_be6e0: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -8740,7 +8740,7 @@ auto sub_be5f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0be6f4 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bed08, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_be6f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieConditionProperties_getRtClass_0xbe6f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5a38));
         if (x0 != 0) {
@@ -8753,8 +8753,8 @@ auto sub_be6f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a38) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieConditionProperties", vcall_2_5, g_data_0xbeca4);
-        auto call_2_7 = sub_bed08();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieConditionProperties", vcall_2_5, &ZombieConditionProperties_construct_0xbeca4);
+        auto call_2_7 = ZombieConditionProperties_registerClass_0xbed08();
         return *(int64_t*)(&g_data_0xe5a38);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_be790: // DWARF LSDA landing pad
@@ -9009,7 +9009,7 @@ auto sub_bec54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0beca4 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_beca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieConditionProperties_construct_0xbeca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(48);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -9028,7 +9028,7 @@ auto sub_beca4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bed08 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bed08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieConditionProperties_registerClass_0xbed08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -9046,7 +9046,7 @@ auto sub_bed08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ZombieConditionProperties") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieConditionProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xbede4, 48, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieConditionProperties_buildSymbols_0xbede4, 48, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -9069,7 +9069,7 @@ auto sub_bed08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bede4 (564 bytes, 141 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bed08, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bede4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieConditionProperties_buildSymbols_0xbede4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_13 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_8 = 0, local_9 = 0, local_d = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a38));
@@ -9081,8 +9081,8 @@ auto sub_bede4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xa38) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieConditionProperties", vcall_1_5, g_data_0xbeca4);
-            auto call_1_7 = sub_bed08();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieConditionProperties", vcall_1_5, &ZombieConditionProperties_construct_0xbeca4);
+            auto call_1_7 = ZombieConditionProperties_registerClass_0xbed08();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xa38));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -9380,7 +9380,7 @@ auto sub_bf49c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x241d430);
         auto call_0_2 = sub_adf14(210, call_0_1, 204);
         *(int64_t*)(&g_data_0xe5a48) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xbf618, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieDisco_getRtClass_0xbf618, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5a48), g_data_0xbf6c8, 29);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5a48), g_data_0xbf730, 49);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe5a48), g_data_0xbf780, 204);
@@ -9400,8 +9400,8 @@ auto sub_bf49c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a50) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieDisco", vcall_2_5, g_data_0xbfbc4);
-        return sub_bfc38();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieDisco", vcall_2_5, &ZombieDisco_construct_0xbfbc4);
+        return ZombieDisco_registerClass_0xbfc38();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bf604: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -9413,7 +9413,7 @@ auto sub_bf49c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bf618 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bfc38, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bf618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieDisco_getRtClass_0xbf618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5a50));
         if (x0 != 0) {
@@ -9426,8 +9426,8 @@ auto sub_bf618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a50) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieDisco", vcall_2_5, g_data_0xbfbc4);
-        auto call_2_7 = sub_bfc38();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieDisco", vcall_2_5, &ZombieDisco_construct_0xbfbc4);
+        auto call_2_7 = ZombieDisco_registerClass_0xbfc38();
         return *(int64_t*)(&g_data_0xe5a50);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_bf6b4: // DWARF LSDA landing pad
@@ -9638,7 +9638,7 @@ auto sub_bfb78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bfbc4 (116 bytes, 29 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0c00d8, 0x0addc0, 0x0adf48, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bfbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieDisco_construct_0xbfbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = operator_new@plt(1128);
         auto call_0_2 = memset@plt(call_0_1, 0, 1128);
@@ -9658,7 +9658,7 @@ auto sub_bfbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0bfc38 (1184 bytes, 296 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0cd910, 0x0adcdc, 0x0bfc38, 0x0a8104, 0x0cd960, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_bfc38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieDisco_registerClass_0xbfc38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
         int64_t local_10 = 0, local_100 = 0, local_108 = 0, local_130 = 0, local_138 = 0, local_160 = 0, local_168 = 0, local_170 = 0, local_178 = 0, local_18 = 0, local_180 = 0, local_189 = 0, local_1a8 = 0, local_1b0 = 0, local_1d8 = 0, local_1e0 = 0, local_20 = 0, local_208 = 0, local_21 = 0, local_210 = 0, local_238 = 0, local_240 = 0, local_268 = 0, local_27 = 0, local_270 = 0, local_298 = 0, local_2f = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_88 = 0, local_9 = 0, local_b0 = 0, local_b8 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_d8 = 0, local_dc = 0, local_e0 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -9675,7 +9675,7 @@ auto sub_bfc38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_d8 = (int64_t)(0x6f637369);
                 *(int64_t*)((char*)(x22) + 0xb1) = *(int64_t*)("ZombieDisco");
                 local_dc = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_d0, g_data_0xc049c, 1128, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_d0, &ZombieDisco_buildSymbols_0xc049c, 1128, 0);
                 if ((((int32_t)(local_d0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_e0);
                 }
@@ -9693,8 +9693,8 @@ auto sub_bfc38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x23) + 0xa50) = call_5_1;
             auto call_5_4 = sub_addc0(0xc36fe4);
             auto vcall_5_5 = ((auto(*)(...))(call_5_4))(call_5_4);
-            auto vcall_5_6 = call_5_1->vfunc_8("ZombieDisco", vcall_5_5, g_data_0xbfbc4);
-            auto call_5_7 = sub_bfc38();
+            auto vcall_5_6 = call_5_1->vfunc_8("ZombieDisco", vcall_5_5, &ZombieDisco_construct_0xbfbc4);
+            auto call_5_7 = ZombieDisco_registerClass_0xbfc38();
         }
         auto vcall_6_1 = ((auto(*)(...))(x19))(x20);
         auto call_6_2 = sub_addc0(0xc5917c);
@@ -9965,7 +9965,7 @@ auto sub_c02d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c049c (1288 bytes, 322 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0bfc38, 0x0b0480, 0x0cd920, 0x0a8104, 0x05b3cc, 0x0b041c, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c049c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieDisco_buildSymbols_0xc049c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0;
         int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_17 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_23 = 0, local_28 = 0, local_38 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a50));
@@ -9977,8 +9977,8 @@ auto sub_c049c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xa50) = call_1_1;
             auto call_1_4 = sub_addc0(0xc36fe4);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieDisco", vcall_1_5, g_data_0xbfbc4);
-            auto call_1_7 = sub_bfc38();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieDisco", vcall_1_5, &ZombieDisco_construct_0xbfbc4);
+            auto call_1_7 = ZombieDisco_registerClass_0xbfc38();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xa50));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -10461,8 +10461,8 @@ auto sub_c101c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a60) = call_1_1;
             auto call_1_4 = sub_addc0(0xda8c0c);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieEightiesArcadeProps", vcall_1_5, g_data_0xc1144);
-            auto call_1_7 = sub_c11e4();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieEightiesArcadeProps", vcall_1_5, &ZombieEightiesArcadeProps_construct_0xc1144);
+            auto call_1_7 = ZombieEightiesArcadeProps_registerClass_0xc11e4();
         }
         return sub_b0404(0x257ab38);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
@@ -10495,7 +10495,7 @@ auto sub_c1110(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c1144 (160 bytes, 40 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48, 0x0cdb50
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c1144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieEightiesArcadeProps_construct_0xc1144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(640);
         auto call_0_2 = memset@plt(call_0_1, 0, 592);
         *(int64_t*)(call_0_1) = &vtable_ZombieEightiesArcadeProps;
@@ -10517,7 +10517,7 @@ auto sub_c1144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c11e4 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c11e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieEightiesArcadeProps_registerClass_0xc11e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -10535,7 +10535,7 @@ auto sub_c11e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ZombieEightiesArcadeProps") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieEightiesArcadeProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xc12c0, 640, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieEightiesArcadeProps_buildSymbols_0xc12c0, 640, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -10558,7 +10558,7 @@ auto sub_c11e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c12c0 (624 bytes, 156 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c11e4, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c12c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieEightiesArcadeProps_buildSymbols_0xc12c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_11 = 0, local_13 = 0, local_17 = 0, local_18 = 0, local_1f = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a60));
@@ -10570,8 +10570,8 @@ auto sub_c12c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a60) = call_1_1;
             auto call_1_4 = sub_addc0(0xda8c0c);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieEightiesArcadeProps", vcall_1_5, g_data_0xc1144);
-            auto call_1_7 = sub_c11e4();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieEightiesArcadeProps", vcall_1_5, &ZombieEightiesArcadeProps_construct_0xc1144);
+            auto call_1_7 = ZombieEightiesArcadeProps_registerClass_0xc11e4();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a60));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -10639,7 +10639,7 @@ auto sub_c1530(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23ebc78);
         auto call_0_2 = sub_adf14(14, call_0_1, 14);
         *(int64_t*)(&g_data_0xe5a68) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc160c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieGridPusherProps_getRtClass_0xc160c, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5a70) != 0) {
             return x0;
@@ -10651,8 +10651,8 @@ auto sub_c1530(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a70) = call_2_1;
         auto call_2_4 = sub_addc0(0xb275dc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieGridPusherProps", vcall_2_5, g_data_0xc16bc);
-        return sub_c174c();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieGridPusherProps", vcall_2_5, &ZombieGridPusherProps_construct_0xc16bc);
+        return ZombieGridPusherProps_registerClass_0xc174c();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c15f8: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -10664,7 +10664,7 @@ auto sub_c1530(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c160c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c174c, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c160c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieGridPusherProps_getRtClass_0xc160c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5a70));
         if (x0 != 0) {
@@ -10677,8 +10677,8 @@ auto sub_c160c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a70) = call_2_1;
         auto call_2_4 = sub_addc0(0xb275dc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieGridPusherProps", vcall_2_5, g_data_0xc16bc);
-        auto call_2_7 = sub_c174c();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieGridPusherProps", vcall_2_5, &ZombieGridPusherProps_construct_0xc16bc);
+        auto call_2_7 = ZombieGridPusherProps_registerClass_0xc174c();
         return *(int64_t*)(&g_data_0xe5a70);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c16a8: // DWARF LSDA landing pad
@@ -10691,7 +10691,7 @@ auto sub_c160c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c16bc (144 bytes, 36 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0cdb50, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c16bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieGridPusherProps_construct_0xc16bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(640);
         auto call_0_2 = memset@plt(call_0_1, 0, 640);
         auto call_0_3 = sub_addc0(0xc136a4);
@@ -10708,7 +10708,7 @@ auto sub_c16bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c174c (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c174c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieGridPusherProps_registerClass_0xc174c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_16 = 0, local_18 = 0, local_1e = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -10724,7 +10724,7 @@ auto sub_c174c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)(&local_9) = *(__int128*)("ZombieGridPusherProps");
                 local_16 = (int64_t)(*(int64_t*)((char*)("ZombieGridPusherProps") + 0xd));
                 local_1e = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc1810, 640, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieGridPusherProps_buildSymbols_0xc1810, 640, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -10747,7 +10747,7 @@ auto sub_c174c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c1810 (504 bytes, 126 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c174c, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c1810(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieGridPusherProps_buildSymbols_0xc1810(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_9 = 0, local_b = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a70));
@@ -10759,8 +10759,8 @@ auto sub_c1810(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a70) = call_1_1;
             auto call_1_4 = sub_addc0(0xb275dc);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieGridPusherProps", vcall_1_5, g_data_0xc16bc);
-            auto call_1_7 = sub_c174c();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieGridPusherProps", vcall_1_5, &ZombieGridPusherProps_construct_0xc16bc);
+            auto call_1_7 = ZombieGridPusherProps_registerClass_0xc174c();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a70));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -10827,8 +10827,8 @@ auto sub_c1a08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a80) = call_1_1;
             auto call_1_4 = sub_addc0(0xda8c0c);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieIceAgeTroglobiteProps", vcall_1_5, g_data_0xc1b94);
-            auto call_1_7 = sub_c1c5c();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieIceAgeTroglobiteProps", vcall_1_5, &ZombieIceAgeTroglobiteProps_construct_0xc1b94);
+            auto call_1_7 = ZombieIceAgeTroglobiteProps_registerClass_0xc1c5c();
         }
         return sub_b0404(0x257cda8);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
@@ -10886,7 +10886,7 @@ auto sub_c1afc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c1b94 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48, 0x0cdb50
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c1b94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieIceAgeTroglobiteProps_construct_0xc1b94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(680);
         auto call_0_2 = memset@plt(call_0_1, 0, 680);
         *(int64_t*)((char*)(call_0_1) + 0x250) = 0;
@@ -10913,7 +10913,7 @@ auto sub_c1b94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c1c5c (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c1c5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieIceAgeTroglobiteProps_registerClass_0xc1c5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -10931,7 +10931,7 @@ auto sub_c1c5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("ZombieIceAgeTroglobiteProps") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieIceAgeTroglobiteProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xc1d38, 680, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieIceAgeTroglobiteProps_buildSymbols_0xc1d38, 680, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -10954,7 +10954,7 @@ auto sub_c1c5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c1d38 (1012 bytes, 253 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c1c5c, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c1d38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieIceAgeTroglobiteProps_buildSymbols_0xc1d38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_15 = 0, local_17 = 0, local_4 = 0, local_8 = 0, local_9 = 0, local_d = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a80));
@@ -10966,8 +10966,8 @@ auto sub_c1d38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xa80) = call_1_1;
             auto call_1_4 = sub_addc0(0xda8c0c);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieIceAgeTroglobiteProps", vcall_1_5, g_data_0xc1b94);
-            auto call_1_7 = sub_c1c5c();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieIceAgeTroglobiteProps", vcall_1_5, &ZombieIceAgeTroglobiteProps_construct_0xc1b94);
+            auto call_1_7 = ZombieIceAgeTroglobiteProps_registerClass_0xc1c5c();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xa80));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -11071,7 +11071,7 @@ auto sub_c212c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x2490de0);
         auto call_0_2 = sub_adf14(19, call_0_1, 19);
         *(int64_t*)(&g_data_0xe5a88) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc221c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieNimbleZombieQuickModule_getRtClass_0xc221c, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5a88), g_data_0xc22cc, 7);
         x0 = (int64_t)(call_0_4);
         if (*(int64_t*)(&g_data_0xe5a90) != 0) {
@@ -11084,8 +11084,8 @@ auto sub_c212c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a90) = call_2_1;
         auto call_2_4 = sub_addc0(0x10b8ccc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_2_5, g_data_0xc23ac);
-        return sub_c2408();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_2_5, &ZombieNimbleZombieQuickModule_construct_0xc23ac);
+        return ZombieNimbleZombieQuickModule_registerClass_0xc2408();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c2208: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -11097,7 +11097,7 @@ auto sub_c212c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c221c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c2408, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c221c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickModule_getRtClass_0xc221c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5a90));
         if (x0 != 0) {
@@ -11110,8 +11110,8 @@ auto sub_c221c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5a90) = call_2_1;
         auto call_2_4 = sub_addc0(0x10b8ccc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_2_5, g_data_0xc23ac);
-        auto call_2_7 = sub_c2408();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_2_5, &ZombieNimbleZombieQuickModule_construct_0xc23ac);
+        auto call_2_7 = ZombieNimbleZombieQuickModule_registerClass_0xc2408();
         return *(int64_t*)(&g_data_0xe5a90);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c22b8: // DWARF LSDA landing pad
@@ -11143,7 +11143,7 @@ auto sub_c22cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c23ac (92 bytes, 23 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c23ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickModule_construct_0xc23ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(32);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -11159,7 +11159,7 @@ auto sub_c23ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c2408 (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c2408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickModule_registerClass_0xc2408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -11177,7 +11177,7 @@ auto sub_c2408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("ZombieNimbleZombieQuickModule") + 0xd);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieNimbleZombieQuickModule");
                 *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xc24e4, 32, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieNimbleZombieQuickModule_buildSymbols_0xc24e4, 32, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -11200,7 +11200,7 @@ auto sub_c2408(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c24e4 (468 bytes, 117 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c2408, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c24e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickModule_buildSymbols_0xc24e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_11 = 0, local_14 = 0, local_15 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a90));
@@ -11212,8 +11212,8 @@ auto sub_c24e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5a90) = call_1_1;
             auto call_1_4 = sub_addc0(0x10b8ccc);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_1_5, g_data_0xc23ac);
-            auto call_1_7 = sub_c2408();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_1_5, &ZombieNimbleZombieQuickModule_construct_0xc23ac);
+            auto call_1_7 = ZombieNimbleZombieQuickModule_registerClass_0xc2408();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5a90));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -11327,8 +11327,8 @@ auto sub_c27b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(x20) = call_2_1;
         auto call_2_4 = sub_addc0(0x10b8ccc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_2_5, g_data_0xc23ac);
-        auto call_2_7 = sub_c2408();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickModule", vcall_2_5, &ZombieNimbleZombieQuickModule_construct_0xc23ac);
+        auto call_2_7 = ZombieNimbleZombieQuickModule_registerClass_0xc2408();
         return *(int64_t*)(x20);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c2854: // DWARF LSDA landing pad
@@ -11346,7 +11346,7 @@ auto sub_c2868(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x24a3a18);
         auto call_0_2 = sub_adf14(18, call_0_1, 18);
         *(int64_t*)(&g_data_0xe5a98) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc2958, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieNimbleZombieQuickProperties_getRtClass_0xc2958, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5a98), g_data_0xc27b4, 14);
         x0 = (int64_t)(call_0_4);
         if (*(int64_t*)(&g_data_0xe5aa0) != 0) {
@@ -11359,8 +11359,8 @@ auto sub_c2868(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5aa0) = call_2_1;
         auto call_2_4 = sub_addc0(0x11c7604);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickProperties", vcall_2_5, g_data_0xc2a08);
-        return sub_c2a6c();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickProperties", vcall_2_5, &ZombieNimbleZombieQuickProperties_construct_0xc2a08);
+        return ZombieNimbleZombieQuickProperties_registerClass_0xc2a6c();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c2944: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -11372,7 +11372,7 @@ auto sub_c2868(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c2958 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c2a6c, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c2958(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickProperties_getRtClass_0xc2958(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5aa0));
         if (x0 != 0) {
@@ -11385,8 +11385,8 @@ auto sub_c2958(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5aa0) = call_2_1;
         auto call_2_4 = sub_addc0(0x11c7604);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickProperties", vcall_2_5, g_data_0xc2a08);
-        auto call_2_7 = sub_c2a6c();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieNimbleZombieQuickProperties", vcall_2_5, &ZombieNimbleZombieQuickProperties_construct_0xc2a08);
+        auto call_2_7 = ZombieNimbleZombieQuickProperties_registerClass_0xc2a6c();
         return *(int64_t*)(&g_data_0xe5aa0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c29f4: // DWARF LSDA landing pad
@@ -11399,7 +11399,7 @@ auto sub_c2958(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c2a08 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c2a08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickProperties_construct_0xc2a08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(132);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -11421,7 +11421,7 @@ auto sub_c2a08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c2a6c (220 bytes, 55 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd910, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c2a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickProperties_registerClass_0xc2a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -11440,7 +11440,7 @@ auto sub_c2a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieNimbleZombieQuickProperties");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ZombieNimbleZombieQuickProperties") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x21) = 0;
-                auto vcall_2_2 = x0->vfunc_5(sp, g_data_0xc2b48, 132, 0);
+                auto vcall_2_2 = x0->vfunc_5(sp, &ZombieNimbleZombieQuickProperties_buildSymbols_0xc2b48, 132, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -11463,7 +11463,7 @@ auto sub_c2a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c2b48 (460 bytes, 115 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c2a6c, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c2b48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieNimbleZombieQuickProperties_buildSymbols_0xc2b48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_16 = 0, local_18 = 0, local_1e = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5aa0));
@@ -11475,8 +11475,8 @@ auto sub_c2b48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5aa0) = call_1_1;
             auto call_1_4 = sub_addc0(0x11c7604);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieNimbleZombieQuickProperties", vcall_1_5, g_data_0xc2a08);
-            auto call_1_7 = sub_c2a6c();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieNimbleZombieQuickProperties", vcall_1_5, &ZombieNimbleZombieQuickProperties_construct_0xc2a08);
+            auto call_1_7 = ZombieNimbleZombieQuickProperties_registerClass_0xc2a6c();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5aa0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -11538,8 +11538,8 @@ auto sub_c2d14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5ab0) = call_1_1;
             auto call_1_4 = sub_addc0(0xaecd30);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePiano", vcall_1_5, g_data_0x9ee44);
-            auto call_1_7 = sub_9ef30();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePiano", vcall_1_5, &ZombiePiano_construct_0x9ee44);
+            auto call_1_7 = ZombiePiano_registerClass_0x9ef30();
         }
         auto call_2_1 = sub_b0404(0x25790d0);
         return sub_adfc4(0x23df668, g_data_0xc2dec, 197);
@@ -11672,8 +11672,8 @@ auto sub_c2ff8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5ac0) = call_1_1;
             auto call_1_4 = sub_addc0(0xda5a98);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePianoProps", vcall_1_5, g_data_0xc337c);
-            auto call_1_7 = sub_c35a4();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePianoProps", vcall_1_5, &ZombiePianoProps_construct_0xc337c);
+            auto call_1_7 = ZombiePianoProps_registerClass_0xc35a4();
         }
         return sub_b0404(0x2585530);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
@@ -11858,7 +11858,7 @@ auto sub_c3364(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c337c (552 bytes, 138 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48, 0x0adcdc, 0x0c3660, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c337c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePianoProps_construct_0xc337c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_1e = 0, local_26 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_36 = 0, local_3e = 0, local_40 = 0, local_48 = 0, local_49 = 0, local_4e = 0, local_5 = 0, local_56 = 0, local_58 = 0, local_7 = 0;
         auto call_0_1 = operator_new@plt(640);
@@ -11946,7 +11946,7 @@ auto sub_c337c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c35a4 (188 bytes, 47 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c35a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePianoProps_registerClass_0xc35a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -11961,7 +11961,7 @@ auto sub_c35a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_8 = (int64_t)(32);
                 local_19 = (int64_t)(0);
                 *(__int128*)(&local_9) = *(__int128*)("ZombiePianoProps");
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc386c, 640, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombiePianoProps_buildSymbols_0xc386c, 640, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -12096,7 +12096,7 @@ auto sub_c3660(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c386c (568 bytes, 142 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c35a4, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c386c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePianoProps_buildSymbols_0xc386c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_11 = 0, local_15 = 0, local_18 = 0, local_1c = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5ac0));
@@ -12108,8 +12108,8 @@ auto sub_c386c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xac0) = call_1_1;
             auto call_1_4 = sub_addc0(0xda5a98);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePianoProps", vcall_1_5, g_data_0xc337c);
-            auto call_1_7 = sub_c35a4();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePianoProps", vcall_1_5, &ZombiePianoProps_construct_0xc337c);
+            auto call_1_7 = ZombiePianoProps_registerClass_0xc35a4();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xac0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -12169,7 +12169,7 @@ auto sub_c3aa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x241d430);
         auto call_0_2 = sub_adf14(210, call_0_1, 204);
         *(int64_t*)(&g_data_0xe5ac8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc3c0c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombiePoleVaulter_getRtClass_0xc3c0c, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5ac8), g_data_0xc3cbc, 49);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5ac8), g_data_0xc3d0c, 204);
         auto call_0_6 = sub_adf00(*(int64_t*)(&g_data_0xe5ac8), g_data_0xc3dcc, 205);
@@ -12188,8 +12188,8 @@ auto sub_c3aa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5ad0) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulter", vcall_2_5, g_data_0xc4eb0);
-        return sub_c4f84();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulter", vcall_2_5, &ZombiePoleVaulter_construct_0xc4eb0);
+        return ZombiePoleVaulter_registerClass_0xc4f84();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c3bf8: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -12201,7 +12201,7 @@ auto sub_c3aa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c3c0c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c4f84, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c3c0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulter_getRtClass_0xc3c0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5ad0));
         if (x0 != 0) {
@@ -12214,8 +12214,8 @@ auto sub_c3c0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5ad0) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulter", vcall_2_5, g_data_0xc4eb0);
-        auto call_2_7 = sub_c4f84();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulter", vcall_2_5, &ZombiePoleVaulter_construct_0xc4eb0);
+        auto call_2_7 = ZombiePoleVaulter_registerClass_0xc4f84();
         return *(int64_t*)(&g_data_0xe5ad0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c3ca8: // DWARF LSDA landing pad
@@ -12920,7 +12920,7 @@ auto sub_c4e5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c4eb0 (212 bytes, 53 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c4eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulter_construct_0xc4eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(1104);
         auto call_0_2 = memset@plt(call_0_1, 0, 1104);
         *(int64_t*)((char*)(call_0_1) + 0x30) = &vtable_AttachedEffectManager;
@@ -12960,7 +12960,7 @@ auto sub_c4eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c4f84 (1176 bytes, 294 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0cd910, 0x0adcdc, 0x0c4f84, 0x0a8104, 0x0cd960, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulter_registerClass_0xc4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
         int64_t local_100 = 0, local_108 = 0, local_130 = 0, local_138 = 0, local_160 = 0, local_168 = 0, local_170 = 0, local_178 = 0, local_18 = 0, local_180 = 0, local_189 = 0, local_19 = 0, local_1a8 = 0, local_1b0 = 0, local_1d = 0, local_1d8 = 0, local_1e0 = 0, local_20 = 0, local_208 = 0, local_21 = 0, local_210 = 0, local_238 = 0, local_240 = 0, local_268 = 0, local_270 = 0, local_298 = 0, local_30 = 0, local_31 = 0, local_33 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_88 = 0, local_9 = 0, local_b0 = 0, local_b8 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_e0 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -12976,7 +12976,7 @@ auto sub_c4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_d0 = (int64_t)(34);
                 *(uint16_t*)((char*)(x22) + 0xc1) = 114;
                 *(__int128*)((char*)(x22) + 0xb1) = *(__int128*)("ZombiePoleVaulter");
-                auto vcall_2_1 = x0->vfunc_5(&local_d0, g_data_0xc541c, 1104, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_d0, &ZombiePoleVaulter_buildSymbols_0xc541c, 1104, 0);
                 if ((((int32_t)(local_d0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_e0);
                 }
@@ -12994,8 +12994,8 @@ auto sub_c4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x23) + 0xad0) = call_5_1;
             auto call_5_4 = sub_addc0(0xc36fe4);
             auto vcall_5_5 = ((auto(*)(...))(call_5_4))(call_5_4);
-            auto vcall_5_6 = call_5_1->vfunc_8("ZombiePoleVaulter", vcall_5_5, g_data_0xc4eb0);
-            auto call_5_7 = sub_c4f84();
+            auto vcall_5_6 = call_5_1->vfunc_8("ZombiePoleVaulter", vcall_5_5, &ZombiePoleVaulter_construct_0xc4eb0);
+            auto call_5_7 = ZombiePoleVaulter_registerClass_0xc4f84();
         }
         auto vcall_6_1 = ((auto(*)(...))(x19))(x20);
         auto call_6_2 = sub_addc0(0xc5917c);
@@ -13125,7 +13125,7 @@ auto sub_c4f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c541c (756 bytes, 189 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c4f84, 0x0b0480, 0x0cd920, 0x0a8104, 0x05b3cc, 0x0b041c, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c541c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulter_buildSymbols_0xc541c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_13 = 0, local_18 = 0, local_28 = 0, local_5 = 0, local_6 = 0, local_7 = 0, local_8 = 0, local_9 = 0, local_e = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5ad0));
@@ -13137,8 +13137,8 @@ auto sub_c541c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xad0) = call_1_1;
             auto call_1_4 = sub_addc0(0xc36fe4);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePoleVaulter", vcall_1_5, g_data_0xc4eb0);
-            auto call_1_7 = sub_c4f84();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePoleVaulter", vcall_1_5, &ZombiePoleVaulter_construct_0xc4eb0);
+            auto call_1_7 = ZombiePoleVaulter_registerClass_0xc4f84();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xad0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -13222,7 +13222,7 @@ auto sub_c5710(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x24328d0);
         auto call_0_2 = sub_aded0(call_0_1, 14);
         *(int64_t*)(&g_data_0xe5ad8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc580c, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombiePoleVaulterProps_getRtClass_0xc580c, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5ad8), g_data_0xc58bc, 2);
         auto call_0_5 = sub_adf00(*(int64_t*)(&g_data_0xe5ad8), g_data_0xc58c8, 3);
         x0 = (int64_t)(call_0_5);
@@ -13236,8 +13236,8 @@ auto sub_c5710(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5ae0) = call_2_1;
         auto call_2_4 = sub_addc0(0xda5b00);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulterProps", vcall_2_5, g_data_0xc59a0);
-        return sub_c5a24();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulterProps", vcall_2_5, &ZombiePoleVaulterProps_construct_0xc59a0);
+        return ZombiePoleVaulterProps_registerClass_0xc5a24();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c57f8: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -13249,7 +13249,7 @@ auto sub_c5710(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c580c (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c5a24, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c580c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulterProps_getRtClass_0xc580c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5ae0));
         if (x0 != 0) {
@@ -13262,8 +13262,8 @@ auto sub_c580c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5ae0) = call_2_1;
         auto call_2_4 = sub_addc0(0xda5b00);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulterProps", vcall_2_5, g_data_0xc59a0);
-        auto call_2_7 = sub_c5a24();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombiePoleVaulterProps", vcall_2_5, &ZombiePoleVaulterProps_construct_0xc59a0);
+        auto call_2_7 = ZombiePoleVaulterProps_registerClass_0xc5a24();
         return *(int64_t*)(&g_data_0xe5ae0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c58a8: // DWARF LSDA landing pad
@@ -13338,7 +13338,7 @@ auto sub_c58c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c59a0 (132 bytes, 33 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c59a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulterProps_construct_0xc59a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(664);
         auto call_0_2 = memset@plt(call_0_1, 0, 664);
         *(__int128*)((call_0_1 + 616)) = *(__int128*)(&g_data_0x242d0) /* rodata 0x242d0: i32x4={-20, 0, 20, 95} */;
@@ -13355,7 +13355,7 @@ auto sub_c59a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c5a24 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c5a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulterProps_registerClass_0xc5a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_17 = 0, local_18 = 0, local_1f = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -13371,7 +13371,7 @@ auto sub_c5a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 *(__int128*)(&local_9) = *(__int128*)("ZombiePoleVaulterProps");
                 local_17 = (int64_t)(*(int64_t*)((char*)("ZombiePoleVaulterProps") + 0xe));
                 local_1f = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc5ae8, 664, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombiePoleVaulterProps_buildSymbols_0xc5ae8, 664, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -13394,7 +13394,7 @@ auto sub_c5a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c5ae8 (1444 bytes, 361 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c5a24, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c5ae8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombiePoleVaulterProps_buildSymbols_0xc5ae8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_5 = 0, local_9 = 0, local_b = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5ae0));
@@ -13406,8 +13406,8 @@ auto sub_c5ae8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xae0) = call_1_1;
             auto call_1_4 = sub_addc0(0xda5b00);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePoleVaulterProps", vcall_1_5, g_data_0xc59a0);
-            auto call_1_7 = sub_c5a24();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombiePoleVaulterProps", vcall_1_5, &ZombiePoleVaulterProps_construct_0xc59a0);
+            auto call_1_7 = ZombiePoleVaulterProps_registerClass_0xc5a24();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xae0));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -13823,7 +13823,7 @@ auto sub_c6580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x2411268);
         auto call_0_2 = sub_adf14(14, call_0_1, 14);
         *(int64_t*)(&g_data_0xe5ae8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc6690, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieRomanMedusaProps_getRtClass_0xc6690, 0);
         auto call_0_4 = sub_adfc4(0x2411268, g_data_0xc6740, 2);
         auto call_0_5 = sub_adfc4(0x2411268, g_data_0xc6744, 3);
         if (*(int64_t*)(&g_data_0xe5af0) == 0) {
@@ -13834,8 +13834,8 @@ auto sub_c6580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5af0) = call_1_1;
             auto call_1_4 = sub_addc0(0xb8d440);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieRomanMedusaProps", vcall_1_5, g_data_0x9f860);
-            auto call_1_7 = sub_9f944();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieRomanMedusaProps", vcall_1_5, &ZombieRomanMedusaProps_construct_0x9f860);
+            auto call_1_7 = ZombieRomanMedusaProps_registerClass_0x9f944();
         }
         return sub_b0404(0x257ed98);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
@@ -13849,7 +13849,7 @@ auto sub_c6580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c6690 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x09f944, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c6690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieRomanMedusaProps_getRtClass_0xc6690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5af0));
         if (x0 != 0) {
@@ -13862,8 +13862,8 @@ auto sub_c6690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5af0) = call_2_1;
         auto call_2_4 = sub_addc0(0xb8d440);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieRomanMedusaProps", vcall_2_5, g_data_0x9f860);
-        auto call_2_7 = sub_9f944();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieRomanMedusaProps", vcall_2_5, &ZombieRomanMedusaProps_construct_0x9f860);
+        auto call_2_7 = ZombieRomanMedusaProps_registerClass_0x9f944();
         return *(int64_t*)(&g_data_0xe5af0);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c672c: // DWARF LSDA landing pad
@@ -14219,7 +14219,7 @@ auto sub_c6fdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x23aa3b0);
         auto call_0_2 = sub_adf14(13, call_0_1, 13);
         *(int64_t*)(&g_data_0xe5af8) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc70b8, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieVariantList_getRtClass_0xc70b8, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5b00) != 0) {
             return x0;
@@ -14231,8 +14231,8 @@ auto sub_c6fdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b00) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVariantList", vcall_2_5, g_data_0xc7168);
-        return sub_c71cc();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVariantList", vcall_2_5, &ZombieVariantList_construct_0xc7168);
+        return ZombieVariantList_registerClass_0xc71cc();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c70a4: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -14244,7 +14244,7 @@ auto sub_c6fdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c70b8 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c71cc, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c70b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVariantList_getRtClass_0xc70b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5b00));
         if (x0 != 0) {
@@ -14257,8 +14257,8 @@ auto sub_c70b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b00) = call_2_1;
         auto call_2_4 = sub_addc0(0x8add74);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVariantList", vcall_2_5, g_data_0xc7168);
-        auto call_2_7 = sub_c71cc();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieVariantList", vcall_2_5, &ZombieVariantList_construct_0xc7168);
+        auto call_2_7 = ZombieVariantList_registerClass_0xc71cc();
         return *(int64_t*)(&g_data_0xe5b00);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c7154: // DWARF LSDA landing pad
@@ -14271,7 +14271,7 @@ auto sub_c70b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7168 (100 bytes, 25 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7168(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVariantList_construct_0xc7168(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(48);
         *(__int128*)(call_0_1) = 0.0;
         *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
@@ -14290,7 +14290,7 @@ auto sub_c7168(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c71cc (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c71cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVariantList_registerClass_0xc71cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -14305,7 +14305,7 @@ auto sub_c71cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_8 = (int64_t)(34);
                 local_19 = (int64_t)(116);
                 *(__int128*)(&local_9) = *(__int128*)("ZombieVariantList");
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc728c, 48, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieVariantList_buildSymbols_0xc728c, 48, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -14328,7 +14328,7 @@ auto sub_c71cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c728c (568 bytes, 142 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c71cc, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c728c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieVariantList_buildSymbols_0xc728c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_17 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5b00));
@@ -14340,8 +14340,8 @@ auto sub_c728c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xb00) = call_1_1;
             auto call_1_4 = sub_addc0(0x8add74);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieVariantList", vcall_1_5, g_data_0xc7168);
-            auto call_1_7 = sub_c71cc();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieVariantList", vcall_1_5, &ZombieVariantList_construct_0xc7168);
+            auto call_1_7 = ZombieVariantList_registerClass_0xc71cc();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xb00));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -14410,7 +14410,7 @@ auto sub_c74c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x2407fc8);
         auto call_0_2 = sub_adf14(230, call_0_1, 230);
         *(int64_t*)(&g_data_0xe5b08) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc75b4, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieWarParatrooper_getRtClass_0xc75b4, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5b08), g_data_0xc7664, 95);
         x0 = (int64_t)(call_0_4);
         if (*(int64_t*)(&g_data_0xe5b10) != 0) {
@@ -14423,8 +14423,8 @@ auto sub_c74c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b10) = call_2_1;
         auto call_2_4 = sub_addc0(0xbacdf4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarParatrooper", vcall_2_5, g_data_0xc7724);
-        return sub_c7754();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarParatrooper", vcall_2_5, &ZombieWarParatrooper_construct_0xc7724);
+        return ZombieWarParatrooper_registerClass_0xc7754();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c75a0: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -14436,7 +14436,7 @@ auto sub_c74c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c75b4 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c7754, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c75b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarParatrooper_getRtClass_0xc75b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5b10));
         if (x0 != 0) {
@@ -14449,8 +14449,8 @@ auto sub_c75b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b10) = call_2_1;
         auto call_2_4 = sub_addc0(0xbacdf4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarParatrooper", vcall_2_5, g_data_0xc7724);
-        auto call_2_7 = sub_c7754();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarParatrooper", vcall_2_5, &ZombieWarParatrooper_construct_0xc7724);
+        auto call_2_7 = ZombieWarParatrooper_registerClass_0xc7754();
         return *(int64_t*)(&g_data_0xe5b10);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c7650: // DWARF LSDA landing pad
@@ -14491,7 +14491,7 @@ auto sub_c7664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7724 (48 bytes, 12 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarParatrooper_construct_0xc7724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_addc0(0xbace5c);
         auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
         auto call_0_3 = sub_adf48(vcall_0_2, *(int64_t*)(&g_data_0xe5b08));
@@ -14502,7 +14502,7 @@ auto sub_c7724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7754 (200 bytes, 50 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarParatrooper_registerClass_0xc7754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_18 = 0, local_19 = 0, local_1d = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -14518,7 +14518,7 @@ auto sub_c7754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_19 = (int64_t)(0x7265706f);
                 *(__int128*)(&local_9) = *(__int128*)("ZombieWarParatrooper");
                 local_1d = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc781c, 1160, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieWarParatrooper_buildSymbols_0xc781c, 1160, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -14541,7 +14541,7 @@ auto sub_c7754(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c781c (360 bytes, 90 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c7754, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c781c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarParatrooper_buildSymbols_0xc781c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5b10));
@@ -14553,8 +14553,8 @@ auto sub_c781c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5b10) = call_1_1;
             auto call_1_4 = sub_addc0(0xbacdf4);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieWarParatrooper", vcall_1_5, g_data_0xc7724);
-            auto call_1_7 = sub_c7754();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieWarParatrooper", vcall_1_5, &ZombieWarParatrooper_construct_0xc7724);
+            auto call_1_7 = ZombieWarParatrooper_registerClass_0xc7754();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5b10));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -14601,7 +14601,7 @@ auto sub_c7984(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x2417bb8);
         auto call_0_2 = sub_adf14(215, call_0_1, 215);
         *(int64_t*)(&g_data_0xe5b18) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc7a60, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieWarTank_getRtClass_0xc7a60, 0);
         x0 = (int64_t)(call_0_3);
         if (*(int64_t*)(&g_data_0xe5b20) != 0) {
             return x0;
@@ -14613,8 +14613,8 @@ auto sub_c7984(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b20) = call_2_1;
         auto call_2_4 = sub_addc0(0xbf70fc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarTank", vcall_2_5, g_data_0xc7b10);
-        return sub_c7b40();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarTank", vcall_2_5, &ZombieWarTank_construct_0xc7b10);
+        return ZombieWarTank_registerClass_0xc7b40();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c7a4c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -14626,7 +14626,7 @@ auto sub_c7984(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7a60 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c7b40, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7a60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarTank_getRtClass_0xc7a60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5b20));
         if (x0 != 0) {
@@ -14639,8 +14639,8 @@ auto sub_c7a60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b20) = call_2_1;
         auto call_2_4 = sub_addc0(0xbf70fc);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarTank", vcall_2_5, g_data_0xc7b10);
-        auto call_2_7 = sub_c7b40();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieWarTank", vcall_2_5, &ZombieWarTank_construct_0xc7b10);
+        auto call_2_7 = ZombieWarTank_registerClass_0xc7b40();
         return *(int64_t*)(&g_data_0xe5b20);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c7afc: // DWARF LSDA landing pad
@@ -14653,7 +14653,7 @@ auto sub_c7a60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7b10 (48 bytes, 12 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7b10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarTank_construct_0xc7b10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_addc0(0xbf7164);
         auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
         auto call_0_3 = sub_adf48(vcall_0_2, *(int64_t*)(&g_data_0xe5b18));
@@ -14664,7 +14664,7 @@ auto sub_c7b10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7b40 (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7b40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarTank_registerClass_0xc7b40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_16 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_e = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -14680,7 +14680,7 @@ auto sub_c7b40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_9 = (int64_t)(*(int64_t*)("ZombieWarTank"));
                 local_e = (int64_t)(*(int64_t*)((char*)("ZombieWarTank") + 0x5));
                 local_16 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc7c04, 1176, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieWarTank_buildSymbols_0xc7c04, 1176, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -14703,7 +14703,7 @@ auto sub_c7b40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7c04 (348 bytes, 87 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c7b40, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieWarTank_buildSymbols_0xc7c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_18 = 0, local_19 = 0, local_1d = 0, local_8 = 0, local_9 = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5b20));
@@ -14715,8 +14715,8 @@ auto sub_c7c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)(&g_data_0xe5b20) = call_1_1;
             auto call_1_4 = sub_addc0(0xbf70fc);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieWarTank", vcall_1_5, g_data_0xc7b10);
-            auto call_1_7 = sub_c7b40();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieWarTank", vcall_1_5, &ZombieWarTank_construct_0xc7b10);
+            auto call_1_7 = ZombieWarTank_registerClass_0xc7b40();
             x21 = (int64_t)(*(int64_t*)(&g_data_0xe5b20));
         }
         auto call_2_1 = sub_b0480(x21, arg1);
@@ -14761,7 +14761,7 @@ auto sub_c7d60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         auto call_0_1 = sub_adcdc(0x241d430);
         auto call_0_2 = sub_adf14(213, call_0_1, 204);
         *(int64_t*)(&g_data_0xe5b28) = call_0_2;
-        auto call_0_3 = sub_adf00(call_0_2, g_data_0xc7e50, 0);
+        auto call_0_3 = sub_adf00(call_0_2, &ZombieZombotany_getRtClass_0xc7e50, 0);
         auto call_0_4 = sub_adf00(*(int64_t*)(&g_data_0xe5b28), g_data_0xc7f00, 27);
         x0 = (int64_t)(call_0_4);
         if (*(int64_t*)(&g_data_0xe5b30) != 0) {
@@ -14774,8 +14774,8 @@ auto sub_c7d60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b30) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieZombotany", vcall_2_5, g_data_0xc8e2c);
-        return sub_c8efc();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieZombotany", vcall_2_5, &ZombieZombotany_construct_0xc8e2c);
+        return ZombieZombotany_registerClass_0xc8efc();
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c7e3c: // DWARF LSDA landing pad
         auto call_3_1 = operator_delete@plt(x19);
@@ -14787,7 +14787,7 @@ auto sub_c7d60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c7e50 (176 bytes, 44 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c8efc, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c7e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieZombotany_getRtClass_0xc7e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0xe5b30));
         if (x0 != 0) {
@@ -14800,8 +14800,8 @@ auto sub_c7e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
         *(int64_t*)(&g_data_0xe5b30) = call_2_1;
         auto call_2_4 = sub_addc0(0xc36fe4);
         auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
-        auto vcall_2_6 = call_2_1->vfunc_8("ZombieZombotany", vcall_2_5, g_data_0xc8e2c);
-        auto call_2_7 = sub_c8efc();
+        auto vcall_2_6 = call_2_1->vfunc_8("ZombieZombotany", vcall_2_5, &ZombieZombotany_construct_0xc8e2c);
+        auto call_2_7 = ZombieZombotany_registerClass_0xc8efc();
         return *(int64_t*)(&g_data_0xe5b30);
         #if 0 // Separated C++ exception unwind / cleanup landing pads
         loc_c7eec: // DWARF LSDA landing pad
@@ -15306,7 +15306,7 @@ auto sub_c7f00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c8e2c (208 bytes, 52 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0cdb40, 0x0addc0, 0x0adf48
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c8e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieZombotany_construct_0xc8e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = operator_new@plt(1104);
         auto call_0_2 = memset@plt(call_0_1, 0, 1088);
         *(int64_t*)((char*)(call_0_1) + 0x30) = &vtable_AttachedEffectManager;
@@ -15345,7 +15345,7 @@ auto sub_c8e2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c8efc (196 bytes, 49 instructions, sizeSource=fde)
 // calls: 0x0addc0, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c8efc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieZombotany_registerClass_0xc8efc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_8 = 0, local_9 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
@@ -15361,7 +15361,7 @@ auto sub_c8efc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
                 local_9 = (int64_t)(*(int64_t*)("ZombieZombotany"));
                 local_10 = (int64_t)(*(int64_t*)((char*)("ZombieZombotany") + 0x7));
                 local_18 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(&local_8, g_data_0xc8fc0, 1104, 0);
+                auto vcall_2_1 = x0->vfunc_5(&local_8, &ZombieZombotany_buildSymbols_0xc8fc0, 1104, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_8)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_18);
@@ -15384,7 +15384,7 @@ auto sub_c8efc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
 // @ 0x0c8fc0 (544 bytes, 136 instructions, sizeSource=fde)
 // calls: 0x0cd910, 0x0adcdc, 0x0addc0, 0x0c8efc, 0x0b0480, 0x0cd920, 0x0c9488
 // listing: functions_asm/libSnowie_00b132c-00cd8c0.asm
-auto sub_c8fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto ZombieZombotany_buildSymbols_0xc8fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_14 = 0, local_18 = 0, local_8 = 0, local_9 = 0, local_d = 0, local_f = 0;
         x21 = (int64_t)(*(int64_t*)(&g_data_0xe5b30));
@@ -15396,8 +15396,8 @@ auto sub_c8fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr,
             *(int64_t*)((char*)(x22) + 0xb30) = call_1_1;
             auto call_1_4 = sub_addc0(0xc36fe4);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            auto vcall_1_6 = call_1_1->vfunc_8("ZombieZombotany", vcall_1_5, g_data_0xc8e2c);
-            auto call_1_7 = sub_c8efc();
+            auto vcall_1_6 = call_1_1->vfunc_8("ZombieZombotany", vcall_1_5, &ZombieZombotany_construct_0xc8e2c);
+            auto call_1_7 = ZombieZombotany_registerClass_0xc8efc();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0xb30));
         }
         auto call_2_1 = sub_b0480(x21, arg1);

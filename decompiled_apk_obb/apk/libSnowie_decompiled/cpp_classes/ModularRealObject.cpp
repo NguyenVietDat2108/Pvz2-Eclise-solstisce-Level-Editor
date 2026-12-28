@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: ModularRealObject | VTable: 0x0d2c60 (35 virtual slots) | type_info 0x0cf888
+// Class: ModularRealObject | VTable: 0x0d2c60 (35 virtual slots) | type_info 0x0cf888 | sizeof: 0x50 (80 bytes)
 // C++ name: ModularRealObject
 // Inheritance (RTTI primary bases): ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,13 @@
 
 class ModularRealObject : public RealObject {
 public:
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+
     // vtable[33] @ 0x04b9b4 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_33(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

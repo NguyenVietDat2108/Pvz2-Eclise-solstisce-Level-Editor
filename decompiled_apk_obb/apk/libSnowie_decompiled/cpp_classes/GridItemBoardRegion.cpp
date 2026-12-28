@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: GridItemBoardRegion | VTable: 0x0d26c8 (50 virtual slots) | type_info 0x0d2858
+// Class: GridItemBoardRegion | VTable: 0x0d26c8 (50 virtual slots) | type_info 0x0d2858 | sizeof: 0x148 (328 bytes)
 // C++ name: GridItemBoardRegion
 // Inheritance (RTTI primary bases): GridItemBoardRegion -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -8,6 +8,23 @@
 
 class GridItemBoardRegion : public GridItemAnimation {
 public:
+    // Member Fields (15 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker, default={"m_conditionFlags":[],"m_conditions":[]})
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float, default=0)
+    float m_healthMax; // +0x11c (GridItem :: float, default=0)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x048f08 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -356,6 +373,126 @@ public:
     virtual auto vfunc_49(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
         // 0x4b9f4..0x4b9f8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x0aae88 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
+    static auto GridItemBoardRegion_getRtClass_0xaae88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0xe5860));
+        if (x0 != 0) {
+            return x0;
+        }
+        auto call_2_1 = operator_new@plt(72);
+        *(int64_t*)(call_2_1) = &vtable_Sexy_RtClass;
+        auto call_2_2 = sub_adcdc(0x163a40c);
+        ((auto(*)(...))(call_2_2))(call_2_1);
+        *(int64_t*)(&g_data_0xe5860) = call_2_1;
+        auto call_2_4 = sub_addc0(0x76ce24);
+        auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
+        call_2_1->vfunc_8("GridItemBoardRegion", vcall_2_5, &GridItemBoardRegion_construct_0xaaf38);
+        GridItemBoardRegion_registerClass_0xab008();
+        return *(int64_t*)(&g_data_0xe5860);
+        // 0xaae88..0xaaf38: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 6 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x0aaf38 (208 bytes, 52 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
+    auto GridItemBoardRegion_construct_0xaaf38(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(328);
+        *(__int128*)(call_0_1) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x30) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x40) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x50) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x60) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x70) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x80) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x90) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xa0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xb0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xc0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xd0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xe0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xf0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x100) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x110) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x120) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x130) = 0.0;
+        *(__int128*)((call_0_1 + 0x10)) = 0.0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = &vtable_AttachedEffectManager;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(int64_t*)(call_0_1) = &vtable_GridItemBoardRegion;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        auto call_0_2 = sub_addc0(0x805c04);
+        ((auto(*)(...))(call_0_2))(call_0_1);
+        sub_adf48(call_0_1, *(int64_t*)(&g_data_0xe5858));
+        auto call_0_5 = sub_adcdc(0x2396760);
+        sub_adf48((call_0_1 + 0x10), call_0_5);
+        *(uint8_t*)((char*)(call_0_1) + 0x130) = 0;
+        return call_0_1;
+        // 0xaaf38..0xab008: 52 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 4 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x0ab008 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
+    static auto GridItemBoardRegion_registerClass_0xab008(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        auto call_0_1 = sub_addc0(0x1624024);
+        auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
+        x0 = (int64_t)(vcall_0_2);
+        x20 = 0x1624024;
+        if (x0 != 0) {
+            auto call_1_1 = sub_addc0((x20 + 280));
+            auto vcall_1_2 = ((auto(*)(...))(call_1_1))(x0);
+            x0 = (int64_t)(vcall_1_2);
+            if (x0 != 0) {
+                std::string sso_8 = "GridItemBoardRegion";
+                auto vcall_2_1 = x0->vfunc_5(&sso_8, &GridItemBoardRegion_buildSymbols_0xab0d0, 328, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0xab008..0xab0d0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 6 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x0ab0d0 (340 bytes, 85 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
+    static auto GridItemBoardRegion_buildSymbols_0xab0d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x21 = 0;
+        x21 = (int64_t)(*(int64_t*)(&g_data_0xe5860));
+        if (x21 == 0) {
+            auto call_1_1 = operator_new@plt(72);
+            *(int64_t*)(call_1_1) = &vtable_Sexy_RtClass;
+            auto call_1_2 = sub_adcdc(0x163a40c);
+            ((auto(*)(...))(call_1_2))(call_1_1);
+            *(int64_t*)(&g_data_0xe5860) = call_1_1;
+            auto call_1_4 = sub_addc0(0x76ce24);
+            auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
+            call_1_1->vfunc_8("GridItemBoardRegion", vcall_1_5, &GridItemBoardRegion_construct_0xaaf38);
+            GridItemBoardRegion_registerClass_0xab008();
+            x21 = (int64_t)(*(int64_t*)(&g_data_0xe5860));
+        }
+        sub_b0480(x21, arg1);
+        *(int64_t*)((char*)(arg1) + 0x88) = x21;
+        std::string sso_8 = "GridItemAnimation";
+        auto vcall_2_2 = arg0->vfunc_11(&sso_8);
+        x21 = (int64_t)(vcall_2_2);
+        auto vcall_4_1 = x21->vfunc_13();
+        auto vcall_4_2 = arg0->vfunc_12(arg1, vcall_4_1, 0);
+        return vcall_4_2;
+        // 0xab0d0..0xab224: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 8 stack-frame save/restore/adjust; 10 basic blocks (2 unwind)
     }
 
     // --- Complete Virtual Slot Table (50 slots of 0x0d26c8) ---

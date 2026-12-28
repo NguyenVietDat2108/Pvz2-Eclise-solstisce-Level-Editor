@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorJoustHowToPlayScreen | VTable: 0x2496b80 (101 virtual slots) | type_info 0x2496f30
+// Class: AdaptorJoustHowToPlayScreen | VTable: 0x2496b80 (101 virtual slots) | type_info 0x2496f30 | sizeof: 0x1c0 (448 bytes)
 // C++ name: AdaptorJoustHowToPlayScreen
 // Inheritance (RTTI primary bases): AdaptorJoustHowToPlayScreen -> HowToPlayScreen -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -17,11 +17,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258b3a0) = call_1_1;
-            auto call_1_2 = sub_1341fe4();
-            call_1_1->vfunc_8("AdaptorJoustHowToPlayScreen", call_1_2, g_data_0x110ab8c);
-            sub_110ac5c();
+            auto call_1_2 = HowToPlayScreen_getRtClass_0x1341fe4();
+            call_1_1->vfunc_8("AdaptorJoustHowToPlayScreen", call_1_2, &AdaptorJoustHowToPlayScreen_construct_0x110ab8c);
+            AdaptorJoustHowToPlayScreen_registerClass_0x110ac5c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
         }
         return x0;
@@ -64,9 +64,57 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x110ac5c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x110aabc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_110ac5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorJoustHowToPlayScreen_getRtClass_0x110aabc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b3a0) = call_1_1;
+            auto call_1_2 = HowToPlayScreen_getRtClass_0x1341fe4();
+            call_1_1->vfunc_8("AdaptorJoustHowToPlayScreen", call_1_2, &AdaptorJoustHowToPlayScreen_construct_0x110ab8c);
+            AdaptorJoustHowToPlayScreen_registerClass_0x110ac5c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
+        }
+        return x0;
+        // 0x110aabc..0x110ab24: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x110ab8c (208 bytes, 52 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto AdaptorJoustHowToPlayScreen_construct_0x110ab8c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x1c0);
+        sub_81c094();
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_HowToPlayScreen + 840)), 1, (&vtable_HowToPlayScreen + 928));
+        *(int64_t*)(call_0_1) = &vtable_HowToPlayScreen;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        Sexy_RtObject_InitVtable_0x1639f68((call_0_1 + 320));
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorJoustHowToPlayScreen;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = &vtable_HowToPlayScreenData;
+        *(int64_t*)((char*)(call_0_1) + 0x148) = 0;
+        double fv0_5 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustHowToPlayScreen + 840)), 1, (&vtable_AdaptorJoustHowToPlayScreen + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x168) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x170) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x160) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1b0) = 0;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_5;
+        return call_0_1;
+        // 0x110ab8c..0x110ac5c: 52 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x110ac5c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto AdaptorJoustHowToPlayScreen_registerClass_0x110ac5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -82,7 +130,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("AdaptorJoustHowToPlayScreen") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustHowToPlayScreen");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x110ad44, 0x1c0, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustHowToPlayScreen_buildSymbols_0x110ad44, 0x1c0, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -94,40 +142,75 @@ public:
         // 0x110ac5c..0x110ad3c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1341fe4 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_1341fe4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25915e0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25915e0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("HowToPlayScreen", call_1_2, g_data_0x13420b4);
-            sub_1342160();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25915e0));
+    // helper @ 0x110ad44 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto AdaptorJoustHowToPlayScreen_buildSymbols_0x110ad44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b3a0) = call_1_1;
+            auto call_1_2 = HowToPlayScreen_getRtClass_0x1341fe4();
+            call_1_1->vfunc_8("AdaptorJoustHowToPlayScreen", call_1_2, &AdaptorJoustHowToPlayScreen_construct_0x110ab8c);
+            AdaptorJoustHowToPlayScreen_registerClass_0x110ac5c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b3a0) = call_3_1;
+            auto call_3_2 = HowToPlayScreen_getRtClass_0x1341fe4();
+            call_3_1->vfunc_8("AdaptorJoustHowToPlayScreen", call_3_2, &AdaptorJoustHowToPlayScreen_construct_0x110ab8c);
+            AdaptorJoustHowToPlayScreen_registerClass_0x110ac5c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b3a0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HowToPlayScreen";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x1341fe4..0x134204c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x110ad44..0x110aecc: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1342160 (196 bytes, 49 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x110afe0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto AdaptorJoustHowToPlayScreen_0xb8_vfunc_0_0x110afe0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HowToPlayScreen_vfunc_2_0x13423bc((this - 184));
+        // 0x110afe0..0x110afe8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x110afe8 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto AdaptorJoustHowToPlayScreen_0xb8_vfunc_1_0x110afe8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HowToPlayScreen_vfunc_2_0x13423bc((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x110afe8..0x110b010: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x110b010 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto AdaptorJoustHowToPlayScreen_0xc0_vfunc_0_0x110b010(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HowToPlayScreen_vfunc_2_0x13423bc((this - 192));
+        // 0x110b010..0x110b018: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x110b018 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto AdaptorJoustHowToPlayScreen_0xc0_vfunc_1_0x110b018(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HowToPlayScreen_vfunc_2_0x13423bc((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x110b018..0x110b040: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1342e68 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=3)
     // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_1342160(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "HowToPlayScreen";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x134222c, 0x1c0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1342160..0x1342224: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    auto AdaptorJoustHowToPlayScreen_0xb8_vfunc_4_0x1342e68(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HowToPlayScreen_vfunc_94_0x1342da8((this - 184));
+        // 0x1342e68..0x1342e70: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x2496b80) ---

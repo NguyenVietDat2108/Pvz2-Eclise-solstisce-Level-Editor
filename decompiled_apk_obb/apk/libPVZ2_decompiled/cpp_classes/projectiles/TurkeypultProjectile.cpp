@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: TurkeypultProjectile | VTable: 0x247e8f8 (53 virtual slots) | type_info 0x247ead0
+// Class: TurkeypultProjectile | VTable: 0x247e8f8 (53 virtual slots) | type_info 0x247ead0 | sizeof: 0x198 (408 bytes)
 // C++ name: TurkeypultProjectile
 // Inheritance (RTTI primary bases): TurkeypultProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,14 +9,55 @@
 
 class TurkeypultProjectile : public Projectile {
 public:
-    // Member Fields (7 RtClass / accessed offsets):
+    // Member Fields (48 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    double f64_18; // +0x18
-    float f32_1c; // +0x1c
-    int32_t i32_20; // +0x20
-    uint8_t u8_178; // +0x178
-    int64_t ptr_188; // +0x188
-    int32_t i32_190; // +0x190
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    void* m_spawnType; // +0x178 (TurkeypultProjectile :: std::string, default="turkeypult_basic")
+    char* m_spawnType_data; // +0x188 (TurkeypultProjectile::m_spawnType.__data_ :: char*)
+    int32_t m_spawnLevel; // +0x190 (TurkeypultProjectile :: long, default=1)
 
     // vtable[0] @ 0xfc4128 (104 bytes, 26 instructions)
     // strings: ["TurkeypultProjectile"]
@@ -25,11 +66,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587f08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587f08) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("TurkeypultProjectile", call_1_2, g_data_0xfc4190);
-            sub_fc4218();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("TurkeypultProjectile", call_1_2, &TurkeypultProjectile_construct_0xfc4190);
+            TurkeypultProjectile_registerClass_0xfc4218();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587f08));
         }
         return x0;
@@ -48,8 +89,8 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_TurkeypultProjectile;
         this->ptr_10 = (&vtable_TurkeypultProjectile + 456);
-        if (((this->u8_178) & 1) != 0) {
-            operator_delete@plt(this->ptr_188);
+        if (((this->m_spawnType) & 1) != 0) {
+            operator_delete@plt(this->m_spawnType_data);
         }
         return Projectile_vfunc_2_0xc9cd10(this);
         // 0x10245e4..0x102462c: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -60,8 +101,8 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_TurkeypultProjectile;
         this->ptr_10 = (&vtable_TurkeypultProjectile + 456);
-        if (((this->u8_178) & 1) != 0) {
-            operator_delete@plt(this->ptr_188);
+        if (((this->m_spawnType) & 1) != 0) {
+            operator_delete@plt(this->m_spawnType_data);
         }
         Projectile_vfunc_2_0xc9cd10(this);
         return operator_delete@plt(this);
@@ -101,9 +142,44 @@ public:
         // 0xca32cc..0xca33b4: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xfc4218 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xfc40c0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fc4218(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto TurkeypultProjectile_getRtClass_0xfc40c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587f08));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587f08) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("TurkeypultProjectile", call_1_2, &TurkeypultProjectile_construct_0xfc4190);
+            TurkeypultProjectile_registerClass_0xfc4218();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587f08));
+        }
+        return x0;
+        // 0xfc40c0..0xfc4128: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xfc4190 (136 bytes, 34 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    auto TurkeypultProjectile_construct_0xfc4190(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(408);
+        sub_c9ca4c();
+        *(int64_t*)((char*)(call_0_1) + 0x178) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x178) = 32;
+        *(int64_t*)(call_0_1) = &vtable_TurkeypultProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_TurkeypultProjectile + 456);
+        *(int64_t*)((char*)(call_0_1) + 0x188) = 0;
+        *(__int128*)((call_0_1 + 377)) = *(__int128*)("turkeypult_basic");
+        *(uint8_t*)((char*)(call_0_1) + 0x189) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x190) = 1;
+        return call_0_1;
+        // 0xfc4190..0xfc4218: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfc4218 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto TurkeypultProjectile_registerClass_0xfc4218(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -112,12 +188,53 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "TurkeypultProjectile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfc42ec, 408, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &TurkeypultProjectile_buildSymbols_0xfc42ec, 408, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xfc4218..0xfc42e4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfc42ec (656 bytes, 164 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto TurkeypultProjectile_buildSymbols_0xfc42ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587f08));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xf08) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("TurkeypultProjectile", call_1_2, &TurkeypultProjectile_construct_0xfc4190);
+            TurkeypultProjectile_registerClass_0xfc4218();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xf08));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xf08));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xf08) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("TurkeypultProjectile", call_3_2, &TurkeypultProjectile_construct_0xfc4190);
+            TurkeypultProjectile_registerClass_0xfc4218();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xf08));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_spawnType";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, sp, 376, vcall_6_3);
+        sso_0 = "m_spawnLevel";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 400, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xfc42ec..0xfc457c: 164 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // helper @ 0xfc45b4 (656 bytes, 164 instructions, role=helper_d1, classCallers=1)
@@ -140,7 +257,7 @@ public:
             *(int32_t*)((char*)(call_1_1) + 0x3c) = -1;
             x20 = (int64_t)(call_1_1);
         }
-        auto call_2_1 = sub_5e5924((x20 + 8), (this + 376));
+        auto call_2_1 = sub_5e5924((x20 + 8), &this->m_spawnType);
         x21 = (int64_t)(call_2_1);
         if ((x20 + 16) != x21) {
             RtWeakPtr_InitNull_0x14d90dc();
@@ -151,17 +268,17 @@ public:
         RtWeakPtr_InitNull_0x14d90dc(&local_30);
         RtWeakPtr_CopyAssign_0x14d920c(&local_30, &local_20);
         RtWeakPtr_Reset_0x14d9154(&local_20);
-        *(float*)(&local_20) = (this->f32_18 + 0.0f);
-        *(float*)(&local_24) = (this->f32_1c + 0.0f);
-        auto call_5_4 = sub_ce4d8c(simd_pack_f32x2((this->f32_18 + 0.0f), (this->f32_1c + 0.0f)), 0.0f);
+        *(float*)(&local_20) = (this->m_position + 0.0f);
+        *(float*)(&local_24) = (this->m_position_mY + 0.0f);
+        auto call_5_4 = sub_ce4d8c(simd_pack_f32x2((this->m_position + 0.0f), (this->m_position_mY + 0.0f)), 0.0f);
         RtWeakPtr_InitNull_0x14d90dc(&local_18);
         RtWeakPtr_CopyAssign_0x14d920c(&local_18, &local_30);
-        auto call_5_7 = sub_aae9f0(call_5_4, &local_18, 0, 2, this->i32_190);
+        auto call_5_7 = sub_aae9f0(call_5_4, &local_18, 0, 2, this->m_spawnLevel);
         RtWeakPtr_Reset_0x14d9154(&local_18);
         call_5_7->vfunc_13(&local_20);
         sub_628058(call_5_7, &local_20);
         sub_10b013c(call_5_7, 1);
-        sub_603560(sp, (this + 336));
+        sub_603560(sp, &this->m_plantFamilies);
         sub_ca32cc(this);
         call_5_7->vfunc_67(sp);
         if (this != 0) {
@@ -186,6 +303,35 @@ public:
         x0 = (int64_t)(call_14_1);
         return x0;
         // 0xfc45b4..0xfc4844: 164 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 33 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x102467c (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto TurkeypultProjectile_0x10_vfunc_0_0x102467c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_TurkeypultProjectile;
+        this->vtable = (&vtable_TurkeypultProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_168) & 1) != 0) {
+            operator_delete@plt(this->ptr_188);
+        }
+        return Projectile_vfunc_2_0xc9cd10(this);
+        // 0x102467c..0x10246c4: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10246c4 (80 bytes, 20 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto TurkeypultProjectile_0x10_vfunc_1_0x10246c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_TurkeypultProjectile;
+        this->vtable = (&vtable_TurkeypultProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_168) & 1) != 0) {
+            operator_delete@plt(this->ptr_188);
+        }
+        Projectile_vfunc_2_0xc9cd10(this);
+        return operator_delete@plt(this);
+        // 0x10246c4..0x1024714: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x247e8f8) ---

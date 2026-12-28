@@ -596,7 +596,7 @@ auto sub_17438a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25ca0a8));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25ca0a8) = call_1_1;
             auto call_1_2 = sub_174ca38();
             auto vcall_1_3 = call_1_1->vfunc_8("ImageFont", call_1_2, g_data_0x1743970);
@@ -614,7 +614,7 @@ auto Sexy_ImageFont_vfunc_0_0x174390c(void* arg0 = nullptr, void* arg1 = nullptr
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25ca0a8));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25ca0a8) = call_1_1;
             auto call_1_2 = sub_174ca38();
             auto vcall_1_3 = call_1_1->vfunc_8("ImageFont", call_1_2, g_data_0x1743970);
@@ -7437,7 +7437,7 @@ auto sub_174ca38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x260b0e0));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x260b0e0) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("Font", call_1_2, g_data_0x174cab0);
@@ -27648,14 +27648,14 @@ auto sub_17677e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x8 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_8 = 0;
         local_28 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_19b6458(this, /* sret_x8= */ &local_8);
+        auto call_0_1 = sub_19b6458(arg0, /* sret_x8= */ &local_8);
         auto call_0_2 = sub_198dd44(&local_8, /* sret_x8= */ &local_10);
         x0 = (int64_t)(call_0_2);
-        x22 = (int64_t)((this + 0xd0));
-        x23 = (int64_t)(*(int64_t*)((this + 0xd0)));
+        x22 = (int64_t)((arg0 + 0xd0));
+        x23 = (int64_t)(*(int64_t*)((arg0 + 0xd0)));
         if (*(int64_t*)(x22) != 0) {
-            x21 = (int64_t)((this + 0xd8));
-            x24 = (int64_t)(*(int64_t*)((this + 0xd8)));
+            x21 = (int64_t)((arg0 + 0xd8));
+            x24 = (int64_t)(*(int64_t*)((arg0 + 0xd8)));
             if (*(int64_t*)(x21) == x23) goto loc_176788c;
             loc_1767840: // loop header
             *(int64_t*)(*(int64_t*)((char*)(x24) - 0x10)) = (*(int64_t*)(*(int64_t*)((char*)(x24) - 0x10)) - 1);
@@ -27672,15 +27672,15 @@ auto sub_17677e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             }
             x24 = (int64_t)((x24 - 24));
             if (x23 != x24) goto loc_1767840;
-            x0 = (int64_t)(this->vtable);
+            x0 = (int64_t)(*(int64_t*)(arg0));
             goto loc_1767890;
         }
-        x21 = (int64_t)((this + 216));
+        x21 = (int64_t)((arg0 + 216));
         loc_17678a0:
-        this->ptr_d0 = local_10;
+        *(int64_t*)((char*)(arg0) + 0xd0) = local_10;
         *(int64_t*)(x21) = local_18;
-        this->u8_e8 = 0;
-        this->ptr_e0 = local_20;
+        *(uint8_t*)((char*)(arg0) + 0xe8) = 0;
+        *(int64_t*)((char*)(arg0) + 0xe0) = local_20;
         if (*(int64_t*)((char*)(__tp_idr_el0()) + 0x28) != local_28) { __stack_chk_fail@plt(); }
         return x0;
         loc_176788c:
@@ -27688,9 +27688,9 @@ auto sub_17677e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         loc_1767890:
         *(int64_t*)(x21) = x23;
         auto call_11_1 = operator_delete@plt(x0);
-        this->vtable = 0;
-        this->ptr_8 = 0;
-        this->ptr_10 = 0;
+        *(int64_t*)(arg0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
         x0 = (int64_t)(call_11_1);
         goto loc_17678a0;
         // 0x17677e8..0x17678ec: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
@@ -27787,12 +27787,12 @@ auto sub_1767ab4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x1 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x21 = 0, x24 = 0, x25 = 0, x26 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        x21 = (int64_t)(this);
-        if (((int32_t)(x21->u8_e8)) != 0) {
-            auto call_1_1 = sub_17677e8(this);
+        x21 = (int64_t)(arg0);
+        if (((int32_t)(*(uint8_t*)((char*)(x21) + 0xe8))) != 0) {
+            auto call_1_1 = sub_17677e8(arg0);
         }
-        x19 = (int64_t)(this->ptr_d0);
-        x24 = (int64_t)(this->ptr_d8);
+        x19 = (int64_t)(*(int64_t*)((char*)(arg0) + 0xd0));
+        x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0xd8));
         if (x19 != x24) {
             x25 = (int64_t)((sp | 1));
             x26 = (int64_t)((arg1 + 1));

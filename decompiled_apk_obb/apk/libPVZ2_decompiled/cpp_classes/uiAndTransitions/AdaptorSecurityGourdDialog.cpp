@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorSecurityGourdDialog | VTable: 0x238d6d0 (101 virtual slots) | type_info 0x238da80
+// Class: AdaptorSecurityGourdDialog | VTable: 0x238d6d0 (101 virtual slots) | type_info 0x238da80 | sizeof: 0x1b0 (432 bytes)
 // C++ name: AdaptorSecurityGourdDialog
 // Inheritance (RTTI primary bases): AdaptorSecurityGourdDialog -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,8 +10,9 @@
 
 class AdaptorSecurityGourdDialog : public HotUIAdaptor {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (5 RtClass / accessed offsets):
     __int128 u8_b8; // +0xb8
+    int64_t ptr_e8; // +0xe8
     int64_t ptr_140; // +0x140
     int64_t ptr_170; // +0x170
     int64_t ptr_1a0; // +0x1a0
@@ -23,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256dab0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorSecurityGourdDialog", call_1_2, g_data_0x6db26c);
-            sub_6db2dc();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorSecurityGourdDialog", call_1_2, &AdaptorSecurityGourdDialog_construct_0x6db26c);
+            AdaptorSecurityGourdDialog_registerClass_0x6db2dc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
         }
         return x0;
@@ -191,9 +192,41 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6db2dc (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x6db19c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6db2dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorSecurityGourdDialog_getRtClass_0x6db19c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dab0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorSecurityGourdDialog", call_1_2, &AdaptorSecurityGourdDialog_construct_0x6db26c);
+            AdaptorSecurityGourdDialog_registerClass_0x6db2dc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
+        }
+        return x0;
+        // 0x6db19c..0x6db204: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6db26c (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto AdaptorSecurityGourdDialog_construct_0x6db26c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(432);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSecurityGourdDialog + 840)), 1, (&vtable_AdaptorSecurityGourdDialog + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x170) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorSecurityGourdDialog;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x1a0) = 0;
+        return call_0_1;
+        // 0x6db26c..0x6db2dc: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6db2dc (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto AdaptorSecurityGourdDialog_registerClass_0x6db2dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -209,7 +242,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("AdaptorSecurityGourdDialog") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorSecurityGourdDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6db3c4, 432, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorSecurityGourdDialog_buildSymbols_0x6db3c4, 432, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -219,6 +252,138 @@ public:
         }
         return x0;
         // 0x6db2dc..0x6db3bc: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6db3c4 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto AdaptorSecurityGourdDialog_buildSymbols_0x6db3c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dab0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorSecurityGourdDialog", call_1_2, &AdaptorSecurityGourdDialog_construct_0x6db26c);
+            AdaptorSecurityGourdDialog_registerClass_0x6db2dc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dab0) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorSecurityGourdDialog", call_3_2, &AdaptorSecurityGourdDialog_construct_0x6db26c);
+            AdaptorSecurityGourdDialog_registerClass_0x6db2dc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256dab0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x6db3c4..0x6db554: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6db66c (204 bytes, 51 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto AdaptorSecurityGourdDialog_0xb8_vfunc_0_0x6db66c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorSecurityGourdDialog;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSecurityGourdDialog + 840)), 1, (&vtable_AdaptorSecurityGourdDialog + 928));
+        this->vtable = fv0_1;
+        x0 = (int64_t)(this->ptr_e8);
+        x19 = (int64_t)((this - 0xb8));
+        if ((this + 200) != x0) {
+            if (x0 == 0) goto loc_6db6d0;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_6db6cc;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_6db6cc:
+        ((auto(*)(...))(x8))(x0);
+        loc_6db6d0:
+        x0 = (int64_t)(this->ptr_170);
+        if ((this + 336) != x0) {
+            if (x0 == 0) goto loc_6db6fc;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_6db6f8;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_6db6f8:
+        ((auto(*)(...))(x8))(x0);
+        loc_6db6fc:
+        x0 = (int64_t)(this->ptr_140);
+        if ((this + 288) != x0) {
+            if (x0 == 0) goto loc_6db728;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_6db724;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_6db724:
+        ((auto(*)(...))(x8))(x0);
+        loc_6db728:
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0x6db66c..0x6db738: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6db738 (200 bytes, 50 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto AdaptorSecurityGourdDialog_0xc0_vfunc_0_0x6db738(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorSecurityGourdDialog;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSecurityGourdDialog + 840)), 1, (&vtable_AdaptorSecurityGourdDialog + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0xc0)) + 0x1a0));
+        x19 = (int64_t)((this - 0xc0));
+        if ((x19 + 384) != x0) {
+            if (x0 == 0) goto loc_6db798;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_6db794;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_6db794:
+        ((auto(*)(...))(x8))(x0);
+        loc_6db798:
+        x0 = (int64_t)(this->ptr_170);
+        if ((this + 336) != x0) {
+            if (x0 == 0) goto loc_6db7c4;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_6db7c0;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_6db7c0:
+        ((auto(*)(...))(x8))(x0);
+        loc_6db7c4:
+        x0 = (int64_t)(this->ptr_140);
+        if ((this + 288) != x0) {
+            if (x0 == 0) goto loc_6db7f0;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_6db7ec;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_6db7ec:
+        ((auto(*)(...))(x8))(x0);
+        loc_6db7f0:
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0x6db738..0x6db800: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6db8d0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto AdaptorSecurityGourdDialog_0xb8_vfunc_1_0x6db8d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorSecurityGourdDialog_vfunc_3_0x6db800((this - 184));
+        // 0x6db8d0..0x6db8d8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6db8d8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto AdaptorSecurityGourdDialog_0xc0_vfunc_1_0x6db8d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorSecurityGourdDialog_vfunc_3_0x6db800((this - 192));
+        // 0x6db8d8..0x6db8e0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x6dbb40 (732 bytes, 183 instructions, role=helper_d1, classCallers=2)
@@ -268,7 +433,45 @@ public:
         // 0x6dbb40..0x6dbe1c: 183 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (6 unwind)
     }
 
-    // helper @ 0xa3a9b4 (16 bytes, 4 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0x6dbefc (176 bytes, 44 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto AdaptorSecurityGourdDialog_0xb8_vfunc_4_0x6dbefc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0;
+        x0 = (int64_t)(this);
+        x19 = (int64_t)((this - 184));
+        x20 = (int64_t)(((int32_t)(arg1)));
+        if (((int32_t)(x20)) <= 2) {
+            if (((int32_t)x20) == 1) goto loc_6dbf44;
+            if (((int32_t)x20) != 2) {
+                loc_6dbfa0:
+                return x0;
+            }
+            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x140));
+            if (x0 != 0) goto loc_6dbf8c;
+            goto loc_6dbfa0;
+        }
+        if (((int32_t)x20) != 3) {
+            if (((int32_t)x20) != 1000) goto loc_6dbfa0;
+            loc_6dbf44:
+            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x170));
+            if (x0 != 0) {
+                auto vcall_8_1 = x0->vfunc_6();
+                x0 = (int64_t)(vcall_8_1);
+            }
+            if (((int32_t)x20) != 1000) goto loc_6dbfa0;
+            x19->vfunc_44(0);
+            return sub_81c54c(x19);
+        }
+        x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x1a0));
+        if (x0 != 0) {
+            loc_6dbf8c:
+            return x0->vfunc_6();
+        }
+        goto loc_6dbfa0;
+        // 0x6dbefc..0x6dbfac: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa3a9b4 (16 bytes, 4 instructions, role=helper_d3, classCallers=11)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a3a9b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(__int128*)((arg0 + 616)) = *(__int128*)(arg1);
@@ -276,7 +479,7 @@ public:
         // 0xa3a9b4..0xa3a9c4: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x113f5fc (400 bytes, 100 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x113f5fc (400 bytes, 100 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
     static auto sub_113f5fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
@@ -317,100 +520,6 @@ public:
         x0 = (int64_t)(call_7_3);
         return x0;
         // 0x113f5fc..0x113f78c: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x12bb13c (484 bytes, 121 instructions, role=helper_d3, classCallers=10)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12bb13c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x20 = 0, x22 = 0;
-        int64_t local_18 = 0, local_20 = 0, local_24 = 0, local_2c = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_8 = 0, local_98 = 0, local_a8 = 0, local_b0 = 0, local_c0 = 0;
-        local_2c = 0;
-        local_24 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        local_40 = 0;
-        sub_63772c(((char*)(&local_20) + 56));
-        local_c0 = 0;
-        local_a8 = 0;
-        local_b0 = 0;
-        local_98 = 0;
-        local_20 = 0;
-        sub_14a2e4c(arg1, /* sret_x8= */ &local_8);
-        x20 = (int64_t)(((int32_t)(arg3)));
-        x22 = (int64_t)(((char*)(&local_20) + 32));
-        if (((local_40) & 1) == 0) {
-            local_40 = 0;
-        } else {
-            *(int32_t*)(local_50) = 0;
-            local_48 = 0;
-        }
-        sub_5b5f6c(x22, 0);
-        *(int64_t*)((char*)(x22) + 0x10) = local_18;
-        *(__int128*)(x22) = *(__int128*)(&local_8);
-        local_24 = (int64_t)(*(int64_t*)(arg2));
-        local_2c = (int64_t)(*(int64_t*)((char*)(arg2) + 0x8));
-        x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x270));
-        if (x0 != *(int64_t*)((char*)(arg0) + 0x278)) {
-            auto call_4_1 = sub_12bba20(x0, &local_20);
-            *(int64_t*)((char*)(arg0) + 0x270) = (*(int64_t*)((char*)(arg0) + 0x270) + 168);
-            x0 = (int64_t)(call_4_1);
-            if (((local_b0) & 1) == 0) goto loc_12bb24c;
-            goto loc_12bb290;
-        }
-        auto call_6_1 = sub_12c022c((arg0 + 616), &local_20);
-        x0 = (int64_t)(call_6_1);
-        if (((local_b0) & 1) == 0) {
-            loc_12bb24c:
-            if (((local_98) & 1) != 0) goto loc_12bb2a0;
-            loc_12bb254: // loop header
-            if (((local_40) & 1) != 0) {
-                loc_12bb25c: // loop header
-                auto call_9_1 = operator_delete@plt(local_50);
-                x0 = (int64_t)(call_9_1);
-            }
-            loc_12bb264: // loop header
-            return x0;
-        }
-        loc_12bb290:
-        auto call_12_1 = operator_delete@plt(local_c0);
-        x0 = (int64_t)(call_12_1);
-        if (((local_98) & 1) == 0) goto loc_12bb254;
-        loc_12bb2a0:
-        auto call_13_1 = operator_delete@plt(local_a8);
-        x0 = (int64_t)(call_13_1);
-        if (((local_40) & 1) != 0) goto loc_12bb25c;
-        goto loc_12bb264;
-        // 0x12bb13c..0x12bb320: 121 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 27 basic blocks (3 unwind)
-    }
-
-    // helper @ 0x12bb76c (120 bytes, 30 instructions, role=helper_d3, classCallers=12)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12bb76c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
-        x0 = (int64_t)(arg0);
-        x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x268));
-        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x270));
-        if (*(int64_t*)((char*)(x0) + 0x270) != *(int64_t*)((char*)(x0) + 0x268)) {
-            do {
-                if ((((int32_t)(*(uint8_t*)((char*)(x21) - 0x18))) & 1) != 0) {
-                    auto call_2_1 = operator_delete@plt(*(int64_t*)((char*)(x21) - 0x8));
-                    x0 = (int64_t)(call_2_1);
-                }
-                if ((((int32_t)(*(uint8_t*)((char*)(x21) - 0x30))) & 1) != 0) {
-                    auto call_4_1 = operator_delete@plt(*(int64_t*)((char*)(x21) - 0x20));
-                    x0 = (int64_t)(call_4_1);
-                }
-                x22 = (int64_t)((x21 - 168));
-                if ((((int32_t)(*(uint8_t*)((char*)(x21) - 0x88))) & 1) != 0) {
-                    auto call_6_1 = operator_delete@plt(*(int64_t*)((char*)(x21) - 0x78));
-                    x0 = (int64_t)(call_6_1);
-                }
-                x21 = (int64_t)(x22);
-            } while (x20 != x21);
-        }
-        *(int64_t*)((char*)(arg0) + 0x270) = x20;
-        return x0;
-        // 0x12bb76c..0x12bb7e4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x238d6d0) ---

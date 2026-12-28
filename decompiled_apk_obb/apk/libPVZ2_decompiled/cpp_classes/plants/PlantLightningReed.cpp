@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantLightningReed | VTable: 0x2448118 (121 virtual slots) | type_info 0x24484e0
+// Class: PlantLightningReed | VTable: 0x2448118 (121 virtual slots) | type_info 0x24484e0 | sizeof: 0x10 (16 bytes)
 // C++ name: PlantLightningReed
 // Inheritance (RTTI primary bases): PlantLightningReed -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -18,10 +18,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25860a8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25860a8) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantLightningReed", call_1_2, g_data_0xe06334);
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantLightningReed", call_1_2, &PlantLightningReed_construct_0xe06334);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25860a8));
         }
         return x0;
@@ -73,8 +73,8 @@ public:
             goto loc_e064b8;
         }
         x22 = (int64_t)RtWeakPtr_Resolve((x22 + 312));
-        auto v10_3 = (((int32_t)(*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc))) + ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x22) + 0x98)) + 0x60))));
-        auto v10_4 = (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0xb8))) + ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x22) + 0x98)) + 0x64))));
+        auto v10_3 = (((int32_t)(*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc))) + ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x22) + 0x98)) + 0x60))));
+        auto v10_4 = (((int32_t)(this->m_plant->m_row)) + ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x22) + 0x98)) + 0x64))));
         local_f0 = (int64_t)(((int32_t)(v10_3)));
         PlantFramework_vfunc_24_0x7c8610(this, &local_f0, ((int32_t)x21), /* sret_x8= */ &local_30);
         x21 = (int64_t)RtWeakPtr_Resolve(&local_30);
@@ -91,7 +91,7 @@ public:
         if (x20 != 0) {
             loc_e0667c:
             x21 = (int64_t)(this->m_plant);
-            if ((((int32_t)(*(uint8_t*)((char*)(x21) + 0x68))) & (1ULL << 2)) == 0) {
+            if ((((int32_t)(x21->m_boardEntityFlags)) & (1ULL << 2)) == 0) {
                 x21->vfunc_20(/* sret_x8= */ &local_58);
                 *(int32_t*)((char*)(x21) + 0x58) = ((int32_t)(local_58));
                 *(int32_t*)((char*)(x21) + 0x5c) = ((int32_t)(local_5c));
@@ -124,7 +124,7 @@ public:
             RtWeakPtr_InitNull_0x14d90dc(&local_50);
             RtWeakPtr_CopyAssign_0x14d920c(&local_50, &local_30);
             RtWeakPtr_Reset_0x14d9154(&local_30);
-            auto call_27_12 = sub_11008d0();
+            auto call_27_12 = LightningBolt_getRtClass_0x11008d0();
             auto call_27_13 = sub_8ae4cc(call_27_12, 66, 1);
             sub_628058(call_27_13, &local_e0);
             local_30 = 0;
@@ -188,7 +188,7 @@ public:
         loc_e064b8:
         RtWeakPtr_Reset_0x14d9154(&local_58);
         RtWeakPtr_Reset_0x14d9154(&local_110);
-        auto call_8_3 = sub_a48af8();
+        auto call_8_3 = LightningCloud_getRtClass_0xa48af8();
         auto call_8_4 = sub_8ae4cc(call_8_3, 66, 1);
         RtWeakPtr_InitNull_0x14d90dc(&local_58);
         RtWeakPtr_CopyAssign_0x14d920c(&local_58, &this->m_plant->m_thisPtr);
@@ -197,10 +197,10 @@ public:
         sub_a47794(call_8_4, &local_108);
         RtWeakPtr_Reset_0x14d9154(&local_108);
         RtWeakPtr_Reset_0x14d9154(&local_58);
-        local_58 = (int64_t)(*(int64_t*)((char*)(this->m_plant) + 0x18));
+        local_58 = (int64_t)(this->m_plant->m_position);
         local_60 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x20))));
         sub_628058(call_8_4, &local_58);
-        sub_10b013c(call_8_4, *(int32_t*)((char*)(this->m_plant) + 0x24));
+        sub_10b013c(call_8_4, this->m_plant->m_teamFlags);
         *(int32_t*)((char*)(call_8_4) + 0xa8) = ((int32_t)(*(int32_t*)((char*)(x20) + 0x1d4)));
         *(int32_t*)((char*)(call_8_4) + 0xa4) = ((int32_t)(*(int32_t*)((char*)(x20) + 0x1dc)));
         *(int32_t*)((char*)(call_8_4) + 0xac) = ((int32_t)(*(int32_t*)((char*)(x20) + 0x1d8)));
@@ -282,25 +282,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa46c94 (196 bytes, 49 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a46c94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "CloudBase";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa46d60, 216, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa46c94..0xa46d58: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0xa47794 (536 bytes, 134 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a47794(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -326,13 +307,13 @@ public:
         auto call_4_1 = RtWeakPtr_Reset_0x14d9154(&local_10);
         x0 = (int64_t)(call_4_1);
         if (x21 != 0) {
-            auto call_5_1 = sub_126b964();
+            auto call_5_1 = Plant_getRtClass_0x126b964();
             auto vcall_5_2 = x21->vfunc_4(call_5_1);
             x0 = (int64_t)(vcall_5_2);
             if (((x0) & 1) != 0) {
                 x21 = (int64_t)RtWeakPtr_Resolve(arg1);
                 if (x20 != 0) {
-                    auto call_11_1 = sub_126b964();
+                    auto call_11_1 = Plant_getRtClass_0x126b964();
                     auto vcall_11_2 = x20->vfunc_4(call_11_1);
                     x20 = (int64_t)(((((vcall_11_2) & 1) != 0) ? x20 : 0));
                 }
@@ -349,53 +330,7 @@ public:
         // 0xa47794..0xa479ac: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 30 basic blocks (5 unwind)
     }
 
-    // helper @ 0xa48af8 (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a48af8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577818));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2577818) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x25777c0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x7c0) = call_2_1;
-                auto call_2_2 = sub_624138();
-                call_2_1->vfunc_8("CloudBase", call_2_2, g_data_0xa46c54);
-                sub_a46c94();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x7c0));
-            }
-            ((auto(*)(...))(x22))(x19, "LightningCloud", x2, g_data_0xa48bac);
-            sub_a48c10();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577818));
-        }
-        return x0;
-        // 0xa48af8..0xa48ba8: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa48c10 (196 bytes, 49 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a48c10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "LightningCloud";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa48cdc, 224, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa48c10..0xa48cd4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xafea5c (312 bytes, 78 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0xafea5c (312 bytes, 78 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
     static auto sub_afea5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         memset@plt(arg0, 0, 120);
@@ -410,40 +345,31 @@ public:
         // 0xafea5c..0xafeb94: 78 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
     }
 
-    // helper @ 0x11008d0 (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_11008d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0xe0626c (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantLightningReed_getRtClass_0xe0626c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b1b0));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25860a8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258b1b0) = call_1_1;
-            auto call_1_2 = sub_134ca18();
-            call_1_1->vfunc_8("LightningBolt", call_1_2, g_data_0x11009a0);
-            sub_1100a44();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b1b0));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25860a8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantLightningReed", call_1_2, &PlantLightningReed_construct_0xe06334);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25860a8));
         }
         return x0;
-        // 0x11008d0..0x1100938: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0xe0626c..0xe062d0: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1100a44 (200 bytes, 50 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_1100a44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "LightningBolt";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1100b14, 440, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1100a44..0x1100b0c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0xe06334 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    auto PlantLightningReed_construct_0xe06334(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantLightningReed;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xe06334..0xe06384: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // helper @ 0x1101250 (120 bytes, 30 instructions, role=helper_d1, classCallers=4)
@@ -466,51 +392,6 @@ public:
         }
         return x0;
         // 0x1101250..0x11012c8: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x134ca18 (104 bytes, 26 instructions, role=helper_d2, classCallers=8)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_134ca18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25916b0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25916b0) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("RayEntity", call_1_2, g_data_0x134cae8);
-            sub_134cb28();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25916b0));
-        }
-        return x0;
-        // 0x134ca18..0x134ca80: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x134cb28 (308 bytes, 77 instructions, role=helper_d3, classCallers=7)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_134cb28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "RayEntityData";
-                x0->vfunc_5(sp, g_data_0x134cc64, 128, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                sso_0 = "RayEntity";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x134cf8c, 336, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0x134cb28..0x134cc5c: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0x134d92c (68 bytes, 17 instructions, role=helper_d1, classCallers=8)

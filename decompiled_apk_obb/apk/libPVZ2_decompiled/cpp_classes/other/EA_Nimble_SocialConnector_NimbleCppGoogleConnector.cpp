@@ -13,12 +13,20 @@
 
 class EA_Nimble_SocialConnector_NimbleCppGoogleConnector : public EA_Nimble_SocialConnector_NimbleCppGoogleConnectorService {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
+    // Member Fields (14 RtClass / accessed offsets):
     int64_t ptr_8; // +0x8
+    int64_t ptr_18; // +0x18
     int64_t ptr_20; // +0x20
+    __int128 u8_28; // +0x28
     __int128 u8_30; // +0x30
+    int64_t ptr_38; // +0x38
+    int64_t ptr_40; // +0x40
+    int64_t ptr_58; // +0x58
     int64_t ptr_60; // +0x60
+    int64_t ptr_68; // +0x68
     int64_t ptr_70; // +0x70
+    int64_t ptr_78; // +0x78
+    int64_t ptr_a0; // +0xa0
     int64_t ptr_a8; // +0xa8
 
     // vtable[0] @ 0x19bb470 (280 bytes, 70 instructions) - deleting destructor (calls operator delete)
@@ -243,6 +251,297 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x19b9fb4 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=9)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x28_vfunc_2_0x19b9fb4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_SocialConnector_NimbleCppConnectorBase_vfunc_0_0x19b9a9c((this + *(int64_t*)((char*)(this->vtable) - 0x20)));
+        // 0x19b9fb4..0x19b9fc4: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19ba184 (204 bytes, 51 instructions, role=secondary_vtable, classCallers=9)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x28_vfunc_4_0x19ba184(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        std::string sso_0 = "NimbleCppConnectorBase";
+        EA_Nimble_Base_Log_write2@plt(100, sp, "%s [Line %d] called...", "virtual NimbleCppConnectorBase::State EA::Nimble::SocialConnector::NimbleCppConnectorBase::getState()", 57);
+        x19 = (int64_t)((this + *(int64_t*)((char*)(this->vtable) - 0x30)));
+        x0 = (int64_t)(*(int32_t*)((char*)(x19) + 0x8));
+        return x0;
+        // 0x19ba184..0x19ba250: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x19ba308 (204 bytes, 51 instructions, role=secondary_vtable, classCallers=9)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x28_vfunc_5_0x19ba308(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x21 = 0;
+        std::string sso_0 = "NimbleCppConnectorBase";
+        EA_Nimble_Base_Log_write2@plt(100, sp, "%s [Line %d] called...", "virtual const nimstl::map<nimstl::string, nimstl::string> &EA::Nimble::SocialConnector::NimbleCppConnectorBase::getParameters()", 63);
+        x21 = (int64_t)(*(int64_t*)((char*)(this->vtable) - 0x38));
+        return ((this + x21) + 16);
+        // 0x19ba308..0x19ba3d4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x19bb444 (44 bytes, 11 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x38_vfunc_2_0x19bb444(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        *(int64_t*)(sret_x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
+        *(uint8_t*)(sret_x8) = 30;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = *(int64_t*)((char*)("GoogleConnector") + 0x7);
+        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x1) = *(int64_t*)("GoogleConnector");
+        *(uint8_t*)((char*)(sret_x8) + 0x10) = 0;
+        return;
+        // 0x19bb444..0x19bb470: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19bb7ec (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x8_vfunc_1_0x19bb7ec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_SocialConnector_NimbleCppGoogleConnector_vfunc_6_0x19bb714((this - 8));
+        // 0x19bb7ec..0x19bb7f4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19bb7f4 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x70_vfunc_3_0x19bb7f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_SocialConnector_NimbleCppGoogleConnector_vfunc_6_0x19bb714((this + *(int64_t*)((char*)(this->vtable) - 0x28)));
+        // 0x19bb7f4..0x19bb804: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19be6a8 (188 bytes, 47 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x8_vfunc_4_0x19be6a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        this->ptr_68 = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((char*)(this) - 0x8) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        this->u8_28 = fv0_2;
+        x0 = (int64_t)(this->ptr_58);
+        if ((this + 56) != x0) {
+            if (x0 == 0) goto loc_19be718;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19be714;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19be714:
+        ((auto(*)(...))(x8))(x0);
+        loc_19be718:
+        this->vtable = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        this->ptr_68 = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((this + 16), this->ptr_18);
+        this->ptr_68 = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((this + 152), this->ptr_a0);
+        return std_mutex_mutex_dtor@plt((this + 112));
+        // 0x19be6a8..0x19be764: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19be764 (200 bytes, 50 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x8_vfunc_5_0x19be764(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((this - 0x8)) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        *(int64_t*)((char*)((this - 0x8)) + 0x70) = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        *(__int128*)((char*)((this - 0x8)) + 0x30) = fv0_2;
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0x8)) + 0x60));
+        x20 = (int64_t)((this - 0x8));
+        if ((x20 + 64) != x0) {
+            if (x0 == 0) goto loc_19be7d8;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19be7d4;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19be7d4:
+        ((auto(*)(...))(x8))(x0);
+        loc_19be7d8:
+        this->vtable = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        this->ptr_68 = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((this + 16), this->ptr_18);
+        this->ptr_68 = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((this + 152), this->ptr_a0);
+        std_mutex_mutex_dtor@plt((this + 112));
+        return operator_delete@plt(x20);
+        // 0x19be764..0x19be82c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19be82c (188 bytes, 47 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x30_vfunc_0_0x19be82c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        this->ptr_40 = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((char*)(this) - 0x30) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        this->vtable = fv0_2;
+        x0 = (int64_t)(this->ptr_30);
+        if ((this + 16) != x0) {
+            if (x0 == 0) goto loc_19be89c;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19be898;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19be898:
+        ((auto(*)(...))(x8))(x0);
+        loc_19be89c:
+        *(int64_t*)((char*)(this) - 0x28) = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        this->ptr_40 = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((this - 24), *(int64_t*)((char*)(this) - 0x10));
+        this->ptr_40 = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((this + 112), this->ptr_78);
+        return std_mutex_mutex_dtor@plt((this + 72));
+        // 0x19be82c..0x19be8e8: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19be8e8 (200 bytes, 50 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x30_vfunc_1_0x19be8e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((this - 0x30)) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        this->ptr_40 = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        this->vtable = fv0_2;
+        x0 = (int64_t)(this->ptr_30);
+        x20 = (int64_t)((this - 0x30));
+        if ((this + 16) != x0) {
+            if (x0 == 0) goto loc_19be95c;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19be958;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19be958:
+        ((auto(*)(...))(x8))(x0);
+        loc_19be95c:
+        *(int64_t*)((char*)(this) - 0x28) = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        this->ptr_40 = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((this - 24), *(int64_t*)((char*)(this) - 0x10));
+        this->ptr_40 = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((this + 112), this->ptr_78);
+        std_mutex_mutex_dtor@plt((this + 72));
+        return operator_delete@plt(x20);
+        // 0x19be8e8..0x19be9b0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19be9b0 (188 bytes, 47 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x38_vfunc_0_0x19be9b0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        this->ptr_38 = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((char*)(this) - 0x38) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        *(__int128*)((char*)(this) - 0x8) = fv0_2;
+        x0 = (int64_t)(this->ptr_28);
+        if ((this + 8) != x0) {
+            if (x0 == 0) goto loc_19bea20;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19bea1c;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19bea1c:
+        ((auto(*)(...))(x8))(x0);
+        loc_19bea20:
+        *(int64_t*)((char*)(this) - 0x30) = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        this->ptr_38 = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((this - 32), *(int64_t*)((char*)(this) - 0x18));
+        this->ptr_38 = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((this + 104), this->ptr_70);
+        return std_mutex_mutex_dtor@plt((this + 64));
+        // 0x19be9b0..0x19bea6c: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19bea6c (200 bytes, 50 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x38_vfunc_1_0x19bea6c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((this - 0x38)) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        *(int64_t*)((char*)((this - 0x38)) + 0x70) = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        *(__int128*)((char*)((this - 0x38)) + 0x30) = fv0_2;
+        x0 = (int64_t)(*(int64_t*)((char*)((this - 0x38)) + 0x60));
+        x20 = (int64_t)((this - 0x38));
+        if ((x20 + 64) != x0) {
+            if (x0 == 0) goto loc_19beae0;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19beadc;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19beadc:
+        ((auto(*)(...))(x8))(x0);
+        loc_19beae0:
+        *(int64_t*)((char*)(this) - 0x30) = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        this->ptr_38 = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((this - 32), *(int64_t*)((char*)(this) - 0x18));
+        this->ptr_38 = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((this + 104), this->ptr_70);
+        std_mutex_mutex_dtor@plt((this + 64));
+        return operator_delete@plt(x20);
+        // 0x19bea6c..0x19beb34: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19beb34 (196 bytes, 49 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x70_vfunc_0_0x19beb34(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        *(int64_t*)((char*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) + 0x70) = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        *(__int128*)((char*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) + 0x30) = fv0_2;
+        x0 = (int64_t)(*(int64_t*)((char*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) + 0x60));
+        x19 = (int64_t)((this + *(int64_t*)((char*)(this->vtable) - 0x18)));
+        if ((x19 + 64) != x0) {
+            if (x0 == 0) goto loc_19bebac;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19beba8;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19beba8:
+        ((auto(*)(...))(x8))(x0);
+        loc_19bebac:
+        *(int64_t*)((char*)(x19) + 0x8) = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        *(int64_t*)((char*)(x19) + 0x70) = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((x19 + 24), *(int64_t*)((char*)(x19) + 0x20));
+        *(int64_t*)((char*)(x19) + 0x70) = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((x19 + 160), *(int64_t*)((char*)(x19) + 0xa8));
+        return std_mutex_mutex_dtor@plt((x19 + 120));
+        // 0x19beb34..0x19bebf8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19bebf8 (204 bytes, 51 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
+    auto EA_Nimble_SocialConnector_NimbleCppGoogleConnector_0x70_vfunc_1_0x19bebf8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 80));
+        *(__int128*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) = fv0_1;
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 144)), 1, (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 224));
+        *(int64_t*)((char*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) + 0x70) = (&vtable_EA_Nimble_SocialConnector_NimbleCppGoogleConnector + 304);
+        *(__int128*)((char*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) + 0x30) = fv0_2;
+        x0 = (int64_t)(*(int64_t*)((char*)((this + *(int64_t*)((char*)(this->vtable) - 0x18))) + 0x60));
+        x19 = (int64_t)((this + *(int64_t*)((char*)(this->vtable) - 0x18)));
+        if ((x19 + 64) != x0) {
+            if (x0 == 0) goto loc_19bec70;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_19bec6c;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_19bec6c:
+        ((auto(*)(...))(x8))(x0);
+        loc_19bec70:
+        *(int64_t*)((char*)(x19) + 0x8) = &vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228;
+        *(int64_t*)((char*)(x19) + 0x70) = (&vtable_EA_Nimble_SocialConnector_NimbleCppConnectorBase_0x24fb228 + 104);
+        sub_5afb78((x19 + 24), *(int64_t*)((char*)(x19) + 0x20));
+        *(int64_t*)((char*)(x19) + 0x70) = (vtable_for_EA_Nimble_SocialConnector_NimbleCppConnectorBaseService + 16);
+        sub_19c00c8((x19 + 160), *(int64_t*)((char*)(x19) + 0xa8));
+        std_mutex_mutex_dtor@plt((x19 + 120));
+        return operator_delete@plt(x19);
+        // 0x19bebf8..0x19becc4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
     // helper @ 0x19c0490 (360 bytes, 90 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
     static auto sub_19c0490(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

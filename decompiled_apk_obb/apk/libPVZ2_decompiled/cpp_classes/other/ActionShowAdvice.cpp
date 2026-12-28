@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ActionShowAdvice | VTable: 0x2378628 (11 virtual slots) | type_info 0x2378680
+// Class: ActionShowAdvice | VTable: 0x2378628 (11 virtual slots) | type_info 0x2378680 | sizeof: 0x30 (48 bytes)
 // C++ name: ActionShowAdvice
 // Inheritance (RTTI primary bases): ActionShowAdvice -> WorldMapAction -> CustomAction -> Sexy::RtObject
 // Output group: other
@@ -23,19 +23,19 @@ public:
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256a238));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256a238) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x256a200));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x200) = call_2_1;
-                auto call_2_2 = sub_12ce8b4();
-                call_2_1->vfunc_8("WorldMapAction", call_2_2, g_data_0x5d0ac4);
+                auto call_2_2 = CustomAction_getRtClass_0x12ce8b4();
+                call_2_1->vfunc_8("WorldMapAction", call_2_2, &WorldMapAction_construct_0x5d0ac4);
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x200));
             }
-            ((auto(*)(...))(x22))(x19, "ActionShowAdvice", x2, g_data_0x5d1bf4);
+            ((auto(*)(...))(x22))(x19, "ActionShowAdvice", x2, &ActionShowAdvice_construct_0x5d1bf4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256a238));
         }
         return x0;
@@ -141,7 +141,47 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x74770c (1008 bytes, 252 instructions, role=helper_d2, classCallers=10)
+    // helper @ 0x5d1aa4 (168 bytes, 42 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto ActionShowAdvice_getRtClass_0x5d1aa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a238));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a238) = call_1_1;
+            x2 = (int64_t)(*(int64_t*)(&g_data_0x256a200));
+            x19 = (int64_t)(call_1_1);
+            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
+            if (x2 == 0) {
+                auto call_2_1 = RtClass_construct_0x163a068();
+                *(int64_t*)((char*)(x23) + 0x200) = call_2_1;
+                auto call_2_2 = CustomAction_getRtClass_0x12ce8b4();
+                call_2_1->vfunc_8("WorldMapAction", call_2_2, &WorldMapAction_construct_0x5d0ac4);
+                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x200));
+            }
+            ((auto(*)(...))(x22))(x19, "ActionShowAdvice", x2, &ActionShowAdvice_construct_0x5d1bf4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a238));
+        }
+        return x0;
+        // 0x5d1aa4..0x5d1b4c: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5d1bf4 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto ActionShowAdvice_construct_0x5d1bf4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(uint16_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ActionShowAdvice;
+        *(int32_t*)((char*)(call_0_1) + 0x28) = 0;
+        return call_0_1;
+        // 0x5d1bf4..0x5d1c54: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x74770c (1008 bytes, 252 instructions, role=helper_d2, classCallers=20)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_74770c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;

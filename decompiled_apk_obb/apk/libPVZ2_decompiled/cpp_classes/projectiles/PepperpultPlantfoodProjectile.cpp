@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PepperpultPlantfoodProjectile | VTable: 0x2456808 (53 virtual slots) | type_info 0x24569e0
+// Class: PepperpultPlantfoodProjectile | VTable: 0x2456808 (53 virtual slots) | type_info 0x24569e0 | sizeof: 0x178 (376 bytes)
 // C++ name: PepperpultPlantfoodProjectile
 // Inheritance (RTTI primary bases): PepperpultPlantfoodProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,10 +9,51 @@
 
 class PepperpultPlantfoodProjectile : public Projectile {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    float f32_18; // +0x18
-    float f32_1c; // +0x1c
-    float f32_20; // +0x20
+    // Member Fields (44 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
 
     // vtable[0] @ 0xe710f8 (104 bytes, 26 instructions)
     // strings: ["PepperpultPlantfoodProjectile"]
@@ -21,11 +62,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586750) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("PepperpultPlantfoodProjectile", call_1_2, g_data_0xe71160);
-            sub_e711b8();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PepperpultPlantfoodProjectile", call_1_2, &PepperpultPlantfoodProjectile_construct_0xe71160);
+            PepperpultPlantfoodProjectile_registerClass_0xe711b8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
         }
         return x0;
@@ -51,7 +92,7 @@ public:
     // floats: [-20,2.3283064e-10,55,0,0,20,0,20,0,0]
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_14ceebc(this, this->f32_1c, this->f32_20);
+        auto call_0_1 = sub_14ceebc(this, this->m_position_mY, this->m_position_mZ);
         auto v0_2 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_1) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_3 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_1) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_4 = *(int64_t*)((char*)(call_0_1) + (((*(int64_t*)((char*)(call_0_1) + 0x1380) + 1) - (((uint64_t)(v0_2) >> 1) * 624)) << 3));
@@ -63,7 +104,7 @@ public:
         auto v0_8 = (0x9d2c5680 & ((v0_7 ^ *(int64_t*)((char*)(call_0_1) + (*(int64_t*)((char*)(call_0_1) + 0x1380) << 3))) << 7));
         auto v0_9 = (0xefc60000 & ((v0_8 ^ (v0_7 ^ *(int64_t*)((char*)(call_0_1) + (*(int64_t*)((char*)(call_0_1) + 0x1380) << 3)))) << 15));
         auto v0_10 = (v0_9 ^ (v0_8 ^ (v0_7 ^ *(int64_t*)((char*)(call_0_1) + (*(int64_t*)((char*)(call_0_1) + 0x1380) << 3)))));
-        float fv0_11 = ((this->f32_18 + -20.0f) - (((((float)((uint64_t)((v0_10 ^ ((uint64_t)(v0_10) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_11 = ((this->m_position + -20.0f) - (((((float)((uint64_t)((v0_10 ^ ((uint64_t)(v0_10) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto call_0_12 = sub_14ceebc((((((float)((uint64_t)((v0_10 ^ ((uint64_t)(v0_10) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto v0_13 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_12) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_14 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_12) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -76,7 +117,7 @@ public:
         auto v0_19 = (0x9d2c5680 & ((v0_18 ^ *(int64_t*)((char*)(call_0_12) + (*(int64_t*)((char*)(call_0_12) + 0x1380) << 3))) << 7));
         auto v0_20 = (0xefc60000 & ((v0_19 ^ (v0_18 ^ *(int64_t*)((char*)(call_0_12) + (*(int64_t*)((char*)(call_0_12) + 0x1380) << 3)))) << 15));
         auto v0_21 = (v0_20 ^ (v0_19 ^ (v0_18 ^ *(int64_t*)((char*)(call_0_12) + (*(int64_t*)((char*)(call_0_12) + 0x1380) << 3)))));
-        float fv0_22 = (((this->f32_1c - this->f32_20) + -20.0f) - (((((float)((uint64_t)((v0_21 ^ ((uint64_t)(v0_21) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_22 = (((this->m_position_mY - this->m_position_mZ) + -20.0f) - (((((float)((uint64_t)((v0_21 ^ ((uint64_t)(v0_21) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         sub_e73ee4(this, fv0_11, fv0_22, 0.0f);
         auto call_0_24 = sub_14ceebc(20.0f);
         auto v0_25 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_24) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -90,7 +131,7 @@ public:
         auto v0_31 = (0x9d2c5680 & ((v0_30 ^ *(int64_t*)((char*)(call_0_24) + (*(int64_t*)((char*)(call_0_24) + 0x1380) << 3))) << 7));
         auto v0_32 = (0xefc60000 & ((v0_31 ^ (v0_30 ^ *(int64_t*)((char*)(call_0_24) + (*(int64_t*)((char*)(call_0_24) + 0x1380) << 3)))) << 15));
         auto v0_33 = (v0_32 ^ (v0_31 ^ (v0_30 ^ *(int64_t*)((char*)(call_0_24) + (*(int64_t*)((char*)(call_0_24) + 0x1380) << 3)))));
-        float fv0_34 = ((this->f32_18 + 20.0f) + (((((float)((uint64_t)((v0_33 ^ ((uint64_t)(v0_33) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_34 = ((this->m_position + 20.0f) + (((((float)((uint64_t)((v0_33 ^ ((uint64_t)(v0_33) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto call_0_35 = sub_14ceebc((((((float)((uint64_t)((v0_33 ^ ((uint64_t)(v0_33) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto v0_36 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_35) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_37 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_35) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -103,7 +144,7 @@ public:
         auto v0_42 = (0x9d2c5680 & ((v0_41 ^ *(int64_t*)((char*)(call_0_35) + (*(int64_t*)((char*)(call_0_35) + 0x1380) << 3))) << 7));
         auto v0_43 = (0xefc60000 & ((v0_42 ^ (v0_41 ^ *(int64_t*)((char*)(call_0_35) + (*(int64_t*)((char*)(call_0_35) + 0x1380) << 3)))) << 15));
         auto v0_44 = (v0_43 ^ (v0_42 ^ (v0_41 ^ *(int64_t*)((char*)(call_0_35) + (*(int64_t*)((char*)(call_0_35) + 0x1380) << 3)))));
-        float fv0_45 = (((this->f32_1c - this->f32_20) + -20.0f) - (((((float)((uint64_t)((v0_44 ^ ((uint64_t)(v0_44) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_45 = (((this->m_position_mY - this->m_position_mZ) + -20.0f) - (((((float)((uint64_t)((v0_44 ^ ((uint64_t)(v0_44) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         sub_e73ee4(this, fv0_34, fv0_45, 0.0f);
         auto call_0_47 = sub_14ceebc();
         auto v0_48 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_47) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -117,7 +158,7 @@ public:
         auto v0_54 = (0x9d2c5680 & ((v0_53 ^ *(int64_t*)((char*)(call_0_47) + (*(int64_t*)((char*)(call_0_47) + 0x1380) << 3))) << 7));
         auto v0_55 = (0xefc60000 & ((v0_54 ^ (v0_53 ^ *(int64_t*)((char*)(call_0_47) + (*(int64_t*)((char*)(call_0_47) + 0x1380) << 3)))) << 15));
         auto v0_56 = (v0_55 ^ (v0_54 ^ (v0_53 ^ *(int64_t*)((char*)(call_0_47) + (*(int64_t*)((char*)(call_0_47) + 0x1380) << 3)))));
-        float fv0_57 = ((this->f32_18 + -20.0f) - (((((float)((uint64_t)((v0_56 ^ ((uint64_t)(v0_56) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_57 = ((this->m_position + -20.0f) - (((((float)((uint64_t)((v0_56 ^ ((uint64_t)(v0_56) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto call_0_58 = sub_14ceebc(20.0f);
         auto v0_59 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_58) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_60 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_58) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -130,7 +171,7 @@ public:
         auto v0_65 = (0x9d2c5680 & ((v0_64 ^ *(int64_t*)((char*)(call_0_58) + (*(int64_t*)((char*)(call_0_58) + 0x1380) << 3))) << 7));
         auto v0_66 = (0xefc60000 & ((v0_65 ^ (v0_64 ^ *(int64_t*)((char*)(call_0_58) + (*(int64_t*)((char*)(call_0_58) + 0x1380) << 3)))) << 15));
         auto v0_67 = (v0_66 ^ (v0_65 ^ (v0_64 ^ *(int64_t*)((char*)(call_0_58) + (*(int64_t*)((char*)(call_0_58) + 0x1380) << 3)))));
-        float fv0_68 = (((this->f32_1c - this->f32_20) + 20.0f) + (((((float)((uint64_t)((v0_67 ^ ((uint64_t)(v0_67) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_68 = (((this->m_position_mY - this->m_position_mZ) + 20.0f) + (((((float)((uint64_t)((v0_67 ^ ((uint64_t)(v0_67) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         sub_e73ee4(this, fv0_57, fv0_68, 0.0f);
         auto call_0_70 = sub_14ceebc();
         auto v0_71 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_70) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -144,7 +185,7 @@ public:
         auto v0_77 = (0x9d2c5680 & ((v0_76 ^ *(int64_t*)((char*)(call_0_70) + (*(int64_t*)((char*)(call_0_70) + 0x1380) << 3))) << 7));
         auto v0_78 = (0xefc60000 & ((v0_77 ^ (v0_76 ^ *(int64_t*)((char*)(call_0_70) + (*(int64_t*)((char*)(call_0_70) + 0x1380) << 3)))) << 15));
         auto v0_79 = (v0_78 ^ (v0_77 ^ (v0_76 ^ *(int64_t*)((char*)(call_0_70) + (*(int64_t*)((char*)(call_0_70) + 0x1380) << 3)))));
-        float fv0_80 = ((this->f32_18 + 20.0f) + (((((float)((uint64_t)((v0_79 ^ ((uint64_t)(v0_79) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_80 = ((this->m_position + 20.0f) + (((((float)((uint64_t)((v0_79 ^ ((uint64_t)(v0_79) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto call_0_81 = sub_14ceebc((((((float)((uint64_t)((v0_79 ^ ((uint64_t)(v0_79) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         auto v0_82 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_81) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_83 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_81) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -157,7 +198,7 @@ public:
         auto v0_88 = (0x9d2c5680 & ((v0_87 ^ *(int64_t*)((char*)(call_0_81) + (*(int64_t*)((char*)(call_0_81) + 0x1380) << 3))) << 7));
         auto v0_89 = (0xefc60000 & ((v0_88 ^ (v0_87 ^ *(int64_t*)((char*)(call_0_81) + (*(int64_t*)((char*)(call_0_81) + 0x1380) << 3)))) << 15));
         auto v0_90 = (v0_89 ^ (v0_88 ^ (v0_87 ^ *(int64_t*)((char*)(call_0_81) + (*(int64_t*)((char*)(call_0_81) + 0x1380) << 3)))));
-        float fv0_91 = (((this->f32_1c - this->f32_20) + 20.0f) + (((((float)((uint64_t)((v0_90 ^ ((uint64_t)(v0_90) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
+        float fv0_91 = (((this->m_position_mY - this->m_position_mZ) + 20.0f) + (((((float)((uint64_t)((v0_90 ^ ((uint64_t)(v0_90) >> 18))))) * 2.3283064e-10f) * 55.0f) + 0.0f));
         sub_e73ee4(this, fv0_80, fv0_91, 0.0f);
         return Projectile_vfunc_41_0xca065c(this, arg1);
         // 0xe738c0..0xe73ee4: 393 instructions, 0 as __asm__ (0 UNLIFTED_REG), 8 hint/nop, 19 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -209,9 +250,37 @@ public:
         // 0xca32cc..0xca33b4: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xe711b8 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe71090 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
-    static auto sub_e711b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PepperpultPlantfoodProjectile_getRtClass_0xe71090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586750) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PepperpultPlantfoodProjectile", call_1_2, &PepperpultPlantfoodProjectile_construct_0xe71160);
+            PepperpultPlantfoodProjectile_registerClass_0xe711b8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
+        }
+        return x0;
+        // 0xe71090..0xe710f8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe71160 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
+    auto PepperpultPlantfoodProjectile_construct_0xe71160(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(376);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_PepperpultPlantfoodProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PepperpultPlantfoodProjectile + 456);
+        return call_0_1;
+        // 0xe71160..0xe711b8: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe711b8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
+    static auto PepperpultPlantfoodProjectile_registerClass_0xe711b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -227,7 +296,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("PepperpultPlantfoodProjectile") + 0xd);
                 *(__int128*)(call_2_1) = *(__int128*)("PepperpultPlantfoodProjectile");
                 *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xe712a0, 376, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PepperpultPlantfoodProjectile_buildSymbols_0xe712a0, 376, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -237,6 +306,40 @@ public:
         }
         return x0;
         // 0xe711b8..0xe71298: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe712a0 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
+    static auto PepperpultPlantfoodProjectile_buildSymbols_0xe712a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586750) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PepperpultPlantfoodProjectile", call_1_2, &PepperpultPlantfoodProjectile_construct_0xe71160);
+            PepperpultPlantfoodProjectile_registerClass_0xe711b8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586750) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("PepperpultPlantfoodProjectile", call_3_2, &PepperpultPlantfoodProjectile_construct_0xe71160);
+            PepperpultPlantfoodProjectile_registerClass_0xe711b8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586750));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xe712a0..0xe7142c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xe73ee4 (960 bytes, 240 instructions, role=helper_d1, classCallers=1)
@@ -376,6 +479,21 @@ public:
         float fv0_22 = ((fmaxf((farg1 * 0.6f), 0.0f) - fminf((farg1 * 0.6f), 0.0f)) * (((float)((uint64_t)((v0_21 ^ ((uint64_t)(v0_21) >> 18))))) * 2.3283064e-10f));
         return sub_ca2d50(arg1, arg2, ((fminf((farg0 * 300.0f), 0.0f) + fv0_11) + 300.0f), ((fminf((farg1 * 0.6f), 0.0f) + fv0_22) + 0.6f));
         // 0xe742a4..0xe744b0: 131 instructions, 0 as __asm__ (0 UNLIFTED_REG), 2 hint/nop, 17 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10165e8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PepperpultPlantfoodProjectile_0x10_vfunc_0_0x10165e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0x10165e8..0x10165f0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10165f0 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PepperpultPlantfoodProjectile_0x10_vfunc_1_0x10165f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x10165f0..0x1016618: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x2456808) ---

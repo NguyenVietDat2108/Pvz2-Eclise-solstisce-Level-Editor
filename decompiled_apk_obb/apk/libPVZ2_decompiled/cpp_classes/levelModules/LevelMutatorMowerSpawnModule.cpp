@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelMutatorMowerSpawnModule | VTable: 0x238ffc8 (19 virtual slots) | type_info 0x2390060
+// Class: LevelMutatorMowerSpawnModule | VTable: 0x238ffc8 (19 virtual slots) | type_info 0x2390060 | sizeof: 0x18 (24 bytes)
 // C++ name: LevelMutatorMowerSpawnModule
 // Inheritance (RTTI primary bases): LevelMutatorMowerSpawnModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,6 +8,10 @@
 
 class LevelMutatorMowerSpawnModule : public LevelModule {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x6f6934 (100 bytes, 25 instructions)
     // strings: ["LevelMutatorMowerSpawnModule"]
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
@@ -15,10 +19,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256dff8) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelMutatorMowerSpawnModule", call_1_2, g_data_0x6f6998);
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelMutatorMowerSpawnModule", call_1_2, &LevelMutatorMowerSpawnModule_construct_0x6f6998);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff8));
         }
         return x0;
@@ -40,6 +44,35 @@ public:
         GameObject_vfunc_2_0x8ae3f4(this);
         return operator_delete@plt(this);
         // 0x6fa548..0x6fa584: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x6f68d0 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorMowerSpawnModule_getRtClass_0x6f68d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256dff8) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelMutatorMowerSpawnModule", call_1_2, &LevelMutatorMowerSpawnModule_construct_0x6f6998);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256dff8));
+        }
+        return x0;
+        // 0x6f68d0..0x6f6934: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6f6998 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    auto LevelMutatorMowerSpawnModule_construct_0x6f6998(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_LevelModule;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_LevelMutatorMowerSpawnModule;
+        return call_0_1;
+        // 0x6f6998..0x6f6a10: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
     }
 
     // --- Complete Virtual Slot Table (19 slots of 0x238ffc8) ---

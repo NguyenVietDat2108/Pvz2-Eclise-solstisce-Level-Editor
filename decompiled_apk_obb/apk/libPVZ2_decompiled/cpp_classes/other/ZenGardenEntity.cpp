@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZenGardenEntity | VTable: 0x239c260 (20 virtual slots) | type_info 0x239c360
+// Class: ZenGardenEntity | VTable: 0x239c260 (20 virtual slots) | type_info 0x239c360 | sizeof: 0x48 (72 bytes)
 // C++ name: ZenGardenEntity
 // Inheritance (RTTI primary bases): ZenGardenEntity -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -11,13 +11,17 @@
 
 class ZenGardenEntity : public GameObject {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
+    // Member Fields (10 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint8_t u8_10; // +0x10
     int64_t ptr_18; // +0x18
     uint8_t u8_20; // +0x20
+    float f32_28; // +0x28
+    float f32_2c; // +0x2c
     int64_t ptr_30; // +0x30
-    float f32_38; // +0x38
-    float f32_3c; // +0x3c
-    float f32_40; // +0x40
+    float m_screenPosition; // +0x38 (ZenGardenEntity :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_screenPosition_mY; // +0x3c (ZenGardenEntity::m_screenPosition.mY :: float)
+    float m_screenPosition_mZ; // +0x40 (ZenGardenEntity::m_screenPosition.mZ :: float)
 
     // vtable[0] @ 0x7cbc7c (104 bytes, 26 instructions)
     // strings: ["ZenGardenEntity"]
@@ -26,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2570ab0) = call_1_1;
-            auto call_1_2 = sub_8add74();
-            call_1_1->vfunc_8("ZenGardenEntity", call_1_2, g_data_0x7cbce4);
-            sub_7cbd54();
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("ZenGardenEntity", call_1_2, &ZenGardenEntity_construct_0x7cbce4);
+            ZenGardenEntity_registerClass_0x7cbd54();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
         }
         return x0;
@@ -70,9 +74,9 @@ public:
     // vtable[13] @ 0x7cc2ec (12 bytes, 3 instructions)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->f32_38 = farg0;
-        this->f32_3c = farg1;
-        this->f32_40 = farg2;
+        this->m_screenPosition = farg0;
+        this->m_screenPosition_mY = farg1;
+        this->m_screenPosition_mZ = farg2;
         return;
         // 0x7cc2ec..0x7cc2f8: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -81,7 +85,7 @@ public:
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         double d0 = 0.0;
-        d0 = (double)(simd_fcvtzs_2s(simd_pack_f32x2(this->f32_38, (this->f32_3c - this->f32_40)))); // 0x7cc260
+        d0 = (double)(simd_fcvtzs_2s(simd_pack_f32x2(this->m_screenPosition, (this->m_screenPosition_mY - this->m_screenPosition_mZ)))); // 0x7cc260
         d0 = (double)(simd_scvtf_2s(d0)); // 0x7cc264
         double fv0_1 = simd_pack_f32x2((*(float*)((char*)(arg1) + 0x10) + simd_lane_f32(d0, 0)), (*(float*)((char*)(arg1) + 0x14) + simd_lane_f32(d0, 1)));
         *(float*)((char*)(arg1) + 0x10) = (*(float*)((char*)(arg1) + 0x10) + simd_lane_f32(d0, 0));
@@ -111,7 +115,7 @@ public:
     // vtable[17] @ 0x7cc2f8 (12 bytes, 3 instructions)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     virtual auto vfunc_17(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return ((int32_t)(this->f32_3c));
+        return ((int32_t)(this->m_screenPosition_mY));
         // 0x7cc2f8..0x7cc304: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -130,9 +134,43 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x7cbd54 (196 bytes, 49 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x7cbc14 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
-    static auto sub_7cbd54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZenGardenEntity_getRtClass_0x7cbc14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570ab0) = call_1_1;
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("ZenGardenEntity", call_1_2, &ZenGardenEntity_construct_0x7cbce4);
+            ZenGardenEntity_registerClass_0x7cbd54();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
+        }
+        return x0;
+        // 0x7cbc14..0x7cbc7c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7cbce4 (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenEntity_construct_0x7cbce4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(72);
+        sub_8ae3a8();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_ZenGardenEntity + 192)), 1, (&vtable_ZenGardenEntity + 240));
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZenGardenEntity;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        *(int32_t*)((char*)(call_0_1) + 0x40) = 0;
+        return call_0_1;
+        // 0x7cbce4..0x7cbd54: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x7cbd54 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto ZenGardenEntity_registerClass_0x7cbd54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -141,7 +179,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ZenGardenEntity";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x7cbe20, 72, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ZenGardenEntity_buildSymbols_0x7cbe20, 72, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -149,76 +187,119 @@ public:
         // 0x7cbd54..0x7cbe18: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x145ec00 (224 bytes, 56 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_145ec00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
-        x0 = (int64_t)(arg0);
-        x1 = (int64_t)(arg1);
-        if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x8))) != 0) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x1)) >> 1) : *(int64_t*)((char*)(x1) + 0x8));
-            x8 = (int64_t)(*(uint8_t*)(x1));
-            x19 = (int64_t)(v1_1);
-            if (x19 == 0) goto loc_145eccc;
-            x21 = (int64_t)(*(int64_t*)((char*)(x0) + 0x10));
-            x22 = (int64_t)(*(int64_t*)((char*)(x0) + 0x18));
-            if (x22 != x21) {
-                x20 = (int64_t)((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)));
-                do {
-                    auto v4_1 = (((((int32_t)(*(uint8_t*)(x21))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x21)) >> 1) : *(int64_t*)((char*)(x21) + 0x8));
-                    x8 = (int64_t)(*(uint8_t*)(x21));
-                    x9 = (int64_t)(((uint64_t)(*(uint8_t*)(x21)) >> 1));
-                    if (v4_1 == x19) {
-                        if ((((int32_t)x8) & 1) == 0) {
-                            x8 = (int64_t)((x21 + 1));
-                            x9 = (int64_t)((-x9));
-                            x10 = (int64_t)(x20);
-                            do {
-                                if (((int32_t)(*(uint8_t*)(x8))) != ((int32_t)(*(uint8_t*)(x10)))) goto loc_145ecac;
-                                x8 = (int64_t)((x8 + 1));
-                                x9 = (int64_t)((x9 + 1));
-                                x10 = (int64_t)((x10 + 1));
-                            } while (x9 != 0);
-                            goto loc_145ecb8;
-                        }
-                        auto call_10_1 = memcmp@plt(*(int64_t*)((char*)(x21) + 0x10), x20, x19);
-                        if (((int32_t)(call_10_1)) == 0) goto loc_145ecb8;
-                    }
-                    loc_145ecac:
-                    x21 = (int64_t)((x21 + 24));
-                } while (x21 != x22);
-            }
-            loc_145ecb8:
-            x0 = (int64_t)((x22 == x21));
-            goto loc_145ecd0;
+    // helper @ 0x7cbe20 (580 bytes, 145 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto ZenGardenEntity_buildSymbols_0x7cbe20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570ab0) = call_1_1;
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("ZenGardenEntity", call_1_2, &ZenGardenEntity_construct_0x7cbce4);
+            ZenGardenEntity_registerClass_0x7cbd54();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
         }
-        x0 = 0;
-        loc_145ecd0:
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570ab0) = call_3_1;
+            auto call_3_2 = GameObject_getRtClass_0x8add74();
+            call_3_1->vfunc_8("ZenGardenEntity", call_3_2, &ZenGardenEntity_construct_0x7cbce4);
+            ZenGardenEntity_registerClass_0x7cbd54();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2570ab0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "GameObject";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_8 = 0;
+        local_8 = 22;
+        sso_20 = "m_screenPosition";
+        std::string sso_8 = "SexyVector3";
+        auto call_6_2 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, &sso_20, 56, call_6_2);
+        x0 = (int64_t)(vcall_6_3);
         return x0;
-        loc_145eccc:
-        x0 = 1;
-        goto loc_145ecd0;
-        // 0x145ec00..0x145ece0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
+        // 0x7cbe20..0x7cc064: 145 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1482b60 (92 bytes, 23 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1482b60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x8 = 0;
-        x8 = (int64_t)(*(int64_t*)(&g_data_0x2569da0));
-        if (x8 == 0) {
-            auto call_1_1 = operator_new@plt(40);
-            *(int64_t*)(call_1_1) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x8) = 0;
-            *(int64_t*)(&g_data_0x2569da0) = call_1_1;
-            *(int64_t*)((char*)(call_1_1) + 0x18) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x20) = 0;
-            *(int64_t*)(call_1_1) = &vtable_TutorialInputManager;
-            *(int64_t*)((char*)(call_1_1) + 0x10) = 0;
-            x8 = (int64_t)(call_1_1);
+    // helper @ 0x7cc0f4 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenEntity_0x10_vfunc_0_0x7cc0f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        this->ptr_8 = &vtable_TutorialInputStatusListener;
+        x19 = (int64_t)((this - 16));
+        if (((this->u8_10) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x30));
         }
-        return sub_145ec00(x8, (arg0 + 8));
-        // 0x1482b60..0x1482bbc: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        return GameObject_vfunc_2_0x8ae3f4(x19);
+        // 0x7cc0f4..0x7cc134: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7cc134 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenEntity_0x18_vfunc_0_0x7cc134(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        this->vtable = &vtable_TutorialInputStatusListener;
+        x19 = (int64_t)((this - 24));
+        if (((this->u8_8) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x30));
+        }
+        return GameObject_vfunc_2_0x8ae3f4(x19);
+        // 0x7cc134..0x7cc174: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7cc1bc (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenEntity_0x10_vfunc_1_0x7cc1bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        this->ptr_8 = &vtable_TutorialInputStatusListener;
+        x19 = (int64_t)((this - 16));
+        if (((this->u8_10) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x30));
+        }
+        GameObject_vfunc_2_0x8ae3f4(x19);
+        return operator_delete@plt(x19);
+        // 0x7cc1bc..0x7cc204: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7cc204 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenEntity_0x18_vfunc_1_0x7cc204(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        this->vtable = &vtable_TutorialInputStatusListener;
+        x19 = (int64_t)((this - 24));
+        if (((this->u8_8) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x30));
+        }
+        GameObject_vfunc_2_0x8ae3f4(x19);
+        return operator_delete@plt(x19);
+        // 0x7cc204..0x7cc24c: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7cc274 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenEntity_0x10_vfunc_2_0x7cc274(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double d0 = 0.0;
+        d0 = (double)(simd_fcvtzs_2s(simd_pack_f32x2(this->f32_28, (this->f32_2c - this->f32_30)))); // 0x7cc288
+        d0 = (double)(simd_scvtf_2s(d0)); // 0x7cc28c
+        double fv0_1 = simd_pack_f32x2((*(float*)((char*)(arg1) + 0x10) + simd_lane_f32(d0, 0)), (*(float*)((char*)(arg1) + 0x14) + simd_lane_f32(d0, 1)));
+        *(float*)((char*)(arg1) + 0x10) = (*(float*)((char*)(arg1) + 0x10) + simd_lane_f32(d0, 0));
+        *(float*)((char*)(arg1) + 0x14) = (*(float*)((char*)(arg1) + 0x14) + simd_lane_f32(d0, 1));
+        return;
+        // 0x7cc274..0x7cc29c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7cc304 (12 bytes, 3 instructions, role=secondary_vtable, classCallers=4)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ZenGardenCursorEntity_0x10_vfunc_3_0x7cc304(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ((int32_t)(this->f32_2c));
+        // 0x7cc304..0x7cc310: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (20 slots of 0x239c260) ---

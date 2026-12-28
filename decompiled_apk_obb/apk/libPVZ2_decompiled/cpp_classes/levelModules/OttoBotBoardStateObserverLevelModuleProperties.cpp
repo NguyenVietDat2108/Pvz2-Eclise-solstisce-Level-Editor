@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: OttoBotBoardStateObserverLevelModuleProperties | VTable: 0x24d1a88 (18 virtual slots) | type_info 0x24d1b20
+// Class: OttoBotBoardStateObserverLevelModuleProperties | VTable: 0x24d1a88 (18 virtual slots) | type_info 0x24d1b20 | sizeof: 0x80 (128 bytes)
 // C++ name: OttoBotBoardStateObserverLevelModuleProperties
 // Inheritance (RTTI primary bases): OttoBotBoardStateObserverLevelModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,14 @@
 
 class OttoBotBoardStateObserverLevelModuleProperties : public LevelModuleProperties {
 public:
+    // Member Fields (6 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+
     // vtable[0] @ 0x13f83d8 (104 bytes, 26 instructions)
     // strings: ["OttoBotBoardStateObserverLevelModuleProperties"]
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
@@ -15,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593e20) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("OttoBotBoardStateObserverLevelModuleProperties", call_1_2, g_data_0x13f8440);
-            sub_13f8490();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("OttoBotBoardStateObserverLevelModuleProperties", call_1_2, &OttoBotBoardStateObserverLevelModuleProperties_construct_0x13f8440);
+            OttoBotBoardStateObserverLevelModuleProperties_registerClass_0x13f8490();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
         }
         return x0;
@@ -48,11 +56,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593e28));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593e28) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("OttoBotBoardStateObserverLevelModule", call_1_2, g_data_0x13f87d4);
-            sub_13f884c();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("OttoBotBoardStateObserverLevelModule", call_1_2, &OttoBotBoardStateObserverLevelModule_construct_0x13f87d4);
+            OttoBotBoardStateObserverLevelModule_registerClass_0x13f884c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593e28));
         }
         return x0;
@@ -60,9 +68,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x13f8490 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x13f8370 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_13f8490(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto OttoBotBoardStateObserverLevelModuleProperties_getRtClass_0x13f8370(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593e20) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("OttoBotBoardStateObserverLevelModuleProperties", call_1_2, &OttoBotBoardStateObserverLevelModuleProperties_construct_0x13f8440);
+            OttoBotBoardStateObserverLevelModuleProperties_registerClass_0x13f8490();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
+        }
+        return x0;
+        // 0x13f8370..0x13f83d8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13f8440 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    auto OttoBotBoardStateObserverLevelModuleProperties_construct_0x13f8440(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_OttoBotBoardStateObserverLevelModuleProperties;
+        return call_0_1;
+        // 0x13f8440..0x13f8490: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13f8490 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto OttoBotBoardStateObserverLevelModuleProperties_registerClass_0x13f8490(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -79,7 +114,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("OttoBotBoardStateObserverLevelModuleProperties");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("OttoBotBoardStateObserverLevelModuleProperties") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x2e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13f8578, 128, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &OttoBotBoardStateObserverLevelModuleProperties_buildSymbols_0x13f8578, 128, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -91,35 +126,38 @@ public:
         // 0x13f8490..0x13f8570: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x13f884c (228 bytes, 57 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x13f8578 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_13f884c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(int32_t*)((char*)(call_2_1) + 0x20) = 0x656c7564;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8dfa0: i32x4={49, 0, 36, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("OttoBotBoardStateObserverLevelModule");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("OttoBotBoardStateObserverLevelModule") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x24) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13f8938, 24, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto OttoBotBoardStateObserverLevelModuleProperties_buildSymbols_0x13f8578(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593e20) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("OttoBotBoardStateObserverLevelModuleProperties", call_1_2, &OttoBotBoardStateObserverLevelModuleProperties_construct_0x13f8440);
+            OttoBotBoardStateObserverLevelModuleProperties_registerClass_0x13f8490();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593e20) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("OttoBotBoardStateObserverLevelModuleProperties", call_3_2, &OttoBotBoardStateObserverLevelModuleProperties_construct_0x13f8440);
+            OttoBotBoardStateObserverLevelModuleProperties_registerClass_0x13f8490();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593e20));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x13f884c..0x13f8930: 57 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x13f8578..0x13f8704: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24d1a88) ---

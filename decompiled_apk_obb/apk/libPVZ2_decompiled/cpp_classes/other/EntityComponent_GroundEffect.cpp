@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: EntityComponent_GroundEffect | VTable: 0x24d1070 (7 virtual slots) | type_info 0x24d10b0
+// Class: EntityComponent_GroundEffect | VTable: 0x24d1070 (7 virtual slots) | type_info 0x24d10b0 | sizeof: 0x18 (24 bytes)
 // C++ name: EntityComponent_GroundEffect
 // Inheritance (RTTI primary bases): EntityComponent_GroundEffect -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,10 @@
 
 class EntityComponent_GroundEffect : public Sexy_RtObject {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    int32_t m_type; // +0xc (EntityComponent_GroundEffect :: GroundEffectType, default=-1)
+    uint64_t m_effect; // +0x10 (EntityComponent_GroundEffect :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x13ee688 (104 bytes, 26 instructions)
     // strings: ["EntityComponent_GroundEffect"]
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
@@ -15,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ca0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593ca0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("EntityComponent_GroundEffect", call_1_2, g_data_0x13ee6f0);
-            sub_13ee764();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("EntityComponent_GroundEffect", call_1_2, &EntityComponent_GroundEffect_construct_0x13ee6f0);
+            EntityComponent_GroundEffect_registerClass_0x13ee764();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ca0));
         }
         return x0;
@@ -53,9 +57,39 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x13ee764 (1112 bytes, 278 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x13ee620 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_13ee764(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto EntityComponent_GroundEffect_getRtClass_0x13ee620(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ca0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593ca0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("EntityComponent_GroundEffect", call_1_2, &EntityComponent_GroundEffect_construct_0x13ee6f0);
+            EntityComponent_GroundEffect_registerClass_0x13ee764();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ca0));
+        }
+        return x0;
+        // 0x13ee620..0x13ee688: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13ee6f0 (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    auto EntityComponent_GroundEffect_construct_0x13ee6f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_EntityComponent_GroundEffect;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(uint8_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0xc) = -1;
+        return call_0_1;
+        // 0x13ee6f0..0x13ee764: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x13ee764 (1112 bytes, 278 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto EntityComponent_GroundEffect_registerClass_0x13ee764(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_8 = 0;
@@ -186,7 +220,7 @@ public:
                 *(__int128*)((char*)(call_33_1) + 0xc) = *(__int128*)((char*)("EntityComponent_GroundEffect") + 0xc);
                 *(__int128*)(call_33_1) = *(__int128*)("EntityComponent_GroundEffect");
                 *(uint8_t*)((char*)(call_33_1) + 0x1c) = 0;
-                auto vcall_33_2 = x19->vfunc_5(&local_20, g_data_0x13eebc4, 24, 0);
+                auto vcall_33_2 = x19->vfunc_5(&local_20, &EntityComponent_GroundEffect_buildSymbols_0x13eebc4, 24, 0);
                 x0 = (int64_t)(vcall_33_2);
                 if (((local_20) & 1) != 0) {
                     auto call_34_1 = operator_delete@plt(local_30);
@@ -196,6 +230,63 @@ public:
         }
         return x0;
         // 0x13ee764..0x13eebbc: 278 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 59 basic blocks (7 unwind)
+    }
+
+    // helper @ 0x13eebc4 (740 bytes, 185 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto EntityComponent_GroundEffect_buildSymbols_0x13eebc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593ca0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xca0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("EntityComponent_GroundEffect", call_1_2, &EntityComponent_GroundEffect_construct_0x13ee6f0);
+            EntityComponent_GroundEffect_registerClass_0x13ee764();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xca0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xca0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xca0) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("EntityComponent_GroundEffect", call_3_2, &EntityComponent_GroundEffect_construct_0x13ee6f0);
+            EntityComponent_GroundEffect_registerClass_0x13ee764();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xca0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_40 = 0;
+        local_30 = 12;
+        std::string sso_18 = "GroundEffectType";
+        auto call_4_1 = sub_161b22c(arg0, &sso_18);
+        arg0->vfunc_13(arg1, &local_30, 12, call_4_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_18 = 0;
+        local_18 = 16;
+        local_0 = 0;
+        local_0 = 38;
+        local_28 = 0;
+        std::string sso_0 = "RtWeakPtr<RtObject>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_8_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_8_3 = arg0->vfunc_10(3, call_8_2, 0);
+        x21 = (int64_t)(vcall_8_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto vcall_10_1 = ((auto(*)(...))(x23))(arg0, arg1, &local_18, 16, x21);
+        x0 = (int64_t)(vcall_10_1);
+        if (((local_18) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_28);
+            x0 = (int64_t)(call_13_1);
+        }
+        return x0;
+        // 0x13eebc4..0x13eeea8: 185 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 31 basic blocks (3 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24d1070) ---

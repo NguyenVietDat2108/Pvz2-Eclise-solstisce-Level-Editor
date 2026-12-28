@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: VaseBreakerFlowActionSetUIVisibility | VTable: 0x24c8bb8 (17 virtual slots) | type_info 0x24c8c80
+// Class: VaseBreakerFlowActionSetUIVisibility | VTable: 0x24c8bb8 (17 virtual slots) | type_info 0x24c8c80 | sizeof: 0x38 (56 bytes)
 // C++ name: VaseBreakerFlowActionSetUIVisibility
 // Inheritance (RTTI primary bases): VaseBreakerFlowActionSetUIVisibility -> VaseBreakerFlowAction -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -9,9 +9,13 @@
 
 class VaseBreakerFlowActionSetUIVisibility : public VaseBreakerFlowAction {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (6 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    uint8_t u8_30; // +0x30
+    int32_t m_runnableActionState; // +0x18 (VaseBreakerFlowAction :: long, default=0)
+    uint64_t m_flow; // +0x20 (VaseBreakerFlowAction :: RtWeakPtr<RtObject>)
+    uint64_t m_vb; // +0x28 (VaseBreakerFlowAction :: RtWeakPtr<RtObject>)
+    bool m_desiredVisibility; // +0x30 (VaseBreakerFlowActionSetUIVisibility :: bool)
 
     // vtable[0] @ 0x1370420 (104 bytes, 26 instructions)
     // strings: ["VaseBreakerFlowActionSetUIVisibility"]
@@ -20,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591b10) = call_1_1;
-            auto call_1_2 = sub_d47df8();
-            call_1_1->vfunc_8("VaseBreakerFlowActionSetUIVisibility", call_1_2, g_data_0x1370488);
-            sub_1370534();
+            auto call_1_2 = VaseBreakerFlowAction_getRtClass_0xd47df8();
+            call_1_1->vfunc_8("VaseBreakerFlowActionSetUIVisibility", call_1_2, &VaseBreakerFlowActionSetUIVisibility_construct_0x1370488);
+            VaseBreakerFlowActionSetUIVisibility_registerClass_0x1370534();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
         }
         return x0;
@@ -43,8 +47,8 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_VaseBreakerFlowAction;
         this->ptr_10 = (&vtable_VaseBreakerFlowAction + 168);
-        RtWeakPtr_Reset_0x14d9154((this + 40));
-        RtWeakPtr_Reset_0x14d9154((this + 32));
+        RtWeakPtr_Reset_0x14d9154(&this->m_vb);
+        RtWeakPtr_Reset_0x14d9154(&this->m_flow);
         GameObject_vfunc_2_0x8ae3f4(this);
         return operator_delete@plt(this);
         // 0x1372e7c..0x1372ecc: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -92,7 +96,7 @@ public:
                     auto call_13_1 = sub_5beb44(sp);
                     x0 = (int64_t)(call_13_1);
                     if (x0 != 0) {
-                        sub_5bfbbc(x0, this->u8_30);
+                        sub_5bfbbc(x0, this->m_desiredVisibility);
                     }
                     if (((local_0) & 1) != 0) {
                         operator_delete@plt(local_10);
@@ -182,9 +186,117 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1370534 (228 bytes, 57 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x59aa48 (248 bytes, 62 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    static auto sub_59aa48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(arg0);
+        x19 = (int64_t)(g_data_0x2591b18);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0xc0))) & 1) == 0) {
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0xa8))) & 1) != 0) goto loc_59aacc;
+            loc_59aa6c: // loop header
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x90))) & 1) != 0) goto loc_59aadc;
+            loc_59aa74: // loop header
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x78))) & 1) != 0) goto loc_59aaec;
+            loc_59aa7c: // loop header
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x60))) & 1) != 0) goto loc_59aafc;
+            loc_59aa84: // loop header
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x48))) & 1) != 0) goto loc_59ab0c;
+            loc_59aa8c: // loop header
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x30))) & 1) != 0) goto loc_59ab1c;
+            loc_59aa94: // loop header
+            if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x18))) & 1) != 0) {
+                loc_59aa9c: // loop header
+                auto call_8_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x28));
+                x0 = (int64_t)(call_8_1);
+            }
+            loc_59aaa4: // loop header
+            if ((((int32_t)(*(uint8_t*)(&g_data_0x2591b18))) & 1) != 0) goto loc_59ab30;
+            return x0;
+        }
+        auto call_11_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0xd0));
+        x0 = (int64_t)(call_11_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0xa8))) & 1) == 0) goto loc_59aa6c;
+        loc_59aacc:
+        auto call_12_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0xb8));
+        x0 = (int64_t)(call_12_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x90))) & 1) == 0) goto loc_59aa74;
+        loc_59aadc:
+        auto call_13_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0xa0));
+        x0 = (int64_t)(call_13_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x78))) & 1) == 0) goto loc_59aa7c;
+        loc_59aaec:
+        auto call_14_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x88));
+        x0 = (int64_t)(call_14_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x60))) & 1) == 0) goto loc_59aa84;
+        loc_59aafc:
+        auto call_15_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x70));
+        x0 = (int64_t)(call_15_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x48))) & 1) == 0) goto loc_59aa8c;
+        loc_59ab0c:
+        auto call_16_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x58));
+        x0 = (int64_t)(call_16_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x30))) & 1) == 0) goto loc_59aa94;
+        loc_59ab1c:
+        auto call_17_1 = operator_delete@plt(*(int64_t*)((char*)(x19) + 0x40));
+        x0 = (int64_t)(call_17_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x18))) & 1) != 0) goto loc_59aa9c;
+        goto loc_59aaa4;
+        loc_59ab30:
+        return operator_delete@plt(*(int64_t*)((char*)(x19) + 0x10));
+        // 0x59aa48..0x59ab40: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd4a71c (4 bytes, 1 instructions, role=secondary_vtable, classCallers=8)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto VaseBreakerFlowAction_0x10_vfunc_3_0xd4a71c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xd4a71c..0xd4a720: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd4a720 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=13)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto VaseBreakerFlowAction_0x10_vfunc_4_0xd4a720(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xd4a720..0xd4a724: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13703b8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1370534(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto VaseBreakerFlowActionSetUIVisibility_getRtClass_0x13703b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591b10) = call_1_1;
+            auto call_1_2 = VaseBreakerFlowAction_getRtClass_0xd47df8();
+            call_1_1->vfunc_8("VaseBreakerFlowActionSetUIVisibility", call_1_2, &VaseBreakerFlowActionSetUIVisibility_construct_0x1370488);
+            VaseBreakerFlowActionSetUIVisibility_registerClass_0x1370534();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
+        }
+        return x0;
+        // 0x13703b8..0x1370420: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1370488 (172 bytes, 43 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto VaseBreakerFlowActionSetUIVisibility_construct_0x1370488(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        sub_8ae3a8();
+        *(int32_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)(call_0_1) = &vtable_VaseBreakerFlowAction;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_VaseBreakerFlowAction + 168);
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 32));
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 40));
+        *(int64_t*)(call_0_1) = &vtable_VaseBreakerFlowActionSetUIVisibility;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_VaseBreakerFlowActionSetUIVisibility + 168);
+        return call_0_1;
+        // 0x1370488..0x1370534: 43 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x1370534 (228 bytes, 57 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto VaseBreakerFlowActionSetUIVisibility_registerClass_0x1370534(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -201,7 +313,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("VaseBreakerFlowActionSetUIVisibility");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("VaseBreakerFlowActionSetUIVisibility") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x24) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1370620, 56, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &VaseBreakerFlowActionSetUIVisibility_buildSymbols_0x1370620, 56, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -211,6 +323,73 @@ public:
         }
         return x0;
         // 0x1370534..0x1370618: 57 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1370620 (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto VaseBreakerFlowActionSetUIVisibility_buildSymbols_0x1370620(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591b10) = call_1_1;
+            auto call_1_2 = VaseBreakerFlowAction_getRtClass_0xd47df8();
+            call_1_1->vfunc_8("VaseBreakerFlowActionSetUIVisibility", call_1_2, &VaseBreakerFlowActionSetUIVisibility_construct_0x1370488);
+            VaseBreakerFlowActionSetUIVisibility_registerClass_0x1370534();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591b10) = call_3_1;
+            auto call_3_2 = VaseBreakerFlowAction_getRtClass_0xd47df8();
+            call_3_1->vfunc_8("VaseBreakerFlowActionSetUIVisibility", call_3_2, &VaseBreakerFlowActionSetUIVisibility_construct_0x1370488);
+            VaseBreakerFlowActionSetUIVisibility_registerClass_0x1370534();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2591b10));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "VaseBreakerFlowAction";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_desiredVisibility";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 48, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x1370620..0x1370820: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1370be8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto VaseBreakerFlowActionSetUIVisibility_0x10_vfunc_2_0x1370be8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return VaseBreakerFlowActionSetUIVisibility_vfunc_13_0x137082c((this - 16));
+        // 0x1370be8..0x1370bf0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1372ecc (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto VaseBreakerFlowActionSetUIVisibility_0x10_vfunc_0_0x1372ecc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_VaseBreakerFlowAction;
+        this->vtable = (&vtable_VaseBreakerFlowAction + 168);
+        RtWeakPtr_Reset_0x14d9154((this + 0x18));
+        RtWeakPtr_Reset_0x14d9154((this + 16));
+        return GameObject_vfunc_2_0x8ae3f4((this - 0x10));
+        // 0x1372ecc..0x1372f14: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1372f14 (80 bytes, 20 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto VaseBreakerFlowActionSetUIVisibility_0x10_vfunc_1_0x1372f14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_VaseBreakerFlowAction;
+        this->vtable = (&vtable_VaseBreakerFlowAction + 168);
+        RtWeakPtr_Reset_0x14d9154((this + 0x18));
+        RtWeakPtr_Reset_0x14d9154((this + 16));
+        GameObject_vfunc_2_0x8ae3f4((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0x1372f14..0x1372f64: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (17 slots of 0x24c8bb8) ---

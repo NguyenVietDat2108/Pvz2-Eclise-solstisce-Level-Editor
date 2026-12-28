@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AttachedBoardEntityManager | VTable: 0x2382668 (14 virtual slots) | type_info 0x23826e0
+// Class: AttachedBoardEntityManager | VTable: 0x2382668 (14 virtual slots) | type_info 0x23826e0 | sizeof: 0x20 (32 bytes)
 // C++ name: AttachedBoardEntityManager
 // Inheritance (RTTI primary bases): AttachedBoardEntityManager -> GameObjectDictionary -> Sexy::RtObject
 // Output group: other
@@ -9,14 +9,14 @@
 class AttachedBoardEntityManager : public GameObjectDictionary {
 public:
     // Member Fields (3 RtClass / accessed offsets):
-    int64_t ptr_8; // +0x8
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
+    int64_t m_nodes; // +0x8 (AttachedBoardEntityManager :: std::vector<AttachedBoardEntityNode>, default=[])
+    int64_t m_nodes_end; // +0x10 (AttachedBoardEntityManager::m_nodes.__end_ :: int64_t)
+    int64_t m_nodes_cap; // +0x18 (AttachedBoardEntityManager::m_nodes.__end_cap_ :: int64_t)
 
     // vtable[0] @ 0x660d28 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_660c78(this);
+        return AttachedBoardEntityManager_getRtClass_0x660c78(this);
         // 0x660d28..0x660d2c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -33,20 +33,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_AttachedBoardEntityManager;
-        x21 = (int64_t)(this->ptr_8);
+        x21 = (int64_t)(this->m_nodes);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_10);
+            x20 = (int64_t)(this->m_nodes_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x28)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x28));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_8);
+                x0 = (int64_t)(this->m_nodes);
                 goto loc_6635f4;
             }
             x0 = (int64_t)(x21);
             loc_6635f4:
-            this->ptr_10 = x21;
+            this->m_nodes_end = x21;
             operator_delete@plt(x0);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -59,20 +59,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_AttachedBoardEntityManager;
-        x21 = (int64_t)(this->ptr_8);
+        x21 = (int64_t)(this->m_nodes);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_10);
+            x20 = (int64_t)(this->m_nodes_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x28)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x28));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_8);
+                x0 = (int64_t)(this->m_nodes);
                 goto loc_66366c;
             }
             x0 = (int64_t)(x21);
             loc_66366c:
-            this->ptr_10 = x21;
+            this->m_nodes_end = x21;
             operator_delete@plt(x0);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -87,9 +87,9 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x23 = 0;
         int64_t local_18 = 0, local_8 = 0;
         x0 = (int64_t)(this);
-        x20 = (int64_t)(this->ptr_8);
-        x23 = (int64_t)(this->ptr_10);
-        if (x0->ptr_8 != x0->ptr_10) {
+        x20 = (int64_t)(this->m_nodes);
+        x23 = (int64_t)(this->m_nodes_end);
+        if (x0->m_nodes != x0->m_nodes_end) {
             x21 = (int64_t)((sp + 32));
             do {
                 sub_66456c(sp, x20);
@@ -102,9 +102,9 @@ public:
                 }
                 x20 = (int64_t)((x20 + 40));
             } while (x23 != x20);
-            x20 = (int64_t)(this->ptr_8);
-            x21 = (int64_t)(this->ptr_10);
-            if (x21 != x20) {
+            x20 = (int64_t)(this->m_nodes);
+            x21 = (int64_t)(this->m_nodes_end);
+            if (x20_end != x20) {
                 do {
                     auto vcall_6_1 = ((RtObject*)((x21 - 0x28)))->vfunc_0();
                     x0 = (int64_t)(vcall_6_1);
@@ -112,7 +112,7 @@ public:
                 } while (x20 != x21);
             }
         }
-        this->ptr_10 = x20;
+        this->m_nodes_end = x20;
         return x0;
         // 0x6632d0..0x6633ec: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
     }
@@ -120,7 +120,7 @@ public:
     // vtable[8] @ 0x663070 (28 bytes, 7 instructions)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (((int32_t)(((uint64_t)((this->ptr_10 - this->ptr_8)) >> 3))) * 0xcccccccd);
+        return (((int32_t)(((uint64_t)((this->m_nodes_end - this->m_nodes)) >> 3))) * 0xcccccccd);
         // 0x663070..0x66308c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -132,16 +132,16 @@ public:
         int64_t local_0 = 0, local_18 = 0, local_8 = 0;
         sub_66447c(sp);
         local_0 = (int64_t)(&vtable_AttachedBoardEntityNode);
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->m_nodes_end);
         x22 = (int64_t)(&vtable_AttachedBoardEntityNode);
-        if (x20 != this->ptr_18) {
+        if (x20 != this->m_nodes_cap) {
             sub_66456c(x20, sp);
             *(int64_t*)(x20) = (x22 + 16);
-            this->ptr_10 = (this->ptr_10 + 40);
-            x20 = (int64_t)((this->ptr_10 + 40));
+            this->m_nodes_end = (this->m_nodes_end + 40);
+            x20 = (int64_t)((this->m_nodes_end + 40));
         } else {
-            sub_664940((this + 8), sp);
-            x20 = (int64_t)(this->ptr_10);
+            sub_664940(&this->m_nodes, sp);
+            x20 = (int64_t)(this->m_nodes_end);
         }
         local_0 = (int64_t)(&vtable_AttachedGameObjectNode);
         RtWeakPtr_Reset_0x14d9154((sp + 32));
@@ -155,7 +155,7 @@ public:
     // vtable[10] @ 0x6627c8 (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_10(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (this->ptr_8 + ((int64_t)(int32_t)(((int32_t)(arg1))) * (int64_t)(int32_t)(40)));
+        return (this->m_nodes + ((int64_t)(int32_t)(((int32_t)(arg1))) * (int64_t)(int32_t)(40)));
         // 0x6627c8..0x6627d8: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -163,10 +163,10 @@ public:
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_11(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
-        sub_6611a4((this->ptr_8 + ((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1))))) * (int64_t)(int32_t)(40))));
-        x8 = (int64_t)(this->ptr_10);
-        x20 = (int64_t)(((this->ptr_8 + ((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1))))) * (int64_t)(int32_t)(40))) + 40));
-        x21 = (int64_t)((this->ptr_8 + ((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1))))) * (int64_t)(int32_t)(40))));
+        sub_6611a4((this->m_nodes + ((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1))))) * (int64_t)(int32_t)(40))));
+        x8 = (int64_t)(this->m_nodes_end);
+        x20 = (int64_t)(((this->m_nodes + ((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1))))) * (int64_t)(int32_t)(40))) + 40));
+        x21 = (int64_t)((this->m_nodes + ((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1))))) * (int64_t)(int32_t)(40))));
         if (x20 != x8) {
             x20 = (int64_t)((x8 - 40));
             do {
@@ -177,10 +177,10 @@ public:
                 x0 = (int64_t)(call_2_4);
                 x21 = (int64_t)((x21 + 40));
             } while (x20 != x21);
-            x20 = (int64_t)(this->ptr_10);
+            x20 = (int64_t)(this->m_nodes_end);
             if (x20 == x21) {
                 loc_662994:
-                this->ptr_10 = x21;
+                this->m_nodes_end = x21;
                 return x0;
             }
         }
@@ -198,8 +198,8 @@ public:
     virtual auto vfunc_12(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         x1 = (int64_t)(arg1);
-        x8 = (int64_t)((this->ptr_10 - this->ptr_8));
-        x22 = (int64_t)(this->ptr_8);
+        x8 = (int64_t)((this->m_nodes_end - this->m_nodes));
+        x22 = (int64_t)(this->m_nodes);
         if (x8 == 0) {
             loc_662ac4: // loop header
             x19 = -1;
@@ -251,15 +251,15 @@ public:
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0, x25 = 0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)(this->ptr_8);
-        x9 = (int64_t)((((int64_t)((this->ptr_10 - this->ptr_8)) >> 3) * 0xcccccccccccccccd));
-        if (((int32_t)((((int64_t)((x0->ptr_10 - x0->ptr_8)) >> 3) * 0xcccccccccccccccd))) >= 1) {
+        x8 = (int64_t)(this->m_nodes);
+        x9 = (int64_t)((((int64_t)((this->m_nodes_end - this->m_nodes)) >> 3) * 0xcccccccccccccccd));
+        if (((int32_t)((((int64_t)((x0->m_nodes_end - x0->m_nodes)) >> 3) * 0xcccccccccccccccd))) >= 1) {
             x23 = 40;
             x24 = (int64_t)(((int32_t)(x9)));
             loc_662ee4:
             ((RtObject*)((x8 + (((x24 - 1) + ((x24 - 1) << 2)) << 3))))->vfunc_2(farg0);
-            auto call_3_2 = RtObjectIdMgr_GetInstance_0x14d925c(((this->ptr_8 + (((x24 - 1) + ((x24 - 1) << 2)) << 3)) + 32));
-            x21 = (int64_t)(((this->ptr_8 + (((x24 - 1) + ((x24 - 1) << 2)) << 3)) + 32));
+            auto call_3_2 = RtObjectIdMgr_GetInstance_0x14d925c(((this->m_nodes + (((x24 - 1) + ((x24 - 1) << 2)) << 3)) + 32));
+            x21 = (int64_t)(((this->m_nodes + (((x24 - 1) + ((x24 - 1) << 2)) << 3)) + 32));
             x25 = (int64_t)((x24 - 1));
             if (((call_3_2) & 1) != 0) {
                 x20 = (int64_t)RtWeakPtr_Resolve(x21);
@@ -269,9 +269,9 @@ public:
                     goto loc_663008;
                 }
             }
-            x8 = (int64_t)(this->ptr_10);
-            x20 = (int64_t)(((this->ptr_8 + (x25 * x23)) + 40));
-            x21 = (int64_t)((this->ptr_8 + (x25 * x23)));
+            x8 = (int64_t)(this->m_nodes_end);
+            x20 = (int64_t)(((this->m_nodes + (x25 * x23)) + 40));
+            x21 = (int64_t)((this->m_nodes + (x25 * x23)));
             if (x20 != x8) {
                 x20 = (int64_t)((x8 - 40));
                 do {
@@ -282,7 +282,7 @@ public:
                     x0 = (int64_t)(call_13_4);
                     x21 = (int64_t)((x21 + 40));
                 } while (x20 != x21);
-                x20 = (int64_t)(this->ptr_10);
+                x20 = (int64_t)(this->m_nodes_end);
                 if (x20 == x21) goto loc_662ffc;
             }
             do {
@@ -291,104 +291,69 @@ public:
                 x20 = (int64_t)((x20 - 0x28));
             } while (x21 != x20);
             loc_662ffc:
-            this->ptr_10 = x21;
+            this->m_nodes_end = x21;
             if (x24 >= 2) goto loc_662edc;
         }
         loc_663008:
         return x0;
         loc_662edc: // loop header
-        x8 = (int64_t)(this->ptr_8);
+        x8 = (int64_t)(this->m_nodes);
         x24 = (int64_t)(x25);
         goto loc_662ee4;
         // 0x662e7c..0x663054: 118 instructions, 0 as __asm__ (0 UNLIFTED_REG), 1 hint/nop, 15 stack-frame save/restore/adjust; 21 basic blocks (1 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x65ffc8 (552 bytes, 138 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x65ffc0 (8 bytes, 2 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_65ffc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AttachedGameObjectNode";
-                x0->vfunc_5(sp, g_data_0x6601f8, 40, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        if (call_4_1 != 0) {
-            auto call_5_1 = sub_162413c();
-            x19 = (int64_t)(call_5_1);
-            if (x19 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_6_1) + 0xf) = *(int64_t*)((char*)("AttachedBoardEntityNode") + 0xf);
-                *(__int128*)(call_6_1) = *(__int128*)("AttachedBoardEntityNode");
-                *(uint8_t*)((char*)(call_6_1) + 0x17) = 0;
-                x19->vfunc_5(sp, g_data_0x660418, 40, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_8_1 = sub_1624024();
-        if (call_8_1 != 0) {
-            auto call_9_1 = sub_162413c();
-            x0 = (int64_t)(call_9_1);
-            if (x0 != 0) {
-                sso_0 = "AttachedEffect";
-                x0->vfunc_5(sp, g_data_0x66041c, 96, 0);
-            }
-        }
-        auto call_12_1 = sub_1624024();
-        x0 = (int64_t)(call_12_1);
-        if (x0 != 0) {
-            auto call_13_1 = sub_162413c();
-            x0 = (int64_t)(call_13_1);
-            if (x0 != 0) {
-                sso_0 = "GameObjectDictionary";
-                auto vcall_14_1 = x0->vfunc_5(sp, g_data_0x660808, 8, 0);
-                x0 = (int64_t)(vcall_14_1);
-            }
-        }
-        return x0;
-        // 0x65ffc8..0x6601f0: 138 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 24 basic blocks (2 unwind)
+    static auto sub_65ffc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x65ffc0..0x65ffc8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x660c78 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x660c78 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    auto sub_660c78(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AttachedBoardEntityManager_getRtClass_0x660c78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256bb40));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256bb40) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x256bb30));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xb30) = call_2_1;
-                auto call_2_2 = sub_1639f80();
+                auto call_2_2 = RtObject_getRtClass_0x1639f80();
                 call_2_1->vfunc_8("GameObjectDictionary", call_2_2, g_data_0x65ffc0);
-                sub_65ffc8();
+                GameObjectDictionary_registerClass_0x65ffc8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb30));
             }
-            ((auto(*)(...))(x22))(x19, "AttachedBoardEntityManager", x2, g_data_0x660d2c);
-            sub_660d80();
+            ((auto(*)(...))(x22))(x19, "AttachedBoardEntityManager", x2, &AttachedBoardEntityManager_construct_0x660d2c);
+            AttachedBoardEntityManager_registerClass_0x660d80();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256bb40));
         }
         return x0;
         // 0x660c78..0x660d28: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x660d80 (352 bytes, 88 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x660d2c (84 bytes, 21 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_660d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto AttachedBoardEntityManager_construct_0x660d2c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(32);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AttachedBoardEntityManager;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0x660d2c..0x660d80: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x660d80 (352 bytes, 88 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto AttachedBoardEntityManager_registerClass_0x660d80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -421,7 +386,7 @@ public:
                 *(__int128*)((char*)(call_6_1) + 0xa) = *(__int128*)((char*)("AttachedBoardEntityManager") + 0xa);
                 *(__int128*)(call_6_1) = *(__int128*)("AttachedBoardEntityManager");
                 *(uint8_t*)((char*)(call_6_1) + 0x1a) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x660fc4, 32, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &AttachedBoardEntityManager_buildSymbols_0x660fc4, 32, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if (((local_0) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -431,6 +396,79 @@ public:
         }
         return x0;
         // 0x660d80..0x660ee0: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x660ee8 (220 bytes, 55 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_660ee8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        std::string sso_0 = "AttachedGameObjectNode";
+        auto vcall_0_1 = arg0->vfunc_11(sp);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x21 = (int64_t)(vcall_0_2);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x660ee8..0x660fc4: 55 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x660fc4 (480 bytes, 120 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto AttachedBoardEntityManager_buildSymbols_0x660fc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        auto call_0_1 = AttachedBoardEntityManager_getRtClass_0x660c78(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = AttachedBoardEntityManager_getRtClass_0x660c78();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_20 = "GameObjectDictionary";
+        auto vcall_0_4 = arg0->vfunc_11(&sso_20);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_30 = 0;
+        local_20 = 14;
+        local_0 = 0;
+        local_10 = 0;
+        auto call_2_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_2_2);
+        *(int32_t*)((char*)(call_2_2) + 0x20) = ((int32_t)(0x3e65646f /* 0.22401594f */));
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8dfa0: i32x4={49, 0, 36, 0} */;
+        *(__int128*)(call_2_2) = *(__int128*)("std::vector<AttachedBoardEntityNode>");
+        *(__int128*)((char*)(call_2_2) + 0x10) = *(__int128*)((char*)("std::vector<AttachedBoardEntityNode>") + 0x10);
+        *(uint8_t*)((char*)(call_2_2) + 0x24) = 0;
+        auto call_2_3 = sub_663ea0(arg0, sp);
+        auto vcall_2_4 = arg0->vfunc_13(arg1, &local_20, 8, call_2_3);
+        x0 = (int64_t)(vcall_2_4);
+        if (((local_0) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_3_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_5_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_5_1);
+        }
+        return x0;
+        // 0x660fc4..0x6611a4: 120 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 16 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x663ea0 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_663ea0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_AttachedBoardEntityNode;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x663ea0..0x663f74: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0x66447c (240 bytes, 60 instructions, role=helper_d1, classCallers=2)

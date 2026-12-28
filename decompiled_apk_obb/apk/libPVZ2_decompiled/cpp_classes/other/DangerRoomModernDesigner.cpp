@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomModernDesigner | VTable: 0x2420cf0 (23 virtual slots) | type_info 0x2420db0
+// Class: DangerRoomModernDesigner | VTable: 0x2420cf0 (23 virtual slots) | type_info 0x2420db0 | sizeof: 0xc8 (200 bytes)
 // C++ name: DangerRoomModernDesigner
 // Inheritance (RTTI primary bases): DangerRoomModernDesigner -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,13 +8,30 @@
 
 class DangerRoomModernDesigner : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    float f32_28; // +0x28
-    float f32_2c; // +0x2c
-    int64_t ptr_b0; // +0xb0
-    int64_t ptr_b8; // +0xb8
+    // Member Fields (23 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    float LevelRange; // +0x28 (DangerRoomModernDesigner :: ValueRange, default={"Min":1,"Max":100})
+    float LevelRange_Max; // +0x2c (DangerRoomModernDesigner::LevelRange.Max :: float)
+    float FirstPortalWavesMin; // +0x30 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float FirstPortalWavesMax; // +0x38 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float NextPortalWavesMin; // +0x40 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float NextPortalWavesMax; // +0x48 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float PortalTypesMin; // +0x50 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float PortalTypesMax; // +0x58 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float PortalCountInWaveMin; // +0x60 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float PortalCountInWaveMax; // +0x68 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ColumnToSpawnMin; // +0x70 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ColumnToSpawnMax; // +0x78 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombiesToSpawnMin; // +0x80 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombiesToSpawnMax; // +0x88 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombieRandomListStartMin; // +0x90 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombieRandomListStartMax; // +0x98 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombieRandomListEndMin; // +0xa0 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombieRandomListEndMax; // +0xa8 (DangerRoomModernDesigner :: ValueRange, default={"Min":0,"Max":0})
+    int64_t PortalTypePool; // +0xb0 (DangerRoomModernDesigner :: std::vector<StringWeightedOption>, default=[])
+    int64_t PortalTypePool_end; // +0xb8 (DangerRoomModernDesigner::PortalTypePool.__end_ :: int64_t)
 
     // vtable[0] @ 0xc96160 (104 bytes, 26 instructions)
     // strings: ["DangerRoomModernDesigner"]
@@ -23,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2582980));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2582980) = call_1_1;
-            auto call_1_2 = sub_1315e98();
-            call_1_1->vfunc_8("DangerRoomModernDesigner", call_1_2, g_data_0xc961c8);
-            sub_c9623c();
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomModernDesigner", call_1_2, &DangerRoomModernDesigner_construct_0xc961c8);
+            DangerRoomModernDesigner_registerClass_0xc9623c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2582980));
         }
         return x0;
@@ -46,20 +63,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomModernDesigner;
-        x21 = (int64_t)(this->ptr_b0);
+        x21 = (int64_t)(this->PortalTypePool);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_b8);
+            x20 = (int64_t)(this->PortalTypePool_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x28)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x28));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_b0);
+                x0 = (int64_t)(this->PortalTypePool);
                 goto loc_c97e48;
             }
             x0 = (int64_t)(x21);
             loc_c97e48:
-            this->ptr_b8 = x21;
+            this->PortalTypePool_end = x21;
             operator_delete@plt(x0);
         }
         return PropertySheetBase_vfunc_2_0x5b32dc(this);
@@ -71,26 +88,26 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomModernDesigner;
-        x21 = (int64_t)(this->ptr_b0);
+        x21 = (int64_t)(this->PortalTypePool);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_b8);
+            x20 = (int64_t)(this->PortalTypePool_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x28)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x28));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_b0);
+                x0 = (int64_t)(this->PortalTypePool);
                 goto loc_c97ec0;
             }
             x0 = (int64_t)(x21);
             loc_c97ec0:
-            this->ptr_b8 = x21;
+            this->PortalTypePool_end = x21;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -100,12 +117,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_c97f18;
             }
             x0 = (int64_t)(x20);
             loc_c97f18:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -130,19 +147,19 @@ public:
         double d8 = 0.0;
         int64_t local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_88 = 0, local_90 = 0, local_98 = 0, local_a0 = 0, local_b0 = 0, local_b8 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_e0 = 0, local_e8 = 0, local_f0 = 0;
         s1 = (float)(simd_scvtf(*(float*)(arg1))); // 0xc97364
-        nzcv = arm64_fcmp_nzcv(this->f32_28, s1); // 0xc97368
+        nzcv = arm64_fcmp_nzcv(this->LevelRange, s1); // 0xc97368
         x0 = (int64_t)(this);
         x22 = (int64_t)(this);
-        s0 = (float)(this->f32_28);
-        if (x0->f32_28 <= s1) {
-            nzcv = arm64_fcmp_nzcv(s0, this->f32_2c); // 0xc97378
-            s2 = (float)(this->f32_2c);
+        s0 = (float)(this->LevelRange);
+        if (x0->LevelRange <= s1) {
+            nzcv = arm64_fcmp_nzcv(s0, this->LevelRange_Max); // 0xc97378
+            s2 = (float)(this->LevelRange_Max);
             s8 = (float)(0.0f);
             if (s0 != s2) {
                 s8 = (float)(((s1 - s0) / (s2 - s0)));
             }
-            auto call_3_1 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), (this + 48), (this + 56), d8);
-            auto call_3_2 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), (this + 80), (this + 88), d8);
+            auto call_3_1 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), &this->FirstPortalWavesMin, &this->FirstPortalWavesMax, d8);
+            auto call_3_2 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), &this->PortalTypesMin, &this->PortalTypesMax, d8);
             local_e8 = 0;
             local_f0 = 0;
             local_e0 = 0;
@@ -237,7 +254,7 @@ public:
                     if (((int32_t)x22) >= 1) {
                         x28 = 0;
                         do {
-                            auto call_32_1 = sub_d02280();
+                            auto call_32_1 = SpawnModernPortalsWaveActionProps_getRtClass_0xd02280();
                             auto call_32_2 = sub_8ae4cc(call_32_1, 79, 1);
                             x8 = (int64_t)(local_b0);
                             x9 = (int64_t)(local_b8);
@@ -453,24 +470,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8ccd10 (104 bytes, 26 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8ccd10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e60));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572e60) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("WaveActionProperties", call_1_2, g_data_0x8ccde0);
-            sub_8ccde8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e60));
-        }
-        return x0;
-        // 0x8ccd10..0x8ccd78: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x8db024 (496 bytes, 124 instructions, role=helper_d1, classCallers=11)
+    // helper @ 0x8db024 (496 bytes, 124 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8db024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
@@ -537,9 +537,42 @@ public:
         // 0x8db024..0x8db214: 124 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 26 basic blocks (3 unwind)
     }
 
-    // helper @ 0xc9623c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xc960f8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c9623c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomModernDesigner_getRtClass_0xc960f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2582980));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582980) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomModernDesigner", call_1_2, &DangerRoomModernDesigner_construct_0xc961c8);
+            DangerRoomModernDesigner_registerClass_0xc9623c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2582980));
+        }
+        return x0;
+        // 0xc960f8..0xc96160: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc961c8 (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    auto DangerRoomModernDesigner_construct_0xc961c8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(200);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomModernDesigner;
+        memset@plt((call_0_1 + 48), 0, 152);
+        *(float*)((char*)(call_0_1) + 0x28) = 1.0f;
+        *(float*)((char*)(call_0_1) + 0x2c) = 100.0f;
+        return call_0_1;
+        // 0xc961c8..0xc9623c: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc9623c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto DangerRoomModernDesigner_registerClass_0xc9623c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -555,7 +588,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("DangerRoomModernDesigner") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomModernDesigner");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xc96324, 200, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomModernDesigner_buildSymbols_0xc96324, 200, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -565,6 +598,341 @@ public:
         }
         return x0;
         // 0xc9623c..0xc9631c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc96324 (3260 bytes, 815 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto DangerRoomModernDesigner_buildSymbols_0xc96324(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_1b = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_41 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582980));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x980) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomModernDesigner", call_1_2, &DangerRoomModernDesigner_construct_0xc961c8);
+            DangerRoomModernDesigner_registerClass_0xc9623c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x980));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x980));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x980) = call_3_1;
+            auto call_3_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_3_1->vfunc_8("DangerRoomModernDesigner", call_3_2, &DangerRoomModernDesigner_construct_0xc961c8);
+            DangerRoomModernDesigner_registerClass_0xc9623c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x980));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_4_1);
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_30);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 20;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_40 = 0;
+        local_20 = 0;
+        std::string sso_30 = "LevelRange";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_6_2 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 40, call_6_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 0x6e694d;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 38;
+        local_20 = 0;
+        sso_30 = "FirstPortalWavesMin";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_10_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 48, call_10_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 0x78614d;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 38;
+        local_20 = 0;
+        sso_30 = "FirstPortalWavesMax";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_14_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 56, call_14_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 28265;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 36;
+        local_20 = 0;
+        sso_30 = "NextPortalWavesMin";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_18_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 64, call_18_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 30817;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 36;
+        local_20 = 0;
+        sso_30 = "NextPortalWavesMax";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_22_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 72, call_22_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_30 = "PortalTypesMin";
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_20 = 0;
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_26_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 80, call_26_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_30 = "PortalTypesMax";
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_20 = 0;
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_30_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 88, call_30_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 0x6e694d65;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 40;
+        local_20 = 0;
+        sso_30 = "PortalCountInWaveMin";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_34_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 96, call_34_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 0x78614d65;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 40;
+        local_20 = 0;
+        sso_30 = "PortalCountInWaveMax";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_38_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 104, call_38_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 32;
+        local_40 = 0;
+        local_20 = 0;
+        sso_30 = "ColumnToSpawnMin";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_42_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 112, call_42_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 32;
+        local_40 = 0;
+        local_20 = 0;
+        sso_30 = "ColumnToSpawnMax";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_46_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 120, call_46_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 110;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 34;
+        local_20 = 0;
+        sso_30 = "ZombiesToSpawnMin";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_50_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 128, call_50_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_40 = 0;
+        local_41 = 120;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 34;
+        local_20 = 0;
+        sso_30 = "ZombiesToSpawnMax";
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_54_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 136, call_54_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        auto call_58_1 = operator_new@plt(32);
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_40 = (int64_t)(call_58_1);
+        *(uint8_t*)((char*)(call_58_1) + 0x18) = 0;
+        local_20 = 0;
+        local_19 = 25959;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_58_1) + 0x10) = *(int64_t*)((char*)("ZombieRandomListStartMin") + 0x10);
+        *(__int128*)(call_58_1) = *(__int128*)("ZombieRandomListStartMin");
+        local_1b = 0;
+        auto call_58_2 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &local_30, 144, call_58_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_62_1 = operator_new@plt(32);
+        *(__int128*)(&local_30) = *(__int128*)(&local_0);
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        local_40 = (int64_t)(call_62_1);
+        *(uint8_t*)((char*)(call_62_1) + 0x18) = 0;
+        local_20 = 0;
+        local_19 = 25959;
+        *(int64_t*)((char*)(call_62_1) + 0x10) = *(int64_t*)((char*)("ZombieRandomListStartMax") + 0x10);
+        *(__int128*)(call_62_1) = *(__int128*)("ZombieRandomListStartMax");
+        local_1b = 0;
+        auto call_62_2 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &local_30, 152, call_62_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_30 = 44;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        sso_30 = "ZombieRandomListEndMin";
+        local_20 = 0;
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_66_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 160, call_66_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_30 = 44;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 20;
+        sso_30 = "ZombieRandomListEndMax";
+        local_20 = 0;
+        local_19 = 25959;
+        local_1b = 0;
+        auto call_70_1 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 168, call_70_1);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_30 = "PortalTypePool";
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        auto call_74_1 = operator_new@plt(48);
+        local_20 = (int64_t)(call_74_1);
+        *(uint8_t*)((char*)(call_74_1) + 0x20) = 62;
+        *(__int128*)(&local_10) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_74_1) = *(__int128*)("std::vector<StringWeightedOption>");
+        *(__int128*)((char*)(call_74_1) + 0x10) = *(__int128*)((char*)("std::vector<StringWeightedOption>") + 0x10);
+        *(uint8_t*)((char*)(call_74_1) + 0x21) = 0;
+        auto call_74_2 = sub_c97f84(arg0, &local_10);
+        auto vcall_74_3 = arg0->vfunc_13(arg1, &sso_30, 176, call_74_2);
+        x0 = (int64_t)(vcall_74_3);
+        if (((local_10) & 1) != 0) {
+            auto call_75_1 = operator_delete@plt(local_20);
+            x0 = (int64_t)(call_75_1);
+        }
+        return x0;
+        // 0xc96324..0xc96fe0: 815 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 28 stack-frame save/restore/adjust; 105 basic blocks (18 unwind)
     }
 
     // helper @ 0xc97944 (632 bytes, 158 instructions, role=helper_d1, classCallers=2)
@@ -669,6 +1037,24 @@ public:
         loc_c97b4c:
         throw_length_error_0x5ac8b8(sp);
         // 0xc97944..0xc97bbc: 158 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 22 stack-frame save/restore/adjust; 41 basic blocks (4 unwind)
+    }
+
+    // helper @ 0xc97f84 (212 bytes, 53 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c97f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ConstWeightedOption_std_string;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0xc97f84..0xc98058: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0xc984c0 (324 bytes, 81 instructions, role=helper_d1, classCallers=2)
@@ -945,103 +1331,6 @@ public:
         // 0xc98984..0xc98ac8: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd01018 (332 bytes, 83 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_d01018(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GridItemPoolEntry";
-                x0->vfunc_5(sp, g_data_0xd012b4, 16, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_6_1) + 0xd) = *(__int128*)((char*)("SpawnGridItemsWaveActionProps") + 0xd);
-                *(__int128*)(call_6_1) = *(__int128*)("SpawnGridItemsWaveActionProps");
-                *(uint8_t*)((char*)(call_6_1) + 0x1d) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0xd014d8, 192, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0xd01018..0xd01164: 83 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xd02280 (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_d02280(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25835d8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25835d8) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x25835c0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x5c0) = call_2_1;
-                auto call_2_2 = sub_8ccd10();
-                call_2_1->vfunc_8("SpawnGridItemsWaveActionProps", call_2_2, g_data_0xd00fd8);
-                sub_d01018();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x5c0));
-            }
-            ((auto(*)(...))(x22))(x19, "SpawnModernPortalsWaveActionProps", x2, g_data_0xd02334);
-            sub_d023a4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25835d8));
-        }
-        return x0;
-        // 0xd02280..0xd02330: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xd023a4 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_d023a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint8_t*)((char*)(call_2_1) + 0x20) = 115;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("SpawnModernPortalsWaveActionProps");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("SpawnModernPortalsWaveActionProps") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x21) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd0248c, 248, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xd023a4..0xd02484: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x1316230 (164 bytes, 41 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     static auto sub_1316230(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1078,7 +1367,7 @@ public:
         // 0x1557fec..0x1558030: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x155806c (60 bytes, 15 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x155806c (60 bytes, 15 instructions, role=helper_d2, classCallers=17)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_155806c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_1557e50();

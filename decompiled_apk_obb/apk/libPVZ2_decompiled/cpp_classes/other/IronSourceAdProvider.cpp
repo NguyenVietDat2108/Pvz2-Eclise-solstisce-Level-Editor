@@ -143,6 +143,24 @@ public:
         // 0x16632bc..0x166334c: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // helper @ 0x167513c (28 bytes, 7 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
+    auto IronSourceAdProvider_0x18_vfunc_0_0x167513c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_Sexy_LazySingleton_IronSourceAdProvider;
+        *(int64_t*)(&g_data_0x2582498) = 0;
+        return;
+        // 0x167513c..0x1675158: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1675158 (28 bytes, 7 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
+    auto IronSourceAdProvider_0x18_vfunc_1_0x1675158(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_Sexy_LazySingleton_IronSourceAdProvider;
+        *(int64_t*)(&g_data_0x2582498) = 0;
+        return operator_delete@plt((this - 0x18));
+        // 0x1675158..0x1675174: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (6 slots of 0x24e29e0) ---
     //   [0] 0x1675104  own implementation (rendered above); introduced by AdProviderFactory
     //   [1] 0x1675120  own implementation (rendered above); introduced by AdProviderFactory; deleting destructor (calls operator delete)

@@ -116,7 +116,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8e8490 (12 bytes, 3 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x8e8490 (12 bytes, 3 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8e8490(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(double*)(arg0) = simd_splat_imm(0xffffffff);

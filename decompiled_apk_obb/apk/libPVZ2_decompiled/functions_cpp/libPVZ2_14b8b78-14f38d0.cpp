@@ -15768,15 +15768,15 @@ auto std_shared_ptr_pointer_PopCap_ServicePlatform_MarketingAndroidGoogleImaDriv
 // @ 0x14cba4c (104 bytes, 26 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x163dfd4, 0x14cbbc4
 // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm
-auto sub_14cba4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Widget_getRtClass_0x14cba4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25982d0) = call_1_1;
-            auto call_1_2 = sub_163dfd4();
-            auto vcall_1_3 = call_1_1->vfunc_8("Widget", call_1_2, g_data_0x14cbb1c);
-            auto call_1_4 = sub_14cbbc4();
+            auto call_1_2 = WidgetContainer_getRtClass_0x163dfd4();
+            auto vcall_1_3 = call_1_1->vfunc_8("Widget", call_1_2, &Widget_construct_0x14cbb1c);
+            auto call_1_4 = Widget_registerClass_0x14cbbc4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         }
         return x0;
@@ -15791,11 +15791,11 @@ auto Sexy_Widget_vfunc_0_0x14cbab4(void* arg0 = nullptr, void* arg1 = nullptr, v
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25982d0) = call_1_1;
-            auto call_1_2 = sub_163dfd4();
-            auto vcall_1_3 = call_1_1->vfunc_8("Widget", call_1_2, g_data_0x14cbb1c);
-            auto call_1_4 = sub_14cbbc4();
+            auto call_1_2 = WidgetContainer_getRtClass_0x163dfd4();
+            auto vcall_1_3 = call_1_1->vfunc_8("Widget", call_1_2, &Widget_construct_0x14cbb1c);
+            auto call_1_4 = Widget_registerClass_0x14cbbc4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         }
         return x0;
@@ -15805,7 +15805,7 @@ auto Sexy_Widget_vfunc_0_0x14cbab4(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x14cbb1c (168 bytes, 42 instructions, sizeSource=fde)
 // calls: 0x531190, 0x163e2ac, 0x155dfc8, 0x531570, 0x163e30c, 0x1b8abe4
 // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm
-auto sub_14cbb1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Widget_construct_0x14cbb1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
         auto call_0_1 = operator_new@plt(184);
         auto call_0_2 = sub_163e2ac();
@@ -15844,7 +15844,7 @@ auto sub_14cbb1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x14cbbc4 (192 bytes, 48 instructions, sizeSource=fde)
 // calls: 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm
-auto sub_14cbbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Widget_registerClass_0x14cbbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_5 = 0, local_7 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
@@ -15860,7 +15860,7 @@ auto sub_14cbbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_5 = (int64_t)(29797);
                 local_1 = (int64_t)(0x67646957);
                 local_7 = (int64_t)(0);
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x14cbc8c, 184, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &Widget_buildSymbols_0x14cbc8c, 184, 0);
                 x0 = (int64_t)(vcall_2_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -15889,27 +15889,27 @@ auto Sexy_Widget_vfunc_1_0x14cbc84(void* arg0 = nullptr, void* arg1 = nullptr, v
 // @ 0x14cbc8c (392 bytes, 98 instructions, sizeSource=fde)
 // calls: 0x163a068, 0x163dfd4, 0x14cbbc4, 0x163b0dc, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm
-auto sub_14cbc8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Widget_buildSymbols_0x14cbc8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25982d0) = call_1_1;
-            auto call_1_2 = sub_163dfd4();
-            auto vcall_1_3 = call_1_1->vfunc_8("Widget", call_1_2, g_data_0x14cbb1c);
-            auto call_1_4 = sub_14cbbc4();
+            auto call_1_2 = WidgetContainer_getRtClass_0x163dfd4();
+            auto vcall_1_3 = call_1_1->vfunc_8("Widget", call_1_2, &Widget_construct_0x14cbb1c);
+            auto call_1_4 = Widget_registerClass_0x14cbbc4();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         if (x8 == 0) {
-            auto call_3_1 = sub_163a068();
+            auto call_3_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25982d0) = call_3_1;
-            auto call_3_2 = sub_163dfd4();
-            auto vcall_3_3 = call_3_1->vfunc_8("Widget", call_3_2, g_data_0x14cbb1c);
-            auto call_3_4 = sub_14cbbc4();
+            auto call_3_2 = WidgetContainer_getRtClass_0x163dfd4();
+            auto vcall_3_3 = call_3_1->vfunc_8("Widget", call_3_2, &Widget_construct_0x14cbb1c);
+            auto call_3_4 = Widget_registerClass_0x14cbbc4();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x25982d0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;

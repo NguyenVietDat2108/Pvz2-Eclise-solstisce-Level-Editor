@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieLaneChangingSubsystem | VTable: 0x24321f0 (15 virtual slots) | type_info 0x2432270
+// Class: ZombieLaneChangingSubsystem | VTable: 0x24321f0 (15 virtual slots) | type_info 0x2432270 | sizeof: 0x28 (40 bytes)
 // C++ name: ZombieLaneChangingSubsystem
 // Inheritance (RTTI primary bases): ZombieLaneChangingSubsystem -> GameSubSystem -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,10 @@
 
 class ZombieLaneChangingSubsystem : public GameSubSystem {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
+    // Member Fields (3 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t m_laneChangers; // +0x10 (ZombieLaneChangingSubsystem :: std::vector<ZombieLaneChangingRecord>, default=[])
+    int64_t m_laneChangers_end; // +0x18 (ZombieLaneChangingSubsystem::m_laneChangers.__end_ :: int64_t)
 
     // vtable[0] @ 0xda05a8 (104 bytes, 26 instructions)
     // strings: ["ZombieLaneChangingSubsystem"]
@@ -19,11 +20,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2585400) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("ZombieLaneChangingSubsystem", call_1_2, g_data_0xda0610);
-            sub_da0668();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("ZombieLaneChangingSubsystem", call_1_2, &ZombieLaneChangingSubsystem_construct_0xda0610);
+            ZombieLaneChangingSubsystem_registerClass_0xda0668();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
         }
         return x0;
@@ -42,20 +43,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieLaneChangingSubsystem;
-        x21 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)(this->m_laneChangers);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_18);
+            x20 = (int64_t)(this->m_laneChangers_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 40));
                     x20 = (int64_t)((x20 - 40));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_laneChangers);
                 goto loc_da2200;
             }
             x0 = (int64_t)(x21);
             loc_da2200:
-            this->ptr_18 = x21;
+            this->m_laneChangers_end = x21;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -67,20 +68,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieLaneChangingSubsystem;
-        x21 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)(this->m_laneChangers);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_18);
+            x20 = (int64_t)(this->m_laneChangers_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 40));
                     x20 = (int64_t)((x20 - 40));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_laneChangers);
                 goto loc_da2274;
             }
             x0 = (int64_t)(x21);
             loc_da2274:
-            this->ptr_18 = x21;
+            this->m_laneChangers_end = x21;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -108,8 +109,8 @@ public:
         uint32_t nzcv = 0;
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0, x27 = 0, x28 = 0;
         x0 = (int64_t)(this);
-        x20 = (int64_t)(this->ptr_10);
-        if (x0->ptr_18 != x0->ptr_10) {
+        x20 = (int64_t)(this->m_laneChangers);
+        if (x0->m_laneChangers_end != x0->m_laneChangers) {
             x21 = (int64_t)(g_data_0xda053c);
             x27 = (int64_t)(&vtable_TimeMgr);
             x28 = 2;
@@ -120,7 +121,7 @@ public:
             if (((int32_t)(x8)) != 1) {
                 if (((int32_t)x8) == 0) goto loc_da1a84;
                 x23 = (int64_t)((x20 + 40));
-                x24 = (int64_t)(this->ptr_18);
+                x24 = (int64_t)(this->m_laneChangers_end);
                 if (x23 != x24) {
                     x23 = (int64_t)(x20);
                     do {
@@ -132,7 +133,7 @@ public:
                         x22 = (int64_t)((x23 + 40));
                         x23 = (int64_t)((x23 + 40));
                     } while (cond_6);
-                    x23 = (int64_t)(this->ptr_18);
+                    x23 = (int64_t)(this->m_laneChangers_end);
                     if (x23 != x22) goto loc_da1a18;
                     goto loc_da1a2c;
                 }
@@ -143,7 +144,7 @@ public:
                 x23 = (int64_t)((x23 - 40));
                 if (x22 != x23) goto loc_da1a18;
                 loc_da1a2c:
-                this->ptr_18 = x22;
+                this->m_laneChangers_end = x22;
                 if (x22 != x20) goto loc_da19ac;
                 goto loc_da1b78;
             }
@@ -163,7 +164,7 @@ public:
             }
             loc_da1b68:
             x20 = (int64_t)((x20 + 40));
-            if (this->ptr_18 != x20) goto loc_da19ac;
+            if (this->m_laneChangers_end != x20) goto loc_da19ac;
         }
         loc_da1b78:
         return x0;
@@ -202,9 +203,46 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xda0668 (352 bytes, 88 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0xda053c (4 bytes, 1 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
-    static auto sub_da0668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_da053c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xda053c..0xda0540: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xda0540 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto ZombieLaneChangingSubsystem_getRtClass_0xda0540(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585400) = call_1_1;
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("ZombieLaneChangingSubsystem", call_1_2, &ZombieLaneChangingSubsystem_construct_0xda0610);
+            ZombieLaneChangingSubsystem_registerClass_0xda0668();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
+        }
+        return x0;
+        // 0xda0540..0xda05a8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xda0610 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    auto ZombieLaneChangingSubsystem_construct_0xda0610(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZombieLaneChangingSubsystem;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0xda0610..0xda0668: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xda0668 (352 bytes, 88 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto ZombieLaneChangingSubsystem_registerClass_0xda0668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -218,7 +256,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("ZombieLaneChangingSubsystem") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieLaneChangingSubsystem");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                x19->vfunc_5(sp, g_data_0xda07d0, 40, 0);
+                x19->vfunc_5(sp, &ZombieLaneChangingSubsystem_buildSymbols_0xda07d0, 40, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -237,7 +275,7 @@ public:
                 *(int64_t*)((char*)(call_6_1) + 0x10) = *(int64_t*)((char*)("ZombieLaneChangingRecord") + 0x10);
                 *(__int128*)(call_6_1) = *(__int128*)("ZombieLaneChangingRecord");
                 *(uint8_t*)((char*)(call_6_1) + 0x18) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0xda0a3c, 40, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &ZombieLaneChangingRecord_buildSymbols_0xda0a3c, 40, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if (((local_0) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -247,6 +285,137 @@ public:
         }
         return x0;
         // 0xda0668..0xda07c8: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xda07d0 (620 bytes, 155 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto ZombieLaneChangingSubsystem_buildSymbols_0xda07d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585400) = call_1_1;
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("ZombieLaneChangingSubsystem", call_1_2, &ZombieLaneChangingSubsystem_construct_0xda0610);
+            ZombieLaneChangingSubsystem_registerClass_0xda0668();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2585400) = call_3_1;
+            auto call_3_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_3_1->vfunc_8("ZombieLaneChangingSubsystem", call_3_2, &ZombieLaneChangingSubsystem_construct_0xda0610);
+            ZombieLaneChangingSubsystem_registerClass_0xda0668();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2585400));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "GameSubSystem";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_laneChangers";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0x1d) = *(int64_t*)((char*)("std::vector<ZombieLaneChangingRecord>") + 0x1d);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<ZombieLaneChangingRecord>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<ZombieLaneChangingRecord>") + 0x10);
+        *(uint8_t*)((char*)(call_6_2) + 0x25) = 0;
+        auto call_6_3 = sub_da2298(arg0, sp);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &sso_20, 16, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0xda07d0..0xda0a3c: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xda0a3c (1380 bytes, 345 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto ZombieLaneChangingRecord_buildSymbols_0xda0a3c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_38 = 0, local_40 = 0;
+        local_18 = 12;
+        local_0 = 0;
+        local_0 = 38;
+        local_20 = 0;
+        local_28 = 0;
+        std::string sso_0 = "RtWeakPtr<RtObject>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_0_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_0_3 = arg0->vfunc_10(3, call_0_2, 0);
+        x21 = (int64_t)(vcall_0_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &local_18, 0, x21);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        std::string sso_30 = "StartingRow";
+        auto vcall_6_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_30, 8, vcall_6_1);
+        sso_30 = "TargetRow";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_30, 12, vcall_8_1);
+        sso_30 = "ElapsedTime";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_30, 16, vcall_10_1);
+        local_30 = 0;
+        local_38 = 0;
+        local_40 = 0;
+        local_30 = 16;
+        local_31 = 0x6e6f697461727544;
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_30, 20, vcall_12_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 10;
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 18;
+        local_40 = 0;
+        local_31 = 0x76727543;
+        local_35 = 101;
+        std::string sso_18 = "CurveType";
+        auto call_14_1 = sub_161b22c(arg0, &sso_18);
+        arg0->vfunc_13(arg1, &local_30, 24, call_14_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_30 = "LaneChangeTime";
+        auto vcall_18_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_30, 28, vcall_18_1);
+        sso_30 = "CooldownAfterTime";
+        auto vcall_20_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_30, 32, vcall_20_1);
+        local_30 = 0;
+        local_38 = 0;
+        local_40 = 0;
+        local_30 = 10;
+        local_31 = 0x74617453;
+        local_35 = 101;
+        auto vcall_22_1 = arg0->vfunc_7(6, 4);
+        auto vcall_22_2 = arg0->vfunc_13(arg1, &local_30, 36, vcall_22_1);
+        x0 = (int64_t)(vcall_22_2);
+        if (((local_30) & 1) != 0) {
+            auto call_23_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_23_1);
+        }
+        return x0;
+        // 0xda0a3c..0xda0fa0: 345 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 49 basic blocks (8 unwind)
     }
 
     // helper @ 0xda1bc4 (312 bytes, 78 instructions, role=helper_d1, classCallers=1)
@@ -341,6 +510,24 @@ public:
         x0 = (int64_t)(call_4_2);
         return x0;
         // 0xda1f00..0xda1fd4: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xda2298 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto sub_da2298(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ZombieLaneChangingRecord;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0xda2298..0xda236c: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (15 slots of 0x24321f0) ---

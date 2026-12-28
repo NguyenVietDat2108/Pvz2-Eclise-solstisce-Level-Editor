@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: GridItemPortal | VTable: 0x0d04c0 (50 virtual slots) | type_info 0x0d0650
+// Class: GridItemPortal | VTable: 0x0d04c0 (50 virtual slots) | type_info 0x0d0650 | sizeof: 0x148 (328 bytes)
 // C++ name: GridItemPortal
 // Inheritance (RTTI primary bases): GridItemPortal -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -8,6 +8,23 @@
 
 class GridItemPortal : public GridItemAnimation {
 public:
+    // Member Fields (15 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker, default={"m_conditionFlags":[],"m_conditions":[]})
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float, default=0)
+    float m_healthMax; // +0x11c (GridItem :: float, default=0)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x048f08 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -356,6 +373,213 @@ public:
     virtual auto vfunc_49(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
         // 0x4b9f4..0x4b9f8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x05aee0 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    static auto GridItemPortal_getRtClass_0x5aee0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0xd71a0));
+        if (x0 != 0) {
+            return x0;
+        }
+        auto call_2_1 = operator_new@plt(72);
+        *(int64_t*)(call_2_1) = &vtable_Sexy_RtClass;
+        auto call_2_2 = sub_adcdc(0x163a40c);
+        ((auto(*)(...))(call_2_2))(call_2_1);
+        *(int64_t*)(&g_data_0xd71a0) = call_2_1;
+        auto call_2_4 = sub_addc0(0x76ce24);
+        auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
+        call_2_1->vfunc_8("GridItemPortal", vcall_2_5, &GridItemPortal_construct_0x5afdc);
+        GridItemPortal_registerClass_0x5b080();
+        return *(int64_t*)(&g_data_0xd71a0);
+        // 0x5aee0..0x5af90: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 6 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x05af90 (4 bytes, 1 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    static auto sub_5af90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5af90..0x5af94: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x05afdc (164 bytes, 41 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    auto GridItemPortal_construct_0x5afdc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(328);
+        *(__int128*)(call_0_1) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x30) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x40) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x50) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x60) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x70) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x80) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x90) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xa0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xb0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xc0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xd0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xe0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xf0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x100) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x110) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x120) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x130) = 0.0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = &vtable_AttachedEffectManager;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(int64_t*)(call_0_1) = &vtable_GridItemPortal;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        auto call_0_2 = sub_addc0(0x76d2f8);
+        ((auto(*)(...))(call_0_2))(call_0_1);
+        sub_adf48(call_0_1, *(int64_t*)(&g_data_0xd7198));
+        return call_0_1;
+        // 0x5afdc..0x5b080: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 2 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x05b080 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    static auto GridItemPortal_registerClass_0x5b080(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        auto call_0_1 = sub_addc0(0x1624024);
+        auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
+        x0 = (int64_t)(vcall_0_2);
+        x20 = 0x1624024;
+        if (x0 != 0) {
+            auto call_1_1 = sub_addc0((x20 + 280));
+            auto vcall_1_2 = ((auto(*)(...))(call_1_1))(x0);
+            x0 = (int64_t)(vcall_1_2);
+            if (x0 != 0) {
+                std::string sso_8 = "GridItemPortal";
+                auto vcall_2_1 = x0->vfunc_5(&sso_8, &GridItemPortal_buildSymbols_0x5b144, 328, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0x5b080..0x5b144: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 6 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x05b144 (648 bytes, 162 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    static auto GridItemPortal_buildSymbols_0x5b144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x21 = 0, x22 = 0, x23 = 0;
+        int64_t local_18 = 0, local_28 = 0, local_8 = 0;
+        x21 = (int64_t)(*(int64_t*)(&g_data_0xd71a0));
+        if (x21 == 0) {
+            auto call_1_1 = operator_new@plt(72);
+            *(int64_t*)(call_1_1) = &vtable_Sexy_RtClass;
+            auto call_1_2 = sub_adcdc(0x163a40c);
+            ((auto(*)(...))(call_1_2))(call_1_1);
+            *(int64_t*)((char*)(x22) + 0x1a0) = call_1_1;
+            auto call_1_4 = sub_addc0(0x76ce24);
+            auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
+            call_1_1->vfunc_8("GridItemPortal", vcall_1_5, &GridItemPortal_construct_0x5afdc);
+            GridItemPortal_registerClass_0x5b080();
+            x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x1a0));
+        }
+        sub_b0480(x21, arg1);
+        *(int64_t*)((char*)(arg1) + 0x88) = x21;
+        std::string sso_0 = "GridItemAnimation";
+        auto vcall_2_2 = arg0->vfunc_11(sp);
+        x21 = (int64_t)(vcall_2_2);
+        auto vcall_4_1 = x21->vfunc_13();
+        auto call_4_2 = sub_adcdc(0xc581c8);
+        sub_a8104(0x2376668, g_data_0x5af90, 0, 0, 1, call_4_2, /* sret_x8= */ sp);
+        *(__int128*)(g_data_0xd5c40) = *(__int128*)(&local_8);
+        *(__int128*)((char*)(g_data_0xd5c40) + 0x10) = *(__int128*)(&local_18);
+        *(int64_t*)((char*)(g_data_0xd5c40) + 0x20) = local_28;
+        auto vcall_4_4 = arg0->vfunc_7(2, 0);
+        sso_0 = "const std::string&";
+        auto call_4_5 = sub_5b3cc(arg0, sp);
+        x21 = (int64_t)(vcall_4_1);
+        x22 = (int64_t)(vcall_4_4);
+        x23 = (int64_t)(call_4_5);
+        auto call_6_1 = sub_b041c(arg0, 6, arg1, x22, 1, x23);
+        sso_0 = "onRelocateEnd";
+        arg0->vfunc_15(arg1, sp, &vtable_Sexy_DelegateBase, call_6_1, 0);
+        auto vcall_8_1 = arg0->vfunc_12(arg1, x21, 0);
+        return vcall_8_1;
+        // 0x5b144..0x5b3cc: 162 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 8 stack-frame save/restore/adjust; 16 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x05b3cc (264 bytes, 66 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    static auto sub_5b3cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x1 = 0, x8 = 0, x9 = 0, x19 = 0;
+        int64_t local_18 = 0, local_8 = 0;
+        x1 = (int64_t)(arg1);
+        x8 = (int64_t)(*(uint8_t*)(arg1));
+        x19 = (int64_t)(arg0);
+        if ((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) {
+            if ((uint64_t)(((int32_t)x8)) < (uint64_t)(2)) goto loc_5b450;
+            x9 = (int64_t)(*(uint8_t*)((char*)(((x1 + 1) + ((uint64_t)(x8) >> 1))) - 0x1));
+            if (((int32_t)(x9)) != 42) goto loc_5b420;
+            goto loc_5b428;
+        }
+        x9 = (int64_t)(*(int64_t*)((char*)(x1) + 0x8));
+        if (x9 != 0) {
+            x9 = (int64_t)(*(uint8_t*)((char*)((*(int64_t*)((char*)(x1) + 0x10) + x9)) - 0x1));
+            if (((int32_t)(x9)) != 42) {
+                loc_5b420:
+                if (((int32_t)x9) != 38) goto loc_5b45c;
+            }
+            loc_5b428:
+            std_string_basic_string_ctor@plt(&local_8, x1, 0, ((((((int32_t)x8) & 1) == 0) ? ((uint64_t)(x8) >> 1) : *(int64_t*)((char*)(x1) + 0x8)) - 1), x1);
+            goto loc_5b464;
+        }
+        loc_5b450:
+        local_8 = 0;
+        local_18 = 0;
+        loc_5b464:
+        auto vcall_10_1 = arg0->vfunc_11(&local_8);
+        auto vcall_10_2 = arg0->vfunc_8(1, vcall_10_1, 0);
+        x19 = (int64_t)(vcall_10_2);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        return x19;
+        loc_5b45c:
+        std_string_basic_string_ctor@plt(&local_8);
+        goto loc_5b464;
+        // 0x5b3cc..0x5b4d4: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 4 stack-frame save/restore/adjust; 16 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x0a8104 (116 bytes, 29 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
+    static auto sub_a8104(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        *(int64_t*)((char*)(sret_x8) + 0x28) = 0;
+        *(__int128*)((char*)(sret_x8) + 0x18) = 0.0;
+        *(__int128*)((char*)(sret_x8) + 0x8) = 0.0;
+        *(int64_t*)(sret_x8) = &vtable_Sexy_DelegateBase;
+        auto call_0_1 = sub_adcdc();
+        *(int64_t*)(sret_x8) = call_0_1;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = arg1;
+        *(int64_t*)((char*)(sret_x8) + 0x18) = arg3;
+        *(int32_t*)((char*)(sret_x8) + 0x20) = ((int32_t)(((int32_t)(arg4))));
+        *(int32_t*)((char*)(sret_x8) + 0x10) = ((int32_t)((((int32_t)(((int32_t)(arg2)))) & 1)));
+        *(int64_t*)((char*)(sret_x8) + 0x28) = arg5;
+        return call_0_1;
+        // 0xa8104..0xa8178: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 8 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x0b041c (100 bytes, 25 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
+    static auto sub_b041c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_adcdc(0x161be6c);
+        return ((auto(*)(...))(call_0_1))(arg0, ((int32_t)(((int32_t)(arg1)))), arg2, arg3, ((int32_t)(((int32_t)(arg4)))), arg5);
+        // 0xb041c..0xb0480: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 8 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (50 slots of 0x0d04c0) ---

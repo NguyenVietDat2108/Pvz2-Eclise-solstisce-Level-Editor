@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: Sexy::RtClass | VTable: 0x0cf038 (9 virtual slots) | type_info 0x0cf080
+// Class: Sexy::RtClass | VTable: 0x0cf038 (9 virtual slots) | type_info 0x0cf080 | sizeof: 0x48 (72 bytes)
 // C++ name: Sexy::RtClass
 // Inheritance (RTTI primary bases): Sexy::RtClass
 // Output group: other

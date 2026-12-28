@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelOfTheDayRewardBanner | VTable: 0x24a71f0 (92 virtual slots) | type_info 0x24a77c0
+// Class: LevelOfTheDayRewardBanner | VTable: 0x24a71f0 (92 virtual slots) | type_info 0x24a77c0 | sizeof: 0xf0 (240 bytes)
 // C++ name: LevelOfTheDayRewardBanner
 // Inheritance (RTTI primary bases): LevelOfTheDayRewardBanner -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -25,10 +25,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258dbe8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258dbe8) = call_1_1;
-            auto call_1_2 = sub_14cba4c();
-            call_1_1->vfunc_8("LevelOfTheDayRewardBanner", call_1_2, g_data_0x11f52b8);
+            auto call_1_2 = Widget_getRtClass_0x14cba4c();
+            call_1_1->vfunc_8("LevelOfTheDayRewardBanner", call_1_2, &LevelOfTheDayRewardBanner_construct_0x11f52b8);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258dbe8));
         }
         return x0;
@@ -141,6 +141,50 @@ public:
         // 0xd32198..0xd321b0: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
+    // helper @ 0x11f51f0 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto LevelOfTheDayRewardBanner_getRtClass_0x11f51f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258dbe8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258dbe8) = call_1_1;
+            auto call_1_2 = Widget_getRtClass_0x14cba4c();
+            call_1_1->vfunc_8("LevelOfTheDayRewardBanner", call_1_2, &LevelOfTheDayRewardBanner_construct_0x11f52b8);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258dbe8));
+        }
+        return x0;
+        // 0x11f51f0..0x11f5254: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11f52b8 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto LevelOfTheDayRewardBanner_construct_0x11f52b8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(240);
+        sub_11f5300();
+        return call_0_1;
+        // 0x11f52b8..0x11f52f8: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11f5300 (216 bytes, 54 instructions, role=helper_d1, classCallers=3)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto sub_11f5300(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        sub_14cbe14(arg0);
+        *(int64_t*)(arg0) = &vtable_LevelOfTheDayRewardBanner;
+        RtObjectIdMgr_GetInstance_0x5b5c70(g_data_0x258dbc0, /* sret_x8= */ sp);
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 184));
+        RtWeakPtr_CopyAssign_0x14d920c((arg0 + 184), sp);
+        auto call_0_5 = RtWeakPtr_Reset_0x14d9154(sp);
+        *(uint8_t*)((char*)(arg0) + 0xe8) = 0;
+        *(int64_t*)((char*)(arg0) + 0xe0) = 0;
+        *(__int128*)((char*)(arg0) + 0xc0) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xd0) = 0.0;
+        x0 = (int64_t)(call_0_5);
+        return x0;
+        // 0x11f5300..0x11f53d8: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (2 unwind)
+    }
+
     // helper @ 0x16511dc (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     static auto sub_16511dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -177,7 +221,7 @@ public:
         // 0x16511dc..0x165128c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
     }
 
-    // helper @ 0x16516a4 (92 bytes, 23 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x16516a4 (92 bytes, 23 instructions, role=helper_d1, classCallers=8)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     static auto sub_16516a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x20 = 0;

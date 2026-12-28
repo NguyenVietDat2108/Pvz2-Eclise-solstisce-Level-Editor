@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatGameSpawnCollectableSeedPacketXP | VTable: 0x24a4778 (7 virtual slots) | type_info 0x24a47b0
+// Class: CheatGameSpawnCollectableSeedPacketXP | VTable: 0x24a4778 (7 virtual slots) | type_info 0x24a47b0 | sizeof: 0xa0 (160 bytes)
 // C++ name: CheatGameSpawnCollectableSeedPacketXP
 // Inheritance (RTTI primary bases): CheatGameSpawnCollectableSeedPacketXP -> CheatCommand -> Cheat -> Sexy::RtObject
 // Output group: other
@@ -24,10 +24,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d418));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d418) = call_1_1;
-            auto call_1_2 = sub_6a8990();
-            call_1_1->vfunc_8("CheatGameSpawnCollectableSeedPacketXP", call_1_2, g_data_0x11cc894);
+            auto call_1_2 = CheatCommand_getRtClass_0x6a8990();
+            call_1_1->vfunc_8("CheatGameSpawnCollectableSeedPacketXP", call_1_2, &CheatGameSpawnCollectableSeedPacketXP_construct_0x11cc894);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d418));
         }
         return x0;
@@ -102,6 +102,44 @@ public:
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
         // 0x11d468c..0x11d4740: 45 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x11cc7cc (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto CheatGameSpawnCollectableSeedPacketXP_getRtClass_0x11cc7cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d418));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d418) = call_1_1;
+            auto call_1_2 = CheatCommand_getRtClass_0x6a8990();
+            call_1_1->vfunc_8("CheatGameSpawnCollectableSeedPacketXP", call_1_2, &CheatGameSpawnCollectableSeedPacketXP_construct_0x11cc894);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d418));
+        }
+        return x0;
+        // 0x11cc7cc..0x11cc830: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11cc894 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto CheatGameSpawnCollectableSeedPacketXP_construct_0x11cc894(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 255;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x78) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatGameSpawnCollectableSeedPacketXP;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x68) = 0;
+        return call_0_1;
+        // 0x11cc894..0x11cc900: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24a4778) ---

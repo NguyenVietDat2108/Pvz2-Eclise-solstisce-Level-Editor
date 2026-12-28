@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: TutorialDemoBarUI | VTable: 0x24998d0 (46 virtual slots) | type_info 0x2499aa0
+// Class: TutorialDemoBarUI | VTable: 0x24998d0 (46 virtual slots) | type_info 0x2499aa0 | sizeof: 0x1c8 (456 bytes)
 // C++ name: TutorialDemoBarUI
 // Inheritance (RTTI primary bases): TutorialDemoBarUI -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,10 +10,28 @@
 
 class TutorialDemoBarUI : public UIWidget {
 public:
-    // Member Fields (9 RtClass / accessed offsets):
+    // Member Fields (27 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     __int128 u8_10; // +0x10
-    int32_t i32_60; // +0x60
-    int32_t i32_64; // +0x64
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boundingRect_mWidth; // +0x60 (UIWidget::m_boundingRect.mWidth :: int32_t)
+    int32_t m_boundingRect_mHeight; // +0x64 (UIWidget::m_boundingRect.mHeight :: int32_t)
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
     float f32_19c; // +0x19c
     float f32_1a0; // +0x1a0
     int32_t i32_1a4; // +0x1a4
@@ -28,11 +46,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258bbc8) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("TutorialDemoBarUI", call_1_2, g_data_0x112e3f0);
-            sub_112e4cc();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("TutorialDemoBarUI", call_1_2, &TutorialDemoBarUI_construct_0x112e3f0);
+            TutorialDemoBarUI_registerClass_0x112e4cc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
         }
         return x0;
@@ -179,15 +197,15 @@ public:
                 x21 = (int64_t)(((((vcall_28_2) & 1) != 0) ? x21 : 0));
             }
             RtWeakPtr_Reset_0x14d9154(&local_28);
-            sub_15506a8(arg1, x21, 0, 0, this->i32_60, this->i32_64);
+            sub_15506a8(arg1, x21, 0, 0, this->m_boundingRect_mWidth, this->m_boundingRect_mHeight);
             auto call_29_3 = sub_5beae8();
             sub_78dc64(*(int64_t*)(0x25759e0));
             auto call_29_5 = sub_16b534c(call_29_3);
             local_20 = 0;
             local_10 = 0;
             x21 = (int64_t)(call_29_5);
-            s8 = (float)(this->f32_60);
-            s9 = (float)(this->f32_64);
+            s8 = (float)(this->m_boundingRect_mWidth);
+            s9 = (float)(this->m_boundingRect_mHeight);
             if (((this->u8_1b0) & 1) == 0) {
                 local_20 = (int64_t)(*(int64_t*)((char*)((this + 432)) + 0x10));
                 *(__int128*)(&local_10) = *(__int128*)((this + 432));
@@ -208,7 +226,7 @@ public:
         loc_112ec1c:
         auto call_37_1 = __cxa_guard_acquire@plt(g_data_0x258bbd8);
         if (((int32_t)(call_37_1)) == 0) goto loc_112e8e4;
-        *(int32_t*)(&g_data_0x258bbd0) = ((int32_t)((-((int32_t)(this->i32_64)))));
+        *(int32_t*)(&g_data_0x258bbd0) = ((int32_t)((-((int32_t)(this->m_boundingRect_mHeight)))));
         __cxa_guard_release@plt(g_data_0x258bbd8);
         goto loc_112e8e4;
         // 0x112e878..0x112ecb4: 271 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 50 basic blocks (6 unwind)
@@ -251,9 +269,54 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x112e4cc (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x112e320 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_112e4cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto TutorialDemoBarUI_getRtClass_0x112e320(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bbc8) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("TutorialDemoBarUI", call_1_2, &TutorialDemoBarUI_construct_0x112e3f0);
+            TutorialDemoBarUI_registerClass_0x112e4cc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
+        }
+        return x0;
+        // 0x112e320..0x112e388: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112e3f0 (220 bytes, 55 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto TutorialDemoBarUI_construct_0x112e3f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_8 = 0, local_f = 0;
+        auto call_0_1 = operator_new@plt(456);
+        sub_5bcd64();
+        *(int64_t*)((char*)(call_0_1) + 0x1a0) = 0x43e99999a;
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_TutorialDemoBarUI + 400)), 1, (&vtable_TutorialDemoBarUI + 448));
+        *(int64_t*)(call_0_1) = &vtable_TutorialDemoBarUI;
+        *(int64_t*)((char*)(call_0_1) + 0x1b8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1c0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1b0) = 0;
+        local_f = 0;
+        local_8 = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x1b4) = 0;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        *(uint8_t*)((char*)(call_0_1) + 0x1b0) = 0;
+        sub_5b5f6c((call_0_1 + 432), 0);
+        *(uint8_t*)((char*)(call_0_1) + 0x1b0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1b8) = local_f;
+        *(int64_t*)((char*)(call_0_1) + 0x1c0) = 0;
+        *(int64_t*)((call_0_1 + 433)) = local_8;
+        x19 = (int64_t)(call_0_1);
+        return x19;
+        // 0x112e3f0..0x112e4cc: 55 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112e4cc (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto TutorialDemoBarUI_registerClass_0x112e4cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -262,12 +325,121 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "TutorialDemoBarUI";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x112e598, 456, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &TutorialDemoBarUI_buildSymbols_0x112e598, 456, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x112e4cc..0x112e590: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x112e598 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto TutorialDemoBarUI_buildSymbols_0x112e598(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bbc8) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("TutorialDemoBarUI", call_1_2, &TutorialDemoBarUI_construct_0x112e3f0);
+            TutorialDemoBarUI_registerClass_0x112e4cc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bbc8) = call_3_1;
+            auto call_3_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_3_1->vfunc_8("TutorialDemoBarUI", call_3_2, &TutorialDemoBarUI_construct_0x112e3f0);
+            TutorialDemoBarUI_registerClass_0x112e4cc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bbc8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x112e598..0x112e720: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x112ecb4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto TutorialDemoBarUI_0x10_vfunc_2_0x112ecb4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return TutorialDemoBarUI_vfunc_13_0x112e878((this - 16));
+        // 0x112ecb4..0x112ecbc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112ef48 (84 bytes, 21 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto TutorialDemoBarUI_0x10_vfunc_0_0x112ef48(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_TutorialDemoBarUI;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_TutorialDemoBarUI + 400)), 1, (&vtable_TutorialDemoBarUI + 448));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_1a0) & 1) != 0) {
+            operator_delete@plt(this->ptr_1c0);
+        }
+        return UIWidget_vfunc_2_0x5bd120(this);
+        // 0x112ef48..0x112ef9c: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112ef9c (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto TutorialDemoBarUI_0x10_vfunc_1_0x112ef9c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_TutorialDemoBarUI;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_TutorialDemoBarUI + 400)), 1, (&vtable_TutorialDemoBarUI + 448));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_1a0) & 1) != 0) {
+            operator_delete@plt(this->ptr_1c0);
+        }
+        UIWidget_vfunc_2_0x5bd120(this);
+        return operator_delete@plt(this);
+        // 0x112ef9c..0x112eff8: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112eff8 (84 bytes, 21 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto TutorialDemoBarUI_0x18_vfunc_0_0x112eff8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_TutorialDemoBarUI;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_TutorialDemoBarUI + 400)), 1, (&vtable_TutorialDemoBarUI + 448));
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = fv0_1;
+        x19 = (int64_t)((this - 0x18));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x1b0))) & 1) != 0) {
+            operator_delete@plt(this->ptr_1c0);
+        }
+        return UIWidget_vfunc_2_0x5bd120(this);
+        // 0x112eff8..0x112f04c: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112f04c (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto TutorialDemoBarUI_0x18_vfunc_1_0x112f04c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_TutorialDemoBarUI;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_TutorialDemoBarUI + 400)), 1, (&vtable_TutorialDemoBarUI + 448));
+        *(__int128*)((char*)((this - 0x18)) + 0x10) = fv0_1;
+        x19 = (int64_t)((this - 0x18));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x1b0))) & 1) != 0) {
+            operator_delete@plt(this->ptr_1c0);
+        }
+        UIWidget_vfunc_2_0x5bd120(this);
+        return operator_delete@plt(this);
+        // 0x112f04c..0x112f0a8: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0x16b534c (176 bytes, 44 instructions, role=helper_d1, classCallers=3)

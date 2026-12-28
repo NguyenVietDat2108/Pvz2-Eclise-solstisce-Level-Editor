@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatGameTogglePlayerSegmentCommand | VTable: 0x24a4418 (10 virtual slots) | type_info 0x24a4470
+// Class: CheatGameTogglePlayerSegmentCommand | VTable: 0x24a4418 (10 virtual slots) | type_info 0x24a4470 | sizeof: 0x40 (64 bytes)
 // C++ name: CheatGameTogglePlayerSegmentCommand
 // Inheritance (RTTI primary bases): CheatGameTogglePlayerSegmentCommand -> CheatToggle -> Cheat -> Sexy::RtObject
 // Output group: other
@@ -21,10 +21,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d3d8) = call_1_1;
-            auto call_1_2 = sub_6a85a8();
-            call_1_1->vfunc_8("CheatGameTogglePlayerSegmentCommand", call_1_2, g_data_0x11cb40c);
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatGameTogglePlayerSegmentCommand", call_1_2, &CheatGameTogglePlayerSegmentCommand_construct_0x11cb40c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d8));
         }
         return x0;
@@ -92,6 +92,41 @@ public:
         this->vfunc_8((((int32_t)((~((int32_t)(vcall_0_1))))) & 1)) /* CheatGameTogglePlayerSegmentCommand::vfunc_8 */;
         return this->vfunc_7() /* CheatGameTogglePlayerSegmentCommand::vfunc_7 */;
         // 0x11cb488..0x11cb4d4: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x11cb344 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto CheatGameTogglePlayerSegmentCommand_getRtClass_0x11cb344(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d3d8) = call_1_1;
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatGameTogglePlayerSegmentCommand", call_1_2, &CheatGameTogglePlayerSegmentCommand_construct_0x11cb40c);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d3d8));
+        }
+        return x0;
+        // 0x11cb344..0x11cb3a8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11cb40c (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto CheatGameTogglePlayerSegmentCommand_construct_0x11cb40c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(64);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 255;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatGameTogglePlayerSegmentCommand;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        return call_0_1;
+        // 0x11cb40c..0x11cb474: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (10 slots of 0x24a4418) ---

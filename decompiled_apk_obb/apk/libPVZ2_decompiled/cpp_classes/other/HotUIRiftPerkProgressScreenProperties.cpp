@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUIRiftPerkProgressScreenProperties | VTable: 0x23801e0 (15 virtual slots) | type_info 0x2380260
+// Class: HotUIRiftPerkProgressScreenProperties | VTable: 0x23801e0 (15 virtual slots) | type_info 0x2380260 | sizeof: 0x218 (536 bytes)
 // C++ name: HotUIRiftPerkProgressScreenProperties
 // Inheritance (RTTI primary bases): HotUIRiftPerkProgressScreenProperties -> HotUIWidgetProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,27 @@
 
 class HotUIRiftPerkProgressScreenProperties : public HotUIWidgetProperties {
 public:
+    // Member Fields (19 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    void* Name; // +0x28 (HotUIWidgetProperties :: std::string, default="")
+    int64_t Width; // +0x40 (HotUIWidgetProperties :: DynamicSizeData, default={})
+    int64_t Height; // +0x60 (HotUIWidgetProperties :: DynamicSizeData, default={})
+    int64_t MinWidth; // +0x80 (HotUIWidgetProperties :: DynamicSizeData, default={})
+    int64_t MinHeight; // +0xa0 (HotUIWidgetProperties :: DynamicSizeData, default={})
+    int64_t MaxWidth; // +0xc0 (HotUIWidgetProperties :: DynamicSizeData, default={})
+    int64_t MaxHeight; // +0xe0 (HotUIWidgetProperties :: DynamicSizeData, default={})
+    int64_t Padding; // +0x100 (HotUIWidgetProperties :: DynamicPadding, default={"Left":{},"Top":{},"Right":{},"Bottom":{}})
+    int64_t Children; // +0x180 (HotUIWidgetProperties :: std::vector<RtWeakPtr<>>, default=[])
+    int64_t Anchor; // +0x198 (HotUIWidgetProperties :: AnchorDescriptor)
+    bool IgnoreMouseInput; // +0x1f0 (HotUIWidgetProperties :: bool, default=false)
+    bool EntryPoint; // +0x1f1 (HotUIWidgetProperties :: bool, default=false)
+    float DarkenBackground; // +0x1f4 (HotUIWidgetProperties :: float, default=0)
+    bool IgnoreClipRect; // +0x1f8 (HotUIWidgetProperties :: bool, default=false)
+    bool ClearClipRect; // +0x1f9 (HotUIWidgetProperties :: bool, default=false)
+    bool IgnoreSafeArea; // +0x1fa (HotUIWidgetProperties :: bool, default=false)
+    int64_t Resources; // +0x200 (HotUIWidgetProperties :: std::vector<std::string>, default=[])
+
     // vtable[0] @ 0x6391b8 (104 bytes, 26 instructions)
     // strings: ["HotUIRiftPerkProgressScreenProperties"]
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
@@ -15,11 +36,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256b3c0) = call_1_1;
-            auto call_1_2 = sub_8b7838();
-            call_1_1->vfunc_8("HotUIRiftPerkProgressScreenProperties", call_1_2, g_data_0x639220);
-            sub_639270();
+            auto call_1_2 = HotUIWidgetProperties_getRtClass_0x8b7838();
+            call_1_1->vfunc_8("HotUIRiftPerkProgressScreenProperties", call_1_2, &HotUIRiftPerkProgressScreenProperties_construct_0x639220);
+            HotUIRiftPerkProgressScreenProperties_registerClass_0x639270();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
         }
         return x0;
@@ -42,9 +63,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x639270 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x639150 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_639270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUIRiftPerkProgressScreenProperties_getRtClass_0x639150(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b3c0) = call_1_1;
+            auto call_1_2 = HotUIWidgetProperties_getRtClass_0x8b7838();
+            call_1_1->vfunc_8("HotUIRiftPerkProgressScreenProperties", call_1_2, &HotUIRiftPerkProgressScreenProperties_construct_0x639220);
+            HotUIRiftPerkProgressScreenProperties_registerClass_0x639270();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
+        }
+        return x0;
+        // 0x639150..0x6391b8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x639220 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto HotUIRiftPerkProgressScreenProperties_construct_0x639220(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(536);
+        sub_63a354();
+        *(int64_t*)(call_0_1) = &vtable_HotUIRiftPerkProgressScreenProperties;
+        return call_0_1;
+        // 0x639220..0x639270: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x639270 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto HotUIRiftPerkProgressScreenProperties_registerClass_0x639270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -61,7 +109,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("HotUIRiftPerkProgressScreenProperties");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("HotUIRiftPerkProgressScreenProperties") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x25) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x639358, 536, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &HotUIRiftPerkProgressScreenProperties_buildSymbols_0x639358, 536, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -71,6 +119,40 @@ public:
         }
         return x0;
         // 0x639270..0x639350: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x639358 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto HotUIRiftPerkProgressScreenProperties_buildSymbols_0x639358(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b3c0) = call_1_1;
+            auto call_1_2 = HotUIWidgetProperties_getRtClass_0x8b7838();
+            call_1_1->vfunc_8("HotUIRiftPerkProgressScreenProperties", call_1_2, &HotUIRiftPerkProgressScreenProperties_construct_0x639220);
+            HotUIRiftPerkProgressScreenProperties_registerClass_0x639270();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b3c0) = call_3_1;
+            auto call_3_2 = HotUIWidgetProperties_getRtClass_0x8b7838();
+            call_3_1->vfunc_8("HotUIRiftPerkProgressScreenProperties", call_3_2, &HotUIRiftPerkProgressScreenProperties_construct_0x639220);
+            HotUIRiftPerkProgressScreenProperties_registerClass_0x639270();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256b3c0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIWidgetProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x639358..0x6394e4: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (15 slots of 0x23801e0) ---

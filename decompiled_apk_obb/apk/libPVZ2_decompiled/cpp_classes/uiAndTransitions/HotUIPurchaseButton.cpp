@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUIPurchaseButton | VTable: 0x249aec0 (105 virtual slots) | type_info 0x249b310
+// Class: HotUIPurchaseButton | VTable: 0x249aec0 (105 virtual slots) | type_info 0x249b310 | sizeof: 0x2e0 (736 bytes)
 // C++ name: HotUIPurchaseButton
 // Inheritance (RTTI primary bases): HotUIPurchaseButton -> HotUIButton -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -9,6 +9,19 @@
 
 class HotUIPurchaseButton : public HotUIButton {
 public:
+    // Member Fields (11 RtClass / accessed offsets):
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
+
     // vtable[0] @ 0x113f250 (104 bytes, 26 instructions)
     // strings: ["HotUIPurchaseButton"]
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
@@ -16,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258bf48) = call_1_1;
-            auto call_1_2 = sub_a39dc0();
-            call_1_1->vfunc_8("HotUIPurchaseButton", call_1_2, g_data_0x113f2b8);
-            sub_113f310();
+            auto call_1_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_1_1->vfunc_8("HotUIPurchaseButton", call_1_2, &HotUIPurchaseButton_construct_0x113f2b8);
+            HotUIPurchaseButton_registerClass_0x113f310();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
         }
         return x0;
@@ -50,9 +63,70 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x113f310 (200 bytes, 50 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xa3a12c (212 bytes, 53 instructions, role=helper_d1, classCallers=5)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto sub_a3a12c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_69d3dc(arg0);
+        *(int64_t*)((char*)(arg0) + 0x228) = 0;
+        *(int64_t*)((char*)(arg0) + 0x220) = 0;
+        *(int64_t*)((char*)(arg0) + 0x218) = 0;
+        *(int64_t*)(arg0) = &vtable_HotUIButton;
+        *(int64_t*)((char*)(arg0) + 0x210) = (&vtable_HotUIButton + 872);
+        sub_153bb8c((arg0 + 568));
+        *(int64_t*)((char*)(arg0) + 0x248) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 600));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 608));
+        sub_155dfc8((arg0 + 616));
+        auto call_0_6 = memset@plt((arg0 + 632), 0, 96);
+        return call_0_6;
+        // 0xa3a12c..0xa3a200: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xa3b794 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=5)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    auto HotUIToggleButton_0x210_vfunc_2_0xa3b794(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIButton_vfunc_103_0xa3b68c((this - 528));
+        // 0xa3b794..0xa3b79c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa3b8a4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=5)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    auto HotUIToggleButton_0x210_vfunc_4_0xa3b8a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIButton_vfunc_104_0xa3b79c((this - 528));
+        // 0xa3b8a4..0xa3b8ac: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113f1e8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_113f310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUIPurchaseButton_getRtClass_0x113f1e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bf48) = call_1_1;
+            auto call_1_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_1_1->vfunc_8("HotUIPurchaseButton", call_1_2, &HotUIPurchaseButton_construct_0x113f2b8);
+            HotUIPurchaseButton_registerClass_0x113f310();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
+        }
+        return x0;
+        // 0x113f1e8..0x113f250: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113f2b8 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIPurchaseButton_construct_0x113f2b8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(736);
+        sub_a3a12c();
+        *(int64_t*)(call_0_1) = &vtable_HotUIPurchaseButton;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = (&vtable_HotUIPurchaseButton + 872);
+        return call_0_1;
+        // 0x113f2b8..0x113f310: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x113f310 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto HotUIPurchaseButton_registerClass_0x113f310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -61,12 +135,61 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUIPurchaseButton";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x113f3e0, 736, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUIPurchaseButton_buildSymbols_0x113f3e0, 736, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x113f310..0x113f3d8: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x113f3e0 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto HotUIPurchaseButton_buildSymbols_0x113f3e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bf48) = call_1_1;
+            auto call_1_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_1_1->vfunc_8("HotUIPurchaseButton", call_1_2, &HotUIPurchaseButton_construct_0x113f2b8);
+            HotUIPurchaseButton_registerClass_0x113f310();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bf48) = call_3_1;
+            auto call_3_2 = HotUIButton_getRtClass_0xa39dc0();
+            call_3_1->vfunc_8("HotUIPurchaseButton", call_3_2, &HotUIPurchaseButton_construct_0x113f2b8);
+            HotUIPurchaseButton_registerClass_0x113f310();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bf48));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIButton";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x113f3e0..0x113f56c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x113f5a8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIPurchaseButton_0x210_vfunc_0_0x113f5a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIButton_vfunc_2_0xa3a200((this - 528));
+        // 0x113f5a8..0x113f5b0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113f5d4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIPurchaseButton_0x210_vfunc_1_0x113f5d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIButton_vfunc_2_0xa3a200((this - 528));
+        return operator_delete@plt((this - 528));
+        // 0x113f5d4..0x113f5fc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (105 slots of 0x249aec0) ---

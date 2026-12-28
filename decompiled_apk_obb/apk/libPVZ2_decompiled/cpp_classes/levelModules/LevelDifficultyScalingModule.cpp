@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelDifficultyScalingModule | VTable: 0x24da788 (19 virtual slots) | type_info 0x24da820
+// Class: LevelDifficultyScalingModule | VTable: 0x24da788 (19 virtual slots) | type_info 0x24da820 | sizeof: 0x18 (24 bytes)
 // C++ name: LevelDifficultyScalingModule
 // Inheritance (RTTI primary bases): LevelDifficultyScalingModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,6 +8,10 @@
 
 class LevelDifficultyScalingModule : public LevelModule {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x149b324 (104 bytes, 26 instructions)
     // strings: ["LevelDifficultyScalingModule"]
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
@@ -15,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595ee8) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelDifficultyScalingModule", call_1_2, g_data_0x149b38c);
-            sub_149b404();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelDifficultyScalingModule", call_1_2, &LevelDifficultyScalingModule_construct_0x149b38c);
+            LevelDifficultyScalingModule_registerClass_0x149b404();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
         }
         return x0;
@@ -50,14 +54,14 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
         int64_t local_18 = 0, local_20 = 0, local_38 = 0, local_40 = 0, local_58 = 0;
         x25 = (int64_t)(__tp_idr_el0());
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 16));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_propertySheetPtr);
         if (x20 != 0) {
             x20 = (int64_t)rt_dynamic_cast<LevelDifficultyScalingModuleProperties>((void*)(x20));
         }
         auto call_8_1 = RtWeakPtr_Reset_0x14d9154(&local_58);
         x0 = (int64_t)(call_8_1);
-        x26 = (int64_t)(*(int64_t*)((char*)(x20) + 0x98));
-        x27 = (int64_t)(*(int64_t*)((char*)(x20) + 0xa0));
+        x26 = (int64_t)(((LevelDifficultyScalingModuleProperties*)(x20))->ZombieLevelSwaps);
+        x27 = (int64_t)(((LevelDifficultyScalingModuleProperties*)(x20))->ZombieLevelSwaps_end);
         if (x26 != x27) {
             x20 = (int64_t)(((char*)(&local_38) + 8));
             x21 = (int64_t)(((char*)(&local_18) + 8));
@@ -138,18 +142,18 @@ public:
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     virtual auto vfunc_17(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x23 = 0;
-        x19 = (int64_t)RtWeakPtr_Resolve((this + 16));
+        x19 = (int64_t)RtWeakPtr_Resolve(&this->m_propertySheetPtr);
         if (x19 != 0) {
             x19 = (int64_t)rt_dynamic_cast<LevelDifficultyScalingModuleProperties>((void*)(x19));
         }
         auto call_8_2 = sub_ce4d8c();
         x20 = (int64_t)(call_8_2);
         if (*(int64_t*)(&g_data_0x2595ed0) == 0) {
-            auto call_9_1 = sub_163a068();
+            auto call_9_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0xed0) = call_9_1;
-            auto call_9_2 = sub_d84eec();
-            call_9_1->vfunc_8("LevelDifficultyScalingSubsystem", call_9_2, g_data_0x149692c);
-            sub_149696c();
+            auto call_9_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_9_1->vfunc_8("LevelDifficultyScalingSubsystem", call_9_2, &LevelDifficultyScalingSubsystem_construct_0x149692c);
+            LevelDifficultyScalingSubsystem_registerClass_0x149696c();
         }
         auto call_10_1 = sub_aab864(x20);
         auto call_10_2 = sub_149a164(call_10_1, x19);
@@ -159,7 +163,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x700b50 (256 bytes, 64 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x700b50 (256 bytes, 64 instructions, role=helper_d1, classCallers=15)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
     static auto sub_700b50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -194,36 +198,6 @@ public:
         loc_700be4:
         throw_length_error_0x5ac8b8(arg0);
         // 0x700b50..0x700c50: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
-    }
-
-    // helper @ 0x149696c (224 bytes, 56 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_149696c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cdc0: i32x4={33, 0, 31, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("LevelDifficultyScalingSubsystem") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("LevelDifficultyScalingSubsystem");
-                *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1496a54, 56, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x149696c..0x1496a4c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // helper @ 0x149a164 (312 bytes, 78 instructions, role=helper_d1, classCallers=1)
@@ -266,58 +240,38 @@ public:
         // 0x149a164..0x149a29c: 78 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 12 basic blocks (2 unwind)
     }
 
-    // helper @ 0x149a9f8 (452 bytes, 113 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x149b2bc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_149a9f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZombieLevelSwapEntry";
-                x0->vfunc_5(sp, g_data_0x149abc4, 32, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        if (call_4_1 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                sso_0 = "ZombieLevelSwapPool";
-                x0->vfunc_5(sp, g_data_0x149ae24, 32, 0);
-            }
-        }
-        auto call_8_1 = sub_1624024();
-        x0 = (int64_t)(call_8_1);
-        if (x0 != 0) {
-            auto call_9_1 = sub_162413c();
-            x0 = (int64_t)(call_9_1);
-            x19 = (int64_t)(call_9_1);
-            if (x0 != 0) {
-                auto call_10_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_10_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8f180: i32x4={49, 0, 38, 0} */;
-                *(int64_t*)((char*)(call_10_1) + 0x1e) = *(int64_t*)((char*)("LevelDifficultyScalingModuleProperties") + 0x1e);
-                *(__int128*)(call_10_1) = *(__int128*)("LevelDifficultyScalingModuleProperties");
-                *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("LevelDifficultyScalingModuleProperties") + 0x10);
-                *(uint8_t*)((char*)(call_10_1) + 0x26) = 0;
-                auto vcall_10_2 = x19->vfunc_5(sp, g_data_0x149afd0, 176, 0);
-                x0 = (int64_t)(vcall_10_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_11_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_11_1);
-                }
-            }
+    static auto LevelDifficultyScalingModule_getRtClass_0x149b2bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595ee8) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelDifficultyScalingModule", call_1_2, &LevelDifficultyScalingModule_construct_0x149b38c);
+            LevelDifficultyScalingModule_registerClass_0x149b404();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
         }
         return x0;
-        // 0x149a9f8..0x149abbc: 113 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 19 basic blocks (1 unwind)
+        // 0x149b2bc..0x149b324: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x149b404 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x149b38c (120 bytes, 30 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_149b404(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto LevelDifficultyScalingModule_construct_0x149b38c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_LevelModule;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_LevelDifficultyScalingModule;
+        return call_0_1;
+        // 0x149b38c..0x149b404: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x149b404 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto LevelDifficultyScalingModule_registerClass_0x149b404(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -333,7 +287,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("LevelDifficultyScalingModule") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("LevelDifficultyScalingModule");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x149b4ec, 24, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &LevelDifficultyScalingModule_buildSymbols_0x149b4ec, 24, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -345,7 +299,41 @@ public:
         // 0x149b404..0x149b4e4: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x149d424 (356 bytes, 89 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x149b4ec (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto LevelDifficultyScalingModule_buildSymbols_0x149b4ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595ee8) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelDifficultyScalingModule", call_1_2, &LevelDifficultyScalingModule_construct_0x149b38c);
+            LevelDifficultyScalingModule_registerClass_0x149b404();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595ee8) = call_3_1;
+            auto call_3_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_3_1->vfunc_8("LevelDifficultyScalingModule", call_3_2, &LevelDifficultyScalingModule_construct_0x149b38c);
+            LevelDifficultyScalingModule_registerClass_0x149b404();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2595ee8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x149b4ec..0x149b678: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x149d424 (356 bytes, 89 instructions, role=helper_d1, classCallers=10)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     static auto sub_149d424(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;

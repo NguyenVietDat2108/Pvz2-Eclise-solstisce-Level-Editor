@@ -53,7 +53,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5ccdc4 (92 bytes, 23 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x5ccdc4 (92 bytes, 23 instructions, role=helper_d1, classCallers=27)
     // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
     static auto sub_5ccdc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

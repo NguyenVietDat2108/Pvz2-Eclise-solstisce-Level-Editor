@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantPoisonPeashooterProjectile | VTable: 0x24748c8 (53 virtual slots) | type_info 0x2474aa0
+// Class: PlantPoisonPeashooterProjectile | VTable: 0x24748c8 (53 virtual slots) | type_info 0x2474aa0 | sizeof: 0x188 (392 bytes)
 // C++ name: PlantPoisonPeashooterProjectile
 // Inheritance (RTTI primary bases): PlantPoisonPeashooterProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,11 +9,53 @@
 
 class PlantPoisonPeashooterProjectile : public Projectile {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    float f32_174; // +0x174
-    float f32_178; // +0x178
-    float f32_17c; // +0x17c
-    float f32_180; // +0x180
+    // Member Fields (46 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    float m_stacks; // +0x174 (PlantPoisonPeashooterProjectile :: float)
+    float m_dps; // +0x178 (PlantPoisonPeashooterProjectile :: float)
+    float m_speedPercentDecrease; // +0x17c (PlantPoisonPeashooterProjectile :: float)
+    float m_duration; // +0x180 (PlantPoisonPeashooterProjectile :: float)
 
     // vtable[0] @ 0xf6f5a4 (104 bytes, 26 instructions)
     // strings: ["PlantPoisonPeashooterProjectile"]
@@ -22,11 +64,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587800) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("PlantPoisonPeashooterProjectile", call_1_2, g_data_0xf6f60c);
-            sub_f6f664();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PlantPoisonPeashooterProjectile", call_1_2, &PlantPoisonPeashooterProjectile_construct_0xf6f60c);
+            PlantPoisonPeashooterProjectile_registerClass_0xf6f664();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
         }
         return x0;
@@ -79,9 +121,37 @@ public:
         // 0xca32cc..0xca33b4: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xf6f664 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xf6f53c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f6f664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantPoisonPeashooterProjectile_getRtClass_0xf6f53c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587800) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PlantPoisonPeashooterProjectile", call_1_2, &PlantPoisonPeashooterProjectile_construct_0xf6f60c);
+            PlantPoisonPeashooterProjectile_registerClass_0xf6f664();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
+        }
+        return x0;
+        // 0xf6f53c..0xf6f5a4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xf6f60c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    auto PlantPoisonPeashooterProjectile_construct_0xf6f60c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(392);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_PlantPoisonPeashooterProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PlantPoisonPeashooterProjectile + 456);
+        return call_0_1;
+        // 0xf6f60c..0xf6f664: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf6f664 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantPoisonPeashooterProjectile_registerClass_0xf6f664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -97,7 +167,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("PlantPoisonPeashooterProjectile") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("PlantPoisonPeashooterProjectile");
                 *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xf6f74c, 392, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PlantPoisonPeashooterProjectile_buildSymbols_0xf6f74c, 392, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -107,6 +177,67 @@ public:
         }
         return x0;
         // 0xf6f664..0xf6f744: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf6f74c (840 bytes, 210 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantPoisonPeashooterProjectile_buildSymbols_0xf6f74c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587800) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PlantPoisonPeashooterProjectile", call_1_2, &PlantPoisonPeashooterProjectile_construct_0xf6f60c);
+            PlantPoisonPeashooterProjectile_registerClass_0xf6f664();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587800) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("PlantPoisonPeashooterProjectile", call_3_2, &PlantPoisonPeashooterProjectile_construct_0xf6f60c);
+            PlantPoisonPeashooterProjectile_registerClass_0xf6f664();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587800));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        local_1 = 0x736b636174735f6d;
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 372, vcall_6_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x70645f6d;
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 376, vcall_8_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "m_speedPercentDecrease";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 380, vcall_10_1);
+        sso_0 = "m_duration";
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        auto vcall_12_2 = arg0->vfunc_13(arg1, sp, 0x180, vcall_12_1);
+        x0 = (int64_t)(vcall_12_2);
+        return x0;
+        // 0xf6f74c..0xf6fa94: 210 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
     }
 
     // helper @ 0xf6fac0 (1748 bytes, 437 instructions, role=helper_d1, classCallers=1)
@@ -120,11 +251,11 @@ public:
         x0 = (int64_t)(this);
         x20 = (int64_t)(arg1);
         if (x20 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x0 = (int64_t)(vcall_1_2);
             if (((x0) & 1) != 0) {
-                auto call_2_1 = sub_c36fe4();
+                auto call_2_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_2_2 = arg1->vfunc_4(call_2_1);
                 x20 = (int64_t)(((((vcall_2_2) & 1) != 0) ? arg1 : 0));
                 x21 = (int64_t)(*(int64_t*)(&g_data_0x256a018));
@@ -161,7 +292,7 @@ public:
                     }
                 }
                 auto call_16_1 = sub_c3e44c(x20, 52);
-                s10 = (float)(this->f32_17c);
+                s10 = (float)(this->m_speedPercentDecrease);
                 if (((call_16_1) & 1) != 0) {
                     auto call_17_1 = sub_c40cb8(x20);
                     sub_c420d0(x20, 52);
@@ -176,10 +307,10 @@ public:
                     sub_c420d0(x20, 45);
                     s8 = (float)(*(float*)((char*)(*(int64_t*)((char*)(call_20_1) + 0x20)) + 0x2dc));
                 }
-                nzcv = arm64_fcmp_nzcv(s8, (this->f32_174 * this->f32_178)); // 0xf6fcf0
-                s9 = (float)(this->f32_180);
-                s12 = (float)(this->f32_178);
-                if (s8 < (this->f32_174 * s12)) {
+                nzcv = arm64_fcmp_nzcv(s8, (this->m_stacks * this->m_dps)); // 0xf6fcf0
+                s9 = (float)(this->m_duration);
+                s12 = (float)(this->m_dps);
+                if (s8 < (this->m_stacks * s12)) {
                     sub_603560(&local_48, &local_60);
                     auto call_22_2 = sub_ca32cc(this);
                     sub_c43614(x20, 45, &local_48, d9, (s8 + s12), call_22_2);
@@ -220,11 +351,11 @@ public:
                     operator_delete@plt(x0);
                 }
                 loc_f6fdec:
-                nzcv = arm64_fcmp_nzcv((s11 - (s10 / 100.0f)), fmaxf(((100.0f - (this->f32_174 * this->f32_17c)) / 100.0f), 0.1f)); // 0xf6fe20
-                bool cond_40 = ((s11 - (s10 / 100.0f)) >= fmaxf(((100.0f - (this->f32_174 * this->f32_17c)) / 100.0f), 0.1f));
-                s8 = (float)(this->f32_180);
+                nzcv = arm64_fcmp_nzcv((s11 - (s10 / 100.0f)), fmaxf(((100.0f - (this->m_stacks * this->m_speedPercentDecrease)) / 100.0f), 0.1f)); // 0xf6fe20
+                bool cond_40 = ((s11 - (s10 / 100.0f)) >= fmaxf(((100.0f - (this->m_stacks * this->m_speedPercentDecrease)) / 100.0f), 0.1f));
+                s8 = (float)(this->m_duration);
                 s9 = (float)((s11 - (s10 / 100.0f)));
-                s10 = (float)(fmaxf(((100.0f - (this->f32_174 * this->f32_17c)) / 100.0f), 0.1f));
+                s10 = (float)(fmaxf(((100.0f - (this->m_stacks * this->m_speedPercentDecrease)) / 100.0f), 0.1f));
                 if (!cond_40) {
                     sub_603560(&local_18, &local_60);
                     auto call_41_2 = sub_ca32cc(this);
@@ -296,6 +427,21 @@ public:
         x0 = (int64_t)(this);
         goto loc_f6ff18;
         // 0xf6fac0..0xf70194: 437 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 41 stack-frame save/restore/adjust; 129 basic blocks (8 unwind)
+    }
+
+    // helper @ 0x10210d0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantPoisonPeashooterProjectile_0x10_vfunc_0_0x10210d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0x10210d0..0x10210d8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10210d8 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantPoisonPeashooterProjectile_0x10_vfunc_1_0x10210d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x10210d8..0x1021100: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x24748c8) ---

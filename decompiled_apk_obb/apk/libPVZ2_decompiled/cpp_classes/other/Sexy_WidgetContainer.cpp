@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: Sexy::WidgetContainer | VTable: 0x24e0350 (43 virtual slots) | type_info 0x24e04b0
+// Class: Sexy::WidgetContainer | VTable: 0x24e0350 (43 virtual slots) | type_info 0x24e04b0 | sizeof: 0x70 (112 bytes)
 // C++ name: Sexy::WidgetContainer
 // Inheritance (RTTI primary bases): Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: other
@@ -38,11 +38,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a44a0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("WidgetContainer", call_1_2, g_data_0x163e0a4);
-            sub_163e124();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("WidgetContainer", call_1_2, &WidgetContainer_construct_0x163e0a4);
+            WidgetContainer_registerClass_0x163e124();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
         }
         return x0;
@@ -1137,7 +1137,7 @@ public:
         // 0x154ec00..0x154ec0c: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x154ec14 (12 bytes, 3 instructions, role=helper_d2, classCallers=10)
+    // helper @ 0x154ec14 (12 bytes, 3 instructions, role=helper_d2, classCallers=11)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_154ec14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(uint8_t*)((char*)(arg0) + 0x57) = ((int32_t)((((int32_t)(arg1)) & 1)));
@@ -1145,7 +1145,7 @@ public:
         // 0x154ec14..0x154ec20: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1551c9c (136 bytes, 34 instructions, role=helper_d1, classCallers=8)
+    // helper @ 0x1551c9c (136 bytes, 34 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_1551c9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0;
@@ -1348,6 +1348,97 @@ public:
         }
         goto loc_15565ac;
         // 0x15564cc..0x15565d4: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x163dfd4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto WidgetContainer_getRtClass_0x163dfd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25a44a0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("WidgetContainer", call_1_2, &WidgetContainer_construct_0x163e0a4);
+            WidgetContainer_registerClass_0x163e124();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
+        }
+        return x0;
+        // 0x163dfd4..0x163e03c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x163e0a4 (128 bytes, 32 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    auto WidgetContainer_construct_0x163e0a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(112);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x64) = 0x100;
+        *(uint16_t*)((char*)(call_0_1) + 0x68) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x54) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x4c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x44) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (call_0_1 + 8);
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = (call_0_1 + 8);
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)(call_0_1) = &vtable_Sexy_WidgetContainer;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = (call_0_1 + 8);
+        *(int32_t*)((char*)(call_0_1) + 0x5c) = 0;
+        return call_0_1;
+        // 0x163e0a4..0x163e124: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x163e124 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto WidgetContainer_registerClass_0x163e124(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1624024();
+        x0 = (int64_t)(call_0_1);
+        if (x0 != 0) {
+            auto call_1_1 = sub_162413c();
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                std::string sso_0 = "WidgetContainer";
+                auto vcall_2_1 = x0->vfunc_5(sp, &WidgetContainer_buildSymbols_0x163e1f0, 112, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0x163e124..0x163e1e8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x163e1f0 (188 bytes, 47 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto WidgetContainer_buildSymbols_0x163e1f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25a44a0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("WidgetContainer", call_1_2, &WidgetContainer_construct_0x163e0a4);
+            WidgetContainer_registerClass_0x163e124();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
+        }
+        auto call_2_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_2_1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25a44a0) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("WidgetContainer", call_3_2, &WidgetContainer_construct_0x163e0a4);
+            auto call_3_4 = WidgetContainer_registerClass_0x163e124();
+            x0 = (int64_t)(call_3_4);
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25a44a0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x163e1f0..0x163e2ac: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // helper @ 0x163e664 (240 bytes, 60 instructions, role=helper_d1, classCallers=3)

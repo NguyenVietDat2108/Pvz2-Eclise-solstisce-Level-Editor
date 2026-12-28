@@ -15,7 +15,7 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599a20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163b1e4();
+            auto call_1_1 = RtProtocolClass_construct_0x163b1e4();
             *(int64_t*)(&g_data_0x2599a20) = call_1_1;
             auto call_1_2 = sub_163b23c();
             call_1_1->vfunc_8("RtIdProtocol", call_1_2, g_data_0x14f5948);
@@ -48,14 +48,26 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x163b1e4 (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_163b1e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = operator_new@plt(72);
-        sub_163a40c();
-        *(int64_t*)(call_0_1) = &vtable_Sexy_RtProtocolClass;
+    // helper @ 0x14f5948 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_14f38d0-152e4f8.asm | functions_cpp/libPVZ2_14f38d0-152e4f8.cpp
+    static auto sub_14f5948(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)(call_0_1) = &vtable_Sexy_RtIdProtocol;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = &vtable_Sexy_Delegate1wRet_Sexy_RtId_Sexy_RtObject;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
         return call_0_1;
-        // 0x163b1e4..0x163b234: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+        // 0x14f5948..0x14f59b0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x163a0a8 (8 bytes, 2 instructions, role=helper_d2, classCallers=4)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_163a0a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x163a0a8..0x163a0b0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x163b23c (212 bytes, 53 instructions, role=helper_d1, classCallers=2)
@@ -82,6 +94,15 @@ public:
         }
         return x0;
         // 0x163b23c..0x163b310: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x163b314 (40 bytes, 10 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_163b314(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(8);
+        *(int64_t*)(call_0_1) = &vtable_Sexy_RtProtocol;
+        return call_0_1;
+        // 0x163b314..0x163b33c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24dd3f0) ---

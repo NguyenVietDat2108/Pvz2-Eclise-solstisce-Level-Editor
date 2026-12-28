@@ -18625,24 +18625,24 @@ auto sub_18f6a4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto vcall_0_1 = ((RtObject*)((this + 0x50)))->vfunc_2(/* sret_x8= */ sp);
+        auto vcall_0_1 = ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ sp);
         auto call_0_2 = EA_Nimble_Base_Log_write2@plt(0, sp, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::stopTokenRefreshTimer()", 1873);
-        x19 = (int64_t)(this);
+        x19 = (int64_t)(arg0);
         if ((((int32_t)(local_0)) & 1) != 0) {
             auto call_1_1 = operator_delete@plt(local_10);
         }
-        x0 = (int64_t)(this->ptr_3e8);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x3e8));
         if (x0 != 0) {
             auto vcall_3_1 = x0->vfunc_3();
             x0 = (int64_t)(vcall_3_1);
-            x21 = (int64_t)((this + 1000));
+            x21 = (int64_t)((arg0 + 1000));
             if ((((int32_t)(x0)) & 1) != 0) {
                 auto vcall_4_1 = ((RtObject*)(*(int64_t*)(x21)))->vfunc_2();
                 x0 = (int64_t)(vcall_4_1);
             }
             *(int64_t*)(x21) = 0;
             *(int64_t*)((char*)(x21) + 0x8) = 0;
-            x19 = (int64_t)(this->ptr_3f0);
+            x19 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x3f0));
             if (x19 != 0) {
                 x8 = (int64_t)((x19 + 8));
                 loc_18f6aec: // loop header
@@ -20335,15 +20335,16 @@ auto sub_18f8d60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_8 = 0;
         local_58 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto v0_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
-        x0 = (int64_t)(this);
-        x2 = (int64_t)((((((int32_t)(this->u8_3b8)) & 1) == 0) ? ((uint64_t)(this->u8_3b8) >> 1) : this->ptr_3c0));
-        x8 = (int64_t)(this->u8_3b8);
-        x9 = (int64_t)(((uint64_t)(this->u8_3b8) >> 1));
-        x19 = (int64_t)((this + 952));
-        x21 = (int64_t)(v0_1);
+        auto v0_1 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x3b8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x3b8)) >> 1) : *(int64_t*)((char*)(arg0) + 0x3c0));
+        auto v0_2 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
+        x0 = (int64_t)(arg0);
+        x2 = (int64_t)(v0_1);
+        x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x3b8));
+        x9 = (int64_t)(((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x3b8)) >> 1));
+        x19 = (int64_t)((arg0 + 952));
+        x21 = (int64_t)(v0_2);
         x23 = (int64_t)(*(uint8_t*)(arg1));
-        if ((((((int32_t)(x0->u8_3b8)) & 1) == 0) ? ((uint64_t)(x0->u8_3b8) >> 1) : x0->ptr_3c0) == x21) {
+        if (x2 == x21) {
             x0 = (int64_t)((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x0) + 0x3c8) : (x19 + 1)));
             x1 = (int64_t)((((((int32_t)x23) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)));
             if ((((int32_t)x8) & 1) == 0) {

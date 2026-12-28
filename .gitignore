@@ -20,3 +20,5 @@ __pycache__/
 # built launcher and release zip
 sandbox/app/bin/
 dist/
+
+sim_probe_out/

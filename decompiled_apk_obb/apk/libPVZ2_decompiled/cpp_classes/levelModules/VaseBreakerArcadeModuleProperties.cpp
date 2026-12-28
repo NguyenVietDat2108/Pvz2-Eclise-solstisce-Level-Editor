@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: VaseBreakerArcadeModuleProperties | VTable: 0x24d0b10 (18 virtual slots) | type_info 0x24d0ba0
+// Class: VaseBreakerArcadeModuleProperties | VTable: 0x24d0b10 (18 virtual slots) | type_info 0x24d0ba0 | sizeof: 0x80 (128 bytes)
 // C++ name: VaseBreakerArcadeModuleProperties
 // Inheritance (RTTI primary bases): VaseBreakerArcadeModuleProperties -> ArcadeModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,14 @@
 
 class VaseBreakerArcadeModuleProperties : public ArcadeModuleProperties {
 public:
+    // Member Fields (6 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+
     // vtable[0] @ 0x13e3f90 (100 bytes, 25 instructions)
     // strings: ["VaseBreakerArcadeModuleProperties"]
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
@@ -15,10 +23,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593bd8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593bd8) = call_1_1;
-            auto call_1_2 = sub_12cb1c0();
-            call_1_1->vfunc_8("VaseBreakerArcadeModuleProperties", call_1_2, g_data_0x13e3ff4);
+            auto call_1_2 = ArcadeModuleProperties_getRtClass_0x12cb1c0();
+            call_1_1->vfunc_8("VaseBreakerArcadeModuleProperties", call_1_2, &VaseBreakerArcadeModuleProperties_construct_0x13e3ff4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593bd8));
         }
         return x0;
@@ -47,10 +55,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593be0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593be0) = call_1_1;
-            auto call_1_2 = sub_12cb534();
-            call_1_1->vfunc_8("VaseBreakerArcadeModule", call_1_2, g_data_0x13e4114);
+            auto call_1_2 = ArcadeModule_getRtClass_0x12cb534();
+            call_1_1->vfunc_8("VaseBreakerArcadeModule", call_1_2, &VaseBreakerArcadeModule_construct_0x13e4114);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593be0));
         }
         return x0;
@@ -58,76 +66,30 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12cb1c0 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12cb1c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x13e3f2c (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto VaseBreakerArcadeModuleProperties_getRtClass_0x13e3f2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fce8));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593bd8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258fce8) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("ArcadeModuleProperties", call_1_2, g_data_0x12cb290);
-            sub_12cb2e0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fce8));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593bd8) = call_1_1;
+            auto call_1_2 = ArcadeModuleProperties_getRtClass_0x12cb1c0();
+            call_1_1->vfunc_8("VaseBreakerArcadeModuleProperties", call_1_2, &VaseBreakerArcadeModuleProperties_construct_0x13e3ff4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593bd8));
         }
         return x0;
-        // 0x12cb1c0..0x12cb228: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x13e3f2c..0x13e3f90: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12cb2e0 (192 bytes, 48 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12cb2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ArcadeModuleProperties";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12cb3a8, 128, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x12cb2e0..0x12cb3a0: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x12cb534 (104 bytes, 26 instructions, role=helper_d1, classCallers=10)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12cb534(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fcf0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258fcf0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("ArcadeModule", call_1_2, g_data_0x12cb604);
-            sub_12cb67c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fcf0));
-        }
-        return x0;
-        // 0x12cb534..0x12cb59c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x12cb67c (204 bytes, 51 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12cb67c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ArcadeModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12cb750, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x12cb67c..0x12cb748: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0x13e3ff4 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    auto VaseBreakerArcadeModuleProperties_construct_0x13e3ff4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_VaseBreakerArcadeModuleProperties;
+        return call_0_1;
+        // 0x13e3ff4..0x13e4044: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24d0b10) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SnowPeaProjectile | VTable: 0x24607e8 (53 virtual slots) | type_info 0x24609c0
+// Class: SnowPeaProjectile | VTable: 0x24607e8 (53 virtual slots) | type_info 0x24609c0 | sizeof: 0x178 (376 bytes)
 // C++ name: SnowPeaProjectile
 // Inheritance (RTTI primary bases): SnowPeaProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,10 +9,51 @@
 
 class SnowPeaProjectile : public Projectile {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    float f32_18; // +0x18
-    float f32_1c; // +0x1c
-    float f32_20; // +0x20
+    // Member Fields (44 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
 
     // vtable[0] @ 0xec8a4c (104 bytes, 26 instructions)
     // strings: ["SnowPeaProjectile"]
@@ -21,11 +62,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587030) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("SnowPeaProjectile", call_1_2, g_data_0xec8ab4);
-            sub_ec8b0c();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("SnowPeaProjectile", call_1_2, &SnowPeaProjectile_construct_0xec8ab4);
+            SnowPeaProjectile_registerClass_0xec8b0c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
         }
         return x0;
@@ -66,15 +107,15 @@ public:
                     auto call_5_1 = sub_7e04c0(this);
                     x21 = (int64_t)(call_5_1);
                     x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_5_1)) + 0x20));
-                    s8 = (float)(this->f32_18);
-                    s9 = (float)(this->f32_1c);
-                    s10 = (float)(this->f32_20);
+                    s8 = (float)(this->m_position);
+                    s9 = (float)(this->m_position_mY);
+                    s10 = (float)(this->m_position_mZ);
                     if (*(int64_t*)((char*)(x24) + 0x28) == 0) {
-                        auto call_6_1 = sub_163a068();
+                        auto call_6_1 = RtClass_construct_0x163a068();
                         *(int64_t*)((char*)(x24) + 0x28) = call_6_1;
-                        auto call_6_2 = sub_67ae58();
-                        call_6_1->vfunc_8("SnowPeaProjectileProps", call_6_2, g_data_0xec86c0);
-                        sub_ec8718();
+                        auto call_6_2 = ProjectilePropertySheet_getRtClass_0x67ae58();
+                        call_6_1->vfunc_8("SnowPeaProjectileProps", call_6_2, &SnowPeaProjectileProps_construct_0xec86c0);
+                        SnowPeaProjectileProps_registerClass_0xec8718();
                     }
                     auto vcall_7_1 = ((auto(*)(...))(x25))(x21);
                     local_10 = (int64_t)(((int32_t)(((int32_t)(s8)))));
@@ -86,7 +127,7 @@ public:
                         do {
                             x22 = (int64_t)(*(int64_t*)(x21));
                             if (x22 != 0) {
-                                auto call_9_1 = sub_c36fe4();
+                                auto call_9_1 = Zombie_getRtClass_0xc36fe4();
                                 auto vcall_9_2 = x22->vfunc_4(call_9_1);
                                 x0 = (int64_t)(vcall_9_2);
                                 if (x22 != arg1) {
@@ -125,7 +166,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x764314 (388 bytes, 97 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x764314 (388 bytes, 97 instructions, role=helper_d2, classCallers=6)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_764314(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x28 = 0;
@@ -168,28 +209,37 @@ public:
         // 0x764314..0x764498: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
     }
 
-    // helper @ 0xec8718 (192 bytes, 48 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xec89e4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ec8718(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SnowPeaProjectile_getRtClass_0xec89e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "SnowPeaProjectileProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xec87e0, 648, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587030) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("SnowPeaProjectile", call_1_2, &SnowPeaProjectile_construct_0xec8ab4);
+            SnowPeaProjectile_registerClass_0xec8b0c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
         }
         return x0;
-        // 0xec8718..0xec87d8: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xec89e4..0xec8a4c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xec8b0c (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xec8ab4 (88 bytes, 22 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ec8b0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto SnowPeaProjectile_construct_0xec8ab4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(376);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_SnowPeaProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_SnowPeaProjectile + 456);
+        return call_0_1;
+        // 0xec8ab4..0xec8b0c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xec8b0c (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto SnowPeaProjectile_registerClass_0xec8b0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -198,12 +248,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "SnowPeaProjectile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xec8bd8, 376, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SnowPeaProjectile_buildSymbols_0xec8bd8, 376, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xec8b0c..0xec8bd0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xec8bd8 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto SnowPeaProjectile_buildSymbols_0xec8bd8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587030) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("SnowPeaProjectile", call_1_2, &SnowPeaProjectile_construct_0xec8ab4);
+            SnowPeaProjectile_registerClass_0xec8b0c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587030) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("SnowPeaProjectile", call_3_2, &SnowPeaProjectile_construct_0xec8ab4);
+            SnowPeaProjectile_registerClass_0xec8b0c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587030));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xec8bd8..0xec8d64: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xec8fe8 (448 bytes, 112 instructions, role=helper_d1, classCallers=1)
@@ -251,6 +335,21 @@ public:
         }
         return x0;
         // 0xec8fe8..0xec91a8: 112 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 34 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x101aa64 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto SnowPeaProjectile_0x10_vfunc_0_0x101aa64(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0x101aa64..0x101aa6c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101aa6c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto SnowPeaProjectile_0x10_vfunc_1_0x101aa6c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x101aa6c..0x101aa94: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x24607e8) ---

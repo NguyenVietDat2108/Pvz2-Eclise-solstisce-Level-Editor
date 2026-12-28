@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUITouchLayer | VTable: 0x2387748 (103 virtual slots) | type_info 0x2387a80
+// Class: HotUITouchLayer | VTable: 0x2387748 (103 virtual slots) | type_info 0x2387a80 | sizeof: 0x250 (592 bytes)
 // C++ name: HotUITouchLayer
 // Inheritance (RTTI primary bases): HotUITouchLayer -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -8,7 +8,18 @@
 
 class HotUITouchLayer : public HotUIWidget {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
+    // Member Fields (17 RtClass / accessed offsets):
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
     int64_t ptr_210; // +0x210
     int64_t ptr_218; // +0x218
     int64_t ptr_220; // +0x220
@@ -23,11 +34,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256cea8) = call_1_1;
-            auto call_1_2 = sub_8b9b80();
-            call_1_1->vfunc_8("HotUITouchLayer", call_1_2, g_data_0x69bf28);
-            sub_69bfa4();
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUITouchLayer", call_1_2, &HotUITouchLayer_construct_0x69bf28);
+            HotUITouchLayer_registerClass_0x69bfa4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
         }
         return x0;
@@ -181,9 +192,44 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x69bfa4 (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x69be58 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_69bfa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUITouchLayer_getRtClass_0x69be58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cea8) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUITouchLayer", call_1_2, &HotUITouchLayer_construct_0x69bf28);
+            HotUITouchLayer_registerClass_0x69bfa4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
+        }
+        return x0;
+        // 0x69be58..0x69bec0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69bf28 (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto HotUITouchLayer_construct_0x69bf28(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(592);
+        sub_69d3dc();
+        *(int64_t*)((char*)(call_0_1) + 0x228) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x220) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x218) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x248) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x240) = 0;
+        *(int64_t*)(call_0_1) = &vtable_HotUITouchLayer;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = &vtable_Sexy_Event0;
+        *(int64_t*)((char*)(call_0_1) + 0x230) = &vtable_Sexy_Event0;
+        *(int64_t*)((char*)(call_0_1) + 0x238) = 0;
+        return call_0_1;
+        // 0x69bf28..0x69bfa4: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69bfa4 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto HotUITouchLayer_registerClass_0x69bfa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -192,12 +238,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUITouchLayer";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x69c070, 592, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUITouchLayer_buildSymbols_0x69c070, 592, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x69bfa4..0x69c068: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69c070 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto HotUITouchLayer_buildSymbols_0x69c070(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cea8) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUITouchLayer", call_1_2, &HotUITouchLayer_construct_0x69bf28);
+            HotUITouchLayer_registerClass_0x69bfa4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cea8) = call_3_1;
+            auto call_3_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_3_1->vfunc_8("HotUITouchLayer", call_3_2, &HotUITouchLayer_construct_0x69bf28);
+            HotUITouchLayer_registerClass_0x69bfa4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256cea8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIWidget";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x69c070..0x69c1fc: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (103 slots of 0x2387748) ---

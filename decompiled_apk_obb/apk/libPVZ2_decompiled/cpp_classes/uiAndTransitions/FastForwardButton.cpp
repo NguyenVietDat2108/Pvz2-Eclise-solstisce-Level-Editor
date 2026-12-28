@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: FastForwardButton | VTable: 0x24b2dc0 (46 virtual slots) | type_info 0x24b2f90
+// Class: FastForwardButton | VTable: 0x24b2dc0 (46 virtual slots) | type_info 0x24b2f90 | sizeof: 0x1a0 (416 bytes)
 // C++ name: FastForwardButton
 // Inheritance (RTTI primary bases): FastForwardButton -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,10 +10,28 @@
 
 class FastForwardButton : public UIWidget {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    int32_t i32_60; // +0x60
-    int32_t i32_64; // +0x64
-    uint8_t u8_19a; // +0x19a
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boundingRect_mWidth; // +0x60 (UIWidget::m_boundingRect.mWidth :: int32_t)
+    int32_t m_boundingRect_mHeight; // +0x64 (UIWidget::m_boundingRect.mHeight :: int32_t)
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    bool m_pressed; // +0x19a (FastForwardButton :: bool, default=false)
 
     // vtable[0] @ 0x122fb30 (104 bytes, 26 instructions)
     // strings: ["FastForwardButton"]
@@ -22,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258e040) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("FastForwardButton", call_1_2, g_data_0x122fb98);
-            sub_122fc00();
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("FastForwardButton", call_1_2, &FastForwardButton_construct_0x122fb98);
+            FastForwardButton_registerClass_0x122fc00();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
         }
         return x0;
@@ -70,12 +88,12 @@ public:
         UIWidget_vfunc_13_0x5bd3f0(this);
         sub_154e9ac(arg1);
         sub_5bdd40(this, arg1);
-        if (((int32_t)(this->u8_19a)) != 0) {
+        if (((int32_t)(this->m_pressed)) != 0) {
             auto call_1_1 = sub_5e7aa4(g_data_0x258e018);
-            sub_15506a8(arg1, call_1_1, 0, 0, this->i32_60, this->i32_64);
+            sub_15506a8(arg1, call_1_1, 0, 0, this->m_boundingRect_mWidth, this->m_boundingRect_mHeight);
         } else {
             auto call_2_1 = sub_5e7aa4(g_data_0x258dff0);
-            sub_15506a8(arg1, call_2_1, 0, 0, this->i32_60, this->i32_64);
+            sub_15506a8(arg1, call_2_1, 0, 0, this->m_boundingRect_mWidth, this->m_boundingRect_mHeight);
         }
         auto call_3_1 = sub_154eb48(arg1);
         return call_3_1;
@@ -87,10 +105,10 @@ public:
     // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
     virtual auto vfunc_17(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x20 = 0;
-        this->u8_19a = ((int32_t)((((int32_t)(this->u8_19a)) ^ 1)));
+        this->m_pressed = ((int32_t)((((int32_t)(this->m_pressed)) ^ 1)));
         sub_96c79c(*(int64_t*)(0x2513070), g_data_0x122fabc);
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
-        x20 = (int64_t)(this->u8_19a);
+        x20 = (int64_t)(this->m_pressed);
         if (x0 != 0) {
             if (((int32_t)x20) == 0) goto loc_12301b4;
             loc_1230138: // loop header
@@ -121,9 +139,53 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x122fc00 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xdc3048 (4 bytes, 1 instructions, role=helper_d1, classCallers=3)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto sub_dc3048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xdc3048..0xdc304c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x122fabc (4 bytes, 1 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
-    static auto sub_122fc00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_122fabc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x122fabc..0x122fac0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x122fac8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto FastForwardButton_getRtClass_0x122fac8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e040) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("FastForwardButton", call_1_2, &FastForwardButton_construct_0x122fb98);
+            FastForwardButton_registerClass_0x122fc00();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
+        }
+        return x0;
+        // 0x122fac8..0x122fb30: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x122fb98 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto FastForwardButton_construct_0x122fb98(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_5bcd64();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_FastForwardButton + 400)), 1, (&vtable_FastForwardButton + 448));
+        *(int64_t*)(call_0_1) = &vtable_FastForwardButton;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        *(uint8_t*)((char*)(call_0_1) + 0x19a) = 0;
+        return call_0_1;
+        // 0x122fb98..0x122fc00: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x122fc00 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto FastForwardButton_registerClass_0x122fc00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -132,12 +194,131 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "FastForwardButton";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x122fccc, 416, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &FastForwardButton_buildSymbols_0x122fccc, 416, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x122fc00..0x122fcc4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x122fccc (504 bytes, 126 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto FastForwardButton_buildSymbols_0x122fccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e040) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("FastForwardButton", call_1_2, &FastForwardButton_construct_0x122fb98);
+            FastForwardButton_registerClass_0x122fc00();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e040) = call_3_1;
+            auto call_3_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_3_1->vfunc_8("FastForwardButton", call_3_2, &FastForwardButton_construct_0x122fb98);
+            FastForwardButton_registerClass_0x122fc00();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e040));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_0 = "m_pressed";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 410, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x122fccc..0x122fec4: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x122fff8 (44 bytes, 11 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto sub_122fff8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        x0 = (int64_t)(arg0);
+        x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x19a));
+        if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x19a))) != 0) {
+            *(uint8_t*)((char*)(x0) + 0x19a) = ((int32_t)((((int32_t)x8) ^ 1)));
+            return sub_96c79c(*(int64_t*)(0x2513070), g_data_0x122fabc);
+        }
+        return x0;
+        // 0x122fff8..0x1230024: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230024 (16 bytes, 4 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto sub_1230024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(arg0);
+        if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x19a))) != 0) {
+            *(uint8_t*)((char*)(x0) + 0x19a) = 0;
+        }
+        return x0;
+        // 0x1230024..0x1230034: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12300e4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto FastForwardButton_0x10_vfunc_2_0x12300e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return FastForwardButton_vfunc_13_0x1230034((this - 16));
+        // 0x12300e4..0x12300ec: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230230 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto FastForwardButton_0x10_vfunc_0_0x1230230(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return UIWidget_vfunc_2_0x5bd120((this - 16));
+        // 0x1230230..0x1230238: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230238 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto FastForwardButton_0x10_vfunc_1_0x1230238(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        UIWidget_vfunc_2_0x5bd120((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1230238..0x1230260: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230260 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto FastForwardButton_0x18_vfunc_0_0x1230260(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return UIWidget_vfunc_2_0x5bd120((this - 24));
+        // 0x1230260..0x1230268: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230268 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    auto FastForwardButton_0x18_vfunc_1_0x1230268(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        UIWidget_vfunc_2_0x5bd120((this - 24));
+        return operator_delete@plt((this - 24));
+        // 0x1230268..0x1230290: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1230290 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11f72b0-1231d4c.asm | functions_cpp/libPVZ2_11f72b0-1231d4c.cpp
+    static auto sub_1230290(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0x1230290..0x12302ac: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (46 slots of 0x24b2dc0) ---

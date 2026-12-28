@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BonusChallengeModuleProperties | VTable: 0x242ed28 (18 virtual slots) | type_info 0x242edc0
+// Class: BonusChallengeModuleProperties | VTable: 0x242ed28 (18 virtual slots) | type_info 0x242edc0 | sizeof: 0xb8 (184 bytes)
 // C++ name: BonusChallengeModuleProperties
 // Inheritance (RTTI primary bases): BonusChallengeModuleProperties -> BaseChallengeModuleProperties -> ChallengeModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,11 +8,18 @@
 
 class BonusChallengeModuleProperties : public BaseChallengeModuleProperties {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
-    int64_t ptr_88; // +0x88
-    int64_t ptr_98; // +0x98
-    int64_t ptr_a0; // +0xa0
+    // Member Fields (11 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int64_t Challenges; // +0x80 (ChallengeModuleProperties :: std::vector<std::vector<RtWeakPtr<LevelModuleProperties>>>, default=[])
+    int64_t Challenges_end; // +0x88 (ChallengeModuleProperties::Challenges.__end_ :: int64_t)
+    int64_t Difficulties; // +0x98 (BaseChallengeModuleProperties :: std::vector<long>, default=[])
+    int64_t Difficulties_end; // +0xa0 (BaseChallengeModuleProperties::Difficulties.__end_ :: int64_t)
+    bool ChallengesAlwaysAvailable; // +0xb0 (BaseChallengeModuleProperties :: bool, default=false)
 
     // vtable[0] @ 0xd6c738 (104 bytes, 26 instructions)
     // strings: ["BonusChallengeModuleProperties"]
@@ -21,11 +28,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2584c38) = call_1_1;
-            auto call_1_2 = sub_8caa7c();
-            call_1_1->vfunc_8("BonusChallengeModuleProperties", call_1_2, g_data_0xd6c7a0);
-            sub_d6c800();
+            auto call_1_2 = BaseChallengeModuleProperties_getRtClass_0x8caa7c();
+            call_1_1->vfunc_8("BonusChallengeModuleProperties", call_1_2, &BonusChallengeModuleProperties_construct_0xd6c7a0);
+            BonusChallengeModuleProperties_registerClass_0xd6c800();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
         }
         return x0;
@@ -44,14 +51,14 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         this->vtable = &vtable_ChallengeModuleProperties;
-        x0 = (int64_t)(this->ptr_98);
+        x0 = (int64_t)(this->Difficulties);
         if (x0 != 0) {
-            this->ptr_a0 = x0;
+            this->Difficulties_end = x0;
             operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_80);
+        x21 = (int64_t)(this->Challenges);
         if (x21 != 0) {
-            x23 = (int64_t)(this->ptr_88);
+            x23 = (int64_t)(this->Challenges_end);
             if (x23 != x21) {
                 x22 = (int64_t)(x23);
                 do {
@@ -75,12 +82,12 @@ public:
                     }
                     x23 = (int64_t)(x22);
                 } while (x23 != x21);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->Challenges);
                 goto loc_d6ccc4;
             }
             x0 = (int64_t)(x21);
             loc_d6ccc4:
-            this->ptr_88 = x21;
+            this->Challenges_end = x21;
             operator_delete@plt(x0);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -95,11 +102,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2584c30));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2584c30) = call_1_1;
-            auto call_1_2 = sub_8ca668();
-            call_1_1->vfunc_8("BonusChallengeModule", call_1_2, g_data_0xd6c3f8);
-            sub_d6c470();
+            auto call_1_2 = BaseChallengeModule_getRtClass_0x8ca668();
+            call_1_1->vfunc_8("BonusChallengeModule", call_1_2, &BonusChallengeModule_construct_0xd6c3f8);
+            BonusChallengeModule_registerClass_0xd6c470();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2584c30));
         }
         return x0;
@@ -107,194 +114,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x788584 (104 bytes, 26 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_788584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570190));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2570190) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("ChallengeModule", call_1_2, g_data_0x788654);
-            sub_7886cc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570190));
-        }
-        return x0;
-        // 0x788584..0x7885ec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x7886cc (196 bytes, 49 instructions, role=helper_d3, classCallers=9)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_7886cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ChallengeModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x788798, 32, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x7886cc..0x788790: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x7889a0 (104 bytes, 26 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_7889a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570198));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2570198) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("ChallengeModuleProperties", call_1_2, g_data_0x788a70);
-            sub_788acc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570198));
-        }
-        return x0;
-        // 0x7889a0..0x788a08: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x788acc (224 bytes, 56 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_788acc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ChallengeModuleProperties") + 0x9);
-                *(__int128*)(call_2_1) = *(__int128*)("ChallengeModuleProperties");
-                *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x788bb4, 176, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x788acc..0x788bac: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x8ca668 (104 bytes, 26 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8ca668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e30));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572e30) = call_1_1;
-            auto call_1_2 = sub_788584();
-            call_1_1->vfunc_8("BaseChallengeModule", call_1_2, g_data_0x8ca738);
-            sub_8ca7b0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e30));
-        }
-        return x0;
-        // 0x8ca668..0x8ca6d0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x8ca7b0 (200 bytes, 50 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8ca7b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BaseChallengeModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x8ca880, 32, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x8ca7b0..0x8ca878: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x8caa7c (104 bytes, 26 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8caa7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e38));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572e38) = call_1_1;
-            auto call_1_2 = sub_7889a0();
-            call_1_1->vfunc_8("BaseChallengeModuleProperties", call_1_2, g_data_0x8cab4c);
-            sub_8cabac();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e38));
-        }
-        return x0;
-        // 0x8caa7c..0x8caae4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x8cabac (224 bytes, 56 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8cabac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("BaseChallengeModuleProperties") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("BaseChallengeModuleProperties");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8cac94, 184, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8cabac..0x8cac8c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xd6c470 (204 bytes, 51 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0xd6c6d0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d6c470(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto BonusChallengeModuleProperties_getRtClass_0xd6c6d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BonusChallengeModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd6c544, 32, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584c38) = call_1_1;
+            auto call_1_2 = BaseChallengeModuleProperties_getRtClass_0x8caa7c();
+            call_1_1->vfunc_8("BonusChallengeModuleProperties", call_1_2, &BonusChallengeModuleProperties_construct_0xd6c7a0);
+            BonusChallengeModuleProperties_registerClass_0xd6c800();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
         }
         return x0;
-        // 0xd6c470..0xd6c53c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xd6c6d0..0xd6c738: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd6c800 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd6c7a0 (96 bytes, 24 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d6c800(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto BonusChallengeModuleProperties_construct_0xd6c7a0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(184);
+        sub_5f5ad8();
+        *(uint8_t*)((char*)(call_0_1) + 0xb0) = 0;
+        *(__int128*)((char*)(call_0_1) + 0x90) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xa0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x80) = 0.0;
+        *(int64_t*)(call_0_1) = &vtable_BonusChallengeModuleProperties;
+        return call_0_1;
+        // 0xd6c7a0..0xd6c800: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd6c800 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto BonusChallengeModuleProperties_registerClass_0xd6c800(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -310,7 +163,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("BonusChallengeModuleProperties") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("BonusChallengeModuleProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd6c8e8, 184, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &BonusChallengeModuleProperties_buildSymbols_0xd6c8e8, 184, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -320,6 +173,49 @@ public:
         }
         return x0;
         // 0xd6c800..0xd6c8e0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd6c8e8 (404 bytes, 101 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto BonusChallengeModuleProperties_buildSymbols_0xd6c8e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584c38) = call_1_1;
+            auto call_1_2 = BaseChallengeModuleProperties_getRtClass_0x8caa7c();
+            call_1_1->vfunc_8("BonusChallengeModuleProperties", call_1_2, &BonusChallengeModuleProperties_construct_0xd6c7a0);
+            BonusChallengeModuleProperties_registerClass_0xd6c800();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584c38) = call_3_1;
+            auto call_3_2 = BaseChallengeModuleProperties_getRtClass_0x8caa7c();
+            call_3_1->vfunc_8("BonusChallengeModuleProperties", call_3_2, &BonusChallengeModuleProperties_construct_0xd6c7a0);
+            BonusChallengeModuleProperties_registerClass_0xd6c800();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2584c38));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_4_1) + 0xd) = *(__int128*)((char*)("BaseChallengeModuleProperties") + 0xd);
+        *(__int128*)(call_4_1) = *(__int128*)("BaseChallengeModuleProperties");
+        *(uint8_t*)((char*)(call_4_1) + 0x1d) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xd6c8e8..0xd6ca7c: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x242ed28) ---

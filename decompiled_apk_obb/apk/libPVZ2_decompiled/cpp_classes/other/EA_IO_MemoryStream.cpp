@@ -370,7 +370,7 @@ public:
         // 0x16cd154..0x16cd2d0: 95 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
     }
 
-    // helper @ 0x16cd6b0 (100 bytes, 25 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x16cd6b0 (100 bytes, 25 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_16ca164-1704b18.asm | functions_cpp/libPVZ2_16ca164-1704b18.cpp
     static auto sub_16cd6b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
@@ -403,7 +403,7 @@ public:
         // 0x16cd7fc..0x16cd830: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
-    // helper @ 0x179fb80 (44 bytes, 11 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x179fb80 (44 bytes, 11 instructions, role=helper_d2, classCallers=5)
     // listing: functions_asm/libPVZ2_177d718-17b8b58.asm | functions_cpp/libPVZ2_177d718-17b8b58.cpp
     static auto sub_179fb80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

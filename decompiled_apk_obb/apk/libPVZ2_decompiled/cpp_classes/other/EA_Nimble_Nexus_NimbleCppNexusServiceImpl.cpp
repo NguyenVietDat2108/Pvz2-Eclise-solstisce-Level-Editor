@@ -11,7 +11,7 @@
 
 class EA_Nimble_Nexus_NimbleCppNexusServiceImpl : public EA_Nimble_BaseInternal_NimbleCppComponent {
 public:
-    // Member Fields (64 RtClass / accessed offsets):
+    // Member Fields (62 RtClass / accessed offsets):
     int64_t ptr_8; // +0x8
     int64_t ptr_40; // +0x40
     int64_t ptr_50; // +0x50
@@ -69,12 +69,10 @@ public:
     int64_t ptr_3a8; // +0x3a8
     int64_t ptr_3b0; // +0x3b0
     uint8_t u8_3b8; // +0x3b8
-    int64_t ptr_3c0; // +0x3c0
     int64_t ptr_3c8; // +0x3c8
     int32_t i32_3d0; // +0x3d0
     int64_t ptr_3d8; // +0x3d8
     int64_t ptr_3e0; // +0x3e0
-    int64_t ptr_3e8; // +0x3e8
     int64_t ptr_3f0; // +0x3f0
 
     // vtable[0] @ 0x1924bb0 (1100 bytes, 275 instructions) - deleting destructor (calls operator delete)
@@ -4799,7 +4797,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6a9bf4 (364 bytes, 91 instructions, role=helper_d1, classCallers=9)
+    // helper @ 0x6a9bf4 (364 bytes, 91 instructions, role=helper_d1, classCallers=18)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     static auto sub_6a9bf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -4859,59 +4857,7 @@ public:
         // 0x6a9bf4..0x6a9d60: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
     }
 
-    // helper @ 0x75770c (272 bytes, 68 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_75770c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
-        x1 = (int64_t)(arg1);
-        x19 = (int64_t)((arg0 + 0x8));
-        x23 = (int64_t)(*(int64_t*)((arg0 + 0x8)));
-        if (*(int64_t*)(x19) != 0) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x1)) >> 1) : *(int64_t*)((char*)(x1) + 0x8));
-            x20 = (int64_t)(arg0);
-            x21 = (int64_t)((((((int32_t)(*(uint8_t*)(x1))) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)));
-            x22 = (int64_t)(v1_1);
-            do {
-                auto v2_1 = (((((int32_t)(*(uint8_t*)((x23 + 0x20)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x23 + 0x20))) >> 1) : *(int64_t*)((char*)((x23 + 0x20)) + 0x8));
-                x8 = (int64_t)((x23 + 0x20));
-                x9 = (int64_t)(*(uint8_t*)((x23 + 0x20)));
-                x24 = (int64_t)(v2_1);
-                if ((((uint64_t)(x22) < (uint64_t)(x24)) ? x22 : x24) != 0) {
-                    auto call_3_1 = memcmp@plt((((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x23) + 0x30) : (x8 + 1)), x21);
-                    x0 = (int64_t)(call_3_1);
-                    if (((int32_t)(x0)) != 0) goto loc_757794;
-                }
-                x0 = (int64_t)((((uint64_t)(x24) >= (uint64_t)(x22)) ? ((int32_t)(((uint64_t)(x22) < (uint64_t)(x24)))) : (~0)));
-                loc_757794:
-                x20 = (int64_t)(((((int32_t)x0) < 0) ? x20 : x23));
-                x23 = (int64_t)(*(int64_t*)(((((int32_t)x0) < 0) ? (x23 + 8) : x23)));
-            } while (x23 != 0);
-            if (x20 != arg0) {
-                auto v7_1 = (((((int32_t)(*(uint8_t*)((x20 + 0x20)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x20 + 0x20))) >> 1) : *(int64_t*)((char*)((x20 + 0x20)) + 0x8));
-                x8 = (int64_t)((x20 + 0x20));
-                x9 = (int64_t)(*(uint8_t*)((x20 + 0x20)));
-                x23 = (int64_t)(v7_1);
-                if ((((uint64_t)(x23) < (uint64_t)(x22)) ? x23 : x22) != 0) {
-                    auto call_8_1 = memcmp@plt(x21, (((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x20) + 0x30) : (x8 + 1)));
-                    x0 = (int64_t)(call_8_1);
-                    if (((int32_t)(x0)) != 0) {
-                        if ((((int32_t)x0) & (1ULL << 31)) != 0) goto loc_757800;
-                        goto loc_757804;
-                    }
-                }
-                if ((uint64_t)(x22) >= (uint64_t)(x23)) {
-                    loc_757804:
-                    return x20;
-                }
-            }
-        }
-        loc_757800:
-        x20 = (int64_t)(arg0);
-        goto loc_757804;
-        // 0x75770c..0x75781c: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x14a836c (240 bytes, 60 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x14a836c (240 bytes, 60 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     static auto sub_14a836c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -4962,7 +4908,7 @@ public:
         // 0x14a836c..0x14a845c: 60 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
     }
 
-    // helper @ 0x18ea4dc (344 bytes, 86 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x18ea4dc (344 bytes, 86 instructions, role=helper_d2, classCallers=12)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18ea4dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0;
@@ -5025,7 +4971,7 @@ public:
         // 0x18ea4dc..0x18ea634: 86 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (0 unwind)
     }
 
-    // helper @ 0x18ea910 (300 bytes, 75 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x18ea910 (300 bytes, 75 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18ea910(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0;
@@ -5056,7 +5002,7 @@ public:
         // 0x18ea910..0x18eaa3c: 75 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0x18eab44 (260 bytes, 65 instructions, role=helper_d1, classCallers=12)
+    // helper @ 0x18eab44 (260 bytes, 65 instructions, role=helper_d1, classCallers=18)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18eab44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0;
@@ -5078,7 +5024,1784 @@ public:
         // 0x18eab44..0x18eac48: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
-    // helper @ 0x18f502c (304 bytes, 76 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x18eafdc (2116 bytes, 529 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18eafdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_88 = 0, local_90 = 0, local_a0 = 0, local_a8 = 0, local_b0 = 0, local_b8 = 0, local_c0 = 0, local_c8 = 0;
+        auto call_0_1 = EA_Nimble_Base_NimbleCppError@plt((arg0 + 88));
+        x0 = (int64_t)(call_0_1);
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(arg1);
+        if (((x0) & 1) != 0) {
+            x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x68));
+            x9 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x60));
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                do {
+                    uint64_t excl_3_1 = *(volatile uint64_t*)(x10);
+                    *(volatile uint64_t*)(x10) = (excl_3_1 + 1);
+                } while (0 != 0);
+            }
+            *(int64_t*)((char*)(arg2) + 0x8) = x9;
+            *(int64_t*)((char*)(arg2) + 0x10) = x8;
+            x20 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+            if (x20 == 0) goto loc_18eb58c;
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_6_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_6_1 - 1);
+                x9 = (int64_t)(excl_6_1);
+            } while (0 != 0);
+            if (x9 != 0) goto loc_18eb58c;
+            x20->vfunc_2();
+            auto call_8_2 = std_shared_weak_count_release_weak@plt(x20);
+            x0 = (int64_t)(call_8_2);
+            goto loc_18eb58c;
+        }
+        local_a0 = 0;
+        local_a8 = 0;
+        local_b0 = 0;
+        x22 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x50));
+        x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x48));
+        if ((uint64_t)(x22) < (uint64_t)(-16)) {
+            if ((uint64_t)(x22) < (uint64_t)(23)) {
+                local_a0 = (int64_t)(((int32_t)((((int32_t)x22) << 1))));
+                x24 = (int64_t)((&local_a0 | 1));
+                if (x22 != 0) goto loc_18eb0d0;
+                goto loc_18eb0e0;
+            }
+            auto call_13_1 = operator_new@plt(((x22 + 16) & 0xfffffffffffffff0));
+            local_a0 = (int64_t)((((x22 + 16) & 0xfffffffffffffff0) | 1));
+            x24 = (int64_t)(call_13_1);
+            loc_18eb0d0:
+            memcpy@plt(x24, x23, x22);
+            loc_18eb0e0:
+            *(uint8_t*)((char*)(x24) + x22) = 0;
+            if (*(int64_t*)((char*)(arg0) + 0x18) <= 499) {
+                EA_Nimble_Json_Reader_Reader_ctor@plt(&local_b8);
+                auto call_16_2 = EA_Nimble_Json_Reader_parse@plt(&local_b8, &local_a0, arg1, 1);
+                if (((call_16_2) & 1) == 0) {
+                    std_to_string@plt(*(int64_t*)((char*)(arg0) + 0x18), /* sret_x8= */ &local_8);
+                    auto call_17_2 = sub_757acc(&local_8, 0, "Invalid json response. Status code ", 35);
+                    local_30 = (int64_t)(*(int64_t*)((char*)(call_17_2) + 0x10));
+                    *(__int128*)(&local_20) = *(__int128*)(call_17_2);
+                    *(int64_t*)((char*)(call_17_2) + 0x8) = 0;
+                    *(int64_t*)((char*)(call_17_2) + 0x10) = 0;
+                    *(int64_t*)(call_17_2) = 0;
+                    auto call_17_3 = sub_60fb50(&local_20, ". Payload:\n", 11);
+                    local_50 = (int64_t)(*(int64_t*)((char*)(call_17_3) + 0x10));
+                    *(__int128*)(&local_40) = *(__int128*)(call_17_3);
+                    *(int64_t*)((char*)(call_17_3) + 0x8) = 0;
+                    *(int64_t*)((char*)(call_17_3) + 0x10) = 0;
+                    *(int64_t*)(call_17_3) = 0;
+                    auto call_17_4 = sub_60fb50(&local_40, ((((local_a0) & 1) == 0) ? (&local_a0 | 1) : local_b0), ((((local_a0) & 1) == 0) ? ((uint64_t)(local_a0) >> 1) : local_a8));
+                    local_70 = (int64_t)(*(int64_t*)((char*)(call_17_4) + 0x10));
+                    *(__int128*)(&local_60) = *(__int128*)(call_17_4);
+                    *(int64_t*)((char*)(call_17_4) + 0x8) = 0;
+                    *(int64_t*)((char*)(call_17_4) + 0x10) = 0;
+                    *(int64_t*)(call_17_4) = 0;
+                    EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_80, 102, &local_60);
+                    x8 = (int64_t)(local_90);
+                    x9 = (int64_t)(local_88);
+                    if (x8 != 0) {
+                        x10 = (int64_t)((x8 + 8));
+                        do {
+                            uint64_t excl_19_1 = *(volatile uint64_t*)(x10);
+                            *(volatile uint64_t*)(x10) = (excl_19_1 + 1);
+                        } while (0 != 0);
+                    }
+                    *(int64_t*)((char*)(arg2) + 0x8) = x9;
+                    *(int64_t*)((char*)(arg2) + 0x10) = x8;
+                    x21 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+                    if (x21 != 0) {
+                        x8 = (int64_t)((x21 + 8));
+                        do {
+                            uint64_t excl_22_1 = *(volatile uint64_t*)(x8);
+                            *(volatile uint64_t*)(x8) = (excl_22_1 - 1);
+                            x9 = (int64_t)(excl_22_1);
+                        } while (0 != 0);
+                        if (x9 == 0) {
+                            x21->vfunc_2();
+                            std_shared_weak_count_release_weak@plt(x21);
+                        }
+                    }
+                    local_80 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+                    if (x21 != 0) {
+                        x8 = (int64_t)((x21 + 8));
+                        do {
+                            uint64_t excl_27_1 = *(volatile uint64_t*)(x8);
+                            *(volatile uint64_t*)(x8) = (excl_27_1 - 1);
+                            x9 = (int64_t)(excl_27_1);
+                        } while (0 != 0);
+                        if (x9 == 0) {
+                            x21->vfunc_2();
+                            std_shared_weak_count_release_weak@plt(x21);
+                        }
+                    }
+                    if (((local_60) & 1) != 0) goto loc_18eb5bc;
+                    if (((local_40) & 1) != 0) goto loc_18eb5cc;
+                    loc_18eb274: // loop header
+                    if (((local_20) & 1) != 0) goto loc_18eb5dc;
+                    loc_18eb27c: // loop header
+                    if (((local_8) & 1) != 0) {
+                        loc_18eb284: // loop header
+                        operator_delete@plt(local_18);
+                    }
+                }
+                loc_18eb28c: // loop header
+                if (*(int64_t*)((char*)(arg0) + 0x18) >= 400) {
+                    std_to_string@plt(/* sret_x8= */ &local_8);
+                    auto call_36_2 = sub_757acc(&local_8, 0, "Request failed with status code ", 32);
+                    local_30 = (int64_t)(*(int64_t*)((char*)(call_36_2) + 0x10));
+                    *(__int128*)(&local_20) = *(__int128*)(call_36_2);
+                    *(int64_t*)((char*)(call_36_2) + 0x8) = 0;
+                    *(int64_t*)((char*)(call_36_2) + 0x10) = 0;
+                    *(int64_t*)(call_36_2) = 0;
+                    auto call_36_3 = sub_60fb50(&local_20, ". Payload:\n", 11);
+                    local_50 = (int64_t)(*(int64_t*)((char*)(call_36_3) + 0x10));
+                    *(__int128*)(&local_40) = *(__int128*)(call_36_3);
+                    *(int64_t*)((char*)(call_36_3) + 0x8) = 0;
+                    *(int64_t*)((char*)(call_36_3) + 0x10) = 0;
+                    *(int64_t*)(call_36_3) = 0;
+                    auto call_36_4 = sub_60fb50(&local_40, ((((local_a0) & 1) == 0) ? (&local_a0 | 1) : local_b0), ((((local_a0) & 1) == 0) ? ((uint64_t)(local_a0) >> 1) : local_a8));
+                    local_70 = (int64_t)(*(int64_t*)((char*)(call_36_4) + 0x10));
+                    *(__int128*)(&local_60) = *(__int128*)(call_36_4);
+                    *(int64_t*)((char*)(call_36_4) + 0x8) = 0;
+                    *(int64_t*)((char*)(call_36_4) + 0x10) = 0;
+                    *(int64_t*)(call_36_4) = 0;
+                    EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_80, 101, &local_60);
+                    x8 = (int64_t)(local_90);
+                    x9 = (int64_t)(local_88);
+                    if (x8 != 0) {
+                        x10 = (int64_t)((x8 + 8));
+                        do {
+                            uint64_t excl_38_1 = *(volatile uint64_t*)(x10);
+                            *(volatile uint64_t*)(x10) = (excl_38_1 + 1);
+                        } while (0 != 0);
+                    }
+                    *(int64_t*)((char*)(arg2) + 0x8) = x9;
+                    *(int64_t*)((char*)(arg2) + 0x10) = x8;
+                    x20 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+                    if (x20 != 0) {
+                        x8 = (int64_t)((x20 + 8));
+                        do {
+                            uint64_t excl_41_1 = *(volatile uint64_t*)(x8);
+                            *(volatile uint64_t*)(x8) = (excl_41_1 - 1);
+                            x9 = (int64_t)(excl_41_1);
+                        } while (0 != 0);
+                        if (x9 == 0) {
+                            x20->vfunc_2();
+                            std_shared_weak_count_release_weak@plt(x20);
+                        }
+                    }
+                    local_80 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+                    if (arg2 != 0) {
+                        x8 = (int64_t)((arg2 + 8));
+                        do {
+                            uint64_t excl_46_1 = *(volatile uint64_t*)(x8);
+                            *(volatile uint64_t*)(x8) = (excl_46_1 - 1);
+                            x9 = (int64_t)(excl_46_1);
+                        } while (0 != 0);
+                        if (x9 == 0) {
+                            arg2->vfunc_2();
+                            std_shared_weak_count_release_weak@plt(arg2);
+                        }
+                    }
+                    if (((local_60) & 1) != 0) goto loc_18eb5f0;
+                    if (((local_40) & 1) != 0) goto loc_18eb600;
+                    loc_18eb3f8: // loop header
+                    if (((local_20) & 1) != 0) goto loc_18eb610;
+                    loc_18eb400: // loop header
+                    if (((local_8) & 1) != 0) {
+                        loc_18eb408: // loop header
+                        operator_delete@plt(local_18);
+                    }
+                }
+                loc_18eb410: // loop header
+                auto call_54_1 = sub_18eb820(&local_b8);
+                x0 = (int64_t)(call_54_1);
+                if (((local_a0) & 1) != 0) goto loc_18eb584;
+                goto loc_18eb58c;
+            }
+            std_to_string@plt(/* sret_x8= */ &local_20);
+            auto call_56_2 = sub_757acc(&local_20, 0, "Request failed with status code ", 32);
+            local_50 = (int64_t)(*(int64_t*)((char*)(call_56_2) + 0x10));
+            *(__int128*)(&local_40) = *(__int128*)(call_56_2);
+            *(int64_t*)((char*)(call_56_2) + 0x8) = 0;
+            *(int64_t*)((char*)(call_56_2) + 0x10) = 0;
+            *(int64_t*)(call_56_2) = 0;
+            auto call_56_3 = sub_60fb50(&local_40, ". Payload:\n", 11);
+            local_70 = (int64_t)(*(int64_t*)((char*)(call_56_3) + 0x10));
+            *(__int128*)(&local_60) = *(__int128*)(call_56_3);
+            *(int64_t*)((char*)(call_56_3) + 0x8) = 0;
+            *(int64_t*)((char*)(call_56_3) + 0x10) = 0;
+            *(int64_t*)(call_56_3) = 0;
+            auto call_56_4 = sub_60fb50(&local_60, ((((local_a0) & 1) == 0) ? (&local_a0 | 1) : local_b0), ((((local_a0) & 1) == 0) ? ((uint64_t)(local_a0) >> 1) : local_a8));
+            local_90 = (int64_t)(*(int64_t*)((char*)(call_56_4) + 0x10));
+            *(__int128*)(&local_80) = *(__int128*)(call_56_4);
+            *(int64_t*)((char*)(call_56_4) + 0x8) = 0;
+            *(int64_t*)((char*)(call_56_4) + 0x10) = 0;
+            *(int64_t*)(call_56_4) = 0;
+            auto call_56_5 = EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_b8, 102, &local_80);
+            x0 = (int64_t)(call_56_5);
+            x8 = (int64_t)(local_c8);
+            x9 = (int64_t)(local_c0);
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                loc_18eb4e4: // loop header
+                uint64_t excl_58_1 = *(volatile uint64_t*)(x10);
+                *(volatile uint64_t*)(x10) = (excl_58_1 + 1);
+                if (0 != 0) goto loc_18eb4e4;
+            }
+            *(int64_t*)((char*)(arg2) + 0x8) = x9;
+            *(int64_t*)((char*)(arg2) + 0x10) = x8;
+            x20 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+            if (x20 != 0) {
+                x8 = (int64_t)((x20 + 8));
+                loc_18eb504: // loop header
+                uint64_t excl_61_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_61_1 - 1);
+                x9 = (int64_t)(excl_61_1);
+                if (0 != 0) goto loc_18eb504;
+                if (x9 == 0) {
+                    x20->vfunc_2();
+                    auto call_63_2 = std_shared_weak_count_release_weak@plt(x20);
+                    x0 = (int64_t)(call_63_2);
+                }
+            }
+            local_b8 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 != 0) {
+                x8 = (int64_t)((arg2 + 8));
+                loc_18eb548: // loop header
+                uint64_t excl_66_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_66_1 - 1);
+                x9 = (int64_t)(excl_66_1);
+                if (0 != 0) goto loc_18eb548;
+                if (x9 == 0) goto loc_18eb624;
+            }
+            if (((local_80) & 1) == 0) {
+                loc_18eb564: // loop header
+                if (((local_60) & 1) != 0) goto loc_18eb654;
+                loc_18eb56c: // loop header
+                if (((local_40) & 1) != 0) goto loc_18eb664;
+                loc_18eb574: // loop header
+                if (((local_20) & 1) != 0) goto loc_18eb674;
+                loc_18eb57c: // loop header
+                if (((local_a0) & 1) != 0) {
+                    loc_18eb584: // loop header
+                    auto call_73_1 = operator_delete@plt(local_b0);
+                    x0 = (int64_t)(call_73_1);
+                }
+                loc_18eb58c: // loop header
+                return x0;
+            }
+            loc_18eb644:
+            auto call_85_1 = operator_delete@plt(local_90);
+            x0 = (int64_t)(call_85_1);
+            if (((local_60) & 1) == 0) goto loc_18eb56c;
+            loc_18eb654:
+            auto call_86_1 = operator_delete@plt(local_70);
+            x0 = (int64_t)(call_86_1);
+            if (((local_40) & 1) == 0) goto loc_18eb574;
+            loc_18eb664:
+            auto call_87_1 = operator_delete@plt(local_50);
+            x0 = (int64_t)(call_87_1);
+            if (((local_20) & 1) == 0) goto loc_18eb57c;
+            loc_18eb674:
+            auto call_88_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_88_1);
+            if (((local_a0) & 1) != 0) goto loc_18eb584;
+            goto loc_18eb58c;
+        }
+        throw_length_error_0x5ac64c(&local_a0);
+        loc_18eb5bc:
+        operator_delete@plt(local_70);
+        if (((local_40) & 1) == 0) goto loc_18eb274;
+        loc_18eb5cc:
+        operator_delete@plt(local_50);
+        if (((local_20) & 1) == 0) goto loc_18eb27c;
+        loc_18eb5dc:
+        operator_delete@plt(local_30);
+        if (((local_8) & 1) != 0) goto loc_18eb284;
+        goto loc_18eb28c;
+        loc_18eb5f0:
+        operator_delete@plt(local_70);
+        if (((local_40) & 1) == 0) goto loc_18eb3f8;
+        loc_18eb600:
+        operator_delete@plt(local_50);
+        if (((local_20) & 1) == 0) goto loc_18eb400;
+        loc_18eb610:
+        operator_delete@plt(local_30);
+        if (((local_8) & 1) != 0) goto loc_18eb408;
+        goto loc_18eb410;
+        loc_18eb624:
+        arg2->vfunc_2();
+        auto call_84_2 = std_shared_weak_count_release_weak@plt(arg2);
+        x0 = (int64_t)(call_84_2);
+        if (((local_80) & 1) == 0) goto loc_18eb564;
+        goto loc_18eb644;
+        // 0x18eafdc..0x18eb820: 529 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 135 basic blocks (11 unwind)
+    }
+
+    // helper @ 0x18eb9d8 (164 bytes, 41 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18eb9d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x8 = 0, x9 = 0, x10 = 0;
+        sub_18ea7e4();
+        auto v0_2 = (((((int32_t)(*(uint8_t*)(sret_x8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(sret_x8)) >> 1) : *(int64_t*)((char*)(sret_x8) + 0x8));
+        x8 = (int64_t)(*(uint8_t*)(sret_x8));
+        x9 = (int64_t)(v0_2);
+        if (x9 != 0) {
+            auto v1_1 = *(uint8_t*)((char*)((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(sret_x8) + 0x10) : (sret_x8 + 1))) + (x9 - 1));
+            x9 = (int64_t)((x9 - 1));
+            x10 = (int64_t)(*(int64_t*)((char*)(sret_x8) + 0x10));
+            if (((int32_t)(v1_1)) == 47) {
+                if ((((int32_t)x8) & 1) == 0) {
+                    *(uint8_t*)((char*)((sret_x8 + x9)) + 0x1) = 0;
+                    *(uint8_t*)(sret_x8) = ((int32_t)((((int32_t)x9) << 1)));
+                } else {
+                    *(uint8_t*)((char*)(x10) + x9) = 0;
+                    *(int64_t*)((char*)(sret_x8) + 0x8) = x9;
+                }
+            }
+        }
+        auto call_5_1 = sub_60fb50(sret_x8, "/.well-known/access-token-configuration/certs", 45);
+        return call_5_1;
+        // 0x18eb9d8..0x18eba7c: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18eba7c (1092 bytes, 273 instructions, role=helper_d6, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18eba7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x28 = 0;
+        int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0;
+        *(int64_t*)(sret_x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
+        EA_Nimble_Base_SynergyEnvironment_getComponent@plt();
+        std::string sso_10 = "nexus.connect";
+        EA_Nimble_Base_SynergyEnvironment_getServerUrlWithKey@plt(&local_28, &sso_10, /* sret_x8= */ &local_30);
+        x25 = (int64_t)(__tp_idr_el0());
+        x8 = (int64_t)(((((local_30) & 1) == 0) ? ((uint64_t)(local_30) >> 1) : local_38));
+        x20 = (int64_t)(local_30);
+        if (x8 != 0) {
+            x8 = (int64_t)((x8 - 1));
+            x9 = (int64_t)(local_40);
+            x19 = (int64_t)((&local_30 | 1));
+            if (((int32_t)(*(uint8_t*)((char*)((((((int32_t)x20) & 1) == 0) ? x19 : x9)) + x8))) != 47) goto loc_18ebb74;
+            if ((((int32_t)x20) & 1) != 0) goto loc_18ebb68;
+            *(uint8_t*)((char*)(((char*)(&local_30) + x8)) + 0x1) = 0;
+            local_30 = (int64_t)(((int32_t)((((int32_t)x8) << 1))));
+            x20 = (int64_t)((((int32_t)x8) << 1));
+            goto loc_18ebb74;
+        }
+        x19 = (int64_t)((&local_30 | 1));
+        loc_18ebb74:
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 16;
+        local_20 = 0;
+        x21 = (int64_t)((((((int32_t)x20) & 1) == 0) ? x19 : local_40));
+        x22 = (int64_t)((((((int32_t)x20) & 1) == 0) ? (((uint32_t)(((int32_t)x20)) >> 1) & 0x7f) : local_38));
+        x23 = (int64_t)((&local_10 | 1));
+        if (x22 >= 8) {
+            x0 = (int64_t)(x21);
+            x8 = (int64_t)(x22);
+            x24 = (int64_t)((x21 + x22));
+            loc_18ebbd0: // loop header
+            if ((x8 - 7) != 0) {
+                auto call_11_1 = memchr@plt(x0, 104);
+                x0 = (int64_t)(call_11_1);
+                if (x0 != 0) {
+                    if (*(int64_t*)(x0) != *(int64_t*)(x23)) {
+                        int64_t prev_x0_13 = x0;
+                        x0 = (int64_t)((x0 + 1));
+                        x8 = (int64_t)((x24 - (prev_x0_13 + 1)));
+                        if ((x24 - x0) >= 8) goto loc_18ebbd0;
+                        goto loc_18ebc5c;
+                    }
+                    if (x0 != x24) {
+                        x9 = (int64_t)((x0 - x21));
+                        if (x9 != -1) {
+                            x8 = (int64_t)((x22 - x9));
+                            if ((uint64_t)(x8) < (uint64_t)(0)) goto loc_18ebe50;
+                            x9 = (int64_t)((x9 + 8));
+                            if (x9 == 0) goto loc_18ebd98;
+                            x23 = (int64_t)((((uint64_t)(x8) < (uint64_t)(x9)) ? x8 : x9));
+                            if ((x8 - x23) != 0) {
+                                auto call_20_1 = memmove@plt(x0, (x0 + x23));
+                                x0 = (int64_t)(call_20_1);
+                                x20 = (int64_t)(local_30);
+                            }
+                            x8 = (int64_t)((x22 - x23));
+                            if ((((int32_t)x20) & 1) != 0) goto loc_18ebd90;
+                            local_30 = (int64_t)(((int32_t)((((int32_t)x8) << 1))));
+                            goto loc_18ebd94;
+                        }
+                    }
+                }
+            }
+        }
+        loc_18ebc5c:
+        auto call_23_1 = sub_5afa28(&local_10, "http://", 7);
+        x0 = (int64_t)(call_23_1);
+        x20 = (int64_t)(((((local_30) & 1) == 0) ? x19 : local_40));
+        x22 = (int64_t)(((((local_10) & 1) == 0) ? ((uint64_t)(local_10) >> 1) : local_18));
+        x23 = (int64_t)(((((local_10) & 1) == 0) ? x23 : local_20));
+        x28 = (int64_t)(local_30);
+        if (x22 != 0) {
+            x19 = (int64_t)(x25);
+            x21 = (int64_t)((((((int32_t)x28) & 1) == 0) ? ((uint64_t)(x28) >> 1) : local_38));
+            if (x21 >= x22) {
+                x0 = (int64_t)(x20);
+                x8 = (int64_t)(x21);
+                x25 = (int64_t)(*(uint8_t*)(x23));
+                x26 = (int64_t)((x20 + x21));
+                loc_18ebccc: // loop header
+                if (((x8 - x22) + 1) != 0) {
+                    auto call_27_1 = memchr@plt(x0, ((int32_t)x25));
+                    x0 = (int64_t)(call_27_1);
+                    if (x0 != 0) {
+                        auto call_28_1 = memcmp@plt(x0, x23, x22);
+                        int64_t prev_x0_28 = x0;
+                        x0 = (int64_t)(call_28_1);
+                        x24 = (int64_t)(prev_x0_28);
+                        if (((int32_t)(x24)) != 0) {
+                            x0 = (int64_t)((x24 + 1));
+                            x8 = (int64_t)((x26 - (x24 + 1)));
+                            if ((x26 - x0) >= x22) goto loc_18ebccc;
+                            goto loc_18ebd6c;
+                        }
+                        if (x24 != x26) {
+                            x9 = (int64_t)((x24 - x20));
+                            if (x9 != -1) {
+                                x8 = (int64_t)((x21 - x9));
+                                if ((uint64_t)(x8) < (uint64_t)(0)) goto loc_18ebe58;
+                                x9 = (int64_t)((x9 + x22));
+                                x25 = (int64_t)(x19);
+                                if (x9 == 0) goto loc_18ebdd0;
+                                x22 = (int64_t)((((uint64_t)(x8) < (uint64_t)(x9)) ? x8 : x9));
+                                if ((x8 - x22) != 0) {
+                                    auto call_36_1 = memmove@plt(x24, (x24 + x22));
+                                    x0 = (int64_t)(call_36_1);
+                                    x28 = (int64_t)(local_30);
+                                }
+                                x8 = (int64_t)((x21 - x22));
+                                if ((((int32_t)x28) & 1) != 0) goto loc_18ebdc8;
+                                local_30 = (int64_t)(((int32_t)((((int32_t)x8) << 1))));
+                                goto loc_18ebdcc;
+                            }
+                        }
+                    }
+                }
+            }
+            loc_18ebd6c:
+            x25 = (int64_t)(x19);
+            if (&local_30 == sret_x8) goto loc_18ebdfc;
+            auto call_40_1 = sub_5afa28(sret_x8, x20, x21);
+            x0 = (int64_t)(call_40_1);
+            goto loc_18ebdfc;
+        }
+        loc_18ebdd0:
+        if (&local_30 != sret_x8) {
+            auto call_48_1 = sub_5afa28(sret_x8, ((((local_30) & 1) == 0) ? x19 : local_40), ((((local_30) & 1) == 0) ? ((uint64_t)(local_30) >> 1) : local_38));
+            x0 = (int64_t)(call_48_1);
+        }
+        loc_18ebdfc:
+        if (((local_10) & 1) != 0) {
+            auto call_50_1 = operator_delete@plt(local_20);
+            x0 = (int64_t)(call_50_1);
+        }
+        if (((local_30) & 1) != 0) {
+            auto call_52_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_52_1);
+        }
+        return x0;
+        loc_18ebb68:
+        *(uint8_t*)((char*)(x9) + x8) = 0;
+        local_38 = (int64_t)(x8);
+        x20 = (int64_t)(local_30);
+        goto loc_18ebb74;
+        loc_18ebd90:
+        local_38 = (int64_t)(x8);
+        loc_18ebd94:
+        *(uint8_t*)((char*)(x21) + x8) = 0;
+        loc_18ebd98:
+        if (&local_30 != sret_x8) {
+            auto call_44_1 = sub_5afa28(sret_x8, ((((local_30) & 1) == 0) ? x19 : local_40), ((((local_30) & 1) == 0) ? ((uint64_t)(local_30) >> 1) : local_38));
+            x0 = (int64_t)(call_44_1);
+        }
+        goto loc_18ebdfc;
+        loc_18ebdc8:
+        local_38 = (int64_t)(x8);
+        loc_18ebdcc:
+        *(uint8_t*)((char*)(x20) + x8) = 0;
+        goto loc_18ebdd0;
+        loc_18ebe50:
+        throw_length_error_0x6aab58(&local_30);
+        loc_18ebe58:
+        throw_length_error_0x6aab58(&local_30);
+        // 0x18eba7c..0x18ebec0: 273 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 69 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x18ebf90 (204 bytes, 51 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ebf90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_18 = 0;
+        EA_Nimble_Json_Value_Value_ctor@plt(sp, 0);
+        EA_Nimble_Json_Reader_Reader_ctor@plt(&local_18);
+        auto call_0_3 = EA_Nimble_Json_Reader_parse@plt(&local_18, arg1, sp, 1);
+        x19 = (int64_t)(arg0);
+        if (((call_0_3) & 1) != 0) {
+            auto call_1_1 = sub_18ec05c(arg0, sp);
+            x19 = (int64_t)(((int32_t)(call_1_1)));
+        } else {
+            x19 = 0;
+        }
+        sub_18eb820(&local_18);
+        EA_Nimble_Json_Value_Value_dtor@plt(sp);
+        return (((int32_t)x19) & 1);
+        // 0x18ebf90..0x18ec05c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18ec05c (836 bytes, 209 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ec05c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        auto call_0_1 = EA_Nimble_Json_Value_isMember@plt(arg1, "access_token");
+        x20 = (int64_t)(arg1);
+        if (((call_0_1) & 1) != 0) {
+            auto call_1_1 = EA_Nimble_Json_Value_isMember@plt(arg1, "refresh_token");
+            if (((call_1_1) & 1) != 0) {
+                EA_Nimble_Json_Value_operator@plt(arg1, "token_type");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ sp);
+                if ((((int32_t)(*(uint8_t*)(arg0))) & 1) == 0) {
+                    *(uint16_t*)(arg0) = 0;
+                } else {
+                    *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x10)) = 0;
+                    *(int64_t*)((char*)(arg0) + 0x8) = 0;
+                    if ((((int32_t)(*(uint8_t*)(arg0))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x10));
+                        *(int64_t*)(arg0) = 0;
+                    }
+                }
+                *(int64_t*)((char*)(arg0) + 0x10) = local_10;
+                *(__int128*)(arg0) = *(__int128*)(&local_0);
+                EA_Nimble_Json_Value_operator@plt(arg1, "access_token");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ sp);
+                x21 = (int64_t)((arg0 + 0x18));
+                if ((((int32_t)(*(uint8_t*)(x21))) & 1) == 0) {
+                    *(uint16_t*)(x21) = 0;
+                } else {
+                    *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x28)) = 0;
+                    *(int64_t*)((char*)(arg0) + 0x20) = 0;
+                    if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x18))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x28));
+                        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+                    }
+                }
+                *(int64_t*)((char*)(x21) + 0x10) = local_10;
+                *(__int128*)(x21) = *(__int128*)(&local_0);
+                EA_Nimble_Json_Value_operator@plt(arg1, "refresh_token");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ sp);
+                x23 = (int64_t)((arg0 + 0x30));
+                if ((((int32_t)(*(uint8_t*)(x23))) & 1) == 0) {
+                    *(uint16_t*)(x23) = 0;
+                } else {
+                    *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x40)) = 0;
+                    *(int64_t*)((char*)(arg0) + 0x38) = 0;
+                    if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x30))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x40));
+                        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+                    }
+                }
+                *(int64_t*)((char*)(x23) + 0x10) = local_10;
+                *(__int128*)(x23) = *(__int128*)(&local_0);
+                sub_18ec3a0(x21, /* sret_x8= */ sp);
+                local_0 = 0;
+                local_8 = 0;
+                *(int64_t*)((char*)(arg0) + 0x58) = local_0;
+                *(int64_t*)((char*)(arg0) + 0x60) = local_8;
+                x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x60));
+                if (x21 != 0) {
+                    x8 = (int64_t)((x21 + 8));
+                    do {
+                        uint64_t excl_16_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_16_1 - 1);
+                        x9 = (int64_t)(excl_16_1);
+                    } while (0 != 0);
+                    if (x9 == 0) {
+                        x21->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x21);
+                    }
+                }
+                if (x21 != 0) {
+                    x8 = (int64_t)((x21 + 8));
+                    do {
+                        uint64_t excl_21_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_21_1 - 1);
+                        x9 = (int64_t)(excl_21_1);
+                    } while (0 != 0);
+                    if (x9 == 0) {
+                        x21->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x21);
+                    }
+                }
+                auto call_24_1 = time@plt(0);
+                auto call_24_2 = EA_Nimble_Json_Value_isMember@plt(arg1, "expires_in");
+                x21 = (int64_t)((call_24_1 - 600));
+                if (((call_24_2) & 1) != 0) {
+                    EA_Nimble_Json_Value_operator@plt(arg1, "expires_in");
+                    auto call_25_2 = EA_Nimble_Json_Value_asUInt@plt();
+                    x8 = (int64_t)((x21 + ((uint32_t)(((int32_t)(call_25_2))))));
+                } else {
+                    auto call_26_1 = EA_Nimble_Json_Value_isMember@plt(arg1, "accessTokenExpiresAt");
+                    if (((call_26_1) & 1) != 0) {
+                        EA_Nimble_Json_Value_operator@plt(arg1, "accessTokenExpiresAt");
+                        auto call_27_2 = EA_Nimble_Json_Value_asUInt@plt();
+                        x8 = (int64_t)(((int32_t)(call_27_2)));
+                    } else {
+                        x8 = 0;
+                    }
+                }
+                *(int64_t*)((char*)(arg0) + 0x48) = x8;
+                auto call_29_1 = EA_Nimble_Json_Value_isMember@plt(arg1, "refresh_token_expires_in");
+                if (((call_29_1) & 1) != 0) {
+                    EA_Nimble_Json_Value_operator@plt(arg1, "refresh_token_expires_in");
+                    auto call_30_2 = EA_Nimble_Json_Value_asUInt@plt();
+                    x20 = (int64_t)((x21 + ((uint32_t)(((int32_t)(call_30_2))))));
+                } else {
+                    auto call_31_1 = EA_Nimble_Json_Value_isMember@plt(arg1, "refreshTokenExpiresAt");
+                    if (((call_31_1) & 1) != 0) {
+                        EA_Nimble_Json_Value_operator@plt(arg1, "refreshTokenExpiresAt");
+                        auto call_32_2 = EA_Nimble_Json_Value_asUInt@plt();
+                        x20 = (int64_t)(((int32_t)(call_32_2)));
+                    } else {
+                        x20 = 0;
+                    }
+                }
+                *(int64_t*)((char*)(arg0) + 0x50) = x20;
+                x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x18));
+                if (((x8) & 1) == 0) {
+                    if (((uint64_t)(x8) >> 1) == 0) goto loc_18ec370;
+                    loc_18ec334: // loop header
+                    x8 = (int64_t)(*(uint8_t*)(x23));
+                    if (((x8) & 1) != 0) goto loc_18ec354;
+                    if (((uint64_t)(x8) >> 1) != 0) goto loc_18ec35c;
+                    goto loc_18ec370;
+                }
+                if (*(int64_t*)((char*)(arg0) + 0x20) != 0) goto loc_18ec334;
+            }
+        }
+        loc_18ec370:
+        x0 = 0;
+        loc_18ec374:
+        return x0;
+        loc_18ec354:
+        if (*(int64_t*)((char*)(arg0) + 0x38) != 0) {
+            loc_18ec35c:
+            auto call_42_1 = time@plt(0);
+            x0 = (int64_t)((x20 > call_42_1));
+            goto loc_18ec374;
+        }
+        goto loc_18ec370;
+        // 0x18ec05c..0x18ec3a0: 209 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 47 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18ec3a0 (276 bytes, 69 instructions, role=helper_d5, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ec3a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0;
+        int64_t local_10 = 0, local_8 = 0;
+        sub_1927d74(arg0, /* sret_x8= */ &local_8);
+        auto call_0_2 = sub_18ec714(local_8, arg0);
+        x0 = (int64_t)(call_0_2);
+        if (((x0) & 1) != 0) {
+            *(int64_t*)(sret_x8) = local_8;
+            *(int64_t*)((char*)(sret_x8) + 0x8) = local_10;
+            x8 = (int64_t)(local_10);
+            if (x8 == 0) goto loc_18ec448;
+            x8 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_3_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_3_1 + 1);
+            } while (0 != 0);
+            if (sret_x8 != 0) goto loc_18ec418;
+            goto loc_18ec448;
+        }
+        *(int64_t*)(sret_x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
+        if (sret_x8 != 0) {
+            loc_18ec418:
+            x8 = (int64_t)((sret_x8 + 8));
+            do {
+                uint64_t excl_8_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_8_1 - 1);
+                x9 = (int64_t)(excl_8_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                sret_x8->vfunc_2();
+                auto call_10_2 = std_shared_weak_count_release_weak@plt(sret_x8);
+                x0 = (int64_t)(call_10_2);
+            }
+        }
+        loc_18ec448:
+        return x0;
+        // 0x18ec3a0..0x18ec4b4: 69 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18ec4e0 (504 bytes, 126 instructions, role=helper_d5, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ec4e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_18 = 0, local_30 = 0, local_38 = 0, local_48 = 0;
+        EA_Nimble_Json_FastWriter_FastWriter_ctor@plt(&local_30);
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_18, 0);
+        EA_Nimble_Json_Value_Value_ctor@plt(sp, arg0);
+        auto call_0_4 = EA_Nimble_Json_Value_operator@plt(&local_18, "token_type");
+        EA_Nimble_Json_Value_operator@plt(call_0_4, sp);
+        EA_Nimble_Json_Value_Value_dtor@plt(sp);
+        EA_Nimble_Json_Value_Value_ctor@plt(sp, (arg0 + 24));
+        auto call_0_8 = EA_Nimble_Json_Value_operator@plt(&local_18, "access_token");
+        EA_Nimble_Json_Value_operator@plt(call_0_8, sp);
+        EA_Nimble_Json_Value_Value_dtor@plt(sp);
+        EA_Nimble_Json_Value_Value_ctor@plt(sp, (arg0 + 48));
+        auto call_0_12 = EA_Nimble_Json_Value_operator@plt(&local_18, "refresh_token");
+        EA_Nimble_Json_Value_operator@plt(call_0_12, sp);
+        EA_Nimble_Json_Value_Value_dtor@plt(sp);
+        EA_Nimble_Json_Value_Value_ctor@plt(sp, *(int64_t*)((char*)(arg0) + 0x48));
+        auto call_0_16 = EA_Nimble_Json_Value_operator@plt(&local_18, "accessTokenExpiresAt");
+        EA_Nimble_Json_Value_operator@plt(call_0_16, sp);
+        EA_Nimble_Json_Value_Value_dtor@plt(sp);
+        EA_Nimble_Json_Value_Value_ctor@plt(sp, *(int64_t*)((char*)(arg0) + 0x50));
+        auto call_0_20 = EA_Nimble_Json_Value_operator@plt(&local_18, "refreshTokenExpiresAt");
+        EA_Nimble_Json_Value_operator@plt(call_0_20, sp);
+        EA_Nimble_Json_Value_Value_dtor@plt(sp);
+        EA_Nimble_Json_FastWriter_write@plt(&local_30, &local_18, /* sret_x8= */ sret_x8);
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_18);
+        local_30 = (int64_t)((vtable_for_EA_Nimble_Json_FastWriter + 16));
+        if (((local_38) & 1) != 0) {
+            operator_delete@plt(local_48);
+        }
+        auto call_2_1 = EA_Nimble_Json_Writer_Writer_dtor@plt(&local_30);
+        x0 = (int64_t)(call_2_1);
+        return x0;
+        // 0x18ec4e0..0x18ec6d8: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 20 basic blocks (9 unwind)
+    }
+
+    // helper @ 0x18ec714 (1060 bytes, 265 instructions, role=helper_d6, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ec714(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_68 = 0, local_78 = 0, local_8 = 0;
+        arg0->vfunc_2(/* sret_x8= */ &local_68);
+        EA_Nimble_Base_Log_write2@plt(0, &local_68, "%s [Line %d] called...", "bool EA::Nimble::Nexus::NimbleCppJwtToken::load(const nimstl::string &)", 30);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(arg1);
+        if (((local_68) & 1) != 0) {
+            operator_delete@plt(local_78);
+        }
+        local_68 = 0;
+        local_78 = 0;
+        local_68 = 11778;
+        EA_Nimble_Base_NimbleCppUtility_split@plt(arg1, &local_68, /* sret_x8= */ &local_50);
+        if (((local_68) & 1) != 0) {
+            operator_delete@plt(local_78);
+        }
+        x8 = (int64_t)(local_50);
+        if ((local_58 - x8) == 72) {
+            x20 = (int64_t)((arg0 + 8));
+            if (x20 != x8) {
+                auto v6_1 = (((((int32_t)(*(uint8_t*)(x8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x8)) >> 1) : *(int64_t*)((char*)(x8) + 0x8));
+                sub_5afa28(x20, (((((int32_t)(*(uint8_t*)(x8))) & 1) != 0) ? *(int64_t*)((char*)(x8) + 0x10) : (x8 + 1)), v6_1);
+                x8 = (int64_t)(local_50);
+            }
+            x9 = (int64_t)((x8 + 24));
+            x21 = (int64_t)((arg0 + 32));
+            if (x21 != x9) {
+                auto v8_1 = (((((int32_t)(*(uint8_t*)((char*)(x8) + 0x18))) & 1) != 0) ? *(int64_t*)((char*)(*(int64_t*)((char*)(x8) + 0x20)) + 0x28) : (x9 + 1));
+                auto v8_2 = (((((int32_t)(*(uint8_t*)((char*)(x8) + 0x18))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x8) + 0x18)) >> 1) : *(int64_t*)((char*)(x8) + 0x20));
+                sub_5afa28(x21, v8_1, v8_2);
+                x8 = (int64_t)(local_50);
+            }
+            x0 = (int64_t)((arg0 + 56));
+            x9 = (int64_t)((x8 + 48));
+            if (x0 != x9) {
+                auto v10_1 = (((((int32_t)(*(uint8_t*)((char*)(x8) + 0x30))) & 1) != 0) ? *(int64_t*)((char*)(*(int64_t*)((char*)(x8) + 0x38)) + 0x40) : (x9 + 1));
+                auto v10_2 = (((((int32_t)(*(uint8_t*)((char*)(x8) + 0x30))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x8) + 0x30)) >> 1) : *(int64_t*)((char*)(x8) + 0x38));
+                sub_5afa28(x0, v10_1, v10_2);
+            }
+            EA_Nimble_Json_Reader_Reader_ctor@plt(&local_68);
+            EA_Nimble_Base_NimbleCppUtility_base64UrlDecode@plt(x20, /* sret_x8= */ &local_38);
+            auto call_11_3 = EA_Nimble_Json_Reader_parse@plt(&local_68, &local_38, (arg0 + 80), 1);
+            if (((call_11_3) & 1) == 0) goto loc_18ec8fc;
+            EA_Nimble_Base_NimbleCppUtility_base64UrlDecode@plt(x21, /* sret_x8= */ &local_20);
+            auto call_12_2 = EA_Nimble_Json_Reader_parse@plt(&local_68, &local_20, (arg0 + 104), 1);
+            if (((call_12_2) & 1) == 0) goto loc_18ec944;
+            x19 = 1;
+            if (((local_20) & 1) != 0) goto loc_18ec988;
+            goto loc_18ec990;
+        }
+        arg0->vfunc_2(/* sret_x8= */ &local_68);
+        EA_Nimble_Base_Log_write@plt(500, &local_68, "Invalid JWT token string");
+        if (((local_68) & 1) != 0) {
+            operator_delete@plt(local_78);
+        }
+        x19 = 0;
+        if (arg1 == 0) {
+        } else {
+            loc_18ec9b0:
+            x8 = (int64_t)(local_58);
+            if (x8 != x20) {
+                x21 = (int64_t)(x8);
+                do {
+                    x21 = (int64_t)((x21 - 0x18));
+                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                    }
+                    x8 = (int64_t)(x21);
+                } while (x20 != x8);
+                x0 = (int64_t)(local_50);
+                goto loc_18ec9e8;
+            }
+            x0 = (int64_t)(x20);
+            loc_18ec9e8:
+            operator_delete@plt(x0);
+        }
+        do {
+            return ((int32_t)x19);
+            loc_18ec8fc:
+            arg0->vfunc_2(/* sret_x8= */ &local_20);
+            EA_Nimble_Base_Log_write@plt(500, &local_20, "Invalid JWT header");
+            if (((local_20) & 1) != 0) {
+                operator_delete@plt(local_30);
+            }
+            x19 = 0;
+            if (((local_38) & 1) == 0) {
+            } else {
+                loc_18ec998:
+                operator_delete@plt(local_48);
+            }
+            loc_18ec9a0:
+            sub_18eb820(&local_68);
+        } while (x20 == 0);
+        goto loc_18ec9b0;
+        loc_18ec944:
+        arg0->vfunc_2(/* sret_x8= */ &local_8);
+        EA_Nimble_Base_Log_write@plt(500, &local_8, "Invalid JWT Claim");
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        x19 = 0;
+        if (((local_20) & 1) != 0) {
+            loc_18ec988:
+            operator_delete@plt(local_30);
+        }
+        loc_18ec990:
+        if (((local_38) & 1) == 0) goto loc_18ec9a0;
+        goto loc_18ec998;
+        // 0x18ec714..0x18ecb38: 265 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 77 basic blocks (10 unwind)
+    }
+
+    // helper @ 0x18ecb74 (2576 bytes, 644 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ecb74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x22 = 0, x24 = 0, x25 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_140 = 0, local_160 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_80 = 0, local_88 = 0, local_90 = 0;
+        auto call_0_1 = EA_Nimble_Json_Value_isMember@plt((arg0 + 80), "alg");
+        x19 = (int64_t)(arg2);
+        x20 = (int64_t)(arg0);
+        x22 = (int64_t)((arg0 + 80));
+        if (((call_0_1) & 1) != 0) {
+            EA_Nimble_Json_Value_operator@plt(x22, "alg");
+            EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_80);
+            x24 = (int64_t)(local_80);
+            x25 = (int64_t)(&local_80);
+            if (((((x24) & 1) == 0) ? ((uint64_t)(x24) >> 1) : local_88) == 5) {
+                auto call_2_1 = memcmp@plt((((((int32_t)x24) & 1) == 0) ? (x25 | 1) : local_90), "RS256", 5);
+                x25 = (int64_t)((((int32_t)(call_2_1)) != 0));
+                if ((((int32_t)x24) & 1) != 0) goto loc_18ecc30;
+                goto loc_18ecc38;
+            }
+            x25 = 1;
+            if ((((int32_t)x24) & 1) != 0) {
+                loc_18ecc30:
+                operator_delete@plt(local_90);
+            }
+            loc_18ecc38:
+            if (((int32_t)x25) == 0) goto loc_18ecd24;
+        }
+        auto call_7_1 = operator_new@plt(32);
+        local_70 = (int64_t)(call_7_1);
+        *(__int128*)(&local_60) = *(__int128*)(&"!") /* rodata 0x1b8cdc0: i32x4={33, 0, 31, 0} */;
+        *(__int128*)((char*)(call_7_1) + 0xf) = *(__int128*)((char*)("Unsupported `alg` in JWT header") + 0xf);
+        *(__int128*)(call_7_1) = *(__int128*)("Unsupported `alg` in JWT header");
+        *(uint8_t*)((char*)(call_7_1) + 0x1f) = 0;
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_80, 0, g_data_0x26102f0, 310, &local_60);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) {
+            auto vcall_8_1 = x0->vfunc_6(&local_80);
+            local_80 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            x0 = (int64_t)(vcall_8_1);
+            if (arg2 != 0) {
+                x8 = (int64_t)((arg2 + 8));
+                do {
+                    uint64_t excl_10_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_10_1 - 1);
+                    x9 = (int64_t)(excl_10_1);
+                } while (0 != 0);
+                loc_18ecccc: // loop header
+                if (x9 == 0) {
+                    arg2->vfunc_2();
+                    auto call_12_2 = std_shared_weak_count_release_weak@plt(arg2);
+                    x0 = (int64_t)(call_12_2);
+                }
+            }
+            loc_18ecce8: // loop header
+            if (((local_60) & 1) != 0) {
+                x0 = (int64_t)(local_70);
+                loc_18eccf4: // loop header
+                auto call_15_1 = operator_delete@plt(x0);
+                x0 = (int64_t)(call_15_1);
+            }
+            loc_18eccf8: // loop header
+            return x0;
+        }
+        auto call_88_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_88_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_88_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_18ecd24:
+        EA_Nimble_Json_Value_operator@plt(x22, "kid");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_80);
+        x22 = (int64_t)((arg0 + 0x80));
+        if ((((int32_t)(*(uint8_t*)(x22))) & 1) == 0) {
+            *(uint16_t*)(x22) = 0;
+        } else {
+            *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x90)) = 0;
+            *(int64_t*)((char*)(arg0) + 0x88) = 0;
+            if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x80))) & 1) != 0) {
+                operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x90));
+                *(int64_t*)((char*)(arg0) + 0x80) = 0;
+            }
+        }
+        *(__int128*)(x22) = *(__int128*)(&local_80);
+        *(int64_t*)((char*)(x22) + 0x10) = local_90;
+        x8 = (int64_t)(*(uint8_t*)(x22));
+        if (((x8) & 1) == 0) {
+            if (((uint64_t)(x8) >> 1) == 0) goto loc_18ecf10;
+            loc_18ecd90: // loop header
+            EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_48);
+            auto call_24_2 = operator_new@plt(32);
+            local_90 = (int64_t)(call_24_2);
+            *(__int128*)(&local_80) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+            *(__int128*)((char*)(call_24_2) + 0xb) = *(__int128*)((char*)("com.ea.nimble.cpp.nexus.jwk") + 0xb);
+            *(__int128*)(call_24_2) = *(__int128*)("com.ea.nimble.cpp.nexus.jwk");
+            *(uint8_t*)((char*)(call_24_2) + 0x1b) = 0;
+            EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_80, 1, /* sret_x8= */ &local_60);
+            if (((local_80) & 1) != 0) {
+                operator_delete@plt(local_90);
+            }
+            local_80 = 0;
+            local_88 = 0;
+            local_90 = 0;
+            local_80 = 6;
+            EA_Nimble_Base_Persistence_getStringValue@plt(&local_60, &local_80, /* sret_x8= */ &local_48);
+            if (((local_80) & 1) != 0) {
+                operator_delete@plt(local_90);
+            }
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_30, 0);
+            EA_Nimble_Json_Reader_Reader_ctor@plt(&local_80);
+            if (((((local_48) & 1) == 0) ? ((uint64_t)(local_48) >> 1) : local_50) == 0) goto loc_18ecfb8;
+            auto call_29_1 = EA_Nimble_Json_Reader_parse@plt(&local_80, &local_48, &local_30, 1);
+            if (((call_29_1) & 1) == 0) goto loc_18ecfb8;
+            EA_Nimble_Json_Value_operator@plt(&local_30, "kid");
+            EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_18);
+            auto v30_3 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x80))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x80)) >> 1) : *(int64_t*)((char*)(arg0) + 0x88));
+            x2 = (int64_t)(v30_3);
+            x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x80));
+            x9 = (int64_t)(((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x80)) >> 1));
+            x24 = (int64_t)(local_18);
+            if (x2 != ((((x24) & 1) == 0) ? ((uint64_t)(x24) >> 1) : local_20)) goto loc_18ecfa4;
+            x1 = (int64_t)((((((int32_t)x24) & 1) == 0) ? (&local_18 | 1) : local_28));
+            if ((((int32_t)x8) & 1) != 0) goto loc_18ed148;
+            if (x2 == 0) goto loc_18ed160;
+            x8 = (int64_t)((x22 + 1));
+            x9 = (int64_t)((-x9));
+            do {
+                if (((int32_t)(*(uint8_t*)(x8))) != ((int32_t)(*(uint8_t*)(x1)))) goto loc_18ecfa4;
+                x1 = (int64_t)((x1 + 1));
+                x8 = (int64_t)((x8 + 1));
+                x9 = (int64_t)((x9 + 1));
+            } while (x9 != 0);
+            goto loc_18ed160;
+        }
+        if (*(int64_t*)((char*)(arg0) + 0x88) != 0) goto loc_18ecd90;
+        loc_18ecf10:
+        auto call_38_1 = operator_new@plt(32);
+        local_70 = (int64_t)(call_38_1);
+        *(__int128*)(&local_60) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_38_1) + 0xb) = *(__int128*)((char*)("Missing `kid` in JWT header") + 0xb);
+        *(__int128*)(call_38_1) = *(__int128*)("Missing `kid` in JWT header");
+        *(uint8_t*)((char*)(call_38_1) + 0x1b) = 0;
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_80, 0, g_data_0x26102f0, 310, &local_60);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) {
+            auto vcall_39_1 = x0->vfunc_6(&local_80);
+            local_80 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            x0 = (int64_t)(vcall_39_1);
+            if (arg2 == 0) goto loc_18ecce8;
+            x8 = (int64_t)((arg2 + 8));
+            do {
+                uint64_t excl_41_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_41_1 - 1);
+                x9 = (int64_t)(excl_41_1);
+            } while (0 != 0);
+            goto loc_18ecccc;
+        }
+        auto call_89_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_89_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_89_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_18ecfa4:
+        x22 = 1;
+        if ((((int32_t)x24) & 1) != 0) {
+            loc_18ecfac: // loop header
+            operator_delete@plt(local_28);
+        }
+        loc_18ecfb4: // loop header
+        if (((int32_t)x22) != 0) {
+            loc_18ecfb8:
+            x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+            if (x0 != 0) {
+                if (arg2 == x0) goto loc_18ecfe4;
+                auto vcall_48_1 = x0->vfunc_2();
+                local_160 = (int64_t)(vcall_48_1);
+                goto loc_18ecffc;
+            }
+            local_160 = 0;
+            loc_18ecffc:
+            sub_18ed584(arg0, arg1, &local_140);
+            x0 = (int64_t)(local_160);
+            if (&local_140 != x0) {
+                if (x0 == 0) goto loc_18ed038;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_18ed034;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_18ed034:
+            ((auto(*)(...))(x8))(x0);
+            loc_18ed038: // loop header
+            sub_18eb820(&local_80);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_30);
+            if (((local_48) & 1) != 0) {
+                operator_delete@plt(local_58);
+            }
+            *(int64_t*)(local_68) = (*(int64_t*)(local_68) - 1);
+            x0 = (int64_t)(local_68);
+            if ((*(int64_t*)(x0) - 1) != 0) goto loc_18eccf8;
+            x8 = (int64_t)(local_70);
+            if (x8 != 0) {
+                ((auto(*)(...))(x8))(local_60);
+                x0 = (int64_t)(local_68);
+            }
+            if (x0 != 0) goto loc_18eccf4;
+            goto loc_18eccf8;
+        }
+        EA_Nimble_Json_Value_operator@plt(&local_30, "n");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_18);
+        EA_Nimble_Json_Value_operator@plt(&local_30, "e");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ sp);
+        auto call_63_5 = sub_18edba4(arg0, &local_18, sp);
+        x20 = (int64_t)(((int32_t)(call_63_5)));
+        if (((local_0) & 1) == 0) {
+            if (((local_18) & 1) != 0) goto loc_18ed17c;
+            loc_18ed0dc: // loop header
+            if ((((int32_t)x20) & 1) == 0) goto loc_18ed188;
+            loc_18ed0e0: // loop header
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_18);
+            x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+            if (x0 == 0) goto loc_18ed2ac;
+            x0->vfunc_6(&local_18);
+            local_18 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 == 0) goto loc_18ed038;
+            x8 = (int64_t)((arg2 + 8));
+            do {
+                uint64_t excl_69_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_69_1 - 1);
+                x9 = (int64_t)(excl_69_1);
+            } while (0 != 0);
+            if (x9 != 0) goto loc_18ed038;
+            arg2->vfunc_2();
+            std_shared_weak_count_release_weak@plt(arg2);
+            goto loc_18ed038;
+        }
+        operator_delete@plt(local_10);
+        if (((local_18) & 1) == 0) goto loc_18ed0dc;
+        loc_18ed17c:
+        operator_delete@plt(local_28);
+        if ((((int32_t)x20) & 1) != 0) goto loc_18ed0e0;
+        loc_18ed188:
+        local_0 = 0;
+        local_10 = 0;
+        auto call_79_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_79_1);
+        *(uint8_t*)((char*)(call_79_1) + 0x20) = 100;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_79_1) = *(__int128*)("JWT signature verification failed");
+        *(__int128*)((char*)(call_79_1) + 0x10) = *(__int128*)((char*)("JWT signature verification failed") + 0x10);
+        *(uint8_t*)((char*)(call_79_1) + 0x21) = 0;
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_18, 0, g_data_0x26102f0, 310, sp);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) {
+            x0->vfunc_6(&local_18);
+            local_18 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 != 0) {
+                x8 = (int64_t)((arg2 + 8));
+                do {
+                    uint64_t excl_82_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_82_1 - 1);
+                    x9 = (int64_t)(excl_82_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    arg2->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(arg2);
+                }
+            }
+            if (((local_0) & 1) == 0) goto loc_18ed038;
+            operator_delete@plt(local_10);
+            goto loc_18ed038;
+        }
+        auto call_91_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_91_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_91_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_18ecfe4:
+        local_160 = (int64_t)(&local_140);
+        x0->vfunc_3(&local_140);
+        goto loc_18ecffc;
+        loc_18ed148:
+        if (x2 != 0) {
+            auto call_73_1 = memcmp@plt();
+            x22 = (int64_t)((((int32_t)(call_73_1)) != 0));
+            if ((((int32_t)x24) & 1) != 0) goto loc_18ecfac;
+            goto loc_18ecfb4;
+        }
+        loc_18ed160:
+        x22 = 0;
+        if ((((int32_t)x24) & 1) != 0) goto loc_18ecfac;
+        goto loc_18ecfb4;
+        loc_18ed2ac:
+        auto call_90_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_90_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_90_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        // 0x18ecb74..0x18ed584: 644 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 154 basic blocks (19 unwind)
+    }
+
+    // helper @ 0x18ed584 (1568 bytes, 392 instructions, role=helper_d5, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ed584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x22 = 0, x24 = 0;
+        int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_90 = 0, local_a0 = 0, local_a8 = 0, local_b0 = 0;
+        arg0->vfunc_2(/* sret_x8= */ &local_a0);
+        EA_Nimble_Base_Log_write2@plt(0, &local_a0, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppJwtToken::requestJsonWebKeySet(const nimstl::string &, EA::Nimble::Nexus::NimbleCppJwtToken::ValidationCallback)", 117);
+        if (((local_a0) & 1) != 0) {
+            operator_delete@plt(local_b0);
+        }
+        EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_50);
+        auto call_2_2 = operator_new@plt(32);
+        local_b0 = (int64_t)(call_2_2);
+        *(__int128*)(&local_a0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_2_2) + 0xb) = *(__int128*)((char*)("com.ea.nimble.cpp.nexus.jwk") + 0xb);
+        *(__int128*)(call_2_2) = *(__int128*)("com.ea.nimble.cpp.nexus.jwk");
+        *(uint8_t*)((char*)(call_2_2) + 0x1b) = 0;
+        EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_a0, 1, /* sret_x8= */ &local_38);
+        x24 = (int64_t)(&local_a0);
+        if (((local_a0) & 1) != 0) {
+            operator_delete@plt(local_b0);
+        }
+        local_a0 = 0;
+        local_a8 = 0;
+        local_b0 = 0;
+        local_a0 = 34;
+        *(__int128*)((char*)(x24) + 0x1) = *(__int128*)("lastRetrievedTime");
+        *(uint16_t*)((char*)(x24) + 0x11) = 101;
+        EA_Nimble_Base_Persistence_getStringValue@plt(&local_38, &local_a0, /* sret_x8= */ &local_20);
+        if (((local_a0) & 1) != 0) {
+            operator_delete@plt(local_b0);
+        }
+        if (((((local_20) & 1) == 0) ? ((uint64_t)(local_20) >> 1) : local_28) != 0) {
+            auto call_7_1 = time@plt(0);
+            local_a0 = 0;
+            local_a8 = 0;
+            local_b0 = 0;
+            local_a0 = 36;
+            *(uint16_t*)((char*)(x24) + 0x11) = 23123;
+            *(__int128*)((char*)(x24) + 0x1) = *(__int128*)("%Y-%m-%dT%H:%M:%SZ");
+            auto call_7_2 = EA_Nimble_Base_NimbleCppUtility_convertTime@plt(&local_20, &local_a0);
+            x22 = (int64_t)((call_7_1 - call_7_2));
+            if (((local_a0) & 1) != 0) {
+                operator_delete@plt(local_b0);
+            }
+            if (x22 <= 3599) {
+                local_50 = 0;
+                local_60 = 0;
+                auto call_10_1 = operator_new@plt(48);
+                local_60 = (int64_t)(call_10_1);
+                *(__int128*)(&local_50) = *(__int128*)(&"1") /* rodata 0x1b92180: i32x4={49, 0, 47, 0} */;
+                *(__int128*)((char*)(call_10_1) + 0x1f) = *(__int128*)((char*)("JWKS request is rate-limited to once in an hour") + 0x1f);
+                *(__int128*)(call_10_1) = *(__int128*)("JWKS request is rate-limited to once in an hour");
+                *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("JWKS request is rate-limited to once in an hour") + 0x10);
+                *(uint8_t*)((char*)(call_10_1) + 0x2f) = 0;
+                EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_a0, 0, g_data_0x26102f0, 307, &local_50);
+                x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+                if (x0 == 0) goto loc_18ed9cc;
+                x0->vfunc_6(&local_a0);
+                local_a0 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+                if (arg2 != 0) {
+                    x8 = (int64_t)((arg2 + 8));
+                    do {
+                        uint64_t excl_13_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_13_1 - 1);
+                        x9 = (int64_t)(excl_13_1);
+                    } while (0 != 0);
+                    if (x9 == 0) goto loc_18ed9a4;
+                }
+                if (((local_50) & 1) == 0) goto loc_18ed938;
+                loc_18ed7bc: // loop header
+                operator_delete@plt(local_60);
+                if (((local_20) & 1) != 0) goto loc_18ed940;
+                goto loc_18ed948;
+            }
+        }
+        EA_Nimble_Base_NimbleCppHttpRequest_NimbleCppHttpRequest_ctor@plt(&local_a0);
+        if (&local_a0 != arg1) {
+            auto v19_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
+            sub_5afa28(&local_a0, (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), v19_1);
+        }
+        *(__int128*)(&local_50) = simd_insert_u64(0.0, 0, g_data_0x18edcb8);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        x20 = (int64_t)(((char*)(&local_50) + 32));
+        if (x0 != 0) {
+            if (arg2 == x0) goto loc_18ed854;
+            auto vcall_22_1 = x0->vfunc_2();
+            local_90 = (int64_t)(vcall_22_1);
+            goto loc_18ed868;
+        }
+        local_90 = 0;
+        loc_18ed868:
+        sub_18ee7e8(((char*)(&local_a0) + 320), &local_50, /* sret_x8= */ &local_a0);
+        x0 = (int64_t)(local_90);
+        if (x20 != x0) {
+            if (x0 == 0) goto loc_18ed8a0;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18ed89c;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18ed89c:
+        ((auto(*)(...))(x8))(x0);
+        loc_18ed8a0:
+        EA_Nimble_Base_NimbleCppNetworkService_getService@plt(/* sret_x8= */ &local_50);
+        local_50->vfunc_3(&local_a0, /* sret_x8= */ &local_10);
+        if (arg2 != 0) {
+            x8 = (int64_t)((arg2 + 8));
+            do {
+                uint64_t excl_32_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_32_1 - 1);
+                x9 = (int64_t)(excl_32_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                arg2->vfunc_2();
+                std_shared_weak_count_release_weak@plt(arg2);
+            }
+        }
+        if (arg2 != 0) {
+            x8 = (int64_t)((arg2 + 8));
+            do {
+                uint64_t excl_37_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_37_1 - 1);
+                x9 = (int64_t)(excl_37_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                arg2->vfunc_2();
+                std_shared_weak_count_release_weak@plt(arg2);
+            }
+        }
+        sub_16808d4(&local_a0);
+        loc_18ed938: // loop header
+        if (((local_20) & 1) != 0) {
+            loc_18ed940:
+            operator_delete@plt(local_30);
+        }
+        loc_18ed948:
+        *(int64_t*)(local_40) = (*(int64_t*)(local_40) - 1);
+        x0 = (int64_t)(local_40);
+        if ((*(int64_t*)(x0) - 1) == 0) {
+            x8 = (int64_t)(local_48);
+            if (x8 != 0) {
+                ((auto(*)(...))(x8))(local_38);
+                x0 = (int64_t)(local_40);
+            }
+            if (x0 != 0) {
+                auto call_47_1 = operator_delete@plt(x0);
+                x0 = (int64_t)(call_47_1);
+            }
+        }
+        return x0;
+        loc_18ed854:
+        x0->vfunc_3(x20);
+        goto loc_18ed868;
+        loc_18ed9a4:
+        arg2->vfunc_2();
+        std_shared_weak_count_release_weak@plt(arg2);
+        if (((local_50) & 1) == 0) goto loc_18ed938;
+        goto loc_18ed7bc;
+        loc_18ed9cc:
+        auto call_53_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_53_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_53_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        // 0x18ed584..0x18edba4: 392 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 99 basic blocks (13 unwind)
+    }
+
+    // helper @ 0x18edba4 (276 bytes, 69 instructions, role=helper_d5, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18edba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        sub_66f5bc((arg0 + 8), ".", /* sret_x8= */ &local_8);
+        auto v0_2 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x20))) & 1) == 0) ? (arg0 + 33) : *(int64_t*)((char*)(arg0) + 0x30));
+        auto v0_3 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x20))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x20)) >> 1) : *(int64_t*)((char*)(arg0) + 0x28));
+        auto call_0_4 = sub_60fb50(&local_8, v0_2, v0_3);
+        local_30 = (int64_t)(*(int64_t*)((char*)(call_0_4) + 0x10));
+        *(__int128*)(&local_20) = *(__int128*)(call_0_4);
+        *(int64_t*)((char*)(call_0_4) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_4) + 0x10) = 0;
+        *(int64_t*)(call_0_4) = 0;
+        x19 = (int64_t)(arg2);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        auto call_2_1 = EA_Nimble_Base_NimbleCppUtility_verifyRsaSignature@plt(1, arg1, arg2, (arg0 + 56), &local_20);
+        x19 = (int64_t)(((int32_t)(call_2_1)));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        return (((int32_t)x19) & 1);
+        // 0x18edba4..0x18edcb8: 69 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x18edcb8 (2864 bytes, 716 instructions, role=helper_d6, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18edcb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0, local_80 = 0, local_90 = 0, local_98 = 0, local_a0 = 0, local_a8 = 0, local_b8 = 0, local_c0 = 0, local_d8 = 0, local_e8 = 0;
+        arg0->vfunc_2(/* sret_x8= */ &local_d8);
+        EA_Nimble_Base_Log_write2@plt(0, &local_d8, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppJwtToken::onJsonWebKeySet(Base::NimbleCppHttpClient &, EA::Nimble::Nexus::NimbleCppJwtToken::ValidationCallback)", 140);
+        x19 = (int64_t)(arg2);
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(arg1);
+        if (((local_d8) & 1) != 0) {
+            operator_delete@plt(local_e8);
+        }
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_d8);
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_c0, 0);
+        auto vcall_2_3 = arg1->vfunc_3();
+        sub_18eafdc(vcall_2_3, &local_c0, &local_d8);
+        auto call_2_5 = EA_Nimble_Base_NimbleCppError@plt(&local_d8);
+        if (((call_2_5) & 1) != 0) {
+            arg0->vfunc_2(/* sret_x8= */ &local_a8);
+            EA_Nimble_Base_NimbleCppError_getReason@plt(&local_d8, /* sret_x8= */ &local_90);
+            EA_Nimble_Base_Log_write2@plt(500, &local_a8, "onJsonWebKeySet(): %s", ((((local_90) & 1) == 0) ? (&local_90 | 1) : local_a0));
+            if (((local_90) & 1) != 0) goto loc_18ee01c;
+            if (((local_a8) & 1) != 0) goto loc_18ee02c;
+            loc_18eddc8: // loop header
+            x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+            if (x0 == 0) goto loc_18ee03c;
+            loc_18eddd0: // loop header
+            x0->vfunc_6(&local_d8);
+            goto loc_18ee3e4;
+        }
+        auto call_7_1 = EA_Nimble_Json_Value_operator@plt(&local_c0, "keys");
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_a8, call_7_1);
+        auto call_7_3 = EA_Nimble_Json_Value_isArray@plt(&local_a8);
+        if (((call_7_3) & 1) != 0) {
+            EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_50);
+            local_70 = 0;
+            local_80 = 0;
+            auto call_8_2 = operator_new@plt(32);
+            local_80 = (int64_t)(call_8_2);
+            *(__int128*)(&local_70) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+            *(__int128*)((char*)(call_8_2) + 0xb) = *(__int128*)((char*)("com.ea.nimble.cpp.nexus.jwk") + 0xb);
+            *(__int128*)(call_8_2) = *(__int128*)("com.ea.nimble.cpp.nexus.jwk");
+            *(uint8_t*)((char*)(call_8_2) + 0x1b) = 0;
+            EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_70, 1, /* sret_x8= */ &local_90);
+            if (((local_70) & 1) != 0) {
+                operator_delete@plt(local_80);
+            }
+            auto call_10_1 = time@plt(0);
+            std::string sso_50 = "%Y-%m-%dT%H:%M:%SZ";
+            EA_Nimble_Base_NimbleCppUtility_convertTime@plt(call_10_1, &sso_50, /* sret_x8= */ &local_70);
+            sso_50 = "lastRetrievedTime";
+            EA_Nimble_Base_Persistence_setValue@plt(&local_90, &sso_50, &local_70);
+            local_50 = 0;
+            local_58 = 0;
+            local_60 = 0;
+            local_30 = 0;
+            local_38 = 0;
+            local_40 = 0;
+            x22 = 0;
+            x23 = (int64_t)("kid");
+            x25 = (int64_t)((arg0 + 129));
+            x26 = (int64_t)((&local_18 | 1));
+            do {
+                auto call_15_1 = EA_Nimble_Json_Value_size@plt(&local_a8);
+                if ((uint64_t)(((int32_t)x22)) >= (uint64_t)(((int32_t)(call_15_1)))) goto loc_18ee224;
+                auto call_16_1 = EA_Nimble_Json_Value_operator@plt(&local_a8, ((int32_t)x22));
+                EA_Nimble_Json_Value_operator@plt(call_16_1, x23);
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_18);
+                auto v16_4 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x80))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x80)) >> 1) : *(int64_t*)((char*)(arg0) + 0x88));
+                x2 = (int64_t)(v16_4);
+                x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x80));
+                x9 = (int64_t)(((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x80)) >> 1));
+                x21 = (int64_t)(call_16_1);
+                x27 = (int64_t)(local_18);
+                if (x2 == ((((x27) & 1) == 0) ? ((uint64_t)(x27) >> 1) : local_20)) {
+                    x1 = (int64_t)((((((int32_t)x27) & 1) == 0) ? x26 : local_28));
+                    if ((((int32_t)x8) & 1) != 0) goto loc_18edff8;
+                    if (x2 == 0) goto loc_18ee010;
+                    x8 = (int64_t)((-x9));
+                    x9 = (int64_t)(x25);
+                    loc_18edfb8: // loop header
+                    if (((int32_t)(*(uint8_t*)(x9))) == ((int32_t)(*(uint8_t*)(x1)))) {
+                        x1 = (int64_t)((x1 + 1));
+                        x8 = (int64_t)((x8 + 1));
+                        x9 = (int64_t)((x9 + 1));
+                        if (x8 != 0) goto loc_18edfb8;
+                        goto loc_18ee010;
+                    }
+                }
+                x28 = 0;
+                if ((((int32_t)x27) & 1) != 0) {
+                    loc_18edfe4: // loop header
+                    operator_delete@plt(local_28);
+                }
+                loc_18edfec: // loop header
+                x22 = (int64_t)((((int32_t)x22) + 1));
+            } while (((int32_t)x28) == 0);
+            goto loc_18ee11c;
+        }
+        std::string sso_70 = "Invalid JWSK response";
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_90, 0, g_data_0x26102f0, 102, &sso_70);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) {
+            x0->vfunc_6(&local_90);
+            local_90 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 != 0) {
+                x8 = (int64_t)((arg2 + 8));
+                do {
+                    uint64_t excl_38_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_38_1 - 1);
+                    x9 = (int64_t)(excl_38_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    arg2->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(arg2);
+                }
+            }
+            loc_18ee3dc:
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_a8);
+            loc_18ee3e4:
+            auto call_84_1 = EA_Nimble_Json_Value_Value_dtor@plt(&local_c0);
+            local_d8 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            x0 = (int64_t)(call_84_1);
+            x19 = (int64_t)(local_e8);
+            if (x19 != 0) {
+                x8 = (int64_t)((x19 + 8));
+                do {
+                    uint64_t excl_86_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_86_1 - 1);
+                    x9 = (int64_t)(excl_86_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x19->vfunc_2();
+                    auto call_88_2 = std_shared_weak_count_release_weak@plt(x19);
+                    x0 = (int64_t)(call_88_2);
+                }
+            }
+            return x0;
+        }
+        auto call_92_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_92_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_92_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_18edff8:
+        if (x2 != 0) {
+            auto call_28_1 = memcmp@plt();
+            x28 = (int64_t)((((int32_t)(call_28_1)) == 0));
+            if ((((int32_t)x27) & 1) != 0) goto loc_18edfe4;
+            goto loc_18edfec;
+        }
+        loc_18ee010:
+        x28 = 1;
+        if ((((int32_t)x27) & 1) != 0) goto loc_18edfe4;
+        goto loc_18edfec;
+        loc_18ee01c:
+        operator_delete@plt(local_a0);
+        if (((local_a8) & 1) == 0) goto loc_18eddc8;
+        loc_18ee02c:
+        operator_delete@plt(local_b8);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) goto loc_18eddd0;
+        loc_18ee03c:
+        auto call_34_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_34_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_34_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_18ee11c:
+        local_18 = 0;
+        local_20 = 0;
+        local_28 = 0;
+        local_18 = 6;
+        EA_Nimble_Json_Value_toStyledString@plt(x21, /* sret_x8= */ sp);
+        EA_Nimble_Base_Persistence_setValue@plt(&local_90, &local_18, sp);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        EA_Nimble_Json_Value_operator@plt(x21, "n");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_18);
+        if (((local_50) & 1) == 0) {
+            local_50 = 0;
+        } else {
+            *(uint8_t*)(local_60) = 0;
+            local_58 = 0;
+            if (((local_50) & 1) != 0) {
+                operator_delete@plt(local_60);
+                local_50 = 0;
+            }
+        }
+        local_60 = (int64_t)(local_28);
+        *(__int128*)(&local_50) = *(__int128*)(&local_18);
+        EA_Nimble_Json_Value_operator@plt(x21, "e");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_18);
+        if (((local_30) & 1) == 0) {
+            local_30 = 0;
+        } else {
+            *(uint8_t*)(local_40) = 0;
+            local_38 = 0;
+            if (((local_30) & 1) != 0) {
+                operator_delete@plt(local_40);
+                local_30 = 0;
+            }
+        }
+        local_40 = (int64_t)(local_28);
+        *(__int128*)(&local_30) = *(__int128*)(&local_18);
+        loc_18ee224:
+        auto call_56_1 = sub_18edba4(arg0, &local_50, &local_30);
+        if (((call_56_1) & 1) != 0) {
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_18);
+            x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+            if (x0 == 0) goto loc_18ee490;
+            x0->vfunc_6(&local_18);
+            local_18 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 == 0) goto loc_18ee38c;
+            x8 = (int64_t)((arg2 + 8));
+            do {
+                uint64_t excl_60_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_60_1 - 1);
+                x9 = (int64_t)(excl_60_1);
+            } while (0 != 0);
+            if (x9 != 0) goto loc_18ee38c;
+            arg2->vfunc_2();
+            std_shared_weak_count_release_weak@plt(arg2);
+            if (((local_30) & 1) == 0) goto loc_18ee394;
+            loc_18ee2a4: // loop header
+            operator_delete@plt(local_40);
+            if (((local_50) & 1) == 0) goto loc_18ee39c;
+            loc_18ee2b4: // loop header
+            operator_delete@plt(local_60);
+            if (((local_70) & 1) != 0) goto loc_18ee3a4;
+            goto loc_18ee3ac;
+        }
+        local_0 = 0;
+        local_10 = 0;
+        auto call_66_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_66_1);
+        *(uint8_t*)((char*)(call_66_1) + 0x20) = 100;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_66_1) = *(__int128*)("JWT signature verification failed");
+        *(__int128*)((char*)(call_66_1) + 0x10) = *(__int128*)((char*)("JWT signature verification failed") + 0x10);
+        *(uint8_t*)((char*)(call_66_1) + 0x21) = 0;
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_18, 0, g_data_0x26102f0, 310, sp);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) {
+            x0->vfunc_6(&local_18);
+            local_18 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 != 0) {
+                x8 = (int64_t)((arg2 + 8));
+                do {
+                    uint64_t excl_69_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_69_1 - 1);
+                    x9 = (int64_t)(excl_69_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    arg2->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(arg2);
+                }
+            }
+            if (((local_0) & 1) != 0) {
+                operator_delete@plt(local_10);
+            }
+            loc_18ee38c:
+            if (((local_30) & 1) != 0) goto loc_18ee2a4;
+            loc_18ee394:
+            if (((local_50) & 1) != 0) goto loc_18ee2b4;
+            loc_18ee39c:
+            if (((local_70) & 1) != 0) {
+                loc_18ee3a4:
+                operator_delete@plt(local_80);
+            }
+            loc_18ee3ac:
+            *(int64_t*)(local_98) = (*(int64_t*)(local_98) - 1);
+            x0 = (int64_t)(local_98);
+            if ((*(int64_t*)(x0) - 1) == 0) {
+                x8 = (int64_t)(local_a0);
+                if (x8 != 0) {
+                    ((auto(*)(...))(x8))(local_90);
+                    x0 = (int64_t)(local_98);
+                }
+                if (x0 == 0) goto loc_18ee3dc;
+                goto loc_18ee3d8;
+            }
+            goto loc_18ee3dc;
+        }
+        auto call_94_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_94_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_94_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_18ee490:
+        auto call_93_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_93_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_93_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        // 0x18edcb8..0x18ee7e8: 716 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 21 stack-frame save/restore/adjust; 176 basic blocks (26 unwind)
+    }
+
+    // helper @ 0x18ee7e8 (428 bytes, 107 instructions, role=helper_d6, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ee7e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0, x20 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_40 = 0, local_50 = 0, local_70 = 0;
+        *(__int128*)(&local_0) = *(__int128*)(arg1);
+        local_10 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x10));
+        x0 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x40));
+        x1 = (int64_t)(arg1);
+        x20 = (int64_t)((sp + 32));
+        if (x0 != 0) {
+            if ((x1 + 32) == x0) goto loc_18ee84c;
+            local_40 = (int64_t)(x0);
+            *(int64_t*)((char*)(x1) + 0x40) = 0;
+            goto loc_18ee860;
+        }
+        local_40 = 0;
+        loc_18ee860:
+        local_70 = 0;
+        auto call_5_1 = operator_new@plt(96);
+        auto v5_2 = &vtable_std_function_func_std_bind_void_EA_Nimble_Base_NimbleCppHttpClient_std_function_void_EA_Nimble_Base_NimbleCppError_const_EA_Nimble_Nexus_NimbleCppJwtToken_EA_Nimble_Nexus_NimbleCppJwtToken_std_placeholders_ph_1_const_std_function_void_EA_Nimble_Base_NimbleCppError_const_std_allocator_std_bind_void_EA_Nimble_Base_NimbleCppHttpClient_std_function_void_EA_Nimble_Base_NimbleCppError_const_EA_Nimble_Nexus_NimbleCppJwtToken_EA_Nimble_Nexus_NimbleCppJwtToken_std_placeholders_ph_1_const_std_function_void_EA_Nimble_Base_NimbleCppError_const_void_EA_Nimble_Base_NimbleCppHttpClient;
+        *(int64_t*)(call_5_1) = v5_2;
+        *(__int128*)((char*)(call_5_1) + 0x10) = *(__int128*)(&local_0);
+        *(int64_t*)((char*)(call_5_1) + 0x20) = local_10;
+        x0 = (int64_t)(local_40);
+        x21 = (int64_t)(call_5_1);
+        if (x0 != 0) {
+            if (x20 == x0) goto loc_18ee8b0;
+            *(int64_t*)((char*)(x21) + 0x50) = x0;
+            local_40 = 0;
+            goto loc_18ee8c4;
+        }
+        *(int64_t*)((char*)(x21) + 0x50) = 0;
+        loc_18ee8c4:
+        sub_1927414(&local_50, arg0);
+        x0 = (int64_t)(local_70);
+        if (&local_50 != x0) {
+            if (x0 == 0) goto loc_18ee900;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18ee8fc;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18ee8fc:
+        ((auto(*)(...))(x8))(x0);
+        loc_18ee900:
+        x0 = (int64_t)(local_40);
+        if (x20 != x0) {
+            if (x0 == 0) goto loc_18ee928;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18ee924;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18ee924:
+        ((auto(*)(...))(x8))(x0);
+        loc_18ee928:
+        return arg0;
+        loc_18ee84c:
+        x0->vfunc_3(x20);
+        goto loc_18ee860;
+        loc_18ee8b0:
+        *(int64_t*)((char*)(x21) + 0x50) = (x21 + 48);
+        x0->vfunc_3((x21 + 48));
+        goto loc_18ee8c4;
+        // 0x18ee7e8..0x18ee994: 107 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x18f3ed8 (416 bytes, 104 instructions, role=helper_d3, classCallers=9)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18f3ed8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0;
+        int64_t local_18 = 0, local_20 = 0;
+        EA_Nimble_BaseInternal_NimbleCppComponentManager_getComponent@plt(arg0, /* sret_x8= */ &local_18);
+        *(int64_t*)(sret_x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
+        x0 = (int64_t)(local_18);
+        if (x0 != 0) {
+            auto call_1_1 = __dynamic_cast@plt(x0, (vtable_for_cxxabiv1_class_type_info + 0x10), (vtable_for_cxxabiv1_class_type_info + 0x10), 0xfffffffffffffffe);
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                x8 = (int64_t)(local_20);
+                if (x8 != 0) {
+                    x9 = (int64_t)((x8 + 8));
+                    do {
+                        uint64_t excl_4_1 = *(volatile uint64_t*)(x9);
+                        *(volatile uint64_t*)(x9) = (excl_4_1 + 1);
+                    } while (0 != 0);
+                }
+                *(int64_t*)(sret_x8) = x0;
+                *(int64_t*)((char*)(sret_x8) + 0x8) = x8;
+                if (sret_x8 != 0) goto loc_18f3fcc;
+                goto loc_18f3ffc;
+            }
+            *(__int128*)(sret_x8) = 0.0;
+            std::string sso_0 = "CppComponentManager";
+            auto call_7_1 = EA_Nimble_Base_Log_write2@plt(500, sp, "getComponent(%s) : Error casting component", (((((int32_t)(*(uint8_t*)(arg0))) & 1) != 0) ? *(int64_t*)((char*)(arg0) + 0x10) : (arg0 + 1)));
+            x0 = (int64_t)(call_7_1);
+        }
+        if (sret_x8 != 0) {
+            loc_18f3fcc:
+            x8 = (int64_t)((sret_x8 + 8));
+            do {
+                uint64_t excl_11_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_11_1 - 1);
+                x9 = (int64_t)(excl_11_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                sret_x8->vfunc_2();
+                auto call_13_2 = std_shared_weak_count_release_weak@plt(sret_x8);
+                x0 = (int64_t)(call_13_2);
+            }
+        }
+        loc_18f3ffc:
+        return x0;
+        // 0x18f3ed8..0x18f4078: 104 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18f502c (304 bytes, 76 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f502c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x8 = 0, x19 = 0, x21 = 0;
@@ -5117,7 +6840,7 @@ public:
         // 0x18f502c..0x18f515c: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 22 basic blocks (1 unwind)
     }
 
-    // helper @ 0x18f5978 (436 bytes, 109 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x18f5978 (436 bytes, 109 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f5978(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(__int128*)((arg0 + 0xb0)) = 0.0;
@@ -5145,7 +6868,7 @@ public:
         // 0x18f5978..0x18f5b2c: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 28 basic blocks (2 unwind)
     }
 
-    // helper @ 0x18f5b2c (332 bytes, 83 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x18f5b2c (332 bytes, 83 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f5b2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -5432,7 +7155,7 @@ public:
         // 0x18f5e60..0x18f63f8: 358 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 86 basic blocks (3 unwind)
     }
 
-    // helper @ 0x18f63f8 (1620 bytes, 405 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x18f63f8 (1620 bytes, 405 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f63f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
@@ -5679,29 +7402,29 @@ public:
         // 0x18f63f8..0x18f6a4c: 405 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 100 basic blocks (3 unwind)
     }
 
-    // helper @ 0x18f6a4c (272 bytes, 68 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x18f6a4c (272 bytes, 68 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
-    auto sub_18f6a4c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_18f6a4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
-        ((RtObject*)((this + 0x50)))->vfunc_2(/* sret_x8= */ sp);
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ sp);
         EA_Nimble_Base_Log_write2@plt(0, sp, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::stopTokenRefreshTimer()", 1873);
-        x19 = (int64_t)(this);
+        x19 = (int64_t)(arg0);
         if (((local_0) & 1) != 0) {
             operator_delete@plt(local_10);
         }
-        x0 = (int64_t)(this->ptr_3e8);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x3e8));
         if (x0 != 0) {
             auto vcall_3_1 = x0->vfunc_3();
             x0 = (int64_t)(vcall_3_1);
-            x21 = (int64_t)((this + 1000));
+            x21 = (int64_t)((arg0 + 1000));
             if (((x0) & 1) != 0) {
                 auto vcall_4_1 = ((RtObject*)(*(int64_t*)(x21)))->vfunc_2();
                 x0 = (int64_t)(vcall_4_1);
             }
             *(int64_t*)(x21) = 0;
             *(int64_t*)((char*)(x21) + 0x8) = 0;
-            x19 = (int64_t)(this->ptr_3f0);
+            x19 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x3f0));
             if (x19 != 0) {
                 x8 = (int64_t)((x19 + 8));
                 do {
@@ -5720,7 +7443,7 @@ public:
         // 0x18f6a4c..0x18f6b5c: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
     }
 
-    // helper @ 0x18f6b5c (1036 bytes, 259 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x18f6b5c (1036 bytes, 259 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f6b5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x21 = 0, x22 = 0, x23 = 0;
@@ -5933,7 +7656,7 @@ public:
         // 0x18f6b5c..0x18f6f68: 259 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 49 basic blocks (0 unwind)
     }
 
-    // helper @ 0x18f6f68 (352 bytes, 88 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x18f6f68 (352 bytes, 88 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f6f68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -6009,7 +7732,7 @@ public:
         // 0x18f6f68..0x18f70c8: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
     }
 
-    // helper @ 0x18f70c8 (304 bytes, 76 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x18f70c8 (304 bytes, 76 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f70c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
@@ -6054,7 +7777,122 @@ public:
         // 0x18f70c8..0x18f71f8: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x18f774c (616 bytes, 154 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x18f72e4 (244 bytes, 61 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_0_0x18f72e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        ((RtObject*)((this + 0x48)))->vfunc_2(/* sret_x8= */ sp);
+        auto call_0_2 = EA_Nimble_Base_Log_write2@plt(100, sp, "%s [Line %d] called...", "virtual const NimbleCppNexusServiceImpl::StatusInfo EA::Nimble::Nexus::NimbleCppNexusServiceImpl::getStatusInfo()", 149);
+        x0 = (int64_t)(call_0_2);
+        x20 = (int64_t)(((this + 0x48) - 80));
+        if (((local_0) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_1_1);
+        }
+        *(uint16_t*)((char*)(sret_x8) + 0x4) = ((int32_t)(*(uint16_t*)((char*)(x20) + 0x5c)));
+        *(int32_t*)(sret_x8) = ((int32_t)(*(int32_t*)((char*)(x20) + 0x58)));
+        *(int64_t*)((char*)(sret_x8) + 0x8) = &vtable_EA_Nimble_Base_NimbleCppError;
+        *(int64_t*)((char*)(sret_x8) + 0x10) = *(int64_t*)((char*)(x20) + 0x68);
+        *(int64_t*)((char*)(sret_x8) + 0x18) = *(int64_t*)((char*)(x20) + 0x70);
+        x8 = (int64_t)(*(int64_t*)((char*)(x20) + 0x70));
+        if (x8 != 0) {
+            x8 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_4_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_4_1 + 1);
+            } while (0 != 0);
+        }
+        return x0;
+        // 0x18f72e4..0x18f73d8: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18f73d8 (428 bytes, 107 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18f73d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ sp);
+        EA_Nimble_Base_Log_write2@plt(0, sp, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onNetworkStatusChange(const nimstl::string &, const Json::Value &, const Base::NotificationListener &)", 155);
+        x21 = (int64_t)((arg0 + 0x50));
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        std_recursive_mutex_lock@plt((arg0 + 120));
+        EA_Nimble_Base_Network_getComponent@plt(/* sret_x8= */ sp);
+        auto call_2_3 = EA_Nimble_Base_Network_getNetworkStatus@plt(sp);
+        x19 = (int64_t)((arg0 + 120));
+        if (((int32_t)(call_2_3)) == 3) {
+            arg0->vfunc_2(/* sret_x8= */ sp);
+            EA_Nimble_Base_Log_write@plt(100, sp, "onNetworkStatusChange(): OK");
+            if (((local_0) & 1) != 0) {
+                operator_delete@plt(local_10);
+            }
+            *(int32_t*)((char*)(arg0) + 0x380) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x380))) | 4)));
+            sub_18f5e60(arg0);
+            goto loc_18f74fc;
+        }
+        arg0->vfunc_2(/* sret_x8= */ sp);
+        EA_Nimble_Base_Log_write@plt(100, sp, "onNetworkStatusChange(): NOT OK");
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        *(int32_t*)((char*)(arg0) + 0x380) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x380))) & 0xfffffffb)));
+        loc_18f74fc:
+        auto call_9_1 = std_recursive_mutex_unlock@plt(x19);
+        x0 = (int64_t)(call_9_1);
+        return x0;
+        // 0x18f73d8..0x18f7584: 107 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 22 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x18f7584 (456 bytes, 114 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18f7584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0;
+        int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_c = 0;
+        x0 = (int64_t)(arg0);
+        if ((((int32_t)(*(uint8_t*)((char*)(x0) + 0x380))) & 1) != 0) {
+            ((RtObject*)((x0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_20);
+            EA_Nimble_Base_Log_write@plt(100, &local_20, "onBirthdateChange(): Birthdate has been updated, rebooting authenticators");
+            x19 = (int64_t)(x0);
+            if (((local_20) & 1) != 0) {
+                operator_delete@plt(local_30);
+            }
+            auto v3_1 = &vtable_std_function_func_std_bind_void_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_allocator_std_bind_void_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_void;
+            local_20 = (int64_t)(v3_1);
+            *(__int128*)(&local_28) = simd_insert_u64(0.0, 0, g_data_0x18f63f8);
+            local_c = 6;
+            sub_19361b8(&local_c, &local_20, /* sret_x8= */ &local_10);
+            sub_18f774c(x19, &local_10, 1);
+            if (x19 != 0) {
+                x8 = (int64_t)((x19 + 8));
+                do {
+                    uint64_t excl_5_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_5_1 - 1);
+                    x9 = (int64_t)(excl_5_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x19->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x19);
+                }
+            }
+            x0 = (int64_t)(local_40);
+            if (&local_20 != x0) {
+                if (x0 == 0) goto loc_18f7694;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_18f7690;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_18f7690:
+            auto vcall_12_1 = ((auto(*)(...))(x8))(x0);
+            x0 = (int64_t)(vcall_12_1);
+        }
+        loc_18f7694:
+        return x0;
+        // 0x18f7584..0x18f774c: 114 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 28 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x18f774c (616 bytes, 154 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f774c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x20 = 0, x22 = 0, x24 = 0, x25 = 0;
@@ -6270,6 +8108,53 @@ public:
         // 0x18f79b4..0x18f7db4: 256 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 62 basic blocks (7 unwind)
     }
 
+    // helper @ 0x18f7db4 (432 bytes, 108 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18f7db4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0;
+        int64_t local_18 = 0, local_30 = 0, local_40 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_30);
+        EA_Nimble_Base_Log_write2@plt(0, &local_30, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onSynergyStartupComplete(const nimstl::string &, const Json::Value &, const Base::NotificationListener &)", 229);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_2_1 = sub_18f79b4(arg0);
+        x0 = (int64_t)(call_2_1);
+        if (((x0) & 1) != 0) {
+            std_recursive_mutex_lock@plt((arg0 + 120));
+            *(int32_t*)((char*)(arg0) + 0x380) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x380))) | 2)));
+            local_8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x308));
+            x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x310));
+            x19 = (int64_t)((arg0 + 120));
+            if (x8 != 0) {
+                x8 = (int64_t)((x8 + 8));
+                do {
+                    uint64_t excl_5_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_5_1 + 1);
+                } while (0 != 0);
+            }
+            *(__int128*)(&local_18) = *(__int128*)((arg0 + 792));
+            EA_Nimble_Base_NotificationCenter_unregisterListener@plt(&local_8);
+            if (x21 != 0) {
+                x8 = (int64_t)((x21 + 8));
+                do {
+                    uint64_t excl_8_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_8_1 - 1);
+                    x9 = (int64_t)(excl_8_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x21->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x21);
+                }
+            }
+            sub_18f5e60(arg0);
+            auto call_11_2 = std_recursive_mutex_unlock@plt(x19);
+            x0 = (int64_t)(call_11_2);
+        }
+        return x0;
+        // 0x18f7db4..0x18f7f64: 108 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (1 unwind)
+    }
+
     // helper @ 0x18f88d0 (808 bytes, 202 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     auto sub_18f88d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -6406,20 +8291,21 @@ public:
         // 0x18f8bf8..0x18f8d60: 90 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x18f8d60 (712 bytes, 178 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x18f8d60 (712 bytes, 178 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
-    auto sub_18f8d60(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_18f8d60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x23 = 0;
         int64_t local_20 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_8 = 0;
-        auto v0_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
-        x0 = (int64_t)(this);
-        x2 = (int64_t)(((((this->u8_3b8) & 1) == 0) ? ((uint64_t)(this->u8_3b8) >> 1) : this->ptr_3c0));
-        x8 = (int64_t)(this->u8_3b8);
-        x9 = (int64_t)(((uint64_t)(this->u8_3b8) >> 1));
-        x19 = (int64_t)((this + 952));
-        x21 = (int64_t)(v0_1);
+        auto v0_1 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x3b8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x3b8)) >> 1) : *(int64_t*)((char*)(arg0) + 0x3c0));
+        auto v0_2 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
+        x0 = (int64_t)(arg0);
+        x2 = (int64_t)(v0_1);
+        x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x3b8));
+        x9 = (int64_t)(((uint64_t)(*(uint8_t*)((char*)(arg0) + 0x3b8)) >> 1));
+        x19 = (int64_t)((arg0 + 952));
+        x21 = (int64_t)(v0_2);
         x23 = (int64_t)(*(uint8_t*)(arg1));
-        if (((((x0->u8_3b8) & 1) == 0) ? ((uint64_t)(x0->u8_3b8) >> 1) : x0->ptr_3c0) == x21) {
+        if (x2 == x21) {
             x0 = (int64_t)((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x0) + 0x3c8) : (x19 + 1)));
             x1 = (int64_t)((((((int32_t)x23) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)));
             if ((((int32_t)x8) & 1) == 0) {
@@ -6482,7 +8368,7 @@ public:
         // 0x18f8d60..0x18f9028: 178 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 38 basic blocks (6 unwind)
     }
 
-    // helper @ 0x18f9434 (1328 bytes, 332 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x18f9434 (1328 bytes, 332 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f9434(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0;
@@ -6615,6 +8501,1023 @@ public:
         if (&local_30 == x0) goto loc_18f96d4;
         goto loc_18f97e0;
         // 0x18f9434..0x18f9964: 332 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 76 basic blocks (13 unwind)
+    }
+
+    // helper @ 0x18f9ab0 (24 bytes, 6 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_3_0x18f9ab0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_11_0x18f99f0((this - 8));
+        return call_0_1;
+        // 0x18f9ab0..0x18f9ac8: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18f9cc4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_2_0x18f9cc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_10_0x18f9ac8((this - 8));
+        // 0x18f9cc4..0x18f9ccc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18fa00c (1180 bytes, 295 instructions, role=helper_d1, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fa00c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_38 = 0, local_48 = 0, local_58 = 0, local_60 = 0, local_80 = 0, local_90 = 0, local_a0 = 0, local_b0 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_90);
+        EA_Nimble_Base_Log_write2@plt(0, &local_90, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::requestAuthCode()", 589);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)((arg0 + 0x50));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        auto v2_1 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x48);
+        ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_9(/* sret_x8= */ &local_48);
+        local_38 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40));
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x48));
+        if (x8 != 0) {
+            x8 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_4_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_4_1 + 1);
+            } while (0 != 0);
+        }
+        auto vcall_5_1 = arg0->vfunc_26(&local_38);
+        x21 = (int64_t)(((int32_t)(vcall_5_1)));
+        if (x22 != 0) {
+            x8 = (int64_t)((x22 + 8));
+            do {
+                uint64_t excl_7_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_7_1 - 1);
+                x9 = (int64_t)(excl_7_1);
+            } while (0 != 0);
+            if (x9 == 0) goto loc_18fa154;
+        }
+        if ((((int32_t)x21) & 1) != 0) {
+            loc_18fa0f8: // loop header
+            arg0->vfunc_2(/* sret_x8= */ &local_90);
+            EA_Nimble_Base_Log_write2@plt(200, &local_90, "%s already logged in. Ignoring login", ((((local_48) & 1) == 0) ? (&local_48 | 1) : local_58));
+            if (((local_90) & 1) != 0) {
+                operator_delete@plt(local_a0);
+            }
+            auto call_12_1 = sub_18fd918(arg0);
+            x0 = (int64_t)(call_12_1);
+            goto loc_18fa31c;
+        }
+        loc_18fa170:
+        arg0->vfunc_2(/* sret_x8= */ &local_90);
+        EA_Nimble_Base_Log_write2@plt(200, &local_90, "Requesting auth code for %s", ((((local_48) & 1) == 0) ? (&local_48 | 1) : local_58));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        *(__int128*)(&local_0) = simd_insert_u64(0.0, 0, g_data_0x18fdf94);
+        x20 = (int64_t)((sp + 24));
+        if (((local_48) & 1) == 0) {
+            *(int64_t*)((char*)(x20) + 0x10) = local_58;
+            *(__int128*)(x20) = *(__int128*)(&local_48);
+        } else {
+            if ((uint64_t)(x21) >= (uint64_t)(-16)) goto loc_18fa374;
+            if ((uint64_t)(x21) < (uint64_t)(23)) {
+                local_18 = (int64_t)(((int32_t)((((int32_t)x21) << 1))));
+                x23 = (int64_t)((x20 + 1));
+                if (x21 != 0) goto loc_18fa24c;
+                goto loc_18fa25c;
+            }
+            auto call_22_1 = operator_new@plt(((x21 + 16) & 0xfffffffffffffff0));
+            local_18 = (int64_t)((((x21 + 16) & 0xfffffffffffffff0) | 1));
+            x23 = (int64_t)(call_22_1);
+            loc_18fa24c:
+            memcpy@plt(x23, x22, x21);
+            loc_18fa25c:
+            *(uint8_t*)((char*)(x23) + x21) = 0;
+        }
+        local_b0 = 0;
+        auto call_25_1 = operator_new@plt(56);
+        *(__int128*)((char*)(call_25_1) + 0x8) = *(__int128*)(&local_0);
+        auto v25_2 = &vtable_std_function_func_std_bind_void_std_string_const_std_string_const_std_string_const_EA_Nimble_Base_NimbleCppError_const_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_string_std_placeholders_ph_1_const_std_placeholders_ph_2_const_std_placeholders_ph_3_const_std_allocator_std_bind_void_std_string_const_std_string_const_std_string_const_EA_Nimble_Base_NimbleCppError_const_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_string_std_placeholders_ph_1_const_std_placeholders_ph_2_const_std_placeholders_ph_3_const_void_std_string_const_std_string_const_EA_Nimble_Base_NimbleCppError_const;
+        *(int64_t*)((char*)(x20) + 0x8) = 0;
+        *(int64_t*)((char*)(x20) + 0x10) = 0;
+        *(int64_t*)(x20) = 0;
+        *(int64_t*)(call_25_1) = v25_2;
+        local_b0 = (int64_t)(call_25_1);
+        *(int64_t*)((char*)(call_25_1) + 0x18) = local_10;
+        *(int64_t*)((char*)(call_25_1) + 0x30) = *(int64_t*)((char*)(x20) + 0x10);
+        *(__int128*)((char*)(call_25_1) + 0x20) = *(__int128*)(x20);
+        auto vcall_25_3 = call_25_1->vfunc_2();
+        local_80 = (int64_t)(vcall_25_3);
+        auto v25_4 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x50);
+        ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_10(&local_60);
+        x0 = (int64_t)(local_80);
+        if (&local_60 != x0) {
+            if (x0 == 0) goto loc_18fa2fc;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fa2f8;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fa2f8:
+        ((auto(*)(...))(x8))(x0);
+        loc_18fa2fc:
+        x0 = (int64_t)(local_b0);
+        if (&local_90 != x0) {
+            if (x0 != 0) {
+                auto vcall_32_1 = x0->vfunc_5();
+                x0 = (int64_t)(vcall_32_1);
+            }
+            loc_18fa31c:
+            if (((local_48) & 1) != 0) {
+                loc_18fa324: // loop header
+                auto call_34_1 = operator_delete@plt(local_58);
+                x0 = (int64_t)(call_34_1);
+            }
+            loc_18fa32c: // loop header
+            return x0;
+        }
+        auto vcall_37_1 = x0->vfunc_4();
+        x0 = (int64_t)(vcall_37_1);
+        if (((local_48) & 1) != 0) goto loc_18fa324;
+        goto loc_18fa32c;
+        loc_18fa154:
+        x22->vfunc_2();
+        std_shared_weak_count_release_weak@plt(x22);
+        if ((((int32_t)x21) & 1) != 0) goto loc_18fa0f8;
+        goto loc_18fa170;
+        loc_18fa374:
+        throw_length_error_0x5ac64c(x20);
+        // 0x18fa00c..0x18fa4a8: 295 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 74 basic blocks (7 unwind)
+    }
+
+    // helper @ 0x18fa4a8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_19_0x18fa4a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_24_0x18f9ccc((this - 8));
+        // 0x18fa4a8..0x18fa4b0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18fa810 (6016 bytes, 1504 instructions, role=helper_d1, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fa810(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0, x27 = 0;
+        int64_t local_10 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_71 = 0, local_80 = 0, local_90 = 0, local_98 = 0, local_9b = 0, local_9d = 0, local_a0 = 0, local_a1 = 0, local_a8 = 0, local_b0 = 0, local_c0 = 0, local_e8 = 0, local_f0 = 0, local_f8 = 0, local_m30 = 0, local_m40 = 0, local_m42 = 0, local_m43 = 0, local_m48 = 0, local_m50 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_b0);
+        EA_Nimble_Base_Log_write2@plt(0, &local_b0, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::requestToken()", 631);
+        x22 = (int64_t)((arg0 + 0x50));
+        if (((local_b0) & 1) != 0) {
+            operator_delete@plt(local_c0);
+        }
+        EA_Nimble_Base_NimbleCppHttpRequest_NimbleCppHttpRequest_ctor@plt(&local_b0);
+        sub_18ea7e4(/* sret_x8= */ &local_90);
+        sub_66f5bc(&local_90, "/token", /* sret_x8= */ &local_m50);
+        if (((local_b0) & 1) == 0) {
+            local_b0 = 0;
+        } else {
+            *(uint8_t*)(local_c0) = 0;
+            if (((local_b0) & 1) != 0) {
+                operator_delete@plt(local_c0);
+                local_b0 = 0;
+            }
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_c0 = (int64_t)(local_m40);
+        *(__int128*)(&local_b0) = *(__int128*)(&local_m50);
+        local_m40 = 0;
+        x26 = (int64_t)(&local_m50);
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        local_m50 = 34;
+        *(__int128*)((char*)(x26) + 0x1) = *(__int128*)("X-Include-RT-Time");
+        *(uint16_t*)((char*)(x26) + 0x11) = 101;
+        auto call_8_1 = sub_5dc6b8(((char*)(&local_b0) + 56), &local_90, &local_m50);
+        x20 = (int64_t)(((char*)(&local_b0) + 56));
+        x21 = (int64_t)(*(int64_t*)(call_8_1));
+        x23 = (int64_t)(call_8_1);
+        if (x21 == 0) {
+            auto call_9_1 = operator_new@plt(80);
+            local_m48 = 0;
+            local_m40 = 0;
+            local_m50 = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x48) = 0;
+            *(int64_t*)(call_9_1) = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_9_1) + 0x20) = *(__int128*)(&local_m50);
+            *(int64_t*)((char*)(call_9_1) + 0x30) = local_m40;
+            *(int64_t*)((char*)(call_9_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x10) = local_90;
+            *(int64_t*)(x23) = call_9_1;
+            x8 = (int64_t)(*(int64_t*)(local_e8));
+            x21 = (int64_t)(call_9_1);
+            if (x8 != 0) {
+                local_e8 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_f0);
+            local_f8 = (int64_t)((local_f8 + 1));
+        }
+        sub_5afa28((x21 + 56), "true", 4);
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m50 = 18;
+        local_m40 = 0;
+        *(uint16_t*)((char*)(x26) + 0x9) = 100;
+        *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("client_id");
+        sub_18ea384(/* sret_x8= */ &local_90);
+        sub_18f2028(((char*)(&local_b0) + 32), &local_m50, &local_90, /* sret_x8= */ &local_b0);
+        x21 = (int64_t)(((char*)(&local_b0) + 32));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        local_m50 = 26;
+        *(int64_t*)((char*)(x26) + 0x6) = *(int64_t*)((char*)("client_secret") + 0x5);
+        *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("client_secret");
+        local_m42 = 0;
+        sub_18ea4dc(/* sret_x8= */ &local_90);
+        sub_18f2028(x21, &local_m50, &local_90);
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        local_m50 = 24;
+        *(int32_t*)((char*)(x26) + 0x9) = 0x65707974;
+        *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("release_type");
+        local_m43 = 0;
+        sub_18eab44(/* sret_x8= */ &local_90);
+        sub_18f2028(x21, &local_m50, &local_90);
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        local_90 = 0;
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        local_m50 = 40;
+        *(int32_t*)((char*)(x26) + 0x11) = 0x54574a65;
+        *(__int128*)((char*)(x26) + 0x1) = *(__int128*)("NimbleIdentityUseJWT");
+        EA_Nimble_Base_NimbleCppApplicationConfiguration_getConfigValue@plt(&local_m50, &local_90);
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        x27 = (int64_t)(&local_90);
+        if (((int32_t)(local_90)) != 0) {
+            local_m50 = 0;
+            local_m48 = 0;
+            local_m50 = 24;
+            local_m40 = 0;
+            *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("token_format");
+            *(int32_t*)((char*)(x26) + 0x9) = 0x74616d72;
+            local_90 = 0;
+            local_98 = 0;
+            local_90 = 6;
+            local_a0 = 0;
+            local_m43 = 0;
+            *(int32_t*)((char*)(x27) + 0x1) = 0x53574a;
+            sub_18f2028(x21, &local_m50, &local_90);
+            if (((local_90) & 1) != 0) {
+                operator_delete@plt(local_a0);
+            }
+            if (((local_m50) & 1) != 0) {
+                operator_delete@plt(local_m40);
+            }
+        }
+        local_80 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x388));
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x390));
+        if (x8 != 0) {
+            x8 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_36_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_36_1 + 1);
+            } while (0 != 0);
+        }
+        auto vcall_37_1 = arg0->vfunc_36(&local_80, &local_b0);
+        x23 = (int64_t)(((int32_t)(vcall_37_1)));
+        if (x24 != 0) {
+            x8 = (int64_t)((x24 + 8));
+            do {
+                uint64_t excl_39_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_39_1 - 1);
+                x9 = (int64_t)(excl_39_1);
+            } while (0 != 0);
+            if (x9 == 0) goto loc_18fac70;
+        }
+        if (((int32_t)x23) != 0) {
+            loc_18fac64: // loop header
+            if (((int32_t)x23) == 2) goto loc_18fb930;
+            goto loc_18fb7c8;
+        }
+        loc_18fac8c:
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x388));
+        x9 = (int64_t)((((int32_t)(*(int32_t*)(*(int64_t*)((char*)(arg0) + 0x388)))) - 1));
+        if ((uint64_t)(((int32_t)((((int32_t)(*(int32_t*)(x8))) - 1)))) <= (uint64_t)(4)) {
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1c924f0) + (x9 << 2)) + g_data_0x1c924f0)))))) { // jump table @ 0x1c924f0
+                case 0: goto loc_18facb4;
+                case 1: goto loc_18fafd4;
+                case 2: goto loc_18fb3dc;
+                case 3: goto loc_18fadb8;
+                case 4: goto loc_18fb294;
+                default: goto loc_18fb3dc;
+            }
+            loc_18facb4:
+            ((RtObject*)(*(int64_t*)((char*)(x8) + 0x40)))->vfunc_9(/* sret_x8= */ &local_m50);
+            if (*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40) == *(int64_t*)((char*)(arg0) + 0x298)) goto loc_18fb568;
+            sub_695840("Unhandled ADD_AUTHENTICATOR request for authenticator type ", &local_m50, /* sret_x8= */ &local_90);
+            arg0->vfunc_2(/* sret_x8= */ &local_60);
+            EA_Nimble_Base_Log_write@plt(500, &local_60, ((((local_90) & 1) == 0) ? (&local_90 | 1) : local_a0));
+            if (((local_60) & 1) != 0) {
+                operator_delete@plt(local_70);
+            }
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_60, 104, &local_90);
+            sub_18fda10(arg0, &local_60, 1);
+            local_60 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg0 != 0) {
+                x8 = (int64_t)((arg0 + 8));
+                do {
+                    uint64_t excl_52_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_52_1 - 1);
+                    x9 = (int64_t)(excl_52_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    arg0->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(arg0);
+                }
+            }
+            if (((local_90) & 1) == 0) goto loc_18fb4d0;
+            operator_delete@plt(local_a0);
+            if (((local_m50) & 1) != 0) goto loc_18fb4d8;
+            goto loc_18fb930;
+        }
+        loc_18fb3dc:
+        std_to_string@plt(/* sret_x8= */ &local_90);
+        auto call_104_2 = sub_757acc(&local_90, 0, "Unhandled token request of type ", 32);
+        local_m40 = (int64_t)(*(int64_t*)((char*)(call_104_2) + 0x10));
+        *(__int128*)(&local_m50) = *(__int128*)(call_104_2);
+        *(int64_t*)((char*)(call_104_2) + 0x8) = 0;
+        *(int64_t*)((char*)(call_104_2) + 0x10) = 0;
+        *(int64_t*)(call_104_2) = 0;
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        arg0->vfunc_2(/* sret_x8= */ &local_90);
+        EA_Nimble_Base_Log_write@plt(500, &local_90, ((((local_m50) & 1) == 0) ? (&local_m50 | 1) : local_m40));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_90, 104, &local_m50);
+        sub_18fda10(arg0, &local_90, 1);
+        local_90 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (arg0 != 0) {
+            x8 = (int64_t)((arg0 + 8));
+            do {
+                uint64_t excl_110_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_110_1 - 1);
+                x9 = (int64_t)(excl_110_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                arg0->vfunc_2();
+                std_shared_weak_count_release_weak@plt(arg0);
+            }
+        }
+        loc_18fb4d0:
+        if (((local_m50) & 1) != 0) {
+            loc_18fb4d8:
+            operator_delete@plt(local_m40);
+        }
+        loc_18fb930:
+        auto call_166_1 = sub_16808d4(&local_b0);
+        x0 = (int64_t)(call_166_1);
+        return x0;
+        loc_18fac70:
+        x24->vfunc_2();
+        std_shared_weak_count_release_weak@plt(x24);
+        if (((int32_t)x23) != 0) goto loc_18fac64;
+        goto loc_18fac8c;
+        loc_18fadb8:
+        EA_Nimble_Json_Value_operator@plt((x8 + 104), "personaId");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_m50);
+        arg0->vfunc_2(/* sret_x8= */ &local_90);
+        EA_Nimble_Base_Log_write2@plt(300, &local_90, "Changing game state persona id to %s", ((((local_m50) & 1) == 0) ? (&local_m50 | 1) : local_m40));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_a0 = 0;
+        local_90 = 20;
+        *(uint16_t*)((char*)(x27) + 0x9) = 25968;
+        local_60 = 0;
+        local_68 = 0;
+        local_60 = 34;
+        local_70 = 0;
+        *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("grant_type");
+        local_9b = 0;
+        std::string sso_60 = "change_game_state";
+        sub_18f2028(x21, &local_90, &sso_60);
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_a0 = 0;
+        local_90 = 20;
+        *(uint16_t*)((char*)(x27) + 0x9) = 25705;
+        *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("persona_id");
+        local_9b = 0;
+        sub_18f2028(x21, &local_90, &local_m50);
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_a0 = 0;
+        local_90 = 32;
+        *(__int128*)((char*)(x27) + 0x1) = *(__int128*)("transaction_guid");
+        local_a1 = 0;
+        sub_18f2028(x21, &local_90, (*(int64_t*)((char*)(arg0) + 0x388) + 80));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_a0 = 0;
+        local_90 = 24;
+        *(int32_t*)((char*)(x27) + 0x9) = 0x6e656b6f;
+        *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("access_token");
+        local_9d = 0;
+        auto call_68_1 = sub_5dc6b8(x20, &local_60, &local_90);
+        x20 = (int64_t)(*(int64_t*)(call_68_1));
+        x21 = (int64_t)(call_68_1);
+        if (x20 == 0) {
+            auto call_69_1 = operator_new@plt(80);
+            local_98 = 0;
+            local_a0 = 0;
+            local_90 = 0;
+            *(int64_t*)((char*)(call_69_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_69_1) + 0x48) = 0;
+            *(int64_t*)(call_69_1) = 0;
+            *(int64_t*)((char*)(call_69_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_69_1) + 0x20) = *(__int128*)(&local_90);
+            *(int64_t*)((char*)(call_69_1) + 0x30) = local_a0;
+            *(int64_t*)((char*)(call_69_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_69_1) + 0x10) = local_60;
+            *(int64_t*)(x21) = call_69_1;
+            x8 = (int64_t)(*(int64_t*)(local_e8));
+            x20 = (int64_t)(call_69_1);
+            if (x8 != 0) {
+                local_e8 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_f0);
+            local_f8 = (int64_t)((local_f8 + 1));
+        }
+        x0 = (int64_t)((x20 + 56));
+        x8 = (int64_t)((arg0 + 184));
+        if (x0 != x8) {
+            auto v140_1 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xb8))) & 1) != 0) ? *(int64_t*)((char*)(arg0) + 0xc8) : (x8 + 1));
+            auto v140_2 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xb8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0xb8)) >> 1) : *(int64_t*)((char*)(arg0) + 0xc0));
+            sub_5afa28(x0, v140_1, v140_2);
+        }
+        loc_18fb7a8:
+        if (((local_90) & 1) != 0) {
+            loc_18fb7b0:
+            operator_delete@plt(local_a0);
+        }
+        loc_18fb7b8:
+        if (((local_m50) & 1) != 0) {
+            loc_18fb7c0: // loop header
+            operator_delete@plt(local_m40);
+        }
+        loc_18fb7c8: // loop header
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_m50);
+        sub_18f8bf8(arg0, 2, 0, &local_m50, (((int32_t)(*(int32_t*)((char*)(arg0) + 0x58))) != 2));
+        local_m50 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        x20 = (int64_t)(local_m40);
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_147_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_147_1 - 1);
+                x9 = (int64_t)(excl_147_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        auto v150_1 = &vtable_std_function_func_std_bind_void_EA_Nimble_Base_NimbleCppHttpClient_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_placeholders_ph_1_const_std_allocator_std_bind_void_EA_Nimble_Base_NimbleCppHttpClient_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_placeholders_ph_1_const_void_EA_Nimble_Base_NimbleCppHttpClient;
+        local_m50 = (int64_t)(v150_1);
+        *(__int128*)((char*)(x26) + 0x8) = simd_insert_u64(0.0, 0, g_data_0x18fe394);
+        local_m30 = (int64_t)(&local_m50);
+        sub_1927414(&local_m50, ((char*)(&local_b0) + 320), /* sret_x8= */ &local_b0);
+        x0 = (int64_t)(local_m30);
+        x20 = (int64_t)(&local_m50);
+        if (x20 != x0) {
+            if (x0 == 0) goto loc_18fb894;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fb890;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fb890:
+        ((auto(*)(...))(x8))(x0);
+        loc_18fb894:
+        EA_Nimble_Base_NimbleCppNetworkService_getService@plt(/* sret_x8= */ &local_m50);
+        local_m50->vfunc_3(&local_b0, /* sret_x8= */ &local_10);
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_157_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_157_1 - 1);
+                x9 = (int64_t)(excl_157_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        x20 = (int64_t)(local_m48);
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_162_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_162_1 - 1);
+                x9 = (int64_t)(excl_162_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        auto call_165_1 = time@plt(0);
+        *(int64_t*)((char*)(arg0) + 0x3f8) = call_165_1;
+        goto loc_18fb930;
+        loc_18fafd4:
+        local_50 = (int64_t)(*(int64_t*)((char*)(x8) + 0x40));
+        x8 = (int64_t)(*(int64_t*)((char*)(x8) + 0x48));
+        if (x8 != 0) {
+            x8 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_73_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_73_1 + 1);
+            } while (0 != 0);
+        }
+        auto vcall_74_1 = arg0->vfunc_26(&local_50);
+        x23 = (int64_t)(((int32_t)(vcall_74_1)));
+        if (x24 != 0) {
+            x8 = (int64_t)((x24 + 8));
+            loc_18fb018: // loop header
+            uint64_t excl_76_1 = *(volatile uint64_t*)(x8);
+            *(volatile uint64_t*)(x8) = (excl_76_1 - 1);
+            x9 = (int64_t)(excl_76_1);
+            if (0 != 0) goto loc_18fb018;
+            if (x9 == 0) {
+                x24->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x24);
+            }
+        }
+        if ((((int32_t)x23) & 1) != 0) {
+            auto v80_1 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x48);
+            ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_9(/* sret_x8= */ &local_m50);
+            arg0->vfunc_2(/* sret_x8= */ &local_90);
+            EA_Nimble_Base_Log_write2@plt(300, &local_90, "Logging out %s", ((((local_m50) & 1) == 0) ? (&local_m50 | 1) : local_m40));
+            x23 = (int64_t)((&local_m50 | 1));
+            if (((local_90) & 1) != 0) {
+                operator_delete@plt(local_a0);
+            }
+            local_90 = 0;
+            local_98 = 0;
+            local_a0 = 0;
+            local_90 = 20;
+            *(uint16_t*)((char*)(x27) + 0x9) = 25968;
+            local_60 = 0;
+            local_68 = 0;
+            local_60 = 40;
+            local_70 = 0;
+            local_71 = 0x726f7461;
+            *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("grant_type");
+            local_9b = 0;
+            sso_60 = "remove_authenticator";
+            sub_18f2028(x21, &local_90, &sso_60);
+            if (((local_90) & 1) != 0) {
+                operator_delete@plt(local_a0);
+            }
+            local_90 = 0;
+            local_98 = 0;
+            local_a0 = 0;
+            local_90 = 36;
+            *(uint16_t*)((char*)(x27) + 0x11) = 25968;
+            *(__int128*)((char*)(x27) + 0x1) = *(__int128*)("authenticator_type");
+            auto v86_1 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x48);
+            ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_9(/* sret_x8= */ &local_60);
+            sub_18f2028(x21, &local_90, &local_60);
+            if (((local_60) & 1) != 0) {
+                operator_delete@plt(local_70);
+            }
+            if (((local_90) & 1) != 0) {
+                operator_delete@plt(local_a0);
+            }
+            local_90 = 0;
+            local_98 = 0;
+            local_a0 = 0;
+            local_90 = 32;
+            *(__int128*)((char*)(x27) + 0x1) = *(__int128*)("transaction_guid");
+            local_a1 = 0;
+            sub_18f2028(x21, &local_90, (*(int64_t*)((char*)(arg0) + 0x388) + 80));
+            if (((local_90) & 1) != 0) {
+                operator_delete@plt(local_a0);
+            }
+            local_90 = 0;
+            local_98 = 0;
+            local_a0 = 0;
+            local_90 = 24;
+            *(int32_t*)((char*)(x27) + 0x9) = 0x6e656b6f;
+            *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("access_token");
+            local_9d = 0;
+            auto call_92_1 = sub_5dc6b8(x20, &local_60, &local_90);
+            x21 = (int64_t)(*(int64_t*)(call_92_1));
+            x22 = (int64_t)(call_92_1);
+            if (x21 != 0) goto loc_18fb980;
+            auto call_93_1 = operator_new@plt(80);
+            local_98 = 0;
+            local_a0 = 0;
+            local_90 = 0;
+            *(int64_t*)((char*)(call_93_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_93_1) + 0x48) = 0;
+            *(int64_t*)(call_93_1) = 0;
+            *(int64_t*)((char*)(call_93_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_93_1) + 0x20) = *(__int128*)(&local_90);
+            *(int64_t*)((char*)(call_93_1) + 0x30) = local_a0;
+            *(int64_t*)((char*)(call_93_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_93_1) + 0x10) = local_60;
+            *(int64_t*)(x22) = call_93_1;
+            x8 = (int64_t)(*(int64_t*)(local_e8));
+            x21 = (int64_t)(call_93_1);
+            if (x8 == 0) goto loc_18fb968;
+            local_e8 = (int64_t)(x8);
+            goto loc_18fb96c;
+        }
+        arg0->vfunc_2(/* sret_x8= */ &local_m50);
+        auto v115_2 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x48);
+        ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_9(/* sret_x8= */ &local_90);
+        EA_Nimble_Base_Log_write2@plt(300, &local_m50, "%s not logged in. Ignoring logout", ((((local_90) & 1) == 0) ? (&local_90 | 1) : local_a0));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        sub_18fd918(arg0);
+        goto loc_18fb930;
+        loc_18fb294:
+        arg0->vfunc_2(/* sret_x8= */ &local_m50);
+        EA_Nimble_Base_Log_write@plt(300, &local_m50, "Refreshing access token");
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        local_m50 = 20;
+        *(uint16_t*)((char*)(x26) + 0x9) = 25968;
+        local_90 = 0;
+        local_98 = 0;
+        local_90 = 26;
+        local_a0 = 0;
+        *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("grant_type");
+        *(int64_t*)((char*)(x27) + 0x6) = *(int64_t*)((char*)("refresh_token") + 0x5);
+        *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("refresh_token");
+        sub_18f2028(x21, &local_m50, &local_90);
+        x22 = (int64_t)(*(int64_t*)((char*)("refresh_token") + 0x5));
+        x23 = (int64_t)(*(int64_t*)("refresh_token"));
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        local_m50 = 26;
+        *(int64_t*)((char*)(x26) + 0x6) = x22;
+        *(int64_t*)((char*)(x26) + 0x1) = x23;
+        local_m42 = 0;
+        auto call_101_1 = sub_5dc6b8(x20, &local_90, &local_m50);
+        x20 = (int64_t)(*(int64_t*)(call_101_1));
+        x21 = (int64_t)(call_101_1);
+        if (x20 == 0) {
+            auto call_102_1 = operator_new@plt(80);
+            local_m48 = 0;
+            local_m40 = 0;
+            local_m50 = 0;
+            *(int64_t*)((char*)(call_102_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_102_1) + 0x48) = 0;
+            *(int64_t*)(call_102_1) = 0;
+            *(int64_t*)((char*)(call_102_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_102_1) + 0x20) = *(__int128*)(&local_m50);
+            *(int64_t*)((char*)(call_102_1) + 0x30) = local_m40;
+            *(int64_t*)((char*)(call_102_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_102_1) + 0x10) = local_90;
+            *(int64_t*)(x21) = call_102_1;
+            x8 = (int64_t)(*(int64_t*)(local_e8));
+            x20 = (int64_t)(call_102_1);
+            if (x8 != 0) {
+                local_e8 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_f0);
+            local_f8 = (int64_t)((local_f8 + 1));
+        }
+        x0 = (int64_t)((x20 + 56));
+        x8 = (int64_t)((arg0 + 208));
+        if (x0 != x8) {
+            auto v136_1 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xd0))) & 1) != 0) ? *(int64_t*)((char*)(arg0) + 0xe0) : (x8 + 1));
+            auto v136_2 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xd0))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0xd0)) >> 1) : *(int64_t*)((char*)(arg0) + 0xd8));
+            sub_5afa28(x0, v136_1, v136_2);
+        }
+        goto loc_18fb7b8;
+        loc_18fb568:
+        arg0->vfunc_2(/* sret_x8= */ &local_90);
+        EA_Nimble_Base_Log_write@plt(300, &local_90, "Logging in AUTHENTICATOR_ANONYMOUS");
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_a0 = 0;
+        local_90 = 20;
+        *(uint16_t*)((char*)(x27) + 0x9) = 25968;
+        local_60 = 0;
+        local_68 = 0;
+        local_60 = 36;
+        local_70 = 0;
+        local_71 = 25956;
+        *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("grant_type");
+        local_9b = 0;
+        sso_60 = "authorization_code";
+        sub_18f2028(x21, &local_90, &sso_60);
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_a0 = 0;
+        local_90 = 8;
+        *(int32_t*)((char*)(x27) + 0x1) = 0x65646f63;
+        EA_Nimble_Json_Value_operator@plt((*(int64_t*)((char*)(arg0) + 0x388) + 104), "code1");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_60);
+        sub_18f2028(x21, &local_90, &local_60);
+        if (((local_60) & 1) != 0) {
+            operator_delete@plt(local_70);
+        }
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        local_90 = 0;
+        local_98 = 0;
+        local_60 = 0;
+        local_68 = 0;
+        local_90 = 24;
+        local_60 = 24;
+        local_a0 = 0;
+        *(int32_t*)((char*)(x27) + 0x9) = 0x6972755f;
+        local_70 = 0;
+        *(int64_t*)((char*)(x27) + 0x1) = *(int64_t*)("redirect_uri");
+        local_9d = 0;
+        sso_60 = "nucleus:rest";
+        sub_18f2028(x21, &local_90, &sso_60);
+        goto loc_18fb7a8;
+        loc_18fb968:
+        loc_18fb96c:
+        sub_5ad004(local_f0);
+        local_f8 = (int64_t)((local_f8 + 1));
+        loc_18fb980:
+        x0 = (int64_t)((x21 + 56));
+        x8 = (int64_t)((arg0 + 184));
+        if (x0 != x8) {
+            auto v171_1 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xb8))) & 1) != 0) ? *(int64_t*)((char*)(arg0) + 0xc8) : (x8 + 1));
+            auto v171_2 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xb8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0xb8)) >> 1) : *(int64_t*)((char*)(arg0) + 0xc0));
+            sub_5afa28(x0, v171_1, v171_2);
+        }
+        if (((local_90) & 1) != 0) {
+            operator_delete@plt(local_a0);
+        }
+        x21 = (int64_t)((((int32_t)(local_m50)) & 1));
+        if (((x21 == 0) ? ((uint64_t)(local_m50) >> 1) : local_m48) == 7) {
+            auto call_175_1 = memcmp@plt(((((int32_t)x21) == 0) ? x23 : local_m40), "NUCLEUS", 7);
+            if (((int32_t)(call_175_1)) == 0) {
+                EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_38);
+                local_60 = 0;
+                local_68 = 0;
+                local_70 = 0;
+                auto call_176_2 = operator_new@plt(32);
+                local_70 = (int64_t)(call_176_2);
+                *(__int128*)(&local_60) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+                *(__int128*)((char*)(call_176_2) + 0xe) = *(__int128*)((char*)("com.ea.nimble.cpp.nexusservice") + 0xe);
+                *(__int128*)(call_176_2) = *(__int128*)("com.ea.nimble.cpp.nexusservice");
+                *(uint8_t*)((char*)(call_176_2) + 0x1e) = 0;
+                EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_60, 0, /* sret_x8= */ &local_90);
+                if (((local_60) & 1) != 0) {
+                    operator_delete@plt(local_70);
+                }
+                std::string sso_38 = "nucleus_lnglv_token";
+                EA_Nimble_Base_Persistence_getStringValue@plt(&local_90, &sso_38, /* sret_x8= */ &local_60);
+                std::string sso_20 = "lnglv_token";
+                auto call_178_2 = sub_5dc6b8(x20, &local_a8, &sso_20);
+                x20 = (int64_t)(*(int64_t*)(call_178_2));
+                x21 = (int64_t)(call_178_2);
+                if (x20 == 0) {
+                    auto call_179_1 = operator_new@plt(80);
+                    local_20 = 0;
+                    *(int64_t*)((char*)(call_179_1) + 0x40) = 0;
+                    *(int64_t*)((char*)(call_179_1) + 0x48) = 0;
+                    *(int64_t*)(call_179_1) = 0;
+                    *(int64_t*)((char*)(call_179_1) + 0x8) = 0;
+                    *(__int128*)((char*)(call_179_1) + 0x20) = *(__int128*)(&local_20);
+                    *(int64_t*)((char*)(call_179_1) + 0x30) = local_30;
+                    *(int64_t*)((char*)(call_179_1) + 0x38) = 0;
+                    *(int64_t*)((char*)(call_179_1) + 0x10) = local_a8;
+                    *(int64_t*)(x21) = call_179_1;
+                    x8 = (int64_t)(*(int64_t*)(local_e8));
+                    x20 = (int64_t)(call_179_1);
+                    if (x8 != 0) {
+                        local_e8 = (int64_t)(x8);
+                    } else {
+                    }
+                    sub_5ad004(local_f0);
+                    local_f8 = (int64_t)((local_f8 + 1));
+                }
+                x21 = (int64_t)((x20 + 0x38));
+                if ((((int32_t)(*(uint8_t*)(x21))) & 1) == 0) {
+                    *(uint16_t*)(x21) = 0;
+                } else {
+                    *(uint8_t*)(*(int64_t*)((char*)(x20) + 0x48)) = 0;
+                    *(int64_t*)((char*)(x20) + 0x40) = 0;
+                    if ((((int32_t)(*(uint8_t*)((char*)(x20) + 0x38))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(x20) + 0x48));
+                        *(int64_t*)((char*)(x20) + 0x38) = 0;
+                    }
+                }
+                *(int64_t*)((char*)(x21) + 0x10) = local_70;
+                *(__int128*)(x21) = *(__int128*)(&local_60);
+                local_68 = 0;
+                local_70 = 0;
+                local_60 = 0;
+                if (((local_20) & 1) != 0) {
+                    operator_delete@plt(local_30);
+                    if (((local_60) & 1) != 0) {
+                        operator_delete@plt(local_70);
+                    }
+                }
+                *(int64_t*)(local_98) = (*(int64_t*)(local_98) - 1);
+                x0 = (int64_t)(local_98);
+                if ((*(int64_t*)(x0) - 1) == 0) {
+                    x8 = (int64_t)(local_a0);
+                    if (x8 != 0) {
+                        ((auto(*)(...))(x8))(local_90);
+                        x0 = (int64_t)(local_98);
+                    }
+                    if (x0 != 0) {
+                        operator_delete@plt(x0);
+                    }
+                }
+                x21 = (int64_t)((((int32_t)(local_m50)) & 1));
+            }
+        }
+        if (((int32_t)x21) != 0) goto loc_18fb7c0;
+        goto loc_18fb7c8;
+        // 0x18fa810..0x18fbf90: 1504 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 24 stack-frame save/restore/adjust; 311 basic blocks (59 unwind)
+    }
+
+    // helper @ 0x18fbf90 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_20_0x18fbf90(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_25_0x18fa4b0((this - 8));
+        // 0x18fbf90..0x18fbf98: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18fc158 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_1_0x18fc158(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_9_0x18fbf98((this - 8));
+        // 0x18fc158..0x18fc160: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18fc250 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_21_0x18fc250(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_26_0x18fc160((this - 8));
+        // 0x18fc250..0x18fc258: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x18fc258 (760 bytes, 190 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fc258(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_60 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_20);
+        EA_Nimble_Base_Log_write2@plt(0, &local_20, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::refreshPersona()", 925);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_30 = 0;
+        local_20 = 0;
+        if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x120))) & 1) == 0) {
+            local_30 = (int64_t)(*(int64_t*)((char*)((arg0 + 288)) + 0x10));
+            *(__int128*)(&local_20) = *(__int128*)((arg0 + 288));
+        } else {
+            x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x128));
+            if ((uint64_t)(x20) >= (uint64_t)(-16)) goto loc_18fc4a4;
+            x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x130));
+            if ((uint64_t)(x20) < (uint64_t)(23)) {
+                local_20 = (int64_t)(((int32_t)((((int32_t)x20) << 1))));
+                x22 = (int64_t)((&local_20 | 1));
+                if (x20 != 0) goto loc_18fc33c;
+                goto loc_18fc34c;
+            }
+            auto call_8_1 = operator_new@plt(((x20 + 16) & 0xfffffffffffffff0));
+            local_20 = (int64_t)((((x20 + 16) & 0xfffffffffffffff0) | 1));
+            x22 = (int64_t)(call_8_1);
+            loc_18fc33c:
+            memcpy@plt(x22, x21, x20);
+            loc_18fc34c:
+            *(uint8_t*)((char*)(x22) + x20) = 0;
+        }
+        local_18 = 0;
+        x20 = (int64_t)((sp + 8));
+        if (((local_20) & 1) == 0) {
+            *(int64_t*)((char*)(x20) + 0x10) = local_30;
+            *(__int128*)(x20) = *(__int128*)(&local_20);
+        } else {
+            if ((uint64_t)(x21) >= (uint64_t)(-16)) goto loc_18fc4ac;
+            if ((uint64_t)(x21) < (uint64_t)(23)) {
+                local_8 = (int64_t)(((int32_t)((((int32_t)x21) << 1))));
+                x23 = (int64_t)((x20 + 1));
+                if (x21 != 0) goto loc_18fc3c8;
+                goto loc_18fc3d8;
+            }
+            auto call_17_1 = operator_new@plt(((x21 + 16) & 0xfffffffffffffff0));
+            local_8 = (int64_t)((((x21 + 16) & 0xfffffffffffffff0) | 1));
+            x23 = (int64_t)(call_17_1);
+            loc_18fc3c8:
+            memcpy@plt(x23, x22, x21);
+            loc_18fc3d8:
+            *(uint8_t*)((char*)(x23) + x21) = 0;
+        }
+        local_60 = 0;
+        auto call_20_1 = operator_new@plt(40);
+        auto v20_2 = &vtable_std_function_func_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_refreshPersona_6_std_allocator_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_refreshPersona_6_void_EA_Nimble_Nexus_NimbleCppNexusService_EA_Nimble_Nexus_NimbleCppNexusPersona_const_EA_Nimble_Base_NimbleCppError_const;
+        *(int64_t*)((char*)(x20) + 0x8) = 0;
+        *(int64_t*)((char*)(x20) + 0x10) = 0;
+        *(int64_t*)(x20) = 0;
+        *(int64_t*)(call_20_1) = v20_2;
+        *(int64_t*)((char*)(call_20_1) + 0x8) = local_0;
+        *(int64_t*)((char*)(call_20_1) + 0x20) = *(int64_t*)((char*)(x20) + 0x10);
+        *(__int128*)((char*)(call_20_1) + 0x10) = *(__int128*)(x20);
+        local_60 = (int64_t)(call_20_1);
+        arg0->vfunc_12(&local_40);
+        x0 = (int64_t)(local_60);
+        if (&local_40 != x0) {
+            if (x0 == 0) goto loc_18fc454;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fc450;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fc450:
+        auto vcall_24_1 = ((auto(*)(...))(x8))(x0);
+        x0 = (int64_t)(vcall_24_1);
+        loc_18fc454:
+        if (((local_8) & 1) != 0) {
+            auto call_26_1 = operator_delete@plt(local_18);
+            x0 = (int64_t)(call_26_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_28_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_28_1);
+        }
+        return x0;
+        loc_18fc4a4:
+        throw_length_error_0x5ac64c(&local_20);
+        loc_18fc4ac:
+        throw_length_error_0x5ac64c(x20);
+        // 0x18fc258..0x18fc550: 190 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 50 basic blocks (4 unwind)
     }
 
     // helper @ 0x18fc550 (1604 bytes, 401 instructions, role=helper_d2, classCallers=7)
@@ -6808,7 +9711,7 @@ public:
         // 0x18fc550..0x18fcb94: 401 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 97 basic blocks (5 unwind)
     }
 
-    // helper @ 0x18fcb94 (416 bytes, 104 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0x18fcb94 (416 bytes, 104 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18fcb94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0;
@@ -6858,7 +9761,7 @@ public:
         // 0x18fcb94..0x18fcd34: 104 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
     }
 
-    // helper @ 0x18fcd34 (536 bytes, 134 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0x18fcd34 (536 bytes, 134 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18fcd34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0;
@@ -6911,7 +9814,515 @@ public:
         // 0x18fcd34..0x18fcf4c: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 33 basic blocks (5 unwind)
     }
 
-    // helper @ 0x18fdd88 (524 bytes, 131 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x18fcf4c (680 bytes, 170 instructions, role=helper_d3, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fcf4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_50);
+        EA_Nimble_Base_Log_write2@plt(0, &local_50, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::validateJwtToken(EA::Nimble::Nexus::NimbleCppJwtTokenRef)", 1975);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(arg1);
+        if (((local_50) & 1) != 0) {
+            operator_delete@plt(local_60);
+        }
+        x21 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x8));
+        x23 = (int64_t)(*(int64_t*)(arg1));
+        if (x21 != 0) {
+            x8 = (int64_t)((x21 + 8));
+            do {
+                uint64_t excl_4_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_4_1 + 1);
+            } while (0 != 0);
+        }
+        local_70 = 0;
+        auto call_5_1 = operator_new@plt(48);
+        auto v5_2 = &vtable_std_function_func_std_bind_void_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_EA_Nimble_Base_NimbleCppError_const_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_std_placeholders_ph_1_const_std_allocator_std_bind_void_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_EA_Nimble_Base_NimbleCppError_const_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_std_placeholders_ph_1_const_void_EA_Nimble_Base_NimbleCppError_const;
+        *(int64_t*)((char*)(call_5_1) + 0x18) = arg0;
+        *(int64_t*)((char*)(call_5_1) + 0x20) = x23;
+        *(int64_t*)((char*)(call_5_1) + 0x28) = x21;
+        *(int64_t*)(call_5_1) = v5_2;
+        *(__int128*)((char*)(call_5_1) + 0x8) = simd_insert_u64(0.0, 0, g_data_0x190a2b4);
+        local_70 = (int64_t)(call_5_1);
+        sub_18eb9d8(/* sret_x8= */ &local_8);
+        x0 = (int64_t)(local_70);
+        x19 = (int64_t)(*(int64_t*)(arg1));
+        if (x0 != 0) {
+            if (&local_50 == x0) goto loc_18fd048;
+            auto vcall_7_1 = x0->vfunc_2();
+            local_40 = (int64_t)(vcall_7_1);
+            goto loc_18fd060;
+        }
+        local_40 = 0;
+        loc_18fd060:
+        sub_18ecb74(x19, &local_8, &local_20);
+        x0 = (int64_t)(local_40);
+        if (&local_20 != x0) {
+            if (x0 == 0) goto loc_18fd09c;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fd098;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fd098:
+        ((auto(*)(...))(x8))(x0);
+        loc_18fd09c:
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        x0 = (int64_t)(local_70);
+        if (&local_50 != x0) {
+            if (x0 == 0) goto loc_18fd0d8;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fd0d4;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fd0d4:
+        auto vcall_21_1 = ((auto(*)(...))(x8))(x0);
+        x0 = (int64_t)(vcall_21_1);
+        loc_18fd0d8:
+        return x0;
+        loc_18fd048:
+        local_40 = (int64_t)(&local_20);
+        x0->vfunc_3(&local_20);
+        goto loc_18fd060;
+        // 0x18fcf4c..0x18fd1f4: 170 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 45 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x18fd1f4 (1828 bytes, 457 instructions, role=helper_d3, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fd1f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
+        int64_t local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_8 = 0, local_m20 = 0, local_m30 = 0, local_m38 = 0, local_m40 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_30);
+        EA_Nimble_Base_Log_write2@plt(0, &local_30, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::requestTokenInfo()", 834);
+        x19 = (int64_t)(arg0);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        EA_Nimble_Base_NimbleCppHttpRequest_NimbleCppHttpRequest_ctor@plt(&local_30);
+        sub_18ea7e4(/* sret_x8= */ &local_18);
+        sub_66f5bc(&local_18, "/tokeninfo", /* sret_x8= */ &local_m40);
+        x24 = (int64_t)(&local_m40);
+        if (((local_30) & 1) == 0) {
+            local_30 = 0;
+        } else {
+            *(uint8_t*)(local_40) = 0;
+            if (((local_30) & 1) != 0) {
+                operator_delete@plt(local_40);
+                local_30 = 0;
+            }
+        }
+        local_m40 = 0;
+        local_m38 = 0;
+        local_40 = (int64_t)(local_m30);
+        *(__int128*)(&local_30) = *(__int128*)(x24);
+        local_m30 = 0;
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        local_m40 = 0;
+        local_m38 = 0;
+        local_m30 = 0;
+        local_m40 = 24;
+        *(int32_t*)((char*)(x24) + 0x9) = 0x6e656b6f;
+        *(int64_t*)((char*)(x24) + 0x1) = *(int64_t*)("access_token");
+        auto call_8_1 = sub_5dc6b8(((char*)(&local_30) + 56), &local_18, &local_m40, /* sret_x8= */ &local_30);
+        x20 = (int64_t)(((char*)(&local_30) + 56));
+        x21 = (int64_t)(*(int64_t*)(call_8_1));
+        x22 = (int64_t)(call_8_1);
+        if (x21 == 0) {
+            auto call_9_1 = operator_new@plt(80);
+            local_m38 = 0;
+            local_m30 = 0;
+            local_m40 = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x48) = 0;
+            *(int64_t*)(call_9_1) = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_9_1) + 0x20) = *(__int128*)(x24);
+            *(int64_t*)((char*)(call_9_1) + 0x30) = local_m30;
+            *(int64_t*)((char*)(call_9_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_9_1) + 0x10) = local_18;
+            *(int64_t*)(x22) = call_9_1;
+            x8 = (int64_t)(*(int64_t*)(local_68));
+            x21 = (int64_t)(call_9_1);
+            if (x8 != 0) {
+                local_68 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_70);
+            local_78 = (int64_t)((local_78 + 1));
+        }
+        x0 = (int64_t)((x21 + 56));
+        x8 = (int64_t)((arg0 + 184));
+        if (x0 != x8) {
+            auto v14_1 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xb8))) & 1) != 0) ? *(int64_t*)((char*)(arg0) + 0xc8) : (x8 + 1));
+            auto v14_2 = (((((int32_t)(*(uint8_t*)((char*)(arg0) + 0xb8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg0) + 0xb8)) >> 1) : *(int64_t*)((char*)(arg0) + 0xc0));
+            sub_5afa28(x0, v14_1, v14_2);
+        }
+        if (((local_m40) & 1) != 0) {
+            operator_delete@plt(local_m30);
+        }
+        local_m40 = 0;
+        local_m38 = 0;
+        local_m30 = 0;
+        local_m40 = 32;
+        *(__int128*)((char*)(x24) + 0x1) = *(__int128*)("X-Check-Underage");
+        auto call_17_1 = sub_5dc6b8(x20, &local_18, &local_m40);
+        x21 = (int64_t)(*(int64_t*)(call_17_1));
+        x22 = (int64_t)(call_17_1);
+        if (x21 == 0) {
+            auto call_18_1 = operator_new@plt(80);
+            local_m38 = 0;
+            local_m30 = 0;
+            local_m40 = 0;
+            *(int64_t*)((char*)(call_18_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_18_1) + 0x48) = 0;
+            *(int64_t*)(call_18_1) = 0;
+            *(int64_t*)((char*)(call_18_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_18_1) + 0x20) = *(__int128*)(x24);
+            *(int64_t*)((char*)(call_18_1) + 0x30) = local_m30;
+            *(int64_t*)((char*)(call_18_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_18_1) + 0x10) = local_18;
+            *(int64_t*)(x22) = call_18_1;
+            x8 = (int64_t)(*(int64_t*)(local_68));
+            x21 = (int64_t)(call_18_1);
+            if (x8 != 0) {
+                local_68 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_70);
+            local_78 = (int64_t)((local_78 + 1));
+        }
+        sub_5afa28((x21 + 56), "true", 4);
+        if (((local_m40) & 1) != 0) {
+            operator_delete@plt(local_m30);
+        }
+        local_m40 = 0;
+        local_m38 = 0;
+        local_m30 = 0;
+        auto call_24_1 = operator_new@plt(32);
+        local_m30 = (int64_t)(call_24_1);
+        *(__int128*)(x24) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_24_1) + 0x10) = *(int64_t*)((char*)("X-Include-Authenticators") + 0x10);
+        *(__int128*)(call_24_1) = *(__int128*)("X-Include-Authenticators");
+        *(uint8_t*)((char*)(call_24_1) + 0x18) = 0;
+        auto call_24_2 = sub_5dc6b8(x20, &local_18, &local_m40);
+        x21 = (int64_t)(*(int64_t*)(call_24_2));
+        x22 = (int64_t)(call_24_2);
+        if (x21 == 0) {
+            auto call_25_1 = operator_new@plt(80);
+            local_m38 = 0;
+            local_m30 = 0;
+            local_m40 = 0;
+            *(int64_t*)((char*)(call_25_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_25_1) + 0x48) = 0;
+            *(int64_t*)(call_25_1) = 0;
+            *(int64_t*)((char*)(call_25_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_25_1) + 0x20) = *(__int128*)(x24);
+            *(int64_t*)((char*)(call_25_1) + 0x30) = local_m30;
+            *(int64_t*)((char*)(call_25_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_25_1) + 0x10) = local_18;
+            *(int64_t*)(x22) = call_25_1;
+            x8 = (int64_t)(*(int64_t*)(local_68));
+            x21 = (int64_t)(call_25_1);
+            if (x8 != 0) {
+                local_68 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_70);
+            local_78 = (int64_t)((local_78 + 1));
+        }
+        sub_5afa28((x21 + 56), "true", 4);
+        if (((local_m40) & 1) != 0) {
+            operator_delete@plt(local_m30);
+        }
+        local_m40 = 0;
+        local_m38 = 0;
+        local_m30 = 0;
+        local_m40 = 42;
+        *(int64_t*)((char*)(x24) + 0xe) = *(int64_t*)((char*)("X-Include-StopProcess") + 0xd);
+        *(__int128*)((char*)(x24) + 0x1) = *(__int128*)("X-Include-StopProcess");
+        auto call_31_1 = sub_5dc6b8(x20, &local_18, &local_m40);
+        x21 = (int64_t)(*(int64_t*)(call_31_1));
+        x22 = (int64_t)(call_31_1);
+        if (x21 == 0) {
+            auto call_32_1 = operator_new@plt(80);
+            local_m38 = 0;
+            local_m30 = 0;
+            local_m40 = 0;
+            *(int64_t*)((char*)(call_32_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_32_1) + 0x48) = 0;
+            *(int64_t*)(call_32_1) = 0;
+            *(int64_t*)((char*)(call_32_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_32_1) + 0x20) = *(__int128*)(x24);
+            *(int64_t*)((char*)(call_32_1) + 0x30) = local_m30;
+            *(int64_t*)((char*)(call_32_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_32_1) + 0x10) = local_18;
+            *(int64_t*)(x22) = call_32_1;
+            x8 = (int64_t)(*(int64_t*)(local_68));
+            x21 = (int64_t)(call_32_1);
+            if (x8 != 0) {
+                local_68 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_70);
+            local_78 = (int64_t)((local_78 + 1));
+        }
+        sub_5afa28((x21 + 56), "true", 4);
+        if (((local_m40) & 1) != 0) {
+            operator_delete@plt(local_m30);
+        }
+        local_m40 = 0;
+        local_m38 = 0;
+        local_m30 = 0;
+        local_m40 = 26;
+        *(int64_t*)((char*)(x24) + 0x6) = *(int64_t*)((char*)("X-Include-Tid") + 0x5);
+        *(int64_t*)((char*)(x24) + 0x1) = *(int64_t*)("X-Include-Tid");
+        auto call_38_1 = sub_5dc6b8(x20, &local_18, &local_m40);
+        x20 = (int64_t)(*(int64_t*)(call_38_1));
+        x21 = (int64_t)(call_38_1);
+        if (x20 == 0) {
+            auto call_39_1 = operator_new@plt(80);
+            local_m38 = 0;
+            local_m30 = 0;
+            local_m40 = 0;
+            *(int64_t*)((char*)(call_39_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_39_1) + 0x48) = 0;
+            *(int64_t*)(call_39_1) = 0;
+            *(int64_t*)((char*)(call_39_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_39_1) + 0x20) = *(__int128*)(x24);
+            *(int64_t*)((char*)(call_39_1) + 0x30) = local_m30;
+            *(int64_t*)((char*)(call_39_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_39_1) + 0x10) = local_18;
+            *(int64_t*)(x21) = call_39_1;
+            x8 = (int64_t)(*(int64_t*)(local_68));
+            x20 = (int64_t)(call_39_1);
+            if (x8 != 0) {
+                local_68 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_70);
+            local_78 = (int64_t)((local_78 + 1));
+        }
+        sub_5afa28((x20 + 56), "true", 4);
+        if (((local_m40) & 1) != 0) {
+            operator_delete@plt(local_m30);
+        }
+        auto v45_1 = &vtable_std_function_func_std_bind_void_EA_Nimble_Base_NimbleCppHttpClient_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_placeholders_ph_1_const_std_allocator_std_bind_void_EA_Nimble_Base_NimbleCppHttpClient_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_placeholders_ph_1_const_void_EA_Nimble_Base_NimbleCppHttpClient;
+        local_m40 = (int64_t)(v45_1);
+        *(__int128*)((char*)(x24) + 0x8) = simd_insert_u64(0.0, 0, g_data_0x18ffc44);
+        local_m20 = (int64_t)(&local_m40);
+        sub_1927414(&local_m40, ((char*)(&local_30) + 320), /* sret_x8= */ &local_30);
+        x0 = (int64_t)(local_m20);
+        if (&local_m40 != x0) {
+            if (x0 == 0) goto loc_18fd794;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fd790;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fd790:
+        ((auto(*)(...))(x8))(x0);
+        loc_18fd794:
+        EA_Nimble_Base_NimbleCppNetworkService_getService@plt(/* sret_x8= */ &local_m40);
+        local_m40->vfunc_3(&local_30, /* sret_x8= */ &local_8);
+        if (arg0 != 0) {
+            x8 = (int64_t)((arg0 + 8));
+            do {
+                uint64_t excl_52_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_52_1 - 1);
+                x9 = (int64_t)(excl_52_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                arg0->vfunc_2();
+                std_shared_weak_count_release_weak@plt(arg0);
+            }
+        }
+        x19 = (int64_t)(local_m38);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_57_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_57_1 - 1);
+                x9 = (int64_t)(excl_57_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        auto call_60_1 = sub_16808d4(&local_30);
+        x0 = (int64_t)(call_60_1);
+        return x0;
+        // 0x18fd1f4..0x18fd918: 457 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 82 basic blocks (9 unwind)
+    }
+
+    // helper @ 0x18fd918 (248 bytes, 62 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fd918(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ sp);
+        EA_Nimble_Base_Log_write2@plt(0, sp, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onActiveRequestSucceed()", 517);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        *(__int128*)((arg0 + 904)) = 0.0;
+        x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x390));
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_4_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_4_1 - 1);
+                x9 = (int64_t)(excl_4_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        *(int32_t*)((char*)(arg0) + 0x3d0) = 0;
+        auto call_7_1 = sub_18f5e60(arg0);
+        x0 = (int64_t)(call_7_1);
+        return x0;
+        // 0x18fd918..0x18fda10: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18fda10 (888 bytes, 222 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fda10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x20 = 0, x21 = 0, x22 = 0;
+        int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_40 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_8);
+        EA_Nimble_Base_Log_write2@plt(0, &local_8, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onActiveRequestFailed(const Base::NimbleCppError &, bool)", 525);
+        x20 = (int64_t)((arg0 + 0x50));
+        x21 = (int64_t)(arg1);
+        x22 = (int64_t)(((int32_t)(arg2)));
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        if (*(int64_t*)((char*)(arg0) + 0x388) != 0) {
+            if ((((int32_t)x22) & 1) != 0) {
+                x9 = (int64_t)((arg0 + 912));
+            } else {
+                *(int32_t*)((char*)(arg0) + 0x3d0) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x3d0))) + 1)));
+                x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x280));
+                if (x8 == 0) {
+                    sub_19366ec((arg0 + 608));
+                    x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x280));
+                }
+                auto v7_1 = (*(int64_t*)((*(int64_t*)((char*)(arg0) + 0x268) + (((uint64_t)(x8) >> 5) & 0x7fffffffffffff8))) + (((uint8_t)(((int32_t)x8))) << 4));
+                x9 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x268) + (((uint64_t)(x8) >> 5) & 0x7fffffffffffff8)));
+                x10 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0x270) == *(int64_t*)((char*)(arg0) + 0x268)) ? 0 : v7_1));
+                if (x10 == *(int64_t*)(x9)) {
+                    x10 = (int64_t)((*(int64_t*)((char*)(x9) - 0x8) + 4096));
+                }
+                *(int64_t*)((char*)(x10) - 0x10) = *(int64_t*)((char*)(arg0) + 0x388);
+                *(int64_t*)((char*)(x10) - 0x8) = *(int64_t*)((char*)(arg0) + 0x390);
+                x9 = (int64_t)((arg0 + 912));
+                x11 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x390));
+                if (x11 != 0) {
+                    x8 = (int64_t)((x11 + 8));
+                    do {
+                        uint64_t excl_11_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_11_1 + 1);
+                    } while (0 != 0);
+                    x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x280));
+                }
+                *(int64_t*)((char*)(arg0) + 0x280) = (x8 - 1);
+                *(int64_t*)((char*)(arg0) + 0x288) = (*(int64_t*)((char*)(arg0) + 0x288) + 1);
+            }
+            *(int64_t*)((char*)(arg0) + 0x388) = 0;
+            *(int64_t*)(x9) = 0;
+            x22 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x390));
+            if (x22 != 0) {
+                x8 = (int64_t)((x22 + 8));
+                do {
+                    uint64_t excl_16_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_16_1 - 1);
+                    x9 = (int64_t)(excl_16_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x22->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x22);
+                }
+            }
+        }
+        auto call_19_1 = time@plt(0);
+        if (*(int64_t*)((char*)(arg0) + 0xf0) > call_19_1) {
+            if (*(int64_t*)((char*)(arg0) + 0x2d0) == 0) goto loc_18fdbb4;
+            auto call_21_1 = time@plt(0);
+            x1 = (int64_t)(((*(int64_t*)((char*)(arg0) + 0xe8) > call_21_1) ? 3 : (0 + 1)));
+            goto loc_18fdbb8;
+        }
+        x1 = 0;
+        loc_18fdbb8:
+        auto call_24_1 = sub_18f8bf8(arg0, x1, 0, arg1, 1);
+        x0 = (int64_t)(call_24_1);
+        x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x3d0));
+        if (((int32_t)(x8)) != 0) {
+            if ((uint64_t)(((int32_t)x8)) > (uint64_t)(3)) goto loc_18fdd04;
+            arg0->vfunc_2(/* sret_x8= */ &local_8);
+            EA_Nimble_Base_Log_write2@plt(200, &local_8, "Active request failed. Retry in %d seconds.", ((int32_t)((((int32_t)((((int32_t)x8) << 4))) - ((int32_t)x8)))));
+            x21 = (int64_t)((((int32_t)((((int32_t)x8) << 4))) - ((int32_t)x8)));
+            if (((local_8) & 1) != 0) {
+                operator_delete@plt(local_18);
+            }
+            auto v28_1 = &vtable_std_function_func_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_onActiveRequestFailed_EA_Nimble_Base_NimbleCppError_const_bool_5_std_allocator_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_onActiveRequestFailed_EA_Nimble_Base_NimbleCppError_const_bool_5_void;
+            local_20 = (int64_t)(v28_1);
+            EA_Nimble_Base_NimbleCppTimer_schedule@plt(((int64_t)(int32_t)(((int32_t)x21)) * (int64_t)(int32_t)(1000)), 0, &local_20, /* sret_x8= */ &local_8);
+            local_8 = 0;
+            local_10 = 0;
+            *(int64_t*)((char*)(arg0) + 0x3d8) = local_8;
+            *(int64_t*)((char*)(arg0) + 0x3e0) = local_10;
+            x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x3e0));
+            if (x20 != 0) {
+                x8 = (int64_t)((x20 + 8));
+                do {
+                    uint64_t excl_30_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_30_1 - 1);
+                    x9 = (int64_t)(excl_30_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x20->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x20);
+                }
+            }
+            if (arg0 != 0) {
+                x8 = (int64_t)((arg0 + 8));
+                do {
+                    uint64_t excl_35_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_35_1 - 1);
+                    x9 = (int64_t)(excl_35_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    arg0->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(arg0);
+                }
+            }
+            x0 = (int64_t)(local_40);
+            if (&local_20 == x0) goto loc_18fdcf8;
+            if (x0 == 0) goto loc_18fdd04;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fdd00;
+        }
+        auto call_41_1 = sub_18f5e60(arg0);
+        x0 = (int64_t)(call_41_1);
+        loc_18fdd04:
+        return x0;
+        loc_18fdbb4:
+        x1 = 1;
+        goto loc_18fdbb8;
+        loc_18fdcf8:
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fdd00:
+        auto vcall_43_1 = ((auto(*)(...))(x8))(x0);
+        x0 = (int64_t)(vcall_43_1);
+        goto loc_18fdd04;
+        // 0x18fda10..0x18fdd88: 222 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 54 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x18fdd88 (524 bytes, 131 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18fdd88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x21 = 0, x23 = 0, x24 = 0;
@@ -6988,6 +10399,1437 @@ public:
         // 0x18fdd88..0x18fdf94: 131 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 33 basic blocks (4 unwind)
     }
 
+    // helper @ 0x18fdf94 (1024 bytes, 256 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fdf94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x19 = 0, x21 = 0, x24 = 0, x25 = 0, x27 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_20);
+        EA_Nimble_Base_Log_write2@plt(0, &local_20, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onAuthCode(const nimstl::string &, const nimstl::string &, const nimstl::string &, const Base::NimbleCppError &)", 606);
+        x21 = (int64_t)(arg3);
+        x24 = (int64_t)(arg2);
+        x25 = (int64_t)((arg0 + 0x50));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        std_recursive_mutex_lock@plt((arg0 + 120));
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x388));
+        x19 = (int64_t)((arg0 + 120));
+        if (x8 != 0) {
+            x0 = (int64_t)(*(int64_t*)((char*)(x8) + 0x40));
+            if (x0 != 0) {
+                x0->vfunc_9(/* sret_x8= */ &local_20);
+                auto v4_2 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
+                x2 = (int64_t)(((((local_20) & 1) == 0) ? ((uint64_t)(local_20) >> 1) : local_28));
+                x8 = (int64_t)(local_20);
+                x10 = (int64_t)(((uint64_t)(local_20) >> 1));
+                x11 = (int64_t)(*(uint8_t*)(arg1));
+                if (x2 == v4_2) {
+                    x1 = (int64_t)((((((int32_t)x11) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)));
+                    x9 = (int64_t)((&local_20 | 1));
+                    if ((((int32_t)x8) & 1) != 0) goto loc_18fe0e0;
+                    if (x2 == 0) goto loc_18fe150;
+                    x10 = (int64_t)((-x10));
+                    loc_18fe0a4: // loop header
+                    if (((int32_t)(*(uint8_t*)(x9))) == ((int32_t)(*(uint8_t*)(x1)))) {
+                        x1 = (int64_t)((x1 + 1));
+                        x9 = (int64_t)((x9 + 1));
+                        x10 = (int64_t)((x10 + 1));
+                        if (x10 != 0) goto loc_18fe0a4;
+                        x27 = 1;
+                        if ((((int32_t)x8) & 1) == 0) goto loc_18fe0d8;
+                        goto loc_18fe0f0;
+                    }
+                }
+                x27 = 0;
+                if ((((int32_t)x8) & 1) == 0) {
+                    loc_18fe0d8:
+                    if ((((int32_t)x27) & 1) != 0) goto loc_18fe150;
+                    goto loc_18fe0fc;
+                }
+                loc_18fe0f0:
+                operator_delete@plt(local_30);
+                if ((((int32_t)x27) & 1) != 0) goto loc_18fe150;
+            }
+        }
+        loc_18fe0fc:
+        arg0->vfunc_2(/* sret_x8= */ &local_20);
+        EA_Nimble_Base_Log_write2@plt(400, &local_20, "Received auth code for inactive authenticator %s", (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        loc_18fe2b8:
+        auto call_30_1 = std_recursive_mutex_unlock@plt(x19);
+        x0 = (int64_t)(call_30_1);
+        return x0;
+        loc_18fe0e0:
+        if (x2 != 0) {
+            auto call_16_1 = memcmp@plt();
+            x27 = (int64_t)((((int32_t)(call_16_1)) == 0));
+            goto loc_18fe0f0;
+        }
+        operator_delete@plt(local_30);
+        loc_18fe150:
+        auto v21_1 = (((((int32_t)(*(uint8_t*)(arg2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg2)) >> 1) : *(int64_t*)((char*)(arg2) + 0x8));
+        if (v21_1 != 0) {
+            arg0->vfunc_2(/* sret_x8= */ &local_20);
+            EA_Nimble_Base_Log_write2@plt(200, &local_20, "Received auth code for %s", (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)));
+            if (((local_20) & 1) != 0) {
+                operator_delete@plt(local_30);
+            }
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_20, arg2);
+            auto call_24_2 = EA_Nimble_Json_Value_operator@plt((*(int64_t*)((char*)(arg0) + 0x388) + 104), "code1");
+            EA_Nimble_Json_Value_operator@plt(call_24_2, &local_20);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_20);
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_20, arg3);
+            auto call_24_6 = EA_Nimble_Json_Value_operator@plt((*(int64_t*)((char*)(arg0) + 0x388) + 104), "code2");
+            EA_Nimble_Json_Value_operator@plt(call_24_6, &local_20);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_20);
+            sub_18fa810(arg0);
+            goto loc_18fe2b8;
+        }
+        arg0->vfunc_2(/* sret_x8= */ &local_20);
+        EA_Nimble_Base_NimbleCppError_getReason@plt(arg4, /* sret_x8= */ &local_8);
+        EA_Nimble_Base_Log_write2@plt(500, &local_20, "Auth code request for %s failed with error %s", (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), ((((local_8) & 1) == 0) ? (&local_8 | 1) : local_18));
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sub_18fda10(arg0, arg4, (*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40) != *(int64_t*)((char*)(arg0) + 0x298)));
+        goto loc_18fe2b8;
+        // 0x18fdf94..0x18fe394: 256 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 52 basic blocks (10 unwind)
+    }
+
+    // helper @ 0x18fe394 (6104 bytes, 1526 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18fe394(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x28 = 0;
+        int64_t local_10 = 0, local_100 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_88 = 0, local_98 = 0, local_a0 = 0, local_a8 = 0, local_b0 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_d8 = 0, local_e0 = 0, local_e8 = 0, local_f0 = 0, local_m30 = 0, local_m40 = 0, local_m48 = 0, local_m50 = 0, local_m58 = 0, local_m70 = 0, local_m78 = 0, local_m88 = 0, local_m90 = 0, local_m98 = 0, local_ma0 = 0, local_ma8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_m50);
+        EA_Nimble_Base_Log_write@plt(100, &local_m50, "processTokenResponse()");
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)((arg0 + 0x50));
+        x22 = (int64_t)(arg1);
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        std_recursive_mutex_lock@plt((arg0 + 120));
+        x19 = (int64_t)((arg0 + 120));
+        if (*(int64_t*)((char*)(arg0) + 0x388) != 0) {
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_m70, 0);
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_m88);
+            auto vcall_3_3 = arg1->vfunc_3();
+            sub_18eafdc(vcall_3_3, &local_m70, &local_m88);
+            x22 = (int64_t)(vcall_3_3);
+            if (*(int64_t*)((char*)(x22) + 0x18) != 200) goto loc_18ff438;
+            auto call_4_1 = sub_18ffb6c(arg0, &local_m70);
+            if (((call_4_1) & 1) == 0) goto loc_18ff438;
+            arg0->vfunc_2(/* sret_x8= */ &local_m50);
+            EA_Nimble_Base_Log_write@plt(200, &local_m50, "processTokenResponse(): Received access token.");
+            if (((local_m50) & 1) != 0) {
+                operator_delete@plt(local_m40);
+            }
+            x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0xf8));
+            x26 = (int64_t)(&local_a0);
+            if (x24 == 0) goto loc_18fe584;
+            x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x100));
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                do {
+                    uint64_t excl_10_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_10_1 + 1);
+                } while (0 != 0);
+            }
+            local_m30 = 0;
+            auto call_11_1 = operator_new@plt(48);
+            auto v11_2 = &vtable_std_function_func_std_bind_void_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_std_allocator_std_bind_void_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_shared_ptr_EA_Nimble_Nexus_NimbleCppJwtToken_void;
+            *(int64_t*)((char*)(call_11_1) + 0x18) = arg0;
+            *(int64_t*)((char*)(call_11_1) + 0x20) = x24;
+            *(int64_t*)((char*)(call_11_1) + 0x28) = x23;
+            local_m30 = (int64_t)(call_11_1);
+            *(int64_t*)(call_11_1) = v11_2;
+            *(__int128*)((char*)(call_11_1) + 0x8) = simd_insert_u64(0.0, 0, g_data_0x18fcf4c);
+            local_d8 = 10;
+            sub_19361b8(&local_d8, &local_m50, /* sret_x8= */ &local_m98);
+            sub_18f774c(arg0, &local_m98, 1);
+            x23 = (int64_t)(local_m90);
+            if (x23 == 0) goto loc_18fe60c;
+            x8 = (int64_t)((x23 + 8));
+            do {
+                uint64_t excl_13_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_13_1 - 1);
+                x9 = (int64_t)(excl_13_1);
+            } while (0 != 0);
+            goto loc_18fe5f0;
+        }
+        arg0->vfunc_2(/* sret_x8= */ &local_m50);
+        EA_Nimble_Base_Log_write@plt(400, &local_m50, "Ignoring token response for inactive request");
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        loc_18ff608:
+        auto call_196_1 = std_recursive_mutex_unlock@plt(x19);
+        x0 = (int64_t)(call_196_1);
+        return x0;
+        loc_18fe584:
+        auto v17_1 = &vtable_std_function_func_std_bind_void_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_allocator_std_bind_void_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_void;
+        local_m50 = (int64_t)(v17_1);
+        *(__int128*)((char*)(x26) + 0xc8) = simd_insert_u64(0.0, 0, g_data_0x18fd1f4);
+        local_m30 = (int64_t)(&local_m50);
+        local_d8 = 7;
+        sub_19361b8(&local_d8, &local_m50, /* sret_x8= */ &local_ma8);
+        sub_18f774c(arg0, &local_ma8, 1);
+        x23 = (int64_t)(local_ma0);
+        if (x23 != 0) {
+            x8 = (int64_t)((x23 + 8));
+            do {
+                uint64_t excl_19_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_19_1 - 1);
+                x9 = (int64_t)(excl_19_1);
+            } while (0 != 0);
+            loc_18fe5f0:
+            if (x9 == 0) {
+                x23->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x23);
+            }
+        }
+        loc_18fe60c:
+        x0 = (int64_t)(local_m30);
+        if (&local_m50 != x0) {
+            if (x0 == 0) goto loc_18fe638;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_18fe634;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_18fe634:
+        ((auto(*)(...))(x8))(x0);
+        loc_18fe638:
+        EA_Nimble_Tracking_Tracking_getComponent@plt();
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        auto call_27_2 = operator_new@plt(48);
+        local_m40 = (int64_t)(call_27_2);
+        *(uint8_t*)((char*)(call_27_2) + 0x20) = 101;
+        *(__int128*)(&local_m50) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_27_2) = *(__int128*)("com.ea.nimble.cpp.trackingservice");
+        *(__int128*)((char*)(call_27_2) + 0x10) = *(__int128*)((char*)("com.ea.nimble.cpp.trackingservice") + 0x10);
+        *(uint8_t*)((char*)(call_27_2) + 0x21) = 0;
+        sub_18f3ed8(&local_m50, /* sret_x8= */ &local_f0);
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x388));
+        x9 = (int64_t)(*(int32_t*)(*(int64_t*)((char*)(arg0) + 0x388)));
+        if (((int32_t)(*(int32_t*)(x8))) != 2) {
+            if (((int32_t)x9) != 1) goto loc_18ff400;
+            ((RtObject*)(*(int64_t*)((char*)(x8) + 0x40)))->vfunc_9(/* sret_x8= */ &local_m50);
+            auto call_31_2 = sub_5cc9b8((arg0 + 704), &local_d8, &local_m50);
+            x0 = (int64_t)(call_31_2);
+            x24 = (int64_t)((arg0 + 704));
+            if (*(int64_t*)(x0) != 0) goto loc_18fed78;
+            auto call_32_1 = operator_new@plt(56);
+            *(int64_t*)((call_32_1 + 0x20)) = 0;
+            *(int64_t*)((char*)((call_32_1 + 0x20)) + 0x8) = 0;
+            *(int64_t*)((char*)((call_32_1 + 0x20)) + 0x10) = 0;
+            int64_t prev_x0_32 = x0;
+            x0 = (int64_t)((call_32_1 + 0x20));
+            x23 = (int64_t)(call_32_1);
+            x25 = (int64_t)(prev_x0_32);
+            if (((local_m50) & 1) != 0) goto loc_18fe8c8;
+            *(int64_t*)((char*)(x0) + 0x10) = local_m40;
+            *(__int128*)(x0) = *(__int128*)(&local_m50);
+            goto loc_18fed3c;
+        }
+        ((RtObject*)(*(int64_t*)((char*)(x8) + 0x40)))->vfunc_9(/* sret_x8= */ &local_m50);
+        auto call_34_2 = sub_75770c((arg0 + 704), &local_m50);
+        x23 = (int64_t)(call_34_2);
+        x24 = (int64_t)((arg0 + 704));
+        if ((arg0 + 712) != x23) {
+            x9 = (int64_t)(*(int64_t*)((char*)(x23) + 0x8));
+            if (x9 != 0) {
+                do {
+                    x8 = (int64_t)(x9);
+                    x9 = (int64_t)(*(int64_t*)(x9));
+                } while (*(int64_t*)(x8) != 0);
+                goto loc_18fe788;
+            }
+            x8 = (int64_t)(*(int64_t*)((x23 + 0x10)));
+            x9 = (int64_t)((x23 + 0x10));
+            if (*(int64_t*)(x8) != x23) {
+                do {
+                    bool cond_39 = (*(int64_t*)(*(int64_t*)((*(int64_t*)(x9) + 0x10))) != *(int64_t*)(x9));
+                    x8 = (int64_t)(*(int64_t*)((*(int64_t*)(x9) + 0x10)));
+                    x9 = (int64_t)((*(int64_t*)(x9) + 0x10));
+                } while (cond_39);
+            }
+            loc_18fe788:
+            if (*(int64_t*)(x24) == x23) {
+                *(int64_t*)(x24) = x8;
+            }
+            *(int64_t*)((char*)(arg0) + 0x2d0) = (*(int64_t*)((char*)(arg0) + 0x2d0) - 1);
+            sub_6ab0c0(*(int64_t*)((char*)(arg0) + 0x2c8), x23);
+            if ((((int32_t)(*(uint8_t*)((char*)(x23) + 0x20))) & 1) != 0) {
+                operator_delete@plt(*(int64_t*)((char*)(x23) + 0x30));
+            }
+            operator_delete@plt(x23);
+        }
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        auto v47_1 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x40);
+        ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_8(/* sret_x8= */ &local_d8);
+        sub_695840("nexus_", &local_d8, /* sret_x8= */ &local_m50);
+        if (((local_d8) & 1) != 0) {
+            operator_delete@plt(local_e8);
+        }
+        local_e0 = 0;
+        local_e8 = 0;
+        local_d8 = (int64_t)(((char*)(&local_d8) + 8));
+        std_to_string@plt(80084, /* sret_x8= */ &local_c0);
+        local_a0 = 0;
+        local_a8 = 0;
+        local_a0 = 18;
+        local_b0 = 0;
+        *(uint16_t*)((char*)(x26) + 0x9) = 101;
+        *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("eventType");
+        auto call_49_2 = sub_5dc6b8(&local_d8, &local_88, &local_a0);
+        x23 = (int64_t)(*(int64_t*)(call_49_2));
+        x24 = (int64_t)(call_49_2);
+        if (x23 == 0) {
+            auto call_50_1 = operator_new@plt(80);
+            local_a8 = 0;
+            local_b0 = 0;
+            local_a0 = 0;
+            *(int64_t*)((char*)(call_50_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_50_1) + 0x48) = 0;
+            *(int64_t*)(call_50_1) = 0;
+            *(int64_t*)((char*)(call_50_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_50_1) + 0x20) = *(__int128*)(&local_a0);
+            *(int64_t*)((char*)(call_50_1) + 0x30) = local_b0;
+            *(int64_t*)((char*)(call_50_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_50_1) + 0x10) = local_88;
+            *(int64_t*)(x24) = call_50_1;
+            x8 = (int64_t)(*(int64_t*)(local_d8));
+            x23 = (int64_t)(call_50_1);
+            if (x8 != 0) {
+                local_d8 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_e0);
+            local_e8 = (int64_t)((local_e8 + 1));
+        }
+        x24 = (int64_t)((x23 + 0x38));
+        if ((((int32_t)(*(uint8_t*)(x24))) & 1) == 0) {
+            *(uint16_t*)(x24) = 0;
+        } else {
+            *(uint8_t*)(*(int64_t*)((char*)(x23) + 0x48)) = 0;
+            *(int64_t*)((char*)(x23) + 0x40) = 0;
+            if ((((int32_t)(*(uint8_t*)((char*)(x23) + 0x38))) & 1) != 0) {
+                operator_delete@plt(*(int64_t*)((char*)(x23) + 0x48));
+                *(int64_t*)((char*)(x23) + 0x38) = 0;
+            }
+        }
+        *(int64_t*)((char*)(x24) + 0x10) = local_d0;
+        *(__int128*)(x24) = *(__int128*)(&local_c0);
+        local_c8 = 0;
+        local_d0 = 0;
+        local_c0 = 0;
+        if (((local_a0) & 1) != 0) {
+            operator_delete@plt(local_b0);
+            if (((local_c0) & 1) != 0) {
+                operator_delete@plt(local_d0);
+            }
+        }
+        std_to_string@plt(15, /* sret_x8= */ &local_c0);
+        local_a0 = 0;
+        local_a8 = 0;
+        local_a0 = 18;
+        local_b0 = 0;
+        *(uint16_t*)((char*)(x26) + 0x9) = 49;
+        *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("keyType01");
+        auto call_65_2 = sub_5dc6b8(&local_d8, &local_88, &local_a0);
+        x23 = (int64_t)(*(int64_t*)(call_65_2));
+        x24 = (int64_t)(call_65_2);
+        if (x23 == 0) {
+            auto call_66_1 = operator_new@plt(80);
+            local_a8 = 0;
+            local_b0 = 0;
+            local_a0 = 0;
+            *(int64_t*)((char*)(call_66_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_66_1) + 0x48) = 0;
+            *(int64_t*)(call_66_1) = 0;
+            *(int64_t*)((char*)(call_66_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_66_1) + 0x20) = *(__int128*)(&local_a0);
+            *(int64_t*)((char*)(call_66_1) + 0x30) = local_b0;
+            *(int64_t*)((char*)(call_66_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_66_1) + 0x10) = local_88;
+            *(int64_t*)(x24) = call_66_1;
+            x8 = (int64_t)(*(int64_t*)(local_d8));
+            x23 = (int64_t)(call_66_1);
+            if (x8 != 0) {
+                local_d8 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_e0);
+            local_e8 = (int64_t)((local_e8 + 1));
+        }
+        x24 = (int64_t)((x23 + 0x38));
+        if ((((int32_t)(*(uint8_t*)(x24))) & 1) == 0) {
+            *(uint16_t*)(x24) = 0;
+        } else {
+            *(uint8_t*)(*(int64_t*)((char*)(x23) + 0x48)) = 0;
+            *(int64_t*)((char*)(x23) + 0x40) = 0;
+            if ((((int32_t)(*(uint8_t*)((char*)(x23) + 0x38))) & 1) != 0) {
+                operator_delete@plt(*(int64_t*)((char*)(x23) + 0x48));
+                *(int64_t*)((char*)(x23) + 0x38) = 0;
+            }
+        }
+        *(int64_t*)((char*)(x24) + 0x10) = local_d0;
+        *(__int128*)(x24) = *(__int128*)(&local_c0);
+        local_c8 = 0;
+        local_d0 = 0;
+        local_c0 = 0;
+        if (((local_a0) & 1) != 0) {
+            operator_delete@plt(local_b0);
+            if (((local_c0) & 1) != 0) {
+                operator_delete@plt(local_d0);
+            }
+        }
+        local_c0 = 0;
+        local_c8 = 0;
+        local_d0 = 0;
+        local_c0 = 20;
+        *(uint16_t*)((char*)(x26) + 0x29) = 12592;
+        *(int64_t*)((char*)(x26) + 0x21) = *(int64_t*)("keyValue01");
+        auto call_77_1 = sub_5dc6b8(&local_d8, &local_a0, &local_c0);
+        x23 = (int64_t)(*(int64_t*)(call_77_1));
+        x24 = (int64_t)(call_77_1);
+        if (x23 == 0) {
+            auto call_78_1 = operator_new@plt(80);
+            local_c8 = 0;
+            local_d0 = 0;
+            local_c0 = 0;
+            *(int64_t*)((char*)(call_78_1) + 0x40) = 0;
+            *(int64_t*)((char*)(call_78_1) + 0x48) = 0;
+            *(int64_t*)(call_78_1) = 0;
+            *(int64_t*)((char*)(call_78_1) + 0x8) = 0;
+            *(__int128*)((char*)(call_78_1) + 0x20) = *(__int128*)(&local_c0);
+            *(int64_t*)((char*)(call_78_1) + 0x30) = local_d0;
+            *(int64_t*)((char*)(call_78_1) + 0x38) = 0;
+            *(int64_t*)((char*)(call_78_1) + 0x10) = local_a0;
+            *(int64_t*)(x24) = call_78_1;
+            x8 = (int64_t)(*(int64_t*)(local_d8));
+            x23 = (int64_t)(call_78_1);
+            if (x8 != 0) {
+                local_d8 = (int64_t)(x8);
+            } else {
+            }
+            sub_5ad004(local_e0);
+            local_e8 = (int64_t)((local_e8 + 1));
+        }
+        x0 = (int64_t)((x23 + 56));
+        x8 = (int64_t)(&local_m50);
+        if (x0 != x8) {
+            sub_5afa28(x0, ((((local_m50) & 1) == 0) ? (x8 | 1) : local_m40), ((((local_m50) & 1) == 0) ? ((uint64_t)(local_m50) >> 1) : local_m48));
+        }
+        if (((local_c0) & 1) != 0) {
+            operator_delete@plt(local_d0);
+        }
+        local_40 = 0;
+        local_50 = 0;
+        auto call_86_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_86_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_86_1) + 0xf) = *(int64_t*)((char*)("SYNERGYTRACKING::CUSTOM") + 0xf);
+        *(__int128*)(call_86_1) = *(__int128*)("SYNERGYTRACKING::CUSTOM");
+        *(uint8_t*)((char*)(call_86_1) + 0x17) = 0;
+        EA_Nimble_Tracking_Tracking_logEvent@plt(&local_100, &local_40, &local_d8);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        if (local_f0 != 0) {
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_c0, 0);
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_a0, "logout");
+            auto call_89_3 = EA_Nimble_Json_Value_operator@plt(&local_c0, "core");
+            auto call_89_4 = EA_Nimble_Json_Value_operator@plt(call_89_3, "en");
+            EA_Nimble_Json_Value_operator@plt(call_89_4, &local_a0);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_a0);
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_a0, &local_m50);
+            auto call_89_8 = EA_Nimble_Json_Value_operator@plt(&local_c0, "type");
+            EA_Nimble_Json_Value_operator@plt(call_89_8, &local_a0);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_a0);
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_a0, "normal");
+            auto call_89_12 = EA_Nimble_Json_Value_operator@plt(&local_c0, "end_reason");
+            EA_Nimble_Json_Value_operator@plt(call_89_12, &local_a0);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_a0);
+            local_f0->vfunc_14(&local_c0, /* sret_x8= */ &local_30);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                do {
+                    uint64_t excl_91_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_91_1 - 1);
+                    x9 = (int64_t)(excl_91_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_c0);
+        }
+        sub_5afb78(&local_d8, local_e0);
+        if (((local_m50) & 1) == 0) {
+        } else {
+            loc_18ff3f8:
+            operator_delete@plt(local_m40);
+        }
+        loc_18ff400:
+        if (x23 != 0) {
+            x8 = (int64_t)((x23 + 8));
+            do {
+                uint64_t excl_167_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_167_1 - 1);
+                x9 = (int64_t)(excl_167_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x23->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x23);
+            }
+        }
+        loc_18ff438:
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x388));
+        if (((int32_t)(*(int32_t*)(x8))) == 5) {
+            if ((uint64_t)((*(int64_t*)((char*)(x22) + 0x18) - 400)) <= (uint64_t)(99)) {
+                arg0->vfunc_2(/* sret_x8= */ &local_m50);
+                EA_Nimble_Base_Log_write2@plt(200, &local_m50, "processTokenResponse(): Refresh access token request failed with status code %d. Rebooting authentication.", *(int32_t*)((char*)(x22) + 0x18));
+                if (((local_m50) & 1) != 0) {
+                    operator_delete@plt(local_m40);
+                }
+                sub_18f63f8(arg0);
+                goto loc_18ff5bc;
+            }
+        }
+        local_20 = (int64_t)(x8);
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x390));
+        if (x8 != 0) {
+            x8 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_177_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_177_1 + 1);
+            } while (0 != 0);
+        }
+        arg0->vfunc_37(&local_20, *(int64_t*)((char*)(x22) + 0x18), &local_m70, &local_m88);
+        if (x23 != 0) {
+            x8 = (int64_t)((x23 + 8));
+            loc_18ff4f0: // loop header
+            uint64_t excl_180_1 = *(volatile uint64_t*)(x8);
+            *(volatile uint64_t*)(x8) = (excl_180_1 - 1);
+            x9 = (int64_t)(excl_180_1);
+            if (0 != 0) goto loc_18ff4f0;
+            if (x9 == 0) {
+                x23->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x23);
+            }
+        }
+        auto call_183_1 = EA_Nimble_Base_NimbleCppError@plt(&local_m88);
+        if (((call_183_1) & 1) != 0) {
+            arg0->vfunc_2(/* sret_x8= */ &local_m50);
+            EA_Nimble_Base_NimbleCppError_getReason@plt(&local_m88, /* sret_x8= */ &local_d8);
+            EA_Nimble_Base_Log_write2@plt(500, &local_m50, "processTokenResponse(): %s", ((((local_d8) & 1) == 0) ? (&local_d8 | 1) : local_e8));
+            if (((local_d8) & 1) != 0) {
+                operator_delete@plt(local_e8);
+            }
+            if (((local_m50) & 1) != 0) {
+                operator_delete@plt(local_m40);
+            }
+            sub_18fda10(arg0, &local_m88, ((uint64_t)((*(int64_t*)((char*)(x22) + 0x18) - 400)) < (uint64_t)(100)));
+            goto loc_18ff5bc;
+        }
+        sub_18fd918(arg0);
+        loc_18ff5bc:
+        local_m88 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        x20 = (int64_t)(local_m78);
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            loc_18ff5d4: // loop header
+            uint64_t excl_192_1 = *(volatile uint64_t*)(x8);
+            *(volatile uint64_t*)(x8) = (excl_192_1 - 1);
+            x9 = (int64_t)(excl_192_1);
+            if (0 != 0) goto loc_18ff5d4;
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_m70);
+        goto loc_18ff608;
+        loc_18fe8c8:
+        x26 = (int64_t)(local_m48);
+        if ((uint64_t)(x26) < (uint64_t)(-16)) {
+            x1 = (int64_t)(local_m40);
+            if ((uint64_t)(x26) < (uint64_t)(23)) {
+                *(uint8_t*)((char*)(x23) + 0x20) = ((int32_t)((((int32_t)x26) << 1)));
+                x28 = (int64_t)((x23 + 33));
+                if (x26 != 0) goto loc_18fed28;
+                goto loc_18fed34;
+            }
+            local_8 = (int64_t)(((x26 + 16) & 0xfffffffffffffff0));
+            local_10 = (int64_t)(x1);
+            auto call_97_1 = operator_new@plt(((x26 + 16) & 0xfffffffffffffff0));
+            *(int64_t*)((char*)(x23) + 0x28) = x26;
+            *(int64_t*)((char*)(x23) + 0x30) = call_97_1;
+            *(int64_t*)((char*)(x23) + 0x20) = (local_8 | 1);
+            x1 = (int64_t)(local_10);
+            x28 = (int64_t)(call_97_1);
+            loc_18fed28:
+            memcpy@plt(x28, x1, x26);
+            loc_18fed34:
+            *(uint8_t*)((char*)(x28) + x26) = 0;
+            x26 = (int64_t)(&local_a0);
+            loc_18fed3c:
+            *(int64_t*)(x23) = 0;
+            *(int64_t*)((char*)(x23) + 0x8) = 0;
+            *(int64_t*)((char*)(x23) + 0x10) = local_d8;
+            *(int64_t*)(x25) = x23;
+            x8 = (int64_t)(*(int64_t*)(*(int64_t*)(x24)));
+            if (x8 != 0) {
+                *(int64_t*)(x24) = x8;
+                x23 = (int64_t)(*(int64_t*)(x25));
+            }
+            sub_5ad004(*(int64_t*)((char*)(arg0) + 0x2c8), x23);
+            *(int64_t*)((char*)(arg0) + 0x2d0) = (*(int64_t*)((char*)(arg0) + 0x2d0) + 1);
+            loc_18fed78:
+            x8 = (int64_t)(local_m50);
+            if (((((x8) & 1) == 0) ? ((uint64_t)(x8) >> 1) : local_m48) == 7) {
+                auto call_104_1 = memcmp@plt((((((int32_t)x8) & 1) == 0) ? (&local_m50 | 1) : local_m40), "NUCLEUS", 7);
+                if (((int32_t)(call_104_1)) == 0) {
+                    EA_Nimble_Json_Value_operator@plt((*(int64_t*)((char*)(arg0) + 0x388) + 104), "code2");
+                    EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_d8);
+                    x8 = (int64_t)(local_d8);
+                    if (((((x8) & 1) == 0) ? ((uint64_t)(x8) >> 1) : local_e0) == 0) goto loc_18ff640;
+                    EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_88);
+                    local_a0 = 0;
+                    local_a8 = 0;
+                    local_b0 = 0;
+                    auto call_106_2 = operator_new@plt(32);
+                    local_b0 = (int64_t)(call_106_2);
+                    *(__int128*)(&local_a0) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+                    *(__int128*)((char*)(call_106_2) + 0xe) = *(__int128*)((char*)("com.ea.nimble.cpp.nexusservice") + 0xe);
+                    *(__int128*)(call_106_2) = *(__int128*)("com.ea.nimble.cpp.nexusservice");
+                    *(uint8_t*)((char*)(call_106_2) + 0x1e) = 0;
+                    EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_a0, 0, /* sret_x8= */ &local_c0);
+                    if (((local_a0) & 1) != 0) {
+                        operator_delete@plt(local_b0);
+                    }
+                    local_a0 = 0;
+                    local_a8 = 0;
+                    local_b0 = 0;
+                    local_a0 = 38;
+                    *(__int128*)((char*)(x26) + 0x1) = *(__int128*)("nucleus_lnglv_token");
+                    *(int32_t*)((char*)(x26) + 0x11) = 0x6e656b;
+                    EA_Nimble_Base_Persistence_setValue@plt(&local_c0, &local_a0, &local_d8);
+                    if (((local_a0) & 1) != 0) {
+                        operator_delete@plt(local_b0);
+                    }
+                    EA_Nimble_Base_Persistence_synchronize@plt(&local_c0);
+                    *(int64_t*)(local_c8) = (*(int64_t*)(local_c8) - 1);
+                    x0 = (int64_t)(local_c8);
+                    if ((*(int64_t*)(x0) - 1) == 0) {
+                        x8 = (int64_t)(local_d0);
+                        if (x8 != 0) {
+                            ((auto(*)(...))(x8))(local_c0);
+                            x0 = (int64_t)(local_c8);
+                        }
+                        if (x0 != 0) {
+                            operator_delete@plt(x0);
+                        }
+                    }
+                    if (((int32_t)((((int32_t)(local_d8)) & 1))) != 0) {
+                        loc_18feee4: // loop header
+                        operator_delete@plt(local_e8);
+                    }
+                }
+            }
+            loc_18feeec: // loop header
+            auto v117_1 = *(int64_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40))) + 0x40);
+            ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x388)) + 0x40)))->vfunc_8(/* sret_x8= */ &local_c0);
+            sub_695840("nexus_", &local_c0, /* sret_x8= */ &local_d8);
+            if (((local_c0) & 1) != 0) {
+                operator_delete@plt(local_d0);
+            }
+            local_c8 = 0;
+            local_d0 = 0;
+            local_c0 = (int64_t)(((char*)(&local_c0) + 8));
+            std_to_string@plt(80083, /* sret_x8= */ &local_a0);
+            std::string sso_88 = "eventType";
+            auto call_119_2 = sub_5dc6b8(&local_c0, &local_m58, &sso_88);
+            x23 = (int64_t)(*(int64_t*)(call_119_2));
+            x24 = (int64_t)(call_119_2);
+            if (x23 == 0) {
+                auto call_120_1 = operator_new@plt(80);
+                local_88 = 0;
+                *(int64_t*)((char*)(call_120_1) + 0x40) = 0;
+                *(int64_t*)((char*)(call_120_1) + 0x48) = 0;
+                *(int64_t*)(call_120_1) = 0;
+                *(int64_t*)((char*)(call_120_1) + 0x8) = 0;
+                *(__int128*)((char*)(call_120_1) + 0x20) = *(__int128*)(&local_88);
+                *(int64_t*)((char*)(call_120_1) + 0x30) = local_98;
+                *(int64_t*)((char*)(call_120_1) + 0x38) = 0;
+                *(int64_t*)((char*)(call_120_1) + 0x10) = local_m58;
+                *(int64_t*)(x24) = call_120_1;
+                x8 = (int64_t)(*(int64_t*)(local_c0));
+                x23 = (int64_t)(call_120_1);
+                if (x8 != 0) {
+                    local_c0 = (int64_t)(x8);
+                } else {
+                }
+                sub_5ad004(local_c8);
+                local_d0 = (int64_t)((local_d0 + 1));
+            }
+            x24 = (int64_t)((x23 + 0x38));
+            if ((((int32_t)(*(uint8_t*)(x24))) & 1) == 0) {
+                *(uint16_t*)(x24) = 0;
+            } else {
+                *(uint8_t*)(*(int64_t*)((char*)(x23) + 0x48)) = 0;
+                *(int64_t*)((char*)(x23) + 0x40) = 0;
+                if ((((int32_t)(*(uint8_t*)((char*)(x23) + 0x38))) & 1) != 0) {
+                    operator_delete@plt(*(int64_t*)((char*)(x23) + 0x48));
+                    *(int64_t*)((char*)(x23) + 0x38) = 0;
+                }
+            }
+            *(int64_t*)((char*)(x24) + 0x10) = local_b0;
+            *(__int128*)(x24) = *(__int128*)(&local_a0);
+            local_a8 = 0;
+            local_b0 = 0;
+            local_a0 = 0;
+            if (((local_88) & 1) != 0) {
+                operator_delete@plt(local_98);
+                if (((local_a0) & 1) != 0) {
+                    operator_delete@plt(local_b0);
+                }
+            }
+            std_to_string@plt(15, /* sret_x8= */ &local_a0);
+            sso_88 = "keyType01";
+            auto call_131_2 = sub_5dc6b8(&local_c0, &local_m58, &sso_88);
+            x23 = (int64_t)(*(int64_t*)(call_131_2));
+            x24 = (int64_t)(call_131_2);
+            if (x23 == 0) {
+                auto call_132_1 = operator_new@plt(80);
+                local_88 = 0;
+                *(int64_t*)((char*)(call_132_1) + 0x40) = 0;
+                *(int64_t*)((char*)(call_132_1) + 0x48) = 0;
+                *(int64_t*)(call_132_1) = 0;
+                *(int64_t*)((char*)(call_132_1) + 0x8) = 0;
+                *(__int128*)((char*)(call_132_1) + 0x20) = *(__int128*)(&local_88);
+                *(int64_t*)((char*)(call_132_1) + 0x30) = local_98;
+                *(int64_t*)((char*)(call_132_1) + 0x38) = 0;
+                *(int64_t*)((char*)(call_132_1) + 0x10) = local_m58;
+                *(int64_t*)(x24) = call_132_1;
+                x8 = (int64_t)(*(int64_t*)(local_c0));
+                x23 = (int64_t)(call_132_1);
+                if (x8 != 0) {
+                    local_c0 = (int64_t)(x8);
+                } else {
+                }
+                sub_5ad004(local_c8);
+                local_d0 = (int64_t)((local_d0 + 1));
+            }
+            x24 = (int64_t)((x23 + 0x38));
+            if ((((int32_t)(*(uint8_t*)(x24))) & 1) == 0) {
+                *(uint16_t*)(x24) = 0;
+            } else {
+                *(uint8_t*)(*(int64_t*)((char*)(x23) + 0x48)) = 0;
+                *(int64_t*)((char*)(x23) + 0x40) = 0;
+                if ((((int32_t)(*(uint8_t*)((char*)(x23) + 0x38))) & 1) != 0) {
+                    operator_delete@plt(*(int64_t*)((char*)(x23) + 0x48));
+                    *(int64_t*)((char*)(x23) + 0x38) = 0;
+                }
+            }
+            *(int64_t*)((char*)(x24) + 0x10) = local_b0;
+            *(__int128*)(x24) = *(__int128*)(&local_a0);
+            local_a8 = 0;
+            local_b0 = 0;
+            local_a0 = 0;
+            if (((local_88) & 1) != 0) {
+                operator_delete@plt(local_98);
+                if (((local_a0) & 1) != 0) {
+                    operator_delete@plt(local_b0);
+                }
+            }
+            local_a0 = 0;
+            local_a8 = 0;
+            local_b0 = 0;
+            local_a0 = 20;
+            *(uint16_t*)((char*)(x26) + 0x9) = 12592;
+            *(int64_t*)((char*)(x26) + 0x1) = *(int64_t*)("keyValue01");
+            auto call_143_1 = sub_5dc6b8(&local_c0, &local_88, &local_a0);
+            x23 = (int64_t)(*(int64_t*)(call_143_1));
+            x24 = (int64_t)(call_143_1);
+            if (x23 == 0) {
+                auto call_144_1 = operator_new@plt(80);
+                local_a8 = 0;
+                local_b0 = 0;
+                local_a0 = 0;
+                *(int64_t*)((char*)(call_144_1) + 0x40) = 0;
+                *(int64_t*)((char*)(call_144_1) + 0x48) = 0;
+                *(int64_t*)(call_144_1) = 0;
+                *(int64_t*)((char*)(call_144_1) + 0x8) = 0;
+                *(__int128*)((char*)(call_144_1) + 0x20) = *(__int128*)(&local_a0);
+                *(int64_t*)((char*)(call_144_1) + 0x30) = local_b0;
+                *(int64_t*)((char*)(call_144_1) + 0x38) = 0;
+                *(int64_t*)((char*)(call_144_1) + 0x10) = local_88;
+                *(int64_t*)(x24) = call_144_1;
+                x8 = (int64_t)(*(int64_t*)(local_c0));
+                x23 = (int64_t)(call_144_1);
+                if (x8 != 0) {
+                    local_c0 = (int64_t)(x8);
+                } else {
+                }
+                sub_5ad004(local_c8);
+                local_d0 = (int64_t)((local_d0 + 1));
+            }
+            x0 = (int64_t)((x23 + 56));
+            x8 = (int64_t)(&local_d8);
+            if (x0 != x8) {
+                sub_5afa28(x0, ((((local_d8) & 1) == 0) ? (x8 | 1) : local_e8), ((((local_d8) & 1) == 0) ? ((uint64_t)(local_d8) >> 1) : local_e0));
+            }
+            if (((local_a0) & 1) != 0) {
+                operator_delete@plt(local_b0);
+            }
+            local_70 = 0;
+            local_80 = 0;
+            auto call_152_1 = operator_new@plt(32);
+            local_80 = (int64_t)(call_152_1);
+            *(__int128*)(&local_70) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+            *(int64_t*)((char*)(call_152_1) + 0xf) = *(int64_t*)((char*)("SYNERGYTRACKING::CUSTOM") + 0xf);
+            *(__int128*)(call_152_1) = *(__int128*)("SYNERGYTRACKING::CUSTOM");
+            *(uint8_t*)((char*)(call_152_1) + 0x17) = 0;
+            EA_Nimble_Tracking_Tracking_logEvent@plt(&local_100, &local_70, &local_c0);
+            if (((local_70) & 1) != 0) {
+                operator_delete@plt(local_80);
+            }
+            if (local_f0 != 0) {
+                EA_Nimble_Json_Value_Value_ctor@plt(&local_a0, 0);
+                EA_Nimble_Json_Value_Value_ctor@plt(&local_88, "login");
+                auto call_155_3 = EA_Nimble_Json_Value_operator@plt(&local_a0, "core");
+                auto call_155_4 = EA_Nimble_Json_Value_operator@plt(call_155_3, "en");
+                EA_Nimble_Json_Value_operator@plt(call_155_4, &local_88);
+                EA_Nimble_Json_Value_Value_dtor@plt(&local_88);
+                EA_Nimble_Json_Value_Value_ctor@plt(&local_88, &local_d8);
+                auto call_155_8 = EA_Nimble_Json_Value_operator@plt(&local_a0, "type");
+                EA_Nimble_Json_Value_operator@plt(call_155_8, &local_88);
+                EA_Nimble_Json_Value_Value_dtor@plt(&local_88);
+                EA_Nimble_Json_Value_Value_ctor@plt(&local_88, "success");
+                auto call_155_12 = EA_Nimble_Json_Value_operator@plt(&local_a0, "status");
+                EA_Nimble_Json_Value_operator@plt(call_155_12, &local_88);
+                EA_Nimble_Json_Value_Value_dtor@plt(&local_88);
+                local_f0->vfunc_14(&local_a0, /* sret_x8= */ &local_60);
+                if (x23 != 0) {
+                    x8 = (int64_t)((x23 + 8));
+                    loc_18ff3a0: // loop header
+                    uint64_t excl_157_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_157_1 - 1);
+                    x9 = (int64_t)(excl_157_1);
+                    if (0 != 0) goto loc_18ff3a0;
+                    if (x9 == 0) {
+                        x23->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x23);
+                    }
+                }
+                EA_Nimble_Json_Value_Value_dtor@plt(&local_a0);
+            }
+            sub_5afb78(&local_c0, local_c8);
+            if (((local_d8) & 1) != 0) {
+                operator_delete@plt(local_e8);
+            }
+            if (((local_m50) & 1) == 0) goto loc_18ff400;
+            goto loc_18ff3f8;
+        }
+        throw_length_error_0x5ac64c();
+        loc_18ff640:
+        if (((int32_t)((((int32_t)x8) & 1))) != 0) goto loc_18feee4;
+        goto loc_18feeec;
+        // 0x18fe394..0x18ffb6c: 1526 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 23 stack-frame save/restore/adjust; 352 basic blocks (55 unwind)
+    }
+
+    // helper @ 0x18ffb6c (216 bytes, 54 instructions, role=helper_d3, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ffb6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ sp);
+        EA_Nimble_Base_Log_write2@plt(0, sp, "%s [Line %d] called...", "bool EA::Nimble::Nexus::NimbleCppNexusServiceImpl::updateToken(const Json::Value &)", 1886);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto call_2_1 = sub_18ec05c((arg0 + 160), arg1);
+        if (((call_2_1) & 1) != 0) {
+            sub_190a090(arg0);
+            sub_18f9434(arg0);
+            x0 = 1;
+        } else {
+            x0 = 0;
+        }
+        return x0;
+        // 0x18ffb6c..0x18ffc44: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x18ffc44 (3268 bytes, 817 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_18ffc44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x3 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
+        int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_80 = 0, local_88 = 0, local_90 = 0, local_98 = 0, local_a8 = 0, local_b0 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_d8 = 0, local_e0 = 0, local_e8 = 0, local_f0 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_e0);
+        EA_Nimble_Base_Log_write2@plt(0, &local_e0, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onTokenInfo(Base::NimbleCppHttpClient &)", 850);
+        x19 = (int64_t)(arg1);
+        x21 = (int64_t)((arg0 + 0x50));
+        x24 = (int64_t)(__tp_idr_el0());
+        x26 = (int64_t)(arg0);
+        if (((local_e0) & 1) != 0) {
+            operator_delete@plt(local_f0);
+        }
+        std_recursive_mutex_lock@plt((arg0 + 120));
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_c8);
+        auto vcall_2_3 = arg1->vfunc_3();
+        auto call_2_4 = EA_Nimble_Base_NimbleCppError@plt((vcall_2_3 + 88));
+        x19 = (int64_t)(vcall_2_3);
+        x20 = (int64_t)((arg0 + 120));
+        if (((call_2_4) & 1) != 0) {
+            x8 = (int64_t)(*(int64_t*)((char*)(x19) + 0x68));
+            x9 = (int64_t)(*(int64_t*)((char*)(x19) + 0x60));
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                do {
+                    uint64_t excl_5_1 = *(volatile uint64_t*)(x10);
+                    *(volatile uint64_t*)(x10) = (excl_5_1 + 1);
+                } while (0 != 0);
+            }
+            local_d0 = (int64_t)(x9);
+            local_d8 = (int64_t)(x8);
+            if (x19 == 0) goto loc_190057c;
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_8_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_8_1 - 1);
+                x9 = (int64_t)(excl_8_1);
+            } while (0 != 0);
+            if (x9 != 0) goto loc_190057c;
+            x19->vfunc_2();
+            std_shared_weak_count_release_weak@plt(x19);
+            goto loc_190057c;
+        }
+        x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x18));
+        if (x0 == 200) {
+            local_b0 = 0;
+            local_c0 = 0;
+            int64_t prev_x19_12 = x19;
+            x19 = (int64_t)(*(int64_t*)((char*)(x19) + 0x48));
+            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(prev_x19_12) + 0x48)) + 0x50));
+            if ((uint64_t)(*(int64_t*)((char*)(x19) + 0x50)) >= (uint64_t)(-16)) goto loc_1900684;
+            if ((uint64_t)(x22) >= (uint64_t)(23)) goto loc_18ffef4;
+            local_b0 = (int64_t)(((int32_t)((((int32_t)x22) << 1))));
+            x23 = (int64_t)((&local_b0 | 1));
+            if (x22 != 0) goto loc_18fff1c;
+            goto loc_18fff2c;
+        }
+        if ((uint64_t)((x0 - 400)) <= (uint64_t)(99)) {
+            arg0->vfunc_2(/* sret_x8= */ &local_e0);
+            EA_Nimble_Base_Log_write2@plt(200, &local_e0, "onTokenInfo(): TokenInfo request failed with status code %d. Rebooting authentication.", *(int32_t*)((char*)(x19) + 0x18));
+            if (((local_e0) & 1) != 0) {
+                operator_delete@plt(local_f0);
+            }
+            sub_18f63f8(arg0);
+            goto loc_1900604;
+        }
+        std_to_string@plt(/* sret_x8= */ &local_98);
+        auto call_20_2 = sub_757acc(&local_98, 0, "TokenInfo failed with status code: ", 35);
+        local_c0 = (int64_t)(*(int64_t*)((char*)(call_20_2) + 0x10));
+        *(__int128*)(&local_b0) = *(__int128*)(call_20_2);
+        *(int64_t*)((char*)(call_20_2) + 0x8) = 0;
+        *(int64_t*)((char*)(call_20_2) + 0x10) = 0;
+        *(int64_t*)(call_20_2) = 0;
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_e0, 0, g_data_0x26102f0, 102, &local_b0);
+        x8 = (int64_t)(local_f0);
+        x9 = (int64_t)(local_e8);
+        if (x8 != 0) {
+            x10 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_22_1 = *(volatile uint64_t*)(x10);
+                *(volatile uint64_t*)(x10) = (excl_22_1 + 1);
+            } while (0 != 0);
+        }
+        local_d0 = (int64_t)(x9);
+        local_d8 = (int64_t)(x8);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_25_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_25_1 - 1);
+                x9 = (int64_t)(excl_25_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        local_e0 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_30_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_30_1 - 1);
+                x9 = (int64_t)(excl_30_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        if (((local_b0) & 1) != 0) {
+            operator_delete@plt(local_c0);
+        }
+        if (((local_98) & 1) != 0) {
+            x0 = (int64_t)(local_a8);
+            loc_1900578:
+            operator_delete@plt(x0);
+        }
+        loc_190057c:
+        auto call_115_1 = EA_Nimble_Base_NimbleCppError@plt(&local_c8);
+        if (((call_115_1) & 1) != 0) {
+            x21->vfunc_2(/* sret_x8= */ &local_e0);
+            EA_Nimble_Base_NimbleCppError_getReason@plt(&local_c8, /* sret_x8= */ &local_b0);
+            EA_Nimble_Base_Log_write2@plt(500, &local_e0, "onTokenInfo(): %s", ((((local_b0) & 1) == 0) ? (&local_b0 | 1) : local_c0));
+            x19 = (int64_t)(&local_b0);
+            if (((local_b0) & 1) != 0) {
+                operator_delete@plt(local_c0);
+            }
+            if (((local_e0) & 1) != 0) {
+                operator_delete@plt(local_f0);
+            }
+            sub_18fda10(x26, &local_c8, 0);
+        }
+        loc_1900604:
+        local_c8 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_123_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_123_1 - 1);
+                x9 = (int64_t)(excl_123_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        auto call_126_1 = std_recursive_mutex_unlock@plt(x20);
+        x0 = (int64_t)(call_126_1);
+        return x0;
+        loc_18ffef4:
+        auto call_37_1 = operator_new@plt(((x22 + 16) & 0xfffffffffffffff0));
+        local_b0 = (int64_t)((((x22 + 16) & 0xfffffffffffffff0) | 1));
+        x23 = (int64_t)(call_37_1);
+        loc_18fff1c:
+        memcpy@plt(x23, x19, x22);
+        loc_18fff2c:
+        *(uint8_t*)((char*)(x23) + x22) = 0;
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_98, 0);
+        EA_Nimble_Json_Reader_Reader_ctor@plt(&local_e0);
+        auto call_39_3 = EA_Nimble_Json_Reader_parse@plt(&local_e0, &local_b0, &local_98, 1);
+        if (((call_39_3) & 1) != 0) {
+            auto call_40_1 = EA_Nimble_Json_Value_isMember@plt(&local_98, "persona_id");
+            if (((call_40_1) & 1) != 0) {
+                auto call_41_1 = EA_Nimble_Json_Value_isMember@plt(&local_98, "authenticators");
+                if (((call_41_1) & 1) != 0) {
+                    EA_Nimble_Json_Value_operator@plt(&local_98, "persona_id");
+                    EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_80);
+                    x22 = (int64_t)((arg0 + 928));
+                    if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x3a0))) & 1) != 0) goto loc_19000b4;
+                    *(uint16_t*)(x22) = 0;
+                    goto loc_19000d4;
+                }
+            }
+        }
+        local_60 = 0;
+        local_68 = 0;
+        local_70 = 0;
+        auto call_44_1 = operator_new@plt(48);
+        local_70 = (int64_t)(call_44_1);
+        *(uint8_t*)((char*)(call_44_1) + 0x20) = 0;
+        *(__int128*)(&local_60) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_44_1) = *(__int128*)("TokenInfo: Invalid json response");
+        *(__int128*)((char*)(call_44_1) + 0x10) = *(__int128*)((char*)("TokenInfo: Invalid json response") + 0x10);
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_80, 0, g_data_0x26102f0, 102, &local_60);
+        x8 = (int64_t)(local_90);
+        x9 = (int64_t)(local_88);
+        if (x8 != 0) {
+            x10 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_46_1 = *(volatile uint64_t*)(x10);
+                *(volatile uint64_t*)(x10) = (excl_46_1 + 1);
+            } while (0 != 0);
+        }
+        local_d0 = (int64_t)(x9);
+        local_d8 = (int64_t)(x8);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_49_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_49_1 - 1);
+                x9 = (int64_t)(excl_49_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        local_80 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            loc_1900074: // loop header
+            uint64_t excl_54_1 = *(volatile uint64_t*)(x8);
+            *(volatile uint64_t*)(x8) = (excl_54_1 - 1);
+            x9 = (int64_t)(excl_54_1);
+            if (0 != 0) goto loc_1900074;
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        if (((local_60) & 1) != 0) {
+            operator_delete@plt(local_70);
+        }
+        loc_190055c:
+        sub_18eb820(&local_e0);
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_98);
+        if (((local_b0) & 1) != 0) {
+            x0 = (int64_t)(local_c0);
+            goto loc_1900578;
+        }
+        goto loc_190057c;
+        loc_19000b4:
+        *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x3b0)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x3a8) = 0;
+        if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x3a0))) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x3b0));
+            *(int64_t*)((char*)(arg0) + 0x3a0) = 0;
+        }
+        loc_19000d4:
+        *(int64_t*)((char*)(x22) + 0x10) = local_90;
+        *(__int128*)(x22) = *(__int128*)(&local_80);
+        EA_Nimble_Json_Value_operator@plt(&local_98, "telemetry_id");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_80);
+        x19 = (int64_t)((arg0 + 752));
+        if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x2f0))) & 1) == 0) {
+            *(uint16_t*)(x19) = 0;
+        } else {
+            *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x300)) = 0;
+            *(int64_t*)((char*)(arg0) + 0x2f8) = 0;
+            if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x2f0))) & 1) != 0) {
+                operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x300));
+                *(int64_t*)((char*)(arg0) + 0x2f0) = 0;
+            }
+        }
+        *(int64_t*)((char*)(x19) + 0x10) = local_90;
+        *(__int128*)(x19) = *(__int128*)(&local_80);
+        sub_5c95e4((arg0 + 704), *(int64_t*)((char*)(arg0) + 0x2c8));
+        *(int64_t*)((char*)(arg0) + 0x2c0) = (arg0 + 712);
+        *(int64_t*)((char*)(arg0) + 0x2d0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x2c8) = 0;
+        sub_5afb78((arg0 + 728), *(int64_t*)((char*)(arg0) + 0x2e0));
+        *(int64_t*)((char*)(arg0) + 0x2d8) = (arg0 + 736);
+        *(int64_t*)((char*)(arg0) + 0x2e8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x2e0) = 0;
+        auto call_65_3 = EA_Nimble_Json_Value_operator@plt(&local_98, "authenticators");
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_80, call_65_3);
+        local_20 = (int64_t)((&local_48 | 1));
+        local_28 = (int64_t)((&local_60 | 1));
+        x19 = (int64_t)((arg0 + 736));
+        x22 = (int64_t)((arg0 + 704));
+        x23 = (int64_t)((arg0 + 728));
+        x24 = 0;
+        x25 = (int64_t)(&local_60);
+        loc_19001c8:
+        auto call_67_1 = EA_Nimble_Json_Value_size@plt(&local_80);
+        if ((uint64_t)(((int32_t)x24)) < (uint64_t)(((int32_t)(call_67_1)))) {
+            auto call_68_1 = EA_Nimble_Json_Value_operator@plt(&local_80, ((int32_t)x24));
+            EA_Nimble_Json_Value_operator@plt(call_68_1, "authenticator_type");
+            EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_60);
+            EA_Nimble_Json_Value_operator@plt(call_68_1, "authenticator_pid_id");
+            EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_48);
+            auto call_68_6 = sub_6a9bf4(x23, &local_48);
+            x0 = (int64_t)(call_68_6);
+            x19 = (int64_t)(call_68_1);
+            if (x0 != x25) {
+                sub_5afa28(x0, ((((local_60) & 1) == 0) ? local_28 : local_70), ((((local_60) & 1) == 0) ? ((uint64_t)(local_60) >> 1) : local_68));
+            }
+            auto call_70_1 = sub_6a9bf4(x23, &local_60);
+            x0 = (int64_t)(call_70_1);
+            if (x0 != &local_48) {
+                sub_5afa28(x0, ((((local_48) & 1) == 0) ? local_20 : local_58), ((((local_48) & 1) == 0) ? ((uint64_t)(local_48) >> 1) : local_50));
+            }
+            auto call_72_1 = sub_5cc9b8(x22, &local_30, &local_60);
+            x0 = (int64_t)(call_72_1);
+            if (*(int64_t*)(x0) != 0) {
+                if (((local_48) & 1) != 0) {
+                    loc_19002a0: // loop header
+                    operator_delete@plt(local_58);
+                }
+                loc_19002a8: // loop header
+                if (((local_60) & 1) == 0) goto loc_19001c4;
+                operator_delete@plt(local_70);
+                goto loc_19001c4;
+            }
+            auto call_77_1 = operator_new@plt(56);
+            *(int64_t*)((call_77_1 + 0x20)) = 0;
+            *(int64_t*)((char*)((call_77_1 + 0x20)) + 0x8) = 0;
+            *(int64_t*)((char*)((call_77_1 + 0x20)) + 0x10) = 0;
+            int64_t prev_x0_77 = x0;
+            x0 = (int64_t)((call_77_1 + 0x20));
+            x27 = (int64_t)(call_77_1);
+            x28 = (int64_t)(prev_x0_77);
+            if (((local_60) & 1) == 0) {
+                *(int64_t*)((char*)(x0) + 0x10) = local_70;
+                *(__int128*)(x0) = *(__int128*)(&local_60);
+            } else {
+                if ((uint64_t)(x19) >= (uint64_t)(-16)) goto loc_190068c;
+                if ((uint64_t)(x19) < (uint64_t)(23)) {
+                    *(uint8_t*)((char*)(x27) + 0x20) = ((int32_t)((((int32_t)x19) << 1)));
+                    x26 = (int64_t)((x27 + 33));
+                    if (x19 != 0) goto loc_1900340;
+                    goto loc_1900350;
+                }
+                auto call_83_1 = operator_new@plt(((x19 + 16) & 0xfffffffffffffff0));
+                *(int64_t*)((char*)(x27) + 0x28) = x19;
+                *(int64_t*)((char*)(x27) + 0x30) = call_83_1;
+                *(int64_t*)((char*)(x27) + 0x20) = (((x19 + 16) & 0xfffffffffffffff0) | 1);
+                x20 = (int64_t)(((x19 + 16) & 0xfffffffffffffff0));
+                x26 = (int64_t)(call_83_1);
+                loc_1900340:
+                memcpy@plt(x26, x25, x19);
+                loc_1900350:
+                *(uint8_t*)((char*)(x26) + x19) = 0;
+                x25 = (int64_t)(&local_60);
+            }
+            *(int64_t*)(x27) = 0;
+            *(int64_t*)((char*)(x27) + 0x8) = 0;
+            *(int64_t*)((char*)(x27) + 0x10) = local_30;
+            *(int64_t*)(x28) = x27;
+            x8 = (int64_t)(*(int64_t*)(*(int64_t*)(x22)));
+            if (x8 != 0) {
+                *(int64_t*)(x22) = x8;
+                x27 = (int64_t)(*(int64_t*)(x28));
+            }
+            sub_5ad004(*(int64_t*)((char*)(x26) + 0x2c8), x27);
+            *(int64_t*)((char*)(x26) + 0x2d0) = (*(int64_t*)((char*)(x26) + 0x2d0) + 1);
+            if (((local_48) & 1) != 0) goto loc_19002a0;
+            goto loc_19002a8;
+        }
+        x21->vfunc_2(/* sret_x8= */ &local_60);
+        if ((((int32_t)(*(uint8_t*)(x23))) & 1) == 0) {
+            x3 = (int64_t)((x23 + 1));
+        } else {
+            x3 = (int64_t)(*(int64_t*)((char*)(x26) + 0x3b0));
+        }
+        EA_Nimble_Base_Log_write2@plt(100, &local_60, "onTokenInfo(): Persona ID = %s | Authenticators = %d", x3, *(int64_t*)((char*)(x26) + 0x2d0));
+        if (((local_60) & 1) != 0) {
+            operator_delete@plt(local_70);
+        }
+        auto call_95_1 = EA_Nimble_Json_Value_operator@plt(&local_98, "stopProcess");
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_60, call_95_1);
+        auto call_95_3 = EA_Nimble_Json_Value_isString@plt(&local_60);
+        if (((call_95_3) & 1) != 0) {
+            EA_Nimble_Json_Value_asString@plt(&local_60, /* sret_x8= */ &local_30);
+            x20 = (int64_t)(local_30);
+            x22 = (int64_t)("false");
+            if (((((x20) & 1) == 0) ? ((uint64_t)(x20) >> 1) : local_38) == 2) {
+                auto v97_1 = ((((int32_t)(*(uint16_t*)((((((int32_t)x20) & 1) == 0) ? (&local_30 | 1) : local_40)))) == 20047) ? "true" : x22);
+                x22 = (int64_t)(v97_1);
+            }
+            local_48 = 0;
+            local_50 = 0;
+            local_58 = 0;
+            auto call_98_1 = strlen@plt(x22);
+            x0 = (int64_t)(call_98_1);
+            if ((uint64_t)(x0) >= (uint64_t)(-16)) goto loc_1900690;
+            x19 = (int64_t)(x0);
+            x25 = (int64_t)(x23);
+            if ((uint64_t)(x19) < (uint64_t)(23)) {
+                local_48 = (int64_t)(((int32_t)((((int32_t)x19) << 1))));
+                x23 = (int64_t)((&local_48 | 1));
+                if (x19 != 0) goto loc_19004e0;
+                goto loc_19004f0;
+            }
+            auto call_102_1 = operator_new@plt(((x19 + 16) & 0xfffffffffffffff0));
+            local_48 = (int64_t)((((x19 + 16) & 0xfffffffffffffff0) | 1));
+            x23 = (int64_t)(call_102_1);
+            x24 = (int64_t)(((x19 + 16) & 0xfffffffffffffff0));
+            loc_19004e0:
+            memcpy@plt(x23, x22, x19);
+            loc_19004f0:
+            *(uint8_t*)((char*)(x23) + x19) = 0;
+            if ((((int32_t)x20) & 1) != 0) {
+                operator_delete@plt(local_40);
+            }
+            sub_18f8d60(x26, &local_48);
+            x23 = (int64_t)(x25);
+            if (((local_48) & 1) != 0) {
+                operator_delete@plt(local_58);
+            }
+        }
+        x8 = (int64_t)(*(uint8_t*)(x23));
+        if (((x8) & 1) == 0) {
+            x8 = (int64_t)(((uint64_t)(x8) >> 1));
+        } else {
+            x8 = (int64_t)(*(int64_t*)((char*)(x26) + 0x3a8));
+        }
+        *(uint8_t*)((char*)(x26) + 0x398) = ((int32_t)((x8 != 0)));
+        sub_18fd918(x26);
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_60);
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_80);
+        goto loc_190055c;
+        loc_19001c4: // loop header
+        x24 = (int64_t)((((int32_t)x24) + 1));
+        goto loc_19001c8;
+        loc_1900684:
+        throw_length_error_0x5ac64c(&local_b0);
+        loc_190068c:
+        throw_length_error_0x5ac64c();
+        loc_1900690:
+        throw_length_error_0x5ac64c(&local_48);
+        // 0x18ffc44..0x1900908: 817 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 46 stack-frame save/restore/adjust; 198 basic blocks (29 unwind)
+    }
+
+    // helper @ 0x19012f4 (1156 bytes, 289 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_19012f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_m20 = 0, local_m28 = 0, local_m38 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_30);
+        EA_Nimble_Base_Log_write2@plt(0, &local_30, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onPersona(Base::NimbleCppHttpClient &, EA::Nimble::Nexus::NimbleCppNexusService::PersonaCallback)", 969);
+        x20 = (int64_t)(arg0);
+        x22 = (int64_t)((arg0 + 0x50));
+        x23 = (int64_t)(arg1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        std_recursive_mutex_lock@plt((arg0 + 120));
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_m20, 0);
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_m38);
+        auto vcall_2_4 = arg1->vfunc_3();
+        sub_18eafdc(vcall_2_4, &local_m20, &local_m38);
+        auto call_2_6 = EA_Nimble_Base_NimbleCppError@plt(&local_m38);
+        x19 = (int64_t)((arg0 + 120));
+        x23 = (int64_t)(vcall_2_4);
+        if (((call_2_6) & 1) == 0) {
+            if (*(int64_t*)((char*)(x23) + 0x18) == 200) {
+                sub_18f5978(&local_30);
+                auto call_4_2 = EA_Nimble_Json_Value_operator@plt(&local_m20, "persona");
+                auto call_4_3 = sub_190192c(call_4_2, call_4_2, &local_30);
+                if (((call_4_3) & 1) != 0) {
+                    sub_1902034((arg0 + 264), &local_30);
+                    sub_1902238(arg0);
+                    arg0->vfunc_2(/* sret_x8= */ &local_18);
+                    EA_Nimble_Base_Log_write@plt(100, &local_18, "Successfully received persona");
+                    if (((local_18) & 1) == 0) goto loc_1901540;
+                    x0 = (int64_t)(local_28);
+                    goto loc_190153c;
+                }
+                local_0 = 0;
+                local_10 = 0;
+                auto call_7_1 = operator_new@plt(48);
+                local_10 = (int64_t)(call_7_1);
+                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b9aab0: i32x4={49, 0, 39, 0} */;
+                *(int64_t*)((char*)(call_7_1) + 0x1f) = *(int64_t*)((char*)("Persona: Unable to parse json response.") + 0x1f);
+                *(__int128*)(call_7_1) = *(__int128*)("Persona: Unable to parse json response.");
+                *(__int128*)((char*)(call_7_1) + 0x10) = *(__int128*)((char*)("Persona: Unable to parse json response.") + 0x10);
+                *(uint8_t*)((char*)(call_7_1) + 0x27) = 0;
+                EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_18, 0, g_data_0x26102f0, 102, sp);
+                x8 = (int64_t)(local_28);
+                x9 = (int64_t)(local_20);
+                if (x8 != 0) {
+                    x10 = (int64_t)((x8 + 8));
+                    do {
+                        uint64_t excl_9_1 = *(volatile uint64_t*)(x10);
+                        *(volatile uint64_t*)(x10) = (excl_9_1 + 1);
+                    } while (0 != 0);
+                }
+                local_m28 = (int64_t)(x8);
+                x23 = (int64_t)(local_m28);
+                if (x23 != 0) {
+                    x8 = (int64_t)((x23 + 8));
+                    do {
+                        uint64_t excl_12_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_12_1 - 1);
+                        x9 = (int64_t)(excl_12_1);
+                    } while (0 != 0);
+                    if (x9 == 0) {
+                        x23->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x23);
+                    }
+                }
+                local_18 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+                if (x23 != 0) {
+                    x8 = (int64_t)((x23 + 8));
+                    do {
+                        uint64_t excl_17_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_17_1 - 1);
+                        x9 = (int64_t)(excl_17_1);
+                    } while (0 != 0);
+                    if (x9 == 0) {
+                        x23->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x23);
+                    }
+                }
+                if (((local_0) & 1) != 0) {
+                    x0 = (int64_t)(local_10);
+                    loc_190153c:
+                    operator_delete@plt(x0);
+                }
+                loc_1901540:
+                sub_18f5b2c(&local_30);
+            }
+        }
+        auto call_24_1 = EA_Nimble_Base_NimbleCppError@plt(&local_m38);
+        if (((call_24_1) & 1) != 0) {
+            arg0->vfunc_2(/* sret_x8= */ &local_30);
+            EA_Nimble_Base_NimbleCppError_getReason@plt(&local_m38, /* sret_x8= */ &local_18);
+            EA_Nimble_Base_Log_write2@plt(500, &local_30, "onPersona(): %s", ((((local_18) & 1) == 0) ? (&local_18 | 1) : local_28));
+            if (((local_18) & 1) != 0) {
+                operator_delete@plt(local_28);
+            }
+            if (((local_30) & 1) != 0) {
+                operator_delete@plt(local_40);
+            }
+        }
+        x0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        if (x0 != 0) {
+            x0->vfunc_6((arg0 + 8), (arg0 + 264), &local_m38);
+        }
+        local_m38 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        x20 = (int64_t)(local_m28);
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_33_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_33_1 - 1);
+                x9 = (int64_t)(excl_33_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_m20);
+        auto call_36_2 = std_recursive_mutex_unlock@plt(x19);
+        x0 = (int64_t)(call_36_2);
+        return x0;
+        // 0x19012f4..0x1901778: 289 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 67 basic blocks (11 unwind)
+    }
+
     // helper @ 0x1901778 (428 bytes, 107 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_1901778(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -7054,7 +11896,14 @@ public:
         // 0x1901778..0x1901924: 107 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (2 unwind)
     }
 
-    // helper @ 0x190192c (1800 bytes, 450 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x1901924 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_4_0x1901924(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_12_0x1900908((this - 8));
+        // 0x1901924..0x190192c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x190192c (1800 bytes, 450 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_190192c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x22 = 0;
@@ -7339,6 +12188,732 @@ public:
         // 0x190192c..0x1902034: 450 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 78 basic blocks (0 unwind)
     }
 
+    // helper @ 0x1902034 (516 bytes, 129 instructions, role=helper_d2, classCallers=9)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_1902034(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        if (arg0 != arg1) {
+            auto v1_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
+            sub_5afa28(arg0, (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), v1_1);
+            auto v1_3 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x18))) & 1) == 0) ? (arg1 + 25) : *(int64_t*)((char*)(arg1) + 0x28));
+            auto v1_4 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x18))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x18)) >> 1) : *(int64_t*)((char*)(arg1) + 0x20));
+            sub_5afa28((arg0 + 24), v1_3, v1_4);
+            auto v1_6 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x30))) & 1) == 0) ? (arg1 + 49) : *(int64_t*)((char*)(arg1) + 0x40));
+            auto v1_7 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x30))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x30)) >> 1) : *(int64_t*)((char*)(arg1) + 0x38));
+            sub_5afa28((arg0 + 48), v1_6, v1_7);
+            auto v1_9 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x48))) & 1) == 0) ? (arg1 + 73) : *(int64_t*)((char*)(arg1) + 0x58));
+            auto v1_10 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x48))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x48)) >> 1) : *(int64_t*)((char*)(arg1) + 0x50));
+            sub_5afa28((arg0 + 72), v1_9, v1_10);
+            auto v1_12 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x60))) & 1) == 0) ? (arg1 + 97) : *(int64_t*)((char*)(arg1) + 0x70));
+            auto v1_13 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x60))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x60)) >> 1) : *(int64_t*)((char*)(arg1) + 0x68));
+            sub_5afa28((arg0 + 96), v1_12, v1_13);
+            auto v1_15 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x78))) & 1) == 0) ? (arg1 + 121) : *(int64_t*)((char*)(arg1) + 0x88));
+            auto v1_16 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x78))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x78)) >> 1) : *(int64_t*)((char*)(arg1) + 0x80));
+            sub_5afa28((arg0 + 120), v1_15, v1_16);
+            auto v1_18 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x90))) & 1) == 0) ? (arg1 + 145) : *(int64_t*)((char*)(arg1) + 0xa0));
+            auto v1_19 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x90))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x90)) >> 1) : *(int64_t*)((char*)(arg1) + 0x98));
+            sub_5afa28((arg0 + 144), v1_18, v1_19);
+            *(uint8_t*)((char*)(arg0) + 0xa8) = ((int32_t)(*(uint8_t*)((char*)(arg1) + 0xa8)));
+            auto v1_21 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xb0))) & 1) == 0) ? (arg1 + 177) : *(int64_t*)((char*)(arg1) + 0xc0));
+            auto v1_22 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xb0))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0xb0)) >> 1) : *(int64_t*)((char*)(arg1) + 0xb8));
+            sub_5afa28((arg0 + 176), v1_21, v1_22);
+            auto v1_24 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xc8))) & 1) == 0) ? (arg1 + 201) : *(int64_t*)((char*)(arg1) + 0xd8));
+            auto v1_25 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xc8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0xc8)) >> 1) : *(int64_t*)((char*)(arg1) + 0xd0));
+            sub_5afa28((arg0 + 200), v1_24, v1_25);
+            auto v1_27 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xe0))) & 1) == 0) ? (arg1 + 225) : *(int64_t*)((char*)(arg1) + 0xf0));
+            auto v1_28 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xe0))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0xe0)) >> 1) : *(int64_t*)((char*)(arg1) + 0xe8));
+            sub_5afa28((arg0 + 224), v1_27, v1_28);
+            auto v1_30 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xf8))) & 1) == 0) ? (arg1 + 249) : *(int64_t*)((char*)(arg1) + 0x108));
+            auto v1_31 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0xf8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0xf8)) >> 1) : *(int64_t*)((char*)(arg1) + 0x100));
+            sub_5afa28((arg0 + 248), v1_30, v1_31);
+            auto v1_33 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x110))) & 1) == 0) ? (arg1 + 273) : *(int64_t*)((char*)(arg1) + 0x120));
+            auto v1_34 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x110))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x110)) >> 1) : *(int64_t*)((char*)(arg1) + 0x118));
+            sub_5afa28((arg0 + 272), v1_33, v1_34);
+        } else {
+            *(uint8_t*)((char*)(arg0) + 0xa8) = ((int32_t)(*(uint8_t*)((char*)(arg1) + 0xa8)));
+        }
+        EA_Nimble_Json_Value_operator@plt((arg0 + 296), (arg1 + 296));
+        EA_Nimble_Json_Value_operator@plt((arg0 + 320), (arg1 + 320));
+        return arg0;
+        // 0x1902034..0x1902238: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1902238 (712 bytes, 178 instructions, role=helper_d2, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_1902238(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_50);
+        auto call_0_2 = EA_Nimble_Base_Log_write2@plt(0, &local_50, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::savePersona()", 1923);
+        x0 = (int64_t)(call_0_2);
+        if (((local_50) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(local_60);
+            x0 = (int64_t)(call_1_1);
+        }
+        if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x291))) != 0) {
+            EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_20);
+            auto call_3_2 = operator_new@plt(32);
+            local_60 = (int64_t)(call_3_2);
+            *(__int128*)(&local_50) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+            *(__int128*)((char*)(call_3_2) + 0xe) = *(__int128*)((char*)("com.ea.nimble.cpp.nexusservice") + 0xe);
+            *(__int128*)(call_3_2) = *(__int128*)("com.ea.nimble.cpp.nexusservice");
+            *(uint8_t*)((char*)(call_3_2) + 0x1e) = 0;
+            EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_50, 0, /* sret_x8= */ &local_38);
+            if (((local_50) & 1) != 0) {
+                operator_delete@plt(local_60);
+            }
+            EA_Nimble_Json_FastWriter_FastWriter_ctor@plt(&local_50);
+            EA_Nimble_Json_FastWriter_write@plt(&local_50, (arg0 + 584), /* sret_x8= */ &local_20);
+            local_8 = 0;
+            local_18 = 0;
+            local_8 = 14;
+            EA_Nimble_Base_Persistence_setValue@plt(&local_38, &local_8, &local_20);
+            if (((local_8) & 1) != 0) {
+                operator_delete@plt(local_18);
+            }
+            std::string sso_8 = "telemetryId";
+            EA_Nimble_Base_Persistence_setValue@plt(&local_38, &sso_8, (arg0 + 752));
+            EA_Nimble_Base_Persistence_synchronize@plt(&local_38);
+            if (((local_20) & 1) != 0) {
+                operator_delete@plt(local_30);
+            }
+            local_50 = (int64_t)((vtable_for_EA_Nimble_Json_FastWriter + 16));
+            if (((local_58) & 1) != 0) {
+                operator_delete@plt(local_68);
+            }
+            EA_Nimble_Json_Writer_Writer_dtor@plt(&local_50);
+            *(int64_t*)(local_40) = (*(int64_t*)(local_40) - 1);
+            x0 = (int64_t)(local_40);
+            if ((*(int64_t*)(x0) - 1) == 0) {
+                x8 = (int64_t)(local_48);
+                if (x8 != 0) {
+                    ((auto(*)(...))(x8))(local_38);
+                    x0 = (int64_t)(local_40);
+                }
+                if (x0 != 0) {
+                    auto call_17_1 = operator_delete@plt(x0);
+                    x0 = (int64_t)(call_17_1);
+                }
+            }
+        }
+        return x0;
+        // 0x1902238..0x1902500: 178 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 42 basic blocks (6 unwind)
+    }
+
+    // helper @ 0x19027cc (24 bytes, 6 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_5_0x19027cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_13_0x190270c((this - 8));
+        return call_0_1;
+        // 0x19027cc..0x19027e4: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19028a4 (24 bytes, 6 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_15_0x19028a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_27_0x19027e4((this - 8));
+        return call_0_1;
+        // 0x19028a4..0x19028bc: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1903440 (4708 bytes, 1177 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_1903440(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        uint32_t nzcv = 0;
+        int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0;
+        int64_t local_10 = 0, local_100 = 0, local_18 = 0, local_1a0 = 0, local_1a8 = 0, local_1b0 = 0, local_1e0 = 0, local_1f0 = 0, local_20 = 0, local_210 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_8 = 0, local_80 = 0, local_88 = 0, local_90 = 0, local_a8 = 0, local_b8 = 0, local_c8 = 0, local_d0 = 0, local_d8 = 0, local_e0 = 0, local_f0 = 0, local_m30 = 0, local_m40 = 0, local_m48 = 0, local_m50 = 0, local_m60 = 0, local_m88 = 0, local_m90 = 0, local_m98 = 0, local_ma0 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_e0);
+        EA_Nimble_Base_Log_write2@plt(0, &local_e0, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::onPersonaDisplayNameUpdate(Base::NimbleCppHttpClient &, nimstl::string, EA::Nimble::Nexus::NimbleCppNexusService::DisplayNameResultCallback)", 1118);
+        x22 = (int64_t)((arg0 + 0x50));
+        x23 = (int64_t)(arg1);
+        if (((local_e0) & 1) != 0) {
+            operator_delete@plt(local_f0);
+        }
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_c8);
+        auto vcall_2_2 = arg1->vfunc_3();
+        auto call_2_3 = EA_Nimble_Base_NimbleCppError@plt((vcall_2_2 + 88));
+        x23 = (int64_t)(vcall_2_2);
+        if (((call_2_3) & 1) != 0) {
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x68));
+            x9 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                do {
+                    uint64_t excl_5_1 = *(volatile uint64_t*)(x10);
+                    *(volatile uint64_t*)(x10) = (excl_5_1 + 1);
+                } while (0 != 0);
+            }
+            local_d0 = (int64_t)(x9);
+            local_d8 = (int64_t)(x8);
+            if (x23 == 0) goto loc_1903f88;
+            x8 = (int64_t)((x23 + 8));
+            do {
+                uint64_t excl_8_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_8_1 - 1);
+                x9 = (int64_t)(excl_8_1);
+            } while (0 != 0);
+            if (x9 != 0) goto loc_1903f88;
+            x23->vfunc_2();
+            std_shared_weak_count_release_weak@plt(x23);
+            goto loc_1903f88;
+        }
+        if (*(int64_t*)((char*)(x23) + 0x18) == 200) {
+            arg0->vfunc_2(/* sret_x8= */ &local_e0);
+            if ((((int32_t)(*(uint8_t*)(arg2))) & 1) != 0) goto loc_19037cc;
+            goto loc_19037d0;
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        x24 = (int64_t)(*(int64_t*)((char*)(x23) + 0x50));
+        x25 = (int64_t)(*(int64_t*)((char*)(x23) + 0x48));
+        if ((uint64_t)(x24) < (uint64_t)(-16)) {
+            if ((uint64_t)(x24) < (uint64_t)(23)) {
+                local_m50 = (int64_t)(((int32_t)((((int32_t)x24) << 1))));
+                x26 = (int64_t)((&local_m50 | 1));
+                if (x24 != 0) goto loc_19035cc;
+                goto loc_19035dc;
+            }
+            auto call_18_1 = operator_new@plt(((x24 + 16) & 0xfffffffffffffff0));
+            local_m48 = (int64_t)(x24);
+            local_m40 = (int64_t)(call_18_1);
+            local_m50 = (int64_t)((((x24 + 16) & 0xfffffffffffffff0) | 1));
+            x26 = (int64_t)(call_18_1);
+            loc_19035cc:
+            memcpy@plt(x26, x25, x24);
+            loc_19035dc:
+            *(uint8_t*)((char*)(x26) + x24) = 0;
+            EA_Nimble_Json_Value_Value_ctor@plt(&local_90, 0);
+            EA_Nimble_Json_Reader_Reader_ctor@plt(&local_e0);
+            EA_Nimble_Json_Reader_parse@plt(&local_e0, &local_m50, &local_90, 1);
+            auto call_20_4 = EA_Nimble_Json_Value_isMember@plt(&local_90, "error");
+            if (((call_20_4) & 1) != 0) {
+                EA_Nimble_Json_Value_operator@plt(&local_90, "error");
+                auto call_21_2 = EA_Nimble_Json_Value_isObject@plt();
+                if (((call_21_2) & 1) != 0) {
+                    auto call_22_1 = EA_Nimble_Json_Value_operator@plt(&local_90, "error");
+                    EA_Nimble_Json_Value_Value_ctor@plt(&local_78, call_22_1);
+                    auto call_22_3 = EA_Nimble_Json_Value_isMember@plt(&local_78, "code");
+                    if (((call_22_3) & 1) == 0) goto loc_1903f60;
+                    EA_Nimble_Json_Value_operator@plt(&local_78, "code");
+                    EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_60);
+                    x8 = (int64_t)(local_60);
+                    x9 = (int64_t)(((((local_60) & 1) == 0) ? ((uint64_t)(local_60) >> 1) : local_68));
+                    if (((((x8) & 1) == 0) ? ((uint64_t)(x8) >> 1) : local_68) == 17) goto loc_1903e6c;
+                    if (x9 != 13) goto loc_1903e94;
+                    auto call_25_1 = memcmp@plt((((((int32_t)x8) & 1) == 0) ? (&local_60 | 1) : local_70), "ACCESS_DENIED", 13);
+                    x23 = (int64_t)(((((int32_t)(call_25_1)) == 0) ? 103 : 0));
+                    goto loc_1903e98;
+                }
+            }
+            auto call_26_1 = EA_Nimble_Json_Value_isMember@plt(&local_90, "error_description");
+            if (((call_26_1) & 1) != 0) {
+                EA_Nimble_Json_Value_operator@plt(&local_90, "error_description");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_60);
+                EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_78, 0, g_data_0x26102f0, 102, &local_60);
+                x8 = (int64_t)(local_88);
+                x9 = (int64_t)(local_80);
+                if (x8 != 0) {
+                    x10 = (int64_t)((x8 + 8));
+                    do {
+                        uint64_t excl_29_1 = *(volatile uint64_t*)(x10);
+                        *(volatile uint64_t*)(x10) = (excl_29_1 + 1);
+                    } while (0 != 0);
+                }
+                local_d0 = (int64_t)(x9);
+                local_d8 = (int64_t)(x8);
+                if (x23 != 0) {
+                    x8 = (int64_t)((x23 + 8));
+                    do {
+                        uint64_t excl_32_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_32_1 - 1);
+                        x9 = (int64_t)(excl_32_1);
+                    } while (0 != 0);
+                    if (x9 == 0) {
+                        x23->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x23);
+                    }
+                }
+                local_78 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+                if (x23 != 0) {
+                    x8 = (int64_t)((x23 + 8));
+                    do {
+                        uint64_t excl_37_1 = *(volatile uint64_t*)(x8);
+                        *(volatile uint64_t*)(x8) = (excl_37_1 - 1);
+                        x9 = (int64_t)(excl_37_1);
+                    } while (0 != 0);
+                    if (x9 == 0) {
+                        x23->vfunc_2();
+                        std_shared_weak_count_release_weak@plt(x23);
+                    }
+                }
+                if (((local_60) & 1) == 0) goto loc_1903f68;
+                operator_delete@plt(local_70);
+                goto loc_1903f68;
+            }
+            std_to_string@plt(*(int64_t*)((char*)(x23) + 0x18), /* sret_x8= */ &local_8);
+            auto call_59_2 = sub_757acc(&local_8, 0, "Request failed with status code ", 32);
+            local_30 = (int64_t)(*(int64_t*)((char*)(call_59_2) + 0x10));
+            *(__int128*)(&local_20) = *(__int128*)(call_59_2);
+            *(int64_t*)((char*)(call_59_2) + 0x8) = 0;
+            *(int64_t*)((char*)(call_59_2) + 0x10) = 0;
+            *(int64_t*)(call_59_2) = 0;
+            auto call_59_3 = sub_60fb50(&local_20, ". Data: ", 8);
+            local_50 = (int64_t)(*(int64_t*)((char*)(call_59_3) + 0x10));
+            *(__int128*)(&local_40) = *(__int128*)(call_59_3);
+            *(int64_t*)((char*)(call_59_3) + 0x8) = 0;
+            *(int64_t*)((char*)(call_59_3) + 0x10) = 0;
+            *(int64_t*)(call_59_3) = 0;
+            auto call_59_4 = sub_60fb50(&local_40, ((((local_m50) & 1) == 0) ? (&local_m50 | 1) : local_m40), ((((local_m50) & 1) == 0) ? ((uint64_t)(local_m50) >> 1) : local_m48));
+            local_70 = (int64_t)(*(int64_t*)((char*)(call_59_4) + 0x10));
+            *(__int128*)(&local_60) = *(__int128*)(call_59_4);
+            *(int64_t*)((char*)(call_59_4) + 0x8) = 0;
+            *(int64_t*)((char*)(call_59_4) + 0x10) = 0;
+            *(int64_t*)(call_59_4) = 0;
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_78, 0, g_data_0x26102f0, 102, &local_60);
+            x8 = (int64_t)(local_88);
+            x9 = (int64_t)(local_80);
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                do {
+                    uint64_t excl_61_1 = *(volatile uint64_t*)(x10);
+                    *(volatile uint64_t*)(x10) = (excl_61_1 + 1);
+                } while (0 != 0);
+            }
+            local_d0 = (int64_t)(x9);
+            local_d8 = (int64_t)(x8);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                do {
+                    uint64_t excl_64_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_64_1 - 1);
+                    x9 = (int64_t)(excl_64_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            local_78 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                do {
+                    uint64_t excl_69_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_69_1 - 1);
+                    x9 = (int64_t)(excl_69_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            if (((local_60) & 1) == 0) {
+                if (((local_40) & 1) != 0) goto loc_1903b08;
+                loc_1903a88: // loop header
+                if (((local_20) & 1) != 0) goto loc_1903b18;
+                loc_1903a90: // loop header
+                if (((local_8) & 1) != 0) goto loc_1903b28;
+                goto loc_1903f68;
+            }
+            operator_delete@plt(local_70);
+            if (((local_40) & 1) == 0) goto loc_1903a88;
+            loc_1903b08:
+            operator_delete@plt(local_50);
+            if (((local_20) & 1) == 0) goto loc_1903a90;
+            loc_1903b18:
+            operator_delete@plt(local_30);
+            if (((local_8) & 1) != 0) {
+                loc_1903b28:
+                operator_delete@plt(local_18);
+            }
+            loc_1903f68:
+            sub_18eb820(&local_e0);
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_90);
+            if (((local_m50) & 1) != 0) {
+                x0 = (int64_t)(local_m40);
+                loc_1903f84:
+                operator_delete@plt(x0);
+            }
+            loc_1903f88:
+            auto call_164_1 = EA_Nimble_Base_NimbleCppError@plt(&local_c8);
+            x0 = (int64_t)(call_164_1);
+            if (((x0) & 1) != 0) {
+                arg0->vfunc_2(/* sret_x8= */ &local_e0);
+                EA_Nimble_Base_NimbleCppError_getReason@plt(&local_c8, /* sret_x8= */ &local_m50);
+                EA_Nimble_Base_Log_write2@plt(100, &local_e0, "DisplayName update error: %s", ((((local_m50) & 1) == 0) ? (&local_m50 | 1) : local_m40));
+                if (((local_m50) & 1) != 0) goto loc_1904084;
+                if (((local_e0) & 1) != 0) goto loc_1904094;
+                loc_1903ff0: // loop header
+                x0 = (int64_t)(*(int64_t*)((char*)(arg3) + 0x20));
+                if (x0 == 0) goto loc_19040a4;
+                loc_1903ff8: // loop header
+                auto vcall_168_1 = x0->vfunc_6((arg0 + 8), arg2, &local_c8);
+                x0 = (int64_t)(vcall_168_1);
+            }
+            local_c8 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (arg2 != 0) {
+                x8 = (int64_t)((arg2 + 8));
+                loc_1904028: // loop header
+                uint64_t excl_171_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_171_1 - 1);
+                x9 = (int64_t)(excl_171_1);
+                if (0 != 0) goto loc_1904028;
+                if (x9 == 0) {
+                    arg2->vfunc_2();
+                    auto call_173_2 = std_shared_weak_count_release_weak@plt(arg2);
+                    x0 = (int64_t)(call_173_2);
+                }
+            }
+            return x0;
+        }
+        throw_length_error_0x5ac64c(&local_m50);
+        loc_19037cc:
+        loc_19037d0:
+        EA_Nimble_Base_Log_write2@plt(100, &local_e0, "DisplayName updated to %s");
+        if (((local_e0) & 1) != 0) {
+            operator_delete@plt(local_f0);
+        }
+        x27 = (int64_t)(&local_e0);
+        if (*(int64_t*)((char*)(arg0) + 0xf8) != 0) {
+            auto v46_1 = &vtable_std_function_func_std_bind_void_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_std_allocator_std_bind_void_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_void;
+            local_e0 = (int64_t)(v46_1);
+            *(__int128*)((char*)(x27) + 0x8) = simd_insert_u64(0.0, 0, g_data_0x18fa810);
+            local_m50 = 5;
+            sub_19361b8(&local_m50, &local_e0, /* sret_x8= */ &local_b8);
+            sub_18f774c(arg0, &local_b8, 1);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                loc_190385c: // loop header
+                uint64_t excl_48_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_48_1 - 1);
+                x9 = (int64_t)(excl_48_1);
+                if (0 != 0) goto loc_190385c;
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            local_ma0 = (int64_t)(arg0);
+            local_m98 = 0;
+            local_m90 = 0;
+            local_m88 = 0;
+            x23 = (int64_t)((&local_ma0 | 8));
+            if ((((int32_t)(*(uint8_t*)(arg2))) & 1) != 0) goto loc_1903a9c;
+            *(int64_t*)((char*)(x23) + 0x10) = *(int64_t*)((char*)(arg2) + 0x10);
+            *(__int128*)(x23) = *(__int128*)(arg2);
+            x0 = (int64_t)(*(int64_t*)((char*)(arg3) + 0x20));
+            if (x0 == 0) goto loc_1903b70;
+            loc_19038b8: // loop header
+            if (arg3 == x0) goto loc_1903b78;
+            auto vcall_54_1 = x0->vfunc_2();
+            local_m60 = (int64_t)(vcall_54_1);
+            goto loc_1903b90;
+        }
+        local_1a8 = 0;
+        local_1b0 = 0;
+        local_1a0 = 0;
+        if ((((int32_t)(*(uint8_t*)(arg2))) & 1) == 0) {
+            local_1b0 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+            *(__int128*)((char*)(x27) + 0xc0) = *(__int128*)(arg2);
+            x0 = (int64_t)(*(int64_t*)((char*)(arg3) + 0x20));
+            if (x0 == 0) goto loc_1903d54;
+            loc_19038fc: // loop header
+            if (arg3 == x0) goto loc_1903d5c;
+            auto vcall_58_1 = x0->vfunc_2();
+            local_1e0 = (int64_t)(vcall_58_1);
+            goto loc_1903d74;
+        }
+        x23 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x8));
+        if ((uint64_t)(x23) < (uint64_t)(-16)) {
+            x24 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+            if ((uint64_t)(x23) < (uint64_t)(23)) {
+                local_1a0 = (int64_t)(((int32_t)((((int32_t)x23) << 1))));
+                x25 = (int64_t)((&local_1a0 | 1));
+                if (x23 != 0) goto loc_1903d38;
+                goto loc_1903d48;
+            }
+            auto call_121_1 = operator_new@plt(((x23 + 16) & 0xfffffffffffffff0));
+            local_1a0 = (int64_t)((((x23 + 16) & 0xfffffffffffffff0) | 1));
+            x25 = (int64_t)(call_121_1);
+            loc_1903d38:
+            memcpy@plt(x25, x24, x23);
+            loc_1903d48:
+            *(uint8_t*)((char*)(x25) + x23) = 0;
+            x0 = (int64_t)(*(int64_t*)((char*)(arg3) + 0x20));
+            if (x0 != 0) goto loc_19038fc;
+            loc_1903d54:
+            local_1e0 = 0;
+            loc_1903d74:
+            local_210 = 0;
+            auto call_126_1 = operator_new@plt(96);
+            auto v126_2 = &vtable_std_function_func_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_onPersonaDisplayNameUpdate_EA_Nimble_Base_NimbleCppHttpClient_std_string_std_function_void_EA_Nimble_Nexus_NimbleCppNexusService_std_string_const_EA_Nimble_Base_NimbleCppError_const_8_std_allocator_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_onPersonaDisplayNameUpdate_EA_Nimble_Base_NimbleCppHttpClient_std_string_std_function_void_EA_Nimble_Nexus_NimbleCppNexusService_std_string_const_EA_Nimble_Base_NimbleCppError_const_8_void_EA_Nimble_Nexus_NimbleCppNexusService_EA_Nimble_Nexus_NimbleCppNexusPersona_const_EA_Nimble_Base_NimbleCppError_const;
+            local_1a8 = 0;
+            local_1b0 = 0;
+            local_1a0 = 0;
+            *(int64_t*)(call_126_1) = v126_2;
+            *(int64_t*)((char*)(call_126_1) + 0x20) = local_1b0;
+            *(__int128*)((char*)(call_126_1) + 0x10) = *(__int128*)((char*)(x27) + 0xc0);
+            x0 = (int64_t)(local_1e0);
+            x23 = (int64_t)(call_126_1);
+            if (x0 != 0) {
+                if (((char*)(&local_1a0) + 32) == x0) goto loc_1903dd4;
+                *(int64_t*)((char*)(x23) + 0x50) = x0;
+                local_1e0 = 0;
+                goto loc_1903de8;
+            }
+            *(int64_t*)((char*)(x23) + 0x50) = 0;
+            loc_1903de8:
+            arg0->vfunc_12(&local_1f0);
+            x0 = (int64_t)(local_210);
+            if (&local_1f0 != x0) {
+                if (x0 == 0) goto loc_1903e2c;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_1903e28;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_1903e28:
+            ((auto(*)(...))(x8))(x0);
+            loc_1903e2c:
+            x0 = (int64_t)(local_1e0);
+            if (((char*)(&local_1a0) + 32) != x0) {
+                if (x0 == 0) goto loc_1903e5c;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_1903e58;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_1903e58:
+            ((auto(*)(...))(x8))(x0);
+            loc_1903e5c:
+            if (((local_1a0) & 1) != 0) {
+                x0 = (int64_t)(local_1b0);
+                goto loc_1903f84;
+            }
+            goto loc_1903f88;
+        }
+        throw_length_error_0x5ac64c(&local_1a0);
+        loc_1903a9c:
+        x24 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x8));
+        if ((uint64_t)(x24) < (uint64_t)(-16)) {
+            x25 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x10));
+            if ((uint64_t)(x24) < (uint64_t)(23)) {
+                local_m98 = (int64_t)(((int32_t)((((int32_t)x24) << 1))));
+                x26 = (int64_t)((x23 + 1));
+                if (x24 != 0) goto loc_1903b54;
+                goto loc_1903b64;
+            }
+            auto call_89_1 = operator_new@plt(((x24 + 16) & 0xfffffffffffffff0));
+            local_m90 = (int64_t)(x24);
+            local_m88 = (int64_t)(call_89_1);
+            local_m98 = (int64_t)((((x24 + 16) & 0xfffffffffffffff0) | 1));
+            x26 = (int64_t)(call_89_1);
+            loc_1903b54:
+            memcpy@plt(x26, x25, x24);
+            loc_1903b64:
+            *(uint8_t*)((char*)(x26) + x24) = 0;
+            x0 = (int64_t)(*(int64_t*)((char*)(arg3) + 0x20));
+            if (x0 != 0) goto loc_19038b8;
+            loc_1903b70:
+            local_m60 = 0;
+            loc_1903b90:
+            local_m30 = 0;
+            auto call_94_1 = operator_new@plt(96);
+            *(int64_t*)((char*)(x23) + 0x8) = 0;
+            *(int64_t*)((char*)(x23) + 0x10) = 0;
+            *(int64_t*)(x23) = 0;
+            auto v94_2 = &vtable_std_function_func_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_onPersonaDisplayNameUpdate_EA_Nimble_Base_NimbleCppHttpClient_std_string_std_function_void_EA_Nimble_Nexus_NimbleCppNexusService_std_string_const_EA_Nimble_Base_NimbleCppError_const_7_std_allocator_EA_Nimble_Nexus_NimbleCppNexusServiceImpl_onPersonaDisplayNameUpdate_EA_Nimble_Base_NimbleCppHttpClient_std_string_std_function_void_EA_Nimble_Nexus_NimbleCppNexusService_std_string_const_EA_Nimble_Base_NimbleCppError_const_7_void;
+            *(int64_t*)(call_94_1) = v94_2;
+            *(int64_t*)((char*)(call_94_1) + 0x10) = local_ma0;
+            *(int64_t*)((char*)(call_94_1) + 0x28) = *(int64_t*)((char*)(x23) + 0x10);
+            *(__int128*)((char*)(call_94_1) + 0x18) = *(__int128*)(x23);
+            x0 = (int64_t)(local_m60);
+            x24 = (int64_t)(call_94_1);
+            if (x0 != 0) {
+                x23 = (int64_t)(((char*)(&local_ma0) + 32));
+                if (x23 == x0) goto loc_1903c0c;
+                *(int64_t*)((char*)(x24) + 0x50) = x0;
+                local_m60 = 0;
+                local_m30 = (int64_t)(x24);
+                if (((local_m98) & 1) != 0) goto loc_1903c54;
+                goto loc_1903c5c;
+            }
+            *(int64_t*)((char*)(x24) + 0x50) = 0;
+            x23 = (int64_t)(((char*)(&local_ma0) + 32));
+            loc_1903c24:
+            local_m30 = (int64_t)(x24);
+            if (x23 != x0) {
+                if (x0 == 0) goto loc_1903c4c;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_1903c48;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_1903c48:
+            ((auto(*)(...))(x8))(x0);
+            loc_1903c4c:
+            if (((local_m98) & 1) != 0) {
+                loc_1903c54:
+                operator_delete@plt(local_m88);
+            }
+            loc_1903c5c:
+            local_90 = 0;
+            sub_19361b8(&local_90, &local_m50, /* sret_x8= */ &local_a8);
+            sub_18f774c(arg0, &local_a8, 0);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                loc_1903c8c: // loop header
+                uint64_t excl_109_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_109_1 - 1);
+                x9 = (int64_t)(excl_109_1);
+                if (0 != 0) goto loc_1903c8c;
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            x0 = (int64_t)(local_m30);
+            if (&local_m50 != x0) {
+                if (x0 == 0) goto loc_1903ce4;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_1903ce0;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_1903ce0:
+            ((auto(*)(...))(x8))(x0);
+            loc_1903ce4:
+            x0 = (int64_t)(local_100);
+            if (&local_e0 != x0) {
+                if (x0 == 0) goto loc_1903f88;
+                x0->vfunc_5();
+                goto loc_1903f88;
+            }
+            x0->vfunc_4();
+            goto loc_1903f88;
+        }
+        throw_length_error_0x5ac64c(x23);
+        loc_1903b78:
+        local_m60 = (int64_t)(((char*)(&local_ma0) + 32));
+        x0->vfunc_3(((char*)(&local_ma0) + 32));
+        goto loc_1903b90;
+        loc_1903c0c:
+        *(int64_t*)((char*)(x24) + 0x50) = (x24 + 48);
+        x0->vfunc_3((x24 + 48));
+        x0 = (int64_t)(local_m60);
+        goto loc_1903c24;
+        loc_1903d5c:
+        local_1e0 = (int64_t)(((char*)(&local_1a0) + 32));
+        x0->vfunc_3(((char*)(&local_1a0) + 32));
+        goto loc_1903d74;
+        loc_1903dd4:
+        *(int64_t*)((char*)(x23) + 0x50) = (x23 + 48);
+        x0->vfunc_3((x23 + 48));
+        goto loc_1903de8;
+        loc_1903e6c:
+        auto call_143_1 = memcmp@plt((((((int32_t)x8) & 1) == 0) ? (&local_60 | 1) : local_70), "VALIDATION_FAILED", 17);
+        if (((int32_t)(call_143_1)) != 0) {
+            loc_1903e94:
+            x23 = 0;
+            loc_1903e98: // loop header
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_40, 0, g_data_0x26102f0, ((int32_t)x23), &local_60);
+            x8 = (int64_t)(local_50);
+            x9 = (int64_t)(local_48);
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                loc_1903ec0: // loop header
+                uint64_t excl_147_1 = *(volatile uint64_t*)(x10);
+                *(volatile uint64_t*)(x10) = (excl_147_1 + 1);
+                if (0 != 0) goto loc_1903ec0;
+            }
+            local_d0 = (int64_t)(x9);
+            local_d8 = (int64_t)(x8);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                loc_1903ee0: // loop header
+                uint64_t excl_150_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_150_1 - 1);
+                x9 = (int64_t)(excl_150_1);
+                if (0 != 0) goto loc_1903ee0;
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            local_40 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (x23 != 0) {
+                x8 = (int64_t)((x23 + 8));
+                loc_1903f24: // loop header
+                uint64_t excl_155_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_155_1 - 1);
+                x9 = (int64_t)(excl_155_1);
+                if (0 != 0) goto loc_1903f24;
+                if (x9 == 0) {
+                    x23->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x23);
+                }
+            }
+            if (((local_60) & 1) != 0) {
+                operator_delete@plt(local_70);
+            }
+            loc_1903f60:
+            EA_Nimble_Json_Value_Value_dtor@plt(&local_78);
+            goto loc_1903f68;
+        }
+        auto call_179_1 = EA_Nimble_Json_Value_operator@plt(&local_78, "failure");
+        auto call_179_2 = EA_Nimble_Json_Value_operator@plt(call_179_1, 0);
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_40, call_179_2);
+        EA_Nimble_Json_Value_operator@plt(&local_40, "cause");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_20);
+        x8 = (int64_t)(local_20);
+        x9 = (int64_t)((((((local_20) & 1) == 0) ? ((uint64_t)(local_20) >> 1) : local_28) - 8));
+        x23 = 0;
+        if ((uint64_t)((((((x8) & 1) == 0) ? ((uint64_t)(x8) >> 1) : local_28) - 8)) <= (uint64_t)(7)) {
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1c92504) + (x9 << 2)) + g_data_0x1c92504)))))) { // jump table @ 0x1c92504
+                case 0: goto loc_1904144;
+                case 1: goto loc_1904178;
+                case 2: case 4: case 5: case 6: goto loc_1904208;
+                case 3: goto loc_19041a8;
+                case 7: goto loc_19041d8;
+                default: goto loc_1904208;
+            }
+            loc_1904144:
+            x8 = 202;
+            loc_1904204:
+            x23 = (int64_t)((((nzcv & 4u) != 0u) ? ((int32_t)x8) : 0));
+        }
+        loc_1904208:
+        sub_695840(" : ", &local_20, /* sret_x8= */ &local_8);
+        sub_60fb50(&local_60, ((((local_8) & 1) == 0) ? (&local_8 | 1) : local_18), ((((local_8) & 1) == 0) ? ((uint64_t)(local_8) >> 1) : local_10));
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_40);
+        goto loc_1903e98;
+        loc_1904084:
+        operator_delete@plt(local_m40);
+        if (((local_e0) & 1) == 0) goto loc_1903ff0;
+        loc_1904094:
+        operator_delete@plt(local_f0);
+        x0 = (int64_t)(*(int64_t*)((char*)(arg3) + 0x20));
+        if (x0 != 0) goto loc_1903ff8;
+        loc_19040a4:
+        auto call_178_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_178_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_178_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        loc_1904178:
+        memcmp@plt((((((int32_t)x8) & 1) == 0) ? (&local_20 | 1) : local_30), "TOO_SHORT", 9);
+        x8 = 203;
+        goto loc_1904204;
+        loc_19041a8:
+        memcmp@plt((((((int32_t)x8) & 1) == 0) ? (&local_20 | 1) : local_30), "NOT_ALLOWED", 11);
+        x8 = 204;
+        goto loc_1904204;
+        loc_19041d8:
+        memcmp@plt((((((int32_t)x8) & 1) == 0) ? (&local_20 | 1) : local_30), "DUPLICATE_VALUE", 15);
+        x8 = 201;
+        goto loc_1904204;
+        // 0x1903440..0x19046a4: 1177 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 31 stack-frame save/restore/adjust; 303 basic blocks (33 unwind)
+    }
+
     // helper @ 0x19046a4 (536 bytes, 134 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_19046a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -7419,7 +12994,717 @@ public:
         // 0x19046a4..0x19048bc: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 32 basic blocks (2 unwind)
     }
 
-    // helper @ 0x192715c (120 bytes, 30 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x19048bc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_6_0x19048bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_14_0x19028bc((this - 8));
+        // 0x19048bc..0x19048c4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x19056c4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_7_0x19056c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_15_0x19048c4((this - 8));
+        // 0x19056c4..0x19056cc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1905a94 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_8_0x1905a94(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_16_0x19056cc((this - 8));
+        // 0x1905a94..0x1905a9c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1905fec (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_9_0x1905fec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_17_0x1905a9c((this - 8));
+        // 0x1905fec..0x1905ff4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1906b9c (12 bytes, 3 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_11_0x1906b9c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_19_0x1905ff4((this - 8), arg1, (((int32_t)(arg2)) & 1));
+        // 0x1906b9c..0x1906ba8: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1906cc4 (284 bytes, 71 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_10_0x1906cc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x8 = 0, x20 = 0;
+        int64_t local_20 = 0;
+        x2 = (int64_t)(arg2);
+        x8 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x20));
+        x20 = (int64_t)((this - 8));
+        if (*(int64_t*)((char*)(x2) + 0x20) != 0) {
+            if (x2 == x8) goto loc_1906d1c;
+            auto vcall_2_1 = x8->vfunc_2();
+            local_20 = (int64_t)(vcall_2_1);
+            goto loc_1906d38;
+        }
+        local_20 = 0;
+        loc_1906d38:
+        x20->vfunc_19(arg1, 0, sp);
+        x0 = (int64_t)(local_20);
+        if (sp != x0) {
+            if (x0 == 0) goto loc_1906d80;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_1906d7c;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_1906d7c:
+        auto vcall_9_1 = ((auto(*)(...))(x8))(x0);
+        x0 = (int64_t)(vcall_9_1);
+        loc_1906d80:
+        return x0;
+        loc_1906d1c:
+        local_20 = (int64_t)(sp);
+        x8->vfunc_3(sp);
+        goto loc_1906d38;
+        // 0x1906cc4..0x1906de0: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 18 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1907800 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_12_0x1907800(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_20_0x1906de0((this - 8));
+        // 0x1907800..0x1907808: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x190898c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_13_0x190898c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_21_0x1907808((this - 8));
+        // 0x190898c..0x1908994: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1908ccc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_14_0x1908ccc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_22_0x1908994((this - 8));
+        // 0x1908ccc..0x1908cd4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x190a088 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_16_0x190a088(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_23_0x1908cd4((this - 8));
+        // 0x190a088..0x190a090: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x190a090 (548 bytes, 137 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_190a090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_8 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_40);
+        auto call_0_2 = EA_Nimble_Base_Log_write2@plt(0, &local_40, "%s [Line %d] called...", "void EA::Nimble::Nexus::NimbleCppNexusServiceImpl::saveToken()", 1898);
+        x0 = (int64_t)(call_0_2);
+        if (((local_40) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(local_50);
+            x0 = (int64_t)(call_1_1);
+        }
+        if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x290))) != 0) {
+            EA_Nimble_Base_PersistenceService_getComponent@plt(/* sret_x8= */ &local_8);
+            auto call_3_2 = operator_new@plt(32);
+            local_30 = (int64_t)(call_3_2);
+            *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+            *(__int128*)((char*)(call_3_2) + 0xe) = *(__int128*)((char*)("com.ea.nimble.cpp.nexusservice") + 0xe);
+            *(__int128*)(call_3_2) = *(__int128*)("com.ea.nimble.cpp.nexusservice");
+            *(uint8_t*)((char*)(call_3_2) + 0x1e) = 0;
+            EA_Nimble_Base_PersistenceService_getPersistenceForNimbleComponent@plt(&local_20, 0, /* sret_x8= */ &local_40);
+            if (((local_20) & 1) != 0) {
+                operator_delete@plt(local_30);
+            }
+            local_20 = 0;
+            local_30 = 0;
+            local_20 = 10;
+            sub_18ec4e0((arg0 + 160), /* sret_x8= */ &local_8);
+            EA_Nimble_Base_Persistence_setValue@plt(&local_40, &local_20, &local_8);
+            if (((local_8) & 1) != 0) {
+                operator_delete@plt(local_18);
+            }
+            if (((local_20) & 1) != 0) {
+                operator_delete@plt(local_30);
+            }
+            EA_Nimble_Base_Persistence_synchronize@plt(&local_40);
+            *(int64_t*)(local_48) = (*(int64_t*)(local_48) - 1);
+            x0 = (int64_t)(local_48);
+            if ((*(int64_t*)(x0) - 1) == 0) {
+                x8 = (int64_t)(local_50);
+                if (x8 != 0) {
+                    ((auto(*)(...))(x8))(local_40);
+                    x0 = (int64_t)(local_48);
+                }
+                if (x0 != 0) {
+                    auto call_13_1 = operator_delete@plt(x0);
+                    x0 = (int64_t)(call_13_1);
+                }
+            }
+        }
+        return x0;
+        // 0x190a090..0x190a2b4: 137 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 34 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x190a2b4 (700 bytes, 175 instructions, role=helper_d4, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_190a2b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
+        std_recursive_mutex_lock@plt((arg0 + 120));
+        auto call_0_2 = EA_Nimble_Base_NimbleCppError@plt(arg2);
+        x19 = (int64_t)((arg0 + 120));
+        x21 = (int64_t)(arg2);
+        x22 = (int64_t)(arg1);
+        if (((call_0_2) & 1) != 0) {
+            ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_30);
+            EA_Nimble_Base_NimbleCppError_getReason@plt(arg2, /* sret_x8= */ &local_18);
+            EA_Nimble_Base_Log_write2@plt(500, &local_30, "onValidateJwtToken(): %s", ((((local_18) & 1) == 0) ? (&local_18 | 1) : local_28));
+            if (((local_18) & 1) != 0) {
+                operator_delete@plt(local_28);
+            }
+            if (((local_30) & 1) != 0) {
+                operator_delete@plt(local_40);
+            }
+            sub_18fda10(arg0, arg2, 0);
+            goto loc_190a460;
+        }
+        sub_190a570(arg0, (*(int64_t*)(arg1) + 104), /* sret_x8= */ &local_30);
+        auto call_6_2 = EA_Nimble_Base_NimbleCppError@plt(&local_30);
+        if (((call_6_2) & 1) != 0) {
+            ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_18);
+            EA_Nimble_Base_NimbleCppError_getReason@plt(&local_30, /* sret_x8= */ sp);
+            EA_Nimble_Base_Log_write@plt(500, &local_18, ((((local_0) & 1) == 0) ? (sp | 1) : local_10));
+            if (((local_0) & 1) != 0) {
+                operator_delete@plt(local_10);
+            }
+            if (((local_18) & 1) != 0) {
+                operator_delete@plt(local_28);
+            }
+            sub_18fda10(arg0, &local_30, 0);
+            goto loc_190a41c;
+        }
+        sub_18fd918(arg0);
+        loc_190a41c:
+        local_30 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (arg0 != 0) {
+            x8 = (int64_t)((arg0 + 8));
+            do {
+                uint64_t excl_15_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_15_1 - 1);
+                x9 = (int64_t)(excl_15_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                arg0->vfunc_2();
+                std_shared_weak_count_release_weak@plt(arg0);
+            }
+        }
+        loc_190a460:
+        auto call_18_1 = std_recursive_mutex_unlock@plt(x19);
+        x0 = (int64_t)(call_18_1);
+        return x0;
+        // 0x190a2b4..0x190a570: 175 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 43 basic blocks (7 unwind)
+    }
+
+    // helper @ 0x190a570 (3356 bytes, 839 instructions, role=helper_d5, classCallers=7)
+    // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
+    static auto sub_190a570(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0, x3 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
+        int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_m20 = 0, local_m30 = 0, local_m40 = 0, local_m48 = 0, local_m50 = 0, local_m58 = 0, local_m60 = 0, local_m68 = 0, local_m70 = 0, local_m78 = 0, local_m80 = 0;
+        ((RtObject*)((arg0 + 0x50)))->vfunc_2(/* sret_x8= */ &local_38);
+        EA_Nimble_Base_Log_write2@plt(0, &local_38, "%s [Line %d] called...", "Base::NimbleCppError EA::Nimble::Nexus::NimbleCppNexusServiceImpl::parseJwtClaim(const Json::Value &)", 2006);
+        x22 = (int64_t)(arg1);
+        x23 = (int64_t)(sret_x8);
+        x24 = (int64_t)(__tp_idr_el0());
+        x25 = (int64_t)(arg0);
+        x26 = (int64_t)((arg0 + 0x50));
+        if (((local_38) & 1) != 0) {
+            operator_delete@plt(local_48);
+        }
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(sret_x8);
+        auto call_2_2 = EA_Nimble_Json_Value_isMember@plt(arg1, "iss");
+        x21 = (int64_t)(&local_m80);
+        if (((call_2_2) & 1) != 0) {
+            auto call_3_1 = EA_Nimble_Json_Value_isMember@plt(arg1, "nexus");
+            if (((call_3_1) & 1) != 0) {
+                auto call_4_1 = EA_Nimble_Json_Value_operator@plt(arg1, "nexus");
+                EA_Nimble_Json_Value_Value_ctor@plt(&local_m30, call_4_1);
+                EA_Nimble_Json_Value_operator@plt(arg1, "iss");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_38);
+                sub_18eba7c(/* sret_x8= */ &local_m50);
+                x2 = (int64_t)(((((local_38) & 1) == 0) ? ((uint64_t)(local_38) >> 1) : local_40));
+                x9 = (int64_t)(((uint64_t)(local_38) >> 1));
+                x19 = (int64_t)(local_m50);
+                x20 = (int64_t)((((int32_t)(local_38)) & 1));
+                if (x2 != ((((x19) & 1) == 0) ? ((uint64_t)(x19) >> 1) : local_m48)) goto loc_190a800;
+                x1 = (int64_t)((((((int32_t)x19) & 1) == 0) ? (&local_m50 | 1) : local_m40));
+                x8 = (int64_t)((&local_38 | 1));
+                if (((int32_t)x20) != 0) goto loc_190aa68;
+                if (x2 == 0) goto loc_190aa80;
+                x9 = (int64_t)((-x9));
+                do {
+                    if (((int32_t)(*(uint8_t*)(x8))) != ((int32_t)(*(uint8_t*)(x1)))) goto loc_190a800;
+                    x1 = (int64_t)((x1 + 1));
+                    x8 = (int64_t)((x8 + 1));
+                    x9 = (int64_t)((x9 + 1));
+                } while (x9 != 0);
+                goto loc_190aa80;
+            }
+        }
+        local_m30 = 0;
+        local_m20 = 0;
+        auto call_11_1 = operator_new@plt(48);
+        local_m20 = (int64_t)(call_11_1);
+        *(__int128*)((char*)(x21) + 0x50) = *(__int128*)(&"1") /* rodata 0x1b901e0: i32x4={49, 0, 43, 0} */;
+        *(__int128*)((char*)(call_11_1) + 0x1b) = *(__int128*)((char*)("Missing 'iss' or 'nexus' field in JWT claim") + 0x1b);
+        *(__int128*)(call_11_1) = *(__int128*)("Missing 'iss' or 'nexus' field in JWT claim");
+        *(__int128*)((char*)(call_11_1) + 0x10) = *(__int128*)((char*)("Missing 'iss' or 'nexus' field in JWT claim") + 0x10);
+        *(uint8_t*)((char*)(call_11_1) + 0x2b) = 0;
+        auto call_11_2 = EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_38, 0, g_data_0x26102f0, 310, &local_m30);
+        x0 = (int64_t)(call_11_2);
+        x8 = (int64_t)(local_48);
+        x9 = (int64_t)(local_40);
+        if (x8 != 0) {
+            x10 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_13_1 = *(volatile uint64_t*)(x10);
+                *(volatile uint64_t*)(x10) = (excl_13_1 + 1);
+            } while (0 != 0);
+        }
+        *(int64_t*)((char*)(sret_x8) + 0x8) = x9;
+        *(int64_t*)((char*)(sret_x8) + 0x10) = x8;
+        x19 = (int64_t)(*(int64_t*)((char*)(sret_x8) + 0x10));
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_16_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_16_1 - 1);
+                x9 = (int64_t)(excl_16_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                auto call_18_2 = std_shared_weak_count_release_weak@plt(x19);
+                x0 = (int64_t)(call_18_2);
+            }
+        }
+        local_38 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_21_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_21_1 - 1);
+                x9 = (int64_t)(excl_21_1);
+            } while (0 != 0);
+            if (x9 == 0) goto loc_190a7dc;
+        }
+        if (((local_m30) & 1) != 0) {
+            loc_190a7d0: // loop header
+            auto call_24_1 = operator_delete@plt(local_m20);
+            x0 = (int64_t)(call_24_1);
+        }
+        loc_190afc4:
+        return x0;
+        loc_190a7dc:
+        x19->vfunc_2();
+        auto call_25_2 = std_shared_weak_count_release_weak@plt(x19);
+        x0 = (int64_t)(call_25_2);
+        if (((local_m30) & 1) != 0) goto loc_190a7d0;
+        goto loc_190afc4;
+        loc_190a800:
+        x22 = 1;
+        if ((((int32_t)x19) & 1) != 0) {
+            loc_190a808: // loop header
+            operator_delete@plt(local_m40);
+            x20 = (int64_t)((((int32_t)(local_38)) & 1));
+        }
+        loc_190a818: // loop header
+        if (((int32_t)x20) != 0) {
+            operator_delete@plt(local_48);
+        }
+        if (((int32_t)x22) != 0) {
+            local_m50 = 0;
+            local_m48 = 0;
+            local_m40 = 0;
+            auto call_32_1 = operator_new@plt(32);
+            local_m40 = (int64_t)(call_32_1);
+            *(__int128*)((char*)(x21) + 0x30) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+            *(__int128*)((char*)(call_32_1) + 0xb) = *(__int128*)((char*)("Invalid issuer in JWT claim") + 0xb);
+            *(__int128*)(call_32_1) = *(__int128*)("Invalid issuer in JWT claim");
+            *(uint8_t*)((char*)(call_32_1) + 0x1b) = 0;
+            EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_38, 0, g_data_0x26102f0, 310, &local_m50);
+            x8 = (int64_t)(local_48);
+            x9 = (int64_t)(local_40);
+            if (x8 != 0) {
+                x10 = (int64_t)((x8 + 8));
+                do {
+                    uint64_t excl_34_1 = *(volatile uint64_t*)(x10);
+                    *(volatile uint64_t*)(x10) = (excl_34_1 + 1);
+                } while (0 != 0);
+            }
+            *(int64_t*)((char*)(sret_x8) + 0x8) = x9;
+            *(int64_t*)((char*)(sret_x8) + 0x10) = x8;
+            x19 = (int64_t)(*(int64_t*)((char*)(sret_x8) + 0x10));
+            if (x19 != 0) {
+                x8 = (int64_t)((x19 + 8));
+                do {
+                    uint64_t excl_37_1 = *(volatile uint64_t*)(x8);
+                    *(volatile uint64_t*)(x8) = (excl_37_1 - 1);
+                    x9 = (int64_t)(excl_37_1);
+                } while (0 != 0);
+                if (x9 == 0) {
+                    x19->vfunc_2();
+                    std_shared_weak_count_release_weak@plt(x19);
+                }
+            }
+            local_38 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+            if (x19 == 0) goto loc_190aa54;
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_42_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_42_1 - 1);
+                x9 = (int64_t)(excl_42_1);
+            } while (0 != 0);
+            goto loc_190aa38;
+        }
+        auto call_44_1 = EA_Nimble_Json_Value_isMember@plt(&local_m30, "psid");
+        if (((call_44_1) & 1) != 0) {
+            auto call_45_1 = EA_Nimble_Json_Value_isMember@plt(&local_m30, "ats");
+            if (((call_45_1) & 1) != 0) {
+                EA_Nimble_Json_Value_operator@plt(&local_m30, "psid");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_38);
+                local_10 = (int64_t)((arg0 + 928));
+                x9 = (int64_t)((arg0 + 928));
+                if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x3a0))) & 1) != 0) goto loc_190aa8c;
+                *(uint16_t*)(x9) = 0;
+                goto loc_190aab0;
+            }
+        }
+        local_m50 = 0;
+        local_m48 = 0;
+        local_m40 = 0;
+        auto call_48_1 = operator_new@plt(48);
+        local_m40 = (int64_t)(call_48_1);
+        *(__int128*)((char*)(x21) + 0x30) = *(__int128*)(&"1") /* rodata 0x1b9d6e0: i32x4={49, 0, 42, 0} */;
+        *(__int128*)((char*)(call_48_1) + 0x1a) = *(__int128*)((char*)("Missing 'psid' or 'ats' field in JWT claim") + 0x1a);
+        *(__int128*)(call_48_1) = *(__int128*)("Missing 'psid' or 'ats' field in JWT claim");
+        *(__int128*)((char*)(call_48_1) + 0x10) = *(__int128*)((char*)("Missing 'psid' or 'ats' field in JWT claim") + 0x10);
+        *(uint8_t*)((char*)(call_48_1) + 0x2a) = 0;
+        EA_Nimble_Base_NimbleCppError_NimbleCppError_ctor@plt(&local_38, 0, g_data_0x26102f0, 310, &local_m50);
+        x8 = (int64_t)(local_48);
+        x9 = (int64_t)(local_40);
+        if (x8 != 0) {
+            x10 = (int64_t)((x8 + 8));
+            do {
+                uint64_t excl_50_1 = *(volatile uint64_t*)(x10);
+                *(volatile uint64_t*)(x10) = (excl_50_1 + 1);
+            } while (0 != 0);
+        }
+        *(int64_t*)((char*)(sret_x8) + 0x8) = x9;
+        *(int64_t*)((char*)(sret_x8) + 0x10) = x8;
+        x19 = (int64_t)(*(int64_t*)((char*)(sret_x8) + 0x10));
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            loc_190a9e4: // loop header
+            uint64_t excl_53_1 = *(volatile uint64_t*)(x8);
+            *(volatile uint64_t*)(x8) = (excl_53_1 - 1);
+            x9 = (int64_t)(excl_53_1);
+            if (0 != 0) goto loc_190a9e4;
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        local_38 = (int64_t)(&vtable_EA_Nimble_Base_NimbleCppError);
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            loc_190aa28: // loop header
+            uint64_t excl_58_1 = *(volatile uint64_t*)(x8);
+            *(volatile uint64_t*)(x8) = (excl_58_1 - 1);
+            x9 = (int64_t)(excl_58_1);
+            if (0 != 0) goto loc_190aa28;
+            loc_190aa38:
+            if (x9 == 0) {
+                x19->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x19);
+            }
+        }
+        loc_190aa54:
+        if (((local_m50) & 1) != 0) {
+            operator_delete@plt(local_m40);
+        }
+        loc_190afbc:
+        auto call_126_1 = EA_Nimble_Json_Value_Value_dtor@plt(&local_m30);
+        x0 = (int64_t)(call_126_1);
+        goto loc_190afc4;
+        loc_190aa68:
+        if (x2 != 0) {
+            auto call_64_1 = memcmp@plt();
+            x22 = (int64_t)((((int32_t)(call_64_1)) != 0));
+            if ((((int32_t)x19) & 1) != 0) goto loc_190a808;
+            goto loc_190a818;
+        }
+        loc_190aa80:
+        x22 = 0;
+        if ((((int32_t)x19) & 1) != 0) goto loc_190a808;
+        goto loc_190a818;
+        loc_190aa8c:
+        *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x3b0)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x3a8) = 0;
+        if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x3a0))) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x3b0));
+            *(int64_t*)((char*)(arg0) + 0x3a0) = 0;
+            x9 = (int64_t)(local_10);
+        }
+        loc_190aab0:
+        *(int64_t*)((char*)(x9) + 0x10) = local_48;
+        *(__int128*)(x9) = *(__int128*)(&local_38);
+        EA_Nimble_Json_Value_operator@plt(&local_m30, "tid");
+        EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_38);
+        x19 = (int64_t)((arg0 + 752));
+        if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x2f0))) & 1) == 0) {
+            *(uint16_t*)(x19) = 0;
+        } else {
+            *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x300)) = 0;
+            *(int64_t*)((char*)(arg0) + 0x2f8) = 0;
+            if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x2f0))) & 1) != 0) {
+                operator_delete@plt(*(int64_t*)((char*)(arg0) + 0x300));
+                *(int64_t*)((char*)(arg0) + 0x2f0) = 0;
+            }
+        }
+        *(int64_t*)((char*)(x19) + 0x10) = local_48;
+        *(__int128*)(x19) = *(__int128*)(&local_38);
+        sub_5c95e4((arg0 + 704), *(int64_t*)((char*)(arg0) + 0x2c8));
+        *(int64_t*)((char*)(arg0) + 0x2c0) = (arg0 + 712);
+        *(int64_t*)((char*)(arg0) + 0x2d0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x2c8) = 0;
+        sub_5afb78((arg0 + 728), *(int64_t*)((char*)(arg0) + 0x2e0));
+        *(int64_t*)((char*)(arg0) + 0x2d8) = (arg0 + 736);
+        *(int64_t*)((char*)(arg0) + 0x2e8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x2e0) = 0;
+        auto call_74_3 = EA_Nimble_Json_Value_operator@plt(&local_m30, "ats");
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_m50, call_74_3);
+        local_20 = (int64_t)((&local_m68 | 1));
+        local_28 = (int64_t)((&local_38 | 1));
+        x20 = (int64_t)((arg0 + 704));
+        x22 = (int64_t)(&local_38);
+        x23 = (int64_t)((arg0 + 728));
+        x24 = 0;
+        loc_190aba0:
+        auto call_76_1 = EA_Nimble_Json_Value_size@plt(&local_m50);
+        if ((uint64_t)(((int32_t)x24)) < (uint64_t)(((int32_t)(call_76_1)))) {
+            auto call_77_1 = EA_Nimble_Json_Value_operator@plt(&local_m50, ((int32_t)x24));
+            EA_Nimble_Json_Value_operator@plt(call_77_1, "atty");
+            EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_38);
+            EA_Nimble_Json_Value_operator@plt(call_77_1, "atpid");
+            EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_m68);
+            auto call_77_6 = sub_6a9bf4(x23, &local_m68);
+            x0 = (int64_t)(call_77_6);
+            if (x0 != x22) {
+                sub_5afa28(x0, ((((local_38) & 1) == 0) ? local_28 : local_48), ((((local_38) & 1) == 0) ? ((uint64_t)(local_38) >> 1) : local_40));
+            }
+            auto call_79_1 = sub_6a9bf4(x23, &local_38);
+            x0 = (int64_t)(call_79_1);
+            if (x0 != &local_m68) {
+                sub_5afa28(x0, ((((local_m68) & 1) == 0) ? local_20 : local_m58), ((((local_m68) & 1) == 0) ? ((uint64_t)(local_m68) >> 1) : local_m60));
+            }
+            auto call_81_1 = sub_5cc9b8(x20, &local_m80, &local_38);
+            x0 = (int64_t)(call_81_1);
+            if (*(int64_t*)(x0) != 0) {
+                if (((local_m68) & 1) != 0) {
+                    loc_190ac78: // loop header
+                    operator_delete@plt(local_m58);
+                }
+                loc_190ac80: // loop header
+                if (((local_38) & 1) == 0) goto loc_190ab9c;
+                operator_delete@plt(local_48);
+                goto loc_190ab9c;
+            }
+            auto call_86_1 = operator_new@plt(56);
+            *(int64_t*)((call_86_1 + 0x20)) = 0;
+            *(int64_t*)((char*)((call_86_1 + 0x20)) + 0x8) = 0;
+            *(int64_t*)((char*)((call_86_1 + 0x20)) + 0x10) = 0;
+            int64_t prev_x0_86 = x0;
+            x0 = (int64_t)((call_86_1 + 0x20));
+            x27 = (int64_t)(call_86_1);
+            x28 = (int64_t)(prev_x0_86);
+            if (((local_38) & 1) == 0) {
+                *(int64_t*)((char*)(x0) + 0x10) = local_48;
+                *(__int128*)(x0) = *(__int128*)(&local_38);
+            } else {
+                x21 = (int64_t)(x25);
+                if ((uint64_t)(x21) >= (uint64_t)(-16)) goto loc_190b06c;
+                x1 = (int64_t)(local_48);
+                if ((uint64_t)(x25) < (uint64_t)(23)) {
+                    *(uint8_t*)((char*)(x27) + 0x20) = ((int32_t)((((int32_t)x25) << 1)));
+                    x19 = (int64_t)((x27 + 33));
+                    if (x25 != 0) goto loc_190ad30;
+                    goto loc_190ad3c;
+                }
+                auto call_92_1 = operator_new@plt(((x25 + 16) & 0xfffffffffffffff0));
+                *(int64_t*)((char*)(x27) + 0x28) = x25;
+                *(int64_t*)((char*)(x27) + 0x30) = call_92_1;
+                *(int64_t*)((char*)(x27) + 0x20) = (((x25 + 16) & 0xfffffffffffffff0) | 1);
+                x19 = (int64_t)(call_92_1);
+                x22 = (int64_t)(&local_38);
+                x23 = (int64_t)(x1);
+                loc_190ad30:
+                memcpy@plt(x19, x1, x25);
+                loc_190ad3c:
+                *(uint8_t*)((char*)(x19) + x25) = 0;
+                int64_t prev_x21_94 = x21;
+                x21 = (int64_t)(&local_m80);
+                x25 = (int64_t)(prev_x21_94);
+            }
+            *(int64_t*)(x27) = 0;
+            *(int64_t*)((char*)(x27) + 0x8) = 0;
+            *(int64_t*)((char*)(x27) + 0x10) = local_m80;
+            *(int64_t*)(x28) = x27;
+            x8 = (int64_t)(*(int64_t*)(*(int64_t*)(x20)));
+            if (x8 != 0) {
+                *(int64_t*)(x20) = x8;
+                x27 = (int64_t)(*(int64_t*)(x28));
+            }
+            sub_5ad004(*(int64_t*)((char*)(x25) + 0x2c8), x27);
+            *(int64_t*)((char*)(x25) + 0x2d0) = (*(int64_t*)((char*)(x25) + 0x2d0) + 1);
+            if (((local_m68) & 1) != 0) goto loc_190ac78;
+            goto loc_190ac80;
+        }
+        x26->vfunc_2(/* sret_x8= */ &local_38);
+        if ((((int32_t)(*(uint8_t*)(x9))) & 1) == 0) {
+            x3 = (int64_t)((x9 + 1));
+        } else {
+            x3 = (int64_t)(*(int64_t*)((char*)(x25) + 0x3b0));
+        }
+        EA_Nimble_Base_Log_write2@plt(100, &local_38, "parseJwtClaim(): Persona ID = %s | Authenticators = %d", x3, *(int64_t*)((char*)(x25) + 0x2d0));
+        if (((local_38) & 1) != 0) {
+            operator_delete@plt(local_48);
+        }
+        auto call_104_1 = EA_Nimble_Json_Value_operator@plt(&local_m30, "stps");
+        EA_Nimble_Json_Value_Value_ctor@plt(&local_m68, call_104_1);
+        auto call_104_3 = EA_Nimble_Json_Value_isString@plt(&local_m68);
+        if (((call_104_3) & 1) != 0) {
+            EA_Nimble_Json_Value_asString@plt(&local_m68, /* sret_x8= */ &local_m80);
+            x20 = (int64_t)(local_m80);
+            x22 = (int64_t)("false");
+            if (((((x20) & 1) == 0) ? ((uint64_t)(x20) >> 1) : local_m78) == 2) {
+                auto v106_1 = ((((int32_t)(*(uint16_t*)((((((int32_t)x20) & 1) == 0) ? (&local_m80 | 1) : local_m70)))) == 20047) ? "true" : x22);
+                x22 = (int64_t)(v106_1);
+            }
+            local_38 = 0;
+            local_40 = 0;
+            local_48 = 0;
+            auto call_107_1 = strlen@plt(x22);
+            x0 = (int64_t)(call_107_1);
+            if ((uint64_t)(x0) >= (uint64_t)(-16)) goto loc_190b070;
+            x23 = (int64_t)(x0);
+            if ((uint64_t)(x23) < (uint64_t)(23)) {
+                local_38 = (int64_t)(((int32_t)((((int32_t)x23) << 1))));
+                x19 = (int64_t)((&local_38 | 1));
+                if (x23 != 0) goto loc_190aec8;
+                goto loc_190aed8;
+            }
+            auto call_111_1 = operator_new@plt(((x23 + 16) & 0xfffffffffffffff0));
+            local_38 = (int64_t)((((x23 + 16) & 0xfffffffffffffff0) | 1));
+            x19 = (int64_t)(call_111_1);
+            x24 = (int64_t)(((x23 + 16) & 0xfffffffffffffff0));
+            loc_190aec8:
+            memcpy@plt(x19, x22, x23);
+            loc_190aed8:
+            *(uint8_t*)((char*)(x19) + x23) = 0;
+            if ((((int32_t)x20) & 1) != 0) {
+                operator_delete@plt(local_m70);
+            }
+            sub_18f8d60(x25, &local_38);
+            if (((local_38) & 1) != 0) {
+                operator_delete@plt(local_48);
+            }
+        }
+        sub_18f5978(&local_38);
+        auto call_117_2 = EA_Nimble_Json_Value_isMember@plt(&local_m30, "psif");
+        if (((call_117_2) & 1) != 0) {
+            auto call_118_1 = EA_Nimble_Json_Value_operator@plt(&local_m30, "psif");
+            auto call_118_2 = EA_Nimble_Json_Value_operator@plt(call_118_1, 0);
+            auto call_118_3 = sub_190192c(call_118_2, call_118_2, &local_38);
+            if (((call_118_3) & 1) != 0) {
+                sub_1902034((x25 + 264), &local_38);
+                EA_Nimble_Json_Value_operator@plt(&local_m30, "pid");
+                EA_Nimble_Json_Value_asString@plt(/* sret_x8= */ &local_m80);
+                x19 = (int64_t)((x25 + 312));
+                if ((((int32_t)(*(uint8_t*)((char*)(x25) + 0x138))) & 1) != 0) goto loc_190aff4;
+                *(uint16_t*)(x19) = 0;
+                goto loc_190b014;
+            }
+        }
+        x8 = (int64_t)(*(uint8_t*)(local_10));
+        if (((x8) & 1) == 0) {
+            x8 = (int64_t)(((uint64_t)(x8) >> 1));
+        } else {
+            x8 = (int64_t)(*(int64_t*)((char*)(x25) + 0x3a8));
+        }
+        *(uint8_t*)((char*)(x25) + 0x398) = ((int32_t)((x8 != 0)));
+        loc_190afa4: // loop header
+        sub_18f5b2c(&local_38);
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_m68);
+        EA_Nimble_Json_Value_Value_dtor@plt(&local_m50);
+        goto loc_190afbc;
+        loc_190ab9c: // loop header
+        x24 = (int64_t)((((int32_t)x24) + 1));
+        goto loc_190aba0;
+        loc_190aff4:
+        *(uint8_t*)(*(int64_t*)((char*)(x25) + 0x148)) = 0;
+        *(int64_t*)((char*)(x25) + 0x140) = 0;
+        if ((((int32_t)(*(uint8_t*)((char*)(x25) + 0x138))) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x25) + 0x148));
+            *(int64_t*)((char*)(x25) + 0x138) = 0;
+        }
+        loc_190b014:
+        *(int64_t*)((char*)(x19) + 0x10) = local_m70;
+        *(__int128*)(x19) = *(__int128*)(x21);
+        sub_1902238(x25);
+        x26->vfunc_2(/* sret_x8= */ &local_m80);
+        EA_Nimble_Base_Log_write@plt(100, &local_m80, "Successfully received personaInfo in JWT");
+        if (((local_m80) & 1) == 0) goto loc_190afa4;
+        operator_delete@plt(local_m70);
+        goto loc_190afa4;
+        loc_190b06c:
+        throw_length_error_0x5ac64c();
+        loc_190b070:
+        throw_length_error_0x5ac64c(&local_38);
+        // 0x190a570..0x190b28c: 839 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 31 stack-frame save/restore/adjust; 193 basic blocks (29 unwind)
+    }
+
+    // helper @ 0x1925028 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_17_0x1925028(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_0_0x1924bb0((this - 8));
+        // 0x1925028..0x1925030: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1925030 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x8_vfunc_18_0x1925030(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        __builtin_trap();
+        return;
+        // 0x1925030..0x1925034: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1925034 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x50_vfunc_0_0x1925034(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Nexus_NimbleCppNexusServiceImpl_vfunc_0_0x1924bb0((this - 80));
+        // 0x1925034..0x192503c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x192503c (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusServiceImpl_0x50_vfunc_1_0x192503c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        __builtin_trap();
+        return;
+        // 0x192503c..0x1925040: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x192715c (120 bytes, 30 instructions, role=helper_d1, classCallers=8)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_192715c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0;
@@ -7448,7 +13733,7 @@ public:
         // 0x192715c..0x19271d4: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 4 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
 
-    // helper @ 0x19271d4 (304 bytes, 76 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x19271d4 (304 bytes, 76 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_19271d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -7518,6 +13803,44 @@ public:
         // 0x19271d4..0x1927304: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
     }
 
+    // helper @ 0x1927d74 (284 bytes, 71 instructions, role=helper_d6, classCallers=7)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    static auto sub_1927d74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        auto call_0_1 = operator_new@plt(176);
+        auto v0_2 = &vtable_std_shared_ptr_emplace_EA_Nimble_Nexus_NimbleCppJwtToken_std_allocator_EA_Nimble_Nexus_NimbleCppJwtToken;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xa0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xa8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x98) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x78) = 0;
+        *(int64_t*)(call_0_1) = v0_2;
+        *(int64_t*)((call_0_1 + 0x68)) = 0;
+        *(int64_t*)((call_0_1 + 0x18)) = &vtable_EA_Nimble_Nexus_NimbleCppJwtToken;
+        *(int64_t*)((call_0_1 + 0x20)) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        EA_Nimble_Json_Value_Value_ctor@plt((call_0_1 + 0x68), 0);
+        auto call_0_4 = EA_Nimble_Json_Value_Value_ctor@plt((call_0_1 + 128), 0);
+        *(int64_t*)((char*)(call_0_1) + 0xa0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xa8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x98) = 0;
+        *(int64_t*)(sret_x8) = (call_0_1 + 0x18);
+        *(int64_t*)((char*)(sret_x8) + 0x8) = call_0_1;
+        return call_0_4;
+        // 0x1927d74..0x1927e90: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (2 unwind)
+    }
+
     // helper @ 0x19361b8 (348 bytes, 87 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_19361b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -7563,7 +13886,7 @@ public:
         // 0x19361b8..0x1936314: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1936508 (484 bytes, 121 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x1936508 (484 bytes, 121 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_1936508(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0;
@@ -7629,7 +13952,7 @@ public:
         // 0x1936508..0x19366ec: 121 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 32 basic blocks (1 unwind)
     }
 
-    // helper @ 0x19366ec (1192 bytes, 298 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x19366ec (1192 bytes, 298 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_19366ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x16 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -7819,7 +14142,7 @@ public:
         // 0x19366ec..0x1936b94: 298 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 63 basic blocks (3 unwind)
     }
 
-    // helper @ 0x1936b94 (536 bytes, 134 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x1936b94 (536 bytes, 134 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_1936b94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -7926,7 +14249,7 @@ public:
         // 0x1936b94..0x1936dac: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1936dac (536 bytes, 134 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x1936dac (536 bytes, 134 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_1936dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -8033,7 +14356,7 @@ public:
         // 0x1936dac..0x1936fc4: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1936fc4 (516 bytes, 129 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x1936fc4 (516 bytes, 129 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_1936fc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x16 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -8138,7 +14461,7 @@ public:
         // 0x1936fc4..0x19371c8: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 25 basic blocks (0 unwind)
     }
 
-    // helper @ 0x19371c8 (516 bytes, 129 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x19371c8 (516 bytes, 129 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_19371c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x16 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -8243,7 +14566,7 @@ public:
         // 0x19371c8..0x19373cc: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 25 basic blocks (0 unwind)
     }
 
-    // helper @ 0x19373cc (1324 bytes, 331 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x19373cc (1324 bytes, 331 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_19373cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x16 = 0, x17 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
@@ -8483,7 +14806,7 @@ public:
         // 0x19373cc..0x19378f8: 331 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 72 basic blocks (3 unwind)
     }
 
-    // helper @ 0x19378f8 (536 bytes, 134 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0x19378f8 (536 bytes, 134 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_19378f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -8590,7 +14913,7 @@ public:
         // 0x19378f8..0x1937b10: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1937f48 (848 bytes, 212 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x1937f48 (848 bytes, 212 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_1937f48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;

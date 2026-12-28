@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelMutatorRiftZombossPhasesProps | VTable: 0x2390688 (18 virtual slots) | type_info 0x2390720
+// Class: LevelMutatorRiftZombossPhasesProps | VTable: 0x2390688 (18 virtual slots) | type_info 0x2390720 | sizeof: 0x80 (128 bytes)
 // C++ name: LevelMutatorRiftZombossPhasesProps
 // Inheritance (RTTI primary bases): LevelMutatorRiftZombossPhasesProps -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,8 +8,14 @@
 
 class LevelMutatorRiftZombossPhasesProps : public LevelModuleProperties {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_7c; // +0x7c
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int32_t ZombossPhases; // +0x7c (LevelMutatorRiftZombossPhasesProps :: long, default=3)
 
     // vtable[0] @ 0x6f8f7c (104 bytes, 26 instructions)
     // strings: ["LevelMutatorRiftZombossPhasesProps"]
@@ -18,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256e040) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("LevelMutatorRiftZombossPhasesProps", call_1_2, g_data_0x6f8fe4);
-            sub_6f903c();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorRiftZombossPhasesProps", call_1_2, &LevelMutatorRiftZombossPhasesProps_construct_0x6f8fe4);
+            LevelMutatorRiftZombossPhasesProps_registerClass_0x6f903c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
         }
         return x0;
@@ -51,10 +57,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256e048));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256e048) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelMutatorRiftZombossPhasesModule", call_1_2, g_data_0x6f9738);
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelMutatorRiftZombossPhasesModule", call_1_2, &LevelMutatorRiftZombossPhasesModule_construct_0x6f9738);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256e048));
         }
         return x0;
@@ -68,7 +74,7 @@ public:
         int64_t x0 = 0, x21 = 0;
         int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_50);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_50, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_50, &this->DifficultyProps);
         *(int64_t*)(sret_x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
@@ -76,7 +82,7 @@ public:
         if (((call_0_3) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(&local_50);
             sub_14cfd1c((x21 + 40), /* sret_x8= */ &local_38);
-            sub_14d5980("%", this->i32_7c, /* sret_x8= */ &local_8);
+            sub_14d5980("%", this->ZombossPhases, /* sret_x8= */ &local_8);
             sub_14a4c04(&local_38, "{", &local_8, /* sret_x8= */ &local_20);
             if ((((int32_t)(*(uint8_t*)(sret_x8))) & 1) == 0) {
                 *(int32_t*)((char*)(sret_x8) + 0x4) = 0;
@@ -109,7 +115,7 @@ public:
         int64_t x0 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_1f = 0, local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->DifficultyProps);
         local_1f = 0;
         local_18 = 0;
         auto call_0_3 = sub_5d8abc(&local_8);
@@ -147,9 +153,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6f903c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x6f8f14 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
-    static auto sub_6f903c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto LevelMutatorRiftZombossPhasesProps_getRtClass_0x6f8f14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256e040) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorRiftZombossPhasesProps", call_1_2, &LevelMutatorRiftZombossPhasesProps_construct_0x6f8fe4);
+            LevelMutatorRiftZombossPhasesProps_registerClass_0x6f903c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
+        }
+        return x0;
+        // 0x6f8f14..0x6f8f7c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6f8fe4 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    auto LevelMutatorRiftZombossPhasesProps_construct_0x6f8fe4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_LevelMutatorRiftZombossPhasesProps;
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 3;
+        return call_0_1;
+        // 0x6f8fe4..0x6f903c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6f903c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorRiftZombossPhasesProps_registerClass_0x6f903c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -166,7 +200,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("LevelMutatorRiftZombossPhasesProps");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("LevelMutatorRiftZombossPhasesProps") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x22) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6f9124, 128, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &LevelMutatorRiftZombossPhasesProps_buildSymbols_0x6f9124, 128, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -176,6 +210,43 @@ public:
         }
         return x0;
         // 0x6f903c..0x6f911c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6f9124 (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorRiftZombossPhasesProps_buildSymbols_0x6f9124(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256e040) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorRiftZombossPhasesProps", call_1_2, &LevelMutatorRiftZombossPhasesProps_construct_0x6f8fe4);
+            LevelMutatorRiftZombossPhasesProps_registerClass_0x6f903c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256e040) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("LevelMutatorRiftZombossPhasesProps", call_3_2, &LevelMutatorRiftZombossPhasesProps_construct_0x6f8fe4);
+            LevelMutatorRiftZombossPhasesProps_registerClass_0x6f903c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256e040));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "ZombossPhases";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 124, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x6f9124..0x6f9324: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x2390688) ---

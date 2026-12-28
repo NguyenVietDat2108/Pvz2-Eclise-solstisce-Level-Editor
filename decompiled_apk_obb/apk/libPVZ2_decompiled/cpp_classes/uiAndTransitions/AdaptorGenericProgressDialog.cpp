@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorGenericProgressDialog | VTable: 0x23c6dd0 (101 virtual slots) | type_info 0x23c7180
+// Class: AdaptorGenericProgressDialog | VTable: 0x23c6dd0 (101 virtual slots) | type_info 0x23c7180 | sizeof: 0x180 (384 bytes)
 // C++ name: AdaptorGenericProgressDialog
 // Inheritance (RTTI primary bases): AdaptorGenericProgressDialog -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,7 +10,8 @@
 
 class AdaptorGenericProgressDialog : public HotUIAdaptor {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (9 RtClass / accessed offsets):
+    uint8_t u8_a0; // +0xa0
     __int128 u8_b8; // +0xb8
     int64_t ptr_e8; // +0xe8
     int64_t ptr_130; // +0x130
@@ -27,11 +28,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577ac8) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorGenericProgressDialog", call_1_2, g_data_0xa592d8);
-            sub_a5934c();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorGenericProgressDialog", call_1_2, &AdaptorGenericProgressDialog_construct_0xa592d8);
+            AdaptorGenericProgressDialog_registerClass_0xa5934c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
         }
         return x0;
@@ -171,9 +172,45 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa5934c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xa59208 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a5934c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorGenericProgressDialog_getRtClass_0xa59208(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577ac8) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorGenericProgressDialog", call_1_2, &AdaptorGenericProgressDialog_construct_0xa592d8);
+            AdaptorGenericProgressDialog_registerClass_0xa5934c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
+        }
+        return x0;
+        // 0xa59208..0xa59270: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa592d8 (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto AdaptorGenericProgressDialog_construct_0xa592d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x180);
+        sub_81c094();
+        *(int64_t*)(call_0_1) = &vtable_AdaptorGenericProgressDialog;
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorGenericProgressDialog + 840)), 1, (&vtable_AdaptorGenericProgressDialog + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x160) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x168) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x148) = 0;
+        return call_0_1;
+        // 0xa592d8..0xa5934c: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa5934c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto AdaptorGenericProgressDialog_registerClass_0xa5934c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -189,7 +226,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("AdaptorGenericProgressDialog") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorGenericProgressDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xa59434, 0x180, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorGenericProgressDialog_buildSymbols_0xa59434, 0x180, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -201,7 +238,155 @@ public:
         // 0xa5934c..0xa5942c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x13f1db0 (24 bytes, 6 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xa59434 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto AdaptorGenericProgressDialog_buildSymbols_0xa59434(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577ac8) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorGenericProgressDialog", call_1_2, &AdaptorGenericProgressDialog_construct_0xa592d8);
+            AdaptorGenericProgressDialog_registerClass_0xa5934c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577ac8) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorGenericProgressDialog", call_3_2, &AdaptorGenericProgressDialog_construct_0xa592d8);
+            AdaptorGenericProgressDialog_registerClass_0xa5934c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577ac8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xa59434..0xa595c4: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa59bc0 (144 bytes, 36 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto AdaptorGenericProgressDialog_0xb8_vfunc_0_0xa59bc0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorGenericProgressDialog;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorGenericProgressDialog + 840)), 1, (&vtable_AdaptorGenericProgressDialog + 928));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_a0) & 1) != 0) {
+            operator_delete@plt(this->ptr_168);
+        }
+        if (((this->u8_140) & 1) != 0) {
+            operator_delete@plt(this->ptr_150);
+        }
+        x0 = (int64_t)(this->ptr_130);
+        if ((this + 272) != x0) {
+            if (x0 == 0) goto loc_a59c40;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_a59c3c;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_a59c3c:
+        ((auto(*)(...))(x8))(x0);
+        loc_a59c40:
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0xa59bc0..0xa59c50: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa59c50 (152 bytes, 38 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto AdaptorGenericProgressDialog_0xb8_vfunc_1_0xa59c50(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorGenericProgressDialog;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorGenericProgressDialog + 840)), 1, (&vtable_AdaptorGenericProgressDialog + 928));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_a0) & 1) != 0) {
+            operator_delete@plt(this->ptr_168);
+        }
+        if (((this->u8_140) & 1) != 0) {
+            operator_delete@plt(this->ptr_150);
+        }
+        x0 = (int64_t)(this->ptr_130);
+        if ((this + 272) != x0) {
+            if (x0 == 0) goto loc_a59cd0;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_a59ccc;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_a59ccc:
+        ((auto(*)(...))(x8))(x0);
+        loc_a59cd0:
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0xa59c50..0xa59ce8: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa59ce8 (144 bytes, 36 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto AdaptorGenericProgressDialog_0xc0_vfunc_0_0xa59ce8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorGenericProgressDialog;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorGenericProgressDialog + 840)), 1, (&vtable_AdaptorGenericProgressDialog + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x158))) & 1) != 0) {
+            operator_delete@plt(this->ptr_168);
+        }
+        if (((this->u8_140) & 1) != 0) {
+            operator_delete@plt(this->ptr_150);
+        }
+        x0 = (int64_t)(this->ptr_130);
+        if ((this + 272) != x0) {
+            if (x0 == 0) goto loc_a59d68;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_a59d64;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_a59d64:
+        ((auto(*)(...))(x8))(x0);
+        loc_a59d68:
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0xa59ce8..0xa59d78: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa59d78 (152 bytes, 38 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto AdaptorGenericProgressDialog_0xc0_vfunc_1_0xa59d78(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorGenericProgressDialog;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorGenericProgressDialog + 840)), 1, (&vtable_AdaptorGenericProgressDialog + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x158))) & 1) != 0) {
+            operator_delete@plt(this->ptr_168);
+        }
+        if (((this->u8_140) & 1) != 0) {
+            operator_delete@plt(this->ptr_150);
+        }
+        x0 = (int64_t)(this->ptr_130);
+        if ((this + 272) != x0) {
+            if (x0 == 0) goto loc_a59df8;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_a59df4;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_a59df4:
+        ((auto(*)(...))(x8))(x0);
+        loc_a59df8:
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0xa59d78..0xa59e10: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13f1db0 (24 bytes, 6 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_13f1db0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

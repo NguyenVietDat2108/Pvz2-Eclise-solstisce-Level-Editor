@@ -312,7 +312,7 @@ public:
         // 0x775d8c..0x77602c: 168 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 22 basic blocks (0 unwind)
     }
 
-    // helper @ 0x77602c (208 bytes, 52 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x77602c (208 bytes, 52 instructions, role=helper_d3, classCallers=6)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_77602c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;

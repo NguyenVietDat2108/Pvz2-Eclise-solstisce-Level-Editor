@@ -424,33 +424,6 @@ public:
         // 0xcb6d8c..0xcb7090: 193 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 42 basic blocks (4 unwind)
     }
 
-    // helper @ 0x16328c4 (96 bytes, 24 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_16328c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x19 = 0;
-        x1 = (int64_t)(arg1);
-        x8 = (int64_t)(arg0);
-        x19 = (int64_t)(arg2);
-        if (x1 != 0) {
-            x0 = (int64_t)(*(int64_t*)((char*)(x8) + 0x30));
-            if (x0 != *(int64_t*)((char*)(x8) + 0x38)) {
-                if (((int32_t)(*(uint8_t*)(x1))) == 36) {
-                    if (((int32_t)(*(uint8_t*)((x1 + 0x1)))) != 0) {
-                        auto call_4_1 = sub_16326cc();
-                        x0 = (int64_t)(call_4_1);
-                    }
-                    if (x0 != 0) {
-                        if (((int32_t)(*(int32_t*)(x0))) == 1) {
-                            x19 = (int64_t)(*(int64_t*)((char*)(x0) + 0x10));
-                        }
-                    }
-                }
-            }
-        }
-        return x19;
-        // 0x16328c4..0x1632924: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (11 slots of 0x2422e70) ---
     //   [0] 0xcb7a74  own implementation (rendered above); introduced by AccountDeletionManager
     //   [1] 0xcb7b00  own implementation (rendered above); introduced by AccountDeletionManager; deleting destructor (calls operator delete)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: MagnetShroomSubSystem | VTable: 0x244abe8 (15 virtual slots) | type_info 0x244ac60
+// Class: MagnetShroomSubSystem | VTable: 0x244abe8 (15 virtual slots) | type_info 0x244ac60 | sizeof: 0x28 (40 bytes)
 // C++ name: MagnetShroomSubSystem
 // Inheritance (RTTI primary bases): MagnetShroomSubSystem -> GameSubSystem -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,10 @@
 
 class MagnetShroomSubSystem : public GameSubSystem {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
+    // Member Fields (3 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t m_ownershipList; // +0x10 (MagnetShroomSubSystem :: std::vector<MagnetShroomSubSystemOwnershipRecord>, default=[])
+    int64_t m_ownershipList_end; // +0x18 (MagnetShroomSubSystem::m_ownershipList.__end_ :: int64_t)
 
     // vtable[0] @ 0xe1a79c (104 bytes, 26 instructions)
     // strings: ["MagnetShroomSubSystem"]
@@ -19,11 +20,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586180) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("MagnetShroomSubSystem", call_1_2, g_data_0xe1a804);
-            sub_e1a85c();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("MagnetShroomSubSystem", call_1_2, &MagnetShroomSubSystem_construct_0xe1a804);
+            MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
         }
         return x0;
@@ -42,9 +43,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         this->vtable = &vtable_MagnetShroomSubSystem;
-        x22 = (int64_t)(this->ptr_10);
+        x22 = (int64_t)(this->m_ownershipList);
         if (x22 != 0) {
-            x23 = (int64_t)(this->ptr_18);
+            x23 = (int64_t)(this->m_ownershipList_end);
             if (x23 != x22) {
                 do {
                     x20 = (int64_t)((x23 - 32));
@@ -67,12 +68,12 @@ public:
                     RtWeakPtr_Reset_0x14d9154(x20);
                     x23 = (int64_t)(x20);
                 } while (x23 != x22);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_ownershipList);
                 goto loc_1013540;
             }
             x0 = (int64_t)(x22);
             loc_1013540:
-            this->ptr_18 = x22;
+            this->m_ownershipList_end = x22;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -84,9 +85,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         this->vtable = &vtable_MagnetShroomSubSystem;
-        x22 = (int64_t)(this->ptr_10);
+        x22 = (int64_t)(this->m_ownershipList);
         if (x22 != 0) {
-            x23 = (int64_t)(this->ptr_18);
+            x23 = (int64_t)(this->m_ownershipList_end);
             if (x23 != x22) {
                 do {
                     x20 = (int64_t)((x23 - 32));
@@ -109,12 +110,12 @@ public:
                     RtWeakPtr_Reset_0x14d9154(x20);
                     x23 = (int64_t)(x20);
                 } while (x23 != x22);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_ownershipList);
                 goto loc_10135fc;
             }
             x0 = (int64_t)(x22);
             loc_10135fc:
-            this->ptr_18 = x22;
+            this->m_ownershipList_end = x22;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -130,11 +131,11 @@ public:
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0;
         local_30 = 0;
         local_38 = 0;
-        x8 = (int64_t)(this->ptr_10);
-        x9 = (int64_t)((this->ptr_18 - this->ptr_10));
+        x8 = (int64_t)(this->m_ownershipList);
+        x9 = (int64_t)((this->m_ownershipList_end - this->m_ownershipList));
         x20 = (int64_t)(__tp_idr_el0());
         x25 = (int64_t)(((char*)(&local_28) + 8));
-        if (((int32_t)(((uint64_t)((this->ptr_18 - x8)) >> 5))) >= 1) {
+        if (((int32_t)(((uint64_t)((x8_end - x8)) >> 5))) >= 1) {
             x9 = (int64_t)((((int64_t)((uint64_t)(x9) << 27)) >> 32));
         } else {
             loc_e1b2ac: // loop header
@@ -201,9 +202,9 @@ public:
         if (((call_39_1) & 1) != 0) {
             if (*(int64_t*)(x26) != *(int64_t*)(x28)) goto loc_e1b5fc;
         }
-        x20 = (int64_t)((this->ptr_10 + (local_20 << 5)));
-        x21 = (int64_t)(((this->ptr_10 + (local_20 << 5)) + 32));
-        x23 = (int64_t)(this->ptr_18);
+        x20 = (int64_t)((this->m_ownershipList + (local_20 << 5)));
+        x21 = (int64_t)(((this->m_ownershipList + (local_20 << 5)) + 32));
+        x23 = (int64_t)(this->m_ownershipList_end);
         if ((x20 + 32) != x23) {
             do {
                 sub_14d91c8(x20, x21);
@@ -232,7 +233,7 @@ public:
                 x20 = (int64_t)((x20 + 32));
                 x21 = (int64_t)((x21 + 32));
             } while (x21 != x23);
-            x21 = (int64_t)(this->ptr_18);
+            x21 = (int64_t)(this->m_ownershipList_end);
             if (x21 == x20) goto loc_e1b5f8;
         }
         do {
@@ -257,12 +258,12 @@ public:
             x21 = (int64_t)(x22);
         } while (x21 != x20);
         loc_e1b5f8:
-        this->ptr_18 = x20;
+        this->m_ownershipList_end = x20;
         loc_e1b5fc:
         if (local_10 >= 2) goto loc_e1b2e4;
         goto loc_e1b2ac;
         loc_e1b2e4: // loop header
-        x8 = (int64_t)(this->ptr_10);
+        x8 = (int64_t)(this->m_ownershipList);
         x9 = (int64_t)(local_20);
         goto loc_e1b2ec;
         loc_e1b320: // loop header
@@ -334,9 +335,39 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe1a85c (340 bytes, 85 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xe1a734 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1a85c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto MagnetShroomSubSystem_getRtClass_0xe1a734(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586180) = call_1_1;
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("MagnetShroomSubSystem", call_1_2, &MagnetShroomSubSystem_construct_0xe1a804);
+            MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
+        }
+        return x0;
+        // 0xe1a734..0xe1a79c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe1a804 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    auto MagnetShroomSubSystem_construct_0xe1a804(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_MagnetShroomSubSystem;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0xe1a804..0xe1a85c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe1a85c (340 bytes, 85 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -351,7 +382,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("MagnetShroomSubSystemOwnershipRecord");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("MagnetShroomSubSystemOwnershipRecord") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x24) = 0;
-                x19->vfunc_5(sp, g_data_0xe1a9b8, 32, 0);
+                x19->vfunc_5(sp, &MagnetShroomSubSystemOwnershipRecord_buildSymbols_0xe1a9b8, 32, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -364,12 +395,124 @@ public:
             x0 = (int64_t)(call_5_1);
             if (x0 != 0) {
                 std::string sso_0 = "MagnetShroomSubSystem";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xe1ac2c, 40, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &MagnetShroomSubSystem_buildSymbols_0xe1ac2c, 40, 0);
                 x0 = (int64_t)(vcall_6_1);
             }
         }
         return x0;
         // 0xe1a85c..0xe1a9b0: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe1a9b8 (628 bytes, 157 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto MagnetShroomSubSystemOwnershipRecord_buildSymbols_0xe1a9b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0, x23 = 0;
+        int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0, local_50 = 0;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 22;
+        std::string sso_20 = "OwningPlant";
+        std::string sso_8 = "RtWeakPtr<RtObject>";
+        sub_161b388(&sso_8, /* sret_x8= */ &local_40);
+        auto call_0_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_0_3 = arg0->vfunc_10(3, call_0_2, 0);
+        x21 = (int64_t)(vcall_0_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_20, 0, x21);
+        std::string sso_40 = "OwnedEntities";
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        auto call_6_1 = operator_new@plt(48);
+        local_30 = (int64_t)(call_6_1);
+        *(uint8_t*)((char*)(call_6_1) + 0x20) = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_6_1) = *(__int128*)("std::vector<RtWeakPtr<RtObject>>");
+        *(__int128*)((char*)(call_6_1) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<RtObject>>") + 0x10);
+        auto call_6_2 = sub_63fcbc(arg0, &local_20);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, &sso_40, 8, call_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        if (((local_20) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0xe1a9b8..0xe1ac2c: 157 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
+    }
+
+    // helper @ 0xe1ac2c (628 bytes, 157 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto MagnetShroomSubSystem_buildSymbols_0xe1ac2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586180) = call_1_1;
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("MagnetShroomSubSystem", call_1_2, &MagnetShroomSubSystem_construct_0xe1a804);
+            MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586180) = call_3_1;
+            auto call_3_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_3_1->vfunc_8("MagnetShroomSubSystem", call_3_2, &MagnetShroomSubSystem_construct_0xe1a804);
+            MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586180));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "GameSubSystem";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_20 = 30;
+        local_0 = 0;
+        local_10 = 0;
+        sso_20 = "m_ownershipList";
+        auto call_6_2 = operator_new@plt(64);
+        local_10 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x30) = 62;
+        *(__int128*)(&local_0) = *(__int128*)(&"A") /* rodata 0x1b9c6f0: i32x4={65, 0, 49, 0} */;
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<MagnetShroomSubSystemOwnershipRecord>") + 0x10);
+        *(__int128*)((char*)(call_6_2) + 0x20) = *(__int128*)((char*)("std::vector<MagnetShroomSubSystemOwnershipRecord>") + 0x20);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<MagnetShroomSubSystemOwnershipRecord>");
+        *(uint8_t*)((char*)(call_6_2) + 0x31) = 0;
+        auto call_6_3 = sub_1029ef8(arg0, sp);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &sso_20, 16, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0xe1ac2c..0xe1aea0: 157 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1029ef8 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_1029ef8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_MagnetShroomSubSystemOwnershipRecord;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x1029ef8..0x1029fcc: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0x102a628 (76 bytes, 19 instructions, role=helper_d1, classCallers=1)

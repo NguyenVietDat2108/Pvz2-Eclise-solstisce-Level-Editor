@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: GameObject | VTable: 0x0cf478 (13 virtual slots) | type_info 0x0cf3a8
+// Class: GameObject | VTable: 0x0cf478 (13 virtual slots) | type_info 0x0cf3a8 | sizeof: 0x10 (16 bytes)
 // C++ name: GameObject
 // Inheritance (RTTI primary bases): GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,9 @@
 
 class GameObject : public Sexy_RtObject {
 public:
+    // Member Fields (1 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x048f08 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

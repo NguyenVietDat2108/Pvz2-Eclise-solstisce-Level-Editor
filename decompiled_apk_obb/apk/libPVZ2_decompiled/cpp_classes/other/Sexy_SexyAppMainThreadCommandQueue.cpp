@@ -25,22 +25,6 @@ public:
         // 0x1531de4..0x1531e2c: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x14e86a0 (40 bytes, 10 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
-    static auto sub_14e86a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_16185d4(arg0);
-        return (*(int64_t*)((char*)(arg0) + 0x860) == call_0_1);
-        // 0x14e86a0..0x14e86c8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x16185d4 (4 bytes, 1 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_15def44-16198e4.asm | functions_cpp/libPVZ2_15def44-16198e4.cpp
-    static auto sub_16185d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return pthread_self@plt(arg0);
-        // 0x16185d4..0x16185d8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (2 slots of 0x24ddde0) ---
     //   [0] 0x153190c  inherited, implemented by Sexy::LockingCommandQueue; introduced by Sexy::LockingCommandQueue
     //   [1] 0x1531de4  own implementation (rendered above); introduced by Sexy::LockingCommandQueue

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorRiftDifficultyInfoWidget | VTable: 0x2428a60 (101 virtual slots) | type_info 0x2428e10
+// Class: AdaptorRiftDifficultyInfoWidget | VTable: 0x2428a60 (101 virtual slots) | type_info 0x2428e10 | sizeof: 0x170 (368 bytes)
 // C++ name: AdaptorRiftDifficultyInfoWidget
 // Inheritance (RTTI primary bases): AdaptorRiftDifficultyInfoWidget -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -29,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2583a30));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2583a30) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorRiftDifficultyInfoWidget", call_1_2, g_data_0xd21d54);
-            sub_d21d94();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorRiftDifficultyInfoWidget", call_1_2, &AdaptorRiftDifficultyInfoWidget_construct_0xd21d54);
+            AdaptorRiftDifficultyInfoWidget_registerClass_0xd21d94();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2583a30));
         }
         return x0;
@@ -343,9 +343,35 @@ public:
         // 0xa57768..0xa578ac: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd21d94 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd21c84 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
-    static auto sub_d21d94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorRiftDifficultyInfoWidget_getRtClass_0xd21c84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583a30));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583a30) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorRiftDifficultyInfoWidget", call_1_2, &AdaptorRiftDifficultyInfoWidget_construct_0xd21d54);
+            AdaptorRiftDifficultyInfoWidget_registerClass_0xd21d94();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583a30));
+        }
+        return x0;
+        // 0xd21c84..0xd21cec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd21d54 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto AdaptorRiftDifficultyInfoWidget_construct_0xd21d54(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(368);
+        sub_d21e74();
+        return call_0_1;
+        // 0xd21d54..0xd21d94: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd21d94 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto AdaptorRiftDifficultyInfoWidget_registerClass_0xd21d94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -361,7 +387,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("AdaptorRiftDifficultyInfoWidget") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorRiftDifficultyInfoWidget");
                 *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd21f24, 368, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorRiftDifficultyInfoWidget_buildSymbols_0xd21f24, 368, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -371,6 +397,64 @@ public:
         }
         return x0;
         // 0xd21d94..0xd21e74: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd21e74 (168 bytes, 42 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto sub_d21e74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_81c094(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorRiftDifficultyInfoWidget + 840)), 1, (&vtable_AdaptorRiftDifficultyInfoWidget + 928));
+        *(int64_t*)((char*)(arg0) + 0x120) = 0;
+        *(int64_t*)((char*)(arg0) + 0x128) = 0;
+        *(int64_t*)(arg0) = &vtable_AdaptorRiftDifficultyInfoWidget;
+        *(__int128*)((char*)(arg0) + 0xb8) = fv0_2;
+        *(int64_t*)((char*)(arg0) + 0x110) = 0;
+        *(int64_t*)((char*)(arg0) + 0x118) = 0;
+        sub_5afa28((arg0 + 280), g_data_0x1c7dc30, 0);
+        *(float*)((char*)(arg0) + 0x130) = 1.0f;
+        *(float*)((char*)(arg0) + 0x134) = 1.0f;
+        auto call_0_4 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 312));
+        *(__int128*)((char*)(arg0) + 0x150) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x160) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x140) = 0.0;
+        return call_0_4;
+        // 0xd21e74..0xd21f1c: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd21f24 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto AdaptorRiftDifficultyInfoWidget_buildSymbols_0xd21f24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_0_1 = arg0->vfunc_11(sp);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583a30));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0xa30) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorRiftDifficultyInfoWidget", call_3_2, &AdaptorRiftDifficultyInfoWidget_construct_0xd21d54);
+            AdaptorRiftDifficultyInfoWidget_registerClass_0xd21d94();
+            x0 = (int64_t)(*(int64_t*)((char*)(x21) + 0xa30));
+        }
+        auto call_4_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_4_1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0xa30));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0xa30) = call_5_1;
+            auto call_5_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_5_1->vfunc_8("AdaptorRiftDifficultyInfoWidget", call_5_2, &AdaptorRiftDifficultyInfoWidget_construct_0xd21d54);
+            auto call_5_4 = AdaptorRiftDifficultyInfoWidget_registerClass_0xd21d94();
+            x0 = (int64_t)(call_5_4);
+            x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0xa30));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0xd21f24..0xd220ac: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xd22230 (20 bytes, 5 instructions, role=helper_d1, classCallers=1)
@@ -383,6 +467,36 @@ public:
         }
         return operator_delete@plt(*(int64_t*)((char*)(x0) + 0x10));
         // 0xd22230..0xd22244: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd22244 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto AdaptorRiftDifficultyInfoWidget_0xb8_vfunc_0_0xd22244(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorRiftDifficultyInfoWidget_vfunc_2_0xd220ac((this - 184));
+        // 0xd22244..0xd2224c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd2224c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto AdaptorRiftDifficultyInfoWidget_0xc0_vfunc_0_0xd2224c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorRiftDifficultyInfoWidget_vfunc_2_0xd220ac((this - 192));
+        // 0xd2224c..0xd22254: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd22278 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto AdaptorRiftDifficultyInfoWidget_0xb8_vfunc_1_0xd22278(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorRiftDifficultyInfoWidget_vfunc_2_0xd220ac((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0xd22278..0xd222a0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd222a0 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto AdaptorRiftDifficultyInfoWidget_0xc0_vfunc_1_0xd222a0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorRiftDifficultyInfoWidget_vfunc_2_0xd220ac((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0xd222a0..0xd222c8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xd229b0 (368 bytes, 92 instructions, role=helper_d1, classCallers=1)
@@ -419,7 +533,7 @@ public:
         // 0xd229b0..0xd22b20: 92 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 16 basic blocks (2 unwind)
     }
 
-    // helper @ 0xdc0568 (88 bytes, 22 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xdc0568 (88 bytes, 22 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
     static auto sub_dc0568(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

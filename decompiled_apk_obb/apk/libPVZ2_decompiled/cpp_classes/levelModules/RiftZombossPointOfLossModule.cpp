@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: RiftZombossPointOfLossModule | VTable: 0x248f430 (32 virtual slots) | type_info 0x248f530
+// Class: RiftZombossPointOfLossModule | VTable: 0x248f430 (32 virtual slots) | type_info 0x248f530 | sizeof: 0x28 (40 bytes)
 // C++ name: RiftZombossPointOfLossModule
 // Inheritance (RTTI primary bases): RiftZombossPointOfLossModule -> PointOfLossModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,8 +8,12 @@
 
 class RiftZombossPointOfLossModule : public PointOfLossModule {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
     int64_t ptr_18; // +0x18
+    int32_t m_purchaseCount; // +0x20 (PointOfLossModule :: long, default=0)
+    int32_t m_numAdUses; // +0x24 (PointOfLossModule :: long, default=0)
 
     // vtable[0] @ 0x1096d94 (104 bytes, 26 instructions)
     // strings: ["RiftZombossPointOfLossModule"]
@@ -18,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2589de0) = call_1_1;
-            auto call_1_2 = sub_733190();
-            call_1_1->vfunc_8("RiftZombossPointOfLossModule", call_1_2, g_data_0x1096dfc);
-            sub_1096e4c();
+            auto call_1_2 = PointOfLossModule_getRtClass_0x733190();
+            call_1_1->vfunc_8("RiftZombossPointOfLossModule", call_1_2, &RiftZombossPointOfLossModule_construct_0x1096dfc);
+            RiftZombossPointOfLossModule_registerClass_0x1096e4c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
         }
         return x0;
@@ -89,7 +93,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6ebd34 (88 bytes, 22 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x6ebd34 (88 bytes, 22 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
     static auto sub_6ebd34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_81c094(arg0);
@@ -105,43 +109,20 @@ public:
         // 0x6ebd34..0x6ebd8c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x733190 (104 bytes, 26 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x733618 (96 bytes, 24 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_733190(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256f098));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256f098) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("PointOfLossModule", call_1_2, g_data_0x733260);
-            sub_7332dc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256f098));
-        }
-        return x0;
-        // 0x733190..0x7331f8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    static auto sub_733618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)(arg0) = &vtable_LevelModule;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x10));
+        *(int64_t*)(arg0) = &vtable_PointOfLossModule;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        return call_0_2;
+        // 0x733618..0x733678: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
-    // helper @ 0x7332dc (196 bytes, 49 instructions, role=helper_d2, classCallers=9)
-    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
-    static auto sub_7332dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PointOfLossModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x7333a8, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x7332dc..0x7333a0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x9435c0 (204 bytes, 51 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x9435c0 (204 bytes, 51 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_092e350-0968d40.asm | functions_cpp/libPVZ2_092e350-0968d40.cpp
     static auto sub_9435c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -163,9 +144,36 @@ public:
         // 0xce4b58..0xce4b78: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1096e4c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1096d2c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_1096e4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto RiftZombossPointOfLossModule_getRtClass_0x1096d2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589de0) = call_1_1;
+            auto call_1_2 = PointOfLossModule_getRtClass_0x733190();
+            call_1_1->vfunc_8("RiftZombossPointOfLossModule", call_1_2, &RiftZombossPointOfLossModule_construct_0x1096dfc);
+            RiftZombossPointOfLossModule_registerClass_0x1096e4c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
+        }
+        return x0;
+        // 0x1096d2c..0x1096d94: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1096dfc (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto RiftZombossPointOfLossModule_construct_0x1096dfc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_733618();
+        *(int64_t*)(call_0_1) = &vtable_RiftZombossPointOfLossModule;
+        return call_0_1;
+        // 0x1096dfc..0x1096e4c: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1096e4c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto RiftZombossPointOfLossModule_registerClass_0x1096e4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -181,7 +189,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("RiftZombossPointOfLossModule") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("RiftZombossPointOfLossModule");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1096f34, 40, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &RiftZombossPointOfLossModule_buildSymbols_0x1096f34, 40, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -191,6 +199,40 @@ public:
         }
         return x0;
         // 0x1096e4c..0x1096f2c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1096f34 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto RiftZombossPointOfLossModule_buildSymbols_0x1096f34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589de0) = call_1_1;
+            auto call_1_2 = PointOfLossModule_getRtClass_0x733190();
+            call_1_1->vfunc_8("RiftZombossPointOfLossModule", call_1_2, &RiftZombossPointOfLossModule_construct_0x1096dfc);
+            RiftZombossPointOfLossModule_registerClass_0x1096e4c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589de0) = call_3_1;
+            auto call_3_2 = PointOfLossModule_getRtClass_0x733190();
+            call_3_1->vfunc_8("RiftZombossPointOfLossModule", call_3_2, &RiftZombossPointOfLossModule_construct_0x1096dfc);
+            RiftZombossPointOfLossModule_registerClass_0x1096e4c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2589de0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PointOfLossModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1096f34..0x10970bc: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x1097104 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)

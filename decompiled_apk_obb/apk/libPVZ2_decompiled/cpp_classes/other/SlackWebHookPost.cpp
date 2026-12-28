@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SlackWebHookPost | VTable: 0x24ca508 (7 virtual slots) | type_info 0x24ca540
+// Class: SlackWebHookPost | VTable: 0x24ca508 (7 virtual slots) | type_info 0x24ca540 | sizeof: 0x98 (152 bytes)
 // C++ name: SlackWebHookPost
 // Inheritance (RTTI primary bases): SlackWebHookPost -> Sexy::RtObject
 // Output group: other
@@ -29,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2592218) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("SlackWebHookPost", call_1_2, g_data_0x1384118);
-            sub_1384178();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("SlackWebHookPost", call_1_2, &SlackWebHookPost_construct_0x1384118);
+            SlackWebHookPost_registerClass_0x1384178();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
         }
         return x0;
@@ -106,9 +106,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1384178 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1384048 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1384178(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SlackWebHookPost_getRtClass_0x1384048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2592218) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("SlackWebHookPost", call_1_2, &SlackWebHookPost_construct_0x1384118);
+            SlackWebHookPost_registerClass_0x1384178();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
+        }
+        return x0;
+        // 0x1384048..0x13840b0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1384118 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto SlackWebHookPost_construct_0x1384118(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(152);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_SlackWebHookPost;
+        memset@plt((call_0_1 + 0x8), 0, 144);
+        return call_0_1;
+        // 0x1384118..0x1384178: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1384178 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto SlackWebHookPost_registerClass_0x1384178(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -117,12 +145,42 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "SlackWebHookPost";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1384240, 152, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SlackWebHookPost_buildSymbols_0x1384240, 152, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x1384178..0x1384238: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1384240 (188 bytes, 47 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto SlackWebHookPost_buildSymbols_0x1384240(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2592218) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("SlackWebHookPost", call_1_2, &SlackWebHookPost_construct_0x1384118);
+            SlackWebHookPost_registerClass_0x1384178();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
+        }
+        auto call_2_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_2_1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2592218) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("SlackWebHookPost", call_3_2, &SlackWebHookPost_construct_0x1384118);
+            auto call_3_4 = SlackWebHookPost_registerClass_0x1384178();
+            x0 = (int64_t)(call_3_4);
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2592218));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x1384240..0x13842fc: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24ca508) ---

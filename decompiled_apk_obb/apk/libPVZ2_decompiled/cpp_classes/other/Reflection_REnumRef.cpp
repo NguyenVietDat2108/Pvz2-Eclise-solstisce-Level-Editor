@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: Reflection::REnumRef | VTable: 0x24df758 (14 virtual slots) | type_info 0x24df7d0
+// Class: Reflection::REnumRef | VTable: 0x24df758 (14 virtual slots) | type_info 0x24df7d0 | sizeof: 0x78 (120 bytes)
 // C++ name: Reflection::REnumRef
 // Inheritance (RTTI primary bases): Reflection::REnumRef -> Reflection::RNamedType -> Reflection::RType -> Reflection::RSymbol -> Sexy::RtObject
 // Output group: other
@@ -20,10 +20,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a0348) = call_1_1;
-            auto call_1_2 = sub_1618f84();
-            call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, g_data_0x161972c);
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, &Reflection_REnumRef_construct_0x161972c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         }
         return x0;
@@ -110,39 +110,33 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1618f84 (248 bytes, 62 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x1619664 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_15def44-16198e4.asm | functions_cpp/libPVZ2_15def44-16198e4.cpp
-    static auto sub_1618f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0320));
+    static auto Reflection_REnumRef_getRtClass_0x1619664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25a0320) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f8));
-            x19 = (int64_t)(call_1_1);
-            x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x24) + 0x2f8) = call_2_1;
-                x2 = (int64_t)(*(int64_t*)(&g_data_0x25a02f0));
-                x20 = (int64_t)(call_2_1);
-                x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_2_1)) + 0x40));
-                if (x2 == 0) {
-                    auto call_3_1 = sub_163a068();
-                    *(int64_t*)((char*)(x26) + 0x2f0) = call_3_1;
-                    auto call_3_2 = sub_1639f80();
-                    call_3_1->vfunc_8("Reflection::RSymbol", call_3_2, g_data_0x16186a8);
-                    sub_16186e8();
-                    x2 = (int64_t)(*(int64_t*)((char*)(x26) + 0x2f0));
-                }
-                ((auto(*)(...))(x25))(x20, "Reflection::RType", x2, g_data_0x1618a18);
-                x2 = (int64_t)(*(int64_t*)((char*)(x24) + 0x2f8));
-            }
-            ((auto(*)(...))(x23))(x19, "Reflection::RNamedType", x2, g_data_0x1619080);
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0320));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25a0348) = call_1_1;
+            auto call_1_2 = Reflection_RNamedType_getRtClass_0x1618f84();
+            call_1_1->vfunc_8("Reflection::REnumRef", call_1_2, &Reflection_REnumRef_construct_0x161972c);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25a0348));
         }
         return x0;
-        // 0x1618f84..0x161907c: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
+        // 0x1619664..0x16196c8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x161972c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_15def44-16198e4.asm | functions_cpp/libPVZ2_15def44-16198e4.cpp
+    auto Reflection_REnumRef_construct_0x161972c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(120);
+        sub_161a5ac();
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x68) = 0;
+        *(int64_t*)(call_0_1) = &vtable_Reflection_REnumRef;
+        return call_0_1;
+        // 0x161972c..0x1619784: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x24df758) ---

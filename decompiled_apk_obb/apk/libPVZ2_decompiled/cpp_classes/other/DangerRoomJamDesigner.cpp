@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomJamDesigner | VTable: 0x24bc7c0 (23 virtual slots) | type_info 0x24bc880
+// Class: DangerRoomJamDesigner | VTable: 0x24bc7c0 (23 virtual slots) | type_info 0x24bc880 | sizeof: 0x80 (128 bytes)
 // C++ name: DangerRoomJamDesigner
 // Inheritance (RTTI primary bases): DangerRoomJamDesigner -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,14 +8,23 @@
 
 class DangerRoomJamDesigner : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (7 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    float f32_28; // +0x28
-    float f32_2c; // +0x2c
-    float f32_60; // +0x60
-    float f32_64; // +0x64
-    int32_t i32_78; // +0x78
+    // Member Fields (16 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    float LevelRange; // +0x28 (DangerRoomJamDesigner :: ValueRange, default={"Min":1,"Max":100})
+    float LevelRange_Max; // +0x2c (DangerRoomJamDesigner::LevelRange.Max :: float)
+    float FirstJamWavesMin; // +0x30 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float FirstJamWavesMax; // +0x38 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float NextJamWavesMin; // +0x40 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float NextJamWavesMax; // +0x48 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float JamTypesMin; // +0x50 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float JamTypesMax; // +0x58 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombieAddLevelRange; // +0x60 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float ZombieAddLevelRange_Max; // +0x64 (DangerRoomJamDesigner::ZombieAddLevelRange.Max :: float)
+    float JamZombiesToReplaceMin; // +0x68 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float JamZombiesToReplaceMax; // +0x70 (DangerRoomJamDesigner :: ValueRange, default={"Min":0,"Max":0})
+    int32_t LevelToIntroduceMetalJam; // +0x78 (DangerRoomJamDesigner :: long)
 
     // vtable[0] @ 0x12ccda0 (104 bytes, 26 instructions)
     // strings: ["DangerRoomJamDesigner"]
@@ -24,11 +33,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd70));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258fd70) = call_1_1;
-            auto call_1_2 = sub_1315e98();
-            call_1_1->vfunc_8("DangerRoomJamDesigner", call_1_2, g_data_0x12cce08);
-            sub_12cce7c();
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomJamDesigner", call_1_2, &DangerRoomJamDesigner_construct_0x12cce08);
+            DangerRoomJamDesigner_registerClass_0x12cce7c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd70));
         }
         return x0;
@@ -47,9 +56,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -59,12 +68,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_12ce6bc;
             }
             x0 = (int64_t)(x20);
             loc_12ce6bc:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -82,40 +91,40 @@ public:
         float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s8 = 0.0f, s9 = 0.0f;
         double d8 = 0.0, d9 = 0.0;
         int64_t local_18 = 0, local_20 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_80 = 0, local_88 = 0, local_a0 = 0, local_b0 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0, local_d8 = 0, local_e0 = 0, local_f0 = 0, local_f8 = 0;
-        nzcv = arm64_fcmp_nzcv(this->f32_28, ((float)((int32_t)(((int32_t)(*(int32_t*)(arg1))))))); // 0x12cd7b4
+        nzcv = arm64_fcmp_nzcv(this->LevelRange, ((float)((int32_t)(((int32_t)(*(int32_t*)(arg1))))))); // 0x12cd7b4
         x0 = (int64_t)(this);
         x8 = (int64_t)(*(int32_t*)(arg1));
         x19 = (int64_t)(arg1);
         x20 = (int64_t)(arg2);
         x25 = (int64_t)(this);
         s0 = (float)(((float)((int32_t)(((int32_t)(*(int32_t*)(arg1)))))));
-        s1 = (float)(this->f32_28);
-        if (x0->f32_28 > ((float)((int32_t)(((int32_t)(x8)))))) {
+        s1 = (float)(this->LevelRange);
+        if (x0->LevelRange > ((float)((int32_t)(((int32_t)(x8)))))) {
             loc_12cd7bc: // loop header
             return x0;
         }
-        nzcv = arm64_fcmp_nzcv(s1, this->f32_2c); // 0x12cd7fc
-        s2 = (float)(this->f32_2c);
+        nzcv = arm64_fcmp_nzcv(s1, this->LevelRange_Max); // 0x12cd7fc
+        s2 = (float)(this->LevelRange_Max);
         s8 = (float)(0.0f);
         s9 = (float)(0.0f);
         if (s1 != s2) {
             s9 = (float)(((s0 - s1) / (s2 - s1)));
         }
-        nzcv = arm64_fcmp_nzcv(this->f32_60, this->f32_64); // 0x12cd814
-        s1 = (float)(this->f32_60);
-        s2 = (float)(this->f32_64);
-        if (s1 != s2) {
+        nzcv = arm64_fcmp_nzcv(this->ZombieAddLevelRange, this->ZombieAddLevelRange_Max); // 0x12cd814
+        s1 = (float)(this->ZombieAddLevelRange);
+        s2 = (float)(this->ZombieAddLevelRange_Max);
+        if (s1 != s1_Max) {
             s8 = (float)(((s0 - s1) / (s2 - s1)));
         }
         local_e0 = 0;
         local_d8 = 0;
-        if (((int32_t)x8) < ((int32_t)(this->i32_78))) {
+        if (((int32_t)x8) < ((int32_t)(this->LevelToIntroduceMetalJam))) {
             sub_644574(&local_d8, *(int64_t*)(g_data_0x258fd58), *(int64_t*)((char*)(g_data_0x258fd58) + 0x8));
         } else {
             sub_644574(&local_d8, *(int64_t*)(g_data_0x258fd40), *(int64_t*)((char*)(g_data_0x258fd40) + 0x8));
         }
-        auto call_10_1 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), (this + 48), (this + 56), d9);
-        auto call_10_2 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), (this + 80), (this + 88), d9);
+        auto call_10_1 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), &this->FirstJamWavesMin, &this->FirstJamWavesMax, d9);
+        auto call_10_2 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), &this->JamTypesMin, &this->JamTypesMax, d9);
         local_c0 = 0;
         local_c8 = 0;
         auto v10_3 = (((uint64_t)((((int64_t)((local_e0 - local_d8)) >> 3) * 0xaaaaaaaaaaaaaaab)) < (uint64_t)(((int64_t)(int32_t)(((int32_t)(call_10_2)))))) ? ((int32_t)((((int64_t)((local_e0 - local_d8)) >> 3) * 0xaaaaaaaaaaaaaaab))) : ((int32_t)(call_10_2)));
@@ -197,7 +206,7 @@ public:
                     do {
                         x27 = (int64_t)RtWeakPtr_Resolve(x26);
                         if (x24 != 0) {
-                            auto call_39_1 = sub_5dd1f8();
+                            auto call_39_1 = SpawnZombiesJitteredWaveActionProps_getRtClass_0x5dd1f8();
                             auto vcall_39_2 = x24->vfunc_4(call_39_1);
                             if (((vcall_39_2) & 1) != 0) {
                                 sub_14d90fc(&local_68, &local_50);
@@ -456,267 +465,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5dd1f8 (104 bytes, 26 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5dd1f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a5e0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256a5e0) = call_1_1;
-            auto call_1_2 = sub_8d0554();
-            call_1_1->vfunc_8("SpawnZombiesJitteredWaveActionProps", call_1_2, g_data_0x5dd2c8);
-            sub_5dd308();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a5e0));
-        }
-        return x0;
-        // 0x5dd1f8..0x5dd260: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x5dd308 (1596 bytes, 399 instructions, role=helper_d2, classCallers=10)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5dd308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
-        int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_22 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
-        local_8 = 0;
-        local_10 = 0;
-        local_18 = 0;
-        local_20 = 0;
-        local_28 = 0;
-        local_30 = 0;
-        local_20 = 12546;
-        local_22 = 0;
-        local_38 = 0;
-        sub_5baa34(&local_8, &local_20);
-        if (((local_20) & 1) != 0) {
-            operator_delete@plt(local_30);
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 12802;
-        local_30 = 0;
-        local_22 = 0;
-        local_38 = 1;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 13058;
-        local_30 = 0;
-        local_22 = 0;
-        local_38 = 2;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 13314;
-        local_30 = 0;
-        local_22 = 0;
-        local_38 = 3;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 13570;
-        local_30 = 0;
-        local_22 = 0;
-        local_38 = 4;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 16130;
-        local_30 = 0;
-        local_22 = 0;
-        local_38 = 5;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        local_20 = 0;
-        local_28 = 0;
-        local_20 = 16;
-        local_30 = 0;
-        local_38 = 6;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&local_20);
-            local_28 = 0;
-            local_30 = 0;
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        auto call_26_1 = sub_1624024();
-        if (call_26_1 != 0) {
-            auto call_27_1 = sub_162413c();
-            x19 = (int64_t)(call_27_1);
-            if (x19 != 0) {
-                local_20 = 0;
-                local_28 = 0;
-                local_30 = 0;
-                auto call_28_1 = operator_new@plt(48);
-                local_30 = (int64_t)(call_28_1);
-                *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8f160: i32x4={49, 0, 40, 0} */;
-                *(int64_t*)((char*)(call_28_1) + 0x20) = *(int64_t*)((char*)("RowSpawnInstruction::RowSpawnInstruction") + 0x20);
-                *(__int128*)(call_28_1) = *(__int128*)("RowSpawnInstruction::RowSpawnInstruction");
-                *(__int128*)((char*)(call_28_1) + 0x10) = *(__int128*)((char*)("RowSpawnInstruction::RowSpawnInstruction") + 0x10);
-                *(uint8_t*)((char*)(call_28_1) + 0x28) = 0;
-                x19->vfunc_6(&local_20, &local_8, 0);
-                if (((local_20) & 1) != 0) {
-                    operator_delete@plt(local_30);
-                }
-            }
-        }
-        if (x19 != 0) {
-            x8 = (int64_t)(local_10);
-            if (x8 != x19) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x19 != x8);
-                x0 = (int64_t)(local_8);
-                goto loc_5dd6e8;
-            }
-            x0 = (int64_t)(x19);
-            loc_5dd6e8:
-            operator_delete@plt(x0);
-        }
-        auto call_39_1 = sub_1624024();
-        if (call_39_1 != 0) {
-            auto call_40_1 = sub_162413c();
-            x19 = (int64_t)(call_40_1);
-            if (x19 != 0) {
-                auto call_41_1 = operator_new@plt(32);
-                local_30 = (int64_t)(call_41_1);
-                *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8cdc0: i32x4={33, 0, 31, 0} */;
-                *(__int128*)((char*)(call_41_1) + 0xf) = *(__int128*)((char*)("SpawnZombiesJitteredInstruction") + 0xf);
-                *(__int128*)(call_41_1) = *(__int128*)("SpawnZombiesJitteredInstruction");
-                *(uint8_t*)((char*)(call_41_1) + 0x1f) = 0;
-                x19->vfunc_5(&local_20, g_data_0x5dda34, 16, 0);
-                if (((local_20) & 1) != 0) {
-                    operator_delete@plt(local_30);
-                }
-            }
-        }
-        auto call_43_1 = sub_1624024();
-        if (call_43_1 != 0) {
-            auto call_44_1 = sub_162413c();
-            x19 = (int64_t)(call_44_1);
-            if (x19 != 0) {
-                auto call_45_1 = operator_new@plt(32);
-                local_30 = (int64_t)(call_45_1);
-                *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
-                *(__int128*)((char*)(call_45_1) + 0xa) = *(__int128*)((char*)("ZombieSpawnerConditionData") + 0xa);
-                *(__int128*)(call_45_1) = *(__int128*)("ZombieSpawnerConditionData");
-                *(uint8_t*)((char*)(call_45_1) + 0x1a) = 0;
-                x19->vfunc_5(&local_20, g_data_0x5ddd10, 8, 0);
-                if (((local_20) & 1) != 0) {
-                    operator_delete@plt(local_30);
-                }
-            }
-        }
-        auto call_47_1 = sub_1624024();
-        x0 = (int64_t)(call_47_1);
-        if (x0 != 0) {
-            auto call_48_1 = sub_162413c();
-            x0 = (int64_t)(call_48_1);
-            x19 = (int64_t)(call_48_1);
-            if (x0 != 0) {
-                auto call_49_1 = operator_new@plt(48);
-                local_30 = (int64_t)(call_49_1);
-                *(uint8_t*)((char*)(call_49_1) + 0x22) = 115;
-                *(uint16_t*)((char*)(call_49_1) + 0x20) = 28783;
-                *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
-                *(__int128*)(call_49_1) = *(__int128*)("SpawnZombiesJitteredWaveActionProps");
-                *(__int128*)((char*)(call_49_1) + 0x10) = *(__int128*)((char*)("SpawnZombiesJitteredWaveActionProps") + 0x10);
-                *(uint8_t*)((char*)(call_49_1) + 0x23) = 0;
-                auto vcall_49_2 = x19->vfunc_5(&local_20, g_data_0x5dde9c, 192, 0);
-                x0 = (int64_t)(vcall_49_2);
-                if (((local_20) & 1) != 0) {
-                    auto call_50_1 = operator_delete@plt(local_30);
-                    x0 = (int64_t)(call_50_1);
-                }
-            }
-        }
-        return x0;
-        // 0x5dd308..0x5dd944: 399 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 80 basic blocks (9 unwind)
-    }
-
-    // helper @ 0x80c95c (256 bytes, 64 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x80c95c (256 bytes, 64 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_80c95c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -753,37 +502,7 @@ public:
         // 0x80c95c..0x80ca5c: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0x8d0610 (224 bytes, 56 instructions, role=helper_d3, classCallers=13)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8d0610(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("ZombieSpawnerActionProps") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieSpawnerActionProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8d06f8, 88, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8d0610..0x8d06f0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x8da5e8 (572 bytes, 143 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x8da5e8 (572 bytes, 143 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8da5e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0, x27 = 0;
@@ -854,9 +573,42 @@ public:
         // 0x8da5e8..0x8da824: 143 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 28 basic blocks (3 unwind)
     }
 
-    // helper @ 0x12cce7c (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x12ccd38 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12cce7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomJamDesigner_getRtClass_0x12ccd38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd70));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fd70) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomJamDesigner", call_1_2, &DangerRoomJamDesigner_construct_0x12cce08);
+            DangerRoomJamDesigner_registerClass_0x12cce7c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd70));
+        }
+        return x0;
+        // 0x12ccd38..0x12ccda0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12cce08 (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto DangerRoomJamDesigner_construct_0x12cce08(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomJamDesigner;
+        memset@plt((call_0_1 + 48), 0, 72);
+        *(float*)((char*)(call_0_1) + 0x28) = 1.0f;
+        *(float*)((char*)(call_0_1) + 0x2c) = 100.0f;
+        return call_0_1;
+        // 0x12cce08..0x12cce7c: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12cce7c (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto DangerRoomJamDesigner_registerClass_0x12cce7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -865,12 +617,215 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "DangerRoomJamDesigner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12ccf4c, 128, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DangerRoomJamDesigner_buildSymbols_0x12ccf4c, 128, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x12cce7c..0x12ccf44: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12ccf4c (2080 bytes, 520 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto DangerRoomJamDesigner_buildSymbols_0x12ccf4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_10 = 0, local_11 = 0, local_13 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258fd70));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd70) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomJamDesigner", call_1_2, &DangerRoomJamDesigner_construct_0x12cce08);
+            DangerRoomJamDesigner_registerClass_0x12cce7c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd70));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd70));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd70) = call_3_1;
+            auto call_3_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_3_1->vfunc_8("DangerRoomJamDesigner", call_3_2, &DangerRoomJamDesigner_construct_0x12cce08);
+            DangerRoomJamDesigner_registerClass_0x12cce7c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd70));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_4_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_20);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 20;
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_30 = 0;
+        local_18 = 0;
+        std::string sso_20 = "LevelRange";
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_6_2 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 40, call_6_2);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        sso_20 = "JamTypesMin";
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_18 = 0;
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_10_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 80, call_10_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        sso_20 = "JamTypesMax";
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_18 = 0;
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_14_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 88, call_14_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 32;
+        local_30 = 0;
+        local_18 = 0;
+        sso_20 = "FirstJamWavesMin";
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_18_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 48, call_18_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 32;
+        local_30 = 0;
+        local_18 = 0;
+        sso_20 = "FirstJamWavesMax";
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_22_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 56, call_22_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 30;
+        local_28 = (int64_t)(*(int64_t*)((char*)("NextJamWavesMin") + 0x7));
+        local_30 = 0;
+        local_18 = 0;
+        sso_20 = "NextJamWavesMin";
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_26_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 64, call_26_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 30;
+        local_28 = (int64_t)(*(int64_t*)((char*)("NextJamWavesMax") + 0x7));
+        local_30 = 0;
+        local_18 = 0;
+        sso_20 = "NextJamWavesMax";
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_30_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 72, call_30_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_30 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 38;
+        local_18 = 0;
+        sso_20 = "ZombieAddLevelRange";
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_34_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 96, call_34_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_20 = 44;
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        sso_20 = "JamZombiesToReplaceMin";
+        local_18 = 0;
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_38_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 104, call_38_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        local_20 = 44;
+        local_8 = 0;
+        local_10 = 0;
+        local_8 = 20;
+        sso_20 = "JamZombiesToReplaceMax";
+        local_18 = 0;
+        local_11 = 25959;
+        local_13 = 0;
+        auto call_42_1 = sub_161b22c(arg0, &local_8);
+        arg0->vfunc_13(arg1, &sso_20, 112, call_42_1);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        auto call_46_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_46_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_46_1) + 0x10) = *(int64_t*)((char*)("LevelToIntroduceMetalJam") + 0x10);
+        *(__int128*)(call_46_1) = *(__int128*)("LevelToIntroduceMetalJam");
+        *(uint8_t*)((char*)(call_46_1) + 0x18) = 0;
+        auto vcall_46_2 = arg0->vfunc_7(6, 4);
+        auto vcall_46_3 = arg0->vfunc_13(arg1, &local_20, 120, vcall_46_2);
+        x0 = (int64_t)(vcall_46_3);
+        if (((local_20) & 1) != 0) {
+            auto call_47_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_47_1);
+        }
+        return x0;
+        // 0x12ccf4c..0x12cd76c: 520 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 21 stack-frame save/restore/adjust; 67 basic blocks (9 unwind)
     }
 
     // helper @ 0x1316230 (164 bytes, 41 instructions, role=helper_d1, classCallers=3)

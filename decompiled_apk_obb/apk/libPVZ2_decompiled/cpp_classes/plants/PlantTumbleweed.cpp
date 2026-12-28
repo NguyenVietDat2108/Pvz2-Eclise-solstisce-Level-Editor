@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantTumbleweed | VTable: 0x247c8e8 (121 virtual slots) | type_info 0x247ccb0
+// Class: PlantTumbleweed | VTable: 0x247c8e8 (121 virtual slots) | type_info 0x247ccb0 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantTumbleweed
 // Inheritance (RTTI primary bases): PlantTumbleweed -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,7 +10,7 @@ class PlantTumbleweed : public PlantFramework {
 public:
     // Member Fields (2 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
+    int32_t m_tumblersToSpawn; // +0x10 (PlantTumbleweed :: long, default=0)
 
     // vtable[0] @ 0xfb08c0 (104 bytes, 26 instructions)
     // strings: ["PlantTumbleweed"]
@@ -19,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587d30) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantTumbleweed", call_1_2, g_data_0xfb0928);
-            sub_fb097c();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantTumbleweed", call_1_2, &PlantTumbleweed_construct_0xfb0928);
+            PlantTumbleweed_registerClass_0xfb097c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
         }
         return x0;
@@ -62,8 +62,8 @@ public:
                 operator_delete@plt(local_18);
             }
             RtWeakPtr_Reset_0x14d9154(sp);
-            *(int32_t*)((char*)(this->m_plant) + 0x9c) = 8;
-            *(int32_t*)((char*)(this->m_plant) + 0xd0) = 0x7f7fffff;
+            this->m_plant->m_state = 8;
+            this->m_plant->m_launchTime = 0x7f7fffff;
             auto call_3_2 = sub_fb0d40(this);
             x0 = (int64_t)(call_3_2);
         }
@@ -122,28 +122,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xfaf644 (196 bytes, 49 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0xfb0858 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_faf644(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantTumbleweed_getRtClass_0xfb0858(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "TumbleweedProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfaf710, 0x1e0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d30) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantTumbleweed", call_1_2, &PlantTumbleweed_construct_0xfb0928);
+            PlantTumbleweed_registerClass_0xfb097c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
         }
         return x0;
-        // 0xfaf644..0xfaf708: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xfb0858..0xfb08c0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xfb097c (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xfb0928 (84 bytes, 21 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fb097c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantTumbleweed_construct_0xfb0928(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantTumbleweed;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0xfb0928..0xfb097c: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfb097c (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto PlantTumbleweed_registerClass_0xfb097c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -152,7 +162,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantTumbleweed";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfb0a48, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantTumbleweed_buildSymbols_0xfb0a48, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -160,12 +170,49 @@ public:
         // 0xfb097c..0xfb0a40: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xfb0a48 (504 bytes, 126 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto PlantTumbleweed_buildSymbols_0xfb0a48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d30) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantTumbleweed", call_1_2, &PlantTumbleweed_construct_0xfb0928);
+            PlantTumbleweed_registerClass_0xfb097c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d30) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantTumbleweed", call_3_2, &PlantTumbleweed_construct_0xfb0928);
+            PlantTumbleweed_registerClass_0xfb097c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d30));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_tumblersToSpawn";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 16, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xfb0a48..0xfb0c40: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
     // helper @ 0xfb0d40 (272 bytes, 68 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
     auto sub_fb0d40(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
         int64_t x0 = 0, x20 = 0;
-        auto call_0_1 = sub_fb0e50(this);
+        TumbleweedProps* props_0_1 = Get_TumbleweedProps_0xfb0e50(this);
         auto call_0_2 = sub_14ceebc();
         auto v0_3 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_2) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_4 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_2) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -178,12 +225,12 @@ public:
         auto v0_9 = (0x9d2c5680 & ((v0_8 ^ *(int64_t*)((char*)(call_0_2) + (*(int64_t*)((char*)(call_0_2) + 0x1380) << 3))) << 7));
         auto v0_10 = (0xefc60000 & ((v0_9 ^ (v0_8 ^ *(int64_t*)((char*)(call_0_2) + (*(int64_t*)((char*)(call_0_2) + 0x1380) << 3)))) << 15));
         auto v0_11 = (v0_10 ^ (v0_9 ^ (v0_8 ^ *(int64_t*)((char*)(call_0_2) + (*(int64_t*)((char*)(call_0_2) + 0x1380) << 3)))));
-        nzcv = arm64_fcmp_nzcv(((((float)((uint64_t)((v0_11 ^ ((uint64_t)(v0_11) >> 18))))) * 2.3283064e-10f) + 0.0f), *(float*)((char*)(call_0_1) + 0x1c4)); // 0xfb0e2c
-        this->i32_10 = 1;
+        nzcv = arm64_fcmp_nzcv(((((float)((uint64_t)((v0_11 ^ ((uint64_t)(v0_11) >> 18))))) * 2.3283064e-10f) + 0.0f), props_0_1->BonusTumblersChance); // 0xfb0e2c
+        this->m_tumblersToSpawn = 1;
         x0 = (int64_t)(call_0_2);
-        x20 = (int64_t)(call_0_1);
-        if (((((float)((uint64_t)((v0_11 ^ ((uint64_t)(v0_11) >> 18))))) * 2.3283064e-10f) + 0.0f) <= *(float*)((char*)(x20) + 0x1c4)) {
-            this->i32_10 = ((int32_t)((((int32_t)(*(int32_t*)((char*)(x20) + 0x1c8))) + 1)));
+        x20 = (int64_t)(props_0_1);
+        if (((((float)((uint64_t)((v0_11 ^ ((uint64_t)(v0_11) >> 18))))) * 2.3283064e-10f) + 0.0f) <= x20->BonusTumblersChance) {
+            this->m_tumblersToSpawn = ((int32_t)((((int32_t)(*(int32_t*)((char*)(x20) + 0x1c8))) + 1)));
         }
         return x0;
         // 0xfb0d40..0xfb0e50: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -191,7 +238,7 @@ public:
 
     // helper @ 0xfb0e50 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fb0e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_TumbleweedProps_0xfb0e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {
@@ -205,18 +252,18 @@ public:
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
     auto sub_fb0fcc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
-        auto call_0_1 = sub_fb0e50(this);
+        this->m_plant->m_currentPlantActionIdx = 0;
+        TumbleweedProps* props_0_1 = Get_TumbleweedProps_0xfb0e50(this);
         auto call_0_2 = sub_1276144(this->m_plant, 0, 0);
-        *(int64_t*)((char*)(call_0_2) + 0x178) = *(int64_t*)((char*)(call_0_1) + 0x1d0);
-        *(int64_t*)((char*)(call_0_2) + 0x180) = *(int64_t*)((char*)(call_0_1) + 0x1d8);
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
-        this->i32_10 = ((int32_t)((((int32_t)(this->i32_10)) - 1)));
+        *(int64_t*)((char*)(call_0_2) + 0x178) = props_0_1->TumbleStunChance;
+        *(int64_t*)((char*)(call_0_2) + 0x180) = props_0_1->KnockbackDistance;
+        this->m_plant->m_currentPlantActionIdx = -1;
+        this->m_tumblersToSpawn = ((int32_t)((((int32_t)(this->m_tumblersToSpawn)) - 1)));
         x19 = (int64_t)(call_0_2);
-        x20 = (int64_t)(call_0_1);
+        x20 = (int64_t)(props_0_1);
         x21 = (int64_t)(this->m_plant);
         x22 = (int64_t)(this);
-        if ((((int32_t)(x22->i32_10)) - 1) != 0) {
+        if ((((int32_t)(x22->m_tumblersToSpawn)) - 1) != 0) {
             x22 = (int64_t)TimeMgr::GetInstance();
             *(float*)((char*)(x21) + 0xd0) = (((TimeMgr*)(x22))->m_curTime + *(float*)((char*)(x20) + 0x1cc));
             goto loc_fb10f8;
@@ -243,6 +290,13 @@ public:
         loc_fb10f8:
         return x19;
         // 0xfb0fcc..0xfb1110: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x126b94c (4 bytes, 1 instructions, role=helper_d2, classCallers=5)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto sub_126b94c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x126b94c..0x126b950: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x247c8e8) ---

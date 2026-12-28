@@ -118,7 +118,19 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1997990 (372 bytes, 93 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x1984eb0 (12 bytes, 3 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    static auto sub_1984eb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(arg0);
+        if (x0 != 0) {
+            return operator_delete@plt(x0);
+        }
+        return x0;
+        // 0x1984eb0..0x1984ebc: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1997990 (372 bytes, 93 instructions, role=helper_d1, classCallers=6)
     // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
     static auto sub_1997990(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x24 = 0;

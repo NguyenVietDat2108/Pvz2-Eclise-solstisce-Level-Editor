@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PassiveQuest | VTable: 0x241b190 (43 virtual slots) | type_info 0x241b2f0
+// Class: PassiveQuest | VTable: 0x241b190 (43 virtual slots) | type_info 0x241b2f0 | sizeof: 0x80 (128 bytes)
 // C++ name: PassiveQuest
 // Inheritance (RTTI primary bases): PassiveQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,17 @@
 
 class PassiveQuest : public Quest {
 public:
+    // Member Fields (9 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0xc2aedc (104 bytes, 26 instructions)
     // strings: ["PassiveQuest"]
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
@@ -15,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2581e10) = call_1_1;
-            auto call_1_2 = sub_1314120();
-            call_1_1->vfunc_8("PassiveQuest", call_1_2, g_data_0xc2af44);
-            sub_c2af94();
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("PassiveQuest", call_1_2, &PassiveQuest_construct_0xc2af44);
+            PassiveQuest_registerClass_0xc2af94();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
         }
         return x0;
@@ -52,9 +63,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xc2af94 (204 bytes, 51 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xc2ae74 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c2af94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PassiveQuest_getRtClass_0xc2ae74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2581e10) = call_1_1;
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("PassiveQuest", call_1_2, &PassiveQuest_construct_0xc2af44);
+            PassiveQuest_registerClass_0xc2af94();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
+        }
+        return x0;
+        // 0xc2ae74..0xc2aedc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc2af44 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    auto PassiveQuest_construct_0xc2af44(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5d632c();
+        *(int64_t*)(call_0_1) = &vtable_PassiveQuest;
+        return call_0_1;
+        // 0xc2af44..0xc2af94: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc2af94 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto PassiveQuest_registerClass_0xc2af94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -63,12 +101,52 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PassiveQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xc2b068, 128, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PassiveQuest_buildSymbols_0xc2b068, 128, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xc2af94..0xc2b060: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc2b068 (388 bytes, 97 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto PassiveQuest_buildSymbols_0xc2b068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2581e10) = call_1_1;
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("PassiveQuest", call_1_2, &PassiveQuest_construct_0xc2af44);
+            PassiveQuest_registerClass_0xc2af94();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2581e10) = call_3_1;
+            auto call_3_2 = Quest_getRtClass_0x1314120();
+            call_3_1->vfunc_8("PassiveQuest", call_3_2, &PassiveQuest_construct_0xc2af44);
+            PassiveQuest_registerClass_0xc2af94();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2581e10));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_0 = 0;
+        local_0 = 10;
+        local_10 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xc2b068..0xc2b1ec: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (43 slots of 0x241b190) ---

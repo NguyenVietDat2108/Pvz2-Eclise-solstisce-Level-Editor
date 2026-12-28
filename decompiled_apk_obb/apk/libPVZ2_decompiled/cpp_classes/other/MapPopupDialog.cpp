@@ -557,6 +557,21 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x7a1b40 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto MapPopupDialog_0x8_vfunc_0_0x7a1b40(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return MapPopupDialog_vfunc_0_0x7a196c((this - 8));
+        // 0x7a1b40..0x7a1b48: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7a1b6c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto MapPopupDialog_0x8_vfunc_1_0x7a1b6c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        MapPopupDialog_vfunc_0_0x7a196c((this - 8));
+        return operator_delete@plt((this - 8));
+        // 0x7a1b6c..0x7a1b94: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x7a1ccc (1700 bytes, 425 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     auto sub_7a1ccc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

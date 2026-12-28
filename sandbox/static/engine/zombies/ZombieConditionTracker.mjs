@@ -1,0 +1,306 @@
+// ZombieConditionTracker has a byte per condition and a parallel array of
+// EntityCondition records. libSnowie (0x98608) extends the 70 base entries to 76.
+const CONDITION_COUNT = 76;
+const PERMANENT = 999999; // sentinel used by the sandbox in place of FLT_MAX
+const SUSPENDING = [1, 3, 2, 56, 13, 41, 31, 34, 60, 43, 57, 61, 68];
+const ALIASES = new Map([
+  ["chilled", 0], ["frozen", 1], ["stunned", 2], ["buttered", 3],
+  ["empea", 29], ["empstun", 29], ["emp_stun", 29], ["stall", 35],
+  ["sap", 32], ["shrunk", 44], ["poison", 45], ["gum", 58], ["sunbean", 24],
+]);
+
+// The renderer and older class scripts still read these fields. Multiple
+// conditions may drive one field, but that must NOT imply the first ID is set.
+const TIMERS = {
+  chillTimer: [0], freezeTimer: [1, 31, 57], iceBlockTimer: [31, 57],
+  stunTimer: [2, 29, 56, 61, 67, 68], butterTimer: [3], warpInTimer: [13],
+  sunFxTimer: [24, 50, 53, 54, 55], hauntedTimer: [30], sapTimer: [32],
+  stallTimer: [35], terrifiedTimer: [42], shrinkTimer: [44, 43],
+  poisonTimer: [45, 46, 47], contagionPoisonTimer: [46],
+  hotDateAttractedTimer: [49], stallFxTimer: [56], headStunFxTimer: [67],
+};
+const TIMER_ENTRIES = Object.entries(TIMERS);
+
+// Countdowns the effect code in _applyZombieCondition stores itself, by condition ID. The sun carriers (53, 54, 55, 71)
+// live in the tracker alone, so there is no legacy write that could be rejected.
+const LEGACY_COUNTDOWNS_BY_ID = (() => {
+  const byId = new Map();
+  for (const [field, ids] of TIMER_ENTRIES) {
+    if (field === "sunFxTimer") continue;
+    for (const id of ids) {
+      if (!byId.has(id)) byId.set(id, []);
+      byId.get(id).push(field);
+    }
+  }
+  return byId;
+})();
+
+export function resolveZombieCondition(index, token) {
+  const key = String(token ?? "").trim().toLowerCase();
+  const id = /^\d+$/.test(key) ? Number(key) : index.condNameToValue.get(key) ?? ALIASES.get(key);
+  return Number.isInteger(id) && id >= 0 && id < CONDITION_COUNT ? id : null;
+}
+
+export class ZombieConditionTracker {
+  constructor(now = 0) {
+    this.now = now;
+    this.flags = new Uint8Array(CONDITION_COUNT);
+    this.conditions = new Array(CONDITION_COUNT);
+  }
+
+  has(id) {
+    return this.flags[id] === 1;
+  }
+
+  remaining(id) {
+    return this.has(id) ? Math.max(0, this.conditions[id].endTime - this.now) : 0;
+  }
+
+  // sub_c43614 @ 0xc43614: shrink phases exclude one another. Stone and
+  // petrification reject all three poison variants. Decay damage stacks even
+  // when the incoming duration is too short to replace the existing expiry.
+  apply(id, duration, data, eventDelay = 0, accepts = null) {
+    if (!Number.isInteger(id) || id < 0 || id >= this.flags.length || !(duration > 0)) return false;
+    if ((id === 43 || id === 44) && (this.has(43) || this.has(44))) return false;
+    if (id >= 45 && id <= 47 && (this.has(60) || this.has(62))) return false;
+    const old = this.conditions[id];
+    const value = data == null && id === 52 ? Infinity : Number(data) || 0;
+    const additionalDataValue = id === 47 && old ? old.additionalDataValue + value : value;
+    if (old) old.additionalDataValue = additionalDataValue;
+
+    // sub_c3eaa0 @ 0xc3eaa0: compare absolute deadlines, not durations.
+    const endTime = duration >= PERMANENT ? Infinity : this.now + Number(duration);
+    if (old && old.endTime >= endTime) return false;
+    if (accepts && !accepts()) return false;
+    this.conditions[id] = {
+      startTime: this.now, endTime, additionalDataValue,
+      eventTime: eventDelay ? this.now + Number(eventDelay) : old?.eventTime ?? Infinity,
+    };
+    this.flags[id] = 1;
+    return true;
+  }
+
+  remove(id) {
+    if (!this.has(id)) return false;
+    this.flags[id] = 0;
+    this.conditions[id] = undefined;
+    this.onRemoved?.(id);
+    return true;
+  }
+
+  // sub_c3e06c @ 0xc3e06c: strict comparisons, ascending ID, and clear the
+  // flag before notifying the owner (which can itself change conditions).
+  advanceTo(now) {
+    this.now = now;
+    for (let id = 0; id < this.flags.length; id++) {
+      if (!this.has(id)) continue;
+      const record = this.conditions[id];
+      if (now > record.eventTime) record.eventTime = Infinity;
+      if (now > record.endTime) this.remove(id);
+    }
+  }
+
+  // ZombieConditionTracker::vfunc_3 @ 0x677b40
+  isSuspended() {
+    return !this.has(33) && SUSPENDING.some(id => this.has(id));
+  }
+
+  // sub_88f500 @ 0x88f638: modifiers applied after the OBB groups.
+  adjustSpeed(factor) {
+    if (this.has(6)) factor *= 2;
+    if (this.has(52)) factor = Math.min(factor, this.conditions[52].additionalDataValue);
+    if (this.has(63)) factor *= 1 - this.conditions[63].additionalDataValue;
+    return factor;
+  }
+
+  // sub_c40910 @ 0xc40910 and Snowie's additional 25-sun carrier (0x9d8e8).
+  // Sun Bean (24) pays on hits, not a fixed bonus on death.
+  carriedSun() {
+    return this.flags[53] * 250 + this.flags[54] * 50 + this.flags[55] * 100 + this.flags[71] * 25;
+  }
+}
+
+// Do not spread a live tracker into a corpse, clone, preview or saved state.
+const trackers = new WeakMap();
+
+export function zombieConditions(sim, z) {
+  if (!globalThis.window?.PvZ2Apk?.cppCoresOn || !z || z._isDyingZombie || !sim?._h3_ensureZombieEngineIndex) return null;
+  let tracker = trackers.get(z);
+  if (!tracker) {
+    tracker = new BoardConditions(sim, z);
+    trackers.set(z, tracker);
+    tracker.syncLegacyWrites();
+  }
+  return tracker;
+}
+
+class BoardConditions extends ZombieConditionTracker {
+  constructor(sim, zombie) {
+    super(sim.time || 0);
+    this.sim = sim;
+    this.zombie = zombie;
+    this.index = sim._h3_ensureZombieEngineIndex();
+    this.lastTimers = {};
+    this.keys = new Map();
+    this.speedKeys = new Map();
+    zombie.activeConditions ??= {};
+  }
+
+  // Import direct writes by old class scripts (e.g. Torchwood thaw and
+  // Roman Healer). Never install setters over the class-specific interceptors.
+  syncLegacyWrites() {
+    const z = this.zombie;
+    const ac = z.activeConditions;
+    // Snapshot every pending cleanse before sending removal callbacks: a
+    // callback publishes the surviving timers and could mask a second write.
+    const removed = [];
+    let changed = false;
+    for (const [id, key] of this.keys) {
+      if (!this.sim._h3_readActiveCondValue(ac, key)) removed.push(id);
+    }
+    for (const [id, key] of this.speedKeys) {
+      if (!this.sim._h3_readActiveCondValue(z.speedCondTimers, key)) removed.push(id);
+    }
+    for (const store of [ac, z.speedCondTimers]) {
+      if (!store) continue;
+      for (const key of store instanceof Map ? store.keys() : Object.keys(store)) {
+        const id = resolveZombieCondition(this.index, key);
+        if (id === null) continue;
+        if (store !== ac) this.speedKeys.set(id, key);
+        if (this.has(id)) continue;
+        const duration = this.sim._h3_readActiveCondValue(store, key);
+        if (this.apply(id, duration)) {
+          changed = true;
+          if (store === ac) this.keys.set(id, key);
+        }
+      }
+    }
+    for (const [field, ids] of TIMER_ENTRIES) {
+      const value = Number(z[field]) || 0;
+      if (value === (this.lastTimers[field] || 0)) continue;
+      if (value <= 0) {
+        for (const id of ids) if (this.has(id)) removed.push(id);
+      } else if (!ids.some(id => this.remaining(id) >= value)) {
+        this.apply(ids[0], value);
+      }
+      changed = true;
+    }
+    // A timed rush can also be applied without the spawn-only entryHaste bit.
+    if (z.entryHaste && !this.has(6)) changed = this.apply(6, Infinity) || changed;
+    if (this.entryHaste && !z.entryHaste) removed.push(6);
+    this.entryHaste = Boolean(z.entryHaste);
+    for (const [id, active] of [[23, z.hypnotized], [27, z.hasPf], [58, z.gumHp > 0]]) {
+      if (Boolean(active) === this.has(id)) continue;
+      if (active) this.apply(id, Infinity);
+      else removed.push(id);
+      changed = true;
+    }
+    for (const id of removed) this.remove(id);
+    if (changed) this.publish();
+  }
+
+  publish() {
+    const z = this.zombie;
+    for (let id = 0; id < this.flags.length; id++) {
+      if (!this.has(id)) continue;
+      const key = this.keys.get(id) ?? this.index.condValueToName.get(id) ?? String(id);
+      this.keys.set(id, key);
+      const seconds = Math.max(Number.EPSILON, Math.min(PERMANENT, this.remaining(id)));
+      this.sim._h3_writeActiveCondValue(z.activeConditions, key, seconds);
+      const speedKey = this.speedKeys.get(id);
+      if (speedKey != null) this.sim._h3_writeActiveCondValue(z.speedCondTimers, speedKey, seconds);
+    }
+    for (const [field, ids] of TIMER_ENTRIES) {
+      let value = 0;
+      for (const id of ids) {
+        if (this.has(id)) value = Math.max(value, this.remaining(id), Number.EPSILON);
+      }
+      value = Math.min(value, PERMANENT);
+      if ((z[field] || 0) !== value) z[field] = value;
+      this.lastTimers[field] = value;
+    }
+    if (!z.iceBlockTimer) z.iceBlockCondId = 0;
+    else if (!this.has(z.iceBlockCondId)) z.iceBlockCondId = this.has(57) ? 57 : 31;
+    // sub_677c80 @ 0x677c80: normal poison precedes decay poison. The
+    // existing damage tick consumes this value; do not deal damage twice.
+    const poison = this.conditions[45] ?? this.conditions[47] ?? this.conditions[46];
+    if (poison) z.poisonDps = poison.additionalDataValue || 30;
+  }
+
+  // sub_c4bc48 @ 0xc4bc48: expire an effect before calling the class hook.
+  onRemoved(id) {
+    const z = this.zombie;
+    const key = this.keys.get(id);
+    if (key != null) {
+      this.sim._h3_writeActiveCondValue(z.activeConditions, key, 0);
+      this.sim._h3_writeActiveCondValue(z.speedCondTimers, this.speedKeys.get(id) ?? key, 0);
+      this.speedKeys.delete(id);
+      this.keys.delete(id);
+    }
+    if (id === 6) z.entryHaste = false;
+    if (id === 23) {
+      z.hypnotized = false;
+      if (!z.isAlliedZomboid && !this.clearing) {
+        z.walkingRight = false;
+        if (this.couldTriggerWin !== undefined) z.canTriggerWin = this.couldTriggerWin;
+        if (z.m_teamFlags === 1) z.m_teamFlags = 2;
+      }
+    }
+    if (id === 27) z.hasPf = false;
+    if (id === 58) z.gumHp = z.gumTimer = 0;
+    if (id === 47) z._decayPoisonDps = 0;
+    if (id === 45 || id === 47) this.remove(46);
+    if (id === 43 && !this.clearing && !z.m_isBeingDestroyed) this.apply(44, Infinity);
+    if ((id === 43 || id === 44) && !this.has(44)) {
+      z.shrunk = false;
+      z.shrunkDamageMult = 1;
+    }
+    this.publish();
+    if (z.isPiano) z.onConditionRemoved?.(this.sim, id);
+    else if (typeof z.cppCall === "function") z.cppCall(72, id, this.sim);
+    else z.onConditionRemoved?.(id, this.sim);
+  }
+
+  // sub_c4987c @ 0xc4987c calls the class hook once the condition is stored. A class that consumes or defers the
+  // effect keeps the legacy countdown at zero (ZombieFutureImp's EMP interceptors on stunTimer, a firing
+  // ZombieRomanBallista), so publishing the tracker's remaining time would overwrite that decision.
+  wasConsumed(id) {
+    const fields = LEGACY_COUNTDOWNS_BY_ID.get(id);
+    if (!fields || !this.has(id)) return false;
+    return fields.every((field) => !(Number(this.zombie[field]) > 0));
+  }
+
+  tick(dt, onlyGum) {
+    this.syncLegacyWrites();
+    // Hamster balls reject effects, not the wave's plant-food reward.
+    if (onlyGum) this.clearExcept(id => id === 58 || id === 27);
+    this.advanceTo(this.sim.time ?? this.now + dt);
+    this.publish();
+  }
+
+  clearExcept(keep) {
+    this.clearing = true;
+    try {
+      for (let id = 0; id < this.flags.length; id++) {
+        if (this.has(id) && !keep(id)) this.remove(id);
+      }
+    } finally {
+      this.clearing = false;
+    }
+  }
+
+  // sub_c40ba8 @ 0xc40ba8: keep the shrunken appearance for the death
+  // animation, except on Imps or entities already being destroyed.
+  clearForDeath() {
+    const z = this.zombie;
+    const shrink = this.has(44) && !(z.isImpClass?.() ?? z.isImp) && !z.m_isBeingDestroyed;
+    const multiplier = z.shrunkDamageMult;
+    this.clearExcept(() => false);
+    if (shrink) {
+      this.apply(44, Infinity);
+      z.shrunk = true;
+      z.shrunkDamageMult = multiplier;
+      this.publish();
+    }
+  }
+}

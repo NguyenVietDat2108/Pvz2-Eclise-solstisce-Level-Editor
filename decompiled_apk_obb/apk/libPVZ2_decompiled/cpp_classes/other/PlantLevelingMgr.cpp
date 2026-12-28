@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantLevelingMgr | VTable: 0x24d94f0 (6 virtual slots) | type_info 0x24d95a0
+// Class: PlantLevelingMgr | VTable: 0x24d94f0 (6 virtual slots) | type_info 0x24d95a0 | sizeof: 0x90 (144 bytes)
 // C++ name: PlantLevelingMgr
 // Inheritance (RTTI primary bases): PlantLevelingMgr -> N4Sexy13LazySingletonI16PlantLevelingMgrEE
 // Output group: other
@@ -11,7 +11,8 @@
 
 class PlantLevelingMgr : public Sexy_LazySingleton_PlantLevelingMgr {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (9 RtClass / accessed offsets):
+    int64_t ptr_18; // +0x18
     int64_t ptr_20; // +0x20
     int64_t ptr_28; // +0x28
     int64_t ptr_30; // +0x30
@@ -79,11 +80,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595bb0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("PlantLevelingMgr", call_1_2, g_data_0x147d4cc);
-            sub_147d50c();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("PlantLevelingMgr", call_1_2, &PlantLevelingMgr_construct_0x147d4cc);
+            PlantLevelingMgr_registerClass_0x147d50c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
         }
         return x0;
@@ -115,9 +116,52 @@ public:
         // 0x124d088..0x124d090: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x147d50c (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x147d394 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_147d50c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantLevelingMgr_getRtClass_0x147d394(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595bb0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("PlantLevelingMgr", call_1_2, &PlantLevelingMgr_construct_0x147d4cc);
+            PlantLevelingMgr_registerClass_0x147d50c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        }
+        return x0;
+        // 0x147d394..0x147d3fc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147d464 (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto PlantLevelingMgr_0x18_vfunc_0_0x147d464(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595bb0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("PlantLevelingMgr", call_1_2, &PlantLevelingMgr_construct_0x147d4cc);
+            PlantLevelingMgr_registerClass_0x147d50c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        }
+        return x0;
+        // 0x147d464..0x147d4cc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147d4cc (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto PlantLevelingMgr_construct_0x147d4cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(144);
+        sub_147de88();
+        return call_0_1;
+        // 0x147d4cc..0x147d50c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x147d50c (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto PlantLevelingMgr_registerClass_0x147d50c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -126,12 +170,49 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantLevelingMgr";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x147d5dc, 144, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantLevelingMgr_buildSymbols_0x147d5dc, 144, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x147d50c..0x147d5cc: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x147d5d4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto PlantLevelingMgr_0x18_vfunc_1_0x147d5d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x147d5d4..0x147d5dc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147d5dc (188 bytes, 47 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto PlantLevelingMgr_buildSymbols_0x147d5dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595bb0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("PlantLevelingMgr", call_1_2, &PlantLevelingMgr_construct_0x147d4cc);
+            PlantLevelingMgr_registerClass_0x147d50c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        }
+        auto call_2_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_2_1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595bb0) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("PlantLevelingMgr", call_3_2, &PlantLevelingMgr_construct_0x147d4cc);
+            auto call_3_4 = PlantLevelingMgr_registerClass_0x147d50c();
+            x0 = (int64_t)(call_3_4);
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2595bb0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x147d5dc..0x147d698: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // helper @ 0x147e058 (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
@@ -163,6 +244,53 @@ public:
         }
         return x0;
         // 0x147e0a8..0x147e0c0: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147e1e0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    auto PlantLevelingMgr_0x8_vfunc_1_0x147e1e0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PlantLevelingMgr_vfunc_0_0x147e0c0((this - 8));
+        // 0x147e1e0..0x147e1e8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147e1e8 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    auto PlantLevelingMgr_0x18_vfunc_2_0x147e1e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PlantLevelingMgr_vfunc_0_0x147e0c0((this - 24));
+        // 0x147e1e8..0x147e1f0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147e214 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    auto PlantLevelingMgr_0x8_vfunc_2_0x147e214(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PlantLevelingMgr_vfunc_0_0x147e0c0((this - 8));
+        return operator_delete@plt((this - 8));
+        // 0x147e214..0x147e23c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147e23c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    auto PlantLevelingMgr_0x18_vfunc_3_0x147e23c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PlantLevelingMgr_vfunc_0_0x147e0c0((this - 24));
+        return operator_delete@plt((this - 24));
+        // 0x147e23c..0x147e264: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147e290 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    auto PlantLevelingMgr_0x8_vfunc_3_0x147e290(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_124d088(arg1);
+        this->ptr_18 = call_0_1;
+        return call_0_1;
+        // 0x147e290..0x147e2b8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147e2c4 (12 bytes, 3 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    auto PlantLevelingMgr_0x8_vfunc_0_0x147e2c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->ptr_18 = (this + 32);
+        return;
+        // 0x147e2c4..0x147e2d0: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (6 slots of 0x24d94f0) ---

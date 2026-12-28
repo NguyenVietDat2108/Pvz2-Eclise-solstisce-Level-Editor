@@ -3995,8 +3995,12 @@ export function installZombieRuntime() {
       else if (condEnumVal === null && cLow.startsWith("but")) condEnumVal = 3;
       else if (condEnumVal === null && cLow.startsWith("gu")) condEnumVal = 58;
 
+      // C++ core (?engine=cpp): Zombie.cppCheckCondition is sub_c43614 itself (immunities, family resistances,
+      // ChillInsteadOfFreeze, exclusions, event 0xc3575c); it replaces the sandbox's own checks below
+      const checkedByCore = Boolean(tracker && typeof z.cppCheckCondition === "function");
+      let checkedData;
       // sub_c43614 (0xc4397c): ChillInsteadOfFreeze converts freeze (1) and iceblock freeze (31, 57) into chill (0)
-      if ((condEnumVal === 1 || condEnumVal === 31 || condEnumVal === 57) && z.chillInsteadOfFreeze) {
+      if (!checkedByCore && (condEnumVal === 1 || condEnumVal === 31 || condEnumVal === 57) && z.chillInsteadOfFreeze) {
         condEnumVal = 0;
         cLow = idx.condValueToName.get(0) || "chill";
       }
@@ -4013,11 +4017,27 @@ export function installZombieRuntime() {
         }
       }
 
-      const durScale = this._h3_getConditionDurationScale(z, cLow, condEnumVal);
-      if (durScale <= 0) {
-        return;
+      if (checkedByCore) {
+        // the bosses' immunity to hypnosis, shrinking, butter and gum is the sandbox's rule, kept as it was
+        if ((z.isBoss || z.isZombossMech) && [23, 43, 3, 58].includes(condEnumVal)) return;
+        const attacker = opts && opts.attacker;
+        const tags = Array.isArray(opts?.sourceTags) ? opts.sourceTags : attacker && Array.isArray(attacker.families) ? attacker.families : [];
+        const piercing = Number(opts?.resistancePiercing ?? attacker?.masteryResistancePiercing ?? 0) || 0;
+        const check = z.cppCheckCondition(condEnumVal, dur, opts?.additionalDataValue ?? opts?.poisonDps, tags, piercing);
+        if (!check || check.skip) return;
+        if (check.id !== condEnumVal) {
+          condEnumVal = check.id;
+          cLow = (idx.condValueToName.get(condEnumVal) ?? String(condEnumVal)).toLowerCase();
+        }
+        dur = check.duration;
+        checkedData = check.data;
+      } else {
+        const durScale = this._h3_getConditionDurationScale(z, cLow, condEnumVal);
+        if (durScale <= 0) {
+          return;
+        }
+        dur *= durScale;
       }
-      dur *= durScale;
       if (tracker && condEnumVal === 23) return this._hypnotizeZombie(z, 1, dur);
       const filter = tracker && conditionFilter(z, this, condEnumVal, dur, cLow, opts);
       if (!tracker && typeof z.vfunc_71_OnConditionApplied === "function") {
@@ -4032,9 +4052,9 @@ export function installZombieRuntime() {
         if ((condEnumVal === 43 || condEnumVal === 44) && z.isGumObstacle && z.canBeShrunk?.() === false) return;
         tracker.now = this.time ?? tracker.now;
         const seconds = condEnumVal === 58 ? Infinity : dur;
-        const data = opts?.additionalDataValue ?? opts?.poisonDps;
+        const data = checkedByCore ? checkedData : opts?.additionalDataValue ?? opts?.poisonDps;
         const refreshingGum = condEnumVal === 58 && tracker.has(58);
-        const applied = tracker.apply(condEnumVal, seconds, data, opts?.eventDelay, filter);
+        const applied = tracker.apply(condEnumVal, seconds, data, opts?.eventDelay, filter, checkedByCore);
         if (!applied && !refreshingGum) {
           if (condEnumVal === 47 && tracker.has(47)) tracker.publish();
           return;

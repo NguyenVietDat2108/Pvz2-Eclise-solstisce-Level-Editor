@@ -334,6 +334,50 @@ export function clearZombieFatalHeadDropConditions(sim, z, isFinalDie = false) {
   }
 }
 
+// sub_677c80 and Zombie v29 (c3dc1c..c3dc98). Bleeding (4)
+// takes precedence over poison 45, which takes precedence over decay 47;
+// contagion flag 46 does not itself deal damage. Native uses flag 132.
+function nativePoisonRecord(sim,z,id,tracker) {
+  if(tracker) return tracker.has(id)?tracker.conditions[id]:null;
+  const key=sim._h3_ensureZombieEngineIndex().condValueToName.get(id)||String(id);
+  const rec=z.activeConditions instanceof Map?z.activeConditions.get(key):z.activeConditions?.[key];
+  const timer=sim._h3_readActiveCondValue(z.activeConditions,key);
+  if (!(timer>0))return null;
+  return {startTime:0,endTime:Number(rec?.duration??timer),additionalDataValue:Number(rec?.additionalDataValue??(id===45||id===47?z.poisonDps:0)??0)};
+}
+export function stepNativeConditionDamageAndContagion(sim,z,dt,tracker=zombieConditions(sim,z)) {
+  if(!z || !(dt>0) || !(z.hp>0) || z.bleedingOut || z.mowedDown || z._isDyingZombie)return;
+  const frame=Number(sim.time);
+  if(Number.isFinite(frame) && z._nativeConditionFrame===frame)return;
+  if(Number.isFinite(frame))z._nativeConditionFrame=frame;
+  const state=z.cppState?.();
+  if(Number.isInteger(state)&&state>=0&&state<=14&&((1<<state)&16888))return;
+  const has=id=>tracker?tracker.has(id):sim._r4_hasZombieConditionEnum(z,id);
+  const poison=nativePoisonRecord(sim,z,45,tracker),decay=nativePoisonRecord(sim,z,47,tracker);
+  const maxHp=Number(z.maxHp??0);
+  const rate=has(4) ? .07 : maxHp>0 ? Number((poison??decay)?.additionalDataValue??0)/maxHp : 0;
+  // ARM scalar float operations (c3dc1c) multiply fraction, dt, then HP.
+  // Preserve that rounding before v35's ceil-to-hundredth calculation.
+  const amount=Math.fround(Math.fround(Math.fround(rate)*Math.fround(dt))*Math.fround(maxHp));
+  if(amount>0 && !((Number(z._cppFlags170)||0)&0x2001000)) {
+    sim._damageZombie(z,amount,true,[],false,{damageFlags:["bypass_shield","no_flash"],noFlash:true});
+  }
+  // c3e264: flag46 copies condition45's ORIGINAL duration (end-start)
+  // and data to intersecting enemy zombies on the resolved row. No invented
+  // proximity radius or five-second contagion flag; the query includes self.
+  if(!(z.hp>0)||!has(46)||!poison||!sim._getZombieCollisionRectBoard)return;
+  const duration=poison.endTime-poison.startTime;
+  if(!(duration>0))return;
+  const rect=sim._getZombieCollisionRectBoard(z);
+  for(const oz of [...(sim.zombies||[])]) {
+    if(!oz||oz.row!==z.row||!(oz.hp>0)||oz.bleedingOut||oz.mowedDown||oz._isDyingZombie)continue;
+    const st=oz.cppState?.();if(Number.isInteger(st)&&st>=0&&st<=14&&((1<<st)&16888))continue;
+    if((Number(oz._cppFlags170)||0)&0x1000)continue;
+    const team=Number(oz.m_teamFlags??oz.teamFlags??(oz.hypnotized?1:2));if(!(team&2))continue;
+    if(sim._rectsOverlapStrictBoard(rect,sim._getZombieCollisionRectBoard(oz)))sim._applyZombieCondition(oz,45,duration,{additionalDataValue:poison.additionalDataValue});
+  }
+}
+
 export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
   const { CELL_H, CELL_W, LAWN_X, LAWN_Y } = syncSharedViewport();
   if (!z) return;
@@ -482,23 +526,7 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
     if (z.sapTimer > 0) z.sapTimer = Math.max(0, z.sapTimer - dt);
     if (z.poisonTimer > 0) z.poisonTimer = Math.max(0, z.poisonTimer - dt);
   }
-  if (z.contagionPoisonTimer > 0) {
-    if (!tracker) z.contagionPoisonTimer = Math.max(0, z.contagionPoisonTimer - dt);
-    // Zombie::sub_c3e264 @ 0xc3e264: condition 46 (contagiouspoison) spreads condition 45 (poisoned)
-    // with remaining duration and DPS to overlapping live enemy zombies on the same row
-    if (z.poisonTimer > 0 && !z.hypnotized && z.hp > 0) {
-      const zRectC = sim._getZombieCollisionRectBoard(z);
-      const poisonTokC = typeof sim._h2_condName === "function" ? (sim._h2_condName(45) || "poisoned") : "poisoned";
-      for (let ci = 0; ci < sim.zombies.length; ci++) {
-        const oz = sim.zombies[ci];
-        if (!oz || oz === z || oz.row !== z.row || oz.hypnotized || oz.isUnderDancerPiano || oz.bleedingOut || oz.mowedDown || oz.isStatue || oz.isStatueObstacle || !(oz.hp > 0)) continue;
-        if ((oz.poisonTimer || 0) >= z.poisonTimer) continue;
-        if (sim._rectsOverlapStrictBoard(zRectC, sim._getZombieCollisionRectBoard(oz))) {
-          sim._applyZombieCondition(oz, poisonTokC, z.poisonTimer, { poisonDps: Number(z.poisonDps || 30), contagionFx: false });
-        }
-      }
-    }
-  }
+  if (!tracker && z.contagionPoisonTimer > 0) z.contagionPoisonTimer = Math.max(0,z.contagionPoisonTimer-dt);
   if (!tracker && typeof z.shrinkTimer === "number" && z.shrinkTimer > 0 && z.shrinkTimer < 900000) {
     z.shrinkTimer = Math.max(0, z.shrinkTimer - dt);
     if (z.shrinkTimer <= 0) {
@@ -521,7 +549,7 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
   if ((z.gumHp || 0) <= 0 && (z.gumTimer || 0) > 0) z.gumTimer = 0;
   else if ((z.gumHp || 0) > 0 && !(z.maxGumHp > 0)) z.maxGumHp = z.gumHp;
 
-  if (tracker) return;
+  if (tracker) { stepNativeConditionDamageAndContagion(sim,z,dt,tracker); return; }
   if (z.speedCondTimers && Object(z.speedCondTimers) === z.speedCondTimers) {
     for (const [sk, sv] of Object.entries(z.speedCondTimers)) {
       if (typeof sv === "number" && sv > 0 && sv < 9000) {
@@ -573,6 +601,7 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
       }
     }
   }
+  stepNativeConditionDamageAndContagion(sim,z,dt,null);
 }
 
 export function petrifyZombiesInArea(sim, pr, centerX, centerGroundY, primaryZ, caches) {

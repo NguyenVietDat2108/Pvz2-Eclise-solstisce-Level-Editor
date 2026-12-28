@@ -5,6 +5,7 @@ import { stepPoisonGridItem, stepOilGridItem, stepWispGridItem, stepDusklobberFl
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
+import { boardGroundType, BoardGroundType } from "../board/BoardTerrain.mjs";
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
   if (_installGridItemRuntime_done) return;
@@ -430,39 +431,11 @@ export function installGridItemRuntime() {
     // GridItemWhackPuddle inherits animation update (0x76da44); its slot 61
     // 0x11700a0 dispatches the setup event. No lane slide on stepping over it.
 
-    // GridItemFutureClone: duplicates a newly planted non-instant plant onto a random open cell
-    Reg.defineVirtualMethods("GridItemFutureClone", "GridItem", {
-      vfunc_61_Update(board) {
-        if (!Array.isArray(board.plants) || typeof board._duplicatePlantToRandomOpenCells !== "function") return false;
-        const srcP = board.plants.find((p) => p && p.hp > 0 && p.col === this.col && p.row === this.row && !p.isPad && !(p.instantFuse > 0) && !p._futureCloneTriggered && !p._isDuplicatedCopy);
-        if (srcP) {
-          srcP._futureCloneTriggered = true;
-          board._duplicatePlantToRandomOpenCells(srcP, { NumberOfDuplicates: 1 });
-        }
-        return false;
-      },
-    });
+    // GridItemFutureClone / GridItemFutureShift appear only as unused
+    // GridItemType descriptors in the supplied data. Neither supplied native
+    // binary has their RTTI or a class-registration string. Do not invent
+    // vfunc61 gameplay for them; spawnGridItem keeps setup descriptors inert.
 
-    // GridItemFutureShift: relocates a newly planted non-instant plant 1 adjacent open cell
-    Reg.defineVirtualMethods("GridItemFutureShift", "GridItem", {
-      vfunc_61_Update(board) {
-        if (!Array.isArray(board.plants) || typeof board._h4_startPlantRelocation !== "function") return false;
-        const srcP = board.plants.find((p) => p && p.hp > 0 && p.col === this.col && p.row === this.row && !p.isPad && !(p.instantFuse > 0) && !p._futureShiftTriggered && !p._relocation);
-        if (srcP) {
-          srcP._futureShiftTriggered = true;
-          const candDirs = [[0, -1], [0, 1], [1, 0], [-1, 0]];
-          for (let di = 0; di < candDirs.length; di++) {
-            const nc = srcP.col + candDirs[di][0];
-            const nr = srcP.row + candDirs[di][1];
-            if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !board.plants.some((op) => op && op.hp > 0 && !op.isPad && op.col === nc && op.row === nr)) {
-              board._h4_startPlantRelocation(srcP, nc, nr, { dir: candDirs[di][0] || 1, forceArc: false, dur: 0.40 });
-              break;
-            }
-          }
-        }
-        return false;
-      },
-    });
   })();
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.GridItem, "apk_classes/gridItems/GridItem.js", {
@@ -1088,6 +1061,22 @@ export function installGridItemRuntime() {
         isPlantBacked: Boolean(this.plantMap && this.plantMap.has(lowGid)),
       };
 
+      // Native Board::sub_aa2550 reads GridItemType.GridItemClass
+      // (0xaa25e4), resolves the RtClass string (0x163a83c; null on missing
+      // 0x163a94c), then constructs via 0x8ae4cc. There is no native
+      // FutureClone/Shift class or fallback. Preserve editor descriptors,
+      // but reject their battle spawn explicitly instead of fabricating gameplay.
+      const unsupported = gm.isFutureClone || gm.isFutureShift
+        || gm.gridClass === "GridItemFutureClone" || gm.gridClass === "GridItemFutureShift";
+      if (unsupported && this.mode === "battle") {
+        const diagnosed = this._unsupportedNativeGridClasses || (this._unsupportedNativeGridClasses = new Set());
+        if (!diagnosed.has(gm.gridClass)) {
+          diagnosed.add(gm.gridClass);
+          console.warn(`Unsupported native GridItemClass: ${gm.gridClass} (${gm.id}); no class registration in supplied binaries.`);
+        }
+        return null;
+      }
+
       this._getImg(`/api/asset/grid/${gm.id}.png`);
       if (gm.isPlantBacked) {
         this._getPam("plant", gm.id);
@@ -1119,21 +1108,8 @@ export function installGridItemRuntime() {
         ? extra.tileClass
         : (gm.tileClass || "");
 
-      if (gm.isSap) {
-        const hasPadAtCell = Array.isArray(this.plants) && this.plants.some((p) => p && p.col === col && p.row === row && p.isPad);
-        if (typeof this.tideCol === "number" && col >= this.tideCol && !hasPadAtCell) {
-          return null;
-        }
-        const stageModSap = this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId];
-        const isPirateWater = Boolean(
-          stageModSap &&
-          Array.isArray(stageModSap.classChain) &&
-          stageModSap.classChain.includes("PirateStageProperties") &&
-          col >= 5 &&
-          !(this.plankRows || []).includes(row)
-        );
-        if (isPirateWater) return null;
-      }
+      // Direct native Board spawn (0xaa2550) has no sap terrain veto;
+      // callers such as plant abilities apply their own native ground query.
 
       const existingIdx = extra && extra.keepExisting ? -1 : this.gridItems.findIndex((g) => {
         if (g.col !== col || g.row !== row) return false;
@@ -1172,6 +1148,7 @@ export function installGridItemRuntime() {
 
       const item = {
         id: gm.id,
+        ...(unsupported ? { _unsupportedNativeClass: gm.gridClass } : {}),
         name: gm.name,
         gridClass: gm.gridClass,
         classChain: gm.classChain,
@@ -1603,47 +1580,30 @@ export function installGridItemRuntime() {
       if (!projRaw || typeof this._h3_resolveProjectileDef !== "function") return false;
       const projDef = this._h3_resolveProjectileDef(projRaw);
       if (!projDef) return false;
-      const off = gProps.ProjectileFireOriginOffset || { x: 0, y: 0, z: 32 };
-      // GridItemProjectileTrap::vfunc_72 (0x12a3424): a locked axis is the trap tile's own position plus
-      // ProjectileFireOriginOffset, an unlocked axis takes the offset as a board coordinate. The props constructor
-      // (sub_12a25c0 0x12a25c0) locks both axes when the level writes no PositioningFlags.
-      const writtenFlags = Array.isArray(gProps.PositioningFlags);
-      const posFlags = writtenFlags
-        ? new Set(gProps.PositioningFlags.map((f) => String(f || "").toLowerCase()))
+      const off = gProps.ProjectileFireOriginOffset || {};
+      // Native Board::sub_aa2550 initializes the item to (232+64*col,
+      // 222+76*row, 0). ProjectileTrap::v72 @ 12a3424 uses the object's
+      // exact position for each locked axis; unlocked offsets are absolute,
+      // including zero. Props ctor 12a25c0 initializes LockX|LockY and all
+      // three offsets to zero. No tile-edge or positive-Z substitutions.
+      const posFlags = Array.isArray(gProps.PositioningFlags)
+        ? new Set(gProps.PositioningFlags.map(f => String(f || "").toLowerCase()))
         : new Set(["lockx", "locky"]);
       const bpxY = CELL_H / 76.0;
-      const baseCellX = LAWN_X + (g.col + 0.5) * CELL_W;
-      const baseCellY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
-      // GridItemProjectileTrap::vfunc_72 (0x12a3424): a "lockx"/"locky" axis is the trap tile's own position plus
-      // ProjectileFireOriginOffset; an axis that is NOT locked uses the offset as an absolute board coordinate.
-      // boulder_trap_falling_forward = lockx, offset {32, 190, 300}: the boulder drops at the top of the trap's
-      // column (board y 190) and rolls down through every lane of that column.
-      const tileLeftX = LAWN_X + g.col * CELL_W;
-      const tileTopY = LAWN_Y + g.row * CELL_H;
-      // (an unlocked axis left at 0 would sit off the lawn, so that case keeps the trap tile's own centre)
-      const offX = Number(off.x || 0);
-      const offY = Number(off.y || 0);
-      // a grid item stands at (col * 64 + 232, row * 76 + 222), the centre of its tile (GridItemAnimation::Draw 0x76e288)
-      // UNVERIFIED: with PositioningFlags written (the boulder's lockx) the preview keeps measuring from the tile's
-      // left edge, which centres the boulder on its column; the formula above would put it 32 board units right.
-      const sx = !writtenFlags
-        ? baseCellX + offX * BOARD_TO_PX
-        : posFlags.has("lockx")
-          ? tileLeftX + Number(off.x ?? 32) * BOARD_TO_PX
-          : (offX !== 0 ? LAWN_X + (offX - 200.0) * BOARD_TO_PX : baseCellX);
-      const groundSy = !writtenFlags
-        ? LAWN_Y + (g.row * 76.0 + 62.0 + offY) * bpxY
-        : posFlags.has("locky")
-          ? (offY !== 0 ? tileTopY + offY * bpxY : baseCellY)
-          : (offY !== 0 ? LAWN_Y + (offY - 160.0) * bpxY : baseCellY);
-      const zPx = Math.max(0, Number(off.z ?? 24) * bpxY);
+      const bx = (posFlags.has("lockx") ? 232 + g.col * 64 : 0) + Number(off.x ?? 0);
+      const by = (posFlags.has("locky") ? 222 + g.row * 76 : 0) + Number(off.y ?? 0);
+      const sx = LAWN_X + (bx - 200) * BOARD_TO_PX;
+      const groundSy = LAWN_Y + (by - 160) * bpxY;
+      const zPx = Number(off.z ?? 0) * bpxY;
       const sy = groundSy - zPx;
-
+      const spawnRow = clamp(Math.floor((by - 160) / 76), 0, ROWS - 1);
       const initVel = projDef.getField("InitialVelocity") || [];
       const initAcc = projDef.getField("InitialAcceleration") || [];
       const vxBoard = this._r4_sampleGridRange(initVel[0], 0);
       const vyBoard = this._r4_sampleGridRange(initVel[1], 0);
       const vzBoard = this._r4_sampleGridRange(initVel[2], 0);
+      const axBoard = this._r4_sampleGridRange(initAcc[0], 0);
+      const ayBoard = this._r4_sampleGridRange(initAcc[1], 0);
       const azBoard = this._r4_sampleGridRange(initAcc[2], 0);
       const baseDmg = Number(projDef.getField("BaseDamage") ?? 0);
       const splashDmg = Number(projDef.getField("SplashDamage") ?? 0);
@@ -1687,19 +1647,7 @@ export function installGridItemRuntime() {
       const targetsPlants = colFlagSet.has("everything") || colFlagSet.has("plants") || colFlagSet.has("normal_plants") || colFlagSet.has("tall_plants");
       const targetsZombies = colFlagSet.has("everything") || colFlagSet.has("all_zombies") || colFlagSet.has("ground_zombies") || colFlagSet.has("off_ground_zombies");
       const rawColRect = projDef.getField("CollisionRect") || null;
-      const isStationaryZoneProj = Boolean(
-        vxBoard === 0 &&
-        vyBoard === 0 &&
-        (projDef.getField("LootAwardOnHits") || (rawColRect && Number(rawColRect.mWidth || 0) >= 60) || String(projDef.alias || "").toLowerCase().startsWith("iz"))
-      );
-      const hasVerticalDrop = zPx > 0 && (vzBoard < 0 || azBoard < 0);
-      // a SnowieProjectile with a LifeTime waits where it is and runs its EntitiesToSpawn when the time is up
       const lifeTime = Number(projDef.getField("LifeTime") ?? projDef.getField("Lifetime") ?? 0);
-      const isBeacon = lifeTime > 0 && Array.isArray(projDef.getField("EntitiesToSpawn"));
-      const effVx = (vxBoard === 0 && vyBoard === 0 && !hasVerticalDrop && !isStationaryZoneProj && !isBeacon && !projDef.getField("RollingVelocity"))
-        ? (300 * BOARD_TO_PX)
-        : (vxBoard * BOARD_TO_PX);
-
       const parsedAlias = typeof this._h4_parseRtidAlias === "function"
         ? this._h4_parseRtidAlias(String(projRaw))
         : String(projRaw);
@@ -1716,16 +1664,18 @@ export function installGridItemRuntime() {
         zHeight: zPx,
         zHeightPx: zPx,
         vz: vzBoard * bpxY,
+        ax: axBoard * BOARD_TO_PX,
+        ay: ayBoard * bpxY,
         az: azBoard * bpxY,
         dzDt: 0,
         lobEndX: sx,
         lobEndY: groundSy,
         flightTime: 0,
         peakH: 0,
-        row: g.row,
-        visualRow: g.row,
-        multiRowDiag: Math.abs(vyBoard) > 1,
-        vx: effVx,
+        row: spawnRow,
+        visualRow: spawnRow,
+        multiRowDiag: vyBoard !== 0,
+        vx: vxBoard * BOARD_TO_PX,
         vy: vyBoard * bpxY,
         dmg: baseDmg,
         splash: splashDmg,
@@ -1737,6 +1687,7 @@ export function installGridItemRuntime() {
         enemyShot: targetsPlants && !targetsZombies,
         dualTeamShot: targetsPlants && targetsZombies,
         trapShot: true,
+        _offLawnNativeActor: true,
         ...(lifeTime > 0 ? { maxLifetime: lifeTime } : {}),
         _hasExplicitCFlags: true,
         collisionRectBoard: rawColRect,
@@ -2331,7 +2282,7 @@ export function installGridItemRuntime() {
           }
         }
 
-        // Polymorphic C++ GridItem::vfunc_61_Update dispatch for subclass GridItems (TimeSpawner, FutureClone, FutureShift)
+        // Polymorphic C++ GridItem::vfunc_61_Update dispatch for subclass GridItems (TimeSpawner)
         if (typeof g.vfunc_61_Update !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
           window.PvZ2Apk.RtClassRegistry.promoteEntity(g, "GridItem", this);
         }
@@ -2505,9 +2456,9 @@ export function installGridItemRuntime() {
         if (p.frameworkChain?.includes("PlantSpringbean")) continue;
         if (p.pfTimer > 0 || p.m_framework?.isPlantUntargetableLow?.()) return true;
       }
-      // Native additionally rejects Board ground enum 5; there is no mapped
-      // per-cell native ground enum in this runtime yet. Do not infer it from tide/mold.
-      return false;
+      // sub_ceb4d0 at 0xceb570: Board ground enum 5, written by
+      // RailcartModule sub_108568c. Tide, mold and pirate gap are not this test.
+      return boardGroundType(this,col,row)===BoardGroundType.RAIL;
     },
 
     // ZombiePushGriditemActionHandler sub_cec19c (0xcec19c), run on the push clip's use_action after sub_ceb11c passed:

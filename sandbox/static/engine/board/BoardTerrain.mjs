@@ -1,0 +1,69 @@
+/**
+ * Native Board terrain map (+0x200, indexed col * 5 + row), independent
+ * of board regions (tide) and MoldColonyChallenge's event listener.
+ *
+ * Writers: Board init 0xaa99a8..0xaa9a34 -> 1; PirateStage missing plank
+ * 0x11ddb70..0x11ddb7c -> 3 and 0x11ddc5c..0x11ddc6c restores 1;
+ * RailcartModule 0x108568c..0x10856b4 -> 5. Tutorial callbacks
+ * 0x790cc0, 0x7cda14, 0x86aed8, 0x118ea78 write 2 on disabled rows.
+ * Board native save replay 0xaa06d0..0xaa0730 restores all 45 numeric values.
+ */
+import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { hasExact } from "../core/RtidHelpers.mjs";
+
+export const BoardGroundType = Object.freeze({
+  NONE: 0, LAWN: 1, TUTORIAL_DISABLED: 2, PIRATE_GAP: 3, RAIL: 5,
+});
+
+export function cellInNativeBoard(sim, col, row) {
+  const { COLS, ROWS } = syncSharedViewport();
+  return Number.isInteger(col) && Number.isInteger(row)
+    && col >= 0 && col < Number(sim?.COLS ?? COLS)
+    && row >= 0 && row < Number(sim?.ROWS ?? ROWS);
+}
+
+export function isStagePiratePlankGap(sim, col, row) {
+  if (col < 5) return false;
+  const stage=sim?.m_stageModule;
+  // Native PirateStage v23 0x11ddcb0: ship deck or enabled plank row.
+  if (stage?.isKindOf?.("PirateStage")) return !stage.hasWalkableStageGroundAtCell?.(col,row,sim);
+  const stg=sim?.catalog?.levelModules?.[sim.stageId];
+  const isPirate=Boolean(sim?.stageInfo?.isPirateStage
+    || hasExact(stg?.classChain || [], "PirateStageProperties")
+    || Array.isArray(sim?.state?.lawn?.plankRows));
+  return isPirate && !(sim?.plankRows || []).includes(row);
+}
+
+// The editor represents live native writers by its existing rail/plank
+// state. Native-save and tutorial adapters may supply an explicit col-major
+// enum matrix; do not assign unknown meanings to values 0/4.
+export function boardGroundType(sim,col,row) {
+  if (!cellInNativeBoard(sim,col,row)) return BoardGroundType.NONE;
+  const exact=sim?.nativeGroundTypes?.[col]?.[row];
+  if (Number.isInteger(exact)) return exact;
+  if (sim?.railMask?.[col]?.[row]) return BoardGroundType.RAIL;
+  if (isStagePiratePlankGap(sim,col,row)) return BoardGroundType.PIRATE_GAP;
+  return BoardGroundType.LAWN;
+}
+
+// BoardRegionTideWater ctor assigns region flag 2 (0x80cdd0).
+// sub_80c594 computes int-truncated left boundary using native f32.
+// Board queries the cell center (0xaa3074; 0xaa2da8), and sub_aad2c0
+// is inclusive left / exclusive right. This differs from col>=tideCol
+// during a partial-column tide movement.
+export function isTideRegionAtCell(sim,col,row) {
+  if (!cellInNativeBoard(sim,col,row) || !Number.isFinite(sim?.tideCol)) return false;
+  const { COLS }=syncSharedViewport();
+  const cols=Number(sim?.COLS ?? COLS);
+  const level=Math.fround(cols-sim.tideCol);
+  const boundary=Math.trunc(Math.fround(200+cols*64+Math.fround(-64*level)));
+  return 232+col*64 >= boundary;
+}
+
+// Native OlivePit sub_fb7f48/0xfb800c and Sapfling use the
+// same board enum exclusion (0 or 3) and independent tide flag.
+export function gridGroundEffectAllowed(sim,col,row) {
+  const terrain=boardGroundType(sim,col,row);
+  return terrain!==BoardGroundType.NONE && terrain!==BoardGroundType.PIRATE_GAP
+    && !isTideRegionAtCell(sim,col,row);
+}

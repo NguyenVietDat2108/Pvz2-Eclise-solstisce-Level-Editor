@@ -255,7 +255,7 @@ function stepZombieParachute(sim, z, dt, spdFactor, zProps) {
       const hangEatMult = (z.shrunk ? 0.5 : 1.0) * spdFactor;
       const hangBite = Math.max(40, Number(z.eatDps || zProps.EatDPS || 100)) * hangEatMult * dt;
       sim._playZombieEatSfx(z, hangTargetP, true);
-      sim._damagePlantFromEat(z, hangTargetP, hangBite);
+      sim._damagePlantFromEat(z, hangTargetP, hangBite, {damageFlags:["eating"]});
       playSwallowSfx(sim, z, hangTargetP);
     } else {
       z.eating = false;
@@ -450,7 +450,7 @@ export function stepZombies(sim, dt, ch, caches) {
       sim.zombies.splice(i, 1);
       continue;
     }
-    if (z.hp > 0 && !z.bleedingOut && typeof sim._w5c_runZombieAnimEvents === "function" && sim._w5c_runZombieAnimEvents(z)) continue;
+    if (z.hp > 0 && !z.bleedingOut && typeof sim._w5c_runZombieAnimEvents === "function" && sim._w5c_runZombieAnimEvents(z, dt)) continue;
     const zm = getZombieMeta(sim, z);
     const zChain = (zm && zm.classChain) || [];
     const zProps = (zm && zm.props) || {};
@@ -5887,14 +5887,14 @@ export function stepZombies(sim, dt, ch, caches) {
         if (hasCppGarlic && typeof targetPlant.m_framework.canBeCrushedOrPushed === "function" && !targetPlant.m_framework.canBeCrushedOrPushed(z, sim)) {
           z.eating = false;
         } else {
-          sim._damagePlantFromEat(z, targetPlant, biteDmg);
+          sim._damagePlantFromEat(z, targetPlant, biteDmg, {damageFlags:["eating"]});
           playSwallowSfx(sim, z, targetPlant);
           if (hasCppGarlic && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
             targetPlant.m_framework.getWeaponSpawnOffset(sim, z, biteDmg, tpProps, dt, biteCondFactor);
           }
         }
       } else {
-        sim._damagePlantFromEat(z, targetPlant, biteDmg);
+        sim._damagePlantFromEat(z, targetPlant, biteDmg, {damageFlags:["eating"]});
         playSwallowSfx(sim, z, targetPlant);
         if (hasExact(tpFw, "PlantButtercup") && targetPlant.hp > 0 && (targetPlant.pfTimer || 0) <= 0 && (targetPlant._buttercupCd || 0) <= 0) {
           const bcFw = targetPlant.m_framework;

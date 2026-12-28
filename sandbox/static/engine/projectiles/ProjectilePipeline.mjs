@@ -19,7 +19,8 @@ import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 import { SapflingProjectile } from "./SapflingProjectile.mjs";
 import { throwPlantsOut } from "../gridItems/PortalSystem.mjs";
-import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
+import { applySnowieActionState, snowieActionStatePass, snowieActionPosition, parseSnowieActionArgs } from "../core/SnowieActionEventSubsystem.mjs";
+import { addOffLawnGridItem, offLawnGridRect, damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
 // Projectile::vfunc_42 @ 0xc9ff2c calls sub_86fae0 with sqrt(SplashRadius)*64,
@@ -42,7 +43,7 @@ export function nativeProjectileSplashMatches(x, row, rawRadius, rect, targetRow
 // Nominal occupied rows, before the virtual hit rectangle test (sub_86f5e0
 // -> sub_628308 -> vfunc_24). A multi-row entity is anchored at its last row.
 function gridHeight(grid) {
-  return Number(grid.getGridExtents?.()?.mY ?? grid.props?.GridExtents?.mY ?? 1) || 1;
+  return Number(grid.getGridExtents?.()?.mY ?? grid.gridExtents?.mY ?? grid.props?.GridExtents?.mY ?? 1) || 1;
 }
 
 function targetTeamMatches(pr, entity) {
@@ -81,6 +82,14 @@ export function nativeSweptRectMatches(swept, rect, firstRow, lastRow, targetRow
   return targetRow >= firstRow && targetRow + 1 - Math.max(1, targetHeight) <= lastRow &&
     swept.mX + swept.mWidth > rect.mX && swept.mX < rect.mX + rect.mWidth &&
     swept.mY + swept.mHeight > rect.mY && swept.mY < rect.mY + rect.mHeight;
+}
+
+// Projectile::sub_c9e850 @ c9ea24 checks bottom offset of the collision
+// rectangle against Z and requires strictly downward velocity. It is a
+// contact predicate (evaluated every pass), not a crossing of Z=0.
+export function nativeProjectileGroundContact(z, vz, rect) {
+  return Number.isFinite(z) && Number.isFinite(vz) && vz < 0 &&
+    z <= Number(rect?.mY ?? 0) + Number(rect?.mHeight ?? 0);
 }
 
 function nativeProjectilePosition(sim, pr) {
@@ -489,6 +498,20 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
       }
     }
   }
+  if (splashDmg > 0) {
+    for (const entry of [...(sim.offLawnItems || [])]) {
+      const { meta, item } = entry;
+      if (!meta.destructible || item.hp <= 0 || pr.hitSet?.has(item) || !targetTeamMatches(pr,item) ||
+          shouldSnowieIgnoreEntity(pr,"GridItem",item.id)) continue;
+      const rect=offLawnGridRect(sim,item), extent=item.gridExtents?.mY ?? 1;
+      if (nativeProjectileSplashMatches(circleX,impactRow,rawR,rect,item.row,extent) &&
+          (!hasCutoff || nativeProjectileSplashMatches(circleX,impactRow,cutoffR,rect,item.row,extent))) {
+        pr.hitSet?.add(item);
+        damageOffLawnGridEntry(sim,entry,splashDmg);
+      }
+    }
+  }
+
 }
 
 // Projectile::sub_c9f570 (0xc9f570), called by vfunc_35 / vfunc_36 after the damage and before the ImpactPAM: the sound does
@@ -616,6 +639,14 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
     if (isExpireTrig ? (actTrig !== wantTrig) : (actTrig !== wantTrig)) continue;
     const aType = String(act.ActionType || "").toLowerCase();
     const rawArgs = String(act.ActionArgs || "");
+    const argsMap = parseSnowieActionArgs(rawArgs);
+    // libSnowie sub_b132c calls base v35, then dispatches each action with
+    // Projectile, Target or the resolved instigator Owner as its real owner.
+    // The older synthetic editor-only action records omitted ActionOwner.
+    const actionOwner = act.ActionOwner ?? (targetEntity ? "Target" : "Projectile");
+    const owner = actionOwner === "Projectile" ? pr : actionOwner === "Target" ? targetEntity :
+      actionOwner === "Owner" ? (pr.ownerPlant ?? pr.instigator ?? null) : null;
+    if (!owner || !snowieActionStatePass(sim, owner, argsMap)) continue;
     let parsedType = "";
     let parsedMx = 0;
     let parsedMy = 0;
@@ -658,20 +689,20 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
       if (hpBelowVal !== null && Number.isFinite(hpBelowVal) && thp >= hpBelowVal) continue;
       if (hpAboveVal !== null && Number.isFinite(hpAboveVal) && thp <= hpAboveVal) continue;
     }
+    if (applySnowieActionState(sim, owner, aType, parsedType)) continue;
     // libSnowie sub_406b8 (0x406b8): mX / mY are added to the owner's board position and to its grid cell
     // (sub_10b035c 0x10b035c), "SetPosition" replaces both with mX / mY. The action handler (0x3b878) then places on
     // the grid cell with "OffsetByGrid", else at the board position; spawn_grid always takes the cell.
     const flag = (name) => rawArgs.split(",").some((part) => part.trim().toLowerCase() === name);
     const spot = () => {
-      const at = projectileBoardPoint(sim, pr);
-      const set = flag("setposition");
-      return {
-        x: set ? parsedMx : at.x + parsedMx,
-        y: set ? parsedMy : at.y + parsedMy,
-        z: at.z,
-        col: set ? Math.round(parsedMx) : Math.floor((at.x - 200.0) / 64.0) + Math.round(parsedMx),
-        row: set ? Math.round(parsedMy) : Math.floor((at.y - 160.0) / 76.0) + Math.round(parsedMy),
+      const at = owner === pr ? projectileBoardPoint(sim, pr) : {
+        x: Number.isFinite(owner.x) ? sim._screenToBoardX(owner.x) : 232+Number(owner.col || 0)*64,
+        y: 222+Number(owner.visualRow ?? owner.row ?? 0)*76,
+        z: Number(owner.zHeightBoard || 0),
       };
+      if (owner === pr && Number.isFinite(pr.boardZ)) at.z = pr.boardZ;
+      else if (owner === pr && Number.isFinite(pr.zHeight)) at.z = pr.zHeight/(syncSharedViewport().CELL_H/76);
+      return snowieActionPosition(at,argsMap);
     };
     if (aType === "spawn_zombie" && parsedType && sim.zombieMap && sim.zombieMap.has(parsedType.toLowerCase())) {
       const q = spot();
@@ -693,19 +724,21 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
     } else if (aType === "spawn_projectile" && parsedType && typeof sim._h2_buildProjectileSpec === "function") {
       const fSpec = sim._h2_buildProjectileSpec(parsedType);
       if (fSpec) {
-        const tx = targetEntity && targetEntity.x !== undefined ? targetEntity.x : (targetEntity ? (LAWN_X + (targetEntity.col + 0.5) * CELL_W) : pr.x);
-        const tr = targetEntity && typeof targetEntity.row === "number" ? targetEntity.row : pr.row;
-        const npr = sim._makeProjectileFromPlant(pr.ownerPlant || null, tx, pr.y, tr, (fSpec.speed || 0) * BOARD_TO_PX, 0, 1.0, fSpec);
+        const q = spot();
+        const at = flag("offsetbygrid") ? {x:232+q.col*64,y:222+q.row*76,z:q.z} : q;
+        const tx = sim._boardToScreenX(at.x);
+        const groundY = sim._boardToScreenY(at.y);
+        const h = at.z * (syncSharedViewport().CELL_H/76);
+        const tr = clamp(Math.floor((at.y-160)/76),0,syncSharedViewport().ROWS-1);
+        const npr = sim._makeProjectileFromPlant(pr.ownerPlant || null, tx, groundY-h, tr, (fSpec.speed || 0) * BOARD_TO_PX, 0, 1.0, {...fSpec,_groundY:groundY,_zHeight:h});
         npr.enemyShot = Boolean(pr.enemyShot);
         sim.projectiles.push(npr);
       }
-    } else if (aType === "add_state" && parsedType && targetKind === "zombie" && targetEntity) {
-      sim._applyZombieCondition(targetEntity, parsedType, 4.0);
-    } else if ((aType === "die" || aType === "destroy") && targetEntity) {
-      if (targetKind === "zombie") {
-        targetEntity.hp = 0;
-      } else if (targetKind === "plant") {
-        const pIdx = sim.plants.indexOf(targetEntity);
+    } else if (aType === "die" || aType === "destroy") {
+      if (sim.zombies?.includes(owner)) {
+        owner.hp = 0;
+      } else if (sim.plants?.includes(owner)) {
+        const pIdx = sim.plants.indexOf(owner);
         if (pIdx !== -1) sim.plants.splice(pIdx, 1);
       }
     }
@@ -1641,8 +1674,12 @@ export function stepProjectiles(sim, dt, caches) {
 
     const cMask = parseCollisionMask(sim, pr.collisionFlags, Boolean(pr._hasExplicitCFlags));
 
+    const groundRect = pr.collisionRect || pr.collisionRectBoard || pFields.CollisionRect;
+    const groundContact = groundRect
+      ? nativeProjectileGroundContact(Number(pr.zHeight || 0) / bpxY, Number(pr.vz || 0) / bpxY, groundRect)
+      : (prevZHeight > 0 && (pr.zHeight || 0) <= 0);
     // Vertical Z ground-impact check for non-lobbed z-falling projectiles (Trap buffs, Sandbag, Dandelion PF, Medusa traps)
-    if (!pr.lob && !pr._isBoulder && prevZHeight > 0 && (pr.zHeight || 0) <= 0 && cMask.allowGroundImpact && !(cMask.allowGroundZ || cMask.allowFlyingZ || cMask.allowGrid)) {
+    if (!pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact && !(cMask.allowGroundZ || cMask.allowFlyingZ || cMask.allowGrid)) {
       if (pr.projClassName === "SandbagProjectile" || pr.projObjClass === "SandbagProjectileProps") {
         if (typeof pr.onTargetImpact === "function") pr.onTargetImpact(sim, null, caches);
         if (typeof pr.onFlightComplete === "function") pr.onFlightComplete(sim, prRow, caches);
@@ -2063,9 +2100,10 @@ export function stepProjectiles(sim, dt, caches) {
     ) && (!pr._isBoulder || pr._boulderRolling);
     const cRect = pr.collisionRect || pr.collisionRectBoard || pFields.CollisionRect || null;
     const nativeNow = nativeProjectilePosition(sim, pr);
-    // HomingThistleLeaf and other homing classes have their own query, not
-    // Projectile::vfunc_51. Keep their existing target-specific path.
-    const nativeSweep = !pr.isHomingLeaf && !pr.homingTarget ? nativeSweptProjectileRect(nativePrev, nativeNow, cRect) : null;
+    // HomingThistleLeaf v51 (ee1ca0) and DartichokeLeaf v51 (fa9fd4)
+    // call base v51 first, then filter its already-sorted result.
+    const nativeLeafClass = [pr.projectileClass, pr.projClassName, pr.className, pFields.ClassName].some(c => c === "HomingThistleLeaf" || c === "DartichokeLeaf") || pr.projObjClass === "DartichokeLeafProps";
+    const nativeSweep = nativeLeafClass || (!pr.isHomingLeaf && !pr.homingTarget) ? nativeSweptProjectileRect(nativePrev, nativeNow, cRect) : null;
     const rowOf = by => clamp(Math.floor((by - 160) / 76), 0, ROWS - 1);
     const nativeFirstRow = nativeSweep ? Math.min(rowOf(nativePrev.groundY), rowOf(nativeNow.groundY)) : prRow;
     const nativeLastRow = nativeSweep ? Math.max(rowOf(nativePrev.groundY), rowOf(nativeNow.groundY)) + Math.max(1, Number(pr.boardRowHeight || 1)) - 1 : prRow;
@@ -2096,20 +2134,18 @@ export function stepProjectiles(sim, dt, caches) {
       pr.projectileClass = "DartichokeLeaf";
       globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", sim);
     }
-    // DartichokeLeaf::vfunc_51 @ 0xfa9fd4: bypass non-targeted GridItems while locked onto a live zombie
-    const homingBypassGrid = (isDartichokeGridProj && typeof pr.shouldCollideWithBoardEntity === "function")
-      ? !pr.shouldCollideWithBoardEntity(sim, null, false)
-      : ((isThistleGridCore && typeof pr.shouldCollideWithBoardEntity === "function")
-        ? !pr.shouldCollideWithBoardEntity(sim, null)
-        : Boolean(
-          pr.isHomingLeaf &&
-          !pr.enemyShot &&
-          pr.homingTarget &&
-          !pr.homingTarget.isGridTarget &&
-          pr.homingTarget.hp > 0 &&
-          !pr.homingTarget.hypnotized &&
-          hasExact(sim.zombies, pr.homingTarget)
-        ));
+    const homingBypassGrid = !nativeLeafClass && Boolean(pr.isHomingLeaf && !pr.enemyShot &&
+      pr.homingTarget && !pr.homingTarget.isGridTarget && pr.homingTarget.hp > 0 &&
+      !pr.homingTarget.hypnotized && hasExact(sim.zombies, pr.homingTarget));
+    const nativeLeafAllows = (entity, shield = false) => {
+      if (!nativeLeafClass) return true;
+      if (typeof pr.shouldCollideWithBoardEntity === "function") return Boolean(pr.shouldCollideWithBoardEntity(sim, entity, shield));
+      // Plain imported actors without a registered prototype still use the
+      // same native weak-target identity and deflected flag.
+      const lock = isDartichokeGridProj ? (pr.m_lockedTarget || pr.homingTarget) : (pr.m_overrideTarget ?? pr.homingTarget);
+      const deflected = pr.m_deflected || (isDartichokeGridProj ? pr.u8_181 : pr.u8_180);
+      return !lock || deflected || shield || entity === (lock.gridItem ?? lock);
+    };
     // GuacodileProjectile vfunc_29 (0xdf9b9c) and ParsnipProjectile vfunc_29 (0xf3f400): the rush ends in deep water
     if (RUSH_PROJECTILE_CLASSES.includes(pr.projClassName) && splashIntoDeepWater(sim, sim._screenToBoardX(pr.x), prRow * 76.0 + 222.0)) {
       sim.projectiles.splice(i, 1);
@@ -2134,22 +2170,50 @@ export function stepProjectiles(sim, dt, caches) {
       }
     }
 
-    if ((canCollideNow || allowNativeSweep) && cMask.allowGrid) {
-      let consumedByGrid = false;
-      // v51 sorts by cached hit rectangle left edge (0x628874 / 0x628948),
-      // not insertion order. Keep a fresh live index for the damage callback.
-      const gridOrder = [...sim.gridItems].sort((a, b) => {
-        const ax = a?.getCollisionRect?.(sim)?.mX ?? (200 + Number(a?.col || 0) * 64);
-        const bx = b?.getCollisionRect?.(sim)?.mX ?? (200 + Number(b?.col || 0) * 64);
-        return (pr.vx || 0) < 0 ? bx - ax : ax - bx;
+    let consumed = false;
+    let consumedByGrid = false;
+    const maxZombieRightX = cMask.allowOffscreenZ ? (LAWN_X + (COLS + 4) * CELL_W) : (LAWN_X + COLS * CELL_W + 64);
+    const movingLeft = (pr.vx || 0) < 0;
+    const lockedLobZ = (!allowNativeSweep && pr.lob && pr.lobTargetZ && !pr.lobTargetZ.isGridTarget) ? pr.lobTargetZ : null;
+    const gridCandidates = cMask.allowGrid ? sim.gridItems.filter(Boolean).map(entity => ({
+      entity, grid: true, left: entity.getCollisionRect?.(sim)?.mX ?? (200 + Number(entity.col || 0) * 64),
+    })) : [];
+    if (allowNativeSweep && cMask.allowGrid) {
+      for (const entry of sim.offLawnItems || []) gridCandidates.push({
+        entity:entry.item, grid:true, hidden:entry, left:offLawnGridRect(sim,entry.item).mX,
       });
-      for (const g of gridOrder) {
+    }
+    const zombieCandidates = (cMask.allowGroundZ || cMask.allowFlyingZ) && !pr._isBoulder ? sim.zombies.filter(Boolean).map(entity => ({
+      entity, grid: false, left: sim._getZombieCollisionRectBoard(entity).mX,
+    })) : [];
+    // Projectile::v51 @ ca2dc8 performs ONE BoardEntity mask query (zombies
+    // 2 | grids 4 | optional 32), then sorts the combined vector using
+    // m_collideLeftToRight and signed v20 left coordinate (628874/628948).
+    // The field defaults true; negative vx by itself does not change it.
+    const nativeDirection = pr.m_collideLeftToRight ?? pr.collideLeftToRight ?? true;
+    const candidates = (canCollideNow || allowNativeSweep) ? [...gridCandidates, ...zombieCandidates] : [];
+    candidates.sort((a, b) => {
+      if (allowNativeSweep) return nativeDirection ? a.left - b.left : b.left - a.left;
+      if (a.grid !== b.grid) return a.grid ? -1 : 1;
+      if (!a.grid && lockedLobZ) {
+        if (a.entity === lockedLobZ && b.entity !== lockedLobZ) return -1;
+        if (b.entity === lockedLobZ && a.entity !== lockedLobZ) return 1;
+      }
+      return movingLeft ? b.left - a.left : a.left - b.left;
+    });
+    let skipLegacyGrids = false;
+    for (const candidate of candidates) {
+      if (candidate.grid) {
+        if (skipLegacyGrids) continue;
+        const g = candidate.entity;
+        const hidden = candidate.hidden;
         const gi = sim.gridItems.indexOf(g);
-        if (gi < 0) continue;
-        if (!g || !g.destructible || g.hasDirectHitRect === false || (typeof sim._canDirectHitGridItem === "function" && !sim._canDirectHitGridItem(g)) || g.hp <= 0 || pr.hitSet.has(g)) continue;
+        if (hidden ? !sim.offLawnItems.includes(hidden) : gi < 0) continue;
+        if (!g || !(hidden ? hidden.meta.destructible : g.destructible) || g.hasDirectHitRect === false ||
+          (!hidden && typeof sim._canDirectHitGridItem === "function" && !sim._canDirectHitGridItem(g)) || g.hp <= 0 || pr.hitSet.has(g)) continue;
         // Homing shots locked on a zombie still hit force field segments (GridItemProtectorShieldSegment check 0x96e034)
         const isShieldSegment = Boolean(g.m_parentShield);
-        if (homingBypassGrid && !isShieldSegment) continue;
+        if (!nativeLeafAllows(g, isShieldSegment) || (homingBypassGrid && !isShieldSegment)) continue;
         if (pr.bloomerang) {
           if (pr.bloomPhase === 0 && pr.hitSet.size >= (pr.maxPierceHits || 3)) continue;
           if (pr.bloomIgnoredSet && pr.bloomIgnoredSet.has(g)) continue;
@@ -2162,7 +2226,8 @@ export function stepProjectiles(sim, dt, caches) {
           ? clamp(pr.x, sim._boardToScreenX(wide[0]), sim._boardToScreenX(wide[1]))
           : (g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W));
         let hitGrid = false;
-        const actualGridRect = allowNativeSweep ? g.getCollisionRect?.(sim) : null;
+        const actualGridRect = allowNativeSweep ? (hidden ? offLawnGridRect(sim,g) : g.getCollisionRect?.(sim)) : null;
+        if (hidden && !(actualGridRect?.mWidth > 0 && actualGridRect?.mHeight > 0)) continue;
         const exactGridGeometry = Boolean(actualGridRect);
         if (exactGridGeometry) {
           hitGrid = nativeSweptRectMatches(nativeSweep, actualGridRect, nativeFirstRow, nativeLastRow, g.row, gridHeight(g));
@@ -2214,7 +2279,9 @@ export function stepProjectiles(sim, dt, caches) {
             g._heartStacks = clamp(prevGSt + stAddG, 0, maxStG);
             pr._tempImpactClip = prevGSt <= 0 ? "animation_sm" : (prevGSt < maxStG ? "animation_med" : "animation_lrg");
           }
-          g.hp -= gDmg;
+          if (hidden) damageOffLawnGridEntry(sim,hidden,gDmg);
+          else g.hp -= gDmg;
+          execSnowieProjectileActions(sim,pr,"Collision",g,"griditem");
           if (!pr.pierce && (pr.splash ?? pr.splashDamage ?? 0) > 0) {
             applySplashDamage(sim, pr, g.row, null, pr.damageFlags || []);
           }
@@ -2229,18 +2296,22 @@ export function stepProjectiles(sim, dt, caches) {
           if (pr.projClassName === "StickybombRiceProjectile") {
             armStickybombEffect(sim, pr, null, gx, g.row);
           }
-          if (g.hp <= 0) {
+          if (!hidden && g.hp <= 0) {
             destroyGridItemWithEffects(sim, gi, false);
           }
           if (pr.bounces > 0 && pr.akeeBounce) {
             pr.bounces--;
             if (bounceAkeeProjectile(sim, pr, pFields, g.row, gx, g)) {
-              break;
+              if (allowNativeSweep) break;
+              skipLegacyGrids = true;
+              continue;
             }
           }
           if (pr.bowlingBounce && !pr.isTumbleweed) {
             bounceBowlingBulb(pr, g.row, pFields);
-            break;
+            if (allowNativeSweep) break;
+            skipLegacyGrids = true;
+            continue;
           }
           if (pr.bounces > 0 && (pr.bowlingBounce || pr.isTumbleweed)) {
             pr.bounces--;
@@ -2251,40 +2322,20 @@ export function stepProjectiles(sim, dt, caches) {
             pr.vx = Math.cos(bounceRad) * spdNow;
             pr.vy = dirY * Math.sin(bounceRad) * spdNow;
             pr.multiRowDiag = true;
-            break;
+            if (allowNativeSweep) break;
+            skipLegacyGrids = true;
+            continue;
           }
           if (!pr.pierce) {
             consumedByGrid = true;
             break;
           }
         }
-      }
-      if (consumedByGrid) {
-        execSnowieProjectileActions(sim, pr, "Destroy", null, "griditem");
-        sim.projectiles.splice(i, 1);
         continue;
       }
-    }
-
-    let consumed = false;
-    const maxZombieRightX = cMask.allowOffscreenZ ? (LAWN_X + (COLS + 4) * CELL_W) : (LAWN_X + COLS * CELL_W + 64);
-
-    if ((canCollideNow || allowNativeSweep) && (cMask.allowGroundZ || cMask.allowFlyingZ)) {
-      const movingLeft = (pr.vx || 0) < 0;
-      const lockedLobZ = (!allowNativeSweep && pr.lob && pr.lobTargetZ && !pr.lobTargetZ.isGridTarget) ? pr.lobTargetZ : null;
-      const zOrder = sim.zombies.slice().sort((za, zb) => {
-        if (lockedLobZ) {
-          if (za === lockedLobZ && zb !== lockedLobZ) return -1;
-          if (zb === lockedLobZ && za !== lockedLobZ) return 1;
-        }
-        const ax = za ? sim._getZombieCollisionRectBoard(za).mX : 0;
-        const bx = zb ? sim._getZombieCollisionRectBoard(zb).mX : 0;
-        return movingLeft ? (bx - ax) : (ax - bx);
-      });
-      for (let zi = 0; zi < zOrder.length; zi++) {
-        const z = zOrder[zi];
-        // a boulder hits zombies only through its own lane test above (BoulderProjectile::vfunc_35 0x1235d3c)
-        if (pr._isBoulder) break;
+      {
+        const z = candidate.entity;
+        if (!sim.zombies.includes(z)) continue;
         if (!z || z._thymeWarp || z._citronTossed || z.isUnderDancerPiano || z.mowedDown || z.hp <= 0 || z.row < 0 || z.row >= ROWS || pr.hitSet.has(z)) continue;
         if (pr.bowlingBounce && z.row === pr._bbLastRow) continue;
         // ZombiePirateParrot::vfunc_208 (0xbcdc14): untargetable while climbing off-screen with stolen plant and returning
@@ -2302,29 +2353,10 @@ export function stepProjectiles(sim, dt, caches) {
         if ((typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(sim) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (shouldSnowieIgnoreEntity(pr, "Zombie", z.typeName || z.id)) continue;
 
-        const isDartichokeColProj = Boolean(
-          pr.projectileClass === "DartichokeLeaf" ||
-          pr.projClassName === "DartichokeLeaf" ||
-          pr.className === "DartichokeLeaf" ||
-          pr.projObjClass === "DartichokeLeafProps"
-        );
-        if (isDartichokeColProj && typeof pr.shouldCollideWithBoardEntity === "function") {
-          // DartichokeLeaf::vfunc_51 (0xfa9fd4)
-          if (!pr.shouldCollideWithBoardEntity(sim, z, false)) {
-            continue;
-          }
-        } else if (
-          pr.isHomingLeaf &&
-          !pr.enemyShot &&
-          pr.homingTarget &&
-          !pr.homingTarget.isGridTarget &&
-          pr.homingTarget.hp > 0 &&
-          !pr.homingTarget.hypnotized &&
-          hasExact(sim.zombies, pr.homingTarget) &&
-          z !== pr.homingTarget
-        ) {
-          continue;
-        }
+        if (!nativeLeafAllows(z)) continue;
+        if (!nativeLeafClass && pr.isHomingLeaf && !pr.enemyShot && pr.homingTarget &&
+          !pr.homingTarget.isGridTarget && pr.homingTarget.hp > 0 && !pr.homingTarget.hypnotized &&
+          hasExact(sim.zombies, pr.homingTarget) && z !== pr.homingTarget) continue;
         const isFlyZ = Boolean(z.flying || z.isSpawnedFlying);
         if (isFlyZ && !cMask.allowFlyingZ) continue;
         if (!isFlyZ && !cMask.allowGroundZ) continue;
@@ -2359,19 +2391,6 @@ export function stepProjectiles(sim, dt, caches) {
         let hitImpactY = pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y;
         const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
         const zFootGroundY = LAWN_Y + (zVisRow + ZOMBIE_CELL_Y) * CELL_H;
-
-        if (
-          pr.isHomingLeaf &&
-          !pr.enemyShot &&
-          pr.homingTarget &&
-          !pr.homingTarget.isGridTarget &&
-          pr.homingTarget.hp > 0 &&
-          !pr.homingTarget.hypnotized &&
-          hasExact(sim.zombies, pr.homingTarget) &&
-          z !== pr.homingTarget
-        ) {
-          continue;
-        }
 
         const zHitBoard = sim._getZombieCollisionRectBoard(z);
         if (!allowNativeSweep && !hitThisZombie && pr.trapShot && pr.row === z.row) {
@@ -3177,10 +3196,16 @@ export function stepProjectiles(sim, dt, caches) {
       }
     }
 
+    if (consumedByGrid) {
+      execSnowieProjectileActions(sim, pr, "Destroy", null, "griditem");
+      sim.projectiles.splice(i, 1);
+      continue;
+    }
+
     // bounced off a parasol this pass: its ground impact and splash are gone with its collision flags
     if (!consumed && pr._parasolBounce) continue;
 
-    if (!consumed && !pr.lob && !pr._isBoulder && prevZHeight > 0 && (pr.zHeight || 0) <= 0 && cMask.allowGroundImpact) {
+    if (!consumed && !pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact) {
       if ((pr.splash ?? pr.splashDamage ?? 0) > 0 || (pr.splashRadius || pr.rawSplashR || 0) > 0) {
         const gFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["lobbed"];
         const effPrG = (pr.projClassName === "ButtercupProjectile" && (pr.splash ?? 0) <= 0 && (pr.dmg || 0) > 0)
@@ -3219,7 +3244,7 @@ export function stepProjectiles(sim, dt, caches) {
       continue;
     }
 
-    const hitGroundLob = pr._true3DLob ? (pr.boardZ <= 0.0 && pr.vzBoard <= 0.0) : (lobU >= 1.0);
+    const hitGroundLob = pr._true3DLob && groundRect ? nativeProjectileGroundContact(pr.boardZ, pr.vzBoard, groundRect) : pr._true3DLob ? (pr.boardZ <= 0.0 && pr.vzBoard <= 0.0) : (lobU >= 1.0);
     if (!consumed && pr.lob && hitGroundLob) {
       const groundFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["catapult", "lobbed"];
       if (pr.projClassName === "PlantShadowPeashooterBomb") {

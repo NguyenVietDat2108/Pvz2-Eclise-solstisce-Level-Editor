@@ -4,6 +4,7 @@
 // Bound Solstice Entities: zombossmech_lostcity, zombossmech_lostcity2, zombossmech_lostcity_battlez, zombossmech_lostcity_rift, zombossmech_modern_lostcity
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { pickNativeZombossJumpTarget, nativeZombossJumpFields, stageRetreatJumpDefinition, createNativeZombossJump, updateNativeZombossJump } from "../zombieActions/ZombossJumpMotion.mjs";
 import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
 export class ZombieZombossMech_LostCity extends ZombieZombossMech {
@@ -140,12 +141,15 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
     this.m_zombossState = 17;
     this.m_cppState = 17;
     this.m_lostCityJumpPhase = "float_up";
-    this.m_jumpMaxHeight = 150.0; // ZOMBIEACTIONS.json ZombossLostCityRetreatJump JumpHeight = 150
-    const curRow = Math.trunc(Number(this.row ?? 2));
-    const maxRows = Math.max(1, Number((b && b.ROWS) || 5));
-    this.m_jumpTargetRow = targetState === 24 ? curRow : ((curRow + 2) % maxRows);
-    this.stunTimer = 0;
-    this.cppSetAuthoritativeClip(b, "float_up", "once");
+    const def=stageRetreatJumpDefinition(b,this);
+    const f=nativeZombossJumpFields(def);
+    this._unresolvedRetreatJump=!def;
+    this.stunTimer=0;
+    const target=pickNativeZombossJumpTarget(b,this,targetState);
+    const startDuration=this.cppSetAuthoritativeClip(b,"float_up","once");
+    const pam=b?._getPam?.("zombie",this.assetId||this.id), api=globalThis.SolsticeAnimRig;
+    const landDuration=pam && api?.hasClip?.(pam,"float_down") ? api.getClipDuration(pam,"float_down",0,{oneShot:true}) : 56/30;
+    this.m_nativeJump=createNativeZombossJump(b,this,target,f,startDuration,landDuration);
     this.getAnimRig(b);
     return 1;
   }
@@ -322,7 +326,7 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
       if (liveDur > 0) this.m_lostCityClipDur = liveDur;
     }
     const dur = Number(this.m_lostCityClipDur || (90 / 30));
-    let nextT = Number(this.m_lostCityClipTime || 0) + stepDt;
+    let nextT = Number(this.m_lostCityClipTime || 0) + stepDt*(this.m_lostCityJumpPhase==="float_up" ? Number(this.m_nativeJump?.rate ?? 1) : 1);
     let clipDone = false;
     if (dur > 0 && nextT >= dur) {
       if (clipMode === "loop") {
@@ -352,30 +356,23 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
     } else if (zState === 17) {
       // State 17 PerformAction: ZombossLostCityRetreatJump ("float_up" -> "float_down") or ZombossDropSandbag ("sandbag_drop")
       const jumpPhase = String(this.m_lostCityJumpPhase || "");
-      if (jumpPhase === "float_up") {
-        const progress = dur > 0 ? Math.min(1.0, nextT / dur) : 1.0;
-        const maxH = Number(this.m_jumpMaxHeight || 150.0);
-        this.f32_20 = maxH * progress;
-        this.boardZ = this.f32_20;
+      if (jumpPhase === "float_up" || jumpPhase === "jump_mid" || jumpPhase === "float_down") {
+        const motion=this.m_nativeJump;
+        const p=motion?updateNativeZombossJump(b,this,motion,stepDt):{landStarted:false,done:false};
         this.getAnimRig(b);
-        if (clipDone) {
-          if (Number.isFinite(Number(this.m_jumpTargetRow))) {
-            this.row = this.m_jumpTargetRow;
-            this.visualRow = this.m_jumpTargetRow;
-          }
-          this.m_lostCityJumpPhase = "float_down";
-          this.cppSetAuthoritativeClip(b, "float_down", "once");
+        if (jumpPhase==="float_up" && clipDone) {
+          this.m_lostCityJumpPhase="jump_mid";
+          // Slot80 inherits jump_mid; native can reference an absent label.
+          if(pam && api?.hasClip?.(pam,"jump_mid")) this.cppSetAuthoritativeClip(b,"jump_mid","loop");
         }
-      } else if (jumpPhase === "float_down") {
-        const progress = dur > 0 ? Math.min(1.0, nextT / dur) : 1.0;
-        const maxH = Number(this.m_jumpMaxHeight || 150.0);
-        this.f32_20 = maxH * (1.0 - progress);
-        this.boardZ = this.f32_20;
-        this.getAnimRig(b);
-        if (clipDone) {
-          this.f32_20 = 0.0;
-          this.boardZ = 0.0;
-          this.m_lostCityJumpPhase = "";
+        if(this.m_lostCityJumpPhase==="jump_mid" && p.landStarted) {
+          this.m_lostCityJumpPhase="float_down";
+          this.cppSetAuthoritativeClip(b,"float_down","once");
+        }
+        if(this.m_lostCityJumpPhase==="float_down" && p.done) {
+          this.m_nativeJump=null;
+          this.f32_20=this.boardZ=this.zHeightBoard=0;
+          this.m_lostCityJumpPhase="";
           const pending = Number(this.i32_448);
           this.i32_448 = -1;
           this.getAnimRig(b);

@@ -436,6 +436,12 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
     p.remainingSmashes = 0;
   }
 
+  if ((hasExact(fwChain,"PlantPumpkin") || hasExact(fwChain,"PlantMurkadamia")) && p.m_framework?.cppConsumeSmashShield?.()) {
+    flashDamagedPlant(p);
+    if (attackerZ?.eating) attackerZ.eating = false;
+    return false;
+  }
+
   if (hasExact(fwChain, "PlantHurrikale")) {
     // PlantHurrikale::vfunc_61 (0x101c38c): returns 0 (immune to zombie crush/bite damage)
     if (p.m_framework && typeof p.m_framework.canBeDamagedByZombies === "function") {

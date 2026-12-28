@@ -43,10 +43,9 @@ Both engine modes must exercise the behavior through the live Board.
   FlowerPot and PlaceableGridItem use synthetic fixtures because these
   classes are absent from the supplied package's plant types.
 
-These traces do not prove every caller is native-equivalent: the detailed
-Olive Pit terrain/BoardRegion predicate (`0x14063d0`, `0xaa3074`), custom
-zombie PAM spawn handlers, off-lawn override fade/order, and legacy special
-plant/grid lifecycle branches remain separate trace work. The LilyPad proxy
+Subsequent sections trace the Olive Pit terrain/BoardRegion predicate
+(`0x14063d0`, `0xaa3074`), custom zombie PAM spawn handlers and off-lawn
+override fade/order; see the current remaining limits below. The LilyPad proxy
 is retained for rendering and planting; its current grid sheet has no
 custom override list. Do not generalize this to all ground plants.
 
@@ -67,41 +66,55 @@ changes are live in both modes, not merely disconnected ES class wrappers.
 | Zombie callbacks | Separate duplicate eat getter/tick; Disco dancer fatal helper `0xc3e730`, Imp invalid-lane fatal; Camel v57 `0xb18dc4` raises followers, not removal. DragonWall follows inherited Camel same-lane train; Snowie `0x8d458` SegmentZombieType is the unarmored type, not follower. Jester `0xaf6fd0` chooses dying / eat / walk, AllStar MinPuntX constructor `0xbb85f0`. Snowie PAM dispatcher `0x3b878` common spatial/time guards use floor board coordinates without clamping, strict age and native board X. |
 | Projectile queries | v42 `0x86fae0`/`0x86fd90`: nominal footprint prefilter plus circle vs signed v20 collision rect; sqrt(raw SplashRadius)*64 and native row span; meter negative-width rect honored. v51 `0xca2dc8`→`0x86f68c` projected previous/current swept AABB, strict overlap, row extents and rect-left ordering. Signed spawn Z, sampled kinematics, ordinary class factory for non-landing off-lawn projectiles; checked off-lawn override creates then dispatches existing v57/fade. |
 
-### Remaining trace limits (not claimed fixed)
+## Final-trace follow-up after PR #20
 
-- The raw binaries establish native terrain enums 0/3 rejection for Olive
-  and Sapfling and enum 5 for pushing, but the exact per-stage reflected
-  grid terrain matrix is not present in the current simulator. Tide
-  BoardRegion flag 2 and LastStand active state are now verified; unknown
-  numeric terrain values must not be inferred as another stage's water.
-- FutureClone and FutureShift are referenced by supplied package sheets,
-  but no corresponding class/RTTI implementation is present in either
-  matching raw binary. Their existing JS behavior is not claimed native.
-  Whack still uses live puddle list as representation of the native module's
-  registered handles; exact manager enumeration and initial seed, and
-  candidates all vanishing mid-group, require further trace.
-- Timer Attack/Blank uses ZombieGeneralTreadmill and custom timer PAM
-  resources, whose actual animation command data was not provided. The
-  data-driven t<N> clock remains; do not claim its tick is native. Snowie
-  `add_state` goes through ActionEventSubSystem (`0x3d208`→`0x41454`),
-  not a generic five-second condition; global states, loop_anim and some
-  custom spawn-offset branches, staged Zomboss/Ra handlers and exact
-  teleport terrain remain not fully ported.
-- The base and many specialized damage/condition paths are now verified,
-  but every class's virtual-slot ownership, complete armor/death effects,
-  all 76 condition transitions, every PlantAction/PF component/weapon
-  index and deferred removal queue are not exhaustively ported. The
-  reflected high-bit names after 41 need their own Snowie trace rather
-  than assigning guessed enum values. Render-only fallback timings are
-  not automatically gameplay bugs.
-- Common projected collision and splash now use native geometry; exact
-  merged grid+zombie collision ordering (legacy separate lists remain),
-  specialized homing/ground queries and native hidden trap callback
-  sequences still need their own traces. No blanket changes to those
-  paths without evidence.
-- Headless tests verify implemented gameplay branches; matching animation
-  state frame-by-frame against the original APK requires the original
-  PAM/assets and an executable native recording, not just library code.
+This pass uses the matching raw ARM64 libraries, full supplied package JSON
+and direct native instruction/RTTI validation. It resolves the previously
+identified terrain, Whack, custom state, mixed collision and plant action
+issues where the implementation is present; it also identifies classes
+which are genuinely absent instead of simulating invented gameplay.
+
+| Area | Native evidence and implemented behavior |
+| --- | --- |
+| Primary vtable ownership | Generated `core/generated/native_slot_ownership.mjs` using `tools_mjs/GenerateNativeSlotOwnership.mjs`. Verified **85,482/85,482** raw/relocated primary vtable entries for **1,030 gameplay classes**, including ancestors, 9,543 own entries, 1,575 raw integer-return leaves, 434 entity-family integer leaves. Actual ownership vs inherited addresses is distinct from semantic JS naming; resolved Snowie inline/vtable hooks are marked with detour addresses. `NativeSlotDispatch.mjs` fills missing numbered constant overrides on registered entities and only separately traced PlantFramework v40/v87 aliases. RET, aggregate/float and hooked functions are not invented. Fix SolarTomato v87 `0x101fa94`=1, and SolarSage/Strawburst/Toadstool raw v40 constant1. `describeNativeSlotBinding` reports address matches, not claimed code-body equivalence. |
+| Board terrain | Native base ground=1 (`0xaa99a8`), tutorial-disabled row=2 (`0x790cc0`, etc.), Pirate missing-plank=3 (`0x11ddb70`, restore `0x11ddc5c`), rail=5 (`0x108568c`); actual map may hold saved enum0/2/4 values. Tide flag2 uses center and integer boundary `0x80c594`, exact center inclusion `0xaad2c0`. Mold c20 handler `0x131e95c` uses w4 flag: initial wave candidates include mold check, final recheck excludes it; Fisherman/Dark King and PF Squash home-cell reservations handled through native event gate. `BoardTerrain.mjs` used by grid/push/Olive/Sapfling selection. |
+| Whack registration | `0x11700a0` registers puddle; module `0x11f2654` append-copies weakrefs to +0x18; slot30 `0x11f4744` reads the registered order. Initial separate reservation `0x11f2a20` consumes one random index; live registry persists order independent of array reordering. |
+| FutureClone / FutureShift | Case-insensitive ASCII and UTF16 search across **all 8 supplied ARM64 libraries**, plus raw RTTI, vtables and Snowie dynamic registration, found neither class. Package descriptors have no supplied-level references. Native `0xaa25e4`→`0x163a83c` exact reflected class lookup has no fallback before constructor `0x8ae4f8`. Removed invented clone/adjacent-shift update logic; retain editor descriptor/round-trip but battle reports unsupported and does not create a fake actor. Correct native implementation still requires the library that actually registers those classes. |
+| Plant action/PF | `0x5fe850`/`0x5fe788`/`0x5febac`/`0x5fedec` Duplicator shuffles valid rows, each once before random reuse, evaluates ordered ranges and randomizes within first nonempty range; no fallback outside configured ranges. PlantAction ctor `0x622c50` defaults initial=0, cooldown min=.85/max=1.0. Sapfling PF `0xee5a14`/`0xee5528` checks exact terrain/tide for candidate selection, consumes distinct candidate cells until exhausted; native landing `0xee6aa0` reads saved board target +174/+178 and does not invent a generic terrain restriction; direct checked spawn and hazard class rules decide placement. |
+| Plant armor | Murk `0xfbf520` shield order (+0x18 then +0x10), reflection input flags mask `0x50000` (EATING/MECH), source actual plant, output `0x8000` NO_SOUND. Pumpkin shield starts empty (factory `0x143a980`, sets max `0x143b094`); PF gate `0xf9bf50` compares shield HP to max. Native crush Murk `0xfbffa8`, Pumpkin `0xf9c39c` consumes active PF shield or removes actor; ordinary bite producers pass explicit EATING rather than treating all plant damage as bites. |
+| Conditions / damage | `0x677c80` and Zombie v29 `0xc3dc1c`: bleeding (4) takes precedence over poison45 then decay47, only one DOT, flag46 does not damage. Exact ARM float32 fraction*dt*maxHP and flags 132; zero data retained, additive decay and original accepted condition duration preserved. `0xc3e264` contagion uses same-row v20 intersection, eligible enemy team, copies condition45 original end-start and DPS (not condition46, not arbitrary proximity or 5 seconds). DamageTypeFlags reflection at `0x768f38`, `0x768fbc`, `0x769040`, `0x7690c4`, `0x76915c` maps five legacy strings to enum index zero in this binary; do not fabricate historical bit42..47 string IDs. Internal numeric flags retain high bits. |
+| Snowie custom commands | `0x41454`/`0x417ec` per-entity weak-ref record deduplicated exact state strings; `0x416b4`/`0x419c8` global exact strings; native HasState checks existence of entity record, HasGlobalState checks exact string. `0x406b8` computes raw and grid position x/y/z offsets without clamping, grid conversion after addition. play_anim/loop_anim `0x40ea8`/`0x40ed4` use actual named rig clip once/loop with crossed authored frame commands and transition handling; die triggers native fatal helper. Projectile ActionOwner shared state/offset handling. |
+| Teleport / boss / Ra | Teleport `0x148ff54` deep-water check after lane shift: restore original row when destination deep water, keep new X; row-center position and preserve Z; both warp effects sequence authored start/end. Failed teleport raw v36 `0xc46b90` constructs fatal DamageInfo regardless temporary ash flag. Zomboss jump `0xb5d784`/`0xaddecc` target from reserved column + valid stage row, remove current row then uniform selection, fallback row3; `0x6fe520` start/end clip holds, linear XY and eased Z. Pirate/LostCity no row snap. Ra/Dove SpawnAction v16 `0x1492c1c` targets and actual start animation; v13 `0x1492f14` only exact use_action, `0x14936b0` done clip completes; offsets x and y `0x1493498` and authored callbacks. No fabricated timing floor or extra spawn. |
+| Projectiles / hidden traps | Native v51 combined grid + zombie candidate vector sorted by rect-left/direction, not separate list precedence; native HomingThistleLeaf/DartichokeLeaf filter identity and protector shield segment. Ground contact `0xc9ea24` strict descending vz and Z<=collision rect mY+height. Hidden actual grid actors participate in ordinary same-frame v51 direct and splash order. Sandbag shared trap v68→v69→v72 cooldown/activation and ImpactRadiusX/Y, native grid spawn origin + trap lock flags, signed Z, six sampled kinematic components; no invented velocity. |
+
+### Only remaining verification limits (not claimed as complete implementation)
+
+- **Missing input assets:** Timer Attack/Blank uses ZombieGeneralTreadmill
+  with `POPANIM_ZOMBIE_ZOMBIE_TIMER` / `_MULTICOLOR`. The actual PAM command
+  data is not in PACKAGES, the uploaded JSON files, or the repository tree;
+  t<N> behavior cannot be claimed native without the PAMs. FutureClone/Shift
+  lack actual native classes in every supplied library, so they are now
+  explicitly unsupported in battle rather than guessed.
+- **Terrain / Whack:** enum0/4 have no located ordinary-gameplay writer in
+  the supplied binary; explicitly saved tile enum values are preserved.
+  Native live handle order and initial reservation are now ported, but a
+  group with every candidate destroyed cannot choose a valid grid object;
+  safe skip, not fabricated fallback position.
+- **More specialized behavior:** staged Zomboss fan/shark/glacier/wind/dive
+  and jump landing stun gate `0x1271f48` still need individual class trace;
+  remaining unsupported Snowie command verbs and PlantGroup target
+  expansion need their native branches. Full PlantFood component sequences,
+  class-specific secondary/multiple-weapon states, exact Duplicator
+  launch-vs-landing actor ownership and normal Sapfling targeting/flight,
+  direct removal queue and specialized nonbite DamageInfo producers are
+  not yet exhaustively ported. AKEE/Boulder specialized queries, hidden
+  non-projectile trap callbacks and base projectile cull exceptions still
+  require traces separate from the repaired common candidate vector.
+- **Ownership is not full parity:** all 85,482 selected primary entries and
+  direct constant leaves were verified, not all 9,543 function bodies.
+  Other runtime-specific state/armor/death behavior and PAM timing still
+  require the original animation assets and native executable comparisons.
+  No blanket CPP switch or guessed return for a complex virtual.
 
 
 ## Verification
@@ -132,3 +145,11 @@ clean. Private actual-data check: MagnifyingGrassSunObjective / spend_100
 meter shot lands and deals 10,000 damage in 43 frames in both modes at both
 RNG extremes (4/4). Only sandbox source, synthetic tests and documentation
 are committed; supplied packages and raw binaries were used locally only.
+
+Final-trace follow-up: **370/370** repository Node tests passed (58 additional
+regressions over PR #20), both headless engine smoke checks clean, generated
+native slot ownership verifies byte-for-byte with `--check`. Private actual
+package fixtures: **6/6**, S18 meter 10,000 damage on frame 42 at RNG extremes
+in both modes (native ground contact), LC19 correct Primal projectile class,
+signed -500 Z and +1000 Y launch velocity in both modes. This verifies the
+implemented branches and actual-data launch/impact, not a full APK recording.

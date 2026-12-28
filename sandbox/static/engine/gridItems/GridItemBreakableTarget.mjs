@@ -5,6 +5,7 @@
  * Binary VTable: 0x24c4190 (71 virtual slots)
  * Bound Solstice Entities: (base / dynamic class)
  */
+import { unionDamageFlags, removeDamageFlags } from "../core/CombatTypes.mjs";
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
@@ -126,7 +127,7 @@ export class GridItemBreakableTarget extends GridItemAnimation {
     let flags = Number(info.flags || 0);
     let amount = Number(info.amount || 0);
     if ((flags & 1) !== 0) {
-      flags = flags & ~1;
+      flags = removeDamageFlags(flags, 1);
       amount = Number(this.hp ?? 0);
     }
     info.flags = flags;
@@ -138,7 +139,7 @@ export class GridItemBreakableTarget extends GridItemAnimation {
       const deathAnim = typeof props.DeathAnimation === "string" ? props.DeathAnimation : "";
       if (deathAnim.length > 0) {
         info.amount = curHp - 1;
-        info.flags = flags | 128;
+        info.flags = unionDamageFlags(flags, 128);
         if (!this._destroyedFlag) {
           this._destroyedFlag = true;
           _triggerDeathOrBreakAnim(this, board, props);

@@ -10,7 +10,7 @@ import {
   gridToBoardY,
 } from "../core/BoardCoordinates.mjs";
 import { BoardEntity } from "../core/BoardEntity.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, parseDamageFlags } from "../core/CombatTypes.mjs";
+import { DamageFlags, DamageInfo, ZombieCondition, parseDamageFlags, unionDamageFlags } from "../core/CombatTypes.mjs";
 import { parseRtid } from "../core/RtReflection.mjs";
 
 function sampleRange(rangeSpec, fallback = 0) {
@@ -68,7 +68,7 @@ export class Projectile extends BoardEntity {
     this.splashRadiusBoard = Number(this.spec.splashRadius ?? 0) * BOARD_SPACE.CELL_W;
     this.damageFlags = parseDamageFlags(this.spec.damageFlags);
     if (fromPlantFood) {
-      this.damageFlags |= DamageFlags.PLANTFOOD_EFFECT;
+      this.damageFlags = unionDamageFlags(this.damageFlags, DamageFlags.PLANTFOOD_EFFECT);
     }
 
     const colFlags = Array.isArray(this.spec.collisionFlags) ? this.spec.collisionFlags : [];
@@ -116,7 +116,7 @@ export class Projectile extends BoardEntity {
       (lobHeight > 0 || /lob|cabbage|kernel|melon|butter|pepper|spore|mortar|sap|vase|tomb|snowball|squid/i.test(this.projectileId + className))
     ) {
       this.trajectoryKind = "lobbed";
-      this.damageFlags |= DamageFlags.LOBBED;
+      this.damageFlags = unionDamageFlags(this.damageFlags, DamageFlags.LOBBED);
       this.startBoardX = this.boardX;
       this.startBoardY = this.boardY;
       this.startBoardZ = this.boardZ;
@@ -170,7 +170,7 @@ export class Projectile extends BoardEntity {
     this.ignitedTorchUid = torchPlant.uid;
     const dmgMultiplier = torchPlant.pfTorchBoosted ? (torchPlant.tier === 2 ? 2.75 : 3.0) : 2.0;
     this.damage = Math.round(this.damage * dmgMultiplier);
-    this.damageFlags |= DamageFlags.FIRE;
+    this.damageFlags = unionDamageFlags(this.damageFlags, DamageFlags.FIRE);
     const fireSpec =
       board &&
       board.catalog &&
@@ -423,7 +423,7 @@ export class Projectile extends BoardEntity {
         z.takeDamage(
           new DamageInfo({
             amount: this.splashDamage,
-            flags: this.damageFlags | DamageFlags.BYPASS_SHIELD,
+            flags: unionDamageFlags(this.damageFlags, DamageFlags.BYPASS_SHIELD),
             attacker: this.ownerEntity,
             conditions: splashConds,
           }),

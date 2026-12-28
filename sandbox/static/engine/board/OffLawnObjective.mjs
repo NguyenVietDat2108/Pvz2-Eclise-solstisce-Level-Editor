@@ -13,10 +13,11 @@
  */
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { spendSun } from "../levelModules/ChallengeSystem.mjs";
-import { spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
+import { nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
 import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { resolveGridItemClass } from "../gridItems/GridItemRegistry.mjs";
+import { beginGridOverrideFade, gridItemOccupiesCell, gridOverrideAllows } from "../gridItems/GridItemSystem.mjs";
 
 const COL0 = 200; // board units of the lawn's top-left corner and of one cell
 const ROW0 = 160;
@@ -68,21 +69,23 @@ function buildShooter(sim, rec) {
   const adj = od.HitRectAdjust || {};
   const spawn = action.SpawnOffset || {};
   if (!action.Projectile) return null;
+  const baseScale = num(od.BaseScale, 1);
+  const hit = sim._getPlantCollisionRectBoard({ col:rec.col, row:rec.row, hitRectAdjust:adj,
+    gridWidth:num(od.GridWidth,1), gridHeight:num(od.GridHeight,1), baseScale });
   return {
     id: pcat.id,
     col: rec.col,
     row: rec.row,
     cost: Math.max(0, num(values.length ? values[at] : od.SunMoneyPerShot, 50)),
     projectile: action.Projectile,
-    // Plant hit rectangle (one cell) + HitRectAdjust
-    hit: {
-      x: COL0 + rec.col * CELL_X + num(adj.mX),
-      y: ROW0 + rec.row * CELL_Y + num(adj.mY),
-      w: CELL_X + num(adj.mWidth),
-      h: CELL_Y + num(adj.mHeight),
-    },
-    // SpawnOffset.y lifts the projectile (its InitialVelocity z brings it down)
-    from: { x: COL0 + (rec.col + 0.5) * CELL_X + num(spawn.x), y: ROW0 + rec.row * CELL_Y + FOOT_Y, z: Math.max(0, -num(spawn.y)) },
+    // Plant::vfunc_20 @ 0x1276dac: share the actual signed HitRectAdjust,
+    // base dimensions and scale even when the plant is outside the lawn.
+    hit: { x: hit.mX, y: hit.mY, w: hit.mWidth, h: hit.mHeight },
+    // PlantFramework::vfunc_27 @ 0x7c8760 returns (offset.x*scale,0,-offset.y*scale).
+    // sub_1276144 and sub_ca1bac preserve signed Z; positive y is below ground.
+    from: { x: COL0 + (rec.col + 0.5) * CELL_X + num(spawn.x) * baseScale, y: ROW0 + rec.row * CELL_Y + FOOT_Y, z: -num(spawn.y) * baseScale },
+    sourceTags: pcat.families,
+    resistancePiercing: num(od.MasteryResistancePiercing),
     wait: -1,
   };
 }
@@ -105,19 +108,37 @@ function adopt(sim, source) {
     col: num(source.GridX ?? source.col), row: num(source.GridY ?? source.row), hp: meta.hp, maxHp: meta.hp,
     damagePhases: meta.damagePhases, spawnElapsed: 10, animOffset: 0,
   };
+  const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
+  item.gridExtents = ctor.prototype.getGridExtents?.call(item) ?? item.props.GridExtents ?? { mX: 1, mY: 1 };
   if (item.popAnim) sim._getPam("popanim", item.popAnim);
   const entry = { source, meta, item };
   if (meta.isProjectileTrap) sim.offLawnTraps.push(entry);
   sim.offLawnItems.push(entry);
+  return entry;
 }
 
-/** A grid item put off the lawn while the battle runs (spawn_grid): necromancy finds it, shots can destroy it. */
+function removeOffLawnEntry(sim, entry) {
+  sim.offLawnItems = (sim.offLawnItems || []).filter(e => e !== entry);
+  sim.offLawnTraps = (sim.offLawnTraps || []).filter(e => e !== entry);
+  sim.offLawnSimGrids = (sim.offLawnSimGrids || []).filter(s => s !== entry.source);
+}
+
+/** Snowie spawn_grid wrapper 0xaeee8 -> Board::sub_aa230c -> sub_aa2550.
+ * Query first existing footprint, create incoming item, then invoke old v57.
+ * Initial placement uses adopt directly, as before. */
 export function addOffLawnGridItem(sim, type, col, row) {
-  const source = { TypeName: type, GridX: col, GridY: row };
-  (sim.offLawnSimGrids || (sim.offLawnSimGrids = [])).push(source);
   if (!sim.offLawnItems) sim.offLawnItems = [];
   if (!sim.offLawnTraps) sim.offLawnTraps = [];
-  adopt(sim, source);
+  const meta = sim._h2_ensureGridIndex().byId.get(low(type));
+  if (!meta) return null;
+  const existing = sim.offLawnItems.find(e => gridItemOccupiesCell(sim, e.item, col, row));
+  if (!gridOverrideAllows(existing?.item, meta.obb?.type?.objdata?.TypeName || meta.id)) return null;
+  const source = { TypeName: type, GridX: col, GridY: row };
+  const created = adopt(sim, source);
+  if (!created) return null;
+  (sim.offLawnSimGrids || (sim.offLawnSimGrids = [])).push(source);
+  if (existing) beginGridOverrideFade(sim, existing.item);
+  return created.item;
 }
 
 /** A click on the battle screen; true when it was on the meter. */
@@ -146,6 +167,11 @@ export function tapOffLawnObjective(sim, wx, wy) {
 
 export function stepOffLawnObjective(sim, dt) {
   if (dt > 0 && sim.battlePhase === "playing") {
+    // v57 fading is replacement/removal, not a damage event. At completion
+    // remove all references so an old trap or necromancy target cannot persist.
+    for (const entry of [...(sim.offLawnItems || [])]) {
+      if (entry.item._gridOverrideFadeAt !== undefined && Number(sim.time || 0) >= entry.item._gridOverrideFadeAt) removeOffLawnEntry(sim, entry);
+    }
     // the same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime)
     for (const t of sim.offLawnTraps || []) sim._r4_stepProjectileTrap(t.item, t.meta, t.item.props, dt);
     hitByTrapShots(sim);
@@ -156,7 +182,7 @@ export function stepOffLawnObjective(sim, dt) {
     if (s.wait > 0) continue;
     s.wait = -1;
     sim._playSfx("Play_Plant_MagGrass_Attack");
-    launch(sim, s.projectile, s.from);
+    launch(sim, s.projectile, s.from, s);
   }
   const shots = sim.offLawnShots || [];
   if (!(dt > 0) || shots.length === 0) return;
@@ -188,7 +214,7 @@ export function stepOffLawnObjective(sim, dt) {
 // of the hidden items of its row. Ordinary shots are stepped after this helper,
 // so remember their previous observed position for the next frame's sweep.
 // Projectile collision uses previous/current projected bounds (see vfunc_51).
-const trapShotLastX = new WeakMap();
+const trapShotPrevious = new WeakMap();
 function hitByTrapShots(sim) {
   const list = sim.projectiles || [];
   for (let i = list.length - 1; i >= 0; i--) {
@@ -196,15 +222,25 @@ function hitByTrapShots(sim) {
     if (!pr || !pr.trapShot || !(pr.collisionFlags || []).includes("griditems")) continue;
     const box = pr.collisionRectBoard || pr.collisionRect || { mX: -15, mWidth: 30 };
     const xNow = sim._screenToBoardX(pr.x);
-    const xPrev = trapShotLastX.get(pr) ?? (Number.isFinite(pr.startX) ? sim._screenToBoardX(pr.startX) : xNow);
-    trapShotLastX.set(pr, xNow);
-    const left = Math.min(xNow, xPrev) + num(box.mX);
-    const right = Math.max(xNow, xPrev) + num(box.mX) + num(box.mWidth);
+    const current = Number.isFinite(pr.y) && Number.isFinite(pr.groundY)
+      ? { x: xNow, y: sim._screenToBoardY(pr.y - (pr.lob ? (pr.zHeight || 0) : 0)), groundY: sim._screenToBoardY(pr.groundY) }
+      : { x: xNow };
+    const previous = trapShotPrevious.get(pr) ?? { ...current, x: Number.isFinite(pr.startX) ? sim._screenToBoardX(pr.startX) : xNow };
+    trapShotPrevious.set(pr, current);
+    const swept = nativeSweptProjectileRect(previous, current, box);
+    const rowOf = y => Math.max(0, Math.min(syncSharedViewport().ROWS - 1, Math.floor((y - ROW0) / CELL_Y)));
+    const rowFirst = swept ? Math.min(rowOf(previous.groundY), rowOf(current.groundY)) : pr.row;
+    const rowLast = swept ? Math.max(rowOf(previous.groundY), rowOf(current.groundY)) + Math.max(1, Number(pr.boardRowHeight || 1)) - 1 : pr.row;
+    const left = Math.min(xNow, previous.x) + num(box.mX);
+    const right = Math.max(xNow, previous.x) + num(box.mX) + num(box.mWidth);
     for (const entry of [...(sim.offLawnItems || [])]) {
       const { meta, item } = entry;
-      if (!meta.destructible || !(item.hp > 0) || item.row !== pr.row) continue;
+      if (!meta.destructible || !(item.hp > 0)) continue;
       const rect = offLawnGridRect(sim, item);
-      if (!positiveRect(rect) || !(num(box.mWidth) > 0) || right <= rect.mX || left >= rect.mX + rect.mWidth) continue;
+      if (!positiveRect(rect) || !(num(box.mWidth) > 0)) continue;
+      if (swept) {
+        if (!nativeSweptRectMatches(swept, rect, rowFirst, rowLast, item.row, item.gridExtents?.mY ?? 1)) continue;
+      } else if (item.row !== pr.row || right <= rect.mX || left >= rect.mX + rect.mWidth) continue;
       if (pr.hitSet && pr.hitSet.has(item)) continue;
       if (pr.hitSet) pr.hitSet.add(item);
       hurt(sim, entry, num(pr.dmg));
@@ -216,7 +252,7 @@ function hitByTrapShots(sim) {
   }
 }
 
-function launch(sim, projectile, from) {
+function launch(sim, projectile, from, source = null) {
   const def = sim._h3_resolveProjectileDef(projectile);
   if (!def) return;
   const velocity = def.getField("InitialVelocity") || [];
@@ -226,7 +262,25 @@ function launch(sim, projectile, from) {
   const sample = (v) => typeof sim._r4_sampleGridRange === "function" ? sim._r4_sampleGridRange(v, 0) : sampleRangeVal(v, 0);
   const vx = sample(velocity[0]), vy = sample(velocity[1]), vz = sample(velocity[2]);
   const ax = sample(acceleration[0]), ay = sample(acceleration[1]), az = sample(acceleration[2]);
-  if (vz >= 0 && az >= 0) return; // no landing trajectory in this helper
+  if (vz >= 0 && az >= 0) {
+    // This trajectory never lands. Use the actual projectile factory so its
+    // collision and class actions (including PrimalPeashooter knockback) run.
+    const spec = sim._h2_buildProjectileSpec?.(projectile);
+    if (!spec || typeof sim._makeProjectileFromPlant !== "function") return;
+    const { BOARD_TO_PX, CELL_H, ROWS } = syncSharedViewport();
+    const bpxY = CELL_H / CELL_Y;
+    const pos = screenOf(from.x, from.y);
+    const row = Math.max(0, Math.min(ROWS - 1, Math.floor((from.y - ROW0) / CELL_Y)));
+    const pr = sim._makeProjectileFromPlant(null, pos.x, pos.y - from.z * bpxY, row,
+      vx * BOARD_TO_PX, vy * bpxY, 1, { ...spec, _noAutoScatter: true, _groundY: pos.y, _zHeight: from.z * bpxY });
+    Object.assign(pr, { x: pos.x, y: pos.y - from.z * bpxY, groundY: pos.y, zHeight: from.z * bpxY,
+      zHeightPx: from.z * bpxY, vx: vx * BOARD_TO_PX, vy: vy * bpxY, vz: vz * bpxY,
+      ax: ax * BOARD_TO_PX, ay: ay * bpxY, az: az * bpxY, lob: false, multiRowDiag: vy !== 0,
+      sourceTags: source?.sourceTags, resistancePiercing: source?.resistancePiercing,
+      _offLawnNativeActor: true });
+    sim.projectiles.push(pr);
+    return;
+  }
   sim.offLawnShots.push({ def, x: from.x, y: from.y, z: from.z, vx, vy, vz, ax, ay, az });
 }
 
@@ -251,6 +305,8 @@ function land(sim, shot) {
   const damage = num(field("BaseDamage"));
   const splash = num(field("SplashDamage"));
   const radius = num(field("SplashRadius"));
+  const cutoff = num(field("SplashRadiusBaseDamageCutoff"));
+  const shotRow = Math.max(0, Math.min(syncSharedViewport().ROWS - 1, Math.floor((shot.y - ROW0) / CELL_Y)));
   const box = field("CollisionRect") || { mX: -15, mY: -15, mWidth: 30, mHeight: 30 };
   const left = shot.x + num(box.mX);
   const top = shot.y + num(box.mY);
@@ -261,14 +317,12 @@ function land(sim, shot) {
     const covered = positiveRect(rect) && num(box.mWidth) > 0 && num(box.mHeight) > 0 &&
       left < rect.mX + rect.mWidth && left + num(box.mWidth) > rect.mX &&
       top < rect.mY + rect.mHeight && top + num(box.mHeight) > rect.mY;
-    const y = ROW0 + item.row * CELL_Y;
-    // Preserve the existing meter splash selection by nominal cell. Its actual
-    // shifted/negative-width rects intentionally cannot take direct hits.
-    // The native splash query for these special off-board targets is unverified.
-    const dx = (COL0 + (item.col + 0.5) * CELL_X - shot.x) / CELL_X;
-    const dy = (y + FOOT_Y - shot.y) / CELL_Y;
-    const splashed = radius > 0 && Math.hypot(dx, dy) <= radius;
-    hurt(sim, entry, (covered && flags.includes("griditems") ? damage : 0) + (splashed ? splash : 0));
+    const extent = Number(item.props?.GridExtents?.mY ?? 1) || 1;
+    const splashed = nativeProjectileSplashMatches(shot.x, shotRow, radius, rect, item.row, extent) &&
+      (!(cutoff > 0) || nativeProjectileSplashMatches(shot.x, shotRow, cutoff, rect, item.row, extent));
+    const direct = covered && flags.includes("griditems");
+    // Projectile::vfunc_42 skips its primary target when applying splash.
+    hurt(sim, entry, direct ? damage : (splashed ? splash : 0));
   }
   const pam = String(field("ImpactPAM") || "");
   if (!pam) return;
@@ -287,8 +341,7 @@ function hurt(sim, entry, amount) {
   item.hp -= amount;
   if (item.hp > 0) return;
   item.hp = 0;
-  sim.offLawnItems = sim.offLawnItems.filter((e) => e !== entry);
-  sim.offLawnSimGrids = (sim.offLawnSimGrids || []).filter((g) => g !== source); // "Check" no longer finds it
+  removeOffLawnEntry(sim, entry); // "Check" no longer finds it
   if (meta.isGravePlantOnDestruction) { // gravestone_containmintX29Y5 plants a mint over the shooter of its column
     sim.offLawnShooters = sim.offLawnShooters.filter((s) => s.col !== item.col);
     return;
@@ -311,7 +364,7 @@ export function drawOffLawnObjective(sim, ctx, row) {
   if (!sim.offLawnItems || !sim.offLawnItems.length) return;
   const { ROWS } = syncSharedViewport();
   for (const { meta, item } of sim.offLawnItems) {
-    if (Math.max(0, Math.min(ROWS - 1, item.row)) !== row || !meta.destructible || meta.isProjectileTrap) continue;
+    if (Math.max(0, Math.min(ROWS - 1, item.row)) !== row || (!meta.destructible && item._gridOverrideFadeAt === undefined) || meta.isProjectileTrap) continue;
     drawHiddenItem(sim, ctx, meta, item);
   }
 }
@@ -338,11 +391,13 @@ function drawHiddenItem(sim, ctx, meta, item) {
   if (!pam || !rig) return;
   const { LAWN_X, LAWN_Y, CELL_W, CELL_H, PAM_SCALE } = syncSharedViewport();
   // same placing as a grid item on the lawn (GridItemAnimation::Draw 0x76e288): (col * 64 + 232, row * 76 + 222)
+  const closingClip = item._sapClosing ? "animation3" : item._lavaClosing ? "end" : item._oilClosing ? (item._oil2x ? "animation6" : "animation3") : null;
+  const fading = item._gridOverrideFadeStart !== undefined && closingClip && pam.clips?.[closingClip];
   sim._drawPamRig(
-    ctx, pam, rig.selectGridItemClip(item, pam, false), sim.animTime || 0,
+    ctx, pam, fading ? closingClip : rig.selectGridItemClip(item, pam, false), fading ? Math.max(0, Number(sim.time || 0) - item._gridOverrideFadeStart) : sim.animTime || 0,
     LAWN_X + (item.col + 0.5) * CELL_W, LAWN_Y + (item.row + 62 / 76) * CELL_H,
     ((CELL_H / 152) / PAM_SCALE) * sy, 1.0, rig.buildGridItemLayerFilter(item, pam),
     ((CELL_W / 64) / (CELL_H / 76)) * (sx / sy), [num(offset.x) * 2, num(offset.y) * 2],
-    0, null, { _forceLoopClip: true }
+    0, null, { _forceLoopClip: !fading }
   );
 }

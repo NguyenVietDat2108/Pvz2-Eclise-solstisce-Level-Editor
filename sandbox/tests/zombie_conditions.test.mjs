@@ -101,17 +101,20 @@ test("overlapping stun types retain distinct IDs while movement uses their longe
   assert.equal(sim._getZombieConditionSpeedFactor(z), 1);
 });
 
-test("fire damage thaws every cold condition without removing butter", () => {
-  const { sim, z, apply, has, tick } = battle();
-  for (const name of ["freeze", "iceblocked", "chilled", "butter"]) apply(name, 4);
-  sim._damageZombie(z, 1, false, [], true);
-  assert.equal(z.hp, 199);
-  tick(0.25);
-  for (const id of [0, 1, 57]) assert.equal(has(id), false);
-  assert.equal(z.freezeTimer, 0);
-  assert.equal(z.iceBlockTimer, 0);
-  assert.equal(has(3), true);
-});
+for (const cpp of [false,true]) {
+  test(`${cpp ? "cpp" : "default"}: positive fire clears ordinary chill/freeze, not iceblocked 57 or butter`, () => {
+    const { sim, z, apply, has, tick } = battle(cpp);
+    for (const name of ["freeze", "iceblocked", "chilled", "butter"]) apply(name, 4);
+    sim._damageZombie(z, 1, false, [], true);
+    assert.equal(z.hp, 199);
+    tick(0.25);
+    for (const id of [0, 1]) assert.equal(has(id), false);
+    assert.equal(has(57), true);
+    assert.ok(z.freezeTimer > 0);
+    assert.ok(z.iceBlockTimer > 0);
+    assert.equal(has(3), true);
+  });
+}
 
 test("an ice-cubed zombie takes no blow, fire included (Zombie::vfunc_35 returns under condition 31)", () => {
   const { sim, z, apply, has, tick } = battle();

@@ -353,7 +353,7 @@ export class ZombieBeachSurfer extends Zombie {
       const rawFlags = Number(damageFlagsOrInfo.flags || 0);
       hasDirectShieldBit = (rawFlags & (1 << 22)) !== 0;
       if (isSurfing || !hasDirectShieldBit) {
-        damageFlagsOrInfo.flags = rawFlags | DamageFlags.BYPASS_SHIELD;
+        damageFlagsOrInfo.flags = Math.floor(rawFlags / DamageFlags.BYPASS_SHIELD) % 2 === 1 ? rawFlags : rawFlags + DamageFlags.BYPASS_SHIELD;
       }
     }
     return Boolean(isSurfing || !hasDirectShieldBit);

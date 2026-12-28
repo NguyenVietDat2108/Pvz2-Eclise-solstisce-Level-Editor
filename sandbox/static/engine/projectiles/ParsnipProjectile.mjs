@@ -5,6 +5,7 @@
  * Binary VTable: 0x246d228 (53 virtual slots)
  * Bound Solstice Entities: ParsnipDefault
  */
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { Projectile, boxesOverlap600p, DamageFlags, DamageInfo } from "./Projectile.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
@@ -83,7 +84,7 @@ function cppExecuteParsnipProjectileChomp(proj, board) {
           z.takeDamage(
             new DamageInfo({
               amount: chompDmg,
-              flags: (proj.damageFlags || 0) | DamageFlags.BYPASS_SHIELD,
+              flags: unionDamageFlags(proj.damageFlags, DamageFlags.BYPASS_SHIELD),
               attacker: proj.ownerEntity || null,
             }),
             board

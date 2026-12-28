@@ -8,15 +8,6 @@
 import { ZombieCamel } from "./ZombieCamel.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
-function resolveDragonWallCamelProps(z, board = null) {
-  const b = board || (z && z.m_board) || null;
-  if (b && typeof b._h4_getZombieMeta === "function") {
-    const zm = b._h4_getZombieMeta(z);
-    if (zm && zm.props) return zm.props;
-  }
-  return (z && z.obb && z.obb.props && z.obb.props.objdata) || (z && z.rawProps) || {};
-}
-
 export class ZombieLNYDragonWall extends ZombieCamel {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -33,18 +24,10 @@ export class ZombieLNYDragonWall extends ZombieCamel {
 
   // ZombieLNYDragonWall::vfunc_206 @ 0xc02d54
   getCamelSegmentTypeName(_segmentRole = 2) {
-    // Invoked by sub_b16c5c (0xb16c5c) inside sub_b16770 (0xb16770), which is replaced in libSnowie.so by
-    // libSnowie sub_8d494 @ 0x8d494 (with ZombieCamelProps vtable patches libSnowie sub_be310 @ 0xbe310 & libSnowie sub_be314 @ 0xbe314
-    // adding SegmentZombieType at +600 and int32 SegmentCount at +0x270 = 624, and sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04).
-    // libSnowie sub_8d494 resolves SegmentCount (+0x270 via 0x5e0af4) when non-zero; 0xc02d54 returns 19-char SSO "lunar_camel_segment"
-    // unless overridden on ZombieCamelProps::SegmentZombieType (+600).
-    const props = resolveDragonWallCamelProps(this);
-    const segCountOverride = Math.trunc(Number(props.SegmentCount || 0));
-    if (segCountOverride !== 0) {
-      this._snowieSegmentCountOverride = segCountOverride;
-    }
-    const customSegType = typeof props.SegmentZombieType === "string" ? props.SegmentZombieType.trim() : "";
-    if (customSegType) return customSegType;
+    // sub_b16c5c uses this slot. Snowie sub_8d494 overrides ONLY the
+    // segment count in sub_b16770; SegmentZombieType is read by patched
+    // base slots207/208 (0x8d458) as the type after sign break, not slot206.
+    // The DragonWall's own vfunc_206 @ 0xc02d54 returns this exact string.
     return "lunar_camel_segment";
   }
 

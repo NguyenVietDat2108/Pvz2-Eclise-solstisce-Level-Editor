@@ -502,8 +502,16 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
   if (!tracker && typeof z.shrinkTimer === "number" && z.shrinkTimer > 0 && z.shrinkTimer < 900000) {
     z.shrinkTimer = Math.max(0, z.shrinkTimer - dt);
     if (z.shrinkTimer <= 0) {
-      z.shrunk = false;
-      z.shrunkDamageMult = 1.0;
+      // sub_c4bc48: expiry of condition 43 enters permanent condition 44.
+      // Legacy visual timers must not restore size at the end of shrinking.
+      const names = sim._h3_ensureZombieEngineIndex().condValueToName;
+      if (sim._r4_hasZombieConditionEnum(z, 43)) {
+        sim._h3_writeActiveCondValue(z.activeConditions, names.get(43), 0);
+        sim._applyZombieCondition(z, 44, Infinity);
+      } else {
+        z.shrunk = false;
+        z.shrunkDamageMult = 1.0;
+      }
     }
   }
   if (!tracker && z.hotDateAttractedTimer > 0) z.hotDateAttractedTimer = Math.max(0, z.hotDateAttractedTimer - dt);

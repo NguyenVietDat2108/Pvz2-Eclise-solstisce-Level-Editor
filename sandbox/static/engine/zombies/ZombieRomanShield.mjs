@@ -7,7 +7,7 @@
  */
 import { ZombieCamel } from "./ZombieCamel.mjs";
 
-const LOBBED_DAMAGE_FLAG_BIT = 1 << 22; // DamageFlags bit 22 tested by vfunc_114 (0xbdf010)
+const CATAPULT_DAMAGE_FLAG_BIT = 1 << 22; // DamageFlags bit 22 tested by vfunc_114 (0xbdf010)
 const ARMOR_IGNORE_RESULT_FLAG = 8; // ArmorDamageResult +0x10 bit 3 set by vfunc_114 (0xbdf010)
 
 export class ZombieRomanShield extends ZombieCamel {
@@ -160,11 +160,11 @@ export class ZombieRomanShield extends ZombieCamel {
     } else if (damageInfo && typeof damageInfo.flags === "number") {
       dmgFlags = damageInfo.flags;
     } else if (damageInfo instanceof Set) {
-      if (damageInfo.has("lobbed") || damageInfo.has("catapult")) dmgFlags |= LOBBED_DAMAGE_FLAG_BIT;
+      if (damageInfo.has("catapult")) dmgFlags |= CATAPULT_DAMAGE_FLAG_BIT;
     } else if (Array.isArray(damageInfo)) {
-      if (damageInfo.includes("lobbed") || damageInfo.includes("catapult")) dmgFlags |= LOBBED_DAMAGE_FLAG_BIT;
+      if (damageInfo.includes("catapult")) dmgFlags |= CATAPULT_DAMAGE_FLAG_BIT;
     }
-    if ((dmgFlags & LOBBED_DAMAGE_FLAG_BIT) === 0) {
+    if ((dmgFlags & CATAPULT_DAMAGE_FLAG_BIT) === 0) {
       out.flags |= ARMOR_IGNORE_RESULT_FLAG;
       out.ignoreArmor = true;
     }

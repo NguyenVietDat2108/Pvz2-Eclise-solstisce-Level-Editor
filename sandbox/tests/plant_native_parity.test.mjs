@@ -36,9 +36,16 @@ const plantRecords = [
   { id: "test_pad_proxy", framework: "PlantLilyPad", props: { PlantGridType: "ground", Height: "ground" }, actions: [] },
   { id: "test_grid_packet", framework: "PlantPlaceableGridItem", type: { GridItemType: "test_sun_grave" }, props: {}, actions: [] },
   { id: "test_flower_packet", framework: "PlantFlowerPot", props: { Hitpoints: 300 }, actions: [] },
+  { id: "test_olive", framework: "PlantOlivePit", props:{OilItemName:"test_oil",OilSpitRecharge:3,OilDuration:2,OilCondition:"speeddown2",OilSpitRange:{mX:1,mY:-1,mWidth:1,mHeight:3}}, actions:[
+    {Type:"special",TriggerType:"rect",RectTriggerRange:{mX:-10,mY:-25,mWidth:13,mHeight:100}},
+    {Type:"special",TriggerType:"rect",RectTriggerRange:{mX:-96,mY:-10,mWidth:192,mHeight:20}},
+    {Type:"special",TriggerType:"rect_grid",RectTriggerRange:{mX:-1,mY:-1,mWidth:3,mHeight:3}},
+  ] },
   { id: "test_pea", framework: "PlantPeashooter", props: {}, actions: [rectangularAction] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
+  { id:"test_blueberry",framework:"PlantElectricBlueberry",props:{},actions:[{Type:"projectile",TriggerType:"board",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
+  { id:"test_cauli",framework:"PlantCaulipower",props:{},actions:[{Type:"projectile",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
   { id: "test_laser", framework: "PlantLaserBean", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_fume", framework: "PlantFumeshroom", props: {}, actions: [{ ...rectangularAction, TriggerType: "rect", RectTriggerRange: { mX: 0,mY:-50,mWidth:700,mHeight:60 } }] },
   { id: "test_bonk", framework: "PlantBonkchoy", props: {}, actions: [{ ...rectangularAction, Type: "special", RectTriggerRange: { mX:-130,mY:-60,mWidth:260,mHeight:70 } }] },
@@ -65,6 +72,9 @@ function makeBoard(cpp) {
       classChain: ["GridItemFlowerPot","GridItemLilyPad","GridItemAnimation","GridItem","BoardEntity"],
       propsClass: "GridItemFlowerPotProps", hp: 100,
       obb: { type: { objdata: { TypeName: "flowerpot", GridItemClass: "GridItemFlowerPot" } }, props: { objdata: { Hitpoints: 100 } } }
+    }, {
+      id:"test_oil",name:"test_oil",gridClass:"GridItemOil",classChain:["GridItemOil","GridItemAnimation","GridItem","BoardEntity"],propsClass:"GridItemOilProps",hp:100,
+      obb:{type:{objdata:{TypeName:"test_oil",GridItemClass:"GridItemOil"}},props:{objdata:{Lifetime:2,OilTime:0.2}}},
     }],
     collectableTypes: ["sun","sun_small"].map((id,i) => ({ id, objclass: "CollectableSunType", obb: { objdata: { TypeName: id, SunValue: i ? 25 : 50 } } })),
     propertySheets: [{ id: "DefaultBoardProps", obb: { objdata: { PlantTargetingXThreshold: 450 } } }],
@@ -87,6 +97,42 @@ function spawnZombie(board,x,row=2) {
 
 for (const cpp of [false,true]) {
   const mode = cpp ? "cpp" : "default";
+  test(mode + ": Olive Pit oil event range, tide and Last Stand guard, PF point geometry", () => {
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_olive",3,2), fw=p.m_framework;
+    const props=b._h4_getPlantTierProps(p);
+    b.battlePhase="last_stand_setup";
+    fw.syncPlantAnimRigClips("drill",b,props);
+    assert.equal(b.gridItems.length,0);
+    assert.equal(fw.m_oilSpitCooldownRem,3);
+    b.battlePhase="playing"; b.tideCol=4;
+    fw.syncPlantAnimRigClips("drill",b,props);
+    assert.equal(b.gridItems.length,0);
+    b.tideCol=99;
+    // Drill completion and use_action are one cell; chewing_end use_special
+    // is the reflected OilSpitRange, with native column-major traversal.
+    fw.syncPlantAnimRigClips("drill",b,props);
+    assert.deepEqual(b.gridItems.map(g=>[g.col,g.row]),[[4,2]]);
+    fw.m_state=13;fw.m_chewEnding=true;fw.m_chewEndElapsed=0;fw.m_chewSpecialAt=0.01;fw.m_chewEndDur=5;fw.m_actionEventFired=false;
+    fw.updatePlantAbility(b,0.1,props);
+    assert.deepEqual(b.gridItems.map(g=>[g.col,g.row]).sort(),[[4,1],[4,2],[4,3]]);
+    const center=232+64*3, inside=spawnZombie(b,center,2), outside=spawnZombie(b,center,1), edge=spawnZombie(b,center+96,2);
+    fw.activatePlantFood(b,null,props);
+    assert.ok(fw.m_pulledZombies.some(e=>e.zombie===inside));
+    assert.equal(fw.m_pulledZombies.some(e=>e.zombie===outside || e.zombie===edge),false);
+  });
+  test(mode + ": Olive Pit normal capture uses collision rect and leftmost score before eligibility", () => {
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_olive",3,2), fw=p.m_framework;
+    const props=b._h4_getPlantTierProps(p), center=232+64*3;
+    const farther=spawnZombie(b,center+2,2), leftmost=spawnZombie(b,center-30,2);
+    // The leftmost actor's center misses the old +/-12 screen-space margin,
+    // but the actual HitRect overlaps the same narrow Action 0 rectangle.
+    const r=plantRelativeBoardRect(b,p,props.Actions[0].RectTriggerRange);
+    assert.equal(b._rectsOverlapStrictBoard(r,b._getZombieCollisionRectBoard(leftmost)),true);
+    fw.syncPlantAnimRigClips("drill",b,props);
+    fw.updatePlantAbility(b,0.1,props);
+    assert.equal(fw.m_fallingZombie,leftmost);
+    assert.equal(Boolean(farther._oliveBeingSwallowed),false);
+  });
   test(mode + ": Snowie placeable plant converts to configured GridItem and consumes proxy", () => {
     const board = makeBoard(cpp);
     assert.equal(board.spawnPlant("test_grid_packet",3,2,1),true);
@@ -158,6 +204,18 @@ for (const cpp of [false,true]) {
     assert.equal(p.actions[0].InitialMinCooldownTime,1);
     assert.equal(p.actions[0].CooldownTimeMax,3);
     assert.equal(p.fireTimer,2.5);
+  });
+  test(mode + ": preplaced casters initialize real cooldown rather than shortened countdown", () => {
+    const b=makeBoard(cpp), random=Math.random;
+    try {
+      Math.random=()=>0.75;
+      assert.equal(b.spawnPlant("test_blueberry",2,2,1,false,false,false,true),true);
+      assert.equal(b.spawnPlant("test_cauli",3,2,1,false,false,false,true),true);
+      assert.equal(b.spawnPlant("test_cabbage",4,2,1,false,false,false,true),true);
+    } finally {Math.random=random;}
+    assert.equal(b.plants.find(p=>p.id==="test_blueberry").fireTimer,11.5);
+    assert.equal(b.plants.find(p=>p.id==="test_cauli").fireTimer,11.5);
+    assert.equal(b.plants.find(p=>p.id==="test_cabbage").fireTimer,2.5);
   });
 
   test(mode + ": Snapdragon queries and hits exactly the same board rectangle", () => {

@@ -30,7 +30,7 @@ import {
 import { instantiateZombieActions } from "../zombieActions/ZombieActionRegistry.mjs";
 import { ANIM_RIG_SLOT, ZOMBIE_SLOT, ZOMBIE_STATE, callCoreSlot, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
 import { EntityArmor } from "./EntityArmor.mjs";
-import { zombieConditions } from "./ZombieConditionTracker.mjs";
+import { zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 
 // sub_7ca164 @ 0x7ca164: the DamageInfo copy constructor (attacker, amount, 64-bit flags, conditions and lists).
@@ -1720,7 +1720,7 @@ export class Zombie extends BoardEntity {
   // that is not suspended goes back to walking (state 1).
   updateStateEat() {
     const target = this.cppCall(ZOMBIE_SLOT.findEatTargetAhead);
-    if (target) return this.cppEatTarget(target);
+    if (target) return this.cppApplyEatTick(target);
     const tracker = zombieConditions(this.m_board, this);
     if (!this.cppIsSuspended()) return this.cppSetState(ZOMBIE_STATE.WALK);
   }
@@ -1729,7 +1729,7 @@ export class Zombie extends BoardEntity {
   // sub_c50cec @ 0xc50cec) and, when TimeMgr::m_curTime passes m_nextChewSoundTime (+0x1a8), plays the chew
   // sound (vfunc_203) and schedules the next one a second later. The sandbox applies the damage through the board's
   // eat-damage call with the step length the core was last stepped with.
-  cppEatTarget(target) {
+  cppApplyEatTick(target) {
     const board = this.m_board;
     const dt = Number(this._cppStepDt) || 0;
     if (board && target && dt > 0 && typeof board._damagePlantFromEat === "function") {
@@ -2241,9 +2241,9 @@ export class Zombie extends BoardEntity {
   // effect that changes it, the shrunken damage multiplier, as shrunkDamageMult.
   cppConditionDamageFactor() {
     const tracker = zombieConditions(this.m_board, this);
-    if (tracker && !tracker.has(44) && !tracker.has(43)) return 1;
-    const m = Number(this.shrunkDamageMult);
-    return this.shrunk && m > 0 ? m : 1;
+    const has = id => (tracker?.has(id) ?? this.cppHasCondition(id)) ||
+      (id === 44 && this.shrunk && !(tracker?.has(43) ?? this.cppHasCondition(43)));
+    return nativeZombieConditionDamageFactor(has, this.shrunkDamageMult ?? 2);
   }
 
   // sub_c431bc @ 0xc431bc: each condition the blow carries (its list at +0x18: id, duration, data) is applied

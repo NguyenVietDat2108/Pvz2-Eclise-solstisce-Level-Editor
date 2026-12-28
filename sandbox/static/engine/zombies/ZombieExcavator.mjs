@@ -5,6 +5,7 @@
  * Binary VTable: 0x24057c8 (212 virtual slots)
  * Bound Solstice Entities: beghouled_cowboy, lostcity_excavator, iz_excavator, pharaoh_dot_template, beghouled_cowboy_template, lostcity_excavator_template
  */
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { Zombie, DamageFlags } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 
@@ -280,7 +281,7 @@ export class ZombieExcavator extends Zombie {
       const flags = Number(damageOrFlagSet.flags || 0);
       const shooterBit = Number(DamageFlags.SHOOTER || 0);
       if (!shooterBit || (flags & shooterBit) === 0) {
-        damageOrFlagSet.flags = flags | Number(DamageFlags.BYPASS_SHIELD || 4);
+        damageOrFlagSet.flags = unionDamageFlags(flags, DamageFlags.BYPASS_SHIELD);
       }
       if (typeof super.takeDamage === "function" && board) {
         return super.takeDamage(damageOrFlagSet, board);

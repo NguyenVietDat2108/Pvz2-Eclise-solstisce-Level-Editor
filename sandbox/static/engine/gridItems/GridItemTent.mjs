@@ -5,6 +5,7 @@
  * Binary VTable: 0x24075e8 (70 virtual slots)
  * Bound Solstice Entities: tent
  */
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { GridItemGravestone } from "./GridItemGravestone.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
@@ -142,7 +143,7 @@ export class GridItemTent extends GridItemGravestone {
   onDamaged(damageInfo, board) {
     const info = damageInfo && typeof damageInfo === "object" ? { ...damageInfo } : { amount: Number(damageInfo) || 0, flags: 0 };
     if (this.isDestroying) {
-      info.flags = (Number(info.flags) || 0) | 128; // local_18 |= 128 @ 0xba8344
+      info.flags = unionDamageFlags(info.flags, 128); // local_18 |= 128 @ 0xba8344
     }
     // GridItemGravestone::vfunc_62 @ 0x1267934
     return super.onDamaged ? super.onDamaged(info, board) : undefined;

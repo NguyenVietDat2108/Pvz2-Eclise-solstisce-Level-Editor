@@ -4,6 +4,7 @@ import { damageGridItem, gridItemOccupiesCell, gridOverrideAllows, beginGridOver
 import { stepPoisonGridItem, stepOilGridItem, stepWispGridItem, stepDusklobberFlower, gridTargetTeamMatches, gridTargetInArea } from "./GridItemEffects.mjs";
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
+import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
   if (_installGridItemRuntime_done) return;
@@ -423,57 +424,11 @@ export function installGridItemRuntime() {
       },
     });
 
-    // GridItemGravestoneShortcut (0xac0e80): warps ground enemy zombies leftwards to a paired shortcut grave (or -2 cols)
-    Reg.defineVirtualMethods("GridItemGravestoneShortcut", "GridItemGravestone", {
-      vfunc_61_Update(board, dt, idx) {
-        if (!Array.isArray(board.zombies)) return false;
-        const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
-        for (let zi = 0; zi < board.zombies.length; zi++) {
-          const z = board.zombies[zi];
-          if (!z || z.hp <= 0 || z.flying || z.hypnotized || z.isStationaryActor) continue;
-          if ((z._shortcutWarpCd || 0) > 0) {
-            z._shortcutWarpCd = Math.max(0, z._shortcutWarpCd - dt);
-            continue;
-          }
-          if (z.row === this.row && Math.abs(z.x - cx) < 22) {
-            const exits = board.gridItems.filter((og) => {
-              if (!og || og === this || og.hp <= 0 || og.col >= this.col) return false;
-              const ogm = idx.byId.get(String(og.id || "").toLowerCase());
-              return Boolean((ogm && ogm.isGraveShortcut) || (typeof og.isKindOf === "function" && og.isKindOf("GridItemGravestoneShortcut")));
-            });
-            const sameRowExit = exits.find((og) => og.row === this.row);
-            const pickExit = sameRowExit || exits.sort((a, b) => a.col - b.col)[0] || null;
-            const dstCol = pickExit ? pickExit.col : Math.max(0, this.col - 2);
-            const dstRow = pickExit ? pickExit.row : this.row;
-            if (dstCol < this.col) {
-              z._shortcutWarpCd = 1.5;
-              z.x = LAWN_X + (dstCol + 0.35) * CELL_W;
-              z.row = dstRow;
-              z.visualRow = dstRow;
-              z._gsActive = false;
-            }
-          }
-        }
-        return false;
-      },
-    });
-
-    // GridItemWhackPuddle: slides stepping ground zombies 1 lane up/down
-    Reg.defineVirtualMethods("GridItemWhackPuddle", "GridItem", {
-      vfunc_61_Update(board) {
-        if (!Array.isArray(board.zombies)) return false;
-        const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
-        for (let zi = 0; zi < board.zombies.length; zi++) {
-          const z = board.zombies[zi];
-          if (!z || z.hp <= 0 || z.flying || (z.slideCooldown || 0) > 0) continue;
-          if (z.row === this.row && Math.abs(z.x - cx) < 22) {
-            const pickDir = z.row <= 0 ? "down" : (z.row >= ROWS - 1 ? "up" : ((this.col + this.row) % 2 === 0 ? "down" : "up"));
-            board._slideZombieOnSliderTile(z, this, { Direction: pickDir, SlideDuration: 0.75, SlideZombieLaneChangeCooldown: 0.25 });
-          }
-        }
-        return false;
-      },
-    });
+    // GridItemGravestoneShortcut inherits GridItemGravestone update (slot 29
+    // 0x12671cc) and setup (slot 61 0x1266bb0). DarkStage::vfunc_25
+    // 0xa0cdc8 uses shortcut X to place arriving zombies, not to warp walkers.
+    // GridItemWhackPuddle inherits animation update (0x76da44); its slot 61
+    // 0x11700a0 dispatches the setup event. No lane slide on stepping over it.
 
     // GridItemFutureClone: duplicates a newly planted non-instant plant onto a random open cell
     Reg.defineVirtualMethods("GridItemFutureClone", "GridItem", {
@@ -1813,58 +1768,118 @@ export function installGridItemRuntime() {
       return true;
     },
 
-    // GridItemProjectileTrap::vfunc_29/72 (0x12a3268 / 0x12a3424): "*_down" while on cooldown, reset to "*_up" with
-    // the plate click. The cooldown is TimeBetweenTriggersInSeconds with no floor (never below one frame here).
+    // GridItemProjectileTrap::vfunc29 (0x12a3268): cooldown state resets
+    // the plate, then returns; a fresh activation occurs on a later update.
+    _activateGridProjectileTrap(g, gm, props) {
+      if ((g._trapCooldown || 0) > 0) return false;
+      g._trapCooldown = Math.max(0, Number(props.TimeBetweenTriggersInSeconds ?? 7.5));
+      g._projectileTrapCooling = true;
+      this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+      this._r4_fireGridTrapProjectile(g, gm, props);
+      return true;
+    },
     _r4_stepProjectileTrap(g, gm, gProps, dt) {
-      const prevCd = g._trapCooldown || 0;
-      g._trapCooldown = Math.max(0, prevCd - dt);
-      if (prevCd > 0 && g._trapCooldown <= 0 && !this._r4_hasTriggeringEntityOnTile(g, gProps)) {
-        this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+      if (g._projectileTrapCooling || (g._trapCooldown || 0) > 0) {
+        g._trapCooldown = Math.max(0, (g._trapCooldown || 0) - dt);
+        if (g._trapCooldown <= 0) {
+          g._projectileTrapCooling = false;
+          this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+        }
+        return;
       }
-      if (g._trapCooldown <= 0 && this._r4_hasTriggeringEntityOnTile(g, gProps)) {
-        g._trapCooldown = Math.max(1 / 60, Number(gProps.TimeBetweenTriggersInSeconds ?? 7.5));
-        this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-        this._r4_fireGridTrapProjectile(g, gm, gProps);
-      }
+      if (this._r4_hasTriggeringEntityOnTile(g, gProps)) this._activateGridProjectileTrap(g, gm, gProps);
     },
 
+    // GridItemTriggerTile slot70/71 (0xa83fc0/0xa84114) -> sub_86f340:
+    // translate TriggerRect by actual tile position and use strict overlap
+    // against each entity's slot20 rect, including a zero-height trigger line.
+    // The same row's footprint must overlap; slot29 0xa83d78 skips zombies
+    // whose flag6 is set or state is 8 (sub_c3e430/sub_c4d664).
     _r4_hasTriggeringEntityOnTile(g, gProps) {
-      // The props constructor (sub_a83154 0xa83154) leaves TriggerRect zero and TriggeringEntityTypes a single 0, whose
-      // mask (vfunc_70 0xa83fc0) matches nothing: a tile only senses what its data names.
       const types = new Set((Array.isArray(gProps.TriggeringEntityTypes) ? gProps.TriggeringEntityTypes : [])
-        .map((t) => String(t || "").toLowerCase()));
-      // GridItemTriggerTile::vfunc_71 (0xa84114): TriggerRect is measured from the tile's position, board units.
-      // vfunc_70 only searches the tile's own row; flying zombies are skipped (vfunc_29 0xa83d78).
-      const rect = gProps.TriggerRect || { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
-      const left = g.col * 64.0 + 232.0 + Number(rect.mX || 0);
-      const right = left + Number(rect.mWidth || 0);
-      const overlaps = (x0, w) => right > x0 && left < x0 + w;
-
-      if (types.has("plant") && Array.isArray(this.plants)) {
-        for (let i = 0; i < this.plants.length; i++) {
-          const p = this.plants[i];
-          // a plant's rect is its own cell
-          if (p && p.row === g.row && p.hp > 0 && !p.isPad && overlaps(200.0 + p.col * 64.0, 64.0)) return true;
+        .map(t => String(t || "").toLowerCase()));
+      const rect = gProps.TriggerRect || { mX:0, mY:0, mWidth:0, mHeight:0 };
+      const x = Math.trunc(232 + g.col * 64 + Number(rect.mX || 0));
+      const y = Math.trunc(222 + g.row * 76 + Number(rect.mY || 0));
+      const w = Number(rect.mWidth || 0), h = Number(rect.mHeight || 0);
+      const overlaps = r => {
+        if (!r) return false;
+        const ex=r.mX ?? r.x, ey=r.mY ?? r.y, ew=r.mWidth ?? r.width, eh=r.mHeight ?? r.height;
+        return x+w > ex && x < ex+ew && y+h > ey && y < ey+eh;
+      };
+      if (types.has("plant")) {
+        for (const p of this.plants || []) {
+          if (!p || p.hp <= 0 || isGridBackedPlant(p) || !gridItemOccupiesCell(this,p,p.col,g.row)) continue;
+          if (overlaps(this._getPlantCollisionRectBoard(p))) return true;
         }
       }
-      if (types.has("zombie") && Array.isArray(this.zombies)) {
-        for (let i = 0; i < this.zombies.length; i++) {
-          const z = this.zombies[i];
-          if (!z || !(z.hp > 0) || z.flying || z.row !== g.row) continue;
-          // Zombie::vfunc_20 (0xc4d9ac): HitRect centred on the zombie, shifted by mX (mirrored when it walks right)
-          const hr = z.hitRect;
-          const w = hr ? Number(hr.mWidth || 0) : 1;
-          const x0 = this._screenToBoardX(z.x) - Math.floor(w / 2) + (z.walkingRight ? -1 : 1) * Number((hr && hr.mX) || 0);
-          if (overlaps(x0, w)) return true;
+      if (types.has("zombie")) {
+        for (const z of this.zombies || []) {
+          if (!z || z.hp <= 0 || z.flying || z.cppZombieFlag?.(6) || z.cppState?.() === 8) continue;
+          const extent = z.getGridExtents?.()?.mY ?? 1;
+          if (!(g.row <= z.row && g.row > z.row - extent)) continue;
+          if (overlaps(this._getZombieCollisionRectBoard(z))) return true;
         }
       }
-      if (types.has("griditem") && Array.isArray(this.gridItems)) {
-        for (let i = 0; i < this.gridItems.length; i++) {
-          const og = this.gridItems[i];
-          if (og && og !== g && og.col === g.col && og.row === g.row && this._isPushableBlock(og)) return true;
+      if (types.has("griditem")) {
+        // Native non-zombie targets pass directly; no pushable-only or
+        // self-exclusion check in the slot29 predicates.
+        for (const og of this.gridItems || []) {
+          if (!og || og._dying || og._r4DestructionHandled || !gridItemOccupiesCell(this,og,og.col,g.row)) continue;
+          if (overlaps(og.getCollisionRect?.(this) ?? {mX:200+og.col*64,mY:159+og.row*76,mWidth:64,mHeight:76})) return true;
+        }
+        for (const p of this.plants || []) {
+          if (!isGridBackedPlant(p) || !(p.hp>0) || p.row!==g.row) continue;
+          if (overlaps(p._linkedGridPad.getCollisionRect?.(this) ?? {mX:200+p.col*64,mY:159+p.row*76,mWidth:64,mHeight:76})) return true;
         }
       }
       return false;
+    },
+
+    // GridItemGridRegionAreaOfEffectTrap slot72 0xc32f40 queues the cells,
+    // slot29 0xc32b58 spawns one nearest ring per elapsed interval. Only after
+    // the queue is empty does it enter its native cooldown (sub_a83f4c).
+    _activateGridRegionTrap(g, props) {
+      if (g._aoeTrapState || (g._trapCooldown || 0) > 0) return false;
+      const colRad=Math.max(0,Number(props.ColumnRadius ?? 10));
+      const rowRad=Math.max(0,Number(props.RowRadius ?? 0));
+      const cells=[];
+      for(let c=Math.max(0,g.col-colRad);c<=Math.min(COLS-1,g.col+colRad);c++) {
+        for(let r=Math.max(0,g.row-rowRad);r<=Math.min(ROWS-1,g.row+rowRad);r++) {
+          cells.push({col:c,row:r,ring:Math.max(Math.abs(c-g.col),Math.abs(r-g.row))});
+        }
+      }
+      cells.sort((a,b)=>b.ring-a.ring);
+      g._aoeTrapCells=cells; g._aoeTrapState=1; g._aoeTrapWait=0; g._trapCooldown=Infinity;
+      this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+      return true;
+    },
+    _stepGridRegionTrap(g, props, dt) {
+      if (g._aoeTrapState===1) {
+        const cells=g._aoeTrapCells || [];
+        if (!cells.length) {
+          g._aoeTrapState=2; g._trapCooldown=Math.max(0,Number(props.TimeBetweenTriggersInSeconds ?? 6));
+          return;
+        }
+        g._aoeTrapWait=(g._aoeTrapWait || 0)-dt;
+        if (g._aoeTrapWait>0) return;
+        const ring=cells[cells.length-1].ring;
+        while (cells.length && cells[cells.length-1].ring===ring) {
+          const cell=cells.pop();
+          this._spawnTrapFire(cell.col,cell.row);
+        }
+        g._aoeTrapWait=Math.max(0,Number(props.TimeBetweenDamageEffectSpawnsInSeconds ?? 0.16));
+        return;
+      }
+      if (g._aoeTrapState===2 || (g._trapCooldown || 0)>0) {
+        g._trapCooldown=Math.max(0,(g._trapCooldown || 0)-dt);
+        if (g._trapCooldown<=0) {
+          g._aoeTrapState=0;
+          this._playSfx("Play_LostCity_Trap_TriggerPlate",g.col);
+        }
+        return;
+      }
+      if (this._r4_hasTriggeringEntityOnTile(g,props)) this._activateGridRegionTrap(g,props);
     },
 
     // One effectobject_trapfire on a tile: "idle" once, "idle2" for DurationInSeconds, "idle3" once.
@@ -2119,29 +2134,10 @@ export function installGridItemRuntime() {
         // 5. GridItemProjectileTrap
         if (gm && gm.isProjectileTrap) this._r4_stepProjectileTrap(g, gm, gProps, dt);
 
-        // 6. GridItemGridRegionAreaOfEffectTrap (Lost City fire spreader tile): "*_down" while on cooldown, reset to "*_up"
+        // 6. GridItemGridRegionAreaOfEffectTrap native state machine.
         if (gm && gm.isAoeTrap) {
-          this._getPam("popanim", TRAP_FIRE.pam); // preload: the flames only live a few seconds
-          const prevAoeCd = g._trapCooldown || 0;
-          g._trapCooldown = Math.max(0, prevAoeCd - dt);
-          if (prevAoeCd > 0 && g._trapCooldown <= 0 && !this._r4_hasTriggeringEntityOnTile(g, gProps)) {
-            this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-          }
-          if (g._trapCooldown <= 0 && this._r4_hasTriggeringEntityOnTile(g, gProps)) {
-            g._trapCooldown = Math.max(0.5, Number(gProps.TimeBetweenTriggersInSeconds ?? 6.0));
-            this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-            const colRad = Math.max(0, Number(gProps.ColumnRadius ?? 9));
-            const rowRad = Math.max(0, Number(gProps.RowRadius ?? 0));
-            const stepDelay = Math.max(0, Number(gProps.TimeBetweenDamageEffectSpawnsInSeconds ?? 0.16));
-            for (let c = Math.max(0, g.col - colRad); c <= Math.min(COLS - 1, g.col + colRad); c++) {
-              for (let r = Math.max(0, g.row - rowRad); r <= Math.min(ROWS - 1, g.row + rowRad); r++) {
-                // vfunc_29: every step takes all remaining tiles at the smallest Chebyshev distance from the trap
-                const ring = Math.max(Math.abs(c - g.col), Math.abs(r - g.row));
-                if (ring === 0 || stepDelay <= 0 || !Array.isArray(this.pendingAmbushActions)) this._spawnTrapFire(c, r);
-                else this.pendingAmbushActions.push({ rem: ring * stepDelay, fn: () => this._spawnTrapFire(c, r) });
-              }
-            }
-          }
+          this._getPam("popanim", TRAP_FIRE.pam);
+          this._stepGridRegionTrap(g, gProps, dt);
         }
 
         // 7. GridItem_HealerStaff & GridItemEntityTargeting periodic area healing / damage / conditions
@@ -2335,7 +2331,7 @@ export function installGridItemRuntime() {
           }
         }
 
-        // Polymorphic C++ GridItem::vfunc_61_Update dispatch for subclass GridItems (TimeSpawner, Shortcut, WhackPuddle, FutureClone, FutureShift)
+        // Polymorphic C++ GridItem::vfunc_61_Update dispatch for subclass GridItems (TimeSpawner, FutureClone, FutureShift)
         if (typeof g.vfunc_61_Update !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
           window.PvZ2Apk.RtClassRegistry.promoteEntity(g, "GridItem", this);
         }
@@ -2438,40 +2434,42 @@ export function installGridItemRuntime() {
       const out = [];
       for (let i = 0; i < this.gridItems.length; i++) {
         const g = this.gridItems[i];
-        if (g && g.row === row && g.col === col && this._pushTypeListPasses(spec, g)) out.push(g);
+        if (g && !g._dying && !g._r4DestructionHandled && gridItemOccupiesCell(this, g, col, row) && this._pushTypeListPasses(spec, g)) out.push(g);
       }
       return out;
     },
 
-    // ZombiePushGridItemActionDefinition sub_ceadcc (0xceadcc): the PushableGridItems grid item in the zombie's row whose
-    // GridItem::vfunc_20 rect (0x806550: x = col * 64 + 200 + HitRectOffsetX (props +0x2c), w = 64 + HitRectOffsetWidth
-    // (props +0x30), y = row * 76 + 159, h = 76) overlaps PushRectangle placed at x = position.x - mWidth + mX,
-    // y = position.y - z - mHeight + mY (sub_86f68c 0x86f68c: strict overlap). The query only covers the zombie's row
-    // and that row's block rect always overlaps vertically, so only x is tested.
+    // sub_ceadcc -> sub_86f340: first matching live grid entity in the row
+    // footprint query, whose slot20 collision rectangle strictly overlaps the
+    // PushRectangle translated by zombie x,y-z minus width/height.
     _pushFindBlockInRect(z, fields) {
       const pr = fields && fields.PushRectangle;
       if (!z || !pr || !Array.isArray(this.gridItems)) return null;
       const idx = this._h2_ensureGridIndex();
-      const rw = Number(pr.mWidth) || 0;
+      const rw = Number(pr.mWidth) || 0, rh = Number(pr.mHeight) || 0;
       const rx = Math.trunc(this._screenToBoardX(z.x) - rw + (Number(pr.mX) || 0));
-      let best = null;
-      let bestX = -Infinity;
-      for (let i = 0; i < this.gridItems.length; i++) {
-        const g = this.gridItems[i];
-        if (!g || g.row !== z.row || !this._pushTypeListPasses(fields.PushableGridItems, g)) continue;
+      const ry = Math.trunc((Number(z.boardY) || (222 + z.row * 76)) - (Number(z.zHeightBoard) || 0)
+        - rh + (Number(pr.mY) || 0));
+      const rows = Number(z.getGridExtents?.()?.mY ?? 1);
+      for (const g of this.gridItems) {
+        if (!g || g._dying || g._r4DestructionHandled || !this._pushTypeListPasses(fields.PushableGridItems, g)) continue;
+        // Native first predicate 0x86f5e0 tests the footprint against row range.
+        let rowOverlap = false;
+        for (let r = z.row; r < z.row + rows; r++) {
+          if (gridItemOccupiesCell(this, g, g.col, r)) { rowOverlap = true; break; }
+        }
+        if (!rowOverlap) continue;
         const gm = idx.byId.get(String(g.id || "").toLowerCase());
         const gp = (g.props && Object.keys(g.props).length) ? g.props : ((gm && gm.props) || {});
-        const ex = g.col * 64 + 200 + (Number(gp.HitRectOffsetX) || 0);
-        const ew = 64 + (Number(gp.HitRectOffsetWidth) || 0);
-        if (!(rx + rw > ex && rx < ex + ew)) continue;
-        // UNVERIFIED: the order of the C++ grid query (sub_86f340) is not traced; with two overlaps the block nearest the
-        // pusher is taken (the pusher reaches the rightmost block of a chain first)
-        if (ex > bestX) {
-          best = g;
-          bestX = ex;
-        }
+        const rect = g.getCollisionRect?.(this) ?? {
+          mX:g.col * 64 + 200 + (Number(gp.HitRectOffsetX) || 0),
+          mY:g.row * 76 + 159, mWidth:64 + (Number(gp.HitRectOffsetWidth) || 0), mHeight:76,
+        };
+        const ex = rect.mX ?? rect.x, ey = rect.mY ?? rect.y;
+        const ew = rect.mWidth ?? rect.width, eh = rect.mHeight ?? rect.height;
+        if (rx + rw > ex && rx < ex + ew && ry + rh > ey && ry < ey + eh) return g;
       }
-      return best;
+      return null;
     },
 
     // ZombiePushGridItemActionDefinition sub_ceb11c (0xceb11c): can the chain that starts at blk move one cell left?
@@ -2499,8 +2497,16 @@ export function installGridItemRuntime() {
     _pushCellBlocked(fields, col, row) {
       if (col < 0) return true;
       if (this._pushGridItemsAt(fields, fields.PushBlockingGridItems, col, row).length > 0) return true;
-      // UNVERIFIED: sub_ceb4d0 also blocks on a plant whose PlantFramework::vfunc_89 (0x7ca090) is false (vfunc_87
-      // overrides: Cherry Bomb, Blover, EMPea ... and plant +0x128) and on ground type 5 (board +0x200); not ported
+      // PlantGroup::sub_13386e8: any framework slot89 false blocks the
+      // destination. Base 0x7ca090 returns !slot87 && !Plant+0x128 (PF).
+      // Springbean's override 0x1019a1c is constant true.
+      for (const p of this.plants || []) {
+        if (!p || p.hp <= 0 || isGridBackedPlant(p) || p.col !== col || p.row !== row) continue;
+        if (p.frameworkChain?.includes("PlantSpringbean")) continue;
+        if (p.pfTimer > 0 || p.m_framework?.isPlantUntargetableLow?.()) return true;
+      }
+      // Native additionally rejects Board ground enum 5; there is no mapped
+      // per-cell native ground enum in this runtime yet. Do not infer it from tide/mold.
       return false;
     },
 

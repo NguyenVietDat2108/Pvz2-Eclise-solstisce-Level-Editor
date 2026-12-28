@@ -2183,6 +2183,9 @@ export function installBoard() {
 
       this.maxSunCurrency = Number(sRulesRaw.maxSunCurrency ?? 19900);
       this.powerTileInitDelay = Number(sRulesRaw.powerTileInitDelay ?? 2.0);
+      // GamePropertySheet ZombieConditionsWhichInvincibleOverrides (+0x98, read through sub_93b624): conditions that
+      // invincibility (condition 40) ends and refuses (sub_c4987c case 40, sub_c43614)
+      this.invincibleOverriddenConditions = Array.isArray(sRulesRaw.invincibleOverriddenConditions) ? sRulesRaw.invincibleOverriddenConditions.slice() : [];
       this.powerTileStepDelay = Number(sRulesRaw.powerTileStepDelay ?? 0.2);
 
       this.introModulesMap = this._h1_copyWithoutSrc(sRulesRaw.introModules || {});

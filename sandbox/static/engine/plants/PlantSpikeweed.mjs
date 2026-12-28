@@ -265,12 +265,14 @@ export class PlantSpikeweed extends PlantFramework {
           if (rowDps > 0.0 && Number(dt || 0.0) > 0.0 && typeof b._damageZombie === "function") {
             b._damageZombie(z, rowDps * Number(dt || 0.0), true, [], false, {
               damageFlags: ["spike", "bypass_shield", "plantfood_effect"],
+              attacker: p,
               noFlash: true,
             });
           }
           if (doTileSpike && z.hp > 0 && spikeDmg > 0.0 && typeof b._damageZombie === "function") {
             b._damageZombie(z, spikeDmg, true, [], false, {
               damageFlags: ["spike", "bypass_shield", "plantfood_effect"],
+              attacker: p,
             });
           }
         }
@@ -280,11 +282,7 @@ export class PlantSpikeweed extends PlantFramework {
         for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
           const g = b.gridItems[gi];
           if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
-          g.hp = Number(g.hp || 0) - spikeDmg;
-          if (g.hp <= 0) {
-            if (typeof b._recordDestroyedGridItem === "function") b._recordDestroyedGridItem(g.id);
-            b.gridItems.splice(gi, 1);
-          }
+          b._damageGridItem(g, spikeDmg, { source: p, damageFlags: ["spike", "bypass_shield", "plantfood_effect"] });
         }
       }
 

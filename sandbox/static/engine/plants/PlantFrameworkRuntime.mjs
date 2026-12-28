@@ -1,6 +1,7 @@
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
+import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown } from "./PlantCombatQueries.mjs";
 
 let _installPlantFrameworkRuntime_done = false;
 export function installPlantFrameworkRuntime() {
@@ -3121,23 +3122,28 @@ export function installPlantFrameworkRuntime() {
       if (typeof this._getPam === "function") {
         this._getPam("plant", plant.id);
       }
-      if (
-        this._h2_hasItem(fwChain, "PlantCaulipower") ||
-        this._h2_hasItem(fwChain, "PlantElectricBlueberry") ||
-        this._h2_hasItem(fwChain, "PlantLaserBean")
-      ) {
-        const initMinCd = Number(prof.primaryAction && prof.primaryAction.InitialMinCooldownTime);
-        const fullCd = Math.max(1.0, Number(prof.fireInterval || (this._h2_hasItem(fwChain, "PlantCaulipower") ? 9.0 : 12.0)));
-        if (!isPreplaced && Number.isFinite(initMinCd) && initMinCd > 0) {
-          plant.fireTimer = initMinCd;
-          plant._lastFireRechargeDur = initMinCd;
-        } else if (isPreplaced && (this._h2_hasItem(fwChain, "PlantElectricBlueberry") || this._h2_hasItem(fwChain, "PlantCaulipower"))) {
-          // Preplaced casters start in Stage 4 (final quarter) so Electric Blueberry visibly bounces ~2 cycles before first cast
-          plant._lastFireRechargeDur = fullCd;
-          plant.fireTimer = this._h2_hasItem(fwChain, "PlantElectricBlueberry")
-            ? Math.min(2.70, fullCd * 0.23)
-            : Math.min(1.50, fullCd * 0.20);
+      // Native PlantAction initial selection uses [InitialMinCooldownTime,
+      // CooldownTimeMax], not half of the regular interval. A newly planted
+      // ordinary automatic projectile plant with explicit bounds takes that
+      // range; preplaced plants and special state machines keep their own setup.
+      if (!isPreplaced && !isInstant && !manualTargetAim && !manualTapFire && !isCitronPlant) {
+        const initialCd = sampleInitialProjectileCooldown(prof.primaryAction);
+        if (initialCd !== null) {
+          plant.fireTimer = initialCd;
+          plant._lastFireRechargeDur = initialCd;
         }
+      }
+      if (
+        isPreplaced && (
+          this._h2_hasItem(fwChain, "PlantElectricBlueberry") ||
+          this._h2_hasItem(fwChain, "PlantCaulipower"))
+      ) {
+        const fullCd = Math.max(1.0, Number(prof.fireInterval || (this._h2_hasItem(fwChain, "PlantCaulipower") ? 9.0 : 12.0)));
+        // Retain the existing preplaced-caster behavior pending a native battle-start trace.
+        plant._lastFireRechargeDur = fullCd;
+        plant.fireTimer = this._h2_hasItem(fwChain, "PlantElectricBlueberry")
+          ? Math.min(2.70, fullCd * 0.23)
+          : Math.min(1.50, fullCd * 0.20);
       }
       if (this._h2_hasItem(fwChain, "PlantReincarnation")) {
         const wMin = Number(prof.suffixStats.WhiteCooldownMin ?? tierProps.WhiteCooldownMin ?? plant.fireIntervalMin ?? plant.fireInterval ?? 1.35);
@@ -10754,10 +10760,8 @@ export function installPlantFrameworkRuntime() {
         );
       }
       if (trig === "rect" && rr && typeof rr.mWidth === "number") {
-        const minX = footX + Number(rr.mX || 0) * BOARD_TO_PX;
-        const maxX = minX + Number(rr.mWidth || 64) * BOARD_TO_PX;
-        const rowSpan = Number(rr.mHeight || 60) > 110 ? 1 : 0;
-        return this.zombies.some((z) => targetableZ(z) && Math.abs(z.row - p.row) <= rowSpan && z.x >= minX - 10 && z.x <= maxX + 10);
+        const rect = plantRelativeBoardRect(this, p, rr, footX);
+        return this.zombies.some((z) => targetableZ(z) && plantRectOverlapsZombie(this, rect, z));
       }
       const pSpec = act.projSpec || p.projectileSpec;
       if (pSpec && typeof pSpec.speed === "number" && pSpec.speed < 0) {
@@ -10785,9 +10789,6 @@ export function installPlantFrameworkRuntime() {
       const gw = Math.max(1, Math.round(Number(gridArea.mWidth || 2)));
       const gh = Math.max(1, Math.round(Number(gridArea.mHeight || 3)));
       const dmgRect = lb.BoardAreaForDamage || { mX: 0, mY: -125, mWidth: isPf ? 225 : 101, mHeight: 220 };
-      const rectOffX = Number(dmgRect.mX ?? 0) * BOARD_TO_PX;
-      const rectWidthPx = Number(dmgRect.mWidth ?? 101) * BOARD_TO_PX;
-      const rowSpan = Math.max(0, Math.round((Number(dmgRect.mHeight ?? 220) / 76.0 - 1.0) * 0.5));
 
       const squarePam = String(lb.PopAnimSquareEffectName || "");
       const linearPam = String(lb.PopAnimLinearEffectName || "");
@@ -10846,9 +10847,9 @@ export function installPlantFrameworkRuntime() {
         const execWave = () => {
           if (!this._h2_hasItem(this.plants, p)) return;
           const pRowCur = Math.round((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row);
-          const curFootX = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-          const wMinX = curFootX + rectOffX;
-          const wMaxX = wMinX + rectWidthPx;
+          // ComponentLinearBurst sub_7629d8 / sub_76292c query the damage
+          // rectangle in board units, independent of its animation grid area.
+          const waveRect = plantRelativeBoardRect(this, p, dmgRect);
 
           if (squarePam) {
             const sPamObj = this._getPam("popanim", squarePam);
@@ -10880,17 +10881,15 @@ export function installPlantFrameworkRuntime() {
             const z = zSnap[zi];
             if (!z || z.hp <= 0 || z._citronTossed || z.isUnderDancerPiano || z.hypnotized || z.bleedingOut || z.mowedDown) continue;
             if (z.row < 0 || z.row >= ROWS || z.x > maxTargetX) continue;
-            const zRowVal = typeof z.visualRow === "number" ? z.visualRow : z.row;
-            if (Math.abs(zRowVal - pRowCur) > rowSpan) continue;
-            if (z.x < wMinX - 12 * BOARD_TO_PX || z.x > wMaxX + 12 * BOARD_TO_PX) continue;
+            if (!plantRectOverlapsZombie(this, waveRect, z)) continue;
             if (waveDmg > 0) {
-              this._damageZombie(z, waveDmg, true, [], isHot, { damageFlags: lbFlags });
+              this._damageZombie(z, waveDmg, true, [], isHot, { damageFlags: lbFlags, attacker: p });
             }
             for (let ci = 0; ci < lbConds.length; ci++) {
               const cSpec = lbConds[ci];
               const cdur = this._h2_sampleRange(cSpec && cSpec.Duration, 0);
               if (cSpec && cSpec.Condition && cdur > 0) {
-                this._applyZombieCondition(z, cSpec.Condition, cdur);
+                this._applyZombieCondition(z, cSpec.Condition, cdur, { attacker: p });
               }
             }
           }
@@ -10898,20 +10897,14 @@ export function installPlantFrameworkRuntime() {
           const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
           for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
             const g = this.gridItems[gi];
-            if (!g || Math.abs(g.row - pRowCur) > rowSpan) continue;
-            const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
-            if (gx < wMinX - 16 * BOARD_TO_PX || gx > wMaxX + 16 * BOARD_TO_PX) continue;
+            if (!g || !plantRectOverlapsGridItem(this, waveRect, g)) continue;
             const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
             if (isHot && gm && (gm.isFreezeEncase || gm.isZombieCondTarget) && typeof this._shatterIceBlockItem === "function") {
               this._shatterIceBlockItem(gi, true);
               continue;
             }
             if (g.destructible && typeof g.hp === "number" && g.hp > 0 && waveDmg > 0) {
-              g.hp -= waveDmg;
-              if (g.hp <= 0) {
-                this._recordDestroyedGridItem(g.id);
-                this.gridItems.splice(gi, 1);
-              }
+              this._damageGridItem(g, waveDmg, { source: p, damageFlags: lbFlags });
             }
           }
         };
@@ -10932,7 +10925,7 @@ export function installPlantFrameworkRuntime() {
       const footY = LAWN_Y + (effRowPos + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
       const fwChain = p.frameworkChain || [];
       // sub_c56a54 0xc56a54 (flag 0x200): a zombie whose x is past DefaultBoardProps PlantTargetingXThreshold (820) is not a target
-      const maxTargetX = this._boardToScreenX(820);
+      const maxTargetX = this._boardToScreenX(plantTargetingXThreshold(this));
       // ZombieBeachSnorkel::vfunc_93 (0xace7b0) & sub_ace620 (0xace620): filter targetableZ through _h2_isZombieAllowedForPlant so Peashooter/pult plants do not shoot submerged Snorkel
       const targetableZ = (z) => !z._thymeWarp && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.hp > 0 && z.x <= maxTargetX && this._h2_isZombieAllowedForPlant(z, p);
 
@@ -11235,18 +11228,13 @@ export function installPlantFrameworkRuntime() {
         const profSn = pcatSn ? this._h2_resolvePlantTierProfile(pcatSn, p.tier || 1) : null;
         const lbSn = profSn && profSn.linearBurstNormal;
         const dmgRectSn = (lbSn && lbSn.BoardAreaForDamage) || { mX: 0, mY: -125, mWidth: 165, mHeight: 220 };
-        const minXSn = footX + Number(dmgRectSn.mX ?? 0) * BOARD_TO_PX;
-        const maxXSn = minXSn + Number(dmgRectSn.mWidth ?? 165) * BOARD_TO_PX;
-        const rowSpanSn = Math.max(0, Math.round((Number(dmgRectSn.mHeight ?? 220) / 76.0 - 1.0) * 0.5));
-        const pRowSn = Math.round((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row);
-        if (this.zombies.some((z) => targetableZ(z) && Math.abs((z.visualRow ?? z.row) - pRowSn) <= rowSpanSn && z.x >= minXSn - 12 * BOARD_TO_PX && z.x <= maxXSn + 12 * BOARD_TO_PX)) {
+        const rectSn = plantRelativeBoardRect(this, p, dmgRectSn, footX);
+        if (this.zombies.some((z) => targetableZ(z) && plantRectOverlapsZombie(this, rectSn, z))) {
           return true;
         }
         return this.gridItems.some((g) => {
           if (!g || (!g.destructible || g.hasDirectHitRect === false) || (typeof g.hp === "number" && g.hp <= 0)) return false;
-          if (Math.abs(g.row - pRowSn) > rowSpanSn) return false;
-          const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
-          return gx >= minXSn - 16 * BOARD_TO_PX && gx <= maxXSn + 16 * BOARD_TO_PX;
+          return plantRectOverlapsGridItem(this, rectSn, g);
         });
       }
       if (

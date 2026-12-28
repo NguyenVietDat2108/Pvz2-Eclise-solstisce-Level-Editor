@@ -1,5 +1,6 @@
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
+import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/DeferredActions.mjs";
 import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave, throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
@@ -300,7 +301,7 @@ export function installWaveManagerModule() {
         hp += this._h3_zombieWaveHp(z);
       }
       const pending = (this.pendingWaveSpawns || []).some((p) => p.waveIdx === idx) ||
-        (this.pendingAmbushActions || []).some((p) => p.waveIdx === idx);
+        (this.pendingAmbushActions || []).some((p) => isDeferredWaveAction(p) && p.waveIdx === idx);
       if (pending) hp += Math.max(0, (this.currentWavePlannedHp || 0) - (this.currentWaveSpawnedHp || 0));
       return hp;
     },
@@ -594,7 +595,7 @@ export function installWaveManagerModule() {
             }
           };
           if (d <= 0.02) fireHeroWave();
-          else this.pendingAmbushActions.push({ rem: d, fn: fireHeroWave });
+          else enqueueDeferredWaveAction(this, { rem: d, fn: fireHeroWave });
         }
         return;
       }
@@ -659,10 +660,19 @@ export function installWaveManagerModule() {
         const groupGap = Math.max(0, Number(getField("TimeBetweenGroups") || 0));
         const forcedCond = getField("ForcedCondition");
         const extraCond = getField("ZombieCondition");
-        const targets = matchingGrids.length ? matchingGrids : [{ col: 6, row: 2, offLawn: false }];
+        // SpawnZombiesFromGridItemWaveAction native override returns min(zombies, matchingGridItems)
+        // and randomly selects each grid handle then erases it from the candidate vector (decompiled
+        // handleVirtualSpawnZombiesFromGridItemWaveActionStepTertiary/Fifth). Delayed/Whack subclasses
+        // have a separate action lifecycle, so do not apply this base selection rule to them yet.
+        const nativeGridSelection = !isWhackSpawner && !chain.has("SpawnZombiesDelayedFromGridItemsProps");
+        const targets = nativeGridSelection
+          ? matchingGrids.slice() : (matchingGrids.length ? matchingGrids : [{ col: 6, row: 2, offLawn: false }]);
+        const spawnEntries = nativeGridSelection ? zEntries.slice(0, targets.length) : zEntries;
 
-        zEntries.forEach((ze, zIdx) => {
-          const gCell = targets[zIdx % targets.length];
+        spawnEntries.forEach((ze, zIdx) => {
+          const gCell = nativeGridSelection
+            ? targets.splice(Math.floor(Math.random() * targets.length), 1)[0]
+            : targets[zIdx % targets.length];
           const delay = waitSec + Math.floor(zIdx / groupSize) * groupGap + (zIdx % groupSize) * 0.16;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
@@ -684,7 +694,7 @@ export function installWaveManagerModule() {
             }
           };
           if (delay <= 0.02) spawnFn();
-          else this.pendingAmbushActions.push({ rem: delay, fn: spawnFn });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
         });
         return;
       }
@@ -714,7 +724,7 @@ export function installWaveManagerModule() {
             ...(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none" ? { forcedCondition: forcedCond } : {}),
           };
           if (delay <= 0.02) this._spawnRisingZombie(ze.id, col, lane, overrides);
-          else this.pendingAmbushActions.push({ rem: delay, fn: () => this._spawnRisingZombie(ze.id, col, lane, overrides) });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(ze.id, col, lane, overrides) });
         });
         return;
       }
@@ -774,7 +784,7 @@ export function installWaveManagerModule() {
             }
           };
           if (delay <= 0.02) spawnFn();
-          else this.pendingAmbushActions.push({ rem: delay, fn: spawnFn });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
         });
         return;
       }
@@ -827,7 +837,7 @@ export function installWaveManagerModule() {
             }
           };
           if (delay <= 0.02) spawnFn();
-          else this.pendingAmbushActions.push({ rem: delay, fn: spawnFn });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
         }
         return;
       }
@@ -901,7 +911,7 @@ export function installWaveManagerModule() {
             }
           };
           if (delay <= 0.02) spawnFn();
-          else this.pendingAmbushActions.push({ rem: delay, fn: spawnFn });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
         }
         return;
       }
@@ -954,7 +964,7 @@ export function installWaveManagerModule() {
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(zid);
           if (delay <= 0.02) this._spawnRisingZombie(zid, col, pickRow, overrides);
-          else this.pendingAmbushActions.push({ rem: delay, fn: () => this._spawnRisingZombie(zid, col, pickRow, overrides) });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(zid, col, pickRow, overrides) });
         }
         return;
       }
@@ -1402,7 +1412,6 @@ export function installWaveManagerModule() {
 
       const w = this.runtimeWaves[this.currentWaveIdx];
       const pendingFrom = this.pendingWaveSpawns.length;
-      const ambushFrom = this.pendingAmbushActions.length;
       // zombies of the wave lists can carry loot (LootTable.mjs)
       this.m_waveSpawn = true;
       const waveCtx = {
@@ -1458,7 +1467,6 @@ export function installWaveManagerModule() {
         }
       }
       for (let i = pendingFrom; i < this.pendingWaveSpawns.length; i++) this.pendingWaveSpawns[i].waveIdx = this.currentWaveIdx;
-      for (let i = ambushFrom; i < this.pendingAmbushActions.length; i++) this.pendingAmbushActions[i].waveIdx = this.currentWaveIdx;
       this.m_waveSpawn = false;
 
       // WaveManager +0x34 (0x8d5820): sub_1405e70 over the wave just created, not an estimate from the wave lists

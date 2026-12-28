@@ -280,12 +280,11 @@ export class GridItemGravestone extends GridItemAnimation {
   onDamaged(damageInfo = 0, board = null) {
     // 0x1267934: computes damage state clamp(states - floor(hp * states / maxHp), 0, states - 1); flashes 0.25s unless flag bit 7 (0x80) set
     const b = resolveGravestoneBoard(this, board);
-    const amount = readGravestoneDamageAmount(damageInfo);
     const flags = readGravestoneDamageFlags(damageInfo);
     const maxHp = Math.max(1, Number(this.maxHp || 700));
-    const curHp = Number.isFinite(Number(this.hp)) ? Number(this.hp) : maxHp;
-    const nextHp = Math.max(0, curHp - Math.max(0, amount));
-    this.hp = nextHp;
+    // Native onDamaged reads the HP already subtracted by GridItem::vfunc35.
+    // It updates phase/hit flash and delegates; it does not subtract the hit again.
+    const nextHp = Math.max(0, Number.isFinite(Number(this.hp)) ? Number(this.hp) : maxHp);
     const states = Math.max(1, Number(this.i32_16c || 1) | 0);
     const rawState = states - Math.floor((nextHp * states) / maxHp);
     const nextState = Math.max(0, Math.min(states - 1, rawState));

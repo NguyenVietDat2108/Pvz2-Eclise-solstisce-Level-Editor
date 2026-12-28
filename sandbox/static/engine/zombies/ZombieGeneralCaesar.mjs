@@ -135,7 +135,7 @@ function clearConditionOnZombie(zombie, condId) {
 }
 
 function isRetreatOrDyingPhase(zombie) {
-  const gp = Number(zombie.generalPhase);
+  const gp = Number(zombie._generalPhaseId);
   if (Number.isFinite(gp) && ((gp - 5) >>> 0) <= 1) return true;
   const ap = String(zombie.actionPhase || "");
   return ap === "RetreatInjured" || ap === "Dying";

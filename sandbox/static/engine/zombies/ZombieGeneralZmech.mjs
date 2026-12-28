@@ -93,7 +93,7 @@ export class ZombieGeneralZmech extends ZombieGeneralBase {
 
   // ZombieGeneralZmech::vfunc_69 @ 0xb7965c
   onHitByEmp(board) {
-    const phase = Number(this._generalPhaseId ?? this.generalPhase ?? 0);
+    const phase = Number(this._generalPhaseId ?? 1);
     if (phase >= 0 && phase <= 7 && ((1 << phase) & ZMECH_EMP_IGNORE_PHASE_MASK) !== 0) {
       return false;
     }
@@ -103,10 +103,10 @@ export class ZombieGeneralZmech extends ZombieGeneralBase {
     this.stunTimer = Math.max(Number(this.stunTimer || 0), stunDur);
     // sub_107ba00: cancel current action & transition to pending state 18
     this._activeActionHandler = null;
+    (board || this.m_board)?._h3_cancelCurrentZombieAction?.(this);
     this._pendingStateId = 18;
     if (phase !== 3) {
       this._generalPhaseId = 3;
-      this.generalPhase = 3;
       this.actionPhase = "Stunned";
       if (typeof this.onGeneralPhaseChanged === "function") {
         this.onGeneralPhaseChanged(3, board);

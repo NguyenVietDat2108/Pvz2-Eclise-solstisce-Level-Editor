@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+// Boot the same live ES6 registry as the editor. Only browser rendering and assets are stubbed.
+const noop = () => {};
+const ctx = new Proxy({}, { get: (_t, k) => k === "measureText" ? () => ({ width: 20 }) : noop });
+const element = () => ({
+  width: 1366, height: 768, style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+  getContext: () => ctx, addEventListener: noop, removeEventListener: noop, appendChild: noop, remove: noop,
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 1366, height: 768 }),
+  querySelectorAll: () => [], querySelector: () => null, setAttribute: noop, getAttribute: () => null,
+});
+globalThis.window = globalThis;
+globalThis.self = globalThis;
+globalThis.addEventListener = noop;
+const define = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+define("location", { search: "", href: "http://localhost/" });
+define("navigator", { userAgent: "SolsticeHeadlessTest" });
+define("requestAnimationFrame", () => 1);
+define("cancelAnimationFrame", noop);
+define("localStorage", { getItem: () => null, setItem: noop, removeItem: noop });
+globalThis.document = { createElement: element, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, removeEventListener: noop, body: element(), documentElement: element() };
+globalThis.Image = class { addEventListener() {} };
+globalThis.Audio = class { addEventListener() {} play() { return Promise.resolve(); } pause() {} };
+globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => "{}" });
+
+await import("../static/engine/SolsticeBootstrap.mjs");
+const { Board } = globalThis.PvZ2ApkShared;
+const { stepZombies } = await import("../static/engine/zombies/ZombiePipeline.mjs");
+const { ensureUpdateCaches } = await import("../static/engine/core/UpdateCaches.mjs");
+const { ZOMBIE_STATE } = await import("../static/engine/core/CppCores.mjs");
+
+
+const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
+
+
+// A small data-defined clock chain with arbitrary aliases: container -> setup -> clock.
+// The production LEVELMODULES use this same chain. No assets or game package data are required.
+const { LAWN_X, CELL_W } = globalThis.PvZ2ApkShared;
+
+import { damageGridItem } from "../static/engine/gridItems/GridItemSystem.mjs";
+import { layPoisonTrailCell } from "../static/engine/gridItems/GridItemEffects.mjs";
+import { zombieConditions } from "../static/engine/zombies/ZombieConditionTracker.mjs";
+const nativeGrid = (id, chain, objdata) => ({ id, name:id, gridClass:chain[0], classChain:[...chain,"GridItem","BoardEntity"],
+  propsClass:chain[0]+"Props", hp:objdata.Hitpoints ?? 0,
+  obb:{type:{objdata:{TypeName:id,GridItemClass:chain[0]}},props:{objdata}} });
+const graveChain=["GridItemGravestone","GridItemAnimation"];
+const emitterChain=["GridItemEntityTargeting","GridItemBreakableTarget","GridItemAnimation"];
+const gridCatalog=[
+  nativeGrid("test_grave",graveChain,{ Hitpoints:500 }),
+  nativeGrid("test_sungrave",["GridItemGravestoneSunOnDestruction",...graveChain],{Hitpoints:10,AmountToSpawn:125}),
+  nativeGrid("test_grid_emitter",emitterChain,{Hitpoints:500, Actions:[{Type:"damage",TargetArea:"board",EntitiesToAffect:["griditem"],TeamsToAffect:["zombies"],Damage:30,SecondsBetweenEffects:.1}]}),
+  nativeGrid("test_hypno_emitter",emitterChain,{Hitpoints:500, Actions:[{Type:"damage",TargetArea:"lane",EntitiesToAffect:["zombie"],TeamsToAffect:["plants"],Damage:30,SecondsBetweenEffects:.1,RangeInGridSquares:0}]}),
+  nativeGrid("test_wisp",["GridItemWisp","GridItemAnimation"],{Lifetime:6}),
+  nativeGrid("poison_tile",["PoisonGridItem","GridItemAnimation"],{}),
+  nativeGrid("test_lava",["GridItemLava","GridItemAnimation"],{DamagePerSecond:0,Lifetime:30}),
+  nativeGrid("test_slider",["GridItemSliderTile","GridItemTriggerTile","GridItemAnimation"],{Direction:"up"}),
+  nativeGrid("test_oil",["GridItemOil","GridItemAnimation"],{OilTime:.2,OilCondition:"speeddown2",Lifetime:2}),
+  nativeGrid("test_dusk",["GridItemDusklobberFlower","GridItemAnimation"],{Lifetime:5,BombProjectile:"test_bomb"}),
+  nativeGrid("test_spawner",["GridItemGravestoneZombieTimeSpawner",...graveChain],{Hitpoints:500,
+    ZombieTypeName:"test_enemy",MinInitialSpawnWaitSeconds:0,MaxInitialSpawnWaitSeconds:0,MinSpawnWaitSeconds:0,MaxSpawnWaitSeconds:0,
+    MinSelfDestructWaitSeconds:2,MaxSelfDestructWaitSeconds:2}),
+];
+const zRecord={id:"test_enemy",typeName:"test_enemy",zombieClass:"ZombieBasic",propsClass:"ZombiePropertySheet",
+ classChain:["ZombieBasic","Zombie","BoardEntity"],animRigClass:"ZombieAnimRig",hp:1000,speed:0,
+ obb:{type:{objdata:{TypeName:"test_enemy",ZombieClass:"ZombieBasic"}},props:{objdata:{Hitpoints:1000,Speed:0,
+   HitRect:{mX:-20,mY:-50,mWidth:40,mHeight:60},AttackRect:{mWidth:0,mHeight:0}}}}};
+const bombProps={ClassName:"DusklobberPlantfoodProjectileBomb",BaseDamage:0,SplashDamage:50,SplashRadius:1.1,
+ CollisionFlags:["ground"],DamageFlags:["lobbed"],InitialVelocity:[0,0,0],InitialAcceleration:[0,0,0]};
+function createBoard(cpp) {
+ globalThis.PvZ2Apk.cppCoresOn=cpp;
+ const board=new Board(element(), {gridItems:gridCatalog,zombies:[zRecord],
+   projectiles:{test_bomb:{id:"test_bomb",objclass:"ProjectilePropertySheet",classChain:["ProjectilePropertySheet"],obb:{objdata:bombProps}}},
+   classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:true}}});
+ board.mode="battle";board.battlePhase="playing";board.godSandbox=false;board.mowers.length=0;
+ board._playSfx=noop;board._getPam=()=>null;board.runtimeWaves=[{actions:[]},{actions:[]}];
+ board.currentWaveIdx=-1;board.waveCountdown=100;
+ return board;
+}
+function tick(board,dt,n=1){for(let i=0;i<n;i++)stepBoard(board,dt);}
+function zAt(board,col,row,ally=false){
+ const z=board.spawnZombie("test_enemy",row,board._boardToScreenX(232+col*64));
+ if(ally){z.hypnotized=true; z.canTriggerWin=false; z.walkingRight=true;}
+ return z;
+}
+function approx(a,b){assert.ok(Math.abs(a-b)<1e-5, String(a)+" != "+String(b));}
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": grid damage once, exact denominations and destruction record",()=>{
+   const b=createBoard(cpp);
+   const g=b.spawnGridItem("test_sungrave",2,2);
+   const h=b.spawnGridItem("test_grave",3,2);
+   assert.equal(h.hp,500);
+   damageGridItem(b,h,30);assert.equal(h.hp,470);
+   b._h2_ensureCollectableIndex().byId.set("sun",{sunValue:50});
+   b._h2_ensureCollectableIndex().byId.set("sun_small",{sunValue:25});
+   const amounts=[];b._spawnSunOrb=(x,y,amount)=>amounts.push(amount);
+   assert.equal(damageGridItem(b,g,10),true);
+   assert.equal(b.gridItems.includes(g),false);
+   assert.deepEqual(amounts,[50,50,25]);
+   assert.equal(b.destroyedGridByType.test_sungrave,1);
+   assert.equal(damageGridItem(b,g,10),false);
+   assert.deepEqual(amounts,[50,50,25]);
+ });
+ test(mode+": GridItemAction reaches grid items and hypnotized zombies on plants team",()=>{
+   const b=createBoard(cpp), t=b.spawnGridItem("test_grave",2,2);
+   const e=b.spawnGridItem("test_grid_emitter",0,0,{teamFlags:1});
+   const ally=zAt(b,5,3,true), foe=zAt(b,5,3);
+   b.spawnGridItem("test_hypno_emitter",0,3);
+   tick(b,.1);
+   assert.equal(t.hp,470);assert.equal(e.hp,500);
+   assert.equal(ally.hp,970);assert.equal(foe.hp,1000);
+ });
+ test(mode+": Wisp uses source DPS on zombies and grid items and correct teams/cell",()=>{
+   const b=createBoard(cpp);const z=zAt(b,2,2), ally=zAt(b,2,2,true), far=zAt(b,4,2);
+   const t=b.spawnGridItem("test_grave",2,2);
+   b.spawnGridItem("test_wisp",2,2,{sourceDamagePerSecond:123,teamFlags:1});
+   tick(b,.05,2);
+   approx(z.hp,1000-12.3);approx(t.hp,500-12.3);
+   assert.equal(far.hp,1000);assert.equal(ally.hp,1000);
+ });
+ test(mode+": poison PF tile preserves actor DPS/duration/slow payload and OilTime",()=>{
+   const b=createBoard(cpp);const z=zAt(b,2,2), o=zAt(b,4,2);
+   layPoisonTrailCell(b,{projFields:{GridItemLifetime:10,GridItemPoisonAndSlowDuration:2,GridItemSpeedPercentDebuff:35,GridItemPoisonDPS:71}},2,2);
+   const poison=b.gridItems.find(g=>g.id==="poison_tile");assert.ok(poison);
+   b.spawnGridItem("test_oil",4,2);
+   tick(b,1/60);
+   assert.ok(b._r4_hasZombieConditionEnum(z,45));assert.ok(b._r4_hasZombieConditionEnum(z,52));
+   assert.ok(b._r4_hasZombieConditionEnum(o,37));assert.ok(!b._r4_hasZombieConditionEnum(o,32));
+   const tr=zombieConditions(b,z);
+   if(cpp){approx(tr.conditions[45].additionalDataValue,71);approx(tr.conditions[52].additionalDataValue,.65);}
+   assert.ok(!b._r4_hasZombieConditionEnum(o,45));
+ });
+ test(mode+": time spawner permits zero initial and repeat waits",()=>{
+   const b=createBoard(cpp);b.spawnGridItem("test_spawner",4,2);
+   tick(b,1/60);assert.equal(b.zombies.length,1);
+   tick(b,1/60);assert.equal(b.zombies.length,2);
+ });
+ test(mode+": SliderTile fallback equals native ctor and zero lava damage stays zero",()=>{
+   const b=createBoard(cpp);const z=zAt(b,2,2);
+   const slider=b.spawnGridItem("test_slider",2,2);
+   assert.equal(b._slideZombieOnSliderTile(z,slider,{Direction:"up"}),true);
+   assert.equal(z._laneShift.dur,1.0);
+   const victim=zAt(b,4,1);b.spawnGridItem("test_lava",4,1);
+   tick(b,.1);
+   assert.equal(victim.hp,1000);
+ });
+ test(mode+": off-lawn time spawner retains long finite repeat and original column",()=>{
+   const b=createBoard(cpp);
+   const marker={id:"test_spawner",col:27,row:11,props:{ZombieTypeName:"test_enemy",MinInitialSpawnWaitSeconds:0,MaxInitialSpawnWaitSeconds:0,
+    MinSpawnWaitSeconds:10000,MaxSpawnWaitSeconds:10000,MinSelfDestructWaitSeconds:0,MaxSelfDestructWaitSeconds:0}};
+   b.offLawnSimGrids=[marker];
+   tick(b,1/60);assert.equal(b.zombies.length,1);
+   assert.equal(b.zombies[0].row,11);
+   assert.equal(marker._nativeSpawnAt,b.time+10000);
+   assert.equal(marker._nativeSpawnerRemoved,undefined);
+ });
+ test(mode+": flower arms via scheduled state and launches actual BombProjectile, not immediate damage",()=>{
+   const b=createBoard(cpp);const g=b.spawnGridItem("test_dusk",3,2);const z=zAt(b,3,2);
+   g.m_flowerState=2;g.m_stateTimeTarget=.1;
+   tick(b,.1);
+   assert.equal(z.hp,1000);
+   const bomb=b.projectiles.find(pr=>pr.projClassName==="DusklobberPlantfoodProjectileBomb");
+   assert.ok(bomb, JSON.stringify({flower:g.m_flowerState, props:g.props, projectiles:b.projectiles.map(p=>[p.projClassName,p.projAlias,p.lob]), def:!!b._h3_resolveProjectileDef("test_bomb")}));assert.equal(bomb.splash,50);assert.equal(bomb.lob,true);
+   assert.equal(g.m_flowerState,3);
+   tick(b,1/60,60);
+   assert.equal(b.projectiles.includes(bomb),false);
+   assert.equal(z.hp,950);
+ });
+}

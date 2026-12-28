@@ -232,6 +232,7 @@ function cppApplyFumeActionTargets(self, board, p, props, actionIdx, dmgInfo, dt
         board._damageZombie(z, dmgInfo.amount, true, p.conditions || [], false, {
           damageFlags: dmgInfo.flags,
           condSpecs: dmgInfo.condSpecs,
+          attacker: p,
         });
       }
     }
@@ -239,25 +240,13 @@ function cppApplyFumeActionTargets(self, board, p, props, actionIdx, dmgInfo, dt
 
   // sub_8051ec (0x8051ec): GridItem targets in trigger rect whose canTakeDamage slot returns true
   const gridItems = Array.isArray(board.gridItems) ? board.gridItems : [];
-  const gridIdx = ctx.gridIdx || (typeof board._h2_ensureGridIndex === "function" ? board._h2_ensureGridIndex() : null);
   for (let gi = gridItems.length - 1; gi >= 0; gi--) {
     const g = gridItems[gi];
     if (!g || (!g.destructible || g.hasDirectHitRect === false) || !(g.hp > 0) || g.row !== p.row) continue;
     const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
     if (gx < minReach || gx > maxReach) continue;
     hitCount += 1;
-    g.hp -= dmgInfo.amount;
-    if (g.hp <= 0) {
-      const gm = gridIdx && gridIdx.byId ? gridIdx.byId.get(String(g.id || "").toLowerCase()) : null;
-      if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget) && typeof board._shatterIceBlockItem === "function") {
-        board._shatterIceBlockItem(gi, false);
-      } else {
-        if (typeof board._recordDestroyedGridItem === "function") {
-          board._recordDestroyedGridItem(g.id);
-        }
-        gridItems.splice(gi, 1);
-      }
-    }
+    board._damageGridItem(g, dmgInfo.amount, { source: p, damageFlags: dmgInfo.flags });
   }
   return hitCount;
 }

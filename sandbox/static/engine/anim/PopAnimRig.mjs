@@ -1062,8 +1062,15 @@ export function installPopAnimRig() {
     return { frameOffset: Math.round(tSec * Math.max(1, fps || 30)), timeSec: tSec, cmd, arg };
   }
 
+  // Gameplay command lookup must use the requested label (including its declared alias).
+  // resolveClip is also used to draw idle/preview fallbacks, which may contain unrelated commands.
+  function resolveCommandClip(pam, clipName) {
+    const key = _findActualClipKey(pam, clipName);
+    return key !== null ? pam.clips[key] : null;
+  }
+
   function getClipEventTime(pam, clipName, tokens, fallbackSec = 0.5) {
-    const c = resolveClip(pam, clipName);
+    const c = resolveCommandClip(pam, clipName);
     if (!c || !Array.isArray(c.events) || !c.events.length || !tokens) {
       return fallbackSec;
     }
@@ -1082,19 +1089,17 @@ export function installPopAnimRig() {
     }
     if (!lowTokens.length) return fallbackSec;
 
+    // Actual PAM command names are exact. A substring of a different command (e.g.
+    // fire_breath_stop vs fire) is not a matching animation trigger. Keep explicit arg
+    // matching for callers identifying a command's argument, but prefer an exact command.
+    let argTime = null;
     for (let i = 0; i < c.events.length; i++) {
       const dec = _decodePamEvent(c.events[i], fps);
       if (!dec) continue;
-      const cmdLow = dec.cmd.toLowerCase();
-      const argLow = dec.arg.toLowerCase();
-      for (let t = 0; t < lowTokens.length; t++) {
-        const tok = lowTokens[t];
-        if (cmdLow === tok || argLow === tok || cmdLow.split("_").some((seg) => seg === tok)) {
-          return dec.timeSec;
-        }
-      }
+      if (lowTokens.includes(dec.cmd.toLowerCase())) return dec.timeSec;
+      if (argTime === null && lowTokens.includes(dec.arg.toLowerCase())) argTime = dec.timeSec;
     }
-    return fallbackSec;
+    return argTime ?? fallbackSec;
   }
 
   function _collectEntityCommandSets(pam, entityHint, idx) {
@@ -1156,7 +1161,7 @@ export function installPopAnimRig() {
   }
 
   function getClipCommandEvents(pam, clipName, entityHint, fpsOverride) {
-    const c = resolveClip(pam, clipName);
+    const c = resolveCommandClip(pam, clipName);
     if (!c || !Array.isArray(c.events) || !c.events.length) return [];
     const fps = fpsOverride || c.fps || (pam && pam.fps) || 30;
     const idx = _ensureEngineIndex();
@@ -1170,7 +1175,7 @@ export function installPopAnimRig() {
       if (cmdLow === "pause") continue;
       const isEntitySpecific = entityOwnCmds.has(cmdLow);
       const isPamHandler = pamHandlerCmds.has(cmdLow);
-      const isGenericAction = genericCmds.has(cmdLow) || Boolean(idx && idx.allDispatchedCommands.has(cmdLow));
+      const isGenericAction = genericCmds.has(cmdLow);
       const handlerMeta = (handlersObj && (handlersObj[dec.cmd] || handlersObj[cmdLow])) || null;
       out.push({
         frameOffset: dec.frameOffset,
@@ -1203,7 +1208,7 @@ export function installPopAnimRig() {
       if (typeof arg3 === "number") fallbackRatio = arg3;
     }
 
-    const c = resolveClip(pam, clipName);
+    const c = resolveCommandClip(pam, clipName);
     if (!c) return 0;
     const fps = fpsOverride || c.fps || (pam && pam.fps) || 30;
     const idx = _ensureEngineIndex();
@@ -1234,14 +1239,6 @@ export function installPopAnimRig() {
         for (let i = 0; i < c.events.length; i++) {
           const dec = _decodePamEvent(c.events[i], fps);
           if (dec && dec.cmd && genericCmds.has(dec.cmd.toLowerCase())) {
-            return dec.timeSec;
-          }
-        }
-      }
-      if (idx) {
-        for (let i = 0; i < c.events.length; i++) {
-          const dec = _decodePamEvent(c.events[i], fps);
-          if (dec && dec.cmd && idx.allDispatchedCommands.has(dec.cmd.toLowerCase())) {
             return dec.timeSec;
           }
         }

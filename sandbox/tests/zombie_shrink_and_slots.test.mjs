@@ -130,3 +130,24 @@ test("ZOMBIE_STATE keeps the death states the bridge relies on", () => {
     [4, 5, 6, 7, 14],
   );
 });
+
+test("a plant killed by a fire blow dies with Plant::Die's burnt effect; a bite does not", () => {
+  const { sim, z } = battle();
+  const pushed = [];
+  sim.splats = pushed;
+  sim._playSfx = () => {};
+  sim.plants = [];
+  sim.plantMap = new Map();
+  sim.deadPlantGraveyard = [];
+  const plant = (col) => ({ id: "peashooter", col, row: 1, hp: 300, maxHp: 300 });
+  const burnt = plant(3);
+  sim.plants.push(burnt);
+  sim._damagePlantFromEat(z, burnt, 1000, { burn: true, fire: true });
+  assert.equal(sim.plants.includes(burnt), false);
+  assert.equal(pushed.filter((s) => s.pam === "POPANIM_EFFECTS_PLANT_BURNT").length, 1);
+  const eaten = plant(4);
+  sim.plants.push(eaten);
+  sim._damagePlantFromEat(z, eaten, 1000);
+  assert.equal(sim.plants.includes(eaten), false);
+  assert.equal(pushed.filter((s) => s.pam === "POPANIM_EFFECTS_PLANT_BURNT").length, 1, "a bite leaves no burnt effect");
+});

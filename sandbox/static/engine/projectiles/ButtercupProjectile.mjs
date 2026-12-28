@@ -108,7 +108,7 @@ export class ButtercupProjectile extends Projectile {
         butterGi.butterConditionDuration = butterCondDur;
       } else if (useBoard.gridMap && useBoard.gridMap.has(butterId.toLowerCase()) && typeof useBoard.spawnGridItem === "function") {
         // sub_aa230c + sub_1007400 (0x1007400): spawn ButterItemName ("butter" or "plantfoodbutter") and initialize GridItemButter parameters
-        useBoard.spawnGridItem(butterId, col, targetRow);
+        useBoard.spawnGridItemChecked(butterId, col, targetRow);
         butterGi = Array.isArray(useBoard.gridItems)
           ? useBoard.gridItems.find((g) => g && g.col === col && g.row === targetRow && /butter/i.test(String(g.id || "")))
           : null;

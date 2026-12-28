@@ -6,6 +6,9 @@
  * Bound Solstice Entities: boss_plasman_spawn_wall, boss_plasman_spawn_wall_killer, bomb_spawner, rascal_imp_spawner, rascal_imp_spawner2, potionpool_setup, instant_plant_killer, boss_leafgal_convertall_dummy, boss_leafgal_convertall_transformer, tutorial_spawner, tutorial_armor1_spawner
  */
 import { ZombieGeneralBase } from "./ZombieGeneralBase.mjs";
+import { ZOMBIE_SLOT } from "../core/CppCores.mjs";
+import { timerPopAnimId, resolveTimerPamSpan, timerPamDuration, timerPamPose } from "../pam/TimerPamTimeline.mjs";
+import { nativeAnimationLoops, consumeAnimationDone } from "../zombieActions/ZombiePlayAnimationActionHandler.mjs";
 
 function resolveBoard(zombie, maybeBoard) {
   if (maybeBoard && typeof maybeBoard === "object" && Array.isArray(maybeBoard.zombies)) {
@@ -243,48 +246,103 @@ export class ZombieGeneralTreadmill extends ZombieGeneralBase {
     return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH";
   }
 
-  // ---- the mod's level clock: ZombieTimerAttack / ZombieTimerBlank (timer_attack, timer_blank, timer_blank2) ----
-  // Level data (ZOMBIEPROPERTIES ZombieTimerAttack, SECRET6 TimerTickdownAction): Actions[0] is the level's
-  // TimerTickdownAction, a ZombiePlayAnimationActionDefinition whose AnimationToPlay is "t<N>" (t450 in SECRET6 =
-  // "You have 7.5 minutes to beat this level"). POPANIM_ZOMBIE_ZOMBIE_TIMER(_MULTICOLOR) holds one single-frame clip per
-  // remaining second, t3600 .. t0, at 1 fps. TimerZeroAttackAction (ZombieDropActionDefinition, AwardDrop
-  // TimerKillPlayerDrops) drops a tutorial zombie SpawnGridXDelta -15 columns left of the lawn, which is past the
-  // zombie win line and ends the level; TimerZeroStayAction keeps "t0"; TimerDyingAction fires TimerLevelEnd.
-  // UNVERIFIED: the engine code that starts clip t<N-1> every second was not found (ZombiePlayAnimationActionHandler
-  // only plays AnimationToPlay once, 0x105aa98); the sandbox ticks from the data above. The clock stands still
-  // (ArtCenter -107 / 508 draws it at the top left; CollidePlants ignore, HitRect 0, Hitpoints 99999999).
-  cppStartLevelClock(board, action) {
-    if (this.m_clockRemaining !== undefined || action?.objclass !== "ZombiePlayAnimationActionDefinition") return false;
-    const m = /^t(\d+)$/.exec(String(action.getField("AnimationToPlay") || ""));
-    if (!m) return false;
-    this.m_clockRemaining = Number(m[1]);
-    this.m_clockTick = 0;
-    this.m_clockZero = this.m_clockRemaining === 0;
+  // TimerTickdownAction is one native play-once call (0x105aa98), not
+  // 3600 one-second play calls. Labels between it and the first STOP are
+  // ordinary frames, so the action delegate advances PhaseAfter only on STOP.
+  cppStartLevelClock(board, action, handler = null) {
+    if (action?.objclass !== "ZombiePlayAnimationActionDefinition") return false;
+    const label = String(action.getField("AnimationToPlay") || "");
+    if (!/^t\d+$/.test(label) || this._timerPamPlayback?.done === false) return false;
+    const pam = board?._getPam?.("zombie", this.assetId || this.id);
+    const popAnim = timerPopAnimId(this, pam);
+    if (!popAnim) return false;
+    const span = resolveTimerPamSpan(pam, popAnim, label);
+    // Do not release the level action using an unrelated clip's duration if the
+    // known Timer asset lacks its requested label or a STOP frame.
+    if (!span) { this._timerPamUnresolved = label; return true; }
+    delete this._timerPamUnresolved;
+    const first = this.m_clockRemaining === undefined;
+    const playback = {
+      label, span, popAnim, elapsed: 0, done: false, fired: new Set(),
+      m_loopsRemaining: nativeAnimationLoops(action),
+      handler: Number.isInteger(handler?.m_loopsRemaining) ? handler : null,
+    };
+    this._timerPamPlayback = playback;
+    this._generalActionWait = Infinity;
+    if (first) this.m_clockZero = false;
     this.speed = 0;
     this.isStationaryActor = true;
     this.eating = false;
-    this.cppPlayAnim("t" + this.m_clockRemaining, "loop");
-    if (board && typeof board._getPam === "function") board._getPam("zombie", this.id || this.assetId);
+    this._cppAnim = null;
+    this._snowiePamPlayback = null;
+    this.cppStartTimerPamOnce(playback);
     return true;
   }
 
+  cppStartTimerPamOnce(playback) {
+    playback.elapsed = 0;
+    playback.fired.clear();
+    this.ensureAnimRig?.()?.playAnim?.(playback.label, "once", 0, true);
+    this.cppSetTimerPamTime(playback, 0);
+  }
+
+  cppSetTimerPamTime(playback, elapsed) {
+    playback.elapsed = elapsed;
+    const pose = timerPamPose(playback.span, elapsed);
+    this.m_clockRemaining = pose.remaining;
+    const elapsedFrames = elapsed * playback.span.fps;
+    this.m_clockTick = (elapsedFrames - Math.floor(elapsedFrames + 1e-8)) / playback.span.fps;
+    if (Math.abs(this.m_clockTick) < 1e-8) this.m_clockTick = 0;
+    const rig = this.m_animRig;
+    if (rig?.m_curClip === playback.label) rig.m_curTime = elapsed;
+  }
+
+  cppLevelClockPose() {
+    const playback = this._timerPamPlayback;
+    return playback ? timerPamPose(playback.span, playback.elapsed) : null;
+  }
+
   cppTickLevelClock(dt) {
-    if (this.m_clockRemaining === undefined) return false;
-    if (this.m_clockZero) return true;
-    this.m_clockTick = (Number(this.m_clockTick) || 0) + Number(dt || 0);
-    while (this.m_clockTick >= 1 && !this.m_clockZero) {
-      this.m_clockTick -= 1;
-      this.m_clockRemaining -= 1;
-      if (this.m_clockRemaining > 0) {
-        this.cppPlayAnim("t" + this.m_clockRemaining, "loop");
-        continue;
+    const playback = this._timerPamPlayback;
+    if (!playback) return false;
+    if (playback.done) return true;
+    const step = Number(dt);
+    if (!Number.isFinite(step) || step < 0) return true;
+    const span = playback.span;
+    const duration = timerPamDuration(span);
+    const sum = playback.elapsed + step;
+    const next = sum >= duration - 1e-8 ? duration : sum;
+    // Process authored command frames before FRAMEFLAGS_STOP (0x1546d98).
+    // Neither supplied countdown has commands; activate/use_action lies
+    // beyond its stop. Keep the command path for installed custom PAMs.
+    for (const [index, event] of span.commands.entries()) {
+      const t = (event.frame - span.start) / span.fps;
+      if (playback.fired.has(index) || t > next + 1e-8) continue;
+      playback.fired.add(index);
+      this.cppSetTimerPamTime(playback, t);
+      if (event.command !== "PlaySample") {
+        this.cppCall?.(ZOMBIE_SLOT.onPopAnimEvent, event.command, event.args, event.frame - span.start);
+        this.m_board?._w5c_dispatchSnowiePamCommand?.(this, event.command, event.args);
       }
-      this.m_clockZero = true;
-      this.m_clockRemaining = 0;
-      this.cppPlayAnim("t0", "loop");
-      // the phase machine may now run the zero actions (TimerZeroAttack, then TimerZeroStay loops t0)
-      if (this._generalActionWait !== undefined) this._generalActionWait = 0;
+      if (this._timerPamPlayback !== playback || playback.done) return true;
     }
+    this.cppSetTimerPamTime(playback, next);
+    if (next < duration) return true;
+    // On the stop frame the native listener calls 0x105ac18 in the same
+    // update. A repeat starts once again from the selected label, with no
+    // borrowed elapsed time from the stopped animation.
+    const loops = playback.handler ?? playback;
+    if (consumeAnimationDone(loops)) {
+      this.cppStartTimerPamOnce(playback);
+      return true;
+    }
+    playback.done = true;
+    this.m_clockZero = true;
+    this._generalActionWait = 0;
     return true;
+  }
+
+  cppCancelLevelClock() {
+    if (this._timerPamPlayback) this._timerPamPlayback.done = true;
   }
 }

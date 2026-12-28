@@ -89,12 +89,11 @@ which are genuinely absent instead of simulating invented gameplay.
 
 ### Only remaining verification limits (not claimed as complete implementation)
 
-- **Missing input assets:** Timer Attack/Blank uses ZombieGeneralTreadmill
-  with `POPANIM_ZOMBIE_ZOMBIE_TIMER` / `_MULTICOLOR`. The actual PAM command
-  data is not in PACKAGES, the uploaded JSON files, or the repository tree;
-  t<N> behavior cannot be claimed native without the PAMs. FutureClone/Shift
-  lack actual native classes in every supplied library, so they are now
-  explicitly unsupported in battle rather than guessed.
+- **Missing native classes:** FutureClone/Shift lack actual native classes in
+  every supplied library, so they are explicitly unsupported in battle rather
+  than guessed. The missing Timer PAM input has now been supplied; see the
+  separate Timer trace below. Other specialized PAMs still require per-rig
+  native timing/command verification.
 - **Terrain / Whack:** enum0/4 have no located ordinary-gameplay writer in
   the supplied binary; explicitly saved tile enum values are preserved.
   Native live handle order and initial reservation are now ported, but a
@@ -115,6 +114,48 @@ which are genuinely absent instead of simulating invented gameplay.
   Other runtime-specific state/armor/death behavior and PAM timing still
   require the original animation assets and native executable comparisons.
   No blanket CPP switch or guessed return for a complex virtual.
+
+
+### Timer PAM follow-up (verified original input)
+
+Both original PAM v6 files supplied in `IMAGES.rar` parse through the final
+byte (760,504 / 760,224 bytes). Root header and main timeline rate are both
+1 fps, work area [0,3613] with 3,614 frames. The 3,601 timer labels are
+`t3600` at frame 9 through `t0` at frame 3609, **not separate native plays**.
+Normal Timer first STOP is frame 3609; multicolor first STOP is frame 3610,
+with no scene changes from frame 3609. All earlier timer labels have no
+STOP. The only main command is `use_action` on activate frame 3613; no
+countdown or sub-sprite commands exist. Neither animation is bundled here.
+
+Native PlayAnimationActionHandler `0x105a990` reads `AnimationLoops`
+(definition +0x70, default 0) then `0x105aa98` plays `AnimationToPlay`
+(+0x58) in mode 0 through rig v39, with `onAnimationDone`. Callback
+`0x105ac18` decrements repeats and replays the selected label if the result
+is nonnegative; otherwise `0x1485fec` finishes the action. Native PopAnim
+`0x7491d0` → `0x1546f3c` → `0x1546b60` advances the current absolute frame,
+then `0x1546d98` processes commands and `0x1546df8` reads FRAMEFLAGS_STOP.
+`0x1546e18` clears playing, `0x1546e44` dispatches the listener **in that
+same update**. The sandbox now tracks that stop-bounded frame span rather
+than relaunching a t-label per second or using invented MinDuration waits.
+Installed PAM label/stop metadata takes precedence; the headless fallback
+is the verified compact timeline for these two identified resources only.
+`m_clockZero` means the STOP/loop completion, not merely display of t0, so
+a multicolor actor releases the zero drop one second after 0:00 appears.
+The HUD draws the actual current frame including unlabeled STOP 3610.
+
+PACKAGES identifies `timer_attack` / `timer_blank2` as multicolor, and
+`timer_blank` as normal. SECRET6 contains two definitions of the same
+`TimerTickdownAction` alias (t450 and t495); for whichever entry the
+resolver selects, its multicolor duration is 451 or 496 seconds from the
+action's play start. Existing sandbox `localByAlias` and `localObjectsByAlias`
+are first-wins and select t450; native duplicate alias precedence remains
+unverified, so we do not assert which entry the APK resolves. No change to duplicate alias precedence or
+existing editor HUD placement / off-lawn drop adaptation is claimed by
+this timer-specific patch. Re-run original input verification with:
+
+```sh
+python sandbox/verify_timer_pam.py /path/to/ZOMBIE_TIMER.PAM /path/to/ZOMBIE_TIMER_MULTICOLOR.PAM
+```
 
 
 ## Verification
@@ -153,3 +194,8 @@ package fixtures: **6/6**, S18 meter 10,000 damage on frame 42 at RNG extremes
 in both modes (native ground contact), LC19 correct Primal projectile class,
 signed -500 Z and +1000 Y launch velocity in both modes. This verifies the
 implemented branches and actual-data launch/impact, not a full APK recording.
+
+Timer PAM follow-up: **377/377** repository Node tests passed (7 additional
+regressions over PR #22), both default and CPP headless smoke checks clean;
+20/20 Timer / Clear Zombies targeted tests and 12/12 real-PAM span comparisons
+(loaded metadata versus verified headless timing and display pose).

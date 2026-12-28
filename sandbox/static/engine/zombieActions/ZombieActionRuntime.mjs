@@ -1582,8 +1582,14 @@ export function installZombieActionRuntime() {
           actState.handler?.updateAction?.(this, z, 0, actState);
         }
         const animName = def.getField("AnimationToPlay");
-        if (oc === "ZombiePlayAnimationActionDefinition" && z.isGeneralActor && z.actionPhase === "Entering") {
-          z.cppStartLevelClock?.(this, def);
+        if (oc === "ZombiePlayAnimationActionDefinition" && z.isGeneralActor &&
+            (z.actionPhase === "Entering" || z.m_clockRemaining !== undefined) &&
+            z.cppStartLevelClock?.(this, def, actState.handler)) {
+          // Native handler 0x105aa98 plays once from the label until the PAM
+          // STOP; 0x105ac18 only completes after the configured repeats.
+          z._deferredPhaseAdvance = advancePhase;
+          z._generalActionWait = Infinity;
+          return true;
         }
         // Without MinDuration a play-animation action lasts its clip (PharaohDOTEnd plays the 29-frame die)
         let animDur = 0;
@@ -1609,7 +1615,7 @@ export function installZombieActionRuntime() {
           // The actor stays in this phase for the whole action and only then moves to PhaseAfter (PharaohDOTDuration
           // burns 11 s in Entering before PharaohDOTEnd plays die and destroys it); _h3_stepZombieActions applies it
           z._deferredPhaseAdvance = advancePhase;
-          z._generalActionWait = z.m_clockRemaining !== undefined && !z.m_clockZero ? Infinity : dur;
+          z._generalActionWait = dur;
         } else {
           advancePhase();
         }
@@ -1918,6 +1924,7 @@ export function installZombieActionRuntime() {
       z._b06SpawnRunner = null;
       z._deferredPhaseAdvance = null;
       z._nativeActionHistory = null;
+      z.cppCancelLevelClock?.();
       z._generalActionWait = 0;
       z._activeWalkAction = null;
       z._pendingWindupAction = null;
@@ -2170,6 +2177,9 @@ export function installZombieActionRuntime() {
       const pam = this._getPam("zombie", z.assetId || z.id);
       if (!pam || !pam.clips) return false;
       if (z._snowiePamPlayback) return this._w5c_stepSnowiePamPlayback(z, pam, dt);
+      // Timer playback already dispatches crossed commands until the native
+      // STOP; never replay them from a visual label or from the held STOP pose.
+      if (z._timerPamPlayback) return false;
       // cppAdvanceAnim delivers original native and Snowie commands together;
       // do not replay that authored timeline from the renderer's clock.
       if (z._cppAnim) return false;

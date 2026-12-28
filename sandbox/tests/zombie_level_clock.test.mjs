@@ -3,8 +3,8 @@ import test from "node:test";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-// The mod's level clock (ZombieTimerAttack): clip t<N> from the level's TimerTickdownAction, one tick per second,
-// and at t0 the zero action drops a tutorial zombie 15 columns left of the lawn (TimerKillPlayerDrops).
+// The mod's level clock (ZombieTimerAttack): one native play-once from the level's TimerTickdownAction.
+// After the first authored STOP the zero action drops a tutorial zombie 15 columns left of the lawn (TimerKillPlayerDrops).
 const noop = () => {};
 const ctx = new Proxy({}, { get: () => noop });
 const el = () => ({ width: 1366, height: 768, style: {}, getContext: () => ctx, classList: { add: noop, remove: noop }, addEventListener: noop, removeEventListener: noop, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1366, height: 768 }), querySelectorAll: () => [], querySelector: () => null });
@@ -22,24 +22,25 @@ const boot = await import(pathToFileURL(path.resolve("sandbox/static/engine/Sols
 boot.bootSolsticeEngine();
 const Reg = globalThis.PvZ2Apk.RtClassRegistry;
 
-function clock(limit) {
+function clock(limit, multicolor = false, loops = 0, pam = null) {
   const spawned = [];
   const clips = [];
   const z = Reg.construct("ZombieGeneralTreadmill");
+  z.popAnim = "POPANIM_ZOMBIE_ZOMBIE_TIMER" + (multicolor ? "_MULTICOLOR" : "");
   z.ensureAnimRig = () => (z.m_animRig ||= { playAnim: (clip) => clips.push(clip) });
   z.m_board = {
-    time: 0, LAWN_X: 457, CELL_W: 98.304, _getPam: () => null,
+    time: 0, LAWN_X: 457, CELL_W: 98.304, _getPam: () => pam,
     zombieMap: new Map([["tutorial", {}]]),
     spawnZombie: (id, row, x) => spawned.push({ id, row, x }),
   };
   z.row = 3;
   z.x = 505;
   z._generalActionWait = Infinity;
-  const action = { objclass: "ZombiePlayAnimationActionDefinition", getField: key => key === "AnimationToPlay" ? "t" + limit : undefined };
+  const action = { objclass: "ZombiePlayAnimationActionDefinition", getField: key => key === "AnimationToPlay" ? "t" + limit : key === "AnimationLoops" ? loops : undefined };
   return { z, spawned, clips, action };
 }
 
-test("the level clock plays one clip per remaining second and releases the level action once at zero", () => {
+test("the normal Timer traverses labels without replaying the rig and releases the action at its STOP", () => {
   const { z, spawned, clips, action } = clock(3);
   assert.equal(z.cppTickLevelClock(1), false);
   assert.equal(z.cppStartLevelClock(z.m_board, action), true);
@@ -48,13 +49,88 @@ test("the level clock plays one clip per remaining second and releases the level
   for (let i = 0; i < 11; i++) z.cppTickLevelClock(0.25);
   assert.equal(z.m_clockRemaining, 0);
   assert.equal(z.m_clockZero, true);
-  assert.deepEqual(clips, ["t3", "t2", "t1", "t0"]);
+  assert.deepEqual(clips, ["t3"]);
+  assert.deepEqual(z.cppLevelClockPose(), { frame: 3609, label: "t0", remaining: 0, time: 0 });
   assert.equal(z._generalActionWait, 0);
   assert.equal(spawned.length, 0, "the timer itself must not duplicate the level drop");
   z._generalActionWait = 7;
   z.cppTickLevelClock(5);
   assert.equal(z._generalActionWait, 7);
   assert.equal(z.m_clockRemaining, 0);
+});
+
+test("multicolor Timer shows zero for a full second before completing on unlabeled frame 3610", () => {
+  const { z, clips, action } = clock(3, true);
+  assert.equal(z.cppStartLevelClock(z.m_board, action), true);
+  z.cppTickLevelClock(2.99);
+  assert.equal(z.m_clockRemaining, 1);
+  z.cppTickLevelClock(0.01);
+  assert.equal(z.m_clockRemaining, 0);
+  assert.equal(z.m_clockZero, false);
+  assert.deepEqual(z.cppLevelClockPose(), { frame: 3609, label: "t0", remaining: 0, time: 0 });
+  assert.equal(z._generalActionWait, Infinity);
+  z.cppTickLevelClock(0.99);
+  assert.equal(z.m_clockZero, false);
+  z.cppTickLevelClock(0.01);
+  assert.equal(z.m_clockZero, true);
+  assert.equal(z._generalActionWait, 0);
+  assert.deepEqual(z.cppLevelClockPose(), { frame: 3610, label: "t0", remaining: 0, time: 1 });
+  assert.deepEqual(clips, ["t3"]);
+});
+
+test("provided PAM metadata controls playback and authored stop commands precede the callback", () => {
+  const pam = { fps: 2, mainSpriteFps: 2, frameCount: 21, labels: [[5, "t3"], [8, "t2"], [11, "t1"], [15, "t0"], [19, "activate"]],
+    stopFrames: [17, 20], frameCommands: { 17: [["custom_at_stop", "payload"]], 20: [["use_action", ""]] } };
+  const { z, clips, action } = clock(3, true, 0, pam);
+  const events = [];
+  z.cppCall = (_slot, command, args, frame) => events.push([command, args, frame, z._generalActionWait]);
+  z.cppStartLevelClock(z.m_board, action);
+  z.cppTickLevelClock(1.5);
+  assert.equal(z.m_clockRemaining, 2);
+  z.cppTickLevelClock(4.5);
+  assert.equal(z.m_clockZero, true);
+  assert.deepEqual(events, [["custom_at_stop", "payload", 12, Infinity]]);
+  assert.deepEqual(z.cppLevelClockPose(), { frame: 17, label: "t0", remaining: 0, time: 1 });
+  assert.deepEqual(clips, ["t3"]);
+});
+
+test("AnimationLoops is the native number of additional complete plays, not per-label loops", () => {
+  const { z, clips, action } = clock(1, true, 1);
+  assert.ok(z.cppStartLevelClock(z.m_board, action));
+  z.cppTickLevelClock(2);
+  assert.equal(z.m_clockRemaining, 1);
+  assert.equal(z.m_clockZero, false);
+  assert.equal(z._generalActionWait, Infinity);
+  assert.deepEqual(clips, ["t1", "t1"]);
+  z.cppTickLevelClock(2);
+  assert.equal(z.m_clockZero, true);
+  assert.equal(z._generalActionWait, 0);
+});
+
+test("a requested t<N> must identify the real Timer PAM and an existing entry label", () => {
+  const a = clock(2);
+  a.z.popAnim = "POPANIM_ZOMBIE_ZOMBIE_DUMMY";
+  assert.equal(a.z.cppStartLevelClock(a.z.m_board, a.action), false);
+  const b = clock(3601);
+  assert.equal(b.z.cppStartLevelClock(b.z.m_board, b.action), true);
+  assert.equal(b.z._timerPamUnresolved, "t3601");
+  assert.equal(b.z.m_clockRemaining, undefined);
+  assert.deepEqual(b.clips, []);
+  const c = clock(2, true, 0, { fps: 1, labels: [[10, "t3"]], stopFrames: [11] });
+  assert.equal(c.z.cppStartLevelClock(c.z.m_board, c.action), true);
+  assert.equal(c.z._timerPamUnresolved, "t2");
+});
+
+test("both actual S-6 action entry labels obey multicolor's STOP at 3610", () => {
+  for (const limit of [450, 495]) {
+    const { z, action } = clock(limit, true);
+    z.cppStartLevelClock(z.m_board, action);
+    z.cppTickLevelClock(limit);
+    assert.equal(z.m_clockRemaining, 0);
+    assert.equal(z.m_clockZero, false);
+    z.cppTickLevelClock(1);
+    assert.equal(z.m_clockZero, true);
+  }
 });
 
 test("the zero action can drop beyond the house while ordinary drops stay on the lawn", () => {

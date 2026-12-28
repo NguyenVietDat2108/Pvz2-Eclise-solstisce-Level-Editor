@@ -565,6 +565,21 @@ def _build(doc):
             seen.add(e["obj"])
             conts.append(["objects", e["obj"], "objdata", rk])
             items.extend(_list_items(L, ctx, e["obj"], L.od(e["obj"]), rk, spec))
+        # a shared module of the level (RTID(Name@LevelModules), e.g. Secret6's TimerAttackModule) places its own
+        # items: they belong to the module, so they are read-only here and the editor never writes them into the level
+        for e in L.modules:
+            if e["obj"] is not None or not e["external"] or cls not in e["chain"]:
+                continue
+            od = L.entry_od(e)
+            seq = od.get(rk) if isinstance(od, dict) else None
+            if not isinstance(seq, list):
+                continue
+            for k, el in enumerate(seq):
+                it = spec.decode(el)
+                it["_ref"] = {"id": (e["alias"] or "") + "@" + LEVELMODULES_PACKAGE, "alias": e["alias"], "objclass": e["objclass"],
+                               "path": ["objects", e["alias"], "objdata", rk, k], "external": True}
+                it["readOnly"] = True
+                items.append(it)
         lawn[vk] = items
         ctx.containers[spec.name] = conts
 
@@ -1076,6 +1091,8 @@ class _Compiler(object):
         order = list(conts)
         home = [conts[0]] if conts else []
         for it in items:
+            if isinstance(it, dict) and isinstance(it.get("_ref"), dict) and it["_ref"].get("external"):
+                continue  # placed by a shared LevelModules object, never written into this level
             hit = self.ctx.elems.get(_rid(it))
             cont = tuple(hit[1][:-1]) if (hit is not None and hit[2] == spec.name) else None
             if cont not in targets:

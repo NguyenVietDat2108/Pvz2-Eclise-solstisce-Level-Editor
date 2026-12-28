@@ -1431,7 +1431,7 @@ export function installBoard() {
       for (let i = 0; i < rawActs.length; i++) {
         const ra = rawActs[i];
         const actId = ra && ra.id ? ra.id : this._h1_resolveRtidAlias(ra);
-        const actObj = (actId && zombieActionsMap && zombieActionsMap[actId]) || null;
+        const actObj = (actId && zombieActionsMap && zombieActionsMap[actId]) || (actId && this._levelZombieActions && this._levelZombieActions[actId]) || null;
         if (actObj) resolvedActions.push(actObj);
       }
 
@@ -2077,6 +2077,7 @@ export function installBoard() {
           moduleObb: modObb,
           isTideStage: this._h1_hasChainClass(stg.classChain, "BeachStageProperties"),
           isPirateStage: this._h1_hasChainClass(stg.classChain, "PirateStageProperties"),
+          isDarkStage: this._h1_hasChainClass(stg.classChain, "DarkStageProperties") || this._h1_hasChainClass(stg.classChain, "DarkStage"),
           mowerPopAnim: (stg && stg.mowerPopAnim) ?? modObb.MowerPopAnim ?? null,
           mower: (stg && (stg.mower ?? stg.mowerProps)) ?? modObb.LawnMower ?? modObb.MowerProps ?? null,
           plantsWhichCannotBePlantedOnPlanks: rawPlankSpec,
@@ -2582,6 +2583,7 @@ export function installBoard() {
 
     _h1_buildSimStateView(rawState) {
       // Reset per-level overlay maps cleanly back to immutable catalog bases
+      this._levelZombieActions = Object.create(null);
       this.zombieMap = new Map(this._baseZombieMap);
       this.gridMap = new Map(this._baseGridMap);
       _sharedActiveGridMap = this.gridMap;
@@ -2716,10 +2718,24 @@ export function installBoard() {
         return out;
       };
 
+      // zombie actions the level defines itself (RTID(Name@CurrentLevel)): the same entry shape as a catalog action
+      for (const [al, o] of localByAlias) {
+        const ocA = String((o && o.objclass) || "");
+        if (!/ActionDefinition$/.test(ocA) || !al) continue;
+        const aliasesA = Array.isArray(o.aliases) ? o.aliases : [al];
+        this._levelZombieActions[al] = {
+          id: al, aliases: aliasesA, objclass: ocA,
+          classChain: [ocA, "ZombieActionDefinition", "PropertySheetBase", "GameObject", "RtObject"],
+          refs: [], _src: {}, obb: { aliases: aliasesA, objclass: ocA, objdata: o.objdata || {} },
+        };
+      }
+      const actionsWithLevel = Object.assign(Object.create(null), zombieActionsRaw, this._levelZombieActions);
+      const usesLevelAction = (z) => Array.isArray(z && z.actions) && z.actions.some((a) => a && a.id && a.domain === "CurrentLevel" && this._levelZombieActions[a.id]);
       for (const [zKey, baseZ] of this._baseZombieMap.entries()) {
         const basePropRef = this._h1_parseRtid(baseZ && baseZ.properties);
-        if (basePropRef && (basePropRef.domain === "CurrentLevel" || basePropRef.domain === ".")) {
-          const pObj = resolveZombiePropsObj(baseZ.properties);
+        const levelProps = basePropRef && (basePropRef.domain === "CurrentLevel" || basePropRef.domain === ".") ? resolveZombiePropsObj(baseZ.properties) : null;
+        if (levelProps || usesLevelAction(baseZ)) {
+          const pObj = levelProps || (baseZ.obb && baseZ.obb.props) || null;
           if (pObj && pObj.objdata) {
             const pod = pObj.objdata;
             const cDef = this._h1_copyWithoutSrc(classDefaults[pObj.objclass] || {});
@@ -2738,9 +2754,13 @@ export function installBoard() {
               isSpawnedFlying: Boolean(merged.IsSpawnedFlying ?? baseZ.isSpawnedFlying),
               armors: buildArmorsFromProps(pod),
               obb: { ...(baseZ.obb || {}), props: pObj },
-            }, classDefaults, this.levelCustomArmorMap, zombieActionsRaw, this._extraZombieMap);
+            }, classDefaults, this.levelCustomArmorMap, actionsWithLevel, this._extraZombieMap);
             this.zombieMap.set(zKey, overlaid);
-          }
+            for (let ai = 0; ai < (Array.isArray(baseZ.aliases) ? baseZ.aliases.length : 0); ai++) {
+              const alK = String(baseZ.aliases[ai] || "").toLowerCase();
+              if (alK && !this.zombieMap.has(alK)) this.zombieMap.set(alK, overlaid);
+            }
+            }
         }
       }
 
@@ -3174,7 +3194,31 @@ export function installBoard() {
         lawn.mold = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
       }
 
+      // Level modules the level only references (RTID(Name@LevelModules), e.g. SECRET6 TimerAttackModule) may place
+      // grid items of their own (InitialGridItemProperties at LevelModules level). A state built before the codec
+      // imported them lacks those, so they are taken from the catalog's copy of the module here.
       const gridItems = Array.isArray(lawn.gridItems) ? [...lawn.gridItems] : [];
+      try {
+        const lvlObjs = (simState.source && Array.isArray(simState.source.objects)) ? simState.source.objects : [];
+        const lvlDef = lvlObjs.find((o) => o && o.objclass === "LevelDefinition");
+        const moduleRefs = (lvlDef && lvlDef.objdata && Array.isArray(lvlDef.objdata.Modules)) ? lvlDef.objdata.Modules : [];
+        const levelModules = (this.catalog && this.catalog.levelModules) || {};
+        for (const ref of moduleRefs) {
+          const parsed = typeof this._h1_parseRtid === "function" ? this._h1_parseRtid(ref) : null;
+          if (!parsed || parsed.domain !== "LevelModules" || !parsed.alias) continue;
+          const mod = levelModules[parsed.alias] || levelModules[String(parsed.alias).toLowerCase()];
+          const modOd = mod && mod.obb && mod.obb.objdata;
+          if (!mod || mod.objclass !== "InitialGridItemProperties" || !Array.isArray(modOd && modOd.InitialGridItemPlacements)) continue;
+          for (const pl of modOd.InitialGridItemPlacements) {
+            if (!pl || !pl.TypeName) continue;
+            const typeName = String(pl.TypeName);
+            const alias = typeName.includes("@") ? this._h1_parseRtid(pl.TypeName) : null;
+            const gid = alias ? alias.alias : typeName.replace(/^RTID\((.*)\)$/, "$1").split("@")[0];
+            if (gridItems.some((g) => g && String(g.id).toLowerCase() === String(gid).toLowerCase() && Number(g.col) === Number(pl.GridX) && Number(g.row) === Number(pl.GridY))) continue;
+            gridItems.push({ col: Number(pl.GridX), row: Number(pl.GridY), id: gid, readOnly: true, external: true });
+          }
+        }
+      } catch (_e) { /* the level's own list stays as the state built it */ }
       const onLawnGridItems = [];
       const offLawnSimGrids = Array.isArray(lawn.offLawnSimGrids) ? [...lawn.offLawnSimGrids] : [];
       for (let i = 0; i < gridItems.length; i++) {

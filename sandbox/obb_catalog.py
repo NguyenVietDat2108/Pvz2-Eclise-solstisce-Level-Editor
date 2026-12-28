@@ -802,7 +802,9 @@ def _zombies(ctx, strings, fmt_objs, name_stats, armor_by_index):
                             if key in a["_src"]:
                                 av["_src"][key] = a["_src"][key]
                     e["armors"].append(av)
-                elif r["targetFile"] == F_ZOMBIEACTIONS:
+                elif r["targetFile"] == F_ZOMBIEACTIONS or r["domain"] == "CurrentLevel":
+                    # an action the level defines itself (RTID(Name@CurrentLevel), e.g. SECRET6 TimerTickdownAction): the
+                    # board resolves it from the level's own objects
                     e["actions"].append({"id": r["alias"], "path": r["path"], "domain": r["domain"], "target": r["target"]})
         else:
             e["propsClassChain"] = None

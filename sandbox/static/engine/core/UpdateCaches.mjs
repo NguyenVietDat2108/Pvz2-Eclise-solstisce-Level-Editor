@@ -11,7 +11,8 @@ import { boardToScreenX as boardToScreenXFromCoordinates } from "./BoardCoordina
 export function ensureUpdateCaches(sim) {
   const cat = sim.catalog || {};
   const rigsRoot = globalThis.APK_COMPILED_RIGS || {};
-  if (sim._h4Cache && sim._h4Cache.catRef === cat && sim._h4Cache.rigsRef === rigsRoot) {
+  if (sim._h4Cache && sim._h4Cache.catRef === cat && sim._h4Cache.rigsRef === rigsRoot &&
+      sim._h4Cache.levelActionsRef === sim._levelZombieActions) {
     return sim._h4Cache;
   }
 
@@ -122,6 +123,22 @@ export function ensureUpdateCaches(sim) {
         const merged = { ...cd, ...od };
         delete merged._src;
         const rec = { objclass: cz.objclass || "", classChain: cz.classChain || [], fields: merged, aliases: cz.aliases || [al] };
+        zaByAlias.set(al, rec);
+        zaByAlias.set(al.toLowerCase(), rec);
+      }
+    }
+  }
+  // zombie actions the level defines itself (RTID(Name@CurrentLevel)), built by Board.resetWithState
+  if (sim._levelZombieActions && Object(sim._levelZombieActions) === sim._levelZombieActions) {
+    for (const [al, cz] of Object.entries(sim._levelZombieActions)) {
+      // the level's own definition wins over the package default of the same alias (TimerTickdownAction: t450 in
+      // SECRET6 against ZOMBIEACTIONS.json t30)
+      if (cz && cz.objclass) {
+        const od = (cz.obb && cz.obb.objdata) || {};
+        const cd = classDefaults[cz.objclass] || {};
+        const merged = { ...cd, ...od };
+        delete merged._src;
+        const rec = { objclass: cz.objclass, classChain: cz.classChain || [], fields: merged, aliases: cz.aliases || [al] };
         zaByAlias.set(al, rec);
         zaByAlias.set(al.toLowerCase(), rec);
       }
@@ -550,6 +567,7 @@ export function ensureUpdateCaches(sim) {
     speedCondGroups,
     catRef: cat,
     rigsRef: rigsRoot,
+    levelActionsRef: sim._levelZombieActions,
     classDefaults,
     board: {
       gridOriginX,
@@ -602,7 +620,7 @@ export function boardToScreenXFromSim(sim, boardX) {
 }
 
 export function getZombieWinConfig(sim) {
-  const { BOARD_TO_PX, LOSE_LINE_X } = syncSharedViewport();
+  const { BOARD_TO_PX, LAWN_X } = syncSharedViewport();
   const c = ensureUpdateCaches(sim).board;
   let levelWinBoardX = c.winPosX;
   let zombieDiesInstead = false;
@@ -645,7 +663,8 @@ export function getZombieWinConfig(sim) {
       }
     }
   }
-  const screenX = LOSE_LINE_X + (levelWinBoardX - c.winPosX) * BOARD_TO_PX;
+  // ZombiesAteYourBrainsModule 0x1436a70 compares position.x - 200 with ZombieWinPositionX.
+  const screenX = LAWN_X + levelWinBoardX * BOARD_TO_PX;
   return { screenX, zombieDiesInstead };
 }
 

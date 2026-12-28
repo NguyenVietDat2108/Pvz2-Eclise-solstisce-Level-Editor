@@ -89,6 +89,29 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
     }
   }
 
+  // GridItemGravestoneZombieTimeSpawner placed off the lawn: LEVELMODULES TimerAttackModule / TimerBlankModule put
+  // timer_attack_spawner at (0, 11). GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c -> 0x143f278) waits
+  // MinInitialSpawnWaitSeconds (0), creates ZombieTypeName on its own row, then waits MinSpawnWaitSeconds again
+  // (99999999 here: once). Off-lawn grid items stay out of sim.gridItems, so the spawner is stepped here.
+  for (const og of sim.offLawnSimGrids || []) {
+    if (!og || og._timeSpawnerDone) continue;
+    const ogm = getGridMeta(sim, og);
+    if (!ogm || !hasExact(ogm.classChain, 'GridItemGravestoneZombieTimeSpawner')) continue;
+    const ogProps = ogm.props || {};
+    og.timer = (Number(og.timer) || 0) + dt;
+    if (og._nextTimeSpawn == null) {
+      og._nextTimeSpawn = sampleRangeVal({ Min: ogProps.MinInitialSpawnWaitSeconds ?? 10, Max: ogProps.MaxInitialSpawnWaitSeconds ?? 12 }, 10);
+    }
+    if (og.timer < og._nextTimeSpawn) continue;
+    og.timer = 0;
+    og._nextTimeSpawn = sampleRangeVal({ Min: ogProps.MinSpawnWaitSeconds ?? 5, Max: ogProps.MaxSpawnWaitSeconds ?? 7 }, 6);
+    const ogZid = String(ogProps.ZombieTypeName || '').toLowerCase();
+    if (ogZid && sim.zombieMap.has(ogZid)) {
+      sim.spawnZombie(ogZid, og.row, LAWN_X + (clamp(og.col, 0, 8) + 0.5) * CELL_W, false, { allowOffLawnRow: true });
+    }
+    if (og._nextTimeSpawn >= 9000) og._timeSpawnerDone = true;
+  }
+
   for (let i = sim.gridItems.length - 1; i >= 0; i--) {
     const g = sim.gridItems[i];
     if (!g) continue;

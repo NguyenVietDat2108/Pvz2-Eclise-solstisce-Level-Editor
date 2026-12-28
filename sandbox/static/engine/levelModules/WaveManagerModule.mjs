@@ -611,6 +611,8 @@ export function installWaveManagerModule() {
         const wantedSet = new Set(wantedGrids);
 
         const matchingOnLawn = this.gridItems.filter((g) => {
+          // Destruction animations can outlive the grid item that supplied the spawn position.
+          if (!g || g._dying || g._r4DestructionHandled || (g.hp <= 0 && g.maxHp > 0)) return false;
           const gl = String(g.id || "").toLowerCase();
           if (wantedSet.size > 0) return wantedSet.has(gl);
           const gCat = this.gridMap.get(gl);

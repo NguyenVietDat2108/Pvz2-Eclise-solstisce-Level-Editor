@@ -4065,7 +4065,8 @@ export function installZombieRuntime() {
       }
       if (tracker && condEnumVal === 23) return this._hypnotizeZombie(z, 1, dur);
       const filter = tracker && conditionFilter(z, this, condEnumVal, dur, cLow, opts);
-      if (!tracker && typeof z.vfunc_71_OnConditionApplied === "function") {
+      // The cannon handler is a notification (name, duration), not a (board, id) veto.
+      if (!tracker && !z.isCannon && typeof z.vfunc_71_OnConditionApplied === "function") {
         if (z.vfunc_71_OnConditionApplied(this, condEnumVal, dur, cLow, opts) === false) {
           return;
         }
@@ -4339,6 +4340,7 @@ export function installZombieRuntime() {
           }
         }
       }
+      if (!tracker && z.isCannon) z.onConditionApplied?.(cLow, dur);
       // C++ class cores (?engine=cpp): sub_c4987c @ 0xc4987c calls the class vfunc_71 once the condition is stored
       if (tracker && !filter && !z.isTorch && !z.isFireBreather && !z.isCamel && !z.isProspector && !z.isHamsterBall && !z.isBarrelAir) {
         if (z.isBull || z.isPiano) z.onConditionApplied?.(this, condEnumVal, dur);

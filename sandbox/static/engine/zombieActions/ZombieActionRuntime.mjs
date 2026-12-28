@@ -659,7 +659,9 @@ export function installZombieActionRuntime() {
     _h3_initZombieActions(z, zSpec, fromStreet) {
       const compiledList = [];
       for (const aRef of zSpec.actionsSrc || []) {
-        const def = this._h3_resolveActionDef(aRef && (aRef.id || aRef));
+        // Keep the RTID domain. A package action may have the same alias as the level action.
+        const ref = aRef?.domain === "CurrentLevel" ? `RTID(${aRef.id}@CurrentLevel)` : (aRef?.id || aRef);
+        const def = this._h3_resolveActionDef(ref);
         if (!def) continue;
         const defCls = def && def.objclass ? (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && window.PvZ2Apk.RtClassRegistry.construct(def.objclass)) : null;
         const handlerInst = (defCls && typeof defCls.createActionHandler === "function") ? defCls.createActionHandler() : null;
@@ -1068,7 +1070,8 @@ export function installZombieActionRuntime() {
           for (let k = 0; k < cnt; k++) {
             const dstRow = clamp(baseRow + Math.round(spawnDy + tossDy), 0, ROWS - 1);
             const rawStartX = z.x + spawnDx * CELL_W - (spawnDx === 0 && cnt > 1 ? k * 14 : 0);
-            const sx = clamp(rawStartX, LAWN_X + 12, LAWN_X + COLS * CELL_W + 32);
+            // TimerKillPlayerDrops deliberately places the attacker beyond the house.
+            const sx = z.m_clockZero && spawnDx < 0 ? rawStartX : clamp(rawStartX, LAWN_X + 12, LAWN_X + COLS * CELL_W + 32);
             let overrides = null;
             if (tossDur > 0 && (tossDx !== 0 || tossApex > 0)) {
               const ex = clamp(sx + tossDx * CELL_W, LAWN_X + 16, LAWN_X + (COLS - 0.35) * CELL_W);
@@ -1810,6 +1813,9 @@ export function installZombieActionRuntime() {
           actState.handler?.updateAction?.(this, z, 0, actState);
         }
         const animName = def.getField("AnimationToPlay");
+        if (oc === "ZombiePlayAnimationActionDefinition" && z.isGeneralActor && z.actionPhase === "Entering") {
+          z.cppStartLevelClock?.(this, def);
+        }
         // Without MinDuration a play-animation action lasts its clip (PharaohDOTEnd plays the 29-frame die)
         let animDur = 0;
         if (animName && def.getField("MinDuration") === undefined) {
@@ -1834,7 +1840,7 @@ export function installZombieActionRuntime() {
           // The actor stays in this phase for the whole action and only then moves to PhaseAfter (PharaohDOTDuration
           // burns 11 s in Entering before PharaohDOTEnd plays die and destroys it); _h3_stepZombieActions applies it
           z._deferredPhaseAdvance = advancePhase;
-          z._generalActionWait = dur;
+          z._generalActionWait = z.m_clockRemaining !== undefined && !z.m_clockZero ? Infinity : dur;
         } else {
           advancePhase();
         }

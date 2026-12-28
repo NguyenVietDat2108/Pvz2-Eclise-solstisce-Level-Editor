@@ -6,7 +6,8 @@
  * libSnowie override: helper sub_9dbce4 -> libSnowie sub_9d714 @ 0x9d714 (ActionEventSubSystem clip override check before orig_pvz2_0x9dbce4).
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
+import { gridToBoardX, gridToBoardY } from "./GridItem.mjs";
+import { resolveZombieCondition, zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 
 const PLANTING_RESTRICTION_ZOMBIE_POTION = 37;
@@ -26,41 +27,34 @@ function getPotionProps(self) {
   return self.props || (self.catalogRecord && self.catalogRecord.propsMerged) || {};
 }
 
-function hasMaxEffectStack(self, zombie) {
-  const props = getPotionProps(self);
-  const stacks = Array.isArray(props.EffectStacks) ? props.EffectStacks : [];
-  if (!zombie || stacks.length === 0) return false;
-  const maxCond = String(stacks[stacks.length - 1] || "");
-  if (!maxCond) return false;
-  if (zombie._r4PotionStageByKey) {
-    const famKey = String(stacks[0] || self.id || "").toLowerCase();
-    const curStage = zombie._r4PotionStageByKey[famKey];
-    if (typeof curStage === "number" && curStage >= stacks.length - 1) return true;
-  }
-  if (zombie.speedCondTimers && zombie.speedCondTimers[maxCond] > 0) return true;
-  if (zombie.conditions && zombie.conditions[maxCond]) return true;
-  return false;
-}
-
-function applyNextPotionStack(self, zombie, board) {
-  const props = getPotionProps(self);
-  const stacks = Array.isArray(props.EffectStacks) ? props.EffectStacks : [];
-  if (!zombie || stacks.length === 0) return null;
-  if (!zombie._r4PotionStageByKey) zombie._r4PotionStageByKey = {};
-  const famKey = String(stacks[0] || self.id || "").toLowerCase();
-  const prevStage = typeof zombie._r4PotionStageByKey[famKey] === "number" ? zombie._r4PotionStageByKey[famKey] : -1;
-  const nextStage = Math.min(stacks.length - 1, prevStage + 1);
-  zombie._r4PotionStageByKey[famKey] = nextStage;
-  zombie._potionStackIdx = nextStage;
-  const condName = String(stacks[nextStage] || "");
-  if (condName) {
-    if (!zombie.speedCondTimers) zombie.speedCondTimers = {};
-    zombie.speedCondTimers[condName] = 9999;
-    if (board && typeof board._applyZombieCondition === "function") {
-      board._applyZombieCondition(zombie, condName, 9999);
+// 0xd82c20 scans live conditions, so removal of a buff also resets its stack.
+function nextPotionStack(self, zombie, board, apply) {
+  const stacks = getPotionProps(self).EffectStacks;
+  if (!stacks?.length || !zombie || !board) return false;
+  const index = board._h3_ensureZombieEngineIndex();
+  const ids = stacks.map(name => resolveZombieCondition(index, name));
+  const next = ids.findLastIndex(id => id != null && board._r4_hasZombieConditionEnum(zombie, id)) + 1;
+  if (ids[next] == null) return false;
+  if (!apply) return true;
+  const tracker = zombieConditions(board, zombie);
+  for (let i = 0; i < next; i++) {
+    if (ids[i] == null) continue;
+    if (tracker) tracker.remove(ids[i]);
+    else {
+      const key = String(stacks[i]).toLowerCase();
+      board._h3_writeActiveCondValue(zombie.activeConditions, key, 0);
+      board._h3_writeActiveCondValue(zombie.speedCondTimers, key, 0);
     }
   }
-  return condName;
+  board._applyZombieCondition(zombie, stacks[next], 3.4028234663852886e38);
+  return true;
+}
+
+export function findPotionInReach(board, zombie, attack) {
+  if (!(attack?.mWidth > 0 && attack.mHeight > 0)) return null;
+  return board.gridItems.find(g => g.row === zombie.row && g.hp > 0 && !g._dying &&
+    Array.isArray(g.props?.EffectStacks) && g.isDestroyableObstacle?.(zombie, board) &&
+    board._rectsOverlapStrictBoard(attack, g.getCollisionRect(board)));
 }
 
 function spawnPotionBurst(self, board, pamName, clipName) {
@@ -126,31 +120,40 @@ export class GridItemZombiePotion extends GridItemAnimation {
     }
   }
 
-  // GridItemZombiePotion::vfunc_35 @ 0xd828bc
-  applyDamage(damageInfo, board) {
+  // 0x6bd04c checks max HP only. The projectile filter marks potions non-destructible.
+  hasHitpoints() {
+    return this.maxHp > 0;
+  }
+
+  getCollisionRect(board) {
+    // A level can override ZombiePotionProps after the catalog record was built.
+    if (this.props) this.m_props = this.props;
+    return super.getCollisionRect(board);
+  }
+
+  // 0xd828bc: crushing takes priority. Other non-bite hits return at 0xd82bf0.
+  applyDamage(info, board) {
+    if (!(this.hp > 0)) return;
+    const flags = Number(info?.flags || 0);
+    const crush = (flags & 0x80000) !== 0;
+    const z = info?.sourceZombie || (board?.zombies?.includes(info?.attacker) && info.attacker);
+    if (!crush && (!(flags & 0x70000) || !z)) return;
     const props = getPotionProps(this);
-    const flags = Number((damageInfo && damageInfo.flags) || 0);
-    const sourceZombie = (damageInfo && (damageInfo.sourceZombie || damageInfo.attacker)) || null;
-    const isGarg = Boolean(sourceZombie && (sourceZombie.isGargantuar || String(sourceZombie.className || "").includes("Gargantuar")));
-    const isTouchPickup = Boolean(sourceZombie && ((flags & 0x70000) !== 0 || flags === 0));
-    if (isTouchPickup) {
-      applyNextPotionStack(this, sourceZombie, board);
-      if (props.EffectSound && board && typeof board._playSfx === "function") {
-        board._playSfx(props.EffectSound);
-      }
-      spawnPotionBurst(this, board, props.PopAnimEffect || "", "animation");
-    } else {
-      const sfx = isGarg ? (props.DestroyedSoundGargantuar || props.DestroyedSound) : props.DestroyedSound;
-      if (sfx && board && typeof board._playSfx === "function") {
-        board._playSfx(sfx);
-      }
-      spawnPotionBurst(this, board, props.PopAnimDestroyed || "", "animation");
+    const amount = Math.fround(Number(info.amount ?? info.damage ?? 0));
+    if (!crush && amount > this.hp && nextPotionStack(this, z, board, true)) {
+      if (props.EffectSound) board._playSfx(props.EffectSound);
+      spawnPotionBurst(this, board, props.PopAnimEffect, "animation");
     }
-    // In GridItemZombiePotion::vfunc_35 @ 0xd828bc, "animation" is played on the spawned Effect_PopAnim burst, not on `this`.
-    if (typeof super.applyDamage === "function") {
-      return super.applyDamage(damageInfo, board);
-    }
-    return true;
+    this._crushed = crush;
+    this._crushedByGarg = Boolean(crush && (z?.isGarg || z?.isGargantuar));
+    super.applyDamage({ ...info, amount }, board);
+    this.hp = Math.fround(this.hp);
+  }
+
+  startDestroyAnim(board) {
+    const i = board?.gridItems?.indexOf(this) ?? -1;
+    if (i < 0) return super.startDestroyAnim(board);
+    board._destroyGridItemAt(i, { stepPickup: !this._crushed, byGarg: this._crushedByGarg });
   }
 
   // GridItemZombiePotion::vfunc_42 @ 0xd8346c
@@ -160,12 +163,8 @@ export class GridItemZombiePotion extends GridItemAnimation {
   }
 
   // GridItemZombiePotion::vfunc_50 @ 0xd827d8
-  isDestroyableObstacle(entity) {
-    // Returns false if entity is a zombie already at the max EffectStacks condition, else true.
-    if (entity && hasMaxEffectStack(this, entity)) {
-      return false;
-    }
-    return true;
+  isDestroyableObstacle(entity, board = this.m_board) {
+    return !entity || !board || nextPotionStack(this, entity, board, false);
   }
 
   // GridItemZombiePotion::vfunc_52 @ 0xd83474

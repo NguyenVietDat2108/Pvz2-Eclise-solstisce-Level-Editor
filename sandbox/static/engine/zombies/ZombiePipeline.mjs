@@ -4,6 +4,7 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
+import { findPotionInReach } from "../gridItems/GridItemZombiePotion.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ZOMBIE_DEATH_FX_BY_CLASS } from "./ZombieDeathFx.mjs";
 import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, getZombieWinConfig, plantHeightName, zombiePamId } from "../core/UpdateCaches.mjs";
@@ -76,6 +77,16 @@ function advanceZombieAnimClocks(z, step) {
     z.eatAnimTime = 0;
     z._wasEating = false;
   }
+}
+
+// Zombie state 9 (0xc54928) owns the position until the zombie surfaces.
+function advanceZombieRise(z, dt, sim) {
+  if (!(z.riseTimer > 0)) return false;
+  const elapsed = z.riseDepthBu ? dt * sim._getZombieConditionSpeedFactor(z) : dt;
+  z.riseTimer = Math.max(0, z.riseTimer - elapsed);
+  if (z.riseTimer > 0) return true;
+  z.riseDepthBu = 0;
+  return false;
 }
 
 // Gargantuar smash clips and hit times for the classes without the ZombieGargantuar state port
@@ -425,7 +436,8 @@ export function stepZombies(sim, dt, ch, caches) {
       (isStandaloneBarrelPre && zEatDpsVal <= 0)
     );
     const isBallModePre = Boolean(!isAirBarrelPre && (z.isHamsterBall || isHamsterClassPre));
-    if (isHamsterClassPre && !cppOn) {
+    // Off-lawn containers never reach cppStep below the row guard. Their burst timer still runs.
+    if (isHamsterClassPre && (!cppOn || z.row < 0 || z.row >= ROWS)) {
       // setupFromProps (0xb6ab4c), onSpawned (0xb6c520), enterDefaultClassState (0xb6c300), updateObject (0xb6c318)
       if (typeof z.setupFromProps !== "function" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry && typeof globalThis.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
         globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", sim);
@@ -1247,6 +1259,8 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
 
+    // Only the Entering animation action can start a clock.
+    if (z.m_clockRemaining !== undefined) z.cppTickLevelClock(dt);
     if (z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) {
       continue;
     }
@@ -1843,6 +1857,12 @@ export function stepZombies(sim, dt, ch, caches) {
     // Advanced here, before the early `continue` guards below, which skip the walk branches for a pushed barrel
     if (isStandaloneBarrelPre && z._barrelPushed && !z._barrelGrindingPlant) {
       z._barrelRollTime = (z._barrelRollTime || 0) + dt * spdFactor;
+    }
+    // SpawnZombiesFromGridItemWaveAction (0x5e3f3c) requests a rise. A cannon's
+    // walk update owns the rest of the frame in both modes, before the generic rise pass.
+    if (z.riseTimer > 0 && (z.isCannon || hasExact(zChain, "ZombiePirateCannon"))) {
+      advanceZombieRise(z, dt, sim);
+      continue;
     }
     // C++ class cores: the class module runs its own states and animations (Zombie.mjs cppStep); true = the core
     // owned this frame (class state >= 16 or a core animation), so the old walk / eat / ability code is skipped
@@ -3545,7 +3565,10 @@ export function stepZombies(sim, dt, ch, caches) {
             .sort((a, b) => b.col - a.col)[0] || null;
         };
         const vic1 = z._blownMidAction ? meleeVictimInReach(sim, z) : pickGargSmashVictim();
-        if (vic1) {
+        if (z.smashTarget?.props?.EffectStacks) {
+          const potion = findPotionInReach(sim, z, sim._getZombieAttackRectBoard(z));
+          potion?.applyDamage({ sourceZombie: z, flags: 0x80000, amount: z.smashDamage ?? zProps.SmashDamage }, sim);
+        } else if (vic1) {
           const gSmashDmg = Number(z.smashDamage || zProps.SmashDamage || 1500);
           smashPlantStack(sim, vic1.col, vic1.row, (p) => squishPlant(sim, p, z, gSmashDmg)); // sub_1337020: the whole cell
         }
@@ -3578,7 +3601,10 @@ export function stepZombies(sim, dt, ch, caches) {
             .sort((a, b) => b.col - a.col)[0] || null;
         };
         const vic2 = z._blownMidAction ? meleeVictimInReach(sim, z) : pickGargSmashVictim();
-        if (vic2) {
+        if (z.smashTarget?.props?.EffectStacks) {
+          const potion = findPotionInReach(sim, z, sim._getZombieAttackRectBoard(z));
+          potion?.applyDamage({ sourceZombie: z, flags: 0x80000, amount: z.smashDamage ?? zProps.SmashDamage }, sim);
+        } else if (vic2) {
           const gSmashDmg2 = Number(z.smashDamage || zProps.SmashDamage || 1500);
           smashPlantStack(sim, vic2.col, vic2.row, (p) => squishPlant(sim, p, z, gSmashDmg2));
         }
@@ -4170,14 +4196,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       continue;
     }
-    if (z.riseTimer && z.riseTimer > 0) {
-      // state 9 counts the zombie's own state time, so chill slows the rise
-      z.riseTimer = Math.max(0, z.riseTimer - (z.riseDepthBu ? dt * sim._getZombieConditionSpeedFactor(z) : dt));
-      if (z.riseTimer > 0) continue;
-      // the tick that surfaces it also starts the walk (like a storm arriving below), so the first walking frame is
-      // drawn on the walk's own clock instead of one frame of an unrelated pose
-      z.riseDepthBu = 0;
-    }
+    if (advanceZombieRise(z, dt, sim)) continue;
     // Zombie::vfunc_163 (0xc553b8), state 11: progress = state time / 7 s (the state time runs at the zombie's time
     // scale), eased twice by smoothstep (sub_7ca638 type 4); at 1 it goes straight to walking (vfunc_73 -> state 1)
     // while the storm's "outro" plays over it
@@ -4213,30 +4232,6 @@ export function stepZombies(sim, dt, ch, caches) {
       if (slider && Math.abs(z.x - (LAWN_X + (zCol + 0.5) * CELL_W)) <= 24) {
         const sm = getGridMeta(sim, slider);
         sim._slideZombieOnSliderTile(z, slider, (sm && sm.props) || {});
-      }
-    }
-
-    // GridItemZombiePotion trample & EffectStacks buff
-    if (!sim._isZombieOffGround(z) && zCol >= 0 && zCol < COLS) {
-      const potIdx = sim.gridItems.findIndex((g) => {
-        if (g.col !== zCol || g.row !== z.row) return false;
-        const gm = getGridMeta(sim, g);
-        return Boolean(gm && gm.isPotion);
-      });
-      if (potIdx !== -1 && Math.abs(z.x - (LAWN_X + (zCol + 0.5) * CELL_W)) < 20) {
-        const potGi = sim.gridItems[potIdx];
-        const potMeta = getGridMeta(sim, potGi);
-        const stacks = (potMeta && potMeta.props && Array.isArray(potMeta.props.EffectStacks)) ? potMeta.props.EffectStacks : [];
-        if (typeof potGi.applyDamage === "function") {
-          potGi.applyDamage({ amount: potGi.maxHp || 50, flags: 0x70000, sourceZombie: z }, sim);
-        } else if (stacks.length) {
-          if (!z.speedCondTimers) z.speedCondTimers = {};
-          z._potionStackIdx = Math.min(stacks.length - 1, (z._potionStackIdx == null ? -1 : z._potionStackIdx) + 1);
-          const stackCond = String(stacks[z._potionStackIdx] || "");
-          if (stackCond) z.speedCondTimers[stackCond] = 9999;
-        }
-        sim._recordDestroyedGridItem(potGi.id);
-        sim.gridItems.splice(potIdx, 1);
       }
     }
 
@@ -4600,8 +4595,7 @@ export function stepZombies(sim, dt, ch, caches) {
           const padUnderOcto = Boolean(p.isPad && typeof sim.tideCol === "number" && p.col >= sim.tideCol &&
             sim.gridItems.some((g) => g && g.col === p.col && g.row === p.row && getGridMeta(sim, g)?.isOctoTarget) &&
             !sim.plants.some((op) => op !== p && !op.isPad && op.hp > 0 && op.col === p.col && op.row === p.row && sim._isPlantTargetable(op, scoopsDucked)));
-          if (!padUnderOcto && !sim._isPlantTargetable(p, scoopsDucked)) return false;
-          if (p.invulnerable || p.isMint) return false;
+          if (!padUnderOcto && !sim._isPlantTargetable(p, scoopsDucked, true)) return false;
           // GridItemLilyPad::vfunc_50 (0xdef5c4): outside the water region a lily pad can only be destroyed by a
           // Gargantuar (sub_b304a8); other zombies walk over a bare pad on land and only eat what stands on it
           if (p.isPad && !(isGargEntity || z.isGarg || hasExact(zChain, "ZombieGargantuar")) && !(typeof sim.tideCol === "number" && p.col >= sim.tideCol)) return false;
@@ -4613,9 +4607,9 @@ export function stepZombies(sim, dt, ch, caches) {
               typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()) return false;
           if (
             p._svTriggered ||
-            p._iceburgTriggered ||
+            (p._iceburgTriggered && p._iceburgFired) ||
             p._stalliaTriggered ||
-            p._stunionTriggered ||
+            (p._stunionTriggered && p._stunionFired) ||
             p._gumnutTriggered ||
             hasExact(pFw, "PlantHurrikale") ||
             hasExact(pFw, "PlantBurnade") ||
@@ -5471,6 +5465,25 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
+    if (!targetPlant && !isExactZombieGargantuar && !ignoresPlants && !stiltsSkippingPlants &&
+        !z.bleedingOut && !z.mowedDown && !z.isStationaryActor && !sim._isZombieOffGround(z)) {
+      const potion = findPotionInReach(sim, z, zAtkBoard);
+      if (potion && isGargEntity) {
+        z.smashTarget = potion;
+        z.smashTargetCol = potion.col;
+        z.smashTargetRow = potion.row;
+        startGargSmashClips(sim, z);
+        continue;
+      }
+      if (potion && zEatDpsVal > 0) {
+        const flags = z.isHoldingJuggleProjectiles?.() ?? z.getBiteDamageFlags?.() ?? 0x10000;
+        const amount = zEatDpsVal * (z.shrunk ? 0.5 : 1) * sim._getZombieConditionSpeedFactor(z) * dt;
+        z.eating = true;
+        potion.applyDamage({ sourceZombie: z, flags, amount }, sim);
+        continue;
+      }
+    }
+
     if (targetPlant && !(Boolean(z.isFootballMech || hasExact(zChain, "ZombieMechFootball")) && (typeof z.canTargetPlantHeight === "function" ? !z.canTargetPlantHeight(plantHeightName(sim, targetPlant)) : (plantHeightName(sim, targetPlant) === "ground" || plantHeightName(sim, targetPlant) === "low")))) {
       z.dinoSpeedTimer = 0;
       const tpm = getPlantMeta(sim, targetPlant);
@@ -6249,7 +6262,7 @@ export function stepZombies(sim, dt, ch, caches) {
         }
         sim.outcome = "lose";
         sim.loseZombie = z;
-        sim.loseZombie.x = loseScreenX;
+        // Keep the actual crossing position. TimerKillPlayerDrops starts beyond the camera.
         sim.loseZombie.loseAlpha = 1.0;
         sim.loseElapsed = 0;
         if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();

@@ -242,4 +242,49 @@ export class ZombieGeneralTreadmill extends ZombieGeneralBase {
   getAshEffectPam() {
     return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH";
   }
+
+  // ---- the mod's level clock: ZombieTimerAttack / ZombieTimerBlank (timer_attack, timer_blank, timer_blank2) ----
+  // Level data (ZOMBIEPROPERTIES ZombieTimerAttack, SECRET6 TimerTickdownAction): Actions[0] is the level's
+  // TimerTickdownAction, a ZombiePlayAnimationActionDefinition whose AnimationToPlay is "t<N>" (t450 in SECRET6 =
+  // "You have 7.5 minutes to beat this level"). POPANIM_ZOMBIE_ZOMBIE_TIMER(_MULTICOLOR) holds one single-frame clip per
+  // remaining second, t3600 .. t0, at 1 fps. TimerZeroAttackAction (ZombieDropActionDefinition, AwardDrop
+  // TimerKillPlayerDrops) drops a tutorial zombie SpawnGridXDelta -15 columns left of the lawn, which is past the
+  // zombie win line and ends the level; TimerZeroStayAction keeps "t0"; TimerDyingAction fires TimerLevelEnd.
+  // UNVERIFIED: the engine code that starts clip t<N-1> every second was not found (ZombiePlayAnimationActionHandler
+  // only plays AnimationToPlay once, 0x105aa98); the sandbox ticks from the data above. The clock stands still
+  // (ArtCenter -107 / 508 draws it at the top left; CollidePlants ignore, HitRect 0, Hitpoints 99999999).
+  cppStartLevelClock(board, action) {
+    if (this.m_clockRemaining !== undefined || action?.objclass !== "ZombiePlayAnimationActionDefinition") return false;
+    const m = /^t(\d+)$/.exec(String(action.getField("AnimationToPlay") || ""));
+    if (!m) return false;
+    this.m_clockRemaining = Number(m[1]);
+    this.m_clockTick = 0;
+    this.m_clockZero = this.m_clockRemaining === 0;
+    this.speed = 0;
+    this.isStationaryActor = true;
+    this.eating = false;
+    this.cppPlayAnim("t" + this.m_clockRemaining, "loop");
+    if (board && typeof board._getPam === "function") board._getPam("zombie", this.id || this.assetId);
+    return true;
+  }
+
+  cppTickLevelClock(dt) {
+    if (this.m_clockRemaining === undefined) return false;
+    if (this.m_clockZero) return true;
+    this.m_clockTick = (Number(this.m_clockTick) || 0) + Number(dt || 0);
+    while (this.m_clockTick >= 1 && !this.m_clockZero) {
+      this.m_clockTick -= 1;
+      this.m_clockRemaining -= 1;
+      if (this.m_clockRemaining > 0) {
+        this.cppPlayAnim("t" + this.m_clockRemaining, "loop");
+        continue;
+      }
+      this.m_clockZero = true;
+      this.m_clockRemaining = 0;
+      this.cppPlayAnim("t0", "loop");
+      // the phase machine may now run the zero actions (TimerZeroAttack, then TimerZeroStay loops t0)
+      if (this._generalActionWait !== undefined) this._generalActionWait = 0;
+    }
+    return true;
+  }
 }

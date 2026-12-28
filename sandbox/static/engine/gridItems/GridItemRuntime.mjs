@@ -2044,53 +2044,6 @@ export function installGridItemRuntime() {
           g._spawnLockTimer = Math.max(0, g._spawnLockTimer - dt);
         }
 
-        // 1. GridItemZombiePotion step-on pickup with EffectStacks, PopAnimEffect & EffectSound
-        if (gm && gm.isPotion && Array.isArray(this.zombies)) {
-          let pickedBy = null;
-          for (let zi = 0; zi < this.zombies.length; zi++) {
-            const z = this.zombies[zi];
-            if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.flying || z.hypnotized) continue;
-            if (z.row === g.row && Math.abs(z.x - cx) < 22) {
-              pickedBy = z;
-              break;
-            }
-          }
-          if (pickedBy) {
-            const stacks = Array.isArray(gProps.EffectStacks) ? gProps.EffectStacks : [];
-            if (stacks.length > 0) {
-              if (!pickedBy._r4PotionStageByKey) pickedBy._r4PotionStageByKey = {};
-              const famKey = String(stacks[0] || g.id || "").toLowerCase();
-              const prevStage = typeof pickedBy._r4PotionStageByKey[famKey] === "number"
-                ? pickedBy._r4PotionStageByKey[famKey]
-                : -1;
-              const candStage = prevStage + 1;
-              const maxStage = stacks.length - 1;
-              const nextStage = candStage < maxStage ? candStage : maxStage;
-              pickedBy._r4PotionStageByKey[famKey] = nextStage;
-              pickedBy._potionStackIdx = nextStage;
-              const condStr = String(stacks[nextStage] || "");
-              if (condStr && condStr !== "none") {
-                if (!pickedBy.speedCondTimers) pickedBy.speedCondTimers = {};
-                pickedBy.speedCondTimers[condStr] = 999999;
-                if (typeof this._applyZombieCondition === "function") {
-                  this._applyZombieCondition(pickedBy, condStr, 999999);
-                }
-              }
-            }
-            if (gProps.PopAnimEffect) {
-              this._getPam("popanim", gProps.PopAnimEffect);
-              this.splats.push({ pam: gProps.PopAnimEffect, clip: "animation", x: cx, y: cy - 18, scale: 0.95, elapsed: 0, dur: 0.75 });
-            }
-            if (gProps.EffectSound) {
-              this._playSfx(gProps.EffectSound);
-            }
-            this._r4_applyGridDestructionSideEffects(g, gm, { stepPickup: true });
-            this._recordDestroyedGridItem(g.id);
-            this.gridItems.splice(i, 1);
-            continue;
-          }
-        }
-
         // 1b. GridItemGoldTile periodic sun production while occupied by a non-instant plant (0x9fa198)
         // GridItemGoldTile::vfunc_61 (0x9f9984) & vfunc_49 (0x9fa1f4): single authoritative GoldTile sun timer
         if (gm && gm.isGoldTile) {

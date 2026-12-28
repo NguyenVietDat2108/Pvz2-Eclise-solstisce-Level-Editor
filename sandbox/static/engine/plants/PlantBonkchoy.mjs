@@ -275,7 +275,7 @@ export class PlantBonkchoy extends PlantFramework {
       const isKillFinisher = isUppercut && cppIsKillingBlowOnZombie(p, targetZ, baseDmg);
       const dealDmg = isKillFinisher ? 2000.0 : baseDmg;
       if (typeof b._damageZombie === "function") {
-        b._damageZombie(targetZ, dealDmg, true, [], false, { damageFlags: dmgFlags });
+        b._damageZombie(targetZ, dealDmg, true, [], false, { damageFlags: dmgFlags, attacker: p });
       }
       if (typeof b._playSfx === "function") {
         b._playSfx(isKillFinisher ? "Play_Plant_BonkChoy_Impact_Final" : "Play_Bonk");
@@ -286,22 +286,8 @@ export class PlantBonkchoy extends PlantFramework {
 
     if (scan.gridItems.length > 0) {
       const targetG = scan.gridItems[0];
-      targetG.hp = Number(targetG.hp || 0) - baseDmg;
-      const destroyed = targetG.hp <= 0;
-      if (destroyed && Array.isArray(b.gridItems)) {
-        const giIdx = b.gridItems.indexOf(targetG);
-        if (giIdx !== -1) {
-          const gm = typeof b._h4_getGridMeta === "function" ? b._h4_getGridMeta(targetG) : null;
-          if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget) && typeof b._shatterIceBlockItem === "function") {
-            b._shatterIceBlockItem(giIdx, false);
-          } else {
-            if (typeof b._recordDestroyedGridItem === "function") {
-              b._recordDestroyedGridItem(targetG.id);
-            }
-            b.gridItems.splice(giIdx, 1);
-          }
-        }
-      }
+      b._damageGridItem(targetG, baseDmg, { source: p, damageFlags: dmgFlags });
+      const destroyed = targetG.hp <= 0 || targetG._dying || !b.gridItems.includes(targetG);
       if (typeof b._playSfx === "function") {
         b._playSfx(destroyed ? "Play_Plant_BonkChoy_Impact_Final" : "Play_Bonk");
       }
@@ -403,7 +389,7 @@ export class PlantBonkchoy extends PlantFramework {
         if (zBx >= minBx - 6.0 && zBx <= maxBx + 6.0) {
           hitCount += 1;
           if (typeof b._damageZombie === "function") {
-            b._damageZombie(z, tickDmg, true, [], false, { damageFlags: pfDmgFlags });
+            b._damageZombie(z, tickDmg, true, [], false, { damageFlags: pfDmgFlags, attacker: p });
           }
           if (Number(z.hp || 0) <= 0 || z.bleedingOut) {
             killCount += 1;
@@ -422,14 +408,8 @@ export class PlantBonkchoy extends PlantFramework {
         const gBx = wide ? Math.max(wide[0], Math.min(wide[1], (minBx + maxBx) / 2)) : 232.0 + Number(g.col || 0) * 64.0;
         if (gBx >= minBx - 6.0 && gBx <= maxBx + 6.0) {
           hitCount += 1;
-          g.hp = Number(g.hp || 0) - tickDmg;
-          if (g.hp <= 0) {
-            killCount += 1;
-            if (typeof b._recordDestroyedGridItem === "function") {
-              b._recordDestroyedGridItem(g.id);
-            }
-            b.gridItems.splice(gi, 1);
-          }
+          b._damageGridItem(g, tickDmg, { source: p, damageFlags: pfDmgFlags });
+          if (g.hp <= 0 || g._dying || !b.gridItems.includes(g)) killCount += 1;
         }
       }
     }

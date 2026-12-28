@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem } from "./PlantCombatQueries.mjs";
 
 const CPP_FLT_MAX = 3.4028234663852886e38;
 
@@ -221,7 +222,7 @@ function cppCountLinearBurstTargets(self, board, p, ctx = {}) {
   if (!board || !p) {
     return { zombieCount: 0, gridItemCount: 0 };
   }
-  const { lawnX, cellW, cols, rows, boardToPx } = cppGetLayoutMetrics(board);
+  const { lawnX, cellW, cols, rows } = cppGetLayoutMetrics(board);
   const prof = cppResolvePlantProfile(board, p, ctx);
   const props = cppResolveSnapdragonProps(board, p, prof, ctx && ctx.tierProps);
   const isCold = /cold|ice/i.test(String(p.id || "")) || (!props.IsHotPlant && props.IsHotPlant !== undefined);
@@ -237,10 +238,7 @@ function cppCountLinearBurstTargets(self, board, p, ctx = {}) {
   const footX = typeof (ctx && ctx.footX) === "number"
     ? ctx.footX
     : (typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW));
-  const minX = footX + Number(dmgRect.mX ?? 0) * boardToPx;
-  const maxX = minX + Number(dmgRect.mWidth ?? (isCold ? 101 : 165)) * boardToPx;
-  const rowSpan = Math.max(0, Math.round((Number(dmgRect.mHeight ?? 220) / 76.0 - 1.0) * 0.5));
-  const pRow = Math.round((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0));
+  const rect = plantRelativeBoardRect(board, p, dmgRect, footX);
   const maxTargetX = lawnX + cols * cellW + 48.0;
   const targetableZ = (ctx && typeof ctx.targetableZ === "function")
     ? ctx.targetableZ
@@ -265,11 +263,7 @@ function cppCountLinearBurstTargets(self, board, p, ctx = {}) {
   for (let i = 0; i < zList.length; i++) {
     const z = zList[i];
     if (!targetableZ(z)) continue;
-    const zRow = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
-    if (Math.abs(zRow - pRow) > rowSpan) continue;
-    if (z.x >= minX - 12.0 * boardToPx && z.x <= maxX + 12.0 * boardToPx) {
-      zombieCount++;
-    }
+    if (plantRectOverlapsZombie(board, rect, z)) zombieCount++;
   }
 
   let gridItemCount = 0;
@@ -278,10 +272,7 @@ function cppCountLinearBurstTargets(self, board, p, ctx = {}) {
   const gList = Array.isArray(board.gridItems) ? board.gridItems : [];
   for (let gi = 0; gi < gList.length; gi++) {
     const g = gList[gi];
-    if (!g) continue;
-    if (Math.abs(Number(g.row || 0) - pRow) > rowSpan) continue;
-    const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
-    if (gx < minX - 16.0 * boardToPx || gx > maxX + 16.0 * boardToPx) continue;
+    if (!g || !plantRectOverlapsGridItem(board, rect, g)) continue;
     const gm = gridIdx && gridIdx.byId ? gridIdx.byId.get(String(g.id || "").toLowerCase()) : null;
     if (isHot && gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) {
       gridItemCount++;

@@ -1,5 +1,6 @@
 /* APK Zombie, ZombieWithActions & Armor Hierarchy (engine/zombies/Zombie.mjs) */
 import { popPirateBarrelImps } from "./PirateBarrelImps.mjs";
+import { isDeferredWaveAction } from "../board/DeferredActions.mjs";
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
@@ -10,8 +11,23 @@ import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 import { resolveZombieCondition, zombieConditions } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
-import { parseDamageFlags } from "../core/CombatTypes.mjs";
+import { DamageFlags, DamageInfo, damageFlagNames, parseDamageFlags } from "../core/CombatTypes.mjs";
+import { getPlantTierProps } from "../core/UpdateCaches.mjs";
 
+
+// DamageInfo's owning plant, tags, and mastery piercing must survive the board
+// bridge. An explicit tag list is preferred, otherwise the actual attacker is
+// consulted (sub_c434dc); do not guess a plant instance from its type name.
+function damageSource(board, opts) {
+  const attacker = opts?.attacker ?? null;
+  const plant = attacker && Array.isArray(board.plants) && board.plants.includes(attacker);
+  const sourceTags = Array.isArray(opts?.sourceTags) && opts.sourceTags.length
+    ? opts.sourceTags : Array.isArray(attacker?.families) ? attacker.families : [];
+  const resistancePiercing = Number(attacker?.masteryResistancePiercing ?? attacker?.props?.MasteryResistancePiercing
+    ?? (plant ? getPlantTierProps(board, attacker)?.MasteryResistancePiercing : undefined)
+    ?? opts?.resistancePiercing ?? 0) || 0;
+  return { attacker, sourceTags, resistancePiercing };
+}
 // A legacy veto wrapper takes (board, id, ...). Some classes only have the
 // automatically generated alias of their native (id, board) notification.
 // Calling both would invoke the same handler twice, with incompatible arguments.
@@ -2341,7 +2357,9 @@ export function installZombieRuntime() {
         lifetimeRem: lifetimeSeconds > 0 ? lifetimeSeconds : 0,
         generalPhase: Number.isFinite(Number(getProp("GeneralPhase"))) ? Number(getProp("GeneralPhase")) : 0,
         // ZombieGeneral actors enter in Entering; non-General ZombieWithActions actors execute Attacking-phase actions immediately
-        actionPhase: (typeof getProp("GeneralPhase") === "string" && getProp("GeneralPhase")) ? getProp("GeneralPhase") : (isGeneralActor ? "Entering" : "Attacking"),
+        // GeneralPhase is a property-sheet boss tier, not the native ZombieActionPhase enum.
+        _generalPhaseId: isGeneralActor ? 1 : 0,
+        actionPhase: isGeneralActor ? "Entering" : "Attacking",
         isGeneralActor,
         isGeneralCaesar,
         isGeneralTreadmill,
@@ -3295,7 +3313,16 @@ export function installZombieRuntime() {
       const factor = this._h3_zombieConditionFactor(z, ignoreGum);
       const tracker = zombieConditions(this, z);
       if (tracker) return tracker.adjustSpeed(factor);
-      return z.entryHaste ? factor * 2 : factor;
+      let speed = z.entryHaste ? factor * 2 : factor;
+      // sub_88f500 @ 0x88f638: condition 52 caps speed using its data value.
+      // The old timer map also stores records, so keep that value together
+      // with its expiry; clearing/expiring the condition clears its effect.
+      const slowKey = this._h3_ensureZombieEngineIndex().condValueToName.get(52) || "stackableslow";
+      const slow = z.activeConditions instanceof Map ? z.activeConditions.get(slowKey) : z.activeConditions?.[slowKey];
+      if (this._h3_readActiveCondValue(z.activeConditions, slowKey) > 0 && Number.isFinite(slow?.additionalDataValue)) {
+        speed = Math.min(speed, slow.additionalDataValue);
+      }
+      return speed;
     },
 
     _h3_zombieConditionFactor(z, ignoreGum) {
@@ -4042,8 +4069,11 @@ export function installZombieRuntime() {
       this._h3_syncZombieConditions(z);
       const idx = this._h3_ensureZombieEngineIndex();
       const tracker = zombieConditions(this, z);
-      let cLow = String(cond || "").toLowerCase();
-      let condEnumVal = idx.condNameToValue.has(cLow) ? idx.condNameToValue.get(cLow) : null;
+      let cLow = String(cond ?? "").toLowerCase();
+      let condEnumVal = resolveZombieCondition(idx, cond);
+      if (condEnumVal !== null && (typeof cond === "number" || /^\d+$/.test(cLow))) {
+        cLow = (idx.condValueToName.get(condEnumVal) ?? cLow).toLowerCase();
+      }
 
       if (tracker) {
         condEnumVal = resolveZombieCondition(idx, cond);
@@ -4086,10 +4116,8 @@ export function installZombieRuntime() {
       if (checkedByCore) {
         // the bosses' immunity to hypnosis, shrinking, butter and gum is the sandbox's rule, kept as it was
         if ((z.isBoss || z.isZombossMech) && [23, 43, 3, 58].includes(condEnumVal)) return;
-        const attacker = opts && opts.attacker;
-        const tags = Array.isArray(opts?.sourceTags) ? opts.sourceTags : attacker && Array.isArray(attacker.families) ? attacker.families : [];
-        const piercing = Number(opts?.resistancePiercing ?? attacker?.masteryResistancePiercing ?? 0) || 0;
-        const check = z.cppCheckCondition(condEnumVal, dur, opts?.additionalDataValue ?? opts?.poisonDps, tags, piercing);
+        const source = damageSource(this, opts);
+        const check = z.cppCheckCondition(condEnumVal, dur, opts?.additionalDataValue ?? opts?.poisonDps, source.sourceTags, source.resistancePiercing);
         if (!check || check.skip) return;
         if (check.id !== condEnumVal) {
           condEnumVal = check.id;
@@ -4103,11 +4131,25 @@ export function installZombieRuntime() {
           return;
         }
         dur *= durScale;
+        // The legacy timer still owns the effect, but receives the same native
+        // family-resistance calculation as sub_c43614. Do not rerun the core
+        // immunity/check callbacks (those belong to the tracker branch).
+        const source = damageSource(this, opts);
+        if (typeof z.cppMatchingFamilyResistances === "function") {
+          let factor = 1;
+          for (const r of z.cppMatchingFamilyResistances(source.sourceTags)) factor *= Number(r.ConditionResistance ?? 1);
+          const resistance = Math.min(1, Math.max(0, factor + source.resistancePiercing));
+          if ([23, 24, 47, 48].includes(condEnumVal) && resistance < 1) return;
+          if (condEnumVal !== 47 && dur !== 3.4028234663852886e38) dur *= resistance;
+          if (!(dur > 0)) return;
+        }
       }
       if (tracker && condEnumVal === 23) return this._hypnotizeZombie(z, 1, dur);
       const filter = tracker && conditionFilter(z, this, condEnumVal, dur, cLow, opts);
       // The cannon handler is a notification (name, duration), not a (board, id) veto.
-      if (!tracker && !z.isCannon && typeof z.vfunc_71_OnConditionApplied === "function") {
+      const specialButter = condEnumVal === 3 && (z.isBug || z.isSeagull || z.isParrot || z.isDove);
+      if (!tracker && !z.isCannon && typeof z.vfunc_71_OnConditionApplied === "function"
+        && (!specialButter || z.vfunc_71_OnConditionApplied !== installedCoreSlot(z, 71))) {
         if (z.vfunc_71_OnConditionApplied(this, condEnumVal, dur, cLow, opts) === false) {
           return;
         }
@@ -4157,7 +4199,7 @@ export function installZombieRuntime() {
         if (z.isSeagull || z.isParrot || z.isDove) {
           z._butteredBirdKill = true;
           z.hp = 0;
-          return;
+          return true;
         }
         if (z.isBug) {
           // ZombieLostCityBug::vfunc_71 (0xb9abe0): Condition 3 (butter) calls sub_c3e730 (0xc3e730) -> die_bug / die_bug2 (not die_bug3!)
@@ -4167,7 +4209,7 @@ export function installZombieRuntime() {
             z._bugOnlyKill = true;
             z.hp = 0;
           }
-          return;
+          return true;
         }
         z.butterTimer = Math.max(z.butterTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, bKey, z.butterTimer);
@@ -4304,8 +4346,9 @@ export function installZombieRuntime() {
       } else if (condEnumVal === 27) {
         z.hasPf = true;
       } else if (condEnumVal === 45 || condEnumVal === 46 || condEnumVal === 47 || cLow === "poisoned") {
-        if (opts && typeof opts.poisonDps === "number" && opts.poisonDps > 0) {
-          z.poisonDps = opts.poisonDps;
+        const poisonDps = opts?.poisonDps ?? opts?.additionalDataValue;
+        if (typeof poisonDps === "number" && poisonDps > 0) {
+          z.poisonDps = poisonDps;
         }
         z.poisonTimer = Math.max(z.poisonTimer || 0, dur);
         if (condEnumVal === 46 || (opts && opts.contagionFx)) {
@@ -4325,6 +4368,12 @@ export function installZombieRuntime() {
         if (typeof this._getPam === "function") {
           this._getPam("popanim", "POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS");
         }
+      } else if (!tracker && condEnumVal === 52) {
+        const key = idx.condValueToName.get(52) || "stackableslow";
+        const record = { timer: Math.max(dur, this._h3_readActiveCondValue(ac, key)),
+          additionalDataValue: opts?.additionalDataValue == null ? Infinity : Number(opts.additionalDataValue) || 0 };
+        if (ac instanceof Map) ac.set(key, record);
+        else if (ac) ac[key] = record;
       } else if (condEnumVal !== null && condEnumVal >= 14 && condEnumVal <= 22) {
         // ZombieConditionTracker::vfunc_3 @ 0x677b40, sub_88f500 @ 0x88f500, sub_677fb8 @ 0x677fb8 & sub_679994 @ 0x679994:
         // potionspeed1..3 (14..16), potiontoughness1..3 (17..19), potionsuper1..3 (20..22: 1.5x/2.0x/2.5x speed & eat, 0.85x/0.70x/0.55x incoming damage, +10%/tier scale).
@@ -4462,7 +4511,21 @@ export function installZombieRuntime() {
       // C++ core (?engine=cpp), Zombie::vfunc_35 (0xc43b90): zombie flags 0x1000 / 0x2000 (+0x170) or an ice cube,
       // present or stone block (31, 34, 60) turn every blow away; the block itself takes the hits
       if (tracker && (((Number(z._cppFlags170) || 0) & 0x3000) !== 0 || tracker.has(31) || tracker.has(34) || tracker.has(60))) return;
-      const flags = ((opts && opts.damageFlags) || []).map((f) => String(f).toLowerCase());
+      const source = damageSource(this, opts);
+      const rawFlags = opts?.damageFlags;
+      let mask = parseDamageFlags(rawFlags);
+      const addFlag = (bit) => { if (Math.floor(mask / bit) % 2 === 0) mask += bit; };
+      if (ignoreShield) addFlag(DamageFlags.BYPASS_SHIELD);
+      if (isFire) addFlag(DamageFlags.FIRE);
+      // vfunc_55 @ 0xc45c8c scales the DamageInfo before armour/body effects.
+      // Keep the live board's armour/death/condition handling as the sole owner
+      // of the hit; calling the separate cppApplyDamage path would repeat it.
+      const info = new DamageInfo({ amount: Math.max(0, Number(amount) || 0), flags: mask,
+        ...source, conditions: opts?.condSpecs });
+      const scaleSlot = installedCoreSlot(z, ZOMBIE_SLOT.scaleIncomingDamage);
+      const scaledInfo = (scaleSlot ? scaleSlot.call(z, info) : z.scaleIncomingDamage?.(info)) || info;
+      const flags = damageFlagNames(rawFlags).filter((flag) =>
+        flag !== "fatal" || scaledInfo.flags % 2 === 1);
       const flagSet = new Set(flags);
       z._lastDamageFlags = flags; // read by the kill bookkeeping
       const condSpecs = (opts && opts.condSpecs) || null;
@@ -4513,7 +4576,7 @@ export function installZombieRuntime() {
       }
       const fireHit = Boolean(isFire) || flagSet.has("fire");
 
-      let rawScaled = Math.max(0, Number(amount) || 0);
+      let rawScaled = Math.max(0, Number(scaledInfo.amount) || 0);
       if (typeof z.damageScale === "number" && z.damageScale > 0 && z.damageScale !== 1.0) {
         rawScaled *= z.damageScale;
       }
@@ -4536,58 +4599,36 @@ export function installZombieRuntime() {
       const fullHit = dmg;
       const bodyHit = () => (hitsShieldAndBody ? Math.max(dmg, fullHit) : dmg);
 
-      const checkInstantDropBird = (cEnumVal) => {
-        if (cEnumVal === 3 && (z.isSeagull || z.isParrot || z.isDove)) {
-          z._butteredBirdKill = true;
-          z.hp = 0;
-          return true;
-        }
-        if (cEnumVal === 3 && z.isBug && !this._h3_isConditionImmune(z, "butter", 3)) {
-          // ZombieLostCityBug::vfunc_71 (0xb9abe0): Condition 3 (butter) calls sub_c3e730 (0xc3e730) -> die_bug / die_bug2
-          if (typeof z.onConditionApplied === "function") {
-            z.onConditionApplied(3, this);
-          } else {
-            z._bugOnlyKill = true;
-            z.hp = 0;
-          }
-          return true;
-        }
-        return false;
-      };
-
       let appliedCold = false;
       if (condSpecs && condSpecs.length) {
         for (const cs of condSpecs) {
-          if (!cs || (!cs.cond && !(tracker && cs.cond === 0))) continue;
-          const cVal = tracker ? resolveZombieCondition(idx, cs.cond) : idx.condNameToValue.get(String(cs.cond).toLowerCase());
+          if (!cs || cs.cond == null || cs.cond === "") continue;
+          const cVal = resolveZombieCondition(idx, cs.cond);
           if ((cVal === 0 || cVal === 1) && fireHit) continue;
           const mn = cs.min != null ? Number(cs.min) : Number(cs.dur || 3.0);
           const mx = cs.max != null ? Number(cs.max) : mn;
           const rollDur = mx > mn ? (mn + Math.random() * (mx - mn)) : mn;
-          this._applyZombieCondition(z, cs.cond, rollDur, tracker ? { additionalDataValue: cs.additionalDataValue ?? cs.value } : null);
-          if (checkInstantDropBird(cVal)) return;
+          if (this._applyZombieCondition(z, cs.cond, rollDur, { ...source, additionalDataValue: cs.additionalDataValue ?? cs.value }) === true && cVal === 3) return;
           if (cVal === 0 || cVal === 1) {
             appliedCold = true;
           }
         }
       } else if (conds && conds.length) {
         for (const cRaw of conds) {
-          const cStr = String(cRaw || "").toLowerCase();
-          const cVal = tracker ? resolveZombieCondition(idx, cRaw)
-            : idx.condNameToValue.has(cStr) ? idx.condNameToValue.get(cStr) : (cStr.startsWith("but") ? 3 : null);
+          const cStr = String(cRaw ?? "").toLowerCase();
+          const cVal = resolveZombieCondition(idx, cRaw) ?? (cStr.startsWith("but") ? 3 : null);
           if (cVal === 3) {
-            this._applyZombieCondition(z, cRaw, 4.0);
-            if (checkInstantDropBird(3)) return;
+            if (this._applyZombieCondition(z, cRaw, 4.0, source) === true) return;
           } else if (cVal === 2) {
-            this._applyZombieCondition(z, cRaw, 0.65);
+            this._applyZombieCondition(z, cRaw, 0.65, source);
           } else if (cVal === 0 && !fireHit) {
             appliedCold = true;
-            this._applyZombieCondition(z, cRaw, 3.0);
+            this._applyZombieCondition(z, cRaw, 3.0, source);
           } else if (cVal === 1 && !fireHit) {
             appliedCold = true;
-            this._applyZombieCondition(z, cRaw, 3.2);
+            this._applyZombieCondition(z, cRaw, 3.2, source);
           } else if (cStr && cVal !== 0 && cVal !== 1) {
-            this._applyZombieCondition(z, cRaw, 3.0);
+            this._applyZombieCondition(z, cRaw, 3.0, source);
           }
         }
       }
@@ -4962,6 +5003,8 @@ export function installZombieRuntime() {
 
       if (z.isGeneralActor && z.hp <= 0 && z._hasDyingPhaseActions && z.actionPhase !== "Dying" && !z._enteredDyingPhase) {
         z._enteredDyingPhase = true;
+        this._h3_cancelCurrentZombieAction?.(z);
+        z._generalPhaseId = 6; // ZombieActionPhase::Dying, independent of GeneralPhase (boss tier).
         z.actionPhase = "Dying";
         z.hp = 1;
         z.invincible = true;
@@ -4990,7 +5033,7 @@ export function installZombieRuntime() {
         if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && !z._cppDeathSelected && typeof z.cppCall === "function") {
           z._cppDeathSelected = true;
           // the damage info of the killing blow (+0x378): the bleeding-out state hands it to executeDeath when it ends
-          z._cppFatalDamage = { flags: parseDamageFlags(flags) };
+          z._cppFatalDamage = { ...scaledInfo, flags: scaledInfo.flags };
           // a blow flagged no_sound keeps the death silent: the ported enter handlers (vfunc_135 / vfunc_138) read the
           // marker before they play
           if (flagSet.has("no_sound")) z._cppDeathSfx = "no_sound";
@@ -5168,6 +5211,11 @@ export function installZombieRuntime() {
           const sy = LAWN_Y + (clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) + 0.42) * CELL_H;
           this._spawnSunOrb(z.x, sy, dropVal, null, false);
         }
+      }
+      // Zombie::vfunc_35 tail @ sub_c45aac: listeners hear the accepted hit,
+      // not a second invocation of the damage implementation.
+      if (this.eventBus && typeof this.eventBus.dispatch === "function") {
+        this.eventBus.dispatch(0xc35748, z, new DamageInfo({ ...scaledInfo, amount: fullHit }));
       }
     },
 
@@ -5469,7 +5517,9 @@ export function installZombieRuntime() {
       if (last) rememberLastZombie(this, last);
       this.zombies = keep;
       this.pendingWaveSpawns = [];
-      this.pendingAmbushActions = [];
+      // Plant Food, traps, sticky bombs, cleanup and other callbacks live in the same array.
+      // Clear the explicit wave spawns only; do not cancel a plant's pending attack or state transition.
+      this.pendingAmbushActions = (this.pendingAmbushActions || []).filter(a => !isDeferredWaveAction(a));
     },
 
     _dropZombieLootAndScoreOnce(z) {

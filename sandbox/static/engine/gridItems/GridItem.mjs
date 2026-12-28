@@ -504,7 +504,7 @@ export class GridItem extends BoardEntity {
     this.onDamaged(appliedInfo, b);
     if (this.hp <= 0) {
       this.hp = 0;
-      this.startDestroyAnim(b);
+      this.startDestroyAnim(b, info);
       return;
     }
     const maxHp = Number(this.maxHp ?? 0);
@@ -598,9 +598,16 @@ export class GridItem extends BoardEntity {
   }
 
   // GridItem::vfunc_56 @ 0x806e44
-  startDestroyAnim(board = null) {
+  startDestroyAnim(board = null, damageInfo = null) {
     // 0x806e44: dispatch GridItemDestroyed event (sub_6aa9dc with 0x8051e8), call vfunc_63 (onDestroyed), queue removal (sub_8aeb28)
     const b = resolveGridBoard(this, board);
+    // The live board owns the death animation and event bookkeeping; the
+    // detached class path below is retained for standalone actors.
+    const i = b?.gridItems?.indexOf(this) ?? -1;
+    if (i >= 0 && typeof b._destroyGridItemAt === "function") {
+      return b._destroyGridItemAt(i, { fromWarmThaw: Boolean(damageInfo?.fromWarmThaw) });
+    }
+    if (this.isDead || this.m_queuedForRemoval) return;
     const typeName = this.getEntityTypeName();
     if (b) {
       if (b.destroyedGridByType && typeName) {

@@ -268,7 +268,7 @@ function cppFireKiwiDamageRadiusBurst(fw, board, props, isPf = false) {
         : (Math.abs(z.x - footX) <= reachX);
       if (!inRad) continue;
       if (typeof board._damageZombie === "function") {
-        board._damageZombie(z, dmg, true, [], false, { damageFlags: dmgFlags });
+        board._damageZombie(z, dmg, true, [], false, { damageFlags: dmgFlags, attacker: p });
       }
       if (Array.isArray(board.splats)) {
         if (typeof board._getPam === "function") board._getPam("popanim", hitPam);
@@ -294,11 +294,7 @@ function cppFireKiwiDamageRadiusBurst(fw, board, props, isPf = false) {
       if (Math.abs(Number(g.row || 0) - Number(p.row || 0)) > reachRows) continue;
       const gx = g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW);
       if (Math.abs(gx - footX) > reachX) continue;
-      g.hp -= dmg;
-      if (g.hp <= 0) {
-        if (typeof board._recordDestroyedGridItem === "function") board._recordDestroyedGridItem(g.id);
-        board.gridItems.splice(gi, 1);
-      }
+      board._damageGridItem(g, dmg, { source: p, damageFlags: dmgFlags });
       hitAny = true;
     }
   }

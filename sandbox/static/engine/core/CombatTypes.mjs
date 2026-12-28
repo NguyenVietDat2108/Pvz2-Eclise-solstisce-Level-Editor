@@ -68,7 +68,7 @@ const DAMAGE_FLAG_BY_NAME = Object.freeze({
 });
 
 export function parseDamageFlags(rawFlags) {
-  if (typeof rawFlags === "number") return rawFlags | 0;
+  if (typeof rawFlags === "number") return rawFlags;
   if (!Array.isArray(rawFlags)) return 0;
   let mask = 0;
   for (const token of rawFlags) {
@@ -78,6 +78,17 @@ export function parseDamageFlags(rawFlags) {
     }
   }
   return mask;
+}
+
+// Native DamageInfo flags are a 64-bit mask. Number-safe bits should not be
+// truncated by a JavaScript bitwise conversion when flowing through the board.
+export function damageFlagNames(rawFlags) {
+  if (Array.isArray(rawFlags)) return rawFlags.map((f) => String(f).toLowerCase());
+  if (typeof rawFlags !== "number") return [];
+  const has = (bit) => Math.floor(rawFlags / bit) % 2 === 1;
+  return Object.entries(DAMAGE_FLAG_BY_NAME).filter(([name, bit]) =>
+    name === "bypass_armor" ? has(DamageFlags.BYPASS_ARMOR_INTERNAL) : has(bit)
+  ).map(([name]) => name);
 }
 
 export const ZombieCondition = Object.freeze({
@@ -103,16 +114,22 @@ export class DamageInfo {
     attacker = null,
     conditions = null,
     splashRadiusBoard = 0,
+    sourceTags = null,
+    resistancePiercing = undefined,
   } = {}) {
     this.amount = Number(amount) || 0;
     this.flags = typeof flags === "number" ? flags : parseDamageFlags(flags);
     this.attacker = attacker;
     this.conditions = Array.isArray(conditions) ? conditions : [];
     this.splashRadiusBoard = Number(splashRadiusBoard) || 0;
+    this.sourceTags = Array.isArray(sourceTags) ? [...sourceTags] : [];
+    this.resistancePiercing = resistancePiercing;
   }
 
   hasFlag(flagBit) {
-    return (this.flags & flagBit) !== 0;
+    if (!(flagBit > 0)) return false;
+    if (flagBit < 2 ** 31) return (this.flags & flagBit) !== 0;
+    return Math.floor(this.flags / flagBit) % 2 === 1;
   }
 }
 

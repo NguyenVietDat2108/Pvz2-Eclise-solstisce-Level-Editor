@@ -3492,6 +3492,9 @@ export function installPlantFrameworkRuntime() {
       if (plant.m_framework && typeof plant.m_framework.vfunc_7_Init === "function") {
         plant.m_framework.vfunc_7_Init(this, prof, tierProps);
       }
+      // Snowie grid-converter frameworks consume the temporary Plant in v7.
+      // Do not start animations, boost/PF or other entry effects on it.
+      if (plant._convertedToGridItem) return true;
       if (this._h2_hasItem(fwChain, "PlantBanana")) {
         this._getPam("popanim", "POPANIM_EFFECTS_BANANA_RETICLE");
         this._getPam("popanim", "POPANIM_EFFECTS_BANANA_PROJECTILE");

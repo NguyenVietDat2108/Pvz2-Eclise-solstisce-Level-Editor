@@ -2696,7 +2696,11 @@ export function installBoardRender() {
               if (gAge >= 0.4333) {
                 g._sapIntroDone = true;
               }
-              if (!g._sapIntroDone && gAge < 0.4333 && gPam.clips.animation) {
+              if (g._sapClosing && gPam.clips.animation3) {
+                gClip = "animation3";
+                gTime = Math.max(0, this.time - g._gridOverrideFadeStart);
+                gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+              } else if (!g._sapIntroDone && gAge < 0.4333 && gPam.clips.animation) {
                 gClip = "animation";
                 gTime = gAge;
                 gBlend = { _isOneShotSplat: true, _noRigBlend: true };

@@ -37,6 +37,7 @@ import * as AnimRigRegistry from "./anim/rigs/AnimRigRegistry.mjs";
 import * as BoardEntityRegistry from "./boardEntities/BoardEntityRegistry.mjs";
 import * as LevelModuleRegistry from "./levelModules/LevelModuleRegistry.mjs";
 import { installCppCores } from "./core/CppCores.mjs";
+import { installVerifiedNativeConstants } from "./core/NativeSlotDispatch.mjs";
 
 export function bootSolsticeEngine() {
   const g = typeof window !== "undefined" ? window : globalThis;
@@ -74,6 +75,7 @@ export function bootSolsticeEngine() {
       { classes: BoardEntityRegistry.CLASS_REGISTRY },
       { classes: LevelModuleRegistry.CLASS_REGISTRY },
     ]);
+    installVerifiedNativeConstants(g.PvZ2Apk.RtClassRegistry);
   }
 
   g.PvZ2Es6Classes = Object.freeze({

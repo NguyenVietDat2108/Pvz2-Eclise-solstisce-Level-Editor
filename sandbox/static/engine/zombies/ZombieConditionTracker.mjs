@@ -255,8 +255,9 @@ class BoardConditions extends ZombieConditionTracker {
     else if (!this.has(z.iceBlockCondId)) z.iceBlockCondId = this.has(57) ? 57 : 31;
     // sub_677c80 @ 0x677c80: normal poison precedes decay poison. The
     // existing damage tick consumes this value; do not deal damage twice.
-    const poison = this.conditions[45] ?? this.conditions[47] ?? this.conditions[46];
-    if (poison) z.poisonDps = poison.additionalDataValue || 30;
+    // Native 46 is the contagion flag, never itself a DOT rate.
+    const poison = this.conditions[45] ?? this.conditions[47];
+    z.poisonDps = Number(poison?.additionalDataValue ?? 0);
   }
 
   apply(id, duration, data, eventDelay = 0, accepts = null, checked = false) {

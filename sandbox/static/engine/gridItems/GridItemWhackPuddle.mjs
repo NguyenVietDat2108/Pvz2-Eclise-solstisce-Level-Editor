@@ -6,6 +6,7 @@
  * Bound Solstice Entities: whack_puddle
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
+import { registerWhackPuddle } from "../levelModules/WhackPuddleRegistry.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
 const WHACK_PUDDLE_PLANT_RESTRICTION_CODE = 46; // GridItemWhackPuddle::vfunc_55 @ 0x1170184
@@ -77,6 +78,7 @@ export class GridItemWhackPuddle extends GridItemAnimation {
     if (typeof super.setupAnimRig === "function") {
       super.setupAnimRig(board);
     }
+    registerWhackPuddle(board, this);
     const count = dispatchWhackPuddleEvent(this, board, WHACK_PUDDLE_SETUP_EVENT_ID);
     return this.animRig || { event: WHACK_PUDDLE_SETUP_EVENT_ID, dispatched: count };
   }

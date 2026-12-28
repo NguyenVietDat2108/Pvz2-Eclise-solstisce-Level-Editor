@@ -234,7 +234,7 @@ export class PlantSolarTomato extends PlantFramework {
       !this.canBeDamagedByZombies() &&
       !this.canBeCrushedOrPushed() &&
       !this.isPlantIncapacitated() &&
-      !this.isPlantUntargetableLow()
+      this.isPlantUntargetableLow()
     );
     if (p) {
       p.instantFuse = 0;
@@ -338,8 +338,8 @@ export class PlantSolarTomato extends PlantFramework {
 
   // PlantSolarTomato::vfunc_87 @ 0x101fa94
   isPlantUntargetableLow() {
-    // 0x101fa94: returns 0
-    return 0;
+    // Raw 0x101fa94: mov w0,#1; ret.
+    return 1;
   }
 }
 

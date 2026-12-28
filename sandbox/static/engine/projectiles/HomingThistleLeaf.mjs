@@ -67,7 +67,7 @@ export class HomingThistleLeaf extends Projectile {
       return 0;
     }
 
-    if (Number(this.u8_180 || 0) !== 0 || this.enemyShot) {
+    if (this.m_deflected || Number(this.u8_180 || 0) !== 0 || this.enemyShot) {
       return 0;
     }
 
@@ -181,20 +181,20 @@ export class HomingThistleLeaf extends Projectile {
   }
 
   // HomingThistleLeaf::vfunc_51 @ 0xee1ca0
-  shouldCollideWithBoardEntity(board = null, candidateEntity = null) {
+  shouldCollideWithBoardEntity(board = null, candidateEntity = null, isProtectorShield = false) {
     // 0xee1ca0: while m_overrideTarget (+376) is valid and m_deflected (u8_180 at +0x180) == 0, filters Projectile::vfunc_51 (0xca2dc8)
     // collisions so the leaf only collides with m_overrideTarget or GridItemProtectorShieldSegment (sub_96e034 @ 0x96e034),
     // bypassing all non-targeted GridItems (gravestones, surfboards, etc.)
     const b = board || this.m_board || null;
-    if (Number(this.u8_180 || 0) !== 0 || this.enemyShot) {
+    if (this.m_deflected || Number(this.u8_180 || 0) !== 0 || this.enemyShot) {
       return 1;
     }
     const tgt = this.m_overrideTarget !== undefined ? this.m_overrideTarget : this.homingTarget;
-    if (tgt && !tgt.isGridTarget && cppIsLiveLockedZombieTarget(b, tgt)) {
-      if (cppIsProtectorShieldSegment(candidateEntity)) {
+    if (tgt && cppIsLiveLockedZombieTarget(b, tgt)) {
+      if (isProtectorShield || cppIsProtectorShieldSegment(candidateEntity)) {
         return 1;
       }
-      if (candidateEntity && candidateEntity === tgt) {
+      if (candidateEntity && candidateEntity === (tgt.gridItem ?? tgt)) {
         return 1;
       }
       return 0;

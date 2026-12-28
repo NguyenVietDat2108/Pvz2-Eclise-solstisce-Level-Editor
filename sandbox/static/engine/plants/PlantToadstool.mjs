@@ -949,8 +949,8 @@ export class PlantToadstool extends PlantFramework {
 
   // PlantToadstool::vfunc_40 @ 0x101cdc0
   isInstantOrSingleUsePlant() {
-    // 0x101cdc0: returns 1 (Plant Food allowed whenever not already in PF state)
-    return this.isAttackCooldownReady();
+    // Matching libPVZ2 primary v40 is a constant 1; other state gates are separate.
+    return 1;
   }
 
   // PlantToadstool::vfunc_41 @ 0xef83f4

@@ -12,7 +12,7 @@
  * vfunc_36 (0xfc1198) ticks the murk shield and watches the shadow boost (sub_127bbdc):
  *   - boost gained -> sub_fc0ca4: murk shield on, health = MurkArmorInitial, "murkadamia_tentacles" effect.
  *   - boost lost   -> sub_fc1050: murk shield off (vfunc_14), tentacles removed.
- * vfunc_77 (0xfbf520): a hit goes to the murk shield first; what it soaks from a bite (flags & 5) is sent back
+ * vfunc_77 (0xfbf520): a hit goes to the murk shield first; what it soaks from eating/mech (flags & 0x50000) is sent back
  * to the biter at MurkReflectionDamage x that amount (sub_fbf7d8, damage flag 0x8000). The rest goes to the
  * Plant Food shield, then the plant.
  * vfunc_40 (0xfbf9fc): Plant Food is allowed while the Plant Food shield, or (boosted) the murk shield, is not full.
@@ -21,6 +21,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { DamageFlags, parseDamageFlags } from "../core/CombatTypes.mjs";
 
 function cppMurkPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -74,7 +75,7 @@ export class PlantMurkadamia extends PlantFramework {
   }
 
   // PlantMurkadamia::vfunc_36 @ 0xfc1198 (returns false so the plant's usual per-frame logic still runs)
-  vfunc_36_UpdateAbility(board = null, dt = 0) {
+  cppUpdateMurkArmor(board = null, dt = 0) {
     const p = cppMurkPlant(this);
     if (!p || !this.m_murkShield) return false;
     const ms = this.m_murkShield;
@@ -110,7 +111,7 @@ export class PlantMurkadamia extends PlantFramework {
   }
 
   // PlantMurkadamia::vfunc_77 @ 0xfbf520: returns the damage left for the plant itself
-  absorbDamage(board = null, dmg = 0, attacker = null, isBite = true) {
+  cppAbsorbDamage(board = null, dmg = 0, attacker = null, damageFlags = DamageFlags.EATING) {
     let left = Math.max(0, Number(dmg) || 0);
     const ms = this.m_murkShield;
     if (ms && ms.enabled && ms.hp > 0 && left > 0) {
@@ -119,10 +120,11 @@ export class PlantMurkadamia extends PlantFramework {
       ms.sinceHit = 0;
       left -= soaked;
       // sub_fbf7d8: send part of a bite back to the zombie that bit
-      if (isBite && attacker && soaked > 0 && board && typeof board._damageZombie === "function" && attacker.hp > 0) {
+      const mask = parseDamageFlags(damageFlags === true ? DamageFlags.EATING : damageFlags);
+      if ((mask & (DamageFlags.EATING | DamageFlags.MECH)) && attacker && soaked > 0 && board && typeof board._damageZombie === "function" && attacker.hp > 0) {
         const back = this.m_props.reflection * soaked;
         if (back > 0) {
-          board._damageZombie(attacker, back, true, [], false, { damageFlags: [] });
+          board._damageZombie(attacker, back, false, [], false, { damageFlags: ["no_sound"], attacker: cppMurkPlant(this) });
           this.m_lastDamageReflectedTime = 0;
         }
       }
@@ -136,6 +138,14 @@ export class PlantMurkadamia extends PlantFramework {
     const p = cppMurkPlant(this);
     if (p && ms) p.murkArmorHp = ms.hp;
     return left;
+  }
+
+  // v81 0xfbffa8 -> 0x143b3ac tests only the Plant Food shield;
+  // the regenerating shadow shield cannot intercept a smash.
+  cppConsumeSmashShield() {
+    if (!this.m_plantfoodShield || this.m_plantfoodShield.hp <= 0) return false;
+    this.m_plantfoodShield.hp = 0;
+    return true;
   }
 
   // PlantMurkadamia::vfunc_40 @ 0xfbf9fc
@@ -162,7 +172,7 @@ export class PlantMurkadamia extends PlantFramework {
   }
 
   // PlantMurkadamia::vfunc_50 @ 0xfbfe68: Plant Food shield health, murk shield max
-  getShieldHealth() {
+  cppGetShieldHealth() {
     const ps = this.m_plantfoodShield;
     const ms = this.m_murkShield;
     return [Math.trunc((ps && ps.hp) || 0), Math.trunc((ms && ms.maxHp) || 0)];

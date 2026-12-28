@@ -16,21 +16,21 @@ function cppResolveLandingCell(proj, board, prRowHint) {
   const rows = Number((shared && shared.ROWS) ?? 5);
 
   let col;
-  if (typeof proj.x === "number" && Number.isFinite(proj.x)) {
-    col = Math.floor((proj.x - lawnX) / cellW);
-  } else if (typeof proj.sapTargetBoardX === "number") {
+  if (typeof proj.sapTargetBoardX === "number" && Number.isFinite(proj.sapTargetBoardX)) {
     col = Math.floor((proj.sapTargetBoardX - 200.0) / 64.0);
+  } else if (typeof proj.x === "number" && Number.isFinite(proj.x)) {
+    col = Math.floor((proj.x - lawnX) / cellW);
   } else {
     col = 0;
   }
 
   let row;
-  if (typeof prRowHint === "number" && Number.isFinite(prRowHint)) {
+  if (typeof proj.sapTargetBoardY === "number" && Number.isFinite(proj.sapTargetBoardY)) {
+    row = Math.floor((proj.sapTargetBoardY - 160.0) / 76.0);
+  } else if (typeof prRowHint === "number" && Number.isFinite(prRowHint)) {
     row = Math.round(prRowHint);
   } else if (typeof proj.row === "number" && Number.isFinite(proj.row)) {
     row = Math.round(proj.row);
-  } else if (typeof proj.sapTargetBoardY === "number") {
-    row = Math.floor((proj.sapTargetBoardY - 160.0) / 76.0);
   } else {
     row = 0;
   }
@@ -76,9 +76,6 @@ export class SapflingProjectile extends Projectile {
 
     const { col, row, valid } = cppResolveLandingCell(this, b, prRow);
     if (!valid) return true;
-    if (b.stageModule && typeof b.stageModule.isPlanklessPirateAbyss === "function" && b.stageModule.isPlanklessPirateAbyss(col, row)) {
-      return true;
-    }
 
     const { hasSlider, hasLava, hasOil, existingSap } = cppClassifyCellHazards(b, col, row);
     if (hasSlider) {
@@ -113,7 +110,7 @@ export class SapflingProjectile extends Projectile {
       return true;
     }
 
-    if (!hasLava && !hasOil && sapId && b.gridMap && b.gridMap.has(sapId.toLowerCase())) {
+    if (!hasLava && !hasOil && sapId) {
       b.spawnGridItemChecked(sapId, col, row);
     }
     return true;

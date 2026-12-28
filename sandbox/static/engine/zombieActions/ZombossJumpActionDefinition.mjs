@@ -25,8 +25,8 @@ export class ZombossJumpActionDefinition extends RtObject {
 
   constructor(spec, className = "ZombossJumpActionDefinition") {
     super(className); if (spec && typeof spec === 'object') Object.assign(this, spec);
-    this.m_jumpHeight = Number(this.getField?.("JumpHeight") ?? spec?.JumpHeight ?? 150);
-    this.m_jumpHangTime = Number(this.getField?.("JumpHangTime") ?? spec?.JumpHangTime ?? 1.2);
+    this.m_jumpHeight = Number(this.getField?.("JumpHeight") ?? spec?.JumpHeight ?? 200);
+    this.m_jumpHangTime = Number(this.getField?.("JumpHangTime") ?? spec?.JumpHangTime ?? 1);
     this.m_jumpAnimRateModifier = Number(this.getField?.("JumpAnimRateModifier") ?? spec?.JumpAnimRateModifier ?? 1.0);
   }
 

@@ -4,6 +4,7 @@ import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/Deferr
 import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave, throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
+import { registeredWhackPuddles, resetWhackPuddleReservation } from "./WhackPuddleRegistry.mjs";
 
 // The jam names JamStageMechanic accepts from wave events (static list at 0x258b080 in libPVZ2.so)
 const ENGINE_JAM_NAMES = Object.freeze(["jam_ballad", "jam_metal", "jam_pop", "jam_punk", "jam_rap", "jam_8bit"]);
@@ -625,6 +626,10 @@ export function installWaveManagerModule() {
               || g.classChain?.includes("GridItemWhackPuddle")
               || this.gridMap.get(gl)?.classChain?.includes("GridItemWhackPuddle");
           };
+          if (isWhackSpawner) return registeredWhackPuddles(this).filter(matches).map(g=>({
+            entity:g,col:Number(g.GridX ?? g.col),row:Number(g.GridY ?? g.row),
+            offLawn:!this.gridItems.includes(g),
+          }));
           const on = this.gridItems.filter(matches).map(g => ({ entity:g, col:g.col, row:g.row, offLawn:false }));
           // LilyPad's native GridItem may be represented by its planting proxy.
           if (!isWhackSpawner && wantedSet.has("lilypad")) {
@@ -727,6 +732,9 @@ export function installWaveManagerModule() {
             }};
             enqueueDeferredWaveAction(this, action);
           };
+          // Native v13 0x11f3828 resets a separate random reserve vector
+          // in the Whack module; it does not change slot30 candidate order.
+          if (this.isWhackAZombie) resetWhackPuddleReservation(this);
           spawnGroup(groupSize);
           schedule();
           return;
@@ -1136,7 +1144,8 @@ export function installWaveManagerModule() {
         for (const gid of items) {
           if (cellIdx >= cells.length) break;
           const cell = cells[cellIdx];
-          if (useRandom && !gridItemCellOk(this, cell.col, cell.row, displacePlants)) continue;
+          // Native final check d035e8 passes checkMold=false (initial candidate gates use true).
+          if (useRandom && !gridItemCellOk(this, cell.col, cell.row, displacePlants, false)) continue;
           cellIdx++;
           // the plants in the cell are moved to another one before the item appears (sub_1336828); without
           // RandomPlacement and DisplacePlants the item appears under them (Lost City gold tiles)

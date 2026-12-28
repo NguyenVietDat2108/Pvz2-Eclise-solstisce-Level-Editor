@@ -431,8 +431,8 @@ export class PlantStrawburst extends PlantFramework {
 
   // PlantStrawburst::vfunc_40 @ 0xf033e0
   isInstantOrSingleUsePlant() {
-    // 0xf033e0: returns 1 when m_state != 13 (cannot activate Plant Food once self-destruct State 13 has begun)
-    return this.m_state !== 13 ? 1 : 0;
+    // Matching libPVZ2 primary v40 is a constant 1; other state gates are separate.
+    return 1;
   }
 
   // PlantStrawburst::vfunc_41 @ 0xf033e8

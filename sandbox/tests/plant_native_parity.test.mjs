@@ -30,6 +30,9 @@ const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
 const { plantRelativeBoardRect, plantTargetingXThreshold } = await import("../static/engine/plants/PlantCombatQueries.mjs");
 const { isGridBackedPlant } = await import("../static/engine/plants/PlantGridBacking.mjs");
 const { throwPlantsOut } = await import("../static/engine/gridItems/PortalSystem.mjs");
+const { planPlantDuplicates } = await import("../static/engine/plants/PlantDuplication.mjs");
+const { SapflingProjectile } = await import("../static/engine/projectiles/SapflingProjectile.mjs");
+const { squishPlant } = await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
 
 const rectangularAction = { Type: "projectile", TriggerType: "rect", RectTriggerRange: { mX: 0, mY: -70, mWidth: 10, mHeight: 20 }, InitialMinCooldownTime: 1, CooldownTimeMin: 2, CooldownTimeMax: 3, Damage: 100 };
 const plantRecords = [
@@ -42,6 +45,13 @@ const plantRecords = [
     {Type:"special",TriggerType:"rect_grid",RectTriggerRange:{mX:-1,mY:-1,mWidth:3,mHeight:3}},
   ] },
   { id: "test_pea", framework: "PlantPeashooter", props: {}, actions: [rectangularAction] },
+  { id:"test_default_cd",framework:"PlantPeashooter",props:{},actions:[{Type:"projectile",TriggerType:"row"}] },
+  { id:"test_primal_cd",framework:"PlantPrimalPeashooter",props:{},actions:[{Type:"projectile",TriggerType:"row",CooldownTimeMin:3.5,CooldownTimeMax:4}] },
+  { id:"test_chili_dup",framework:"PlantChilibean",props:{},actions:[] },
+  { id:"test_mine_dup",framework:"PlantPotatomine",props:{},actions:[] },
+  { id:"test_sapfling",framework:"PlantSapfling",props:{PlantfoodPineconeCount:20,PlantfoodLaunchProps:{LobHeight:500,TimeOfFlight:1.5}},actions:[] },
+  { id:"test_pumpkin",framework:"PlantPumpkin",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
+  { id:"test_murk",framework:"PlantMurkadamia",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]},MurkArmorMax:200,MurkArmorInitial:100,MurkReflectionDamage:0.5},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id:"test_blueberry",framework:"PlantElectricBlueberry",props:{},actions:[{Type:"projectile",TriggerType:"board",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
@@ -75,9 +85,13 @@ function makeBoard(cpp) {
     }, {
       id:"test_oil",name:"test_oil",gridClass:"GridItemOil",classChain:["GridItemOil","GridItemAnimation","GridItem","BoardEntity"],propsClass:"GridItemOilProps",hp:100,
       obb:{type:{objdata:{TypeName:"test_oil",GridItemClass:"GridItemOil"}},props:{objdata:{Lifetime:2,OilTime:0.2}}},
+    }, {
+      id:"test_sap",name:"test_sap",gridClass:"GridItemSap",classChain:["GridItemSap","GridItemAnimation","GridItem","BoardEntity"],propsClass:"GridItemSapProps",hp:100,
+      obb:{type:{objdata:{TypeName:"test_sap",GridItemClass:"GridItemSap"}},props:{objdata:{Lifetime:2}}},
     }],
     collectableTypes: ["sun","sun_small"].map((id,i) => ({ id, objclass: "CollectableSunType", obb: { objdata: { TypeName: id, SunValue: i ? 25 : 50 } } })),
     propertySheets: [{ id: "DefaultBoardProps", obb: { objdata: { PlantTargetingXThreshold: 450 } } }],
+    powers: {TestShield:{objclass:"PowerPropsShield",obb:{objdata:{Health:800}}}},
     classDefaults: { ZombiePropertySheet: { CanTriggerZombieWin: true } },
   });
   board.mode = "battle"; board.battlePhase = "playing"; board.godSandbox = false;
@@ -97,6 +111,98 @@ function spawnZombie(board,x,row=2) {
 
 for (const cpp of [false,true]) {
   const mode = cpp ? "cpp" : "default";
+  test(mode+": native Pumpkin shield is separate and initializes empty; PF, bite and smash use correct state",()=>{
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_pumpkin",2,2), fw=p.m_framework;
+    assert.equal(p.hp,300);
+    assert.deepEqual(fw.cppGetShieldHealth(),[0,800]);
+    assert.equal(Boolean(fw.isInstantOrSingleUsePlant()),true);
+    fw.activatePlantFood(b);
+    assert.deepEqual(fw.cppGetShieldHealth(),[800,800]);
+    assert.equal(Boolean(fw.isInstantOrSingleUsePlant()),false);
+    b._plantFoodUnlocked=()=>true; b.plantFood=1;
+    assert.equal(b.triggerPlantFoodAt(2,2),false);
+    assert.equal(b.plantFood,1);
+    const z=spawnZombie(b,350,2);
+    b._damagePlantFromEat(z,p,25,{damageFlags:["eating"]});
+    assert.deepEqual(fw.cppGetShieldHealth(),[775,800]);
+    assert.equal(p.hp,300);
+    assert.equal(squishPlant(b,p,z,99999),false);
+    assert.deepEqual(fw.cppGetShieldHealth(),[0,800]);
+    assert.equal(p.hp,300);
+    assert.equal(squishPlant(b,p,z,1),true);
+    assert.equal(b.plants.includes(p),false);
+  });
+  test(mode+": Murk reflects only native eating/mech flags and smash ignores regenerating shield",()=>{
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_murk",2,2), fw=p.m_framework;
+    p.shadowPowered=true; fw.cppUpdateMurkArmor(b,0);
+    assert.equal(fw.m_murkShield.hp,100);
+    const z=spawnZombie(b,350,2), initial=z.hp;
+    b._damagePlantFromEat(z,p,10,{damageFlags:["shooter"]});
+    assert.equal(z.hp,initial);
+    b._damagePlantFromEat(z,p,10,{damageFlags:["eating"]});
+    assert.equal(z.hp,initial-5);
+    b._damagePlantFromEat(z,p,10,{damageFlags:["mech"]});
+    assert.equal(z.hp,initial-10);
+    assert.equal(p.hp,300);
+    fw.activatePlantFood(b);
+    assert.equal(squishPlant(b,p,z,99999),false);
+    assert.equal(fw.m_plantfoodShield.hp,0);
+    assert.ok(fw.m_murkShield.hp>0);
+    assert.equal(squishPlant(b,p,z,1),true);
+    assert.equal(b.plants.includes(p),false);
+  });
+  test(mode+": Sapfling PF exhausts distinct legal cells, landing uses saved destination",()=>{
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_sapfling",1,2);
+    b.nativeGroundTypes=Array.from({length:9},()=>Array(5).fill(3));
+    b.nativeGroundTypes[2][0]=1; b.nativeGroundTypes[3][1]=1; b.nativeGroundTypes[4][2]=5;
+    b.tideCol=3.9;
+    const x=232+2*64+11.5;
+    spawnZombie(b,x,0);
+    const n=p.m_framework.setupPlantAnimRig(b,{p,pfSpecLob:{className:"SapflingProjectile",sapItemName:"test_sap",_forceLob:true}});
+    assert.equal(n,2);
+    assert.equal(b.projectiles.length,2);
+    assert.ok(Math.abs(b.projectiles[0].sapTargetBoardX-x)<1e-6);
+    assert.deepEqual(b.projectiles.map(q=>q.sapTargetBoardY),[222,298]);
+    // Flight-completion checks the saved target, not the visual projectile row
+    // or terrain filter used by the initial Plant Food candidate search.
+    const pr=b.projectiles[0];
+    pr.sapTargetBoardX=232+5*64; pr.sapTargetBoardY=222+2*76;
+    SapflingProjectile.prototype.onFlightComplete.call(pr,b,0);
+    assert.deepEqual(b.gridItems.map(g=>[g.col,g.row]),[[5,2]]);
+    pr.sapTargetBoardX=1000;
+    SapflingProjectile.prototype.onFlightComplete.call(pr,b,0);
+    assert.equal(b.gridItems.length,1);
+  });
+  test(mode + ": native duplicator chooses first nonempty range per shuffled row, never outside ranges", ()=>{
+    const b=makeBoard(cpp), chili=spawnPlant(b,"test_chili_dup",3,2);
+    spawnPlant(b,"test_pea",6,2);
+    const ranges=[{leftColumn:6,rightColumn:6},{leftColumn:1,rightColumn:1}];
+    const props={NumberOfDuplicates:5,PlantingRanges:ranges};
+    const original=Math.random;
+    try {
+      Math.random=()=>0.75;
+      const p=chili.m_framework.onPlantAnimEvent("use_action",b,{prof:{duplicatorProps:props}});
+      assert.equal(p.openCells.length,5);
+      assert.equal(new Set(p.openCells.map(c=>c[1])).size,5);
+      for(const [c,r] of p.openCells) assert.equal(c,r===2?1:6);
+      assert.deepEqual(planPlantDuplicates(b,chili,chili.id,5,[{leftColumn:6,rightColumn:6}]).map(c=>c[1]).sort(),[0,1,3,4]);
+      const mine=spawnPlant(b,"test_mine_dup",3,3);
+      const q=mine.m_framework.onPlantAnimEvent("use_action",b,{prof:{duplicatorProps:props}});
+      assert.equal(q.openCells.length,5);
+      for(const [c,r] of q.openCells) assert.equal(c,r===2?1:6);
+    } finally {Math.random=original;}
+  });
+  test(mode+": absent PlantAction cooldown fields take native constructor defaults",()=>{
+    const b=makeBoard(cpp), original=Math.random;
+    try {
+      Math.random=()=>0.75;
+      const p=spawnPlant(b,"test_default_cd",2,2), q=spawnPlant(b,"test_primal_cd",3,2);
+      assert.equal(p.fireTimer,0.75);
+      assert.equal(p.fireIntervalMin,0.85);
+      assert.equal(p.fireIntervalMax,1);
+      assert.equal(q.fireTimer,3);
+    } finally {Math.random=original;}
+  });
   test(mode + ": Olive Pit oil event range, tide and Last Stand guard, PF point geometry", () => {
     const b=makeBoard(cpp), p=spawnPlant(b,"test_olive",3,2), fw=p.m_framework;
     const props=b._h4_getPlantTierProps(p);
@@ -104,10 +210,15 @@ for (const cpp of [false,true]) {
     fw.syncPlantAnimRigClips("drill",b,props);
     assert.equal(b.gridItems.length,0);
     assert.equal(fw.m_oilSpitCooldownRem,3);
-    b.battlePhase="playing"; b.tideCol=4;
+    b.battlePhase="playing"; b.tideCol=4.45;
     fw.syncPlantAnimRigClips("drill",b,props);
     assert.equal(b.gridItems.length,0);
     b.tideCol=99;
+    b.nativeGroundTypes=Array.from({length:9},()=>Array(5).fill(1));
+    b.nativeGroundTypes[4][2]=3;
+    fw.syncPlantAnimRigClips("drill",b,props);
+    assert.equal(b.gridItems.length,0);
+    b.nativeGroundTypes[4][2]=1;
     // Drill completion and use_action are one cell; chewing_end use_special
     // is the reflected OilSpitRange, with native column-major traversal.
     fw.syncPlantAnimRigClips("drill",b,props);

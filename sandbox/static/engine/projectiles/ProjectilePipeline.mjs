@@ -2171,6 +2171,8 @@ export function stepProjectiles(sim, dt, caches) {
         // ZombiePirateParrot::vfunc_208 (0xbcdc14): untargetable while climbing off-screen with stolen plant and returning
         if ((z._parrotUntargetable || z._untargetableByPlants || z.warpInTimer > 0) && !pr.enemyShot) continue; // sub_c4c80c (0xc4c80c) flag 0x40000
         if (z.isGumObstacle && !pr.enemyShot) continue;
+        // Zombie::vfunc_21 (0xc4d594), C++ core: an ice cube, present or stone block (31, 34, 60) is hit instead
+        if (z._cppEncased) continue;
         if (pr.bloomerang) {
           if (pr.bloomPhase === 0 && pr.hitSet.size >= (pr.maxPierceHits || 3)) continue;
           if (pr.bloomIgnoredSet && pr.bloomIgnoredSet.has(z)) continue;

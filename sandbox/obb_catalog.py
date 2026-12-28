@@ -289,6 +289,7 @@ GAME_SHEET_KEYS = (
     ("plantTypeOrder", "PlantTypeOrder"), ("zombieAlmanacOrder", "ZombieAlmanacOrder"),
     ("powerTileInitDelay", "PowerTilePropagationInitialDelay"),
     ("powerTileStepDelay", "PowerTilePropagationDelay"),
+    ("invincibleOverriddenConditions", "ZombieConditionsWhichInvincibleOverrides"),
 )
 BOARD_SHEET_KEYS = (
     ("maxSunCurrency", "MaxSunCurrency"), ("frostExcludePlants", "PlantFrostExcludelist"),

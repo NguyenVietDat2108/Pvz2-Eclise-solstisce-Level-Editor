@@ -44,6 +44,14 @@ export function resolveZombieCondition(index, token) {
   return Number.isInteger(id) && id >= 0 && id < CONDITION_COUNT ? id : null;
 }
 
+// sub_c4987c cases 31, 34 and 60: the condition holds the zombie inside a GridItemZombieConditionTarget, linked in
+// the zombie's attachment map (+0x358) under this name.
+const CONDITION_TARGETS = Object.freeze({
+  31: ["icecubed", "zombietarget_iceblock"],
+  34: ["present_boxed", "zombietarget_birthday_present"],
+  60: ["stoneblocked", "zombietarget_stoneblock"],
+});
+
 export class ZombieConditionTracker {
   constructor(now = 0) {
     this.now = now;
@@ -62,13 +70,14 @@ export class ZombieConditionTracker {
   // sub_c43614 @ 0xc43614: shrink phases exclude one another. Stone and
   // petrification reject all three poison variants. Decay damage stacks even
   // when the incoming duration is too short to replace the existing expiry.
-  apply(id, duration, data, eventDelay = 0, accepts = null) {
+  // <checked>: the caller already ran Zombie.cppCheckCondition (sub_c43614 itself), which adds the decay data.
+  apply(id, duration, data, eventDelay = 0, accepts = null, checked = false) {
     if (!Number.isInteger(id) || id < 0 || id >= this.flags.length || !(duration > 0)) return false;
     if ((id === 43 || id === 44) && (this.has(43) || this.has(44))) return false;
     if (id >= 45 && id <= 47 && (this.has(60) || this.has(62))) return false;
     const old = this.conditions[id];
     const value = data == null && id === 52 ? Infinity : Number(data) || 0;
-    const additionalDataValue = id === 47 && old ? old.additionalDataValue + value : value;
+    const additionalDataValue = id === 47 && old && !checked ? old.additionalDataValue + value : value;
     if (old) old.additionalDataValue = additionalDataValue;
 
     // sub_c3eaa0 @ 0xc3eaa0: compare absolute deadlines, not durations.
@@ -204,6 +213,8 @@ class BoardConditions extends ZombieConditionTracker {
 
   publish() {
     const z = this.zombie;
+    // Zombie::vfunc_21 @ 0xc4d594: an ice cube, present or stone block (31, 34, 60) keeps every attack off the zombie
+    z._cppEncased = this.has(31) || this.has(34) || this.has(60);
     for (let id = 0; id < this.flags.length; id++) {
       if (!this.has(id)) continue;
       const key = this.keys.get(id) ?? this.index.condValueToName.get(id) ?? String(id);
@@ -234,8 +245,8 @@ class BoardConditions extends ZombieConditionTracker {
     if (poison) z.poisonDps = poison.additionalDataValue || 30;
   }
 
-  apply(id, duration, data, eventDelay = 0, accepts = null) {
-    const applied = super.apply(id, duration, data, eventDelay, accepts);
+  apply(id, duration, data, eventDelay = 0, accepts = null, checked = false) {
+    const applied = super.apply(id, duration, data, eventDelay, accepts, checked);
     if (applied) this.onApplied(id);
     return applied;
   }
@@ -249,10 +260,37 @@ class BoardConditions extends ZombieConditionTracker {
   //   44 shrunken: a command-immune zombie ends it at once. An Imp that is not being destroyed leaves the board: the
   //      listeners of event 0xc3573c hear it with a DamageInfo { amount 0, flags bit 0 and bit 44 }, zombie flag
   //      0x200000 is set and sub_8aeb28 removes it (no death animation).
+  //   40 invincible: zombie flag 0x1000 (damage ignored, Zombie::vfunc_35) is set and the conditions the game sheet
+  //      lists in ZombieConditionsWhichInvincibleOverrides are ended (their records cleared, sub_c4bc48 each).
+  //   58 gummed: vfunc_178 runs, invincible (40) ends and zombie flag 0x400 ("controlled") is set.
+  //   31 icecubed, 34 present_boxed, 60 stoneblocked: unless the zombie already has its target, zombie flag 0x1000
+  //      (no damage, Zombie::vfunc_35) is set and a GridItemZombieConditionTarget (zombietarget_iceblock,
+  //      zombietarget_birthday_present, zombietarget_stoneblock) is made on the zombie's cell (sub_10b035c,
+  //      sub_aa290c) with the condition id at +0x198, holding the zombie (sub_133e6c4). Plants break the target; its
+  //      end (GridItemZombieConditionTarget::vfunc_63 @ 0x116105c, sub_c420d0) ends the condition.
   onApplied(id) {
-    if (id !== 43 && id !== 44) return;
     const z = this.zombie;
     const call = (slot, ...args) => (typeof z.cppCall === "function" ? z.cppCall(slot, ...args) : undefined);
+    if (CONDITION_TARGETS[id]) {
+      this.spawnConditionTarget(id);
+      return;
+    }
+    if (id === 40) {
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
+      const overridden = Array.isArray(this.sim.invincibleOverriddenConditions) ? this.sim.invincibleOverriddenConditions : [];
+      for (const name of overridden) {
+        const cond = resolveZombieCondition(this.index, name);
+        if (cond != null) this.remove(cond);
+      }
+      return;
+    }
+    if (id === 58) {
+      call(ZOMBIE_SLOT.isSuspendedInParachute);
+      this.remove(40);
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x400;
+      return;
+    }
+    if (id !== 43 && id !== 44) return;
     if (call(ZOMBIE_SLOT.isCommandImmune)) {
       this.remove(id);
       return;
@@ -272,6 +310,50 @@ class BoardConditions extends ZombieConditionTracker {
     z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x200000;
     if (typeof z.cppDestroy === "function") z.cppDestroy();
     else z.m_isBeingDestroyed = true;
+  }
+
+  spawnConditionTarget(id) {
+    const z = this.zombie;
+    const sim = this.sim;
+    const [key, type] = CONDITION_TARGETS[id];
+    const targets = z._cppConditionTargets || (z._cppConditionTargets = {});
+    if (this.targetAlive(targets[key])) return;
+    z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
+    if (typeof sim.spawnGridItem !== "function" || !Array.isArray(sim.gridItems)) return;
+    const shared = globalThis.window?.PvZ2ApkShared || {};
+    const lawnX = Number(shared.LAWN_X ?? 200);
+    const cellW = Number(shared.CELL_W ?? 64);
+    const col = Math.floor(((Number(z.x) || 0) - lawnX) / cellW);
+    const row = Math.round(Number(z.row) || 0);
+    const before = new Set(sim.gridItems);
+    sim.spawnGridItem(type, col, row);
+    const target = sim.gridItems.find((g) => !before.has(g));
+    if (!target) return;
+    target.conditionId = id;
+    target.capturedEntity = z;
+    targets[key] = target;
+  }
+
+  targetAlive(target) {
+    return Boolean(target && Array.isArray(this.sim.gridItems) && this.sim.gridItems.includes(target) && !(Number(target.hp) <= 0));
+  }
+
+  // A broken or removed target ends its condition (GridItemZombieConditionTarget::vfunc_63 -> sub_c420d0).
+  releaseBrokenTargets() {
+    const targets = this.zombie._cppConditionTargets;
+    if (!targets) return;
+    for (const [cid, [key]] of Object.entries(CONDITION_TARGETS)) {
+      const target = targets[key];
+      if (target && !this.targetAlive(target)) {
+        delete targets[key];
+        this.remove(Number(cid));
+      }
+    }
+  }
+
+  advanceTo(now) {
+    this.releaseBrokenTargets();
+    super.advanceTo(now);
   }
 
   // sub_67a040 @ 0x67a040: while condition 43 lasts, the scale goes from 1.0 to the record's additional data over
@@ -298,6 +380,14 @@ class BoardConditions extends ZombieConditionTracker {
       this.speedKeys.delete(id);
       this.keys.delete(id);
     }
+    // sub_c4bc48 cases: invincible (40) clears zombie flag 0x1000; warping in / out (13, 41) clear 0xc0000
+    if (id === 40) z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0x1000;
+    // 31 / 34 / 60 clear 0x1000 and drop the link to their target (sub_662360 on +0x358); the target stays
+    if (CONDITION_TARGETS[id]) {
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0x1000;
+      if (z._cppConditionTargets) delete z._cppConditionTargets[CONDITION_TARGETS[id][0]];
+    }
+    if (id === 13 || id === 41) z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0xc0000;
     if (id === 6) z.entryHaste = false;
     if (id === 23) {
       z.hypnotized = false;
@@ -320,6 +410,9 @@ class BoardConditions extends ZombieConditionTracker {
     if (z.isPiano) z.onConditionRemoved?.(this.sim, id);
     else if (typeof z.cppCall === "function") z.cppCall(ZOMBIE_SLOT.onConditionRemoved, id, this.sim);
     else z.onConditionRemoved?.(id, this.sim);
+    // sub_c4bc48 tail: after the class hook (vfunc_72) the listeners of event 0xc35760 hear the zombie and the id
+    const bus = this.sim.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35760, z, id);
   }
 
   // sub_c4987c @ 0xc4987c calls the class hook once the condition is stored. A class that consumes or defers the

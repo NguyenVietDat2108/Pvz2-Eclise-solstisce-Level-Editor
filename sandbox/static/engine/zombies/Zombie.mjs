@@ -34,6 +34,13 @@ import { zombieConditions } from "./ZombieConditionTracker.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 
 // sub_7ca164 @ 0x7ca164: the DamageInfo copy constructor (attacker, amount, 64-bit flags, conditions and lists).
+// ZombieConditions (enum registered at 0x76477c), for names the board's condition index does not know.
+const CONDITION_ID = Object.freeze({
+  chill: 0, freeze: 1, stun: 2, butter: 3, haunted: 30, hypnotized: 23, sunbeaned: 24, icecubed: 31, stalled: 35,
+  invincible: 40, shrinking: 43, shrunken: 44, poisoned: 45, contagiouspoison: 46, decaypoison: 47,
+  bloomingheartdebuff: 48, iceblocked: 57, stoneblocked: 60, petrified: 62,
+});
+
 function cppCopyDamageInfo(info) {
   const src = info || {};
   const copy = new DamageInfo({
@@ -2213,6 +2220,81 @@ export class Zombie extends BoardEntity {
       const data = c.data ?? c.additionalDataValue;
       board._applyZombieCondition(this, id, duration, data == null ? null : { additionalDataValue: Number(data) });
     }
+  }
+
+  // sub_c43614 @ 0xc43614: may condition <id> (ZombieConditions) be put on the zombie for <duration> seconds with
+  // <data>? <tags> are the source's families and <piercing> its resistance piercing. Answers null when the
+  // condition is refused, else { id, duration, data } as the game applies them (the id can change). The
+  // tracker itself (sub_67a420 data, sub_c3eaa0 deadline) then applies it, which ZombieConditionTracker.apply does.
+  //   - Invincible (40): the game sheet's ZombieConditionsWhichInvincibleOverrides (GamePropertySheet +0x98,
+  //     through sub_93b624) are refused.
+  //   - ConditionImmunities (ZombiePropertySheet +0x160, { Condition, Percent }): the first entry for <id> refuses it
+  //     when Percent <= 0, else scales a lasting duration by Percent.
+  //   - The family resistances matching <tags> multiply their ConditionResistance (+0x1c); with <piercing> added and
+  //     clamped to 0..1 that factor scales the data of decay poison (47) and the duration of anything else that
+  //     lasts. Hypnotized (23), sunbeaned (24), decay poison (47) and blooming-heart debuff (48) are refused outright
+  //     by any resistance below 1, and so is a condition whose duration ends at 0.
+  //   - A bleeding-out zombie (state 3) answers yes and nothing is applied.
+  //   - ChillInsteadOfFreeze (+0x7b): freeze (1) becomes chill (0), and iceblocked (57) is refused.
+  //   - Shrinking / shrunken (43, 44) are refused while either is active; poisons (45..47) while stoneblocked (60) or
+  //     petrified (62) is active; a decay poison already active adds the data it has (+0x2fc of the records).
+  //   - A condition not active yet is first heard by the listeners of event 0xc3575c (zombie, id, duration), unless
+  //     the zombie is dying (state 4) or vfunc_116 says no.
+  cppCheckCondition(id, duration, data = null, tags = [], piercing = 0) {
+    const tracker = zombieConditions(this.m_board, this);
+    const index = this.m_board && typeof this.m_board._h3_ensureZombieEngineIndex === "function" ? this.m_board._h3_ensureZombieEngineIndex() : null;
+    const condId = (name) => {
+      if (typeof name === "number") return name;
+      const key = String(name ?? "").toLowerCase();
+      const v = index && index.condNameToValue ? index.condNameToValue.get(key) : undefined;
+      return v === undefined ? CONDITION_ID[key] ?? null : v;
+    };
+    const active = (c) => (tracker ? tracker.has(c) : this.cppHasCondition(c));
+    const FOREVER = 3.4028234663852886e38;
+    let dur = Number(duration) || 0;
+    // a condition given no data keeps none (the tracker gives stackable slow, 52, its default)
+    let value = data == null ? null : Number(data) || 0;
+    if (active(40)) {
+      const overridden = this.m_board && this.m_board.invincibleOverriddenConditions;
+      if (Array.isArray(overridden) && overridden.some((c) => condId(c) === id)) return null;
+    }
+    const immunities = this.cppProp("ConditionImmunities", null) ?? this.conditionImmunities;
+    const list = immunities instanceof Set ? [...immunities] : Array.isArray(immunities) ? immunities : [];
+    const removed = this.m_board && typeof this.m_board._h3_areZombieImmunitiesRemovedByLibProps === "function"
+      && this.m_board._h3_areZombieImmunitiesRemovedByLibProps(this.classChain || []);
+    if (!removed) {
+      const entry = list.find((e) => condId(typeof e === "string" ? e : e && e.Condition) === id);
+      if (entry !== undefined) {
+        const pct = typeof entry === "object" && entry ? Number(entry.Percent ?? 0) : 0;
+        if (!(pct > 0)) return null;
+        if (dur < FOREVER) dur *= pct;
+      }
+    }
+    let factor = 1;
+    for (const r of this.cppMatchingFamilyResistances(tags)) factor *= Number(r.ConditionResistance ?? 1);
+    const sum = factor + (Number(piercing) || 0);
+    const resist = sum > 0 ? Math.min(sum, 1) : 0;
+    if (id === 47) {
+      value = (value ?? 0) * resist;
+      if (!(value > 0)) return null;
+    } else if (dur !== FOREVER) {
+      dur *= resist;
+    }
+    if ((id === 23 || id === 24 || id === 47 || id === 48) && resist < 1) return null;
+    if (!(dur > 0)) return null;
+    if (this.cppState() === ZOMBIE_STATE.BLEEDING_OUT) return { id, duration: dur, data: value, skip: true };
+    let cond = id;
+    const chillOnly = Boolean(this.cppProp("ChillInsteadOfFreeze", this.chillInsteadOfFreeze));
+    if (cond === 57 && chillOnly) return null;
+    if (cond === 1 && chillOnly) cond = 0;
+    if ((cond === 43 || cond === 44) && (active(43) || active(44))) return null;
+    if (cond === 47 && active(47) && tracker && tracker.conditions[47]) value += Number(tracker.conditions[47].additionalDataValue) || 0;
+    if (cond >= 45 && cond <= 47 && (active(60) || active(62))) return null;
+    if (!active(cond) && this.cppState() !== ZOMBIE_STATE.DIE && this.cppCall(ZOMBIE_SLOT.canRollOverPlants) !== false) {
+      const bus = this.m_board && this.m_board.eventBus;
+      if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc3575c, this, cond, dur);
+    }
+    return { id: cond, duration: dur, data: value };
   }
 
   // sub_c44e60 @ 0xc44e60: FoeEatDamageReflectPct (+0x5c) of the blow comes back to the attacker as a blow of its own

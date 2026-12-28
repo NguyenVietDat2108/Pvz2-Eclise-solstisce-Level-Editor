@@ -5198,7 +5198,8 @@ export function installBoardRender() {
         for (const clock of this.zombies || []) {
           if (clock.m_clockRemaining === undefined || clock.hp <= 0) continue;
           const pam = this._getPam("zombie", clock.assetId || clock.id);
-          const label = "t" + clock.m_clockRemaining;
+          const pose = clock.cppLevelClockPose?.();
+          const label = pose?.label;
           const clip = pam?.clips?.[label];
           if (!clip) continue;
           // The clock is drawn where every zombie is drawn: on its own ground line (Zombie::vfunc_27, row + 62/76),
@@ -5217,9 +5218,9 @@ export function installBoardRender() {
           const clockSy = CELL_H / BOARD_SPACE.CELL_H;
           const clockX = LAWN_X + (232 - clockArtX - BOARD_SPACE.LAWN_X) * clockSx;
           const clockY = LAWN_Y + (982 - clockArtY - BOARD_SPACE.LAWN_Y) * clockSy;
-          this._drawPamRig(ctx, pam, label, 0, clockX, clockY,
+          this._drawPamRig(ctx, pam, label, pose.time, clockX, clockY,
             (1.0 * clockSy / BOARD_SPACE.PAM_UNITS_PER_BOARD_UNIT) / PAM_SCALE, 1, null, clockSx / clockSy, pam.origin,
-            0, null, { _noRigBlend: true });
+            0, null, { _noRigBlend: true, _isOneShotSplat: true });
         }
       }
       if (this.mode === "battle" && !this.outcome && this.bannerTimer > 0 && this.bannerText && this.bannerKind !== "advice") {

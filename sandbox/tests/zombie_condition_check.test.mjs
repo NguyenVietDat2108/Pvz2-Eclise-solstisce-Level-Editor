@@ -86,3 +86,13 @@ test("invincible sets flag 0x1000, ends the overridden conditions and refuses th
   assert.equal(z._cppFlags170 & 0x1000, 0, "the end of invincible clears 0x1000");
   assert.equal(z._cppFlags170 & 0x400, 0x400);
 });
+
+test("the end of a condition is heard as event 0xc35760 after the class hook", () => {
+  const heard = [];
+  const z = zombie({}, { eventBus: { dispatch: (...a) => heard.push(a) } });
+  const tracker = zombieConditions(z.m_board, z);
+  tracker.apply(0, 5);
+  heard.length = 0;
+  tracker.remove(0);
+  assert.deepEqual(heard.filter((h) => h[0] === 0xc35760).map((h) => h[2]), [0]);
+});

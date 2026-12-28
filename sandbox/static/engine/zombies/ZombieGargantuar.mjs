@@ -11,6 +11,7 @@ import { findPotionInReach } from "../gridItems/GridItemZombiePotion.mjs";
 import { Zombie, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 
 // C++ EntityCondition enum IDs referenced in ZombieGargantuar.cpp:
 // 23 = hypnotized (sub_b546b8 @ 0xb546b8), 43 = shrinking, 44 = shrunk (vfunc_71 @ 0xb5495c, vfunc_96 @ 0xb53ef0, vfunc_105 @ 0xb54010, vfunc_211 @ 0xb5414c)
@@ -329,81 +330,11 @@ function applyGargantuarSmashToPlantGroup(z, board, plantsInCell, dmgInfo) {
   smashPlantStack(board, front.col, front.row, (p) => smashPlantByGargantuar(z, board, p, dmgInfo));
 }
 
-// one plant of that group: its own smash hook (PlantFramework vfunc_81)
+// sub_12796dc dispatches PlantFramework vfunc_81, not ordinary zombie bite/damage. Both the exact
+// Gargantuar state machine and legacy smash events use the same framework-aware squash dispatcher.
 function smashPlantByGargantuar(z, board, targetPlant, dmgInfo) {
   if (!targetPlant || !(targetPlant.hp > 0)) return;
-
-  const pm = typeof board._h4_getPlantMeta === "function" ? board._h4_getPlantMeta(targetPlant) : null;
-  const fwChain = (pm && pm.frameworkChain) || targetPlant.frameworkChain || [];
-  const hasFw = (cls) => Array.isArray(fwChain) && fwChain.includes(cls);
-  const smashAmount = Math.max(1, Number((dmgInfo && dmgInfo.amount) || 999999));
-
-  // On-smash reactive plants (BoardUpdate.mjs lines 1294-1354)
-  if (hasFw("PlantStallia")) {
-    if (!targetPlant._stalliaTriggered && (targetPlant.pfTimer || 0) <= 0 && typeof board._h4_triggerStalliaAttack === "function") {
-      board._h4_triggerStalliaAttack(targetPlant);
-    }
-  } else if (hasFw("PlantStunion")) {
-    if (!targetPlant._stunionTriggered && (targetPlant.pfTimer || 0) <= 0 && typeof board._h4_triggerStunionAttack === "function") {
-      board._h4_triggerStunionAttack(targetPlant);
-    }
-  } else if (hasFw("PlantGumnut")) {
-    if (!targetPlant._gumnutTriggered && (targetPlant.pfTimer || 0) <= 0 && typeof board._h4_triggerGumnutAttack === "function") {
-      board._h4_triggerGumnutAttack(targetPlant);
-    }
-  } else if (hasFw("PlantPotatomine")) {
-    if (targetPlant.armed || targetPlant._mineSwellState) {
-      if (!targetPlant._mineSwellState && typeof board._h4_startPotatoMineSwell === "function") {
-        board._h4_startPotatoMineSwell(targetPlant);
-      } else if (typeof board._detonatePotatoMine === "function") {
-        board._detonatePotatoMine(targetPlant);
-      }
-      return;
-    }
-  } else if (hasFw("PlantTeleportatoMine") && targetPlant.armed && typeof board._detonatePotatoMine === "function") {
-    board._detonatePotatoMine(targetPlant);
-    return;
-  } else if (hasFw("PlantEscapeRoot")) {
-    targetPlant._detonatedOnSmash = true;
-    if (targetPlant.armed && typeof board._detonatePotatoMine === "function") {
-      targetPlant._erMorphType = "potatomine";
-      targetPlant.hp = 0;
-      board._detonatePotatoMine(targetPlant);
-      return;
-    }
-  } else if (!targetPlant.rushedOnce && (hasFw("PlantGuacodile") || hasFw("PlantParsnip")) && typeof board._startPlantLaneRush === "function") {
-    targetPlant.hp = 9999;
-    board._startPlantLaneRush(targetPlant);
-    return;
-  } else if (hasFw("PlantHolonut")) {
-    if (!targetPlant.downed) {
-      targetPlant.downed = true;
-      targetPlant.hp = 1;
-      targetPlant.regenTimer = Number(targetPlant.regenDelay || 15.0);
-      return;
-    }
-  }
-
-  // Delegate to board plant-damage pipeline if present, otherwise apply crushing SmashDamage directly
-  if (typeof board._damagePlant === "function") {
-    board._damagePlant(targetPlant, smashAmount, z);
-    return;
-  }
-
-  if ((targetPlant.pfArmorHp || 0) > 0) {
-    const absorbed = Math.min(targetPlant.pfArmorHp, smashAmount);
-    targetPlant.pfArmorHp = Math.max(0, targetPlant.pfArmorHp - absorbed);
-    if (targetPlant.pfArmorHp <= 0) {
-      targetPlant.pfArmor = false;
-      targetPlant.pfHelmet = false;
-    }
-  }
-
-  targetPlant.hp = Math.max(0, Number(targetPlant.hp || 0) - smashAmount);
-  if (targetPlant.hp <= 0) {
-    const idx = board.plants.indexOf(targetPlant);
-    if (idx !== -1) board.plants.splice(idx, 1);
-  }
+  squishPlant(board, targetPlant, z, Math.max(1, Number((dmgInfo && dmgInfo.amount) || 999999)));
 }
 
 // sub_b54604 (0xb54604) & sub_b546b8 (0xb546b8): spawn ImpType at m_position + ImpSpawnOffset, launch to ImpTargetColumn, hide ProjectileLayersToHide, increment m_impAmmoIdx (+0x448)

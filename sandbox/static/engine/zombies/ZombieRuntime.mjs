@@ -3479,9 +3479,33 @@ export function installZombieRuntime() {
       this._playSfx(chomp, pan);
     },
 
-    // opts.burn: the plant dies from ZombieExplorer's torch (sub_1336d2c -> Plant::Die 0x1273244 with the fire flag 0x200).
-    // That path runs the framework's death slot (vfunc_31), never its bitten slot (vfunc_77), so the reactions a lethal
-    // bite sets off (Hypno-shroom, Chili Bean, Shadow-shroom, Sun Bean) do not happen.
+    // Plant::Die @ 0x1273244, the branch for a death whose flags hold fire (bit 9, 0x200; tbz w20, #9): the
+    // POPANIM_EFFECTS_PLANT_BURNT effect plays its "animation" clip where the plant stood (sub_123251c / sub_1232824
+    // / sub_12325f8) and "Play_Zomb_Egypt_Explorer_Mvmt_Burn" plays on the plant (sub_10b0608). Every fire death takes this
+    // branch: the Explorer's torch, the Future Gargantuar's eye laser (flags 0x100a00) and the others.
+    _spawnPlantFireDeathEffect(plant) {
+      if (!plant) return;
+      this._getPam("popanim", "POPANIM_EFFECTS_PLANT_BURNT");
+      if (Array.isArray(this.splats)) {
+        this.splats.push({
+          pam: "POPANIM_EFFECTS_PLANT_BURNT",
+          clip: "animation",
+          x: LAWN_X + (plant.col + 0.5) * CELL_W,
+          y: LAWN_Y + (plant.row + 0.5) * CELL_H,
+          pamAnchor: [225.0, 225.0],
+          pamAnchorInPamUnits: true,
+          scale: (CELL_H / 152.0) / PAM_SCALE,
+          elapsed: 0,
+          dur: 50.0 / 24.0,
+        });
+      }
+      if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Egypt_Explorer_Mvmt_Burn", plant.col);
+    },
+
+    // opts.burn: the plant is not bitten. A torch or a laser kills through Plant::Die (0x1273244), which runs the
+    // framework's death slot (vfunc_31), never its bitten slot (vfunc_77), so the reactions a lethal bite sets off
+    // (Hypno-shroom, Chili Bean, Shadow-shroom, Sun Bean) do not happen. opts.fire: the killing blow carries the fire
+    // flag, so the plant dies with the burnt effect (_spawnPlantFireDeathEffect).
     _damagePlantFromEat(z, targetPlant, dmg, opts = null) {
       if (!targetPlant) return;
       const lethalBite = !(opts && opts.burn);
@@ -3876,6 +3900,7 @@ export function installZombieRuntime() {
           this._triggerTorchwoodDeathLaneFire(targetPlant);
         }
 
+        if (opts && opts.fire) this._spawnPlantFireDeathEffect(targetPlant);
         this.deadPlantGraveyard.push({
           col: targetPlant.col,
           row: targetPlant.row,

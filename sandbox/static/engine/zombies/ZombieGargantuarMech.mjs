@@ -393,7 +393,9 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
           const py = lawnY + (Number(p.row) + plantCellY) * cellH;
           if (Math.abs(px - ls.curX) <= cellW * 0.48 && Math.abs(py - ls.curY) <= cellH * 0.50) {
             if (typeof b._damagePlantFromEat === "function") {
-              b._damagePlantFromEat(this, p, stepLaserDmg);
+              // the beam's DamageInfo carries fire | ash_death | friendly_fire (0x100a00): not a bite, and a plant it
+              // kills dies through Plant::Die's fire branch with POPANIM_EFFECTS_PLANT_BURNT (0x1273244)
+              b._damagePlantFromEat(this, p, stepLaserDmg, { burn: true, fire: true });
             } else {
               p.hp = Math.max(0, Number(p.hp) - stepLaserDmg);
             }

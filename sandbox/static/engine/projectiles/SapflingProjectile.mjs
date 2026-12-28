@@ -3,6 +3,7 @@
 // RTTI Inheritance: SapflingProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Bound Solstice Entities: SapflingDefault, SapflingPlantFood
 
+import { gridOfClassAt } from "../gridItems/GridItemSystem.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
 
@@ -40,28 +41,12 @@ function cppResolveLandingCell(proj, board, prRowHint) {
 
 function cppClassifyCellHazards(board, col, row) {
   // sub_ee6cb8 (GridItemSliderTile), sub_ee6db0 (GridItemSap), sub_ee6f00 (GridItemLava), sub_ee7050 (GridItemOil)
-  let hasSlider = false;
-  let hasLava = false;
-  let hasOil = false;
-  let existingSap = null;
-
-  const items = (board && Array.isArray(board.gridItems)) ? board.gridItems : [];
-  for (let i = 0; i < items.length; i++) {
-    const g = items[i];
-    if (!g || g.isDead || g.col !== col || g.row !== row) continue;
-    const idLow = String(g.id || "").toLowerCase();
-    const chain = Array.isArray(g.classChain) ? g.classChain : [];
-    if (chain.includes("GridItemSliderTile") || idLow.startsWith("slider_")) {
-      hasSlider = true;
-    } else if (chain.includes("GridItemLava") || idLow === "lava" || idLow.startsWith("lava_")) {
-      hasLava = true;
-    } else if (chain.includes("GridItemOil") || idLow === "oil" || idLow.startsWith("oil_")) {
-      hasOil = true;
-    } else if (chain.includes("GridItemSap") || idLow === "sap" || idLow === "plantfoodsap") {
-      existingSap = g;
-    }
-  }
-  return { hasSlider, hasLava, hasOil, existingSap };
+  return {
+    hasSlider: Boolean(gridOfClassAt(board, "GridItemSliderTile", col, row)),
+    hasLava: Boolean(gridOfClassAt(board, "GridItemLava", col, row)),
+    hasOil: Boolean(gridOfClassAt(board, "GridItemOil", col, row)),
+    existingSap: gridOfClassAt(board, "GridItemSap", col, row),
+  };
 }
 
 export class SapflingProjectile extends Projectile {
@@ -110,24 +95,26 @@ export class SapflingProjectile extends Projectile {
 
     if (existingSap) {
       const curTime = Number(b.time || 0.0);
+      // Native refreshes the existing actor even for a PF shot; it does not
+      // replace normal Sap with a different GridItemType.
       existingSap.m_creationTime = curTime;
+      existingSap.sapSpawnTime = curTime;
+      existingSap._hazardCreatedAt = curTime;
+      existingSap.timer = 0;
       existingSap.elapsed = 0;
+      existingSap.sapState = 2;
+      existingSap._sapIntroDone = true;
+      existingSap._sapClosing = false;
+      delete existingSap._gridOverrideFadeAt;
       if (typeof existingSap.age === "number") existingSap.age = 0;
       if (typeof existingSap.remainingLife === "number" && typeof existingSap.maxLife === "number") {
         existingSap.remainingLife = existingSap.maxLife;
-      }
-      if (String(existingSap.id || "").toLowerCase() !== sapId.toLowerCase() && sapId.toLowerCase() === "plantfoodsap") {
-        const idx = b.gridItems.indexOf(existingSap);
-        if (idx >= 0) b.gridItems.splice(idx, 1);
-        if (b.gridMap && b.gridMap.has(sapId.toLowerCase())) {
-          b.spawnGridItem(sapId, col, row);
-        }
       }
       return true;
     }
 
     if (!hasLava && !hasOil && sapId && b.gridMap && b.gridMap.has(sapId.toLowerCase())) {
-      b.spawnGridItem(sapId, col, row);
+      b.spawnGridItemChecked(sapId, col, row);
     }
     return true;
   }

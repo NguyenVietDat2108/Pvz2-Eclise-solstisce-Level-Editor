@@ -1522,7 +1522,7 @@ export function stepZombies(sim, dt, ch, caches) {
     const onSapPre = !sim._isZombieOffGround(z) && !(isBallModePre && !z.ballBroken) && zColPre >= 0 && zColPre < COLS && sim.gridItems.some((g) => {
       if (g.col !== zColPre || g.row !== z.row) return false;
       const gm = getGridMeta(sim, g);
-      if (!gm || !gm.isSap) return false;
+      if (!gm || !gm.isSap || g._sapClosing) return false;
       const zMetaSap = getZombieMeta(sim, z);
       if (evalRestrictionSet(sim, gm.props.ZombieExcludelist, [z.id, z.typeName], (zMetaSap && zMetaSap.classChain) || z.classChain || [])) {
         return false;
@@ -4245,7 +4245,7 @@ export function stepZombies(sim, dt, ch, caches) {
     const onSap = !sim._isZombieOffGround(z) && zCol >= 0 && zCol < COLS && sim.gridItems.some((g) => {
       if (g.col !== zCol || g.row !== z.row) return false;
       const gm = getGridMeta(sim, g);
-      if (!gm || !gm.isSap) return false;
+      if (!gm || !gm.isSap || g._sapClosing) return false;
       return !evalRestrictionSet(sim, gm.props.ZombieExcludelist, [z.id, z.typeName]);
     });
 

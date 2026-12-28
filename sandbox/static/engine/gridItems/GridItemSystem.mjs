@@ -8,6 +8,7 @@ import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getGridMeta, getPlantMeta } from "../core/UpdateCaches.mjs";
 import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
+import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { parseDamageFlags } from "../core/CombatTypes.mjs";
 
@@ -26,19 +27,77 @@ export function isStagePiratePlankGap(sim, col, row) {
   return !Array.isArray(sim.plankRows) || !hasExact(sim.plankRows, row);
 }
 
-// Board sub_aa2d10 (0xaa2d10): a lawn cell that can take a new grid item. Plants block it unless allowPlants is set; plants in
-// Plant Food and plants that cannot be targeted always do (Plant::vfunc_42), and so do grid items that block planting
+// BoardEntity::sub_628308: anchor is the bottom-left cell; slot 24 returns
+// the integer footprint (rightward width and upward height), not the hit rectangle.
+export function gridItemOccupiesCell(sim, entity, col, row) {
+  if (!entity) return false;
+  const x = Number(entity.col), y = Number(entity.row);
+  const ext = entity.getGridExtents?.() ?? entity.gridExtents ?? { mX: 1, mY: 1 };
+  const w = Number(ext.mX ?? ext.x ?? 1), h = Number(ext.mY ?? ext.y ?? 1);
+  return col >= x && col < x + w && row > y - h && row <= y;
+}
+
+// libPVZ2 sub_aa230c checks the existing GridItem's GridItemsOverride
+// (sub_8fcd6c -> sub_1366924), using the incoming *TypeName*, not its alias
+// or RTTI class. The first overlapping GridItem is the one native queries.
+export function gridOverrideAllows(existing, incomingTypeName) {
+  const rule = existing?.props?.GridItemsOverride;
+  if (!rule) return true; // GridItemPropertySheet constructor: empty excludelist
+  const matches = Array.isArray(rule.List) && rule.List.some(name => name === incomingTypeName);
+  return String(rule.ListType || "excludelist").toLowerCase() === "includelist" ? matches : !matches;
+}
+
+export function gridOfClassAt(sim, cls, col, row) {
+  return (sim.gridItems || []).find(g => g && !g.isDead && gridItemOccupiesCell(sim, g, col, row)
+    && (g.gridClass === cls || g.classChain?.includes(cls) || g.isKindOf?.(cls)));
+}
+
+// Existing item's virtual 57 runs only when the override allows the new
+// item. Base is a no-op; Sap, Oil and Lava enter their respective fade states.
+// Native removes at onSplatFaded; honor the actual PAM clip length if available.
+export function beginGridOverrideFade(sim, g) {
+  if (!g || g._gridOverrideFadeAt !== undefined) return;
+  g.onRemovedAudioCleanup?.(sim);
+  const isClass = (cls) => g.gridClass === cls || g.classChain?.includes(cls);
+  let clip;
+  if (isClass("GridItemSap")) { clip = "animation3"; g._sapClosing = true; }
+  else if (isClass("GridItemLava")) { clip = "end"; g._lavaClosing = true; }
+  else if (isClass("GridItemOil")) { clip = g._oil2x ? "animation6" : "animation3"; g._oilClosing = true; }
+  else return;
+  const pam = g.popAnim && sim._getPam?.("popanim", g.popAnim);
+  const duration = pam?.clips?.[clip] ? Number(globalThis.SolsticeAnimRig?.getClipDuration?.(pam, clip, 0) || 0) : 0;
+  g._gridOverrideFadeAt = Number(sim.time || 0) + duration;
+  g._gridOverrideFadeStart = Number(sim.time || 0);
+}
+
+// Board's grid placement query invokes slot 42 (+0x150), not planting
+// restrictions, destructibility or the generic collision flags. Native true
+// overrides are Gravestone (including derived classes), SliderTile, ZombiePotion
+// and HealerStaff. Unknown classes without a registered virtual keep the base false.
+const GRID_PLACEMENT_BLOCKERS = new Set([
+  "GridItemGravestone", "GridItemSliderTile", "GridItemZombiePotion", "GridItem_HealerStaff",
+]);
+export function gridItemBlocksPlacement(item) {
+  if (!item) return false;
+  if (typeof item.blocksPlantPlacement === "function") return Boolean(item.blocksPlantPlacement());
+  return GRID_PLACEMENT_BLOCKERS.has(item.gridClass)
+    || (Array.isArray(item.classChain) && item.classChain.some(c => GRID_PLACEMENT_BLOCKERS.has(c)));
+}
+
+// Board sub_aa2d10 -> sub_86f2ec (entity mask 5): check overlapping Plant
+// and GridItem footprints, then Plant RTTI / allowPlants and slot 42.
 export function gridItemCellOk(sim, col, row, allowPlants = false) {
   const { COLS, ROWS } = syncSharedViewport();
   if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
   if (col >= (sim.tideCol ?? COLS) || (sim.railMask && sim.railMask[col] && sim.railMask[col][row])) return false;
   if (sim.mold && sim.mold[row] && sim.mold[row][col]) return false;
   if (isStagePiratePlankGap(sim, col, row)) return false;
-  const plantBlocks = sim.plants.some((p) => p && p.hp > 0 && p.col === col && p.row === row && (
-    !allowPlants || p.pfTimer > 0 || Boolean(p.m_framework && p.m_framework.isPlantUntargetableLow && p.m_framework.isPlantUntargetableLow())
-  ));
+  const plantBlocks = sim.plants.some((p) => p && p.hp > 0
+    && !isGridBackedPlant(p) && gridItemOccupiesCell(sim, p, col, row) && (
+      !allowPlants || p.pfTimer > 0 || Boolean(p.m_framework?.isPlantUntargetableLow?.())
+    ));
   if (plantBlocks) return false;
-  return !sim.gridItems.some((g) => g && g.col === col && g.row === row && typeof g.blocksPlantPlacement === "function" && g.blocksPlantPlacement());
+  return !sim.gridItems.some((g) => gridItemOccupiesCell(sim, g, col, row) && gridItemBlocksPlacement(g));
 }
 
 export function shatterSurfboardAt(sim, col, row) {
@@ -104,6 +163,17 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
   for (let i = sim.gridItems.length - 1; i >= 0; i--) {
     const g = sim.gridItems[i];
     if (!g) continue;
+    if (g._gridOverrideFadeAt !== undefined) {
+      if (Number(sim.time || 0) >= g._gridOverrideFadeAt) {
+        g.onRemovingFromBoard?.(sim);
+        g.unregisterFromBoardManager?.(sim);
+        sim.gridItems.splice(i, 1);
+        continue;
+      }
+      // Sap stops applying its condition in fade state 4. Oil/lava retain
+      // their native per-frame effect until the fade callback removes them.
+      if (g._sapClosing) continue;
+    }
     g.timer = (g.timer || 0) + dt;
     g.spawnElapsed = (g.spawnElapsed || 0) + dt;
     if (g._speakerBlastTimer && g._speakerBlastTimer > 0) {

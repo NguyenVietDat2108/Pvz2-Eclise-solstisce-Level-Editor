@@ -4,6 +4,7 @@
 // Binary VTable: 0x247d358 (121 virtual slots)
 // Bound Solstice Entities: olivepit
 
+import { gridOfClassAt, beginGridOverrideFade } from "../gridItems/GridItemSystem.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
@@ -129,7 +130,7 @@ function cppTrySpawnOliveOilAtCell(self, board, col, row, props, resetTimer = tr
   // sub_fb7f48 (0xfb7f48): resets oil spit recharge timer f32_6c = m_curTime + OilSpitRecharge (3.0s)
   // and spawns OilItemName ("oil") on valid ground cell (col, row) if no oil item already occupies that tile.
   if (resetTimer) {
-    self.m_oilSpitCooldownRem = Math.max(0.5, Number(props.OilSpitRecharge ?? 3.0));
+    self.m_oilSpitCooldownRem = Number(props.OilSpitRecharge ?? 3.0);
   }
   if (!board || typeof board.spawnGridItem !== "function") {
     return 0;
@@ -141,19 +142,31 @@ function cppTrySpawnOliveOilAtCell(self, board, col, row, props, resetTimer = tr
     return 0;
   }
   const oilId = String(props.OilItemName || "oil").toLowerCase();
-  if (Array.isArray(board.gridItems)) {
-    const existingOil = board.gridItems.find((g) => g && g.col === col && g.row === row && String(g.id || "").toLowerCase() === oilId);
-    if (existingOil) {
+  // 0xfb7f48: Slider and Lava reject; existing Oil refreshes, otherwise
+  // trigger Sap v57 and then use Board's checked grid spawn (0xaa230c).
+  if (gridOfClassAt(board, "GridItemSliderTile", col, row) || gridOfClassAt(board, "GridItemLava", col, row)) return 0;
+  const existingOil = gridOfClassAt(board, "GridItemOil", col, row);
+  if (existingOil) {
+    if (existingOil.oilState !== 5) {
       existingOil.timer = 0;
       existingOil._hazardCreatedAt = Number(board.time || 0);
-      return 0;
+      existingOil.spawnTime = Number(board.time || 0);
+      if (props.OilDuration !== undefined) {
+        existingOil.props = { ...existingOil.props, Lifetime: props.OilDuration };
+        existingOil.lifetime = Number(props.OilDuration);
+      }
+      existingOil.oilState = 2;
+      existingOil._oilClosing = false;
+      delete existingOil._effectFadeAt;
+      delete existingOil._gridOverrideFadeAt;
     }
+    return 0;
   }
-  // Native PlantOlivePit writes its OilDuration, OilCondition and source families
-  // into the spawned GridItemOil actor. OilTime comes from the grid item sheet.
-  board.spawnGridItem(oilId, col, row, { source: self.m_plant || self.plant,
+  const existingSap = gridOfClassAt(board, "GridItemSap", col, row);
+  if (existingSap) beginGridOverrideFade(board, existingSap);
+  const item = board.spawnGridItemChecked(oilId, col, row, { source: self.m_plant || self.plant,
     props: { Lifetime: props.OilDuration, OilCondition: props.OilCondition } });
-  return 1;
+  return item ? 1 : 0;
 }
 
 function cppSpitPlantFoodOilGrid(self, board, p, props) {

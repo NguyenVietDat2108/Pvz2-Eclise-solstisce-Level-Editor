@@ -28,7 +28,7 @@ import {
   ZombieCondition,
 } from "../core/CombatTypes.mjs";
 import { instantiateZombieActions } from "../zombieActions/ZombieActionRegistry.mjs";
-import { ZOMBIE_STATE, callCoreSlot, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
+import { ANIM_RIG_SLOT, ZOMBIE_SLOT, ZOMBIE_STATE, callCoreSlot, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
 import { EntityArmor } from "./EntityArmor.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
@@ -735,7 +735,7 @@ export class Zombie extends BoardEntity {
         if (a.fired.has(key) || prev > d.t + 1e-6 || next < d.t - 1e-6) continue;
         a.fired.add(key);
         // PlaySample is played by the renderer for the drawn clip (BoardRender _h5_stepPamPlaySampleEvents)
-        if (d.cmd !== "PlaySample") this.cppCall(170, d.cmd, d.arg, d.frame);
+        if (d.cmd !== "PlaySample") this.cppCall(ZOMBIE_SLOT.onPopAnimEvent, d.cmd, d.arg, d.frame);
       }
     }
     if (dur > 0 && next >= dur) {
@@ -766,7 +766,7 @@ export class Zombie extends BoardEntity {
       this._cppInited = true;
       this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
       this.m_cppStateTime = 0;
-      this.cppCall(169);
+      this.cppCall(ZOMBIE_SLOT.setupFromProps);
     }
     // dying belongs to the old runtime (bleed-out, die clip, removal): a class state is left through its exit delegate
     // (e.g. ZombieWithActions::vfunc_209 ends the running action) and the core animation is released
@@ -781,7 +781,7 @@ export class Zombie extends BoardEntity {
     const sdt = dt * spdFactor;
     this._cppStepDt = sdt;
     // Zombie::vfunc_29 advances the state clock by m_stateMachineTimeScale * deltaTime itself
-    this.cppCall(29, sdt);
+    this.cppCall(ZOMBIE_SLOT.updateEntity, sdt);
     this.cppAdvanceAnim(sdt);
     const e = stateTableForChain(this.cppChain()).get(this.cppState());
     if (e && e.update != null) this.cppCall(e.update);
@@ -950,13 +950,13 @@ export class Zombie extends BoardEntity {
   // Zombie::vfunc_81 @ 0xc49078: can drop its arm: m_zombieFlags bit 1 clear and vfunc_194() >= 0
   canDropArm() {
     if (this.cppZombieFlag(1)) return false;
-    return Number(this.cppCall(194)) >= 0;
+    return Number(this.cppCall(ZOMBIE_SLOT.getArmDropHealthFraction)) >= 0;
   }
 
   // Zombie::vfunc_82 @ 0xc490ac: can drop its head: m_zombieFlags bit 2 clear and !vfunc_195()
   canEnterHeadDropState() {
     if (this.cppZombieFlag(2)) return false;
-    return !this.cppCall(195);
+    return !this.cppCall(ZOMBIE_SLOT.shouldSkipHeadDropState);
   }
 
   // Zombie::vfunc_88 @ 0xc4de78 (GetAttackRect): the board's port of this function
@@ -993,7 +993,7 @@ export class Zombie extends BoardEntity {
   // Zombie::vfunc_98 @ 0xc4d684: no condition 40, vfunc_97(kind), m_zombieFlags bit 10 clear and not in state 10 / 11
   canStartPlantToss(kind) {
     if (this.cppHasCondition(40)) return false;
-    if (!this.cppCall(97, kind)) return false;
+    if (!this.cppCall(ZOMBIE_SLOT.canBePlantTossed, kind)) return false;
     if (this.cppZombieFlag(10)) return false;
     return (this.cppState() | 1) !== 11;
   }
@@ -1115,9 +1115,9 @@ export class Zombie extends BoardEntity {
     if (has(13)) {
       if (this.cppProp("ExplodesWhenMowed", false)) return this.cppDestroy();
       state = this.cppProp("NormalDeathWhenMowed", false) ? ZOMBIE_STATE.DIE : ZOMBIE_STATE.MOWED_DOWN;
-    } else if (has(6) && this.cppCall(191)) {
+    } else if (has(6) && this.cppCall(ZOMBIE_SLOT.supportsElectrocuteDeath)) {
       state = ZOMBIE_STATE.ELECTROCUTE;
-    } else if (has(11) && this.cppCall(192)) {
+    } else if (has(11) && this.cppCall(ZOMBIE_SLOT.supportsAshDeath)) {
       state = ZOMBIE_STATE.ASH;
     } else if (has(40)) {
       state = ZOMBIE_STATE.PLANTIFY;
@@ -1140,7 +1140,7 @@ export class Zombie extends BoardEntity {
   // subscriptions for zombies yet), is marked destroyed (vfunc_8) and the zombie loop removes it.
   cppDestroy() {
     if (this.m_isBeingDestroyed) return;
-    this.cppCall(12);
+    this.cppCall(ZOMBIE_SLOT.onRemovedFromBoard);
     this.m_isBeingDestroyed = true;
   }
 
@@ -1278,7 +1278,7 @@ export class Zombie extends BoardEntity {
   // 10000 and the zombie is removed (sub_8aeb28 @ 0x8aeb28) half a second later.
   updateStateDieFade() {
     if (!this.cppZombieFlag(8)) {
-      if (this.cppRigAcceptsDeath()) this.cppCall(197);
+      if (this.cppRigAcceptsDeath()) this.cppCall(ZOMBIE_SLOT.enterStateDie);
       return;
     }
     const done = this._cppDeathClip && this._cppAnim && this._cppAnim.clip === this._cppDeathClip && this._cppAnim.done;
@@ -1352,7 +1352,7 @@ export class Zombie extends BoardEntity {
   // way the ported Zombie classes do (m_deathEffectPopAnim) and loads the PopAnim for the board.
   cppAttachDeathEffect(slot, pamId, eventId) {
     const board = this.m_board;
-    if (this.cppCall(116)) {
+    if (this.cppCall(ZOMBIE_SLOT.canRollOverPlants)) {
       const bus = board?.eventBus;
       if (bus && typeof bus.dispatch === "function") bus.dispatch(eventId, this);
     }
@@ -1374,12 +1374,12 @@ export class Zombie extends BoardEntity {
   // Zombie::vfunc_172 @ 0xc51fb0: the electrocute effect. Listeners of event 0xc35764 hear the zombie when
   // canRollOverPlants (vfunc_116) answers yes; the "electrocute" slot plays the PopAnim of getElectrocuteEffectPam.
   playElectrocuteEffect() {
-    return this.cppAttachDeathEffect("electrocute", this.cppCall(189), 0xc35764);
+    return this.cppAttachDeathEffect("electrocute", this.cppCall(ZOMBIE_SLOT.getElectrocuteEffectPam), 0xc35764);
   }
 
   // Zombie::vfunc_173 @ 0xc5274c: the ash death effect, on the "ash" slot with event 0xc35768 and getAshEffectPam.
   playAshDeathEffect() {
-    return this.cppAttachDeathEffect("ash", this.cppCall(190), 0xc35768);
+    return this.cppAttachDeathEffect("ash", this.cppCall(ZOMBIE_SLOT.getAshEffectPam), 0xc35768);
   }
 
   // Zombie::vfunc_135 @ 0xc51d14: state 5 (electrocute) enter. Zombie flag 0x1 is cleared, the rig is disabled,
@@ -1389,7 +1389,7 @@ export class Zombie extends BoardEntity {
     const board = this.m_board;
     this._cppFlags170 = Number(this._cppFlags170 || 0) & ~1;
     this.cppSetRigDisabled(true);
-    this.cppCall(172);
+    this.cppCall(ZOMBIE_SLOT.playElectrocuteEffect);
     zombieConditions(board, this)?.remove(1);
     const sound = String(this.cppProp("SoundOnElectrocute", "") || "");
     this.cppPlayDeathSound(sound || "Play_LightningReed_Electrocute_PF");
@@ -1400,7 +1400,7 @@ export class Zombie extends BoardEntity {
   // enabled again and the ordinary death (state 4) starts.
   updateStateElectrocute() {
     if (this.cppRigAnimIndex("electrocute") !== -1) return;
-    if (this.cppCall(192)) {
+    if (this.cppCall(ZOMBIE_SLOT.supportsAshDeath)) {
       if (this.cppState() !== ZOMBIE_STATE.ASH) this.cppSetState(ZOMBIE_STATE.ASH);
       return;
     }
@@ -1422,7 +1422,7 @@ export class Zombie extends BoardEntity {
     this.cppSetRigDisabled(true);
     const sound = String(this.cppProp("SoundOnAsh", "") || "");
     this.cppPlayDeathSound(sound);
-    this.cppCall(173);
+    this.cppCall(ZOMBIE_SLOT.playAshDeathEffect);
     zombieConditions(board, this)?.remove(1);
   }
 
@@ -1462,9 +1462,9 @@ export class Zombie extends BoardEntity {
   // (vfunc_82) drops it with flag 0x2000.
   enterStateMowedDown() {
     this.cppSetRigMowedPose(true);
-    this.cppCall(176);
+    this.cppCall(ZOMBIE_SLOT.onMowedDown);
     this._cppMowedStartTime = this.cppTime();
-    if (this.cppCall(82)) this.cppDropHead(0x2000);
+    if (this.cppCall(ZOMBIE_SLOT.canEnterHeadDropState)) this.cppDropHead(0x2000);
   }
 
   // Zombie::vfunc_142 @ 0xc52b6c: state 7 update. The zombie is removed (sub_8aeb28 @ 0x8aeb28) a third of a
@@ -1476,8 +1476,8 @@ export class Zombie extends BoardEntity {
   // Zombie::vfunc_150 @ 0xc5369c: state 14 (plantify) enter. A zombie that may lose its head (vfunc_82) drops it
   // with flag 0x20000000000, and the rig is stamped for death exactly as in the die state (sub_8de3e0, vfunc_132).
   enterStatePlantify() {
-    if (this.cppCall(82)) this.cppDropHead(0x20000000000);
-    this.cppCall(132);
+    if (this.cppCall(ZOMBIE_SLOT.canEnterHeadDropState)) this.cppDropHead(0x20000000000);
+    this.cppCall(ZOMBIE_SLOT.onEnterDieCleanup);
   }
 
   // Zombie::vfunc_151 @ 0xc53778: state 14 update. m_scale follows the property sheet float at +0x230, which the
@@ -1533,7 +1533,7 @@ export class Zombie extends BoardEntity {
 
   // Zombie::vfunc_69 @ 0xbfe500: an EMP hit stuns the zombie for <duration> without a source (vfunc_68 with 0).
   onHitByEmp(duration = 0) {
-    return this.cppCall(68, 0, duration);
+    return this.cppCall(ZOMBIE_SLOT.applyStunCondition, 0, duration);
   }
 
   // Zombie::vfunc_186 @ 0xad1440: the armor impact sound hook is empty in the base class.
@@ -1619,13 +1619,13 @@ export class Zombie extends BoardEntity {
   enterStateIdle(prevState) {
     if (prevState === 9) return;
     this.cppBindRigCycle(32, "onIdleAnimationCycle");
-    this.cppCall(202);
+    this.cppCall(ZOMBIE_SLOT.onIdleAnimationCycle);
   }
 
   // Zombie::vfunc_121 @ 0xc502cc: state 0 (idle) update. A gummed zombie (condition 58) that has something to eat in
   // front of it (vfunc_108) starts eating (state 2).
   updateStateIdle() {
-    if (this.cppHasCondition(58) && this.cppCall(108)) return this.cppSetState(ZOMBIE_STATE.EAT);
+    if (this.cppHasCondition(58) && this.cppCall(ZOMBIE_SLOT.findEatTargetAhead)) return this.cppSetState(ZOMBIE_STATE.EAT);
   }
 
   // Zombie::vfunc_123 @ 0xc50324: state 1 (walk) enter. A zombie that is not gummed sets zombie flag 0x1 (+0x170),
@@ -1634,13 +1634,13 @@ export class Zombie extends BoardEntity {
     if (this.cppHasCondition(58)) return;
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 1;
     this.cppBindRigCycle(33, "onWalkAnimationCycle");
-    this.cppCall(201);
+    this.cppCall(ZOMBIE_SLOT.onWalkAnimationCycle);
   }
 
   // Zombie::vfunc_124 @ 0xc506b4: state 1 (walk) update. A target in front (vfunc_108) starts eating (state 2);
   // without one the zombie keeps walking unless it is gummed, then it comes to rest in state 0.
   updateStateWalk() {
-    if (this.cppCall(108)) return this.cppSetState(ZOMBIE_STATE.EAT);
+    if (this.cppCall(ZOMBIE_SLOT.findEatTargetAhead)) return this.cppSetState(ZOMBIE_STATE.EAT);
     if (this.cppHasCondition(58)) return this.cppSetState(ZOMBIE_STATE.IDLE);
   }
 
@@ -1656,7 +1656,7 @@ export class Zombie extends BoardEntity {
   // (sub_c508f8). Without one the tracker answers a pending change (vfunc_3 while +0x280 is set) and a zombie
   // that is not suspended goes back to walking (state 1).
   updateStateEat() {
-    const target = this.cppCall(108);
+    const target = this.cppCall(ZOMBIE_SLOT.findEatTargetAhead);
     if (target) return this.cppEatTarget(target);
     const tracker = zombieConditions(this.m_board, this);
     if (tracker) tracker.isSuspended();
@@ -1694,7 +1694,7 @@ export class Zombie extends BoardEntity {
   // Zombie::vfunc_130 @ 0xc51930: state 3 (bleeding out) update. Once the state has run for its bleed-out time
   // (vfunc_77) the zombie finishes bleeding (sub_c48338 @ 0xc48338).
   updateStateBleedingOut() {
-    if (this.cppCall(77)) return this.cppFinishBleedingOut();
+    if (this.cppCall(ZOMBIE_SLOT.hasReachedBleedOutTimeout)) return this.cppFinishBleedingOut();
   }
 
   // sub_c48338 @ 0xc48338: the bleeding is over. Freeze (1), stun (2), ice block (57), the head stuns (67, 68),
@@ -1703,8 +1703,8 @@ export class Zombie extends BoardEntity {
   cppFinishBleedingOut() {
     const tracker = zombieConditions(this.m_board, this);
     if (tracker) for (const id of [1, 2, 57, 67, 68, 3, 45, 47]) tracker.remove(id);
-    this.cppCall(185, this._cppFatalDamage);
-    return this.cppCall(74, this._cppFatalDamage);
+    this.cppCall(ZOMBIE_SLOT.onDeathCleanup, this._cppFatalDamage);
+    return this.cppCall(ZOMBIE_SLOT.executeDeath, this._cppFatalDamage);
   }
 
   // sub_8de20c @ 0x8de20c: ZombieAnimRig::m_state (+0x24c) equals <state>.
@@ -1729,7 +1729,7 @@ export class Zombie extends BoardEntity {
   // sub_13eef00 @ 0x13eef00: the ground effect takes a type and an active flag. In tide water the type comes from
   // the flick flags (vfunc_107), otherwise it is the dirt burst (3).
   cppStartRiseGroundEffect() {
-    this.m_groundEffect = { type: this.cppRiseInTideWater() ? this.cppCall(107) : 3, active: true };
+    this.m_groundEffect = { type: this.cppRiseInTideWater() ? this.cppCall(ZOMBIE_SLOT.getFlickAndKnockbackFlags) : 3, active: true };
   }
 
   // Zombie::vfunc_156 @ 0xc5471c: state 9 (rise from ground) enter. The rig drops its idle animation cycle (rig
@@ -1741,7 +1741,7 @@ export class Zombie extends BoardEntity {
     delete this._cppRigCycles[32];
     this.cppStartRiseGroundEffect();
     if (board && typeof board._playSfx === "function") board._playSfx("Play_Gravestone_rumble");
-    this.cppCall(178);
+    this.cppCall(ZOMBIE_SLOT.isSuspendedInParachute);
     zombieConditions(board, this)?.remove(40);
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x400;
     this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) | 2;
@@ -1771,7 +1771,7 @@ export class Zombie extends BoardEntity {
   // the second is over the zombie walks on (vfunc_62).
   updateStateRiseFromStorm() {
     this.zHeightBoard = this.cppRiseOffset();
-    if (Math.min(Number(this.m_cppStateTime || 0), 1) >= 1) return this.cppCall(62);
+    if (Math.min(Number(this.m_cppStateTime || 0), 1) >= 1) return this.cppCall(ZOMBIE_SLOT.enterSecondaryClassState);
   }
 
   // Zombie::vfunc_165 @ 0xc55fac: state 12 (rise from pod) enter. The rig takes the animation-event delegate
@@ -1779,7 +1779,7 @@ export class Zombie extends BoardEntity {
   // flag 0x400 (+0x170) is set.
   enterStateRiseFromPod() {
     this.cppStartRiseGroundEffect();
-    this.cppCall(178);
+    this.cppCall(ZOMBIE_SLOT.isSuspendedInParachute);
     zombieConditions(this.m_board, this)?.remove(40);
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x400;
   }
@@ -1787,9 +1787,9 @@ export class Zombie extends BoardEntity {
   // Zombie::vfunc_153 @ 0xc53c84: state 15 (grabbed) enter. The zombie leaves the ground (vfunc_183 with 1), zombie
   // flags 0x81000 (+0x170) are set, condition 40 ends when it is active and flags 0x40410 are set.
   enterStateGrabbed() {
-    this.cppCall(183, 1);
+    this.cppCall(ZOMBIE_SLOT.onAirborneChanged, 1);
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x81000;
-    this.cppCall(178);
+    this.cppCall(ZOMBIE_SLOT.isSuspendedInParachute);
     zombieConditions(this.m_board, this)?.remove(40);
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x40410;
   }
@@ -1857,8 +1857,8 @@ export class Zombie extends BoardEntity {
   cppRefreshGroundEffectType() {
     if (this._cppGroundEffectFlag) return;
     let type = ((Number(this._cppFlags173) || 0) & 4) ? 4 : -1;
-    const flick = this.cppCall(107);
-    if (this.cppRiseInTideWater() && this.cppCall(18) && (Number(this.zHeightBoard) || 0) <= 0 && flick !== -1) type = flick;
+    const flick = this.cppCall(ZOMBIE_SLOT.getFlickAndKnockbackFlags);
+    if (this.cppRiseInTideWater() && this.cppCall(ZOMBIE_SLOT.usesWaterLine) && (Number(this.zHeightBoard) || 0) <= 0 && flick !== -1) type = flick;
     this.m_groundEffect = { ...(this.m_groundEffect || {}), type, active: false };
   }
 
@@ -2017,9 +2017,9 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_200 @ 0xbfe6c4 (isImpClass): mov w0, wzr
-   isImpClass() {
-     return false;
-   }
+  isImpClass() {
+    return false;
+  }
 
   // ---- small base slots: constants, empty hooks, damage info ----
 
@@ -2057,7 +2057,7 @@ export class Zombie extends BoardEntity {
   // (+0x298) and runs its vfunc_53.
   setRigFlagType(flagType) {
     const rig = this.m_animRig;
-    if (rig) callCoreSlot(rig, 50, flagType);
+    if (rig) callCoreSlot(rig, ANIM_RIG_SLOT.setFlagType, flagType);
   }
 
   // Zombie::vfunc_66 @ 0xbfe4f0: writes an empty vector (three zero words: begin, end, capacity) to the caller.
@@ -2096,7 +2096,7 @@ export class Zombie extends BoardEntity {
     const state = this.cppState();
     if (((1 << (state & 31)) & 16888) !== 0) return this.cppDestroy();
     if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return this.cppDestroy();
-    return this.cppCall(35, new DamageInfo({ amount: Math.trunc(Number(this.hp) || 0), flags: DamageFlags.FATAL }));
+    return this.cppCall(ZOMBIE_SLOT.applyDamage, new DamageInfo({ amount: Math.trunc(Number(this.hp) || 0), flags: DamageFlags.FATAL }));
   }
 
   // Zombie::vfunc_182 @ 0xc40e18: an empty DamageInfo (sub_7ca164 @ 0x7ca164 of the empty template, as vfunc_114).
@@ -2105,9 +2105,9 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_198 @ 0xc42e94: the base rider launch offset is 0.0 (fmov s0, wzr); the riding zombies override it.
-   riderLaunchHorizontalOffsetBase() {
-     return 0;
-   }
+  riderLaunchHorizontalOffsetBase() {
+    return 0;
+  }
 
   // ---- query and position slots ----
 
@@ -2147,7 +2147,7 @@ export class Zombie extends BoardEntity {
   // flags (+0x10) set to 1 = FATAL goes through vfunc_35: a fatal blow of amount 0.
   applyEmptyDamage() {
     const info = new DamageInfo({ amount: 0, flags: DamageFlags.FATAL });
-    return this.cppCall(35, info);
+    return this.cppCall(ZOMBIE_SLOT.applyDamage, info);
   }
 
   // Zombie::vfunc_38 @ 0xc4779c: the hit points grow by <amount> (farg0), never past m_maxHitpoints (+0x17c); the
@@ -2160,7 +2160,7 @@ export class Zombie extends BoardEntity {
     const info = new DamageInfo({ amount: Number(amount) || 0, flags: 0 });
     info.hitpoints = next;
     info.maxHitpoints = max;
-    return this.cppCall(184, info);
+    return this.cppCall(ZOMBIE_SLOT.onFatalDeath, info);
   }
 
   // sub_abb938 @ 0xabb938: a render sort key from a base, the row, a layer offset and a vertical delta.
@@ -2193,7 +2193,7 @@ export class Zombie extends BoardEntity {
     const position = { x: Number(this.boardX) || 0, y: Number(this.boardY) || 0, z: Number(this.zHeightBoard) || 0 };
     if ((this.cppState() | 2) !== 3) return position;
     // the base vfunc_118 is a bare ret: the float register still holds <scale>, so the base answer scales by it twice
-    const answered = this.cppCall(118);
+    const answered = this.cppCall(ZOMBIE_SLOT.swimSpeedModifierBase);
     const modifier = typeof answered === "number" && Number.isFinite(answered) ? answered : Number(scale) || 0;
     const reach = Number(this._cppReach268) || 0;
     const facing = Number(this.m_facing) === 0 ? 1 : -1;
@@ -2209,7 +2209,7 @@ export class Zombie extends BoardEntity {
     let x = Number(rect.mX) || 0;
     const width = Number(rect.mWidth) || 0;
     if (Number(scale) !== 0) {
-      const ahead = this.cppCall(89, scale);
+      const ahead = this.cppCall(ZOMBIE_SLOT.getPointAhead, scale);
       x = Math.trunc((Number(ahead.x) || 0) - (Number(this.boardX) || 0) + x);
     }
     return x + (width >> 1);
@@ -2229,7 +2229,7 @@ export class Zombie extends BoardEntity {
   // empty DamageInfo (flags 0, amount 0).
   leaveStormEntrance() {
     if (!this.cppZombieFlag(2)) return this.cppSetState(ZOMBIE_STATE.WALK);
-    return this.cppCall(74, new DamageInfo());
+    return this.cppCall(ZOMBIE_SLOT.executeDeath, new DamageInfo());
   }
 
   // Zombie::vfunc_75 @ 0xc493b4: may the zombie bleed out? States 3..8 and 14 (2111 >> (state - 3)) and states 10
@@ -2242,7 +2242,7 @@ export class Zombie extends BoardEntity {
     const state = this.cppState();
     if (state - 3 < 12 && ((2111 >> (state - 3)) & 1)) return 0;
     if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return 0;
-    if (this.cppCall(76) || this.cppFlagByte(0x171, 7) || (this.cppTeamFlags() & 1)) return 0;
+    if (this.cppCall(ZOMBIE_SLOT.isZombieInBleedOutState) || this.cppFlagByte(0x171, 7) || (this.cppTeamFlags() & 1)) return 0;
     const offsets = this.m_board && this.m_board._cppThreatAlertOffsets;
     if (!offsets) return 0;
     const x = Number(this.boardX) || 0;
@@ -2265,8 +2265,8 @@ export class Zombie extends BoardEntity {
       position = { x: target.x + 600, y: target.y };
     }
     this.cppSetBoardPosition(position);
-    if (this.cppCall(82) && !((Number(this.hp) || 0) > 0)) this.cppDropHead(1);
-    if (t >= 1) return this.cppCall(73);
+    if (this.cppCall(ZOMBIE_SLOT.canEnterHeadDropState) && !((Number(this.hp) || 0) > 0)) this.cppDropHead(1);
+    if (t >= 1) return this.cppCall(ZOMBIE_SLOT.leaveStormEntrance);
     return undefined;
   }
 
@@ -2329,7 +2329,7 @@ export class Zombie extends BoardEntity {
         excess = -left;
         taken = amount + left;
       }
-      this.cppCall(186, { ...info, amount: taken });
+      this.cppCall(ZOMBIE_SLOT.getArmorImpactSound, { ...info, amount: taken });
       if (left <= 0) this.cppDropHelm(info.flags);
       remaining = { ...info, amount: excess };
     }
@@ -2346,7 +2346,7 @@ export class Zombie extends BoardEntity {
     const bus = board?.eventBus;
     if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35758, this, flags);
     this.helmType = 0;
-    this.cppCall(187, helmType, Math.trunc(Number(this.helmHitpoints) || 0));
+    this.cppCall(ZOMBIE_SLOT.spawnDroppedArmorParticle, helmType, Math.trunc(Number(this.helmHitpoints) || 0));
     return true;
   }
 
@@ -2361,7 +2361,7 @@ export class Zombie extends BoardEntity {
     const dt = Number(this._cppStepDt) || 0;
     const amount = Math.max(dps * (Number(this._cppF32_26c) || 0) * scale * dt, 0);
     const info = new DamageInfo({ amount, attacker: this });
-    info.flags = this.cppCall(193, 0);
+    info.flags = this.cppCall(ZOMBIE_SLOT.getBiteDamageFlags, 0);
     return info;
   }
 
@@ -2399,12 +2399,12 @@ export class Zombie extends BoardEntity {
     const shapes = [];
     const rect = this.cppCollisionRect();
     shapes.push({ kind: "rect", rect: { mX: rect.mX, mY: rect.mY, mWidth: rect.mWidth, mHeight: rect.mHeight }, color: [0, 255, 0] });
-    const attack = typeof this.getAttackRect === "function" ? this.getAttackRect() : this.cppCall(88);
+    const attack = typeof this.getAttackRect === "function" ? this.getAttackRect() : this.cppCall(ZOMBIE_SLOT.getAttackRect);
     if (attack) shapes.push({ kind: "rect", rect: { mX: attack.mX, mY: attack.mY, mWidth: attack.mWidth, mHeight: attack.mHeight }, color: [255, 0, 0] });
     const px = Number(this.boardX) || 0;
     const py = (Number(this.boardY) || 0) - (Number(this.zHeightBoard) || 0);
     shapes.push({ kind: "square", x: Math.trunc(px - 4), y: Math.trunc(py - 4), size: 8, color: [255, 0, 255] });
-    const centre = this.cppCall(90, 0);
+    const centre = this.cppCall(ZOMBIE_SLOT.getCollisionCenterX, 0);
     shapes.push({ kind: "square", x: Math.trunc(centre - 4), y: Math.trunc(py - 4), size: 8, color: "magenta3" });
     if (graphics && typeof graphics.push === "function") for (const s of shapes) graphics.push(s);
     if (board && Array.isArray(board._cppDebugShapes)) for (const s of shapes) board._cppDebugShapes.push(s);
@@ -2424,7 +2424,7 @@ export class Zombie extends BoardEntity {
     const props = this.cppProps();
     const tracker = zombieConditions(this.m_board, this);
     const conditionSpeed = tracker ? (Number(tracker.speedScale) || 1) : 1;
-    const rigScale = Number(this.cppCall(50)) || 1;
+    const rigScale = Number(this.cppCall(ZOMBIE_SLOT.getShadowScaling)) || 1;
     const scale = (Number(props.ShadowScale ?? 1) || 1) * conditionSpeed * rigScale * (Number(this.m_scale ?? this.scale ?? 1) || 1);
     const shadow = {
       x: (Number(this.boardX) || 0) + (Number(props.ShadowOffsetX) || 0),
@@ -2481,7 +2481,7 @@ export class Zombie extends BoardEntity {
       return this.cppDestroy();
     }
     if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return this;
-    return this.cppCall(74, new DamageInfo());
+    return this.cppCall(ZOMBIE_SLOT.executeDeath, new DamageInfo());
   }
 
   // ---- storm states (10 rise from storm, 11 storm entrance) and the ambient audio registration ----
@@ -2516,9 +2516,9 @@ export class Zombie extends BoardEntity {
   // plays (sub_10b0608 @ 0x10b0608, pan 0) and StormTrackerSubsystem::sub_9c2e40 @ 0x9c2e40 registers the zombie.
   enterStateRiseFromStorm() {
     const rig = this.m_animRig;
-    if (rig) callCoreSlot(rig, 32, "");
+    if (rig) callCoreSlot(rig, ANIM_RIG_SLOT.dropClip, "");
     this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) | 3;
-    this.cppCall(178);
+    this.cppCall(ZOMBIE_SLOT.isSuspendedInParachute);
     const tracker = zombieConditions(this.m_board, this);
     if (tracker && tracker.has(40)) tracker.remove(40);
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x400;
@@ -2537,7 +2537,7 @@ export class Zombie extends BoardEntity {
   // plays and StormTrackerSubsystem::sub_9c2e40 registers the zombie.
   enterStateStormEntrance() {
     const rig = this.m_animRig;
-    if (rig) callCoreSlot(rig, 32, "");
+    if (rig) callCoreSlot(rig, ANIM_RIG_SLOT.dropClip, "");
     this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x200;
     this._cppStormAnim = this.cppStormAnimSequence(7.0);
     const snow = Number(this.m_stormType) === 1;
@@ -2632,9 +2632,9 @@ export class Zombie extends BoardEntity {
     if (!dying && (Number(this._cppF32_270) || 0) !== 0 && !(this._cppFlags170 & 0x2001000)) {
       const rate = Number(this._cppF32_270);
       const max = Number(this.maxHitpoints) || 0;
-      this.cppCall(35, new DamageInfo({ amount: rate * dtv * max, flags: 132 }));
+      this.cppCall(ZOMBIE_SLOT.applyDamage, new DamageInfo({ amount: rate * dtv * max, flags: 132 }));
     } else if (this.m_isTimeToKillActive && !dying && this.cppTime() >= (Number(this.m_timeToKill) || 0)) {
-      this.cppCall(35, new DamageInfo({ amount: 0, flags: DamageFlags.FATAL }));
+      this.cppCall(ZOMBIE_SLOT.applyDamage, new DamageInfo({ amount: 0, flags: DamageFlags.FATAL }));
     }
     const walking = this.cppZombieFlag(0);
     const rig = this.m_animRig;
@@ -2653,10 +2653,10 @@ export class Zombie extends BoardEntity {
       }
     }
     this.cppCheckDeepWater();
-    this.cppCall(34);
-    if (!this.cppCall(106) && (Number(this.boardX) || 0) < -100) return this.cppDestroy();
+    this.cppCall(ZOMBIE_SLOT.updateAttachedEffectsAndConditions);
+    if (!this.cppCall(ZOMBIE_SLOT.isZombossUnit) && (Number(this.boardX) || 0) < -100) return this.cppDestroy();
     const plantTeam = (this.cppTeamFlags() & 1) !== 0;
-    if ((Number(this.m_facing) === 1 || plantTeam) && (Number(this.boardX) || 0) > 1000) return this.cppCall(180);
+    if ((Number(this.m_facing) === 1 || plantTeam) && (Number(this.boardX) || 0) > 1000) return this.cppCall(ZOMBIE_SLOT.applyRemainingHitpointsAsDamage);
     return this;
   }
 }

@@ -5,6 +5,7 @@
 // Bound Solstice Entities: shrinkingviolet
 
 import { installCppCores } from "../core/CppCores.mjs";
+import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 function cppResolveVioletEntity(self) {
@@ -327,7 +328,7 @@ export class PlantShrinkingViolet extends PlantFramework {
 
   // PlantShrinkingViolet::vfunc_114 @ 0xf18d04
   onPlantPushedZombieContact(_plantArg = null, z = null, board = null, prof = null, tierProps = null) {
-    // 0xf18d04 -> sub_f18d34 & sub_764498(z, 43 /* shrunken */, ShrinkTime, 0.0f) + sub_c485a4(z, DamageMultiplier = 2.0f)
+    // 0xf18d04: sub_f18d34 resolves ShrinkingVioletProps, then sub_764498(z, 43 shrinking, ShrinkTime (+0x1c4), 0.0f).
     if (!board || !z) return 0;
     const p = cppResolveVioletEntity(this);
     const resolvedProf = cppResolveVioletProfile(board, p, prof);
@@ -335,14 +336,20 @@ export class PlantShrinkingViolet extends PlantFramework {
     const shrinkMult = Number(
       (resolvedProf && resolvedProf.suffixStats && resolvedProf.suffixStats.DamageMultiplier) ?? props.DamageMultiplier ?? 2.0
     );
-    const shrinkTok = typeof board._h2_condName === "function" ? board._h2_condName(43) : "shrunken";
+    const shrinkTime = Number(props.ShrinkTime ?? 1.5);
+    // C++ core (?engine=cpp): the condition lasts ShrinkTime and, when it ends, sub_c4bc48 applies 44 shrunken for
+    // good. An Imp is not killed here: sub_c4987c (ZombieConditionTracker.mjs) shrinks it to nothing over ShrinkTime
+    // and removes it when 44 is applied. The old runtime has no 43 -> 44 step, so it keeps the permanent shrink and
+    // the instant Imp kill.
+    const cppShrink = Boolean(globalThis.window?.PvZ2Apk?.cppCoresOn && zombieConditions(board, z));
+    const shrinkTok = typeof board._h2_condName === "function" ? board._h2_condName(43) : "shrinking";
     if (shrinkTok && typeof board._applyZombieCondition === "function") {
-      board._applyZombieCondition(z, shrinkTok, 999999, {
+      board._applyZombieCondition(z, shrinkTok, cppShrink ? (shrinkTime > 0 ? shrinkTime : 1.5) : 999999, {
         damageMultiplier: shrinkMult,
-        shrinkTransitionSec: Number(props.ShrinkTime ?? 1.5),
+        shrinkTransitionSec: shrinkTime,
       });
     }
-    if (z.isImp && typeof board._damageZombie === "function") {
+    if (!cppShrink && z.isImp && typeof board._damageZombie === "function") {
       board._damageZombie(z, Number(z.hp || 0) + 999, true, [], false, { damageFlags: ["bypass_shield"] });
     }
     return 1;

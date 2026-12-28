@@ -13,7 +13,7 @@ import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.m
 import { applyHotPotatoMeltScale } from "./PlantHotPotato.mjs";
 import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
-import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, landTossedPotatoMine, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
+import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, landTossedPotatoMine, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerIceburgAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
 
 const ICEWEED_IGNORED_TYPES = new Set(["pirate_barrel", "birthday_barrel", "hero_barrel", "bighead_barrel"]);
 
@@ -2047,21 +2047,7 @@ export function stepPlants(sim, dt, caches) {
         const maxXIb = minXIb + Number(rIb.mWidth ?? 70) * BOARD_TO_PX;
         const trigZ = sim.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z.flying && !z.isSpawnedFlying && !z.bleedingOut && !z.mowedDown && z.row === p.row && z.x >= minXIb && z.x <= maxXIb);
         if (trigZ) {
-          const pamIb = sim._getPam("plant", p.id);
-          const rigIb = globalThis.SolsticeAnimRig;
-          const durIb = (rigIb && pamIb && rigIb.getClipDuration) ? rigIb.getClipDuration(pamIb, "attack", 1.5) : 1.5;
-          let evtSecIb = 0.5667;
-          if (rigIb && pamIb && typeof rigIb.getClipCommandEvents === "function") {
-            const evsIb = rigIb.getClipCommandEvents(pamIb, "attack", p) || [];
-            const hitEv = evsIb.find((e) => e && (String(e.cmd || "").toLowerCase() === "freeze" || String(e.cmd || "").toLowerCase() === "use_action"));
-            if (hitEv) evtSecIb = Number(hitEv.timeSec || 0.5667);
-          }
-          p._iceburgTriggered = true;
-          p._iceburgFired = false;
-          p._iceburgTarget = trigZ;
-          p._iceburgRem = Math.max(0.2, durIb);
-          p._iceburgFireAtRem = Math.max(0, durIb - evtSecIb);
-          sim._triggerPlantAttackAnim(p, durIb, "attack");
+          triggerIceburgAttack(sim, p, trigZ);
           continue;
         }
       }

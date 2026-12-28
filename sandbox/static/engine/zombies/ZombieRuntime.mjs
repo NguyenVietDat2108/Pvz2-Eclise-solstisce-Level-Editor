@@ -25,6 +25,41 @@ function conditionFilter(z, board, id, duration, name, options) {
   }
   return null;
 }
+// The mod implements its level clock and its setup as zombie actors. Follow their action
+// data rather than naming particular levels or timer aliases: a treadmill's entering t<N>
+// action starts the clock, and a setup container/drop can deliver that treadmill.
+function isClockActor(board, zombie) {
+  if (zombie.m_clockRemaining !== undefined || zombie._levelClockOutcome) return true;
+  const visited = new Set();
+  const fromType = (raw) => {
+    const id = board._h3_parseRtid(raw)?.alias || String(raw || "");
+    if (!id || visited.has(id.toLowerCase())) return false;
+    visited.add(id.toLowerCase());
+    const spec = board._h3_resolveZombieSpec(id);
+    if (!spec) return false;
+    const refs = (spec.actionsSrc || []).map(a => resolve(a));
+    return fromActions(spec.classChain, refs, spec.getProp("ZombieInsideBallType"));
+  };
+  const resolve = (a) => board._h3_resolveActionDef(
+    a?.domain === "CurrentLevel" ? `RTID(${a.id}@CurrentLevel)` : (a?.id || a));
+  const fromActions = (chain, defs, inside) => {
+    if (chain?.includes("ZombieHamsterBall") && inside && fromType(inside)) return true;
+    if (!chain?.includes("ZombieGeneralTreadmill")) return false;
+    for (const def of defs) {
+      if (def?.objclass === "ZombiePlayAnimationActionDefinition" &&
+          def.getField("Phase") === "Entering" && /^t\d+$/.test(String(def.getField("AnimationToPlay") || ""))) return true;
+      if (def?.objclass !== "ZombieDropActionDefinition") continue;
+      const drop = board._h3_resolveActionDef(def.getField("AwardDrop"));
+      for (const entry of drop?.getField("Zombies") || []) {
+        const type = typeof entry === "string" ? entry : (entry?.Type || entry?.ZombieTypeName || entry?.TypeName || entry?.id);
+        if (type && fromType(type)) return true;
+      }
+    }
+    return false;
+  };
+  return fromActions(zombie.classChain, (zombie._h3Actions || []).map(a => a.def), zombie.zombieInsideBall);
+}
+
 let _installZombieRuntime_done = false;
 export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
@@ -5422,11 +5457,17 @@ export function installZombieRuntime() {
     // zombie to leave stood (sub_5eee78), so here from the one nearest the house.
     clearAllZombies() {
       let last = null;
+      const keep = [];
       for (const z of this.zombies || []) {
-        if (z && !z.canSurrender && (!last || z.x < last.x)) last = z;
+        if (!z) continue;
+        if (isClockActor(this, z)) {
+          keep.push(z); // preserve the actor, elapsed partial second, and pending expiry actions
+          continue;
+        }
+        if (!z.canSurrender && (!last || z.x < last.x)) last = z;
       }
       if (last) rememberLastZombie(this, last);
-      this.zombies = [];
+      this.zombies = keep;
       this.pendingWaveSpawns = [];
       this.pendingAmbushActions = [];
     },

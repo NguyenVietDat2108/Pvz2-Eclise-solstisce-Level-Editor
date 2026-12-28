@@ -58,6 +58,31 @@ export function triggerStalliaAttack(sim, p) {
   }
 }
 
+// PlantIceburg::vfunc_81 (0xe28f00): the contact/squash hook starts the attack against a Zombie,
+// rather than applying crushing damage. The same entry is used when its proximity trigger finds a zombie.
+export function triggerIceburgAttack(sim, p, attackerZ = null) {
+  if (!p || p._iceburgTriggered || !attackerZ || !(attackerZ.hp > 0)) return false;
+  const isZombie = Boolean(attackerZ.zombieClass || hasExact(attackerZ.classChain || [], "Zombie") || sim.zombies?.includes(attackerZ));
+  if (!isZombie) return false;
+  if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+    return Boolean(p.m_framework.isPlantIncapacitated(attackerZ));
+  }
+  // Compatibility path for a plant without the concrete framework: keep the existing attack animation/event flow.
+  const pam = sim._getPam("plant", p.id);
+  const rig = globalThis.SolsticeAnimRig;
+  const dur = (rig && pam && rig.getClipDuration) ? rig.getClipDuration(pam, "attack", 1.5) : 1.5;
+  const freezeAt = (rig && pam && rig.getClipEventTime)
+    ? rig.getClipEventTime(pam, "attack", ["freeze", "use_action"], 17 / 30)
+    : 17 / 30;
+  p._iceburgTriggered = true;
+  p._iceburgFired = false;
+  p._iceburgTarget = attackerZ;
+  p._iceburgRem = Math.max(0.2, dur);
+  p._iceburgFireAtRem = Math.max(0, p._iceburgRem - freezeAt);
+  sim._triggerPlantAttackAnim(p, p._iceburgRem, "attack");
+  return true;
+}
+
 export function triggerStunionAttack(sim, p) {
   if (!p || p._stunionTriggered) return;
   const pamSu = sim._getPam("plant", p.id);
@@ -440,14 +465,17 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
     }
     return false;
   }
+  if (hasExact(fwChain, "PlantIceburg")) {
+    // vfunc_81 handles a zombie contact while armed (state 4); other states ignore the smash.
+    // An idle plant without a Zombie attacker takes the native base vfunc_81 squash path instead.
+    if (p._iceburgTriggered || p.m_framework?.isPlantUntargetableLow?.()) return false;
+    if (typeof p.m_framework?.m_state === "number" && p.m_framework.m_state !== 4) return false;
+    if (triggerIceburgAttack(sim, p, attackerZ)) return false;
+  }
   if (hasExact(fwChain, "PlantStunion")) {
-    if (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()) {
-      return false;
-    }
-    if (!p._stunionTriggered && (p.pfTimer || 0) <= 0) {
-      triggerStunionAttack(sim, p);
-    }
-    return false;
+    // Stunion inherits PlantFramework::vfunc_81; its vfunc_87 (0xe77de0) protects state 2.
+    // Unlike Iceburg, a squash does not forcibly start an idle Stunion's normal attack.
+    if (p._stunionTriggered || p.m_framework?.isPlantUntargetableLow?.()) return false;
   }
   if (hasExact(fwChain, "PlantGumnut")) {
     // PlantGumnut::vfunc_40 @ 0xfab058 & PlantGumnut::vfunc_87 @ 0xfab044
@@ -565,6 +593,8 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
       return false;
     }
   }
+  // PlantFramework::vfunc_81 (0x7c8e18) -> sub_1271eac checks framework vfunc_87 before the base squash.
+  if (p.m_framework?.isPlantUntargetableLow?.()) return false;
   const crushCap = hasExact(fwChain, "PlantEscapeRoot") ? 0 : Number(
     (hasExact(fwChain, "PlantTallnut") ? 0 : (
       p.maxInstantCrushDamage ||

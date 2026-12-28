@@ -82,42 +82,16 @@ function burnExplorerPlantGroup(z, board, primaryPlant) {
     : [primaryPlant];
   const targets = groupPlants.length > 0 ? groupPlants : [primaryPlant];
 
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-  const lawnX = Number(b.LAWN_X ?? shared.LAWN_X ?? 457.0);
-  const lawnY = Number(b.LAWN_Y ?? shared.LAWN_Y ?? 107.36);
-  const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.304);
-  const cellH = Number(b.CELL_H ?? shared.CELL_H ?? 116.736);
-  const pamScale = Number(b.PAM_SCALE ?? shared.PAM_SCALE ?? 0.5);
-
   let burnedAny = false;
   for (let i = 0; i < targets.length; i++) {
     const tp = targets[i];
     if (!tp || !(tp.hp > 0)) continue;
     // sub_1271eac (0x1271eac) / sub_1271f50 (0x1271f50): skip untargetable or dead plants
-    if (typeof b._getPam === "function") {
-      b._getPam("popanim", "POPANIM_EFFECTS_PLANT_BURNT");
-    }
-    if (Array.isArray(b.splats)) {
-      // sub_1273244 (0x1273244) & sub_12325f8 (0x12325f8): POPANIM_EFFECTS_PLANT_BURNT clip "animation" (50f @ 24fps)
-      b.splats.push({
-        pam: "POPANIM_EFFECTS_PLANT_BURNT",
-        clip: "animation",
-        x: lawnX + (tp.col + 0.5) * cellW,
-        y: lawnY + (tp.row + 0.5) * cellH,
-        pamAnchor: [225.0, 225.0],
-        pamAnchorInPamUnits: true,
-        scale: (cellH / 152.0) / pamScale,
-        elapsed: 0,
-        dur: 50.0 / 24.0,
-      });
-    }
-    if (typeof b._playSfx === "function") {
-      b._playSfx("Play_Zomb_Egypt_Explorer_Mvmt_Burn", tp.col);
-    }
     const lethalBurn = Math.max(999999, Number(tp.hp || 0) + Number(tp.pfArmorHp || 0) + 1000);
     if (typeof b._damagePlantFromEat === "function") {
-      // Plant::Die (0x1273244) with fire, not a bite: no Hypno-shroom / Chili Bean / Shadow-shroom / Sun Bean reaction
-      b._damagePlantFromEat(z, tp, lethalBurn, { burn: true });
+      // Plant::Die (0x1273244) with fire, not a bite: no Hypno-shroom / Chili Bean / Shadow-shroom / Sun Bean reaction;
+      // the burnt effect and the burn sound are Plant::Die's fire branch (_spawnPlantFireDeathEffect)
+      b._damagePlantFromEat(z, tp, lethalBurn, { burn: true, fire: true });
     } else if (typeof tp.takeDamage === "function") {
       tp.takeDamage(lethalBurn, b);
     } else {

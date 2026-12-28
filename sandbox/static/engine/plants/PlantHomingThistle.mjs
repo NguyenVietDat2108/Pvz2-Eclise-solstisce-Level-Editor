@@ -189,7 +189,8 @@ export class PlantHomingThistle extends PlantFramework {
     if (!normSpec) return 0;
     if (!this.u8_10 || !cppIsValidThistleZombieTarget(b, this._lockedTarget)) {
       // sub_1272590 (0x1272590): zombies first (vfunc_21), then a grid item (vfunc_24) when no zombie is a target
-      const found = cppIsValidThistleZombieTarget(b, targetArg) ? targetArg : this.resolveFireTarget(b, footX);
+      // resolveFireTarget is a plain class method (not a slot), so it is not copied onto the live instance's class
+      const found = cppIsValidThistleZombieTarget(b, targetArg) ? targetArg : PlantHomingThistle.prototype.resolveFireTarget.call(this, b, footX);
       if (found) {
         this._lockedTarget = found;
         this.u8_10 = 1;

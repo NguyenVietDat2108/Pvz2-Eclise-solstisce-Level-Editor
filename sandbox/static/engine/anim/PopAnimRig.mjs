@@ -2084,6 +2084,13 @@ export function installPopAnimRig() {
     // 1. Hide root-motion ground reference tracks
     _hideGroundReferenceTracks(hiddenSprites, pam, layerMap, z);
 
+    // Layers a ported class hid on its rig (rig.m_hiddenLayers, sub_b549c8 @ 0xb549c8 for ZombieGargantuar::vfunc_71 @
+    // 0xb5495c: the imp on the back is hidden while the Gargantuar shrinks or is shrunk; the Explorer torch, the
+    // Hamster Ball rider, the Lost City Gargantuar and the Treasure Yeti hide theirs the same way)
+    if (z && z.m_animRig && z.m_animRig.m_hiddenLayers instanceof Set) {
+      for (const layerName of z.m_animRig.m_hiddenLayers) _addSpritesByName(hiddenSprites, layerMap, layerName);
+    }
+
     // ZombieAnimRig_TreasureYeti::vfunc_21 (0xb69bc0): every "worldhat_*" layer is hidden (sub_b69d54); one is shown
     // only on a level the player has already completed (sub_1241550), which the editor has no record of
     if (rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_TreasureYeti")) {
@@ -7738,4 +7745,3 @@ export function installPopAnimRig() {
 
 }
 export default installPopAnimRig;
-

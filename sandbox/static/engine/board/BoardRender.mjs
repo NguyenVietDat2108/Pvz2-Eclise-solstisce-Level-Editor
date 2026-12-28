@@ -1,5 +1,5 @@
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
-import { DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
+import { BOARD_SPACE, DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 import {
   getGridMeta,
   getPlantTierProps,
@@ -2012,6 +2012,24 @@ export function installBoardRender() {
     },
 
     /* ===================== MASTER 60 FPS RENDER ===================== */
+    // DarkStage 0xa0c948, vectors at 0x1bc4648 and 0x1bc4650 (z = 0).
+    // 0xac46dc scales the world position separately from the local effect transform.
+    _drawDarkBrazier(ctx, resource, boardX, boardY) {
+      if (!this.stageInfo?.isDarkStage) return;
+      const pam = this._getPam("popanim", resource);
+      if (!pam?.clips?.animation) return;
+      const sx = CELL_W / BOARD_SPACE.CELL_W;
+      const sy = CELL_H / BOARD_SPACE.CELL_H;
+      // Effect_PopAnim 0x123260c sets m_xScale and m_yScale. Focus fractions
+      // default to zero (0x1231ed0), so use the PAM origin, not its visual center.
+      const scale = 0.618 * sy / BOARD_SPACE.PAM_UNITS_PER_BOARD_UNIT;
+      this._drawPamRig(ctx, pam, "animation", this.animTime || 0,
+        LAWN_X + (boardX - BOARD_SPACE.LAWN_X) * sx,
+        LAWN_Y + (boardY - BOARD_SPACE.LAWN_Y) * sy,
+        scale / PAM_SCALE, 1, null, sx / sy, pam.origin, 0, null,
+        { _forceLoopClip: true, _noRigBlend: true });
+    },
+
     render() {
       if (typeof this._h2_restoreCrushCappedPlants === "function") {
         this._h2_restoreCrushCappedPlants();
@@ -2095,6 +2113,9 @@ export function installBoardRender() {
           );
         }
       }
+
+      // DarkStage render key 150100, behind the actors.
+      this._drawDarkBrazier(ctx, "POPANIM_BACKGROUNDS_BACKGROUND_DARK_BRAZIER_TOP", 675, -15);
 
       // 1b. Pirate Seas water beside the deck and the planks over it
       drawPirateStage(this, ctx);
@@ -4658,6 +4679,9 @@ export function installBoardRender() {
         if (lz._pamRenderLayer > 0) this._drawZombieEntity(ctx, lz, false, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
       }
 
+      // DarkStage render key 500000, in the foreground.
+      this._drawDarkBrazier(ctx, "POPANIM_BACKGROUNDS_BACKGROUND_DARK_BRAZIER_BOTTOM", 715, 538);
+
       // 9b. Full-lane frost wind gusts (FrostWindWaveAction::sub_134a2c8 @ 0x134a2c8):
       // FROSTBITE_CHILL_WIND already sweeps internally across the entire 9-column row (X=[639..2386] -> [-1598..1969] -> [-685..32])!
       // Stationary anchor at col = (fromLeft ? 9 : 0), Mirror = (fromLeft ? -1 : +1), playback speed = 0.8f
@@ -5166,6 +5190,28 @@ export function installBoardRender() {
       // Wave banner drawn below collectable pickups
       ctx.restore();
       this._renderOffsetX = 0;
+      if (this.mode === "battle") {
+        for (const clock of this.zombies || []) {
+          if (clock.m_clockRemaining === undefined || clock.hp <= 0) continue;
+          const pam = this._getPam("zombie", clock.assetId || clock.id);
+          const label = "t" + clock.m_clockRemaining;
+          const clip = pam?.clips?.[label];
+          if (!clip) continue;
+          // The clock is drawn where every zombie is drawn: on its own ground line (Zombie::vfunc_27, row + 62/76),
+          // anchored by its ZombieProperties ArtCenter ({ x: -107, y: 508 } in ZombieTimerAttack, ZOMBIEPROPERTIES.json),
+          // which is the same anchor rule the zombie pass applies to any other zombie
+          const clockMeta = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(clock) : null;
+          const clockArt = (clockMeta && clockMeta.props && clockMeta.props.ArtCenter) || null;
+          const clockAnc = (pam && !pam.rawAnchor && clockArt && Number.isFinite(Number(clockArt.x)) && Number.isFinite(Number(clockArt.y)))
+            ? [Number(clockArt.x) * 2.0, Number(clockArt.y) * 2.0]
+            : null;
+          const clockRow = typeof clock.visualRow === "number" ? clock.visualRow : clock.row;
+          const clockGroundY = LAWN_Y + (Number(clockRow || 0) + 62.0 / 76.0) * CELL_H;
+          this._drawPamRig(ctx, pam, label, 0, Number(clock.x) || 0, clockGroundY,
+            (CELL_H / 152) / PAM_SCALE, 1, null, 1, clockAnc,
+            0, null, { _noRigBlend: true });
+        }
+      }
       if (this.mode === "battle" && !this.outcome && this.bannerTimer > 0 && this.bannerText && this.bannerKind !== "advice") {
         this._renderPvz2WaveBanner(ctx, W, H);
       }
@@ -6683,6 +6729,8 @@ export function installBoardRender() {
       if (!isPreviewZombies && z && ((z._thymeWarp && z._thymeWarp.phase === "gone") || z._pamInvisible || z._parrotHiddenInSky || (z._warpState && z._warpState.phase === "gone"))) {
         return;
       }
+      // The timer uses the HUD pass, independent of its spawner row.
+      if (z && z.m_clockRemaining !== undefined) return;
       // an ArtCenter far off the screen (10000 on S-11's under-dancer piano, 99999 on the mod's wave-lock and
       // music-trigger zombies) means the zombie is never seen
       const artCenter = z && ((z.rawProps && z.rawProps.ArtCenter) || (z.obb && z.obb.props && z.obb.props.objdata && z.obb.props.objdata.ArtCenter));

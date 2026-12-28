@@ -5,7 +5,7 @@
  *        BOARD_LAWN_X = 200.0, BOARD_LAWN_Y = 160.0, BOARD_CELL_W = 64.0, BOARD_CELL_H = 76.0 (576 x 380 BU)
  *        Ground baseline (Zombie::vfunc_27 @ 0xc4e098): boardOriginX(col) = 232.0 + col * 64.0, boardOriginY(row) = 222.0 + row * 76.0
  *        Plant::GetDrawPosition (0xe442dc): plantPivotBoardY(row) = 212.0 + row * 76.0 (52.0 / 76.0)
- *        LawnMower parkedX (0xc68cc8): 168.0 BU (col -0.5); Lose line: 125.0 BU; House doorway: 0.0 BU
+ *        LawnMower parkedX (0xc68cc8): 168.0 BU (col -0.5); Default lose line (0x1436a70): 200 + (-80) = 120 BU; House doorway: 0.0 BU
  *   2. 768p Art Pixel Space (SexyAppBase::Scale @ 0x6d0dc0 / 0x6d0dd4 = 768 / 600 = 1.28):
  *        3-piece StageModule::vfunc_26 (0x823e78) composite = 1975 x 768 (278 + 1024 + 673) with painted 9x5 lawn top-left at (534, 204.8) px
  *   3. 1200p PopAnim Space (solstice-pam/2 matrices: 2.0 PAM units per 600p Board Unit)
@@ -29,7 +29,7 @@ export const BOARD_SPACE = Object.freeze({
   PLANT_DRAW_OFFSET_Y: 52.0,
   MOWER_PARKED_BOARD_X: 168.0,
   ZOMBIE_HOUSE_BREACH_X: 150.0,
-  ZOMBIE_LOSE_LINE_BOARD_X: 125.0,
+  ZOMBIE_LOSE_LINE_BOARD_X: 120.0,
   ZOMBIE_DOORWAY_BOARD_X: 0.0,
   PAM_UNITS_PER_BOARD_UNIT: 2.0,
   SEXY_ART_SCALE: 1.28,

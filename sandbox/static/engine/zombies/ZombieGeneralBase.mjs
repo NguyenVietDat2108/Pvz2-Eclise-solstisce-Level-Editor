@@ -235,6 +235,7 @@ export class ZombieGeneralBase extends ZombieWithActions {
       };
       this._sunEffectActive = true;
     }
+    if (!(this._activeConditions instanceof Set)) this._activeConditions = new Set();
     this._activeConditions.add(cid);
     return true;
   }

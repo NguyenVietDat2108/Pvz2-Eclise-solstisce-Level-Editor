@@ -7,6 +7,7 @@
  * and state 17 (ZS_Gargantuar_ThrowImp: 208/209/210).
  * Bound Solstice Entities: tutorial_gargantuar, vase_gargantuar, beghouled, egypt_gargantuar, pirate_gargantuar, cowboy_gargantuar, dark_gargantuar, beach_gargantuar, iceage_gargantuar, dino_gargantuar
  */
+import { findPotionInReach } from "../gridItems/GridItemZombiePotion.mjs";
 import { Zombie, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
@@ -230,7 +231,7 @@ function findGargantuarMeleeTarget(z, boardArg) {
     for (let pi = 0; pi < board.plants.length; pi++) {
       const p = board.plants[pi];
       if (!p || p.row !== z.row || !(p.hp > 0)) continue;
-      if (p.id === "cloaking_tile" || p.untargetable || p._detonated) continue;
+      if (p.id === "cloaking_tile" || (p.untargetable && !(p._iceburgTriggered && !p._iceburgFired)) || p._detonated) continue;
       const pm = typeof board._h4_getPlantMeta === "function" ? board._h4_getPlantMeta(p) : null;
       const fwChain = (pm && pm.frameworkChain) || p.frameworkChain || [];
       if (p.downed && Array.isArray(fwChain) && fwChain.includes("PlantHolonut")) continue;
@@ -238,7 +239,7 @@ function findGargantuarMeleeTarget(z, boardArg) {
       const hEnum = resolvePlantHeightEnum(p, board);
       if (!z.canTargetPlantHeight(hEnum)) continue;
 
-      if (typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p)) {
+      if (typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p, false, true)) {
         const isGroundSpike = hEnum === 0 && Array.isArray(fwChain) && fwChain.includes("PlantSpikeweed");
         if (!isGroundSpike) continue;
       }
@@ -275,6 +276,9 @@ function findGargantuarMeleeTarget(z, boardArg) {
       return { kind: "plant", entity: cellGroup[0], plantsInCell: cellGroup };
     }
   }
+
+  const potion = findPotionInReach(board, z, atkRect);
+  if (potion) return { kind: "potion", entity: potion };
 
   // GridItemLilyPad::vfunc_50 (0xdef5c4): off water only a Gargantuar can attack a lily pad grid item
   if (atkRect && Array.isArray(board.gridItems) && typeof board._rectsOverlapStrictBoard === "function") {
@@ -754,6 +758,8 @@ export class ZombieGargantuar extends Zombie {
             attacker: this,
           });
         }
+      } else if (hit.kind === "potion") {
+        hit.entity.applyDamage({ amount: dmgInfo.amount, flags: 0x80000, sourceZombie: this }, board);
       } else if (hit.kind === "grid") {
         hit.entity.hp = Math.max(0, Number(hit.entity.hp || 0) - dmgInfo.amount);
         if (hit.entity.hp <= 0 && board && Array.isArray(board.gridItems)) {

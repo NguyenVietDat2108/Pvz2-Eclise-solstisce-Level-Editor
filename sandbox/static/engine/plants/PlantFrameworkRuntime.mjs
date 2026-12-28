@@ -10173,7 +10173,7 @@ export function installPlantFrameworkRuntime() {
       });
     },
 
-    _isPlantTargetable(p, includeDucked = false) {
+    _isPlantTargetable(p, includeDucked = false, melee = false) {
       this._h2_restoreCrushCappedPlants();
       this._h2_ensureTickSubsystems();
       if (!p) return false;
@@ -10207,13 +10207,18 @@ export function installPlantFrameworkRuntime() {
           if (hasTopOccupant) return false;
         }
       }
-      if (p.invulnerable || p.isMint || p.isZombiePlacer || (!includeDucked && (p.cactusDucked || p.hiding))) return false;
+      const groundedSquash = melee && (p.squashState === "windup" || p.squashState === "crouch_launch") &&
+        p.m_framework?.canBeDamagedByZombies?.();
+      if (melee && p._iceburgTriggered && p._iceburgFired) return false;
+      if ((p.invulnerable && !groundedSquash) || p.isMint || p.isZombiePlacer || (!includeDucked && (p.cactusDucked || p.hiding))) return false;
       if (this._h2_hasItem(fwChain, "PlantOlivePit") || this._h2_hasItem(fwChain, "PlantHurrikale")) return false;
       if (this._h2_hasItem(fwChain, "PlantStallia") && (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" ? p.m_framework.isPlantUntargetableLow() : p._stalliaTriggered)) return false;
-      if (this._h2_hasItem(fwChain, "PlantStunion") && (p._stunionTriggered || (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()))) return false;
+      // Plant updates run before contact. Keep a grounded windup available to bites and smashes.
+      const windingUp = melee && p._stunionTriggered && !p._stunionFired;
+      if (!windingUp && this._h2_hasItem(fwChain, "PlantStunion") && (p._stunionTriggered || (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()))) return false;
       if (this._h2_hasItem(fwChain, "PlantGumnut") && (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" ? p.m_framework.isPlantUntargetableLow() : p._gumnutTriggered)) return false;
       if ((p.imitaterMorphRem || 0) > 0 || p.teleportatoPhase || p.grimrosePfState || p._thymeWarpState) return false;
-      if (p.sheepedBy || p.instantFuse > 0 || p.rushing || p._parsnipRushState || p._guacRushState || p.squashState || (p.pfTimer || 0) > 0 || p.relocating) return false;
+      if (p.sheepedBy || p.instantFuse > 0 || p.rushing || p._parsnipRushState || p._guacRushState || (p.squashState && !groundedSquash) || (p.pfTimer || 0) > 0 || p.relocating) return false;
       if (this._isPlantFrozenSolid(p)) return false;
       const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
       const coveredByOcto = this.gridItems.some((g) => {

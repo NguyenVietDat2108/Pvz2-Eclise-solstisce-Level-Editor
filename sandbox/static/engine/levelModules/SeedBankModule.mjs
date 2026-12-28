@@ -936,6 +936,9 @@ export function installSeedBankModule() {
       const addSeen = (rawId, cnt = 1, spec = null) => {
         const cleanId = cleanAlias(rawId);
         if (!cleanId || (spec && spec.isUnderDancerPiano)) return;
+        // a spawner with a count of 0 brings no zombie of its type (the mod's "Wave Skip!" ParachuteRainZombieSpawner
+        // has SpiderCount 0): the type is neither seen nor counted
+        if (Number.isFinite(Number(cnt)) && Number(cnt) <= 0) return;
         const zcat = this.zombieMap ? this.zombieMap.get(cleanId.toLowerCase()) : null;
         if (!zcat) return;
         const n = Math.max(1, Number(cnt) || 1);
@@ -995,9 +998,9 @@ export function installSeedBankModule() {
           } else if (Array.isArray(amb.zombies) && amb.zombies.length) {
             for (let si = 0; si < amb.zombies.length; si++) addSeen(amb.zombies[si], 1, null);
           }
-          if (amb.zombieId) addSeen(amb.zombieId, amb.count || 1, null);
+          if (amb.zombieId) addSeen(amb.zombieId, Number.isFinite(Number(amb.count)) ? Number(amb.count) : 1, null);
           else if (amb.kind === "raiding_party" && this._swashbucklerDefaultId) {
-            addSeen(this._swashbucklerDefaultId, amb.count || 2, null);
+            addSeen(this._swashbucklerDefaultId, Number.isFinite(Number(amb.count)) ? Number(amb.count) : 2, null);
           }
         }
       }

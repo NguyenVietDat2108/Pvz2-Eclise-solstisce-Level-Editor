@@ -23,6 +23,7 @@ function resolveDusklobberPfProps(self) {
 
 function readDusklobberPfSimTime(self, board = null) {
   const b = resolveDusklobberPfBoard(self, board);
+  if (b && typeof b.time === "number" && Number.isFinite(b.time)) return b.time;
   if (b && typeof b.simTime === "number" && Number.isFinite(b.simTime)) return b.simTime;
   if (b && typeof b.animTime === "number" && Number.isFinite(b.animTime)) return b.animTime;
   if (self && typeof self.age === "number" && Number.isFinite(self.age)) return self.age;

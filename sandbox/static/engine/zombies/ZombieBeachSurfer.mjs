@@ -324,8 +324,8 @@ export class ZombieBeachSurfer extends Zombie {
   // ZombieBeachSurfer::vfunc_88 @ 0xad2e04
   getAttackRect(board = null) {
     const b = board || this.m_board;
-    const baseRect = (b && typeof b._getZombieAttackRectBoard === "function")
-      ? b._getZombieAttackRectBoard(this)
+    const baseRect = (b && typeof b._baseGetZombieAttackRectBoard === "function")
+      ? b._baseGetZombieAttackRectBoard(this)
       : { mX: 0, mY: 0, mWidth: 10, mHeight: 60 };
     if (!baseRect) return baseRect;
     // If carrying "Surfboard" (sub_c3f2e4 @ 0xc3f2e4), add SurfboardAttackRectOffsetX (props + 0x238, 0 in OBB)

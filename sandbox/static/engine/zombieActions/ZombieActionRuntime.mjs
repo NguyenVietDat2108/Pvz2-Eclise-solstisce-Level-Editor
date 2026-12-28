@@ -1,5 +1,7 @@
 /* APK ZombieAction & Hero/Boss Action State Machine (engine/zombieActions/ZombieAction.mjs) */
 import { dropCollectableFan, spawnLawnCollectable, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
+import { pickZombieAction, nativeActionPhaseId, NATIVE_ACTION_PHASES } from "./ZombieActionPicker.mjs";
+import { ZombieTeleportActionHandler, teleportActionCanStart } from "./ZombieTeleportActionHandler.mjs";
 let _installZombieActionRuntime_done = false;
 export function installZombieActionRuntime() {
   if (_installZombieActionRuntime_done) return;
@@ -714,6 +716,7 @@ export function installZombieActionRuntime() {
         const chainSet = new Set(def.classChain || []);
         compiledList.push({
           def,
+          actionIdentity: typeof ref === "string" ? ref : def.id,
           projDef,
           handler: handlerInst,
           cooldown: Math.max(isGen ? 0.02 : 0.2, tFirst),
@@ -732,6 +735,7 @@ export function installZombieActionRuntime() {
         }
       }
       z._h3Actions = compiledList;
+      z._nativeActionHistory = null;
     },
 
     _h3_initZombossStage(z, stageIdx) {
@@ -763,6 +767,7 @@ export function installZombieActionRuntime() {
         }
         stageActions.push({
           def,
+          actionIdentity: rawActs[i],
           projDef,
           cooldown: Math.max(0.6, z.zombossIdleTime + (i % 3) * 0.45),
           shotsInBarrage: 0,
@@ -770,6 +775,7 @@ export function installZombieActionRuntime() {
         });
       }
       z._h3Actions = stageActions;
+      z._nativeActionHistory = null;
 
       const jamOrder = z.zombossStageJamOrder;
       if (Array.isArray(jamOrder) && jamOrder[clampedIdx] && typeof this._r4_applyMusicalJam === "function") {
@@ -1108,11 +1114,12 @@ export function installZombieActionRuntime() {
     _r4_executeSingleActionState(z, actState) {
       if (!z || !actState || !actState.def) return false;
       // ZombieActionHandler::vfunc_16 @ 0x1493a40 (startAction)
-      if (actState.handler && typeof actState.handler.startAction === "function") {
-        actState.handler.startAction(this, z, actState);
-      }
       const def = actState.def;
       const oc = def.objclass;
+      // Teleport has a single owner below, never start the cached placeholder too.
+      if (oc !== "ZombieTeleportActionDefinition" && actState.handler && typeof actState.handler.startAction === "function") {
+        actState.handler.startAction(this, z, actState);
+      }
       const idx = this._h3_ensureZombieEngineIndex();
 
       const invField = def.getField("Invulnerable");
@@ -1125,25 +1132,31 @@ export function installZombieActionRuntime() {
 
       const advancePhase = () => {
         // ZombieActionHandler::vfunc_18 @ 0xa72710 (finishAction)
-        if (actState.handler && typeof actState.handler.finishAction === "function") {
+        if (oc !== "ZombieTeleportActionDefinition" && actState.handler && typeof actState.handler.finishAction === "function") {
           actState.handler.finishAction(this, z, actState);
         }
         const nextPhase = def.getField("PhaseAfter");
-        if (typeof nextPhase === "number" && Number.isFinite(nextPhase)) {
-          z.generalPhase = nextPhase;
-          z.actionPhase = String(nextPhase);
-        } else if (typeof nextPhase === "string" && nextPhase !== "" && nextPhase.toLowerCase() !== "none") {
+        const phaseId = nativeActionPhaseId(nextPhase);
+        // PhaseAfter::None is no phase change in vfunc_209. Native numeric
+        // enums and their reflected names represent the same phase.
+        if (phaseId === 0) return;
+        if (phaseId !== null) {
+          // ZombieGeneralProps.GeneralPhase is the visual/tier index (0..2),
+          // distinct from ZombieActionPhase (0..7).
+          z._generalPhaseId = phaseId;
+          z.actionPhase = NATIVE_ACTION_PHASES[phaseId];
+          if (typeof z.onGeneralPhaseChanged === "function") z.onGeneralPhaseChanged(phaseId, this);
+        } else if (typeof nextPhase === "string" && nextPhase !== "") {
+          // Legacy custom sheets can carry an unrecognized phase label.
           z.actionPhase = nextPhase;
-          const pNum = Number(nextPhase);
-          if (Number.isFinite(pNum)) z.generalPhase = pNum;
-          if (nextPhase === "Destroy") {
-            z.invincible = false;
-            z.hp = 0;
-            z._vaporizeImmediate = true;
-            z._destroyedByActionPhase = true;
-            const selfIdx = this.zombies.indexOf(z);
-            if (selfIdx !== -1) this.zombies.splice(selfIdx, 1);
-          }
+        }
+        if (phaseId === 7) {
+          z.invincible = false;
+          z.hp = 0;
+          z._vaporizeImmediate = true;
+          z._destroyedByActionPhase = true;
+          const selfIdx = this.zombies.indexOf(z);
+          if (selfIdx !== -1) this.zombies.splice(selfIdx, 1);
         }
       };
 
@@ -1560,111 +1573,14 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieTeleportActionDefinition") {
-        // ZombieTeleportActionHandler::vfunc_16 (0x148d450) & sub_148f5a8: play RampUpAnimation ("teleport"), spawn POPANIM_EFFECTS_ZMECH_PORT_FX at y - 40 BU, hide target for TimeZombieIsGone (0.5s), advance TilesToAdvance & shift lane
-        if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
-          globalThis.__pvz2PromoteActionDef(def);
-        }
-        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
-        if (typeof def.registerActionSymbols === "function" && !def.registerActionSymbols(z)) {
-          actState.cooldown = 1.5;
-          return false;
-        }
-        const onlySelf = !!def.getField("DoOnlySelfTeleport");
-        const ignoreSelf = !!def.getField("IgnoreSelfWhileTeleportingOther");
-        const colMin = Number(def.getField("ColumnMin") ?? 1);
-        const exclSpec = def.getField("ZombieTargetExcludeList");
-        const zPropsTp = (z.obb && z.obb.props && z.obb.props.objdata) || {};
-        const nextTpCd = onlySelf && Number(zPropsTp.TimeBetweenTeleportSelf) > 0
-          ? Number(zPropsTp.TimeBetweenTeleportSelf)
-          : (!onlySelf && Number(zPropsTp.TimeBetweenTeleportOther) > 0
-              ? Number(zPropsTp.TimeBetweenTeleportOther)
-              : Math.max(4.0, this._h3_rollValueRange(def.getField("TimeBeforeWarpStart"), 9.0)));
-        const tpHandler = typeof def.createActionHandler === "function" ? def.createActionHandler(z) : null;
-        if (tpHandler && typeof tpHandler.startAction === "function") {
-          tpHandler.startAction();
-          z._b06TeleportHandler = tpHandler;
-        }
-        const cands = (tpHandler && Array.isArray(tpHandler.m_targets) && tpHandler.m_targets.length)
-          ? tpHandler.m_targets
-          : (onlySelf
-            ? ((z.x > LAWN_X + (colMin + 0.25) * CELL_W && !z._warpState) ? [z] : [])
-            : this.zombies.filter((oz) => {
-              if (!oz || oz.hypnotized || oz.hp <= 0 || oz.bleedingOut || oz.mowedDown || oz.isGarg || oz.isBoss || oz.isZombossMech || oz.isGeneralActor || oz._warpState || oz.launchArc) return false;
-              if (ignoreSelf && oz === z) return false;
-              if (oz.x <= LAWN_X + (colMin + 0.5) * CELL_W) return false;
-              if (exclSpec && !this._h3_checkStringRestrictionSet(exclSpec, oz.id, oz.classChain)) return false;
-              return true;
-            }));
-        if (!cands.length) {
-          if (tpHandler && typeof tpHandler.endAction === "function") tpHandler.endAction();
-          z._b06TeleportHandler = null;
-          actState.cooldown = 1.5;
-          return false;
-        }
-        const tpSfx = String(def.getField("AnimationSoundFX") || "");
-        if (tpSfx && typeof this._playSfx === "function") {
-          this._playSfx(tpSfx, (z.x - LAWN_X) / CELL_W);
-        }
-        const rampAnim = String(def.getField("RampUpAnimation") || "teleport");
-        const tPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
-        const tRig = window.SolsticeAnimRig;
-        if (rampAnim && tPam && tRig && tRig.hasClip && tRig.hasClip(tPam, rampAnim)) {
-          const rDur = tRig.getClipDuration ? tRig.getClipDuration(tPam, rampAnim, 1.5) : 1.5;
-          z.eating = false;
-          z._gsActive = false;
-          z.smashClip = rampAnim;
-          z.smashClipOffset = 0;
-          z.smashElapsed = 0;
-          z.smashTimer = Math.min(2.4, Math.max(0.6, rDur));
-        }
-        const rawFailPct = Number(def.getField("TeleportFailureChance") ?? zPropsTp.TeleportationFailPercentage ?? 0);
-        const failProb = rawFailPct > 1.0 ? (rawFailPct * 0.01) : rawFailPct;
-        const tilesAdv = Number(def.getField("TilesToAdvance") ?? 2.5);
-        const numZ = Math.max(1, Number(def.getField("NumZombies") || 1));
-        const goneDur = Math.max(0.35, Number(def.getField("TimeZombieIsGone") ?? 0.5));
-        const warpInDur = Math.max(0.45, Number(def.getField("TimeOfWarpIn") ?? 1.0));
-        const portPam = "POPANIM_EFFECTS_ZMECH_PORT_FX";
-        this._getPam("popanim", portPam);
-        for (let k = 0; k < numZ && cands.length > 0; k++) {
-          const pickIdx = Math.floor(Math.random() * cands.length);
-          const pick = cands.splice(pickIdx, 1)[0];
-          const srcFootY = LAWN_Y + (clamp(Math.round(pick.visualRow ?? pick.row), 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H;
-          this.splats.push({
-            pam: portPam,
-            clip: "animation_start",
-            x: pick.x,
-            y: srcFootY - 40.0 * (CELL_H / 76.0),
-            scale: 1.0,
-            elapsed: 0,
-            dur: 0.85,
-          });
-          if (failProb > 0 && Math.random() < failProb && def.getField("ShouldAshOnTeleportError")) {
-            pick.ashDeath = true;
-            pick.hp = 0;
-            continue;
-          }
-          const dstX = Math.max(LAWN_X + (colMin + 0.25) * CELL_W, pick.x - tilesAdv * CELL_W);
-          let dstRow = pick.row;
-          if (def.getField("CanShiftLane") && ROWS > 1) {
-            const maxShift = Math.max(1, Number(def.getField("MaxRowShift") ?? 3));
-            const shift = Math.floor(Math.random() * (maxShift * 2 + 1)) - maxShift;
-            dstRow = clamp(pick.row + shift, 0, ROWS - 1);
-          }
-          pick.eating = false;
-          pick._gsActive = false;
-          pick._warpState = {
-            phase: "gone",
-            rem: goneDur,
-            dur: goneDur,
-            warpInDur,
-            dstX,
-            dstRow,
-            portPam,
-            remConds: Array.isArray(def.getField("ConditionsRemovedByWarping")) ? def.getField("ConditionsRemovedByWarping") : ["gummed"],
-          };
-        }
-        advancePhase();
-        actState.cooldown = nextTpCd;
+        // vfunc_16/17/18 own all warp stages, condition changes and target motion.
+        const handler = new ZombieTeleportActionHandler(def);
+        handler.m_zombie = z;
+        handler.m_definition = def;
+        Object.defineProperty(z, "m_board", { value: this, writable: true, configurable: true, enumerable: false });
+        if (!handler.startAction()) return false;
+        z._b06TeleportHandler = handler;
+        z._b06TeleportDoneAdvance = advancePhase;
         return true;
       }
 
@@ -2121,6 +2037,33 @@ export function installZombieActionRuntime() {
       return false;
     },
 
+    // ZombieWithActions::vfunc_209/sub_107ba30: end the active handler,
+    // discard queued continuations on an external interruption (death/EMP),
+    // and let the caller enter its new phase without playing the old PhaseAfter.
+    _h3_cancelCurrentZombieAction(z) {
+      if (!z) return;
+      const handlers = new Set([z._b06ActiveHandler, z._b06TeleportHandler, z._b06SpawnRunner?.handler].filter(Boolean));
+      if (z.m_cppHandler) {
+        const h = z.m_cppHandler;
+        handlers.delete(h);
+        if (z.m_cppState === 17 && typeof z.cppSetState === "function") z.cppSetState(18);
+        else h.cppEnd?.();
+        z.m_cppHandler = null;
+      }
+      for (const h of handlers) h.endAction?.();
+      z._b06ActiveHandler = null;
+      z._b06HandlerDoneAdvance = null;
+      z._b06TeleportHandler = null;
+      z._b06TeleportDoneAdvance = null;
+      z._b06SpawnRunner = null;
+      z._deferredPhaseAdvance = null;
+      z._nativeActionHistory = null;
+      z._generalActionWait = 0;
+      z._activeWalkAction = null;
+      z._pendingWindupAction = null;
+      if (Array.isArray(z.m_cppActionQueue)) z.m_cppActionQueue.length = 0;
+    },
+
     _h3_stepZombieActions(z, dt, spdFactor = 1.0) {
       if (!z) return false;
       const stepDt = dt * spdFactor;
@@ -2167,14 +2110,7 @@ export function installZombieActionRuntime() {
           z._b06SpawnRunner = null;
         }
       }
-      if (z._b06TeleportHandler) {
-        const th = z._b06TeleportHandler;
-        if (typeof th.updateAction === "function") th.updateAction(stepDt);
-        if (typeof th.cppIsDone === "function" && th.cppIsDone()) {
-          if (typeof th.endAction === "function") th.endAction();
-          z._b06TeleportHandler = null;
-        }
-      }
+      if (z._b06TeleportHandler || z._b06SpawnRunner || z._b06ActiveHandler) return true;
       // C++ class cores (?engine=cpp): ZombieCarnieMagician starts its own actions (sub_bf7e8c timers)
       if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCarnieMagician")) return false;
       if (Array.isArray(z.classChain) && z.classChain.includes("ZombieCarnieMagician") && typeof z.setupFromProps === "function") {
@@ -2227,133 +2163,68 @@ export function installZombieActionRuntime() {
       if (z.zombossChargeState) return false;
 
       const phaseMatches = (reqPhase) => {
-        if (reqPhase === undefined || reqPhase === null || reqPhase === "") return true;
-        // On ZombieGeneral / ZombieCakeTank, Phase == "None" is reserved for CustomDamageSteps ActionOnStart callbacks;
-        // on non-General ZombieWithActions actors, omitted Phase defaults to schema "None" and runs in Attacking.
-        if (String(reqPhase) === "None") return !z.isGeneralActor || String(z.actionPhase || "") === "None";
-        if (typeof reqPhase === "number" && Number.isFinite(reqPhase)) {
-          return typeof z.generalPhase === "number" ? reqPhase === z.generalPhase : String(reqPhase) === String(z.actionPhase || "");
+        const request = nativeActionPhaseId(reqPhase);
+        const current = nativeActionPhaseId(z.actionPhase ?? z._generalPhaseId ?? (z.isGeneralActor ? 1 : 2));
+        // Class-specific timers can start an action with Phase None outside
+        // the phase picker (e.g. Roman Healer, Carnie Magician).
+        if (!z.isGeneralActor && request === 0) return true;
+        if (request !== null && current !== null) return request === current;
+        return String(reqPhase || "").toLowerCase() === String(z.actionPhase || "").toLowerCase();
+      };
+
+      const canStart = (state) => {
+        const def = state.def;
+        if (def.objclass === "ZombieTeleportActionDefinition") {
+          if (!z.m_board) Object.defineProperty(z, "m_board", { value: this, writable: true, configurable: true, enumerable: false });
+          return teleportActionCanStart(def, z);
         }
-        const reqStr = String(reqPhase);
-        const curStr = String(z.actionPhase || "Entering");
-        if (reqStr.toLowerCase() === curStr.toLowerCase()) return true;
-        const pNum = Number(reqStr);
-        if (Number.isFinite(pNum) && typeof z.generalPhase === "number") return pNum === z.generalPhase;
-        return false;
+        // Definition vfunc_14 is the native start-readiness check. The other
+        // legacy handlers still own their class-specific timing/predicate.
+        globalThis.__pvz2PromoteActionDef?.(def);
+        return typeof def.registerActionSymbols !== "function" || def.registerActionSymbols(z);
       };
 
       if (z.isGeneralActor) {
-        z._generalActionWait = Math.max(0, (z._generalActionWait || 0) - dt * spdFactor);
+        // Native state 17 updates the active handler until done; state 18
+        // selects again without a made-up phase delay or per-action cooldown.
+        z._generalActionWait = Math.max(0, (z._generalActionWait || 0) - stepDt);
         if (z._generalActionWait > 0) return false;
         if (typeof z._deferredPhaseAdvance === "function") {
           const applyAdvance = z._deferredPhaseAdvance;
           z._deferredPhaseAdvance = null;
-          const phaseBefore = z.actionPhase;
           applyAdvance();
           if (z._destroyedByActionPhase) return true;
-          if (z.actionPhase !== phaseBefore) {
-            for (let i = 0; i < z._h3Actions.length; i++) {
-              const st = z._h3Actions[i];
-              if (st && st.def && phaseMatches(st.def.getField("Phase"))) {
-                st.cooldown = Math.max(0.02, this._h3_rollValueRange(
-                  st.def.getField("TimeBeforeFirst") ?? st.def.getField("TimeBeforeSpawn") ?? st.def.getField("InitialCooldown"),
-                  0.05
-                ));
-              }
-            }
-          }
-          z._generalActionWait = 0.05;
-          return false;
         }
-        const eligible = [];
-        for (let i = 0; i < z._h3Actions.length; i++) {
-          const actState = z._h3Actions[i];
-          const def = actState && actState.def;
-          if (!def) continue;
-          if (!phaseMatches(def.getField("Phase"))) continue;
-          actState.cooldown = Math.max(0, (actState.cooldown || 0) - dt * spdFactor);
-          if (actState.cooldown <= 0) {
-            eligible.push(actState);
-          }
-        }
-        if (!eligible.length) return false;
-        let chosen = eligible[0];
-        if (eligible.length > 1) {
-          let totalWeight = 0;
-          for (let i = 0; i < eligible.length; i++) {
-            totalWeight += Math.max(0.1, Number(eligible[i].def.getField("Weight") ?? 1));
-          }
-          let roll = Math.random() * totalWeight;
-          for (let i = 0; i < eligible.length; i++) {
-            roll -= Math.max(0.1, Number(eligible[i].def.getField("Weight") ?? 1));
-            if (roll <= 0) {
-              chosen = eligible[i];
-              break;
-            }
-          }
-        }
-        const prevPhase = z.actionPhase;
-        const ok = this._r4_executeSingleActionState(z, chosen);
-        if (z._destroyedByActionPhase) return true;
-        if (typeof z._deferredPhaseAdvance === "function") return ok;
-        if (z.actionPhase !== prevPhase) {
-          for (let i = 0; i < z._h3Actions.length; i++) {
-            const st = z._h3Actions[i];
-            if (st && st.def && phaseMatches(st.def.getField("Phase"))) {
-              const tInit = this._h3_rollValueRange(
-                st.def.getField("TimeBeforeFirst") ?? st.def.getField("TimeBeforeSpawn") ?? st.def.getField("InitialCooldown"),
-                0.05
-              );
-              st.cooldown = Math.max(0.02, tInit);
-            }
-          }
-          z._generalActionWait = 0.05;
-        } else {
-          z._generalActionWait = Math.max(0.25, Number(chosen.def.getField("MinDuration") || 0.6));
-        }
-        return ok;
+        const eligible = z._h3Actions.filter(st => st?.def && phaseMatches(st.def.getField("Phase")));
+        const chosen = pickZombieAction(z, eligible, canStart, state => this._r4_executeSingleActionState(z, state));
+        return Boolean(chosen);
       }
 
+      const ready = [];
+      const isMagician = Array.isArray(z.classChain) && z.classChain.includes("ZombieCarnieMagician");
       for (const actState of z._h3Actions) {
         const def = actState.def;
         if (!def) continue;
-        // ZombieActionHandler::vfunc_17 @ 0xa7270c (updateAction)
-        if (actState.handler && typeof actState.handler.updateAction === "function") {
-          actState.handler.updateAction(this, z, dt * spdFactor, actState);
-        }
-        if (actState === z._h3ZapAction && z._pendingWindupAction && !actState.started && actState.handler && typeof actState.handler.startAction === "function") {
-          actState.handler.startAction(this, z, actState);
-        }
         const oc = def.objclass;
         if (
           (oc === "ZombieProjectileActionDefinition" && z.isHunter) ||
           (oc === "ZombieProjectileLaunchActionDefinition" && z.isOcto && String(def.getField("TargetType") || "").toLowerCase() !== "friendlyzombies") ||
           oc === "ZombieDarkWizardZapActionDefinition" ||
           oc === "ZombiePushGridItemActionDefinition"
-        ) {
-          continue;
-        }
-        if (!phaseMatches(def.getField("Phase"))) {
-          continue;
-        }
-        actState.cooldown -= dt * spdFactor;
-        if (actState.cooldown > 0) continue;
-        if (this._r4_executeSingleActionState(z, actState)) {
-          // Identical ZombieSpawnActionDefinition entries share one schedule: the mod's ra lists ZombieRaRefund three
-          // times, and each staff raise spawns one ra_projectile, kills the lane's plants and refunds 100 sun once
-          // (user-confirmed 2026-12-12). UNVERIFIED: the engine interval; the user remembers about 1.5 tiles of walk
-          if (oc === "ZombieSpawnActionDefinition") {
-            const spawnKey = String(def.getField("SpawnZombieType") || "");
-            for (const other of z._h3Actions) {
-              if (other !== actState && other.def && other.def.objclass === oc && String(other.def.getField("SpawnZombieType") || "") === spawnKey) {
-                other.cooldown = Math.max(other.cooldown, actState.cooldown);
-              }
-            }
-          }
-          return true;
-        }
+        ) continue;
+        if (!phaseMatches(def.getField("Phase"))) continue;
+        actState.cooldown -= stepDt;
+        if (actState.cooldown <= 0) ready.push(actState);
       }
-      return false;
+      const ownsPhasePool = z.zombieClass === "ZombieWithActions" || z.isZombossMech;
+      if (isMagician || !ownsPhasePool) {
+        // Native class-specific timers start a particular definition directly
+        // (Magician sub_bf7e8c, Hunter, Healer, etc.), not via sub_107b0e4.
+        // Preserve that distinction; their timer bodies need separate ports.
+        for (const state of ready) if (this._r4_executeSingleActionState(z, state)) return true;
+        return false;
+      }
+      return Boolean(pickZombieAction(z, ready, canStart, state => this._r4_executeSingleActionState(z, state)));
     },
 
     // Zombie PopAnim frame events. The mod drives zombies from their PAM too: POPANIM_ZOMBIE_ZOMBIE_EGYPT_PHARAOH_IDLE
@@ -2580,6 +2451,18 @@ export function installZombieActionRuntime() {
 
     _updateZombieSpecialActions(z, dt, spdFactor = 1.0) {
       if (!z || !(dt > 0) || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) return false;
+      const teleport = z._b06TeleportHandler || (z.m_cppHandler instanceof ZombieTeleportActionHandler ? z.m_cppHandler : null);
+      if (teleport) {
+        teleport.updateAction();
+        if (z._b06TeleportHandler && teleport.cppIsDone()) {
+          teleport.endAction();
+          z._b06TeleportHandler = null;
+          const advance = z._b06TeleportDoneAdvance;
+          z._b06TeleportDoneAdvance = null;
+          advance?.();
+          if (z._destroyedByActionPhase) return true;
+        } else if (z._b06TeleportHandler) return true;
+      }
       z._aliveSec = (z._aliveSec || 0) + dt;
       const idx = this._h3_ensureZombieEngineIndex();
       const chainSet = new Set(z.classChain || []);

@@ -74,24 +74,11 @@ function cppHasValidLaneTarget(board, plant) {
   return false;
 }
 
-function cppDamageDestructibleGridItem(board, g, gi, dmg, gridIdx) {
-  // sub_8051ec (0x8051ec): GridItem destructible check & damage dispatch
-  if (!board || !g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0) return false;
-  g.hp -= Number(dmg || 0);
-  if (g.hp <= 0) {
-    const gm = gridIdx && gridIdx.byId && gridIdx.byId.get(String(g.id || "").toLowerCase());
-    if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget) && typeof board._shatterIceBlockItem === "function") {
-      board._shatterIceBlockItem(gi, false);
-    } else {
-      if (typeof board._recordDestroyedGridItem === "function") {
-        board._recordDestroyedGridItem(g.id);
-      }
-      if (Array.isArray(board.gridItems) && board.gridItems[gi] === g) {
-        board.gridItems.splice(gi, 1);
-      }
-    }
-  }
-  return true;
+function cppDamageDestructibleGridItem(board, g, amount, source, damageFlags) {
+  // sub_8051ec (0x8051ec): GridItem destructible check & damage dispatch.
+  // The shared grid entry invokes native damage/destruction callbacks.
+  if (!board || !g || !g.destructible || g.hasDirectHitRect === false || Number(g.hp || 0) <= 0) return false;
+  return board._damageGridItem(g, amount, { source, damageFlags });
 }
 
 export class PlantLaserBean extends PlantFramework {
@@ -153,7 +140,6 @@ export class PlantLaserBean extends PlantFramework {
     const minReach = footX - 8.0;
     const maxReach = lawnX + cols * cellW + 160.0;
     const spec = (ctx && ctx.spec) || p.projectileSpec || null;
-    const gridIdx = (ctx && ctx.gridIdx) || (typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null);
 
     // sub_abb938(412000, row, 0) @ 0xabb938 & POPANIM_EFFECTS_LASERBEAN_LASER asset warm (beam art authored inside POPANIM_PLANT_LASERBEAN attack)
     p._attackRenderLayer = 412000 + Math.max(0, Number(p.row || 0)) * 10000;
@@ -177,7 +163,7 @@ export class PlantLaserBean extends PlantFramework {
         const z = b.zombies[zi];
         if (!z || Number(z.hp || 0) <= 0 || z.hypnotized || z.isUnderDancerPiano || z._thymeWarp || z.bleedingOut || z.mowedDown) continue;
         if (z.row === p.row && z.x >= minReach && z.x <= maxReach && typeof b._damageZombie === "function") {
-          b._damageZombie(z, dmg, true, p.conditions || [], false, { damageFlags: beamFlags, condSpecs: beamCondSpecs });
+          b._damageZombie(z, dmg, true, p.conditions || [], false, { damageFlags: beamFlags, condSpecs: beamCondSpecs, attacker: p });
         }
       }
     }
@@ -189,7 +175,7 @@ export class PlantLaserBean extends PlantFramework {
         if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
         const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
         if (gx >= minReach && gx <= maxReach) {
-          cppDamageDestructibleGridItem(b, g, gi, dmg, gridIdx);
+          cppDamageDestructibleGridItem(b, g, dmg, p, beamFlags);
         }
       }
     }
@@ -272,14 +258,13 @@ export class PlantLaserBean extends PlantFramework {
         if (this.m_hitEntities.includes(z)) continue;
         this.m_hitEntities.push(z);
         if (typeof b._damageZombie === "function") {
-          b._damageZombie(z, dmgPf, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+          b._damageZombie(z, dmgPf, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"], attacker: p });
         }
       }
     }
 
     // sub_8051ec (0x8051ec): damage each newly reached destructible GridItem once per Plant Food activation
     if (Array.isArray(b.gridItems)) {
-      const gridIdxLb = typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null;
       for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
         const g = b.gridItems[gi];
         if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
@@ -287,7 +272,7 @@ export class PlantLaserBean extends PlantFramework {
         if (gx < lbFootX - 10.0 || gx > tipMaxX) continue;
         if (this.m_hitEntities.includes(g)) continue;
         this.m_hitEntities.push(g);
-        cppDamageDestructibleGridItem(b, g, gi, dmgPf, gridIdxLb);
+        cppDamageDestructibleGridItem(b, g, dmgPf, p, ["bypass_shield", "plantfood_effect"]);
       }
     }
 

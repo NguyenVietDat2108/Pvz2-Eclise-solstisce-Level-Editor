@@ -8,6 +8,8 @@ import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getGridMeta, getPlantMeta } from "../core/UpdateCaches.mjs";
 import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
+import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
+import { parseDamageFlags } from "../core/CombatTypes.mjs";
 
 export function isStagePiratePlankGap(sim, col, row) {
   if (col < 5) return false;
@@ -89,27 +91,14 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
     }
   }
 
-  // GridItemGravestoneZombieTimeSpawner placed off the lawn: LEVELMODULES TimerAttackModule / TimerBlankModule put
-  // timer_attack_spawner at (0, 11). GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c -> 0x143f278) waits
-  // MinInitialSpawnWaitSeconds (0), creates ZombieTypeName on its own row, then waits MinSpawnWaitSeconds again
-  // (99999999 here: once). Off-lawn grid items stay out of sim.gridItems, so the spawner is stepped here.
-  for (const og of sim.offLawnSimGrids || []) {
-    if (!og || og._timeSpawnerDone) continue;
-    const ogm = getGridMeta(sim, og);
-    if (!ogm || !hasExact(ogm.classChain, 'GridItemGravestoneZombieTimeSpawner')) continue;
-    const ogProps = ogm.props || {};
-    og.timer = (Number(og.timer) || 0) + dt;
-    if (og._nextTimeSpawn == null) {
-      og._nextTimeSpawn = sampleRangeVal({ Min: ogProps.MinInitialSpawnWaitSeconds ?? 10, Max: ogProps.MaxInitialSpawnWaitSeconds ?? 12 }, 10);
+  // Off-lawn GridItemGravestoneZombieTimeSpawner (TimerAttack/Blank etc.)
+  // uses the same native sampled scheduler as ordinary gravestones.
+  for (const og of [...(sim.offLawnSimGrids || [])]) {
+    if (!og) continue;
+    const meta = getGridMeta(sim, og);
+    if (meta && hasExact(meta.classChain, "GridItemGravestoneZombieTimeSpawner")) {
+      stepGravestoneSpawner(sim, og, og.props || meta.props || {}, dt, true);
     }
-    if (og.timer < og._nextTimeSpawn) continue;
-    og.timer = 0;
-    og._nextTimeSpawn = sampleRangeVal({ Min: ogProps.MinSpawnWaitSeconds ?? 5, Max: ogProps.MaxSpawnWaitSeconds ?? 7 }, 6);
-    const ogZid = String(ogProps.ZombieTypeName || '').toLowerCase();
-    if (ogZid && sim.zombieMap.has(ogZid)) {
-      sim.spawnZombie(ogZid, og.row, LAWN_X + (clamp(og.col, 0, 8) + 0.5) * CELL_W, false, { allowOffLawnRow: true });
-    }
-    if (og._nextTimeSpawn >= 9000) og._timeSpawnerDone = true;
   }
 
   for (let i = sim.gridItems.length - 1; i >= 0; i--) {
@@ -216,30 +205,13 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
     if (gm && gm.isGoldTile) {
       // GridItemGoldTile::vfunc_61 (0x9f9984): periodic & first-plant sun drops are ticked once per frame in GridItem._updateGridItems
     } else if (gm && hasExact(gm.classChain, "GridItemGravestoneZombieTimeSpawner")) {
-      // GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c -> 0x143f278) is stepped authoritatively by g.vfunc_29_Update in GridItem.js
-      if (typeof g.vfunc_29_Update !== "function") {
-        if (g._nextTimeSpawn == null) {
-          g._nextTimeSpawn = sampleRangeVal({ Min: gProps.MinInitialSpawnWaitSeconds ?? 10, Max: gProps.MaxInitialSpawnWaitSeconds ?? 12 }, 10);
-        }
-        if (g.timer >= g._nextTimeSpawn) {
-          g.timer = 0;
-          g._nextTimeSpawn = sampleRangeVal({ Min: gProps.MinSpawnWaitSeconds ?? 5, Max: gProps.MaxSpawnWaitSeconds ?? 7 }, 6);
-          if (gProps.ZombieTypeName && sim.zombieMap.has(String(gProps.ZombieTypeName).toLowerCase())) {
-            sim.spawnZombie(gProps.ZombieTypeName, g.row, LAWN_X + (g.col + 0.5) * CELL_W);
-          }
-        }
-        const maxLife = Number(gProps.MaxSelfDestructWaitSeconds || 0);
-        if (maxLife > 0 && g.spawnElapsed >= maxLife) {
-          sim._recordDestroyedGridItem(g.id);
-          sim.gridItems.splice(i, 1);
-          continue;
-        }
-      }
+      // The live shared schedule already ran in _updateGridItems.
+      continue;
     } else if (gm && gm.isLava) {
-      const lavaDps = Number(gProps.DamagePerSecond || 200);
+      const lavaDps = Number(g.props?.DamagePerSecond ?? gProps.DamagePerSecond ?? 200);
       const lx = LAWN_X + (g.col + 0.5) * CELL_W;
       for (const z of sim.zombies) {
-        if (!z.hypnotized && !sim._isZombieOffGround(z) && z.row === g.row && Math.abs(z.x - lx) < CELL_W * 0.5) {
+        if (lavaDps > 0 && !z.hypnotized && !sim._isZombieOffGround(z) && z.row === g.row && Math.abs(z.x - lx) < CELL_W * 0.5) {
           sim._damageZombie(z, lavaDps * dt, true, [], true, { damageFlags: ["fire"] });
         }
       }
@@ -294,6 +266,8 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
       }
     }
 
+    // These classes own their native expiry/fade in _updateGridItems.
+    if (gm && (gm.isWisp || gm.isOil || gm.isPoisonTile || gm.isDusklobberFlower)) continue;
     const lifeLimit = Number(gProps.Lifetime || gProps.EvaporateTimeSeconds || 0);
     if (lifeLimit > 0 && g.timer >= lifeLimit) {
       if (gm && gm.isSauceTarget) sim._destroyGridItemAt(i, null); // plays its death clip first
@@ -325,10 +299,35 @@ export function isBiteableObstacleGridItem(sim, g) {
   return true;
 }
 
+// GridItem::vfunc_35 (0x806840): apply DamageInfo through the concrete class,
+// not directly to its HP. The native virtual starts the shared removal path.
+export function damageGridItem(board, item, amount, opts = {}) {
+  if (!item || !board || !board.gridItems?.includes(item) || item._dying ||
+      item._r4RecordedDestroy || item.isDead || item.invincible || !(item.hp > 0)) return false;
+  if (board.plants?.includes(opts) || board.zombies?.includes(opts)) opts = { source: opts };
+  opts ||= {};
+  const flags = parseDamageFlags(opts.flags ?? opts.damageFlags);
+  const damage = Math.max(0, Number(amount) || 0);
+  const conditions = Array.isArray(opts.conditions) ? opts.conditions : [];
+  if (!damage && !(flags & 1) && !conditions.length) return false;
+  if (typeof item.applyDamage !== "function") {
+    globalThis.PvZ2Apk?.RtClassRegistry?.promoteEntity?.(item, "GridItem", board);
+  }
+  if (typeof item.applyDamage !== "function") return false;
+  if (typeof item.hasHitpoints === "function" && !item.hasHitpoints()) return false;
+  const before = item.hp;
+  item.applyDamage({ amount: damage, flags, conditions, attacker: opts.source ?? opts.attacker,
+    sourceZombie: opts.sourceZombie, fromWarmThaw: opts.fromWarmThaw }, board);
+  return before !== item.hp || !board.gridItems.includes(item);
+}
+
 export function destroyGridItemWithEffects(sim, giIdx, fromWarmThaw = false) {
   const { CELL_H, CELL_W, LAWN_X, LAWN_Y } = syncSharedViewport();
   const g = sim.gridItems[giIdx];
   if (!g) return;
+  // Keep one destruction implementation for live boards (including side effects and exact
+  // instance recording). The compatibility branch below is for detached callers only.
+  if (typeof sim._destroyGridItemAt === "function") return sim._destroyGridItemAt(giIdx, { fromWarmThaw });
   const caches = ensureUpdateCaches(sim);
   const gm = getGridMeta(sim, g);
   if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) {

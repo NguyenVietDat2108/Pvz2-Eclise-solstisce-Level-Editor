@@ -321,17 +321,8 @@ export class ZombieExplorer extends Zombie {
 
     // Base Zombie::vfunc_88 (0xc4de78) rect
     let rect;
-    if (b && typeof b._getZombieAttackRectBoard === "function") {
-      const prevGuard = this._inExplorerAttackRect;
-      const prevTorch = this.torchOut;
-      this._inExplorerAttackRect = true;
-      this.torchOut = true;
-      try {
-        rect = b._getZombieAttackRectBoard(this);
-      } finally {
-        this.torchOut = prevTorch;
-        this._inExplorerAttackRect = prevGuard;
-      }
+    if (b && typeof b._baseGetZombieAttackRectBoard === "function") {
+      rect = b._baseGetZombieAttackRectBoard(this);
     } else {
       rect = super.getAttackRect600p();
     }

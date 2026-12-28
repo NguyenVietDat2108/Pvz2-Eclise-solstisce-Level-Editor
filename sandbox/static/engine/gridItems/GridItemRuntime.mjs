@@ -1,5 +1,9 @@
 /* APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs) */
 import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
+import { damageGridItem } from "./GridItemSystem.mjs";
+import { stepPoisonGridItem, stepOilGridItem, stepWispGridItem, stepDusklobberFlower, gridTargetTeamMatches, gridTargetInArea } from "./GridItemEffects.mjs";
+import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
+import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
   if (_installGridItemRuntime_done) return;
@@ -412,67 +416,10 @@ export function installGridItemRuntime() {
     Reg.defineVirtualMethods("GridItemGravestoneZombieTimeSpawner", "GridItemGravestone", {
       onSpawned(board) {
         if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
-        if (typeof this.updateObject === "function") this.updateObject(board, 0);
         if (typeof this.onDamaged === "function") this.onDamaged({ amount: 0, flags: 0 }, board);
       },
       vfunc_61_Update(board, dt, _idx, _gm, gProps, giIndex) {
-        const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
-        if (typeof this._timeSpawnerRem !== "number") {
-          const initWait = Math.max(0.2, board._r4_sampleGridRange([gProps.MinInitialSpawnWaitSeconds ?? 10, gProps.MaxInitialSpawnWaitSeconds ?? 12], 10));
-          this._timeSpawnerRem = initWait;
-          this._timeSpawnerRattleRem = Math.max(0.15, initWait * 0.5 + board._r4_sampleGridRange([-0.5, 0.5], 0));
-        }
-        if (typeof this._timeSpawnerSelfDestructRem !== "number") {
-          const sdMin = Number(gProps.MinSelfDestructWaitSeconds ?? 90);
-          const sdMax = Number(gProps.MaxSelfDestructWaitSeconds ?? sdMin);
-          this._timeSpawnerSelfDestructRem = sdMin > 0 ? board._r4_sampleGridRange([sdMin, sdMax], 90) : 99999999;
-        }
-        if ((this._spawnerRattleTimer || 0) > 0) {
-          this._spawnerRattleElapsed = (this._spawnerRattleElapsed || 0) + dt;
-          this._spawnerRattleTimer = Math.max(0, this._spawnerRattleTimer - dt);
-        }
-        if ((this._spawnerOpeningTimer || 0) > 0) {
-          this._spawnerOpeningElapsed = (this._spawnerOpeningElapsed || 0) + dt;
-          this._spawnerOpeningTimer = Math.max(0, this._spawnerOpeningTimer - dt);
-        }
-        if (!this._spawnerOpened && typeof this._timeSpawnerRattleRem === "number") {
-          this._timeSpawnerRattleRem -= dt;
-          if (this._timeSpawnerRattleRem <= 0) {
-            if ((this._spawnerRattleTimer || 0) <= 0 && this._timeSpawnerRem > 0.45) {
-              this._spawnerRattleTimer = 40.0 / 30.0;
-              this._spawnerRattleElapsed = 0;
-            }
-            this._timeSpawnerRattleRem = this._timeSpawnerRem > 1.2
-              ? Math.max(0.6, this._timeSpawnerRem * 0.5 + board._r4_sampleGridRange([-0.5, 0.5], 0))
-              : 999999;
-          }
-        }
-        this._timeSpawnerRem -= dt;
-        if (this._timeSpawnerRem <= 0) {
-          if (!this._spawnerOpened) {
-            this._spawnerOpened = true;
-            this._spawnerRattleTimer = 0;
-            this._spawnerOpeningTimer = 26.0 / 30.0;
-            this._spawnerOpeningElapsed = 0;
-          }
-          this._timeSpawnerRem = Math.max(0.25, board._r4_sampleGridRange([gProps.MinSpawnWaitSeconds ?? 5, gProps.MaxSpawnWaitSeconds ?? 7], 6));
-          this._spawnerAnimPhase = "open";
-          const zTypeSp = String(gProps.ZombieTypeName || this.zombieTypeName || "");
-          if (zTypeSp && board.zombieMap && board.zombieMap.has(zTypeSp.toLowerCase())) {
-            if (typeof board._spawnRisingZombie === "function") {
-              board._spawnRisingZombie(zTypeSp, this.col, this.row, null);
-            } else {
-              const sz = board.spawnZombie(zTypeSp, this.row, cx, false);
-              if (sz) sz.riseTimer = 0.35;
-            }
-          }
-        }
-        this._timeSpawnerSelfDestructRem -= dt;
-        if (this._timeSpawnerSelfDestructRem <= 0) {
-          board._destroyGridItemAt(giIndex, null);
-          return true;
-        }
-        return false;
+        return stepGravestoneSpawner(board, this, gProps, dt, false);
       },
     });
 
@@ -1024,10 +971,11 @@ export function installGridItemRuntime() {
       const toRow = dir === "up" ? z.row - 1 : (dir === "down" ? z.row + 1 : z.row);
       if (toRow === z.row || toRow < 0 || toRow >= ROWS) return false;
       const fromVis = typeof z.visualRow === "number" ? z.visualRow : z.row;
-      // GridItemSliderTile::vfunc_70 (0x10b2d50) & ZombieLaneChangingSubsystem::sub_da1cfc (0xda1cfc) ease type 4 (cubic in-out), user-confirmed 2026-12-15 brisk 0.45s slide
-      const slideDur = Math.max(0.05, Number(sp.SlideDuration ?? 0.45));
+      // GridItemSliderTile::vfunc_70 (0x10b2d50) & ZombieLaneChangingSubsystem::sub_da1cfc (0xda1cfc) ease type 4 (cubic in-out).
+      const slideDur = Math.max(0, Number(sp.SlideDuration ?? 1.0)); // GridItemSliderTileProps constructor
       z.row = toRow;
-      z._laneShift = { fromRow: fromVis, toRow, elapsed: 0, dur: slideDur, easeInOut: true };
+      z._laneShift = slideDur > 0 ? { fromRow: fromVis, toRow, elapsed: 0, dur: slideDur, easeInOut: true } : null;
+      if (!slideDur) z.visualRow = toRow;
       z.slideCooldown = slideDur + Math.max(0, Number(sp.SlideZombieLaneChangeCooldown ?? 0.1));
       const now = Number(this.time || 0);
       if (typeof g._sliderActiveAt !== "number" || now - g._sliderActiveAt >= 0.9) {
@@ -1284,6 +1232,10 @@ export function installGridItemRuntime() {
                 lowGid !== "gravestone_tutorial"
               ),
         timer: 0,
+        _hazardCreatedAt: Number(this.time || 0),
+        ...(extra?.source ? { sourcePlant: extra.source, sourceTags: extra.source.families || [] } : {}),
+        ...(Number.isFinite(extra?.teamFlags) ? { teamFlags: extra.teamFlags } : (extra?.source ? { teamFlags: extra.source.hypnotized ? 2 : 1 } : {})),
+        ...(Number.isFinite(extra?.sourceDamagePerSecond) ? { sourceDamagePerSecond: extra.sourceDamagePerSecond } : {}),
         _sapIntroDone: keepSapIntroDone,
         spawnElapsed: (extra && typeof extra.spawnElapsed === "number")
           ? extra.spawnElapsed
@@ -1579,11 +1531,17 @@ export function installGridItemRuntime() {
       return true;
     },
 
+    _damageGridItem(g, amount, opts = null) {
+      return damageGridItem(this, g, amount, opts);
+    },
+
     _destroyGridItemAt(giIdx, opts = null) {
       const g = this.gridItems[giIdx];
-      if (!g) return;
+      if (!g || g._r4Destroying || g._r4RecordedDestroy) return;
       if (!(opts && opts.deathAnimDone) && this._beginGridDeathAnim(g)) return;
+      g._r4Destroying = true;
       if (typeof g.unregisterFromBoardManager === "function") g.unregisterFromBoardManager(this);
+      if (typeof g.onRemovingFromBoard === "function") g.onRemovingFromBoard(this);
       const idx = this._h2_ensureGridIndex();
       const gm = idx.byId.get(String(g.id || "").toLowerCase()) || null;
       if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) {
@@ -1594,20 +1552,15 @@ export function installGridItemRuntime() {
       const gy = LAWN_Y + (g.row + 0.45) * CELL_H;
       const gProps = (g && g.props) || (gm && gm.props) || {};
 
-      // C++ class cores (?engine=cpp): the grid item class's vfunc_63 (destroyed) replaces the drops below
+      // Native v63 uses the actual SunValue of sun and sun_small; both
+      // engine modes must share it, with no minimum/maximum number of orbs.
       const cppGridCore = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof g.vfunc_63 === "function");
-      if (cppGridCore) g.vfunc_63(this);
-      if (cppGridCore) {
-        // drops done by the class core
-      } else if (gm && gm.isGraveSunOnDestruction && typeof this._spawnSunOrb === "function") {
-        let remSun = Math.max(50, Number(gProps.AmountToSpawn || 100));
-        let orbK = 0;
-        while (remSun > 0 && orbK < 12) {
-          const sv = remSun >= 75 && remSun % 50 !== 0 ? 75 : remSun >= 50 ? 50 : remSun;
-          remSun -= sv;
-          this._spawnSunOrb(gx + ((orbK % 3) - 1) * 18, gy, sv, null, false);
-          orbK++;
-        }
+      if (gm && gm.isGraveSunOnDestruction) {
+        GridItemGravestoneSunOnDestruction.prototype.onDestroyed.call(g, this);
+      } else if (cppGridCore && !(gm && gm.isGraveZombieOnDestruction)) {
+        // Grave zombie creation is already handled below by the same side-effect
+        // function as the default path; do not spawn twice in cpp mode.
+        g.vfunc_63(this);
       } else if (gm && gm.isGravePfOnDestruction && typeof this._spawnPfDrop === "function") {
         this._spawnPfDrop(gx, gy - 8);
       } else if (gm && gm.isGravePlantOnDestruction && gProps.PlantTypeToSpawn) {
@@ -1654,9 +1607,13 @@ export function installGridItemRuntime() {
       }
       this._r4_applyGridDestructionSideEffects(g, gm, opts);
       g._r4RecordedDestroy = true;
+      g.isDead = true;
+      g.m_queuedForRemoval = true;
       const k = String(g.id || "").toLowerCase();
       this.destroyedGridByType[k] = (this.destroyedGridByType[k] || 0) + 1;
-      this.gridItems.splice(giIdx, 1);
+      this.challengeModule?.notifyGridItemDestroyed?.(g, this);
+      const removedIndex = this.gridItems.indexOf(g);
+      if (removedIndex >= 0) this.gridItems.splice(removedIndex, 1);
     },
 
     _recordDestroyedGridItem(gid) {
@@ -2175,9 +2132,11 @@ export function installGridItemRuntime() {
         // 7. GridItem_HealerStaff & GridItemEntityTargeting periodic area healing / damage / conditions
         if (gm && (gm.isHealerStaff || gm.isEntityTargeting)) {
           if (gProps.Regenerates && g.hp > 0 && g.hp < g.maxHp) {
-            const regenRate = Math.max(10, Number(gProps.HealthRegenRate || 50));
-            const nextHpVal = g.hp + regenRate * dt;
-            g.hp = Math.min(g.maxHp, nextHpVal);
+            const regenRate = Number(gProps.HealthRegenRate ?? 0);
+            const regenDelay = Number(gProps.HealthRegenDelay ?? 0);
+            if (regenRate > 0 && Number(this.time || 0) - Number(g._lastDamagedTime ?? 0) > regenDelay) {
+              g.hp = Math.min(g.maxHp, g.hp + regenRate * dt);
+            }
           }
           if (g._staffHealTimer > 0) g._staffHealTimer = Math.max(0, g._staffHealTimer - dt);
           const actList = Array.isArray(gProps.Actions) ? gProps.Actions : [];
@@ -2194,7 +2153,7 @@ export function installGridItemRuntime() {
 
             const actType = String(act.Type || "damage").toLowerCase();
             const areaType = String(act.TargetArea || "rect").toLowerCase();
-            const rangeSq = Math.max(0.5, Number(act.RangeInGridSquares ?? 1.5));
+            const rangeSq = Math.max(0, Number(act.RangeInGridSquares ?? 1.5));
             // GridItemAction::Damage defaults to 0.0f in the binary ctor (compiled_editor_schema GridItemAction.Damage);
             // a condition-only action (e.g. the Sheep Amulet's PConditions "sheeped") must not hurt anything.
             const amt = Math.max(0, Number(act.Damage ?? 0));
@@ -2203,21 +2162,15 @@ export function installGridItemRuntime() {
             const hitPam = act.HitPopAnim || "";
             if (hitPam) this._getPam("popanim", hitPam);
 
-            const inRange = (wx, row) => {
-              const dCol = Math.abs((wx - cx) / CELL_W);
-              const dRow = Math.abs(row - g.row);
-              if (areaType === "board") return true;
-              if (areaType === "lane") return dRow === 0 && dCol <= rangeSq;
-              if (areaType === "circle") return Math.hypot(dCol, dRow) <= rangeSq;
-              return dCol <= rangeSq && dRow <= Math.ceil(rangeSq);
-            };
-
-            if (entitiesSet.has("zombie") && (teamsSet.has("zombies") || teamsSet.has("everything")) && Array.isArray(this.zombies)) {
+            const inRange = (entity, kind) => gridTargetInArea(this, g, entity, kind, areaType, rangeSq);
+            const targetKind = (kind) => entitiesSet.has(kind) || entitiesSet.has("everything");
+            if (targetKind("zombie") && Array.isArray(this.zombies)) {
               for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
                 const z = this.zombies[zi];
                 if (!z || z.hp <= 0 || z.bleedingOut) continue;
-                if (!teamsSet.has("everything") && z.hypnotized) continue;
-                if (!inRange(z.x, z.row)) continue;
+                if (!gridTargetTeamMatches(teamsSet, z, "zombie") ||
+                    [31,34,60].some(id => this._r4_hasZombieConditionEnum(z,id))) continue;
+                if (!inRange(z, "zombie")) continue;
                 if (actType === "healing") {
                   if (gProps.UnhealableZombies && !this._h2_evalGridRestriction(gProps.UnhealableZombies, z.id, z.classChain)) continue;
                   if (z.hp < z.maxHp) {
@@ -2241,12 +2194,11 @@ export function installGridItemRuntime() {
                 }
               }
             }
-            if (entitiesSet.has("plant") && (teamsSet.has("plants") || teamsSet.has("everything")) && Array.isArray(this.plants)) {
+            if (targetKind("plant") && Array.isArray(this.plants)) {
               for (let pi = this.plants.length - 1; pi >= 0; pi--) {
                 const p = this.plants[pi];
                 if (!p || p.hp <= 0) continue;
-                const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-                if (!inRange(px, p.row)) continue;
+                if (!gridTargetTeamMatches(teamsSet, p, "plant") || !inRange(p, "plant")) continue;
                 if (actType === "healing") {
                   const healedPlantHp = p.hp + amt;
                   p.hp = Math.min(p.maxHp || p.hp, healedPlantHp);
@@ -2277,6 +2229,16 @@ export function installGridItemRuntime() {
                   }
                 }
               }
+            }
+            // Native v74/v75 includes GridItem in EntitiesToAffect.
+            if (targetKind("griditem")) {
+              for (const target of [...this.gridItems]) {
+                if (!target || !(target.hp > 0) || !target.destructible ||
+                    !gridTargetTeamMatches(teamsSet, target, "griditem") || !inRange(target, "griditem")) continue;
+                if (actType === "healing") target.hp = Math.min(target.maxHp, target.hp + amt);
+                else if (amt > 0) damageGridItem(this, target, amt, { source: g, damageFlags: act.DamageFlags });
+              }
+              if (!this.gridItems.includes(g)) break;
             }
           }
         }
@@ -2322,41 +2284,16 @@ export function installGridItemRuntime() {
             this.gridItems.splice(i, 1);
             continue;
           }
-        } else if (gm && gm.isPoisonTile && Array.isArray(this.zombies)) {
-          const poisonCondName = (this._h3_zIndex && this._h3_zIndex.condValueToName && this._h3_zIndex.condValueToName.get(45)) || "poisoned";
-          for (let zi = 0; zi < this.zombies.length; zi++) {
-            const z = this.zombies[zi];
-            if (z && z.hp > 0 && !z.flying && !z.hypnotized && z.row === g.row && Math.abs(z.x - cx) < CELL_W * 0.48) {
-              if (typeof this._applyZombieCondition === "function") {
-                this._applyZombieCondition(z, poisonCondName, 4.0);
-              }
-            }
-          }
-        } else if (gm && gm.isOil && Array.isArray(this.zombies)) {
-          const sapCondName = (this._h3_zIndex && this._h3_zIndex.condValueToName && this._h3_zIndex.condValueToName.get(32)) || "sapped";
-          for (let zi = 0; zi < this.zombies.length; zi++) {
-            const z = this.zombies[zi];
-            if (z && z.hp > 0 && !z.flying && !z.hypnotized && z.row === g.row && Math.abs(z.x - cx) < CELL_W * 0.48) {
-              if (typeof this._applyZombieCondition === "function") {
-                this._applyZombieCondition(z, sapCondName, Math.max(0.35, Number(gProps.OilTime || 0.5)));
-              }
-            }
-          }
+        } else if (gm && gm.isPoisonTile) {
+          stepPoisonGridItem(this, g, gProps);
+        } else if (gm && gm.isOil) {
+          stepOilGridItem(this, g, gProps);
         }
 
-        // 10. GridItemDusklobberFlower timed detonation before expiry
-        if (gm && gm.isDusklobberFlower && !g._detonated) {
-          const lifeLim = Number(gProps.Lifetime || 5.0);
-          if (lifeLim > 0 && (g.timer || 0) + dt >= lifeLim) {
-            g._detonated = true;
-            this.explosions.push({ x: cx, y: cy, t: 0.45, scale: 0.85 });
-            for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
-              const z = this.zombies[zi];
-              if (z && z.hp > 0 && !z.hypnotized && Math.abs(z.row - g.row) <= 1 && Math.abs(z.x - cx) <= CELL_W * 1.35) {
-                this._damageZombie(z, 350, true, []);
-              }
-            }
-          }
+        // Native Dusklobber flower is armed by its linked ascending projectile, then launches BombProjectile.
+        if (gm && gm.isDusklobberFlower) {
+          stepDusklobberFlower(this, g, gProps);
+          continue;
         }
 
         // 10b. Sauced_GridItemPlantConditionTarget (planttarget_sauce): EvaporateTimeSeconds (8s) timed expiry -> animation3 splat
@@ -2368,26 +2305,10 @@ export function installGridItemRuntime() {
           }
         }
 
-        // 10c. GridItemWisp (POPANIM_EFFECTS_JACKOLANTERN_WISP): periodic fire tick + fade on Lifetime expiry
+        // Native Wisp v29 (0xf16174): source-dependent DPS every frame.
         if (gm && gm.isWisp) {
-          const wispLife = Math.max(2.0, Number(gProps.Lifetime ?? 8.0));
-          g._wispTickRem = (typeof g._wispTickRem === "number" ? g._wispTickRem : 0.5) - dt;
-          if (g._wispTickRem <= 0 && Array.isArray(this.zombies)) {
-            g._wispTickRem = Math.max(0.25, Number(gProps.DamageInterval ?? 0.5));
-            const wispDmg = Math.max(15, Number(gProps.Damage ?? 40));
-            for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
-              const z = this.zombies[zi];
-              if (z && z.hp > 0 && !z.hypnotized && z.row === g.row && Math.abs(z.x - cx) <= CELL_W * 0.65) {
-                this._damageZombie(z, wispDmg, false, [], true, { damageFlags: ["fire"] });
-              }
-            }
-          }
-          if ((g.timer || 0) >= wispLife) {
-            this._getPam("popanim", "POPANIM_EFFECTS_JACKOLANTERN_WISP");
-            this.splats.push({ pam: "POPANIM_EFFECTS_JACKOLANTERN_WISP", clip: "fade", x: cx, y: cy, scale: 0.95, elapsed: 0, dur: 30.0 / 30.0 });
-            this.gridItems.splice(i, 1);
-            continue;
-          }
+          stepWispGridItem(this, g, gProps, dt);
+          continue;
         }
 
         // 11. GridItemSacrificeTile: tracks sacrificial plant sun accumulation on tile

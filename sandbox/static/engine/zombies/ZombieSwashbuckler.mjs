@@ -424,8 +424,8 @@ export class ZombieSwashbuckler extends Zombie {
     // on the ground it is the base rect at the zombie's current position.
     const board = this.m_board;
     const swinging = this.isSwingingOnRope();
-    if (!swinging && board && typeof board._getZombieAttackRectBoard === "function") {
-      return board._getZombieAttackRectBoard(this);
+    if (!swinging && board && typeof board._baseGetZombieAttackRectBoard === "function") {
+      return board._baseGetZombieAttackRectBoard(this);
     }
     const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
     const spec = (props && props.AttackRect) || this.attackRectSpec || { mX: 5, mY: 0, mWidth: 10, mHeight: 60 };

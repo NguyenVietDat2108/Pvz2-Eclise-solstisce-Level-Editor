@@ -1087,6 +1087,8 @@ export function installZombieActionRuntime() {
             }
             const sz = this.spawnZombie(alias, dstRow, sx, false, overrides);
             if (sz) {
+              // Keep an already-issued clock expiry attacker through the editor's Clear Zombies button.
+              if (z.m_clockZero && spawnDx < 0 && typeof sz === "object") sz._levelClockOutcome = true;
               if (z.isBoss && sz.isBoss && z.bossDisplayName && String(sz.bossDisplayName || "").toLowerCase() === String(sz.id || "").toLowerCase()) {
                 sz.bossDisplayName = z.bossDisplayName;
               }

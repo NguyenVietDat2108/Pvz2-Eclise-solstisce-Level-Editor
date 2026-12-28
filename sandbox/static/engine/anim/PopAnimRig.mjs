@@ -6571,9 +6571,11 @@ export function installPopAnimRig() {
       ? gx.length - 1
       : gx.length;
     const clipDur = loopFrames / fps;
-    let animRate = (targetPxPerSec * clipDur) / totalScreenDx;
-    const maxAnimRate = (z && (z.terrifiedTimer || 0) > 0) ? 18.0 : 3.6;
-    animRate = animRate < 0.25 ? 0.25 : animRate > maxAnimRate ? maxAnimRate : animRate;
+    // ZombieAnimRig::vfunc_33 (0x8dc460) uses desiredVelocity * 64 / ground-track velocity, with
+    // the animation-rate modifier. PopAnimRig::vfunc_14 (0x9de098) applies that rate without a cap.
+    // Clamping it here changes the zombie's actual root motion as well as the visual playback: fast technical
+    // wave actors then remain alive too long and prevent WaveManager's remaining-health threshold from firing.
+    const animRate = (targetPxPerSec * clipDur) / totalScreenDx;
 
     if (!z._gsActive || z.walkClipName !== picked.clip || typeof z.walkAnimTime !== "number") {
       const firstSpawnSeed = !z._gsSeededOnce;

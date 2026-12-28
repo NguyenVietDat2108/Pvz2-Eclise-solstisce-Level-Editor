@@ -150,9 +150,13 @@ export class ZombiePirateCannon extends Zombie {
       return false;
     }
     if (!this._pcannonSpawned) {
-      this._pcannonSpawned = true;
-      this._cppInited = true;
       this.onSpawned(b);
+    }
+    if (this._pcannonAwaitingRiseWalk) {
+      // The board's rise timer owns state 9 until it surfaces (Zombie::vfunc_157 -> vfunc_62).
+      if (this.riseTimer > 0) return true;
+      this._pcannonAwaitingRiseWalk = false;
+      this.cppSetState(ZOMBIE_STATE.WALK);
     }
 
     // Detect newly applied runtime conditions and route through onConditionApplied (0xbc7ca4)
@@ -184,6 +188,29 @@ export class ZombiePirateCannon extends Zombie {
       this.cppCall(entry.update);
     }
     return this.cppOwnsFrame();
+  }
+
+  // Constructor 0xbc6950 zeroes both position vectors (+0x44c..0x463).
+  // A rising spawn enters Zombie::vfunc_57 (0xc4cad4) rather than vfunc_49, so the vectors stay zero.
+  cppInitRiseSpawn(board = null) {
+    if (board && !this.m_board) {
+      Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
+    }
+    this._pcannonSpawned = true;
+    this._cppInited = true;
+    this._pcannonAwaitingRiseWalk = true;
+    this.m_startBoardX = this.m_startBoardY = this.m_startBoardZ = 0;
+    this.m_targetBoardX = this.m_targetBoardY = this.m_targetBoardZ = 0;
+    // vfunc_49 has not loaded these fields from the property sheet.
+    this.m_ammoRemaining = 0;
+    this.m_waitTime = 0;
+    this.m_outOfAmmoDeath = false;
+    this.m_pendingConditions = [];
+    this.immuneToHypnosis = Boolean(this.isCommandImmune());
+    this.isStationaryActor = false;
+    // WaveManagerModule's riseTimer implements the state-9 enter/update effects.
+    this.m_cppState = ZOMBIE_STATE.RISE_FROM_GROUND;
+    this.m_cppStateTime = 0;
   }
 
   // ZombiePirateCannon::vfunc_49 @ 0xbc7a2c
@@ -314,20 +341,19 @@ export class ZombiePirateCannon extends Zombie {
       // skip the whole roll, leaving the cannon at the grid item's position.
       return this.cppSetState(PCANNON_STATE.WAITING);
     }
-    let boardX = Number(this.m_targetBoardX ?? 792.0);
-    if (Math.abs(walkDur) >= 0.001) {
-      const u = stateTime / walkDur;
-      if (u <= 0.0) {
-        boardX = Number(this.m_startBoardX ?? boardX);
-      } else if (u < 1.0) {
-        // 0xbc80c0: sub_7ca638(2, u) quadratic ease-out 1 - (1 - u)^2
-        const ease = 1.0 - (1.0 - u) * (1.0 - u);
-        const x0 = Number(this.m_startBoardX ?? boardX);
-        boardX = x0 + ease * (boardX - x0);
-      }
-    }
+    const u = Math.abs(walkDur) >= 0.001 ? Math.max(0, Math.min(1, stateTime / walkDur)) : 1;
+    // 0xbc80c0: sub_7ca638(2, u) quadratic ease-out 1 - (1 - u)^2, for all three position components.
+    const ease = 1.0 - (1.0 - u) * (1.0 - u);
+    const interpolate = (start, end) => Number(start ?? end) + ease * (Number(end) - Number(start ?? end));
+    const boardX = interpolate(this.m_startBoardX, this.m_targetBoardX ?? 792.0);
+    const boardY = interpolate(this.m_startBoardY, this.m_targetBoardY ?? (222.0 + Number(this.row ?? 2) * 76.0));
+    const boardZ = interpolate(this.m_startBoardZ, this.m_targetBoardZ ?? 0);
     if (b && typeof b._h4_boardToScreenX === "function") {
       this.x = b._h4_boardToScreenX(boardX);
+      // BoardEntity::vfunc_13 (0x628278) writes XYZ without clamping to lawn cells.
+      this.row = Math.floor((boardY - 160.0) / 76.0);
+      this.visualRow = (boardY - 222.0) / 76.0;
+      this.zHeightBoard = boardZ;
     }
     return true;
   }

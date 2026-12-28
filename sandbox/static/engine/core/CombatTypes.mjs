@@ -34,6 +34,22 @@ export const DamageFlags = Object.freeze({
   FROST_TINY: 1 << 25,
   FROST_MODERATE: 1 << 26,
   FROST_WHOLE_STAGE: 1 << 27,
+  // libPVZ2 DamageTypeFlags registration ending at 0x7691c8: enum values
+  // are bit indices, including values above JavaScript's 32-bit operators.
+  FROST_FREEZE: 2 ** 28,
+  THAW_TINY: 2 ** 29,
+  THAW_MODERATE: 2 ** 30,
+  THAW_WHOLE_STAGE: 2 ** 31,
+  HEALS_ICEBLOCKS: 2 ** 32,
+  SHOOTER: 2 ** 33,
+  MELEE: 2 ** 34,
+  SUICIDE: 2 ** 35,
+  SMASH: 2 ** 36,
+  DROWN: 2 ** 37,
+  SHOVE: 2 ** 38,
+  REMOVED_FROM_BOARD: 2 ** 39,
+  PLANTIFY_ON_DEATH: 2 ** 40,
+  NO_BLEED_ON_DEATH: 2 ** 41,
 });
 
 const DAMAGE_FLAG_BY_NAME = Object.freeze({
@@ -65,19 +81,47 @@ const DAMAGE_FLAG_BY_NAME = Object.freeze({
   frost_tiny: DamageFlags.FROST_TINY,
   frost_moderate: DamageFlags.FROST_MODERATE,
   frost_whole_stage: DamageFlags.FROST_WHOLE_STAGE,
+  frost_freeze: DamageFlags.FROST_FREEZE,
+  thaw_tiny: DamageFlags.THAW_TINY,
+  thaw_moderate: DamageFlags.THAW_MODERATE,
+  thaw_whole_stage: DamageFlags.THAW_WHOLE_STAGE,
+  heals_iceblocks: DamageFlags.HEALS_ICEBLOCKS,
+  shooter: DamageFlags.SHOOTER,
+  melee: DamageFlags.MELEE,
+  suicide: DamageFlags.SUICIDE,
+  smash: DamageFlags.SMASH,
+  drown: DamageFlags.DROWN,
+  shove: DamageFlags.SHOVE,
+  removed_from_board: DamageFlags.REMOVED_FROM_BOARD,
+  plantify_on_death: DamageFlags.PLANTIFY_ON_DEATH,
+  no_bleed_on_death: DamageFlags.NO_BLEED_ON_DEATH,
 });
 
 export function parseDamageFlags(rawFlags) {
   if (typeof rawFlags === "number") return rawFlags;
   if (!Array.isArray(rawFlags)) return 0;
-  let mask = 0;
+  let mask = 0n;
   for (const token of rawFlags) {
     const key = String(token || "").trim().toLowerCase();
-    if (key in DAMAGE_FLAG_BY_NAME) {
-      mask |= DAMAGE_FLAG_BY_NAME[key];
+    if (Object.hasOwn(DAMAGE_FLAG_BY_NAME, key)) {
+      mask |= BigInt(DAMAGE_FLAG_BY_NAME[key]);
     }
   }
-  return mask;
+  return Number(mask);
+}
+
+// Preserve all registered bits when a virtual hook adds/removes a low flag.
+export function unionDamageFlags(...sets) {
+  let mask = 0n;
+  for (const set of sets) {
+    const value = parseDamageFlags(set);
+    if (Number.isSafeInteger(value) && value >= 0) mask |= BigInt(value);
+  }
+  return Number(mask);
+}
+export function removeDamageFlags(value, removed) {
+  const mask = BigInt(unionDamageFlags(value));
+  return Number(mask & ~BigInt(unionDamageFlags(removed)));
 }
 
 // Native DamageInfo flags are a 64-bit mask. Number-safe bits should not be

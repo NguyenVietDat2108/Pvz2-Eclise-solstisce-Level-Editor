@@ -50,31 +50,59 @@ plant/grid lifecycle branches remain separate trace work. The LilyPad proxy
 is retained for rendering and planting; its current grid sheet has no
 custom override list. Do not generalize this to all ground plants.
 
-## Do not claim complete native equivalence yet
+## Integrated follow-up after PR #19
 
-The following need additional native trace/asset validation before replacing the
-remaining legacy paths. Do not tune an arbitrary constant to match a single
-level.
+The following branches were re-traced against the matching raw ARM64 libraries;
+changes are live in both modes, not merely disconnected ES class wrappers.
 
-- Complete virtual-slot ownership/dispatch of all entity classes (including
-  inherited no-op vs. genuinely unported slot), not a global CPP switch.
-- Full damage/armor/death and condition tracker parity; propagate attack-source
-  metadata in remaining specialized callers, including uncommon plant actions.
-- Complete plant action and PF component state machines/cooldown/weapon indices,
-  preplaced startup, remaining direct deletion paths, and Snowie plant hooks.
-- Complete GridItem update/removal lifecycle, WhackPuddle, GravestoneShortcut,
-  pushing/relocation/grounds, trap locks and full targeting-action phases,
-  untraced lifetime/animation/conditions of special grid items.
-- Complete class-specific zombie action handlers (especially generic Zomboss
-  shortcuts), exact teleport terrain predicate/effects, untraced Ra/DragonWall
-  helpers. Timer t<N> countdown is still based on the supplied action data;
-  the original native tick hook has not been established.
-- Exact off-lawn meter splash query, projectile vertical/diagonal/shield cases
-  and non-landing off-lawn actors; base-grid-wave delayed/dynamic target list
-  timing and Whack/delayed subclasses need independent native traces.
-- Replace remaining caller-provided animation fallback timings only after exact
-  PAM/native command/state evidence is available. Render-only fallback is not
-  inherently a gameplay bug.
+| Area | Native proof and implemented behavior |
+| --- | --- |
+| Damage | Zombie v35 `0xc43b90` rounds the family-scaled amount before applying conditions/multipliers; thaw only ordinary chill/freeze on positive fire, conditions then apply (`0xc431bc`); conditions 31/34/60 veto direct damage in both modes. Body takes `min(amount, hitpoints)` (`0xc451cc`), damageflash 28 precedes armor and respects flags. |
+| Condition factors | `0x677fb8` first matched potion armor tier (17/20, 18/21, 19/22), completed shrink 44 only; Snowie v3 hook `0x9ced0` multiplies vulnerabilities 72–75; no generic 1.35 multiplier for 48. `0x88f500` first matching condition per ordered group, later groups replace it; 52 cap and 63 multiplier preserve payload. Legacy freeze and encasement flags remain distinct; 43 expiry leads to 44, not size restoration. |
+| DamageInfo / armor | Reflected DamageTypeFlags indices through 41 (registration ending `0x7691c8`); retain high bits through masks and class hooks. RomanShield v114 `0xbdf010` tests exact RomanShieldTop and catapult bit 22, not generic lobbed bit 10; Surfer v114 `0xad11b8` receives actual numeric flags. Ordinary projectile flags no longer invent bypass_shield on lob/pierce or generic splash. |
+| GridItem / stage | WhackPuddle v29 `0x76da44` has no lane-slide polling; GravestoneShortcut v29 `0x12671cc` has no teleport polling; DarkStage spawn v25 `0xa0cdc8` supplies spawn X. Push query `0xceadcc`/`0x86f340` uses strict 2D rectangle, first matching object and footprint; destination PlantGroup slot89 `0x7ca090` blocks PF/untargetable plants, Springbean exception `0x1019a1c`. |
+| Grid-wave scheduler | SpawnZombiesDelayedFromGridItems v13 `0x11f37b0` immediately starts the first group; v14 `0x11f39f8` interval/deadline and v15 `0x11f3c34` flush, group query `0x11f3cb8` refreshes candidates. Native Whack selector `0x11f4744` uses puddle handles only. |
+| Traps | Trigger v70/v71 `0xa83fc0`/`0xa84114` uses native 2D entity rect; AoE v72 `0xc32f40` queues, v29 `0xc32b58` starts nearest ring on next eligible frame, cooldown after queue exhaustion; projectile trap v29 `0x12a3268` resets only on its own frame; Sandbag uses shared activation. |
+| Plant startup / Olive Pit | InitialPlantPlacer `0x63b19c` through `0x126f438`→`0x12714fc` uses the initial sampled cooldown even for preplaced plants. ElectricBlueberry/Caulipower shortened startup removed. Olive `0xfb7f48` LastStand state predicate `0x14063d0`, tide mask2 `0xaa3074`; ordinary use_special `0xfb54fc` uses OilSpitRange, PF uses configured Action[2] rectangle, skips origin, exact half-open target position query. Native `0xfb5dd0` selects by same-lane collision rect and first/native score; PitExcludelist and CanBeTargetedByList remain distinct. |
+| Zombie callbacks | Separate duplicate eat getter/tick; Disco dancer fatal helper `0xc3e730`, Imp invalid-lane fatal; Camel v57 `0xb18dc4` raises followers, not removal. DragonWall follows inherited Camel same-lane train; Snowie `0x8d458` SegmentZombieType is the unarmored type, not follower. Jester `0xaf6fd0` chooses dying / eat / walk, AllStar MinPuntX constructor `0xbb85f0`. Snowie PAM dispatcher `0x3b878` common spatial/time guards use floor board coordinates without clamping, strict age and native board X. |
+| Projectile queries | v42 `0x86fae0`/`0x86fd90`: nominal footprint prefilter plus circle vs signed v20 collision rect; sqrt(raw SplashRadius)*64 and native row span; meter negative-width rect honored. v51 `0xca2dc8`→`0x86f68c` projected previous/current swept AABB, strict overlap, row extents and rect-left ordering. Signed spawn Z, sampled kinematics, ordinary class factory for non-landing off-lawn projectiles; checked off-lawn override creates then dispatches existing v57/fade. |
+
+### Remaining trace limits (not claimed fixed)
+
+- The raw binaries establish native terrain enums 0/3 rejection for Olive
+  and Sapfling and enum 5 for pushing, but the exact per-stage reflected
+  grid terrain matrix is not present in the current simulator. Tide
+  BoardRegion flag 2 and LastStand active state are now verified; unknown
+  numeric terrain values must not be inferred as another stage's water.
+- FutureClone and FutureShift are referenced by supplied package sheets,
+  but no corresponding class/RTTI implementation is present in either
+  matching raw binary. Their existing JS behavior is not claimed native.
+  Whack still uses live puddle list as representation of the native module's
+  registered handles; exact manager enumeration and initial seed, and
+  candidates all vanishing mid-group, require further trace.
+- Timer Attack/Blank uses ZombieGeneralTreadmill and custom timer PAM
+  resources, whose actual animation command data was not provided. The
+  data-driven t<N> clock remains; do not claim its tick is native. Snowie
+  `add_state` goes through ActionEventSubSystem (`0x3d208`→`0x41454`),
+  not a generic five-second condition; global states, loop_anim and some
+  custom spawn-offset branches, staged Zomboss/Ra handlers and exact
+  teleport terrain remain not fully ported.
+- The base and many specialized damage/condition paths are now verified,
+  but every class's virtual-slot ownership, complete armor/death effects,
+  all 76 condition transitions, every PlantAction/PF component/weapon
+  index and deferred removal queue are not exhaustively ported. The
+  reflected high-bit names after 41 need their own Snowie trace rather
+  than assigning guessed enum values. Render-only fallback timings are
+  not automatically gameplay bugs.
+- Common projected collision and splash now use native geometry; exact
+  merged grid+zombie collision ordering (legacy separate lists remain),
+  specialized homing/ground queries and native hidden trap callback
+  sequences still need their own traces. No blanket changes to those
+  paths without evidence.
+- Headless tests verify implemented gameplay branches; matching animation
+  state frame-by-frame against the original APK requires the original
+  PAM/assets and an executable native recording, not just library code.
+
 
 ## Verification
 
@@ -97,3 +125,10 @@ in this change.
 
 Grid placement follow-up: **258/258** Node tests and both headless engine
 smoke modes clean; 16 additional native placement/conversion tests.
+
+Integrated follow-up: **312/312** repository Node tests passed (54 additional
+regressions over PR #19), both default and CPP headless engine smoke checks
+clean. Private actual-data check: MagnifyingGrassSunObjective / spend_100
+meter shot lands and deals 10,000 damage in 43 frames in both modes at both
+RNG extremes (4/4). Only sandbox source, synthetic tests and documentation
+are committed; supplied packages and raw binaries were used locally only.

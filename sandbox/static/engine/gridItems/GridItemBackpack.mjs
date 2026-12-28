@@ -6,6 +6,7 @@
  * Bound Solstice Entities: backpack
  * libSnowie OVERRIDES: helper sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268; inherited vfunc_11 @ 0x6bce5c -> libSnowie sub_90d38.
  */
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { GridItemGravestone } from "./GridItemGravestone.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
@@ -118,7 +119,7 @@ export class GridItemBackpack extends GridItemGravestone {
   onDamaged(damageInfo, board) {
     const info = damageInfo ? { ...damageInfo } : { amount: 0, flags: 0 };
     if (this.m_isDestroying) {
-      info.flags = (info.flags || 0) | 128;
+      info.flags = unionDamageFlags(info.flags, 128);
     }
     if (typeof super.onDamaged === "function") {
       return super.onDamaged(info, board);

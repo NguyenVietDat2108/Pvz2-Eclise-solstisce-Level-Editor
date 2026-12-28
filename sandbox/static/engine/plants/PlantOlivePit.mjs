@@ -7,6 +7,8 @@
 import { gridOfClassAt, beginGridOverrideFade } from "../gridItems/GridItemSystem.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { plantRelativeBoardRect, plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
+import { gridToBoardY } from "../core/BoardCoordinates.mjs";
 
 const DEFAULT_PIT_EXCLUDELIST = Object.freeze([
   "ZombieGargantuar",
@@ -67,38 +69,36 @@ function cppResolveOlivePitProps(board, p, tierProps = null) {
   return {};
 }
 
-function cppZombieMatchesClassList(z, listSpec, fallbackList) {
+function cppZombieAllowedByClassList(z, listSpec, fallbackList, fallbackType) {
   if (!z) {
     return false;
   }
-  const list = (listSpec && Array.isArray(listSpec.List) && listSpec.List.length)
-    ? listSpec.List
-    : fallbackList;
+  const list = listSpec && Array.isArray(listSpec.List) ? listSpec.List : fallbackList;
   const chain = Array.isArray(z.classChain) ? z.classChain : [];
+  let matches = false;
   for (let i = 0; i < list.length; i++) {
     const cls = list[i];
     if (chain.includes(cls) || (typeof z.isKindOf === "function" && z.isKindOf(cls))) {
-      return true;
+      matches = true;
+      break;
     }
   }
-  if (z.isGarg && list.includes("ZombieGargantuar")) return true;
-  if (z.isZombossMech && list.includes("ZombieZombossMech")) return true;
-  if (z.isGeneralActor && list.includes("ZombieGeneralBase")) return true;
-  return false;
+  if (z.isGarg && list.includes("ZombieGargantuar")) matches = true;
+  if (z.isZombossMech && list.includes("ZombieZombossMech")) matches = true;
+  if (z.isGeneralActor && list.includes("ZombieGeneralBase")) matches = true;
+  // 0x1366d8c returns class-list permission; 0x1366e28 negates it.
+  return String(listSpec?.ListType ?? fallbackType).toLowerCase() === "excludelist" ? !matches : matches;
 }
 
 function cppCanOlivePitSwallowCandidate(self, board, p, z, props) {
-  // sub_fb64e0 (0xfb64e0): validates grounded enemy zombie against PitExcludelist and CanBeTargetedByList
+  // sub_fb64e0 (0xfb64e0): validates grounded enemy zombie against PitExcludelist.
   if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano || z.flying) {
     return false;
   }
   if (z._oliveBeingSwallowed) {
     return false;
   }
-  if (self.canBeCrushedOrPushed(z, props)) {
-    return false;
-  }
-  if (cppZombieMatchesClassList(z, props.PitExcludelist, DEFAULT_PIT_EXCLUDELIST)) {
+  if (!cppZombieAllowedByClassList(z, props.PitExcludelist, DEFAULT_PIT_EXCLUDELIST, "excludelist")) {
     return false;
   }
   if (board && p && typeof board._h2_isZombieAllowedForPlant === "function" && !board._h2_isZombieAllowedForPlant(z, p)) {
@@ -135,12 +135,19 @@ function cppTrySpawnOliveOilAtCell(self, board, col, row, props, resetTimer = tr
   if (!board || typeof board.spawnGridItem !== "function") {
     return 0;
   }
+  // 0x14063d0 finds LastStandMinigameModule and rejects its non-active
+  // states (0x96a110 accepts states 7/9). The timer above is still reset.
+  if (board.battlePhase === "last_stand_setup") return 0;
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const cols = Number((shared && shared.COLS) ?? 9);
   const rows = Number((shared && shared.ROWS) ?? 5);
   if (col < 0 || col >= cols || row < 0 || row >= rows) {
     return 0;
   }
+  // Board::sub_aa3074 tests region flag 2 at the cell's native center.
+  // BoardRegionTideWater ctor @0x80cdd0 assigns this flag, independent of
+  // lily pads. A pad in tidal water cannot support an oil item.
+  if (typeof board.tideCol === "number" && col >= board.tideCol) return 0;
   const oilId = String(props.OilItemName || "oil").toLowerCase();
   // 0xfb7f48: Slider and Lava reject; existing Oil refreshes, otherwise
   // trigger Sap v57 and then use Board's checked grid spawn (0xaa230c).
@@ -169,23 +176,26 @@ function cppTrySpawnOliveOilAtCell(self, board, col, row, props, resetTimer = tr
   return item ? 1 : 0;
 }
 
-function cppSpitPlantFoodOilGrid(self, board, p, props) {
-  // g_data_0xfb558c ("use_special" in state 15 plantfood_end @ f+12): spawns "oil" across Actions[2].RectTriggerRange ({mX:-1, mY:-1, mWidth:3, mHeight:3})
+function cppSpitSpecialOilGrid(self, board, p, props, plantFood) {
+  // use_special -> 0xfb5408 (delegate at 0xfb4d84 + 0x5c72e8).
+  // State 15 takes Action[2]'s grid rect excluding origin; other states
+  // use the reflected OilSpitRange (+0x23c) without excluding origin.
   if (!board || !p) {
     return 0;
   }
   const act2 = (Array.isArray(props.Actions) && props.Actions[2]) || null;
-  const gRect = (act2 && act2.RectTriggerRange) || { mX: -1, mY: -1, mWidth: 3, mHeight: 3 };
-  const c0 = p.col + Math.trunc(Number(gRect.mX ?? -1));
-  const r0 = p.row + Math.trunc(Number(gRect.mY ?? -1));
-  const w = Math.max(1, Math.trunc(Number(gRect.mWidth ?? 3)));
-  const h = Math.max(1, Math.trunc(Number(gRect.mHeight ?? 3)));
+  const gRect = plantFood ? act2?.RectTriggerRange : props.OilSpitRange;
+  if (!gRect) return 0;
+  const c0 = p.col + Math.trunc(Number(gRect.mX ?? 0));
+  const r0 = p.row + Math.trunc(Number(gRect.mY ?? 0));
+  const w = Math.trunc(Number(gRect.mWidth ?? 0));
+  const h = Math.trunc(Number(gRect.mHeight ?? 0));
   let spawned = 0;
-  for (let dr = 0; dr < h; dr++) {
-    for (let dc = 0; dc < w; dc++) {
+  for (let dc = 0; dc < w; dc++) {
+    for (let dr = 0; dr < h; dr++) {
       const tc = c0 + dc;
       const tr = r0 + dr;
-      if (tc === p.col && tr === p.row) continue;
+      if (plantFood && tc === p.col && tr === p.row) continue;
       spawned += cppTrySpawnOliveOilAtCell(self, board, tc, tr, props, true);
     }
   }
@@ -317,7 +327,7 @@ export class PlantOlivePit extends PlantFramework {
   initPlantFramework(board = null, _prof = null, tierProps = null) {
     // 0xfb4cdc: resets m_swallowedCount (i32_10 = 0), clears falling/pulled zombie weak pointers,
     // initializes f64_68 = FLT_MAX (0x7f7fffff), enters state 10 ("drill") via sub_fb4e0c(this, 10),
-    // and binds use_action (0xfb5408) / use_special (0xfb558c) delegates via sub_5c70e8.
+    // and binds use_special (0xfb5408) / use_action (0xfb558c) delegates via sub_5c70e8.
     const p = cppResolveOlivePitPlant(this);
     const b = board || (p && p.m_board) || null;
     const props = cppResolveOlivePitProps(b, p, tierProps);
@@ -447,7 +457,7 @@ export class PlantOlivePit extends PlantFramework {
         this.m_chewEndElapsed += stepDt;
         if (!this.m_actionEventFired && this.m_chewEndElapsed >= this.m_chewSpecialAt) {
           this.m_actionEventFired = true;
-          cppTrySpawnOliveOilAtCell(this, b, p.col + 1, p.row, props, true);
+          cppSpitSpecialOilGrid(this, b, p, props, false);
         }
         if (this.m_chewEndElapsed >= this.m_chewEndDur) {
           this.m_swallowedCount = 0;
@@ -483,26 +493,25 @@ export class PlantOlivePit extends PlantFramework {
     // State 11: armed pit ready to swallow zombies in Actions[0].RectTriggerRange ({mX: -10, mY: -25, mWidth: 13, mHeight: 100} BU)
     const cap = Math.max(1, Number(props.PitCapacity ?? 3));
     if (this.m_swallowedCount < cap && Array.isArray(b.zombies)) {
-      const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-      const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-      const cellW = Number((shared && shared.CELL_W) ?? 98.304);
-      const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
-      const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
       const act0 = (Array.isArray(props.Actions) && props.Actions[0]) || null;
-      const rect0 = (act0 && act0.RectTriggerRange) || { mX: -10, mY: -25, mWidth: 13, mHeight: 100 };
-      const minX = footX + Number(rect0.mX ?? -10) * boardToPx - 12;
-      const maxX = footX + (Number(rect0.mX ?? -10) + Number(rect0.mWidth ?? 13)) * boardToPx + 12;
-
-      const victim = b.zombies.find((z) => {
-        if (!z || z.row !== p.row || z.x < minX || z.x > maxX) return false;
-        return cppCanOlivePitSwallowCandidate(this, b, p, z, props);
-      });
-
-      if (victim) {
+      const rect0 = plantRelativeBoardRect(b, p, act0?.RectTriggerRange);
+      // 0xfb5dd0..0xfb5e48 gets the generic target (v21 -> v22 -> v23)
+      // before asking Olive Pit's eligibility. Generic v23 queries the
+      // same-row collision rect and scores -HitRect.mX (v119, mode 1).
+      let victim = null, bestX = Infinity;
+      for (const z of b.zombies) {
+        if (!z || z.row !== p.row || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) continue;
+        if (b._screenToBoardX(z.x) > plantTargetingXThreshold(b) || !b._h2_isZombieAllowedForPlant(z, p)) continue;
+        const hitRect = b._getZombieCollisionRectBoard(z);
+        if (!b._rectsOverlapStrictBoard(rect0,hitRect) || hitRect.mX >= bestX) continue;
+        bestX = hitRect.mX;
+        victim = z;
+      }
+      if (victim && cppCanOlivePitSwallowCandidate(this,b,p,victim,props)) {
         // sub_fb698c (0xfb698c) & sub_1366e28 (0x1366e28): PitCapacityExcludelist ("ZombieChicken") does not consume PitCapacity
         victim._oliveBeingSwallowed = true;
         this.m_fallingZombie = victim;
-        if (!cppZombieMatchesClassList(victim, props.PitCapacityExcludelist, DEFAULT_CAPACITY_EXCLUDELIST)) {
+        if (cppZombieAllowedByClassList(victim, props.PitCapacityExcludelist, DEFAULT_CAPACITY_EXCLUDELIST, "excludelist")) {
           this.m_swallowedCount += 1;
         }
         p.oliveCapacityRem = Math.max(0, cap - this.m_swallowedCount);
@@ -574,21 +583,19 @@ export class PlantOlivePit extends PlantFramework {
     }
 
     // sub_fb6de4 (0xfb6de4): pull all eligible zombies in Actions[1].RectTriggerRange ({mX: -96, mY: -130, mWidth: 192, mHeight: 228} BU)
-    const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-    const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 98.304);
-    const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
-    const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
     const act1 = (Array.isArray(props.Actions) && props.Actions[1]) || null;
-    const rect1 = (act1 && act1.RectTriggerRange) || { mX: -96, mY: -130, mWidth: 192, mHeight: 228 };
-    const minX1 = footX + Number(rect1.mX ?? -96) * boardToPx;
-    const maxX1 = minX1 + Number(rect1.mWidth ?? 192) * boardToPx;
+    const rect1 = plantRelativeBoardRect(b, p, act1?.RectTriggerRange);
     const pullFallDur = Math.max(0.15, Number(props.PFZombiePullTime ?? 0.5) + Number(props.PFZombieFallTime ?? 0.25));
 
     if (Array.isArray(b.zombies)) {
       for (let i = 0; i < b.zombies.length; i++) {
         const z = b.zombies[i];
-        if (!z || Math.abs(z.row - p.row) > 1 || z.x < minX1 || z.x > maxX1) continue;
+        if (!z) continue;
+        // PF invokes v75(Action 1) then sub_86efa4; its callback
+        // sub_86f110 checks integer RealObject x/y using half-open bounds.
+        const x = Math.trunc(b._screenToBoardX(z.x));
+        const y = Math.trunc(gridToBoardY(typeof z.visualRow === "number" ? z.visualRow : z.row));
+        if (x < rect1.mX || x >= rect1.mX + rect1.mWidth || y < rect1.mY || y >= rect1.mY + rect1.mHeight) continue;
         if (!cppCanOlivePitSwallowCandidate(this, b, p, z, props)) continue;
         z._oliveBeingSwallowed = true;
         this.m_pulledZombies.push({
@@ -614,7 +621,7 @@ export class PlantOlivePit extends PlantFramework {
         rem: Math.max(0.05, startDur + loopTotalDur + endOilAt),
         fn: () => {
           if (!Array.isArray(b.plants) || !b.plants.includes(p)) return;
-          cppSpitPlantFoodOilGrid(this, b, p, props);
+          cppSpitSpecialOilGrid(this, b, p, props, true);
         },
       });
       b.pendingAmbushActions.push({
@@ -652,7 +659,7 @@ export class PlantOlivePit extends PlantFramework {
     const p = cppResolveOlivePitPlant(this);
     const b = p && p.m_board ? p.m_board : null;
     const props = cppResolveOlivePitProps(b, p, tierProps);
-    return cppZombieMatchesClassList(targetZombie, props.CanBeTargetedByList, DEFAULT_CAN_BE_TARGETED_BY_INCLUDELIST) ? 1 : 0;
+    return cppZombieAllowedByClassList(targetZombie, props.CanBeTargetedByList, DEFAULT_CAN_BE_TARGETED_BY_INCLUDELIST, "includelist") ? 1 : 0;
   }
 
   // PlantOlivePit::vfunc_63 @ 0x1023c48

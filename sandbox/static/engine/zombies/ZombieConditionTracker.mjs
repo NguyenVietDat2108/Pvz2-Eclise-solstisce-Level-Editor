@@ -132,6 +132,20 @@ export class ZombieConditionTracker {
   }
 }
 
+// ZombieConditionTracker::sub_677fb8 computes the damage factor. The
+// first active armor-tier pair wins, not the strongest tier; only completed
+// shrinking (44, not 43) multiplies by Zombie+0x194. Snowie's hooked v3
+// (0x9ced0, writes +0x44 at 0x9d1bc) additionally multiplies by 72..75.
+export function nativeZombieConditionDamageFactor(has, shrunkenDamageScale = 2) {
+  let factor = has(17) || has(20) ? .85 : has(18) || has(21) ? .70 : has(19) || has(22) ? .55 : 1;
+  if (has(44)) factor *= Number(shrunkenDamageScale);
+  if (has(72)) factor *= 1.25;
+  if (has(73)) factor *= 1.5;
+  if (has(74)) factor *= 2;
+  if (has(75)) factor *= 3;
+  return factor;
+}
+
 // Do not spread a live tracker into a corpse, clone, preview or saved state.
 const trackers = new WeakMap();
 

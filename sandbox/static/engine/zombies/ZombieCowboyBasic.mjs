@@ -5,6 +5,7 @@
  * Binary VTable: 0x23de8c8 (206 virtual slots)
  * Bound Solstice Entities: (base / dynamic class)
  */
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { ZombieBasic } from "./ZombieBasic.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
@@ -30,7 +31,7 @@ export class ZombieCowboyBasic extends ZombieBasic {
   getArmorImpactSound(damageInfo = null, board = null) {
     const flags = Number((damageInfo && damageInfo.flags) || 0);
     if (damageInfo && (Number(this.i32_7c) | 0) === 7 && (flags & 0x11) === 0) {
-      this.takeDamage({ ...damageInfo, flags: flags | 4 }, board);
+      this.takeDamage({ ...damageInfo, flags: unionDamageFlags(flags, 4) }, board);
     }
     return super.getArmorImpactSound(damageInfo, board);
   }

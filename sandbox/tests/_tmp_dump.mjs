@@ -1,10 +1,13 @@
 
 import fs from "node:fs";
-const f = "decompiled_apk_obb/apk/libPVZ2_decompiled/functions_cpp/libPVZ2_09de50c-0a196ec.cpp";
-const lines = fs.readFileSync(f, "utf8").split(/\r?\n/);
-const start = lines.findIndex((l) => /^auto sub_a0c948\(/.test(l));
-let end = start; while (end < lines.length && !/instructions, 0 as __asm__/.test(lines[end])) end++;
-const body = lines.slice(start, end + 1);
-const keep = body.filter((l) => /"POPANIM|"[A-Za-z_]+"|Effect|effect|float|\b(0x[0-9a-f]+|[0-9.]+)f\b|sub_[0-9a-f]+\(/.test(l) && !/local_|operator_delete|RtWeakPtr|RtObjectId|RtDbTable/.test(l));
-console.log("lines " + (start + 1) + ".." + (end + 1) + ", " + body.length + " lines");
-console.log(keep.map((l) => l.trim().slice(0, 175)).slice(0, 70).join("\n"));
+const base = "decompiled_apk_obb/obb/compiled/rton_json/PACKAGES/";
+const zt = JSON.parse(fs.readFileSync(base + "ZOMBIETYPES.json", "utf8"));
+const t = zt.objects.find((o) => (o.aliases || [])[0] === "doublewave");
+console.log("TYPE", JSON.stringify(t && t.objdata));
+const zp = JSON.parse(fs.readFileSync(base + "ZOMBIEPROPERTIES.json", "utf8"));
+const p = zp.objects.find((o) => (o.aliases || [])[0] === "DoubleWave" || /DoubleWave/.test(JSON.stringify(o.aliases || [])));
+if (p) { const d = { ...p.objdata }; delete d.ConditionImmunities; console.log("PROPS", JSON.stringify(d).slice(0, 900)); }
+const sn = "decompiled_apk_obb/apk/libSnowie_decompiled/functions_cpp/";
+const hits = [];
+for (const f of fs.readdirSync(sn)) { if (!f.endsWith(".cpp")) continue; const lines = fs.readFileSync(sn + f, "utf8").split(/\r?\n/); let cur = ""; lines.forEach((l, i) => { const m = /^(?:auto|void|static auto) (\w+)\(/.exec(l); if (m) cur = m[1]; if (/doublewave|DoubleWave|double_wave/i.test(l)) hits.push(f + " " + cur + " @" + (i + 1) + ": " + l.trim().slice(0, 140)); }); }
+console.log("libSnowie hits: " + hits.length); console.log([...new Set(hits)].slice(0, 12).join("\n"));

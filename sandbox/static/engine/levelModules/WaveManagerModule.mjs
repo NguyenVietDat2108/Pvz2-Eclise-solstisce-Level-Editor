@@ -671,8 +671,11 @@ export function installWaveManagerModule() {
             ...(speedMult > 0 && speedMult !== 1.0 ? { speedMultiplier: speedMult } : {}),
             ...(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none" ? { forcedCondition: forcedCond } : {}),
             ...(typeof extraCond === "string" && extraCond && extraCond !== "none" ? { forcedCondition: { Condition: extraCond, Duration: 10.0 } } : {}),
-            ...(gCell.offLawn ? { allowOffLawnRow: true } : {}),
-          };
+           ...(gCell.offLawn ? { allowOffLawnRow: true } : {}),
+            // SpawnZombiesJitteredWaveAction from a grid item starts the zombie through Zombie::vfunc_57 (rise), never
+            // Zombie::vfunc_49, so no walk-in path is set up (ZombiePirateCannon keeps m_startPos / m_endPos = 0)
+            riseFromGridItem: true,
+         };
           const spawnFn = () => {
             if (gCell.offLawn || gCell.row >= ROWS) {
               this.spawnZombie(ze.id, gCell.row, LAWN_X + (clamp(gCell.col, 0, COLS - 1) + 0.5) * CELL_W, pfSet.has(zIdx), overrides);

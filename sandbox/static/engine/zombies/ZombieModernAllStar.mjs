@@ -361,8 +361,9 @@ export class ZombieModernAllStar extends Zombie {
     const imp = findImpToPunt(this, atk);
     if (imp) {
       const props = resolveAllStarProps(this);
-      // UNVERIFIED: ZombieModernAllStarProps +0x23c int32 ctor default is not in b11_pack.txt; OBB omits this field (fallback 0)
-      const minPuntBoardX = Number(props.MinPuntX ?? 0);
+      // ZombieModernAllStarProps ctor 0xbb85ac: str w11 (=3) at 0xbb85f0.
+      // vfunc_205 0xbb980c..0xbb9818 compares imp positionX to this int32.
+      const minPuntBoardX = Math.trunc(Number(props.MinPuntX ?? 3));
       const impBx = zombieScreenToBoardX(imp, this.m_board);
       if (impBx >= minPuntBoardX) {
         const wider = {

@@ -321,21 +321,23 @@ export class ZombieCamel extends Zombie {
     return this;
   }
 
-  // ZombieCamel::vfunc_57 @ 0xb18dc4
-  onRemovedFromBoard(arg1 = null, arg2 = false, visited = null) {
-    // Propagate Zombie::vfunc_57 (0xc4cad4) recursively to the segment behind (sub_10f56a0 @ 0x10f56a0).
-    // UNVERIFIED: base Zombie::vfunc_57 @ 0xc4cad4 body and callers live outside b07_pack.txt.
-    const board = resolveBoard(this, arg1);
+  // ZombieCamel::vfunc_57 @ 0xb18dc4: via sub_10f56a0 obtain the
+  // following segment, call its slot57, then Zombie::vfunc_57 @ 0xc4cad4
+  // on this segment. The latter enters RISE_FROM_GROUND (state9), sets/
+  // clears flag0x800 and dispatches event0xc35730; it is not slot12 removal.
+  enterRiseFromGround(underwater = false, visited = null) {
+    const board = resolveBoard(this);
     const seen = visited instanceof Set ? visited : new Set();
-    if (seen.has(this)) return this;
+    if (seen.has(this)) return;
     seen.add(this);
     const behind = board && typeof board._camelNeighbour === "function"
-      ? board._camelNeighbour(this, "_camelBehind")
-      : (this._camelBehind || null);
-    if (behind && !behind._isDyingZombie && typeof behind.onRemovedFromBoard === "function") {
-      behind.onRemovedFromBoard(arg1, Boolean(arg2), seen);
+      ? board._camelNeighbour(this, "_camelBehind") : this._camelBehind;
+    if (behind && !behind._isDyingZombie) {
+      if (typeof behind.vfunc_57 === "function") behind.vfunc_57(Boolean(underwater), seen);
+      else if (typeof behind.enterRiseFromGround === "function") behind.enterRiseFromGround(Boolean(underwater), seen);
+      else Zombie.prototype.enterRiseFromGround.call(behind, Boolean(underwater));
     }
-    return this;
+    return super.enterRiseFromGround(Boolean(underwater));
   }
 
   // ZombieCamel::vfunc_71 @ 0xb183ec

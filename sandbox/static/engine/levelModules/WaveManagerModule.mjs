@@ -27,7 +27,7 @@ export function installWaveManagerModule() {
       const cls = String(objclass || "");
       if (!cls) return ["WaveActionProperties"];
       const parentMap = {
-        SpawnWhackAZombiesProperties: ["SpawnWhackAZombiesProperties", "SpawnZombiesFromGridItemSpawnerProps", "SpawnZombiesJitteredWaveActionProps", "ZombieSpawnerActionProps", "WaveActionProperties"],
+        SpawnWhackAZombiesProperties: ["SpawnWhackAZombiesProperties", "SpawnZombiesDelayedFromGridItemsProps", "SpawnZombiesFromGridItemSpawnerProps", "SpawnZombiesJitteredWaveActionProps", "ZombieSpawnerActionProps", "WaveActionProperties"],
         SpawnWhackAZombiesProps: ["SpawnWhackAZombiesProps", "SpawnZombiesDelayedFromGridItemsProps", "SpawnZombiesFromGridItemSpawnerProps", "SpawnZombiesJitteredWaveActionProps", "ZombieSpawnerActionProps", "WaveActionProperties"],
         SpawnZombiesDelayedFromGridItemsProps: ["SpawnZombiesDelayedFromGridItemsProps", "SpawnZombiesFromGridItemSpawnerProps", "SpawnZombiesJitteredWaveActionProps", "ZombieSpawnerActionProps", "WaveActionProperties"],
         SpawnZombiesFromGridItemSpawnerProps: ["SpawnZombiesFromGridItemSpawnerProps", "SpawnZombiesJitteredWaveActionProps", "ZombieSpawnerActionProps", "WaveActionProperties"],
@@ -116,7 +116,8 @@ export function installWaveManagerModule() {
     _h3_waveEntryX(zombieId, lane, rowOffsets, pattern = null) {
       const spec = this._h3_resolveZombieSpec(zombieId);
       const hitRect = spec ? spec.getProp("HitRect") : null;
-      let boardX = 820 + Number((hitRect && hitRect.mWidth) || 0) + Math.floor(Math.random() * 30);
+      const stageX = this.m_stageModule?.getStageZombieSpawnRightX?.(lane, this) ?? 820;
+      let boardX = stageX + Number((hitRect && hitRect.mWidth) || 0) + Math.floor(Math.random() * 30);
       if (lane >= 0 && lane < ROWS) {
         boardX += rowOffsets[lane];
         rowOffsets[lane] += 80 + (pattern ? Number(pattern.RowBetweenOffset[lane] ?? 0) : 0);
@@ -611,29 +612,33 @@ export function installWaveManagerModule() {
         }
         const wantedSet = new Set(wantedGrids);
 
-        const matchingOnLawn = this.gridItems.filter((g) => {
-          // Destruction animations can outlive the grid item that supplied the spawn position.
-          if (!g || g._dying || g._r4DestructionHandled || (g.hp <= 0 && g.maxHp > 0)) return false;
-          const gl = String(g.id || "").toLowerCase();
-          if (wantedSet.size > 0) return wantedSet.has(gl);
-          const gCat = this.gridMap.get(gl);
-          if (!gCat || !Array.isArray(gCat.classChain)) return false;
-          if (isWhackSpawner && gCat.classChain.includes("GridItemWhackPuddle")) return true;
-          return gCat.classChain.includes("GridItemGravestone");
-        });
-        // a planted Lily Pad is a "lilypad" grid item in the game (0xdecfa0)
-        if (wantedSet.has("lilypad")) matchingOnLawn.push(...this.plants.filter((p) => p && p.isPad && p.hp > 0));
-        const matchingOffLawn = (this.offLawnSimGrids || [])
-          .filter((og) => {
-            const gl = String(og.TypeName || og.id || "").toLowerCase();
-            return wantedSet.size > 0 && wantedSet.has(gl);
-          })
-          .map((og) => ({ col: Number(og.GridX ?? og.col ?? 8), row: Number(og.GridY ?? og.row ?? 6), offLawn: true }));
-
-        const matchingGrids = [...matchingOnLawn, ...matchingOffLawn];
-        if (isWhackSpawner && matchingGrids.length > 1 && typeof this._w6c_shuffleInPlace === "function") {
-          this._w6c_shuffleInPlace(matchingGrids);
-        }
+        // Base slot30 0x5e1850 -> 0x5e1980 checks the actual GridTypes vector.
+        // Whack slot30 0x11f4744 queries the Whack module's registered puddles instead.
+        // Keep actual actor identity for delayed action's previous-grid weak handle.
+        const getMatchingGrids = () => {
+          const live = g => g && !g._dying && !g._r4DestructionHandled && !(g.hp <= 0 && g.maxHp > 0);
+          const matches = g => {
+            if (!live(g)) return false;
+            const gl = String(g.id || g.TypeName || "").toLowerCase();
+            if (!isWhackSpawner) return wantedSet.has(gl);
+            return g.gridClass === "GridItemWhackPuddle"
+              || g.classChain?.includes("GridItemWhackPuddle")
+              || this.gridMap.get(gl)?.classChain?.includes("GridItemWhackPuddle");
+          };
+          const on = this.gridItems.filter(matches).map(g => ({ entity:g, col:g.col, row:g.row, offLawn:false }));
+          // LilyPad's native GridItem may be represented by its planting proxy.
+          if (!isWhackSpawner && wantedSet.has("lilypad")) {
+            for (const p of this.plants) if (p && p.hp > 0
+              && p.frameworkChain?.includes("PlantLilyPad") && p._linkedGridPad?.gridClass === "GridItemLilyPad") {
+              if (!on.some(g => g.entity === p._linkedGridPad)) on.push({entity:p._linkedGridPad,col:p.col,row:p.row,offLawn:false});
+            }
+          }
+          const off = (this.offLawnSimGrids || []).filter(matches).map(g => ({
+            entity:g, col:Number(g.GridX ?? g.col ?? 8), row:Number(g.GridY ?? g.row ?? 6), offLawn:true,
+          }));
+          return [...on, ...off];
+        };
+        const matchingGrids = getMatchingGrids();
         const suppress = getField("SuppressActionIfNoGridItemsFound") !== false;
         if (!matchingGrids.length && suppress) return;
 
@@ -654,45 +659,88 @@ export function installWaveManagerModule() {
         const sunUnit = idx.defaultSunValue || 50;
         const sunDropAmt = isWhackSpawner ? sunUnit : sunUnit * 2;
         const speedMult = Number(getField("ZombieSpeedMultiplier") || 1.0) * nimbleMult;
-        const fullSpawnLead = Math.max(0, Number(getField("TimeBeforeFullSpawn") || 0));
-        const waitSec = Math.max(0, Number(getField("ZombieSpawnWaitTime") || 0)) + fullSpawnLead;
-        const groupSize = Math.max(1, Number(getField("GroupSize") || zEntries.length));
-        const groupGap = Math.max(0, Number(getField("TimeBetweenGroups") || 0));
+        const waitSec = Math.max(0, Number(getField("ZombieSpawnWaitTime") || 0));
         const forcedCond = getField("ForcedCondition");
         const extraCond = getField("ZombieCondition");
-        // SpawnZombiesFromGridItemWaveAction native override returns min(zombies, matchingGridItems)
-        // and randomly selects each grid handle then erases it from the candidate vector (decompiled
-        // handleVirtualSpawnZombiesFromGridItemWaveActionStepTertiary/Fifth). Delayed/Whack subclasses
-        // have a separate action lifecycle, so do not apply this base selection rule to them yet.
-        const nativeGridSelection = !isWhackSpawner && !chain.has("SpawnZombiesDelayedFromGridItemsProps");
-        const targets = nativeGridSelection
-          ? matchingGrids.slice() : (matchingGrids.length ? matchingGrids : [{ col: 6, row: 2, offLawn: false }]);
-        const spawnEntries = nativeGridSelection ? zEntries.slice(0, targets.length) : zEntries;
-
-        spawnEntries.forEach((ze, zIdx) => {
-          const gCell = nativeGridSelection
-            ? targets.splice(Math.floor(Math.random() * targets.length), 1)[0]
-            : targets[zIdx % targets.length];
-          const delay = waitSec + Math.floor(zIdx / groupSize) * groupGap + (zIdx % groupSize) * 0.16;
-          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
+        const delayed = isWhackSpawner || chain.has("SpawnZombiesDelayedFromGridItemsProps");
+        const spawnOnGrid = (ze, zIdx, gCell) => {
           const overrides = {
             ...(sunSet.has(zIdx) ? { dropSun: sunDropAmt } : {}),
             ...(speedMult > 0 && speedMult !== 1.0 ? { speedMultiplier: speedMult } : {}),
             ...(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none" ? { forcedCondition: forcedCond } : {}),
             ...(typeof extraCond === "string" && extraCond && extraCond !== "none" ? { forcedCondition: { Condition: extraCond, Duration: 10.0 } } : {}),
             ...(gCell.offLawn ? { allowOffLawnRow: true } : {}),
-            // SpawnZombiesJitteredWaveAction from a grid item starts the zombie through Zombie::vfunc_57 (rise), never
-            // Zombie::vfunc_49, so no walk-in path is set up (ZombiePirateCannon keeps m_startPos / m_endPos = 0)
             riseFromGridItem: true,
           };
-          const spawnFn = () => {
-            if (gCell.offLawn || gCell.row >= ROWS) {
-              this.spawnZombie(ze.id, gCell.row, LAWN_X + (clamp(gCell.col, 0, COLS - 1) + 0.5) * CELL_W, pfSet.has(zIdx), overrides);
-            } else {
-              this._spawnRisingZombie(ze.id, gCell.col, gCell.row, { ...overrides, hasPf: pfSet.has(zIdx) });
+          if (gCell.offLawn || gCell.row >= ROWS) {
+            this.spawnZombie(ze.id, gCell.row, LAWN_X + (clamp(gCell.col, 0, COLS - 1) + 0.5) * CELL_W, pfSet.has(zIdx), overrides);
+          } else {
+            this._spawnRisingZombie(ze.id, gCell.col, gCell.row, { ...overrides, hasPf: pfSet.has(zIdx) });
+          }
+        };
+
+        if (delayed) {
+          // v13 0x11f37b0 spawns the first group immediately. v14 0x11f39f8
+          // schedules the next group from current time; TimeBeforeFullSpawn is
+          // an absolute deadline for all remaining zombies, not a start delay.
+          // v15 0x11f3c34 also flushes outstanding entries on wave advancement.
+          const groupSize = Math.max(0, Math.trunc(Number(getField("GroupSize") ?? 1)));
+          const groupGap = Math.max(0, Number(getField("TimeBetweenGroups") ?? 1));
+          const fullLead = Math.max(0, Number(getField("TimeBeforeFullSpawn") ?? Infinity));
+          let next = 0, lastEntity = null, elapsed = 0, nextGroup = groupGap;
+          if (!matchingGrids.length) return; // no native grid handle exists; never invent a position
+          waveCtx.plannedHp += zEntries.reduce((hp, ze) => hp + this._h3_estimateZombieWaveHp(ze.id), 0);
+          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, Math.min(Math.ceil((zEntries.length - groupSize) / Math.max(1, groupSize)) * groupGap, fullLead));
+          const spawnGroup = count => {
+            // 0x11f3cb8 rebuilds the vector each group and snapshots the index
+            // of the preceding grid handle once for that whole group. The
+            // serialized Row enum 1..5 encodes offsets 0..4; absent means random
+            // (native 5), "prev" means reuse the preceding index (>5).
+            const targets = getMatchingGrids();
+            const previous = Math.max(0, targets.findIndex(t => t.entity === lastEntity));
+            const end = Math.min(zEntries.length, next + count);
+            for (; next < end; next++) {
+              if (!targets.length) continue;
+              const ze = zEntries[next];
+              const row = ze.row;
+              let pick = previous;
+              if (row === null || row === undefined || row === "") pick = Math.floor(Math.random() * targets.length);
+              else if (String(row).toLowerCase() !== "prev" && Number(row) >= 1 && Number(row) <= 5) pick = previous + Number(row) - 1;
+              const target = targets[pick % targets.length];
+              spawnOnGrid(ze, next, target);
+              lastEntity = target.entity;
             }
           };
+          const flush = () => spawnGroup(zEntries.length - next);
+          const schedule = () => {
+            if (next >= zEntries.length) return;
+            const rem = Math.min(nextGroup, fullLead) - elapsed;
+            if (!Number.isFinite(rem)) return;
+            const action = { rem: Math.max(0, rem), flushGridWave: flush, fn: () => {
+              elapsed += action.elapsed || 0;
+              if (elapsed >= nextGroup) {
+                spawnGroup(groupSize);
+                nextGroup = elapsed + groupGap;
+              }
+              if (elapsed >= fullLead) flush();
+              else schedule();
+            }};
+            enqueueDeferredWaveAction(this, action);
+          };
+          spawnGroup(groupSize);
+          schedule();
+          return;
+        }
+
+        // Base action chooses a random grid handle and erases it from the
+        // candidate vector: spawn at most min(zombies, matchingGridItems).
+        const targets = matchingGrids.slice();
+        zEntries.slice(0, targets.length).forEach((ze, zIdx) => {
+          const gCell = targets.splice(Math.floor(Math.random() * targets.length), 1)[0];
+          const delay = waitSec + zIdx * 0.16;
+          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
+          const spawnFn = () => spawnOnGrid(ze, zIdx, gCell);
           if (delay <= 0.02) spawnFn();
           else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
         });
@@ -1343,6 +1391,17 @@ export function installWaveManagerModule() {
 
     triggerNextWave(skipHugeBanner = false) {
       if (!this.runtimeWaves || this.currentWaveIdx + 1 >= this.runtimeWaves.length) return;
+      // Delayed grid wave action vfunc15 (0x11f3c34) completes the last
+      // action before moving to a new wave, with that action's original wave id.
+      for (let i = (this.pendingAmbushActions || []).length - 1; i >= 0; i--) {
+        const action = this.pendingAmbushActions[i];
+        if (!isDeferredWaveAction(action) || action.waveIdx !== this.currentWaveIdx || !action.flushGridWave) continue;
+        this.pendingAmbushActions.splice(i, 1);
+        const wasWave = this.m_waveSpawn, oldIdx = this.m_waveSpawnIdx;
+        this.m_waveSpawn = true; this.m_waveSpawnIdx = this.currentWaveIdx;
+        try { action.flushGridWave(); }
+        finally { this.m_waveSpawn = wasWave; this.m_waveSpawnIdx = oldIdx; }
+      }
       this.currentWaveIdx++;
       if (Array.isArray(this.activeDinos)) {
         for (let di = 0; di < this.activeDinos.length; di++) {

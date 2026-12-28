@@ -18,6 +18,38 @@ Both engine modes must exercise the behavior through the live Board.
 | Deferred waves | Explicit wave callback ownership; Clear Zombies cancels wave jobs only. Actual base `SpawnZombiesFromGridItemWaveAction` chooses a matching handle randomly without replacement and caps the spawn count to available grid handles. | `deferred_wave_actions.test.mjs` |
 | Off-lawn projectile | Projectile integration uses sampled initial velocity/acceleration in x/y/z, direct grid rect and swept trap crossing; leave special objective callbacks intact. | `off_lawn_kinematics.test.mjs` |
 
+## Grid placement follow-up (raw ARM64 verification)
+
+- Board `0xaa2d10` -> `0x86f2ec` / `0x86f180`: random placement
+  uses overlapping entity grid extents (`0x628308`, bottom-left anchor)
+  and virtual 42. Gravestone subclasses, SliderTile, ZombiePotion and
+  HealerStaff block this query. Normal plants block unless displacement is
+  allowed; PF/untargetable plants still block. Forced wave positions bypass
+  this predicate (`0xd03278`). This is separate from planting restrictions.
+- Board `0xaa230c` tests the first existing grid's `GridItemsOverride`
+  (`0x8fcd6c` / `0x1366924`, exact incoming TypeName). Allowed overrides
+  dispatch the existing object's v57: base no-op, Sap/Oil/Lava fade. Direct
+  stage/wave/editor placement is not rejected by this checked-spawn rule.
+- Snowie `0x3ceec` combines `IgnoreGridLayers` with the placement query;
+  `DisplacePlant` passes allowPlants and invokes PlantGroup displacement
+  (`0xaf9ac` -> PVZ2 `0x1336828`). The checked override still applies.
+- Sapfling `0xee6aa0` rejects Slider; refreshes existing Sap including PF
+  hits; otherwise refuses Lava/Oil and uses checked spawn. Olive Pit
+  `0xfb7f48` rejects Slider/Lava, refreshes Oil and starts Sap fade before
+  checked Oil spawn. Buttercup/Lava Guava checked spawn calls also routed.
+- LilyPad (`0xdecfa0`) is a grid actor, not a PlantGroup member. FlowerPot
+  (Snowie `0x66944`) and PlaceableGridItem (`0x67220`, type's `GridItemType`)
+  create a grid and remove the temporary Plant even if the spawn fails.
+  FlowerPot and PlaceableGridItem use synthetic fixtures because these
+  classes are absent from the supplied package's plant types.
+
+These traces do not prove every caller is native-equivalent: the detailed
+Olive Pit terrain/BoardRegion predicate (`0x14063d0`, `0xaa3074`), custom
+zombie PAM spawn handlers, off-lawn override fade/order, and legacy special
+plant/grid lifecycle branches remain separate trace work. The LilyPad proxy
+is retained for rendering and planting; its current grid sheet has no
+custom override list. Do not generalize this to all ground plants.
+
 ## Do not claim complete native equivalence yet
 
 The following need additional native trace/asset validation before replacing the
@@ -62,3 +94,6 @@ fixtures). These are headless behavior/data tests, not a same-frame recording
 of the native APK. Native APK, original PAM assets and full hook traces are
 required for the remaining comparisons. Game data and assets are not included
 in this change.
+
+Grid placement follow-up: **258/258** Node tests and both headless engine
+smoke modes clean; 16 additional native placement/conversion tests.

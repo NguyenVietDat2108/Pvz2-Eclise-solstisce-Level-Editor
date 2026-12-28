@@ -28,9 +28,14 @@ await import("../static/engine/SolsticeBootstrap.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
 const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
 const { plantRelativeBoardRect, plantTargetingXThreshold } = await import("../static/engine/plants/PlantCombatQueries.mjs");
+const { isGridBackedPlant } = await import("../static/engine/plants/PlantGridBacking.mjs");
+const { throwPlantsOut } = await import("../static/engine/gridItems/PortalSystem.mjs");
 
 const rectangularAction = { Type: "projectile", TriggerType: "rect", RectTriggerRange: { mX: 0, mY: -70, mWidth: 10, mHeight: 20 }, InitialMinCooldownTime: 1, CooldownTimeMin: 2, CooldownTimeMax: 3, Damage: 100 };
 const plantRecords = [
+  { id: "test_pad_proxy", framework: "PlantLilyPad", props: { PlantGridType: "ground", Height: "ground" }, actions: [] },
+  { id: "test_grid_packet", framework: "PlantPlaceableGridItem", type: { GridItemType: "test_sun_grave" }, props: {}, actions: [] },
+  { id: "test_flower_packet", framework: "PlantFlowerPot", props: { Hitpoints: 300 }, actions: [] },
   { id: "test_pea", framework: "PlantPeashooter", props: {}, actions: [rectangularAction] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
@@ -47,14 +52,19 @@ function makeBoard(cpp) {
     plants: plantRecords.map(r => ({
       id: r.id, typeName: r.id, name: r.id, plantFramework: r.framework, frameworkChain: [r.framework,"PlantFramework"], typeClassChain: ["PlantType"],
       propsClass: r.framework + "Props", hp: 300, cost: 0, tiers: [{ tier: 1, hp: 300, cost: 0, cooldown: 1 }], actions: r.actions,
-      obb: { props: { objdata: { Hitpoints: 300, Actions: r.actions, ...r.props } } },
+      obb: { type: { objdata: { TypeName:r.id, ...r.type } }, props: { objdata: { Hitpoints: 300, Actions: r.actions, ...r.props } } },
     })),
     zombies: [{ id: "test_zombie", typeName: "test_zombie", zombieClass: "ZombieBasic", propsClass: "ZombiePropertySheet", classChain: ["ZombieBasic","Zombie","BoardEntity"], animRigClass: "ZombieAnimRig_Tutorial", hp: 1000, speed: 0, obb: { type: { objdata: { TypeName: "test_zombie", ZombieClass: "ZombieBasic" } }, props: { objdata: zombieProps } } }],
     gridItems: [{
       id: "test_sun_grave", name: "test_sun_grave", gridClass: "GridItemGravestoneSunOnDestruction",
       classChain: ["GridItemGravestoneSunOnDestruction","GridItemGravestone","GridItemAnimation","GridItem","BoardEntity"],
       propsClass: "GridItemGravestoneSunOnDestructionPropertySheet", hp: 10,
-      obb: { type: { objdata: { TypeName: "test_sun_grave", GridItemClass: "GridItemGravestoneSunOnDestruction" } }, props: { objdata: { Hitpoints: 10, AmountToSpawn: 100, HitRectOffsetX: 15, HitRectOffsetWidth: -30 } } }
+      obb: { type: { objdata: { TypeName: "test_sun_grave", GridItemClass: "GridItemGravestoneSunOnDestruction" } }, props: { objdata: { Hitpoints: 10, AmountToSpawn: 100, HitRectOffsetX: 15, HitRectOffsetWidth: -30, GridItemsOverride:{ListType:"excludelist",List:["test_sun_grave"]} } } }
+    }, {
+      id: "flowerpot", name: "flowerpot", gridClass: "GridItemFlowerPot",
+      classChain: ["GridItemFlowerPot","GridItemLilyPad","GridItemAnimation","GridItem","BoardEntity"],
+      propsClass: "GridItemFlowerPotProps", hp: 100,
+      obb: { type: { objdata: { TypeName: "flowerpot", GridItemClass: "GridItemFlowerPot" } }, props: { objdata: { Hitpoints: 100 } } }
     }],
     collectableTypes: ["sun","sun_small"].map((id,i) => ({ id, objclass: "CollectableSunType", obb: { objdata: { TypeName: id, SunValue: i ? 25 : 50 } } })),
     propertySheets: [{ id: "DefaultBoardProps", obb: { objdata: { PlantTargetingXThreshold: 450 } } }],
@@ -77,6 +87,53 @@ function spawnZombie(board,x,row=2) {
 
 for (const cpp of [false,true]) {
   const mode = cpp ? "cpp" : "default";
+  test(mode + ": Snowie placeable plant converts to configured GridItem and consumes proxy", () => {
+    const board = makeBoard(cpp);
+    assert.equal(board.spawnPlant("test_grid_packet",3,2,1),true);
+    assert.equal(board.plants.some(p=>p.id==="test_grid_packet"),false);
+    assert.ok(board.gridItems.some(g=>g.id==="test_sun_grave" && g.col===3 && g.row===2));
+    assert.equal(board.gridItems.some(g=>g.id==="test_grid_packet"),false);
+    const n = board.gridItems.length;
+    assert.equal(board.spawnPlant("test_grid_packet",3,2,1),true);
+    assert.equal(board.plants.some(p=>p.id==="test_grid_packet"),false);
+    assert.equal(board.gridItems.length,n);
+    assert.equal(board.spawnPlant("test_flower_packet",4,2,1),true);
+    const pot = board.gridItems.find(g=>g.id==="flowerpot" && g.col===4 && g.row===2);
+    assert.ok(pot);
+    assert.equal(pot.hp,300);
+    assert.equal(board.plants.some(p=>p.id==="test_flower_packet"),false);
+  });
+  test(mode + ": native PlantGroup displacement leaves GridItemLilyPad backing in place", () => {
+    const board = makeBoard(cpp);
+    const pad = spawnPlant(board, "test_pad_proxy", 3, 2);
+    const pea = spawnPlant(board, "test_pea", 3, 2);
+    assert.equal(isGridBackedPlant(pad), true);
+    assert.equal(isGridBackedPlant(pea), false);
+    // Native Ground plants are still Plant actors even on the same layer.
+    assert.equal(isGridBackedPlant({isPad:true,frameworkChain:["PlantOlivePit"],_linkedGridPad:pad._linkedGridPad}),false);
+    assert.equal(isGridBackedPlant({frameworkChain:["PlantLilyPad"]}),false);
+    // No landing cell: only the actual PlantGroup member is damaged.
+    const damaged = [];
+    board.canPlacePlant = () => false;
+    board._damagePlantFromEat = (_attacker, target) => damaged.push(target);
+    throwPlantsOut(board,3,2);
+    assert.deepEqual(damaged,[pea]);
+    assert.equal(pad._relocation,undefined);
+    assert.equal(pad.hp,300);
+    assert.equal(pad._linkedGridPad.col,3);
+    // A backing grid at the destination is not a PlantGroup occupant.
+    assert.equal(board.spawnPlant("test_pad_proxy",2,2,1),true);
+    const destination = board.plants.find(p => p.id === "test_pad_proxy" && p.col === 2 && p.row === 2);
+    assert.ok(isGridBackedPlant(destination));
+    board.canPlacePlant = (_id,c,r) => c===2 && r===2;
+    throwPlantsOut(board,3,2);
+    assert.equal(pea.col,2);
+    assert.equal(pea.row,2);
+    assert.ok(pea._relocation);
+    assert.equal(destination.col,2);
+    assert.equal(destination._relocation,undefined);
+    assert.equal(pad.col,3);
+  });
   test(mode + ": rect action uses native hitbox, vertical offset, degenerate dimensions and board threshold", () => {
     const board = makeBoard(cpp), p = spawnPlant(board,"test_pea");
     const act = p.actions[0], plantX = 232 + 64 * 2;

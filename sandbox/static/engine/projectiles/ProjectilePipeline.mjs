@@ -10,13 +10,15 @@ import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, ge
 import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../zombies/ConditionsSystem.mjs";
-import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
+import { destroyGridItemWithEffects, isBiteableObstacleGridItem, gridItemCellOk, gridItemOccupiesCell, gridOverrideAllows } from "../gridItems/GridItemSystem.mjs";
 import { layPoisonTrailCell } from "../gridItems/GridItemEffects.mjs";
 import { SEGMENT_HIT_TOP_BU } from "../gridItems/ProtectorShieldSystem.mjs";
 import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../plants/PlantAbilitiesSystem.mjs";
 import { tombGraveTileOk } from "../zombies/ZombieSpecialsSystem.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
+import { SapflingProjectile } from "./SapflingProjectile.mjs";
+import { throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
@@ -532,17 +534,22 @@ export function shouldSnowieIgnoreEntity(pr, entityType, candId) {
   return false;
 }
 
-// "spawn_grid": a cell off the lawn joins the items the level keeps there (OffLawnObjective).
-// UNVERIFIED: libSnowie's placement test without "IgnoreGridLayers" (sub_af558); a grid item or a plant blocks here.
-function spawnActionGridItem(sim, type, col, row, ignoreLayers) {
+// libSnowie 0x3ceec: IgnoreGridLayers bypasses the aa2d10 occupancy
+// query (af558), not the existing GridItemsOverride checked by aeee8.
+// DisplacePlant (singular, 0x3c614) permits ordinary plants in the query;
+// af9ac then dispatches the same PlantGroup throw as portals (0x1336828).
+function spawnActionGridItem(sim, type, col, row, ignoreLayers, displacePlant) {
   const { COLS, ROWS } = syncSharedViewport();
+  if (!ignoreLayers && !gridItemCellOk(sim, col, row, displacePlant)) return;
   if (col < 0 || col >= COLS || row < 0 || row >= ROWS) {
-    addOffLawnGridItem(sim, type, col, row);
+    const meta = sim._h2_ensureGridIndex().byId.get(String(type).toLowerCase());
+    if (!meta) return;
+    const existing = (sim.offLawnItems || []).map(e => e.item).find(g => gridItemOccupiesCell(sim, g, col, row));
+    if (gridOverrideAllows(existing, meta.obb?.type?.objdata?.TypeName || meta.id)) addOffLawnGridItem(sim, type, col, row);
     return;
   }
-  const taken = (list) => (list || []).some((e) => e && e.col === col && e.row === row && !(e.hp <= 0));
-  if (!ignoreLayers && (taken(sim.gridItems) || taken(sim.plants))) return;
-  if (typeof sim.spawnGridItem === "function") sim.spawnGridItem(type, col, row);
+  sim.spawnGridItemChecked(type, col, row);
+  if (displacePlant) throwPlantsOut(sim, col, row);
 }
 
 export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, targetKind) {
@@ -622,7 +629,7 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
       sim.spawnZombie(parsedType, row, sx, false, row < 0 || row >= syncSharedViewport().ROWS ? { allowOffLawnRow: true } : null);
     } else if (aType === "spawn_grid" && parsedType) {
       const q = spot();
-      spawnActionGridItem(sim, parsedType, q.col, q.row, flag("ignoregridlayers"));
+      spawnActionGridItem(sim, parsedType, q.col, q.row, flag("ignoregridlayers"), flag("displaceplant"));
     } else if (aType === "spawn_collectable") {
       if (parsedType) {
         const q = spot();
@@ -2965,8 +2972,10 @@ export function stepProjectiles(sim, dt, caches) {
             const sc = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
             const sapGridMeta = Array.from(caches.gridMetaMap.values()).find((gm) => gm.isSap);
             const sapId = sapName || (sapGridMeta ? sapGridMeta.id : "");
-            if (sapId && sim.gridMap && sim.gridMap.has(sapId.toLowerCase())) {
-              sim.spawnGridItem(sapId, sc, z.row);
+            if (pr.projClassName === "SapflingProjectile" || pr.sapDrop) {
+              SapflingProjectile.prototype.onFlightComplete.call(pr, sim, z.row, caches);
+            } else if (pr.projObjClass !== "ButtercupProjectileProps" && pr.projClassName !== "ButtercupProjectile" && sapId && sim.gridMap?.has(sapId.toLowerCase())) {
+              sim.spawnGridItemChecked(sapId, sc, z.row);
             }
             if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
               if (pr && !pr._bcProjPromoted) { pr._bcProjPromoted = true; const _reg = (typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) || null; const _BcCtor = _reg && (typeof _reg.getClassConstructor === "function" ? _reg.getClassConstructor("ButtercupProjectile") : (_reg.classes && (_reg.classes.ButtercupProjectile || (_reg.classes.get && _reg.classes.get("ButtercupProjectile")))) || (_reg._classes && _reg._classes.get && _reg._classes.get("ButtercupProjectile"))); if (_BcCtor && _BcCtor.prototype && typeof pr.onFlightComplete !== "function") Object.setPrototypeOf(pr, _BcCtor.prototype); } if (typeof pr.onFlightComplete === "function") {
@@ -3101,8 +3110,10 @@ export function stepProjectiles(sim, dt, caches) {
         const scArc = clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1);
         const sapGridMetaArc = Array.from(caches.gridMetaMap.values()).find((gm) => gm.isSap);
         const sapIdArc = sapNameArc || (sapGridMetaArc ? sapGridMetaArc.id : "");
-        if (sapIdArc && sim.gridMap && sim.gridMap.has(sapIdArc.toLowerCase())) {
-          sim.spawnGridItem(sapIdArc, scArc, prRow);
+        if (pr.projClassName === "SapflingProjectile" || pr.sapDrop) {
+          SapflingProjectile.prototype.onFlightComplete.call(pr, sim, prRow, caches);
+        } else if (pr.projObjClass !== "ButtercupProjectileProps" && pr.projClassName !== "ButtercupProjectile" && sapIdArc && sim.gridMap?.has(sapIdArc.toLowerCase())) {
+          sim.spawnGridItemChecked(sapIdArc, scArc, prRow);
         }
       }
       if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
@@ -3224,19 +3235,14 @@ export function stepProjectiles(sim, dt, caches) {
       }
       const sapNameLand = pr.butterItemName || pr.sapItemName || String(pFields.ButterItemName || pFields.SapItemName || "");
       if (pr.sapDrop || sapNameLand) {
-        if (pr.projClassName === "SapflingProjectile") {
-          if (typeof pr.onFlightComplete !== "function" && typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {
-            globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", sim);
-          }
-          if (typeof pr.onFlightComplete === "function") {
-            pr.onFlightComplete(sim, pr.row, caches);
-          }
+        if (pr.projClassName === "SapflingProjectile" || pr.sapDrop) {
+          SapflingProjectile.prototype.onFlightComplete.call(pr, sim, pr.row, caches);
         } else {
           const sc = clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1);
           const sapGridMeta = Array.from(caches.gridMetaMap.values()).find((gm) => gm.isSap);
           const sapId = sapNameLand || (sapGridMeta ? sapGridMeta.id : "");
-          if (sapId && sim.gridMap && sim.gridMap.has(sapId.toLowerCase())) {
-            sim.spawnGridItem(sapId, sc, pr.row);
+          if (pr.projObjClass !== "ButtercupProjectileProps" && pr.projClassName !== "ButtercupProjectile" && sapId && sim.gridMap?.has(sapId.toLowerCase())) {
+            sim.spawnGridItemChecked(sapId, sc, pr.row);
           }
         }
       }

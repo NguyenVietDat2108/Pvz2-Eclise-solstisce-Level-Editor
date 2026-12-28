@@ -1,6 +1,6 @@
 /* APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs) */
 import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
-import { damageGridItem } from "./GridItemSystem.mjs";
+import { damageGridItem, gridItemOccupiesCell, gridOverrideAllows, beginGridOverrideFade } from "./GridItemSystem.mjs";
 import { stepPoisonGridItem, stepOilGridItem, stepWispGridItem, stepDusklobberFlower, gridTargetTeamMatches, gridTargetInArea } from "./GridItemEffects.mjs";
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
@@ -1087,6 +1087,21 @@ export function installGridItemRuntime() {
         if (this._h2_evalListSpec(rail.StationaryPlants, [pid], chain)) return true;
         return fooded && this._h2_evalListSpec(rail.StationaryPlantfoodedPlants, [pid], chain);
       });
+    },
+
+    // Board::sub_aa230c = restricted spawn; direct sub_aa2550 (wave/stage
+    // placement) bypasses the rejection. Do NOT substitute planting restrictions.
+    spawnGridItemChecked(gid, col, row, extra = null) {
+      const parsed = this._r4_parseGridRtid(gid);
+      const key = String(parsed?.alias || gid || "").toLowerCase();
+      const meta = this._h2_ensureGridIndex().byId.get(key);
+      if (!meta) return null;
+      const typeName = meta.obb?.type?.objdata?.TypeName || meta.id;
+      const existing = this.gridItems.find(g => g && gridItemOccupiesCell(this, g, col, row));
+      if (!gridOverrideAllows(existing, typeName)) return null;
+      const result = this.spawnGridItem(gid, col, row, { ...extra, keepExisting: true });
+      if (result && existing) beginGridOverrideFade(this, existing);
+      return result;
     },
 
     spawnGridItem(gid, col, row, extra = null) {

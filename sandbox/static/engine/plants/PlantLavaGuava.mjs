@@ -534,7 +534,7 @@ export class PlantLavaGuava extends PlantFramework {
             }
           });
         }
-        sim.spawnGridItem(lavaId, col, row);
+        sim.spawnGridItemChecked(lavaId, col, row);
       }
       return true;
     }

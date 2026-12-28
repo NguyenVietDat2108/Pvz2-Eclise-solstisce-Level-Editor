@@ -1303,6 +1303,14 @@ export function stepZombies(sim, dt, ch, caches) {
     // Only the Entering animation action can start a clock.
     if (z.m_clockRemaining !== undefined) z.cppTickLevelClock(dt);
     if (z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) {
+      // The game updates a zombie wherever it stands. A rise-spawned ZombiePirateCannon walks to its zero roll
+      // vectors (board 0, 0, 0: SpawnZombiesFromGridItemWaveAction uses Zombie::vfunc_57, not vfunc_49), above the
+      // lawn, and its waiting and explode states (vfunc_205 / vfunc_213) must still run there
+      if (!z.isUnderDancerPiano && !(z.riseTimer > 0) && typeof z.cppStep === "function"
+        && (z.isCannon || hasExact(Array.isArray(z.classChain) ? z.classChain : [], "ZombiePirateCannon"))) {
+        const offSpd = typeof sim._getZombieConditionSpeedFactor === "function" ? sim._getZombieConditionSpeedFactor(z) : 1;
+        z.cppStep(dt, offSpd, sim);
+      }
       continue;
     }
 

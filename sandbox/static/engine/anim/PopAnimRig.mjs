@@ -2912,15 +2912,17 @@ export function installPopAnimRig() {
       _addSpritesByName(hiddenSprites, layerMap, "impnet_ball");
       _addSpritesByName(hiddenSprites, layerMap, "impnet_rope");
     }
+    // Layers a gargantuar's rig hid (sub_b549c8(rig, layers, 0)): its throw (sub_b54604) and its shrink
+    // (ZombieGargantuar::vfunc_71 @ 0xb5495c) both hide them, the shrink before any Imp was thrown
+    if (Array.isArray(z.hiddenImpProjectileLayers) && z.hiddenImpProjectileLayers.length > 0) {
+      for (let li = 0; li < z.hiddenImpProjectileLayers.length; li++) {
+        _addSpritesByName(hiddenSprites, layerMap, z.hiddenImpProjectileLayers[li]);
+      }
+    }
     const gargAmmoUsed = Number(z.impAmmoThrownCount || (z.impThrown ? 99 : 0));
     if ((z.isGarg || (rigInfo && rigInfo.isGargRig)) && gargAmmoUsed > 0) {
       const zPropsG = (z.obb && z.obb.props && z.obb.props.objdata) || {};
       const thArr = Array.isArray(zPropsG.HealthThresholdToImpAmmoLayers) ? zPropsG.HealthThresholdToImpAmmoLayers : [];
-      if (Array.isArray(z.hiddenImpProjectileLayers) && z.hiddenImpProjectileLayers.length > 0) {
-        for (let li = 0; li < z.hiddenImpProjectileLayers.length; li++) {
-          _addSpritesByName(hiddenSprites, layerMap, z.hiddenImpProjectileLayers[li]);
-        }
-      }
       if (thArr.length > 0) {
         const upto = Math.min(thArr.length, gargAmmoUsed);
         for (let ti = 0; ti < upto; ti++) {

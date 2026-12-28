@@ -559,6 +559,7 @@ export class ZombieGargantuar extends Zombie {
       condNum === COND_SHRUNK ||
       condName === "shrinking" ||
       condName === "shrunk" ||
+      condName === "shrunken" ||
       condName === "shrink";
 
     if (isShrinkCondition) {

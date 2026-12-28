@@ -4413,6 +4413,7 @@ export function installBoardRender() {
 
         for (const dz of (this.dyingZombies || [])) {
           if (dz.row !== row) continue;
+          if (this._h5_zombieArtOffScreen(dz)) continue;
           const isFlying = !!(dz.flying || dz.isSpawnedFlying);
           // sub_b9a998 (0xb9a998) rodata 0x1bcfb20 = {-11.0f, -4.0f}: settle the 4.0 BU ArtCenter delta during die_bug's initial drop frames (f0..f6) so the rider touches true row ground during die_bug and never slips down after f28
           const bugGroundSettleBu = (dz.isBug && dz._bugOnlyKill)
@@ -6732,6 +6733,14 @@ export function installBoardRender() {
       return true;
     },
 
+    // Zombie::vfunc_27 draws the art at the zombie's position minus its ArtCenter: an ArtCenter far off the screen
+    // (10000 on S-11's under-dancer piano, 99999 on the mod's wave-lock, music-trigger zombies and Secret18's
+    // death_cannon) means the zombie, alive or dying, is never seen
+    _h5_zombieArtOffScreen(z) {
+      const artCenter = z && ((z.rawProps && z.rawProps.ArtCenter) || (z.obb && z.obb.props && z.obb.props.objdata && z.obb.props.objdata.ArtCenter));
+      return Boolean(artCenter && (Math.abs(Number(artCenter.x)) >= 5000 || Math.abs(Number(artCenter.y)) >= 5000));
+    },
+
     _drawZombieEntity(ctx, z, isPreviewZombies = false, forceIdle = false, assets = null) {
       if (!isPreviewZombies && z && z._thymeWarpFx) {
         this._h5_drawThymeWarpFx(ctx, z);
@@ -6741,10 +6750,7 @@ export function installBoardRender() {
       }
       // The timer uses the HUD pass, independent of its spawner row.
       if (z && z.m_clockRemaining !== undefined) return;
-      // an ArtCenter far off the screen (10000 on S-11's under-dancer piano, 99999 on the mod's wave-lock and
-      // music-trigger zombies) means the zombie is never seen
-      const artCenter = z && ((z.rawProps && z.rawProps.ArtCenter) || (z.obb && z.obb.props && z.obb.props.objdata && z.obb.props.objdata.ArtCenter));
-      if (artCenter && (Math.abs(Number(artCenter.x)) >= 5000 || Math.abs(Number(artCenter.y)) >= 5000)) return;
+      if (this._h5_zombieArtOffScreen(z)) return;
       const rigApi = window.SolsticeAnimRig;
       const lk = this._h5_ensureRenderLookups();
       const shadowImg = (assets && assets.shadowImg) || this._getImg("/api/asset/ui/IMAGE_PLANTSHADOW.png");

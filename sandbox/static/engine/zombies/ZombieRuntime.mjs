@@ -4287,6 +4287,12 @@ export function installZombieRuntime() {
             z.impPorterPitchState = null;
             z._abortedPitchOnGoldTile = true;
           }
+          // ZombieGargantuar::vfunc_71 (0xb5495c, also ZombieLostCityGargantuar 0xba3c04): shrinking (43) or shrunken
+          // (44) hides every ProjectileLayersToHide list of HealthThresholdToImpAmmoLayers (sub_b549c8(rig, layers, 0)),
+          // so a shrunk gargantuar carries no Imp on its back. sub_c4987c ends with the class hook for every condition.
+          if (Array.isArray(z.classChain) && z.classChain.includes("ZombieGargantuar") && typeof z.onConditionApplied === "function") {
+            z.onConditionApplied(condEnumVal, this);
+          }
           if (z.isStiltwalker && !z.stiltsLost) {
             // ZombieStiltWalker::vfunc_71 @ 0xbfd1c0 -> sub_c48c08 (0xc48c08): cond 43 destroys "Stilts" armor and enters state 16
             if (typeof z.onConditionApplied === "function") z.onConditionApplied(43, this);

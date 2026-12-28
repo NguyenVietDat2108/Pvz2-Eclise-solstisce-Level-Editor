@@ -218,3 +218,14 @@ test("a Bot Swarm imp hypnotized while it lands keeps its impact / Idle_Ball / t
   sim._hypnotizeZombie(z);
   assert.equal(z.smashTimer, 0, "other windups still stop");
 });
+
+test("a gargantuar shrunk before it throws hears the shrink (ZombieGargantuar::vfunc_71 hides its Imp)", () => {
+  for (const cpp of [true, false]) {
+    const { z, apply } = battle(cpp);
+    const seen = [];
+    z.classChain = ["ZombieGargantuar", "Zombie"];
+    z.onConditionApplied = (id) => seen.push(id);
+    apply("shrinking", 5);
+    assert.deepEqual(seen, [43]);
+  }
+});

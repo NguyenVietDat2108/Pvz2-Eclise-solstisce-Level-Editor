@@ -99,16 +99,17 @@ export class ZombiePirateCannon extends Zombie {
     const cellW = Number(b.CELL_W || 98.304);
     const cellH = Number(b.CELL_H || 116.736);
     const rows = Math.max(1, Number(b.ROWS || 5));
-    const facingSign = (this.walkingRight || this.hypnotized) ? -1.0 : 1.0;
     const curBoardX = typeof b._screenToBoardX === "function"
       ? b._screenToBoardX(this.x)
       : (200.0 + ((this.x - lawnX) / cellW) * 64.0);
-    // sub_bc7544 (0xbc7544): barrel offset (-55.0f, +1.0f, +69.0f) BU
-    const startBoardX = curBoardX - facingSign * 55.0;
+    // sub_bc7544 (0xbc7544): barrel offset (-55.0f, +1.0f, +69.0f) BU added to m_position as it is (no facing), so a
+    // cannon at board (0, 0, 0) launches from above the lawn's top-left corner
+    const startBoardX = curBoardX - 55.0;
     const barrelScreenX = typeof b._h4_boardToScreenX === "function"
       ? b._h4_boardToScreenX(startBoardX)
       : (lawnX + ((startBoardX - 200.0) / 64.0) * cellW);
-    const srcRow = Math.max(0, Math.min(rows - 1, Math.round(Number(this.row ?? 2))));
+    const curVisRow = typeof this.visualRow === "number" ? this.visualRow : Number(this.row ?? 2);
+    const srcRow = curVisRow + 1.0 / 76.0;
     const minTargetBoardX = 232.0 + colMin * 64.0;
     const spanBoardX = (colMax - colMin) * 64.0;
 

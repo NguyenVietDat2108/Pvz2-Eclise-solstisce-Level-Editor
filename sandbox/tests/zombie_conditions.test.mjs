@@ -103,14 +103,23 @@ test("overlapping stun types retain distinct IDs while movement uses their longe
 
 test("fire damage thaws every cold condition without removing butter", () => {
   const { sim, z, apply, has, tick } = battle();
-  for (const name of ["freeze", "icecubed", "iceblocked", "chilled", "butter"]) apply(name, 4);
+  for (const name of ["freeze", "iceblocked", "chilled", "butter"]) apply(name, 4);
   sim._damageZombie(z, 1, false, [], true);
   assert.equal(z.hp, 199);
   tick(0.25);
-  for (const id of [0, 1, 31, 57]) assert.equal(has(id), false);
+  for (const id of [0, 1, 57]) assert.equal(has(id), false);
   assert.equal(z.freezeTimer, 0);
   assert.equal(z.iceBlockTimer, 0);
   assert.equal(has(3), true);
+});
+
+test("an ice-cubed zombie takes no blow, fire included (Zombie::vfunc_35 returns under condition 31)", () => {
+  const { sim, z, apply, has, tick } = battle();
+  apply("icecubed", 4);
+  sim._damageZombie(z, 1, false, [], true);
+  assert.equal(z.hp, 200);
+  tick(0.25);
+  assert.equal(has(31), true);
 });
 
 test("a legacy timer write or cleanse is visible on the next condition tick", () => {

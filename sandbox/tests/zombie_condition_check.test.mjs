@@ -96,3 +96,28 @@ test("the end of a condition is heard as event 0xc35760 after the class hook", (
   tracker.remove(0);
   assert.deepEqual(heard.filter((h) => h[0] === 0xc35760).map((h) => h[2]), [0]);
 });
+
+test("an ice cube holds the zombie in a zombietarget_iceblock; breaking the block ends it", () => {
+  const gridItems = [];
+  const z = zombie({}, {
+    gridItems,
+    spawnGridItem(id, col, row) { gridItems.push({ id, col, row, hp: 100 }); },
+  });
+  z.x = 200 + 64 * 5 + 10;
+  z.row = 2;
+  const tracker = zombieConditions(z.m_board, z);
+  tracker.apply(31, 9999);
+  assert.equal(gridItems.length, 1);
+  assert.deepEqual([gridItems[0].id, gridItems[0].col, gridItems[0].row, gridItems[0].conditionId], ["zombietarget_iceblock", 5, 2, 31]);
+  assert.equal(z._cppFlags170 & 0x1000, 0x1000);
+  tracker.apply(31, 9999);
+  assert.equal(gridItems.length, 1, "one block per zombie");
+  gridItems[0].hp = 0;
+  tracker.advanceTo(2);
+  assert.equal(tracker.has(31), false);
+  assert.equal(z._cppFlags170 & 0x1000, 0);
+  tracker.apply(60, 5);
+  assert.equal(gridItems.at(-1).id, "zombietarget_stoneblock");
+  tracker.remove(60);
+  assert.equal(gridItems.at(-1).hp, 100, "the end of the condition leaves the block");
+});

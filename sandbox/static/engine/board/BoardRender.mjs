@@ -7620,7 +7620,9 @@ export function installBoardRender() {
           sClip === "loop" ? { _forceLoopClip: true } : { _isOneShotSplat: true }
         );
       }
-      if ((z.iceBlockTimer || 0) > 0) {
+      // C++ core: an ice cube (31) is its own grid item (zombietarget_iceblock), which draws the ice
+      const iceIsGridItem = z.iceBlockCondId !== 57 && Boolean(z._cppConditionTargets && z._cppConditionTargets.icecubed);
+      if ((z.iceBlockTimer || 0) > 0 && !iceIsGridItem) {
         // Cond 31 (POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE) or Cond 57 (POPANIM_EFFECTS_ICEBLOOM_ICE_BLOCK_ZOMBIE)
         const iceBlockPamId = z.iceBlockCondId === 57
           ? "POPANIM_EFFECTS_ICEBLOOM_ICE_BLOCK_ZOMBIE"
@@ -7631,7 +7633,7 @@ export function installBoardRender() {
         const zIceFilter = rigApi && iceBlockPam ? rigApi.buildEffectRigLayerFilter(zIceSpec, iceBlockPam) : null;
         const zIceClip = rigApi && iceBlockPam && rigApi.hasClip(iceBlockPam, "freeze_idle") ? "freeze_idle" : "idle";
         this._drawPamRig(ctx, iceBlockPam, zIceClip, 0, z.x, footY, 0.96 * zScale, 0.86, zIceFilter, 1.0, [198.0, 230.0]);
-      } else if ((z.freezeTimer || 0) > 0 && !isFlying) {
+      } else if ((z.freezeTimer || 0) > 0 && !isFlying && !(iceIsGridItem && !this._h5_hasZombieCondEnum(z, 1))) {
         // Zombie::vfunc_27 @ 0xc4e098 (L853-873): authentic freeze sprite IMAGE_ICETRAP at zombie feet (+10.0f, -6.0f)
         if (iceTrapImg) {
           const trapScale = PAM_SCALE * 2.0 * zScale;

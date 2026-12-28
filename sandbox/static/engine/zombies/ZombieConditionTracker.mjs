@@ -44,6 +44,14 @@ export function resolveZombieCondition(index, token) {
   return Number.isInteger(id) && id >= 0 && id < CONDITION_COUNT ? id : null;
 }
 
+// sub_c4987c cases 31, 34 and 60: the condition holds the zombie inside a GridItemZombieConditionTarget, linked in
+// the zombie's attachment map (+0x358) under this name.
+const CONDITION_TARGETS = Object.freeze({
+  31: ["icecubed", "zombietarget_iceblock"],
+  34: ["present_boxed", "zombietarget_birthday_present"],
+  60: ["stoneblocked", "zombietarget_stoneblock"],
+});
+
 export class ZombieConditionTracker {
   constructor(now = 0) {
     this.now = now;
@@ -205,6 +213,8 @@ class BoardConditions extends ZombieConditionTracker {
 
   publish() {
     const z = this.zombie;
+    // Zombie::vfunc_21 @ 0xc4d594: an ice cube, present or stone block (31, 34, 60) keeps every attack off the zombie
+    z._cppEncased = this.has(31) || this.has(34) || this.has(60);
     for (let id = 0; id < this.flags.length; id++) {
       if (!this.has(id)) continue;
       const key = this.keys.get(id) ?? this.index.condValueToName.get(id) ?? String(id);
@@ -253,9 +263,18 @@ class BoardConditions extends ZombieConditionTracker {
   //   40 invincible: zombie flag 0x1000 (damage ignored, Zombie::vfunc_35) is set and the conditions the game sheet
   //      lists in ZombieConditionsWhichInvincibleOverrides are ended (their records cleared, sub_c4bc48 each).
   //   58 gummed: vfunc_178 runs, invincible (40) ends and zombie flag 0x400 ("controlled") is set.
+  //   31 icecubed, 34 present_boxed, 60 stoneblocked: unless the zombie already has its target, zombie flag 0x1000
+  //      (no damage, Zombie::vfunc_35) is set and a GridItemZombieConditionTarget (zombietarget_iceblock,
+  //      zombietarget_birthday_present, zombietarget_stoneblock) is made on the zombie's cell (sub_10b035c,
+  //      sub_aa290c) with the condition id at +0x198, holding the zombie (sub_133e6c4). Plants break the target; its
+  //      end (GridItemZombieConditionTarget::vfunc_63 @ 0x116105c, sub_c420d0) ends the condition.
   onApplied(id) {
     const z = this.zombie;
     const call = (slot, ...args) => (typeof z.cppCall === "function" ? z.cppCall(slot, ...args) : undefined);
+    if (CONDITION_TARGETS[id]) {
+      this.spawnConditionTarget(id);
+      return;
+    }
     if (id === 40) {
       z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
       const overridden = Array.isArray(this.sim.invincibleOverriddenConditions) ? this.sim.invincibleOverriddenConditions : [];
@@ -293,6 +312,50 @@ class BoardConditions extends ZombieConditionTracker {
     else z.m_isBeingDestroyed = true;
   }
 
+  spawnConditionTarget(id) {
+    const z = this.zombie;
+    const sim = this.sim;
+    const [key, type] = CONDITION_TARGETS[id];
+    const targets = z._cppConditionTargets || (z._cppConditionTargets = {});
+    if (this.targetAlive(targets[key])) return;
+    z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
+    if (typeof sim.spawnGridItem !== "function" || !Array.isArray(sim.gridItems)) return;
+    const shared = globalThis.window?.PvZ2ApkShared || {};
+    const lawnX = Number(shared.LAWN_X ?? 200);
+    const cellW = Number(shared.CELL_W ?? 64);
+    const col = Math.floor(((Number(z.x) || 0) - lawnX) / cellW);
+    const row = Math.round(Number(z.row) || 0);
+    const before = new Set(sim.gridItems);
+    sim.spawnGridItem(type, col, row);
+    const target = sim.gridItems.find((g) => !before.has(g));
+    if (!target) return;
+    target.conditionId = id;
+    target.capturedEntity = z;
+    targets[key] = target;
+  }
+
+  targetAlive(target) {
+    return Boolean(target && Array.isArray(this.sim.gridItems) && this.sim.gridItems.includes(target) && !(Number(target.hp) <= 0));
+  }
+
+  // A broken or removed target ends its condition (GridItemZombieConditionTarget::vfunc_63 -> sub_c420d0).
+  releaseBrokenTargets() {
+    const targets = this.zombie._cppConditionTargets;
+    if (!targets) return;
+    for (const [cid, [key]] of Object.entries(CONDITION_TARGETS)) {
+      const target = targets[key];
+      if (target && !this.targetAlive(target)) {
+        delete targets[key];
+        this.remove(Number(cid));
+      }
+    }
+  }
+
+  advanceTo(now) {
+    this.releaseBrokenTargets();
+    super.advanceTo(now);
+  }
+
   // sub_67a040 @ 0x67a040: while condition 43 lasts, the scale goes from 1.0 to the record's additional data over
   // [start, end]: t = (now - start) / (end - start), scale = 1 + (data - 1) * (2t - t^2) (curve 3 of sub_7ca638
   // @ 0x7ca638 after the linear curve 1). The Imp path above sets the data to 0.0.
@@ -319,6 +382,11 @@ class BoardConditions extends ZombieConditionTracker {
     }
     // sub_c4bc48 cases: invincible (40) clears zombie flag 0x1000; warping in / out (13, 41) clear 0xc0000
     if (id === 40) z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0x1000;
+    // 31 / 34 / 60 clear 0x1000 and drop the link to their target (sub_662360 on +0x358); the target stays
+    if (CONDITION_TARGETS[id]) {
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0x1000;
+      if (z._cppConditionTargets) delete z._cppConditionTargets[CONDITION_TARGETS[id][0]];
+    }
     if (id === 13 || id === 41) z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0xc0000;
     if (id === 6) z.entryHaste = false;
     if (id === 23) {

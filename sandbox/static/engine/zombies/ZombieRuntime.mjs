@@ -5207,9 +5207,13 @@ export function installZombieRuntime() {
           }
         }
       }
-      z.smashTimer = 0;
+      // a Bot Swarm imp still landing keeps its "impact" / "Idle_Ball" / "transition" chain (see stepZombies)
+      const botLanding = Boolean(z._pendingWindupAction && /^bug_bot_/.test(String(z._pendingWindupAction.kind || "")));
+      if (!botLanding) {
+        z.smashTimer = 0;
+        z._pendingWindupAction = null;
+      }
       z.vaultTimer = 0;
-      z._pendingWindupAction = null;
       z.fishermanHookState = null;
       if (z.impPorterPitchState && !z.impPorterPitchState.tentSpawned) {
         z.impPorterPitchState = null;

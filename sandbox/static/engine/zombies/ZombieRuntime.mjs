@@ -4391,6 +4391,9 @@ export function installZombieRuntime() {
       const idx = this._h3_ensureZombieEngineIndex();
       const tracker = zombieConditions(this, z);
       tracker?.syncLegacyWrites();
+      // C++ core (?engine=cpp), Zombie::vfunc_35 (0xc43b90): zombie flags 0x1000 / 0x2000 (+0x170) or an ice cube,
+      // present or stone block (31, 34, 60) turn every blow away; the block itself takes the hits
+      if (tracker && (((Number(z._cppFlags170) || 0) & 0x3000) !== 0 || tracker.has(31) || tracker.has(34) || tracker.has(60))) return;
       const flags = ((opts && opts.damageFlags) || []).map((f) => String(f).toLowerCase());
       const flagSet = new Set(flags);
       z._lastDamageFlags = flags; // read by the kill bookkeeping

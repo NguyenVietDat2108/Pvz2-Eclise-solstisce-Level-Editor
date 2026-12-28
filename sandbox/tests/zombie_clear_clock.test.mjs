@@ -42,25 +42,26 @@ const ballChain = ["ZombieHamsterBall", "Zombie", "BoardEntity"];
 const basicChain = ["ZombieBasic", "Zombie", "BoardEntity"];
 const ref = id => ({ id, domain: "ZombieActions" });
 const action = (id, objclass, objdata) => ({ id, objclass, obb: { objdata } });
-function record(id, chain, props, actions = []) {
+function record(id, chain, props, actions = [], popAnim = "") {
   return { id, typeName: id, zombieClass: chain[0], propsClass: chain[0] + "Props", classChain: chain,
-    animRigClass: "ZombieAnimRig", hp: props.Hitpoints, speed: props.Speed, actions: actions.map(ref),
-    obb: { type: { objdata: { TypeName: id, ZombieClass: chain[0] } }, props: { objdata: props } } };
+    animRigClass: "ZombieAnimRig", popAnim, hp: props.Hitpoints, speed: props.Speed, actions: actions.map(ref),
+    obb: { type: { objdata: { TypeName: id, ZombieClass: chain[0], PopAnim: popAnim } }, props: { objdata: props } } };
 }
-function createBoard(cpp, attack) {
+function createBoard(cpp, attack, animationLoops = 0) {
   globalThis.PvZ2Apk.cppCoresOn = cpp;
   const protectedProps = { Hitpoints: 999999, Speed: 0, CanTriggerZombieWin: false, CanSurrender: true,
     AttackRect: { mWidth: 0, mHeight: 0 }, HitRect: { mWidth: 0, mHeight: 0 } };
   const board = new Board(element(), {
     zombies: [
-      record("test_clock", genChain, protectedProps, ["test_tick", ...(attack ? ["test_expire"] : []), "test_stay"]),
+      record("test_clock", genChain, protectedProps, ["test_tick", ...(attack ? ["test_expire"] : []), "test_stay"],
+        "POPANIM_ZOMBIE_ZOMBIE_TIMER" + (attack ? "_MULTICOLOR" : "")),
       record("test_setup", genChain, protectedProps, ["test_setup_drop"]),
       record("test_case", ballChain, { Hitpoints: 1, Speed: 0, ZombieInsideBallType: "test_setup" }),
       record("test_enemy", basicChain, { Hitpoints: 400, Speed: 0, CanTriggerZombieWin: true }),
       record("test_nonclock_general", genChain, protectedProps, ["test_plain_anim"]),
     ],
     zombieActions: [
-      action("test_tick","ZombiePlayAnimationActionDefinition",{ AnimationToPlay: "t3", Phase: "Entering", PhaseAfter: "Attacking", TimeBeforeFirst: 0.02, MinDuration: 0.02, Weight: 1 }),
+      action("test_tick","ZombiePlayAnimationActionDefinition",{ AnimationToPlay: "t3", AnimationLoops: animationLoops, Phase: "Entering", PhaseAfter: "Attacking", TimeBeforeFirst: 0.02, MinDuration: 0.02, Weight: 1 }),
       action("test_setup_drop","ZombieDropActionDefinition",{ Phase: "Entering", PhaseAfter: "Attacking", AwardDrop: "test_setup_props", Weight: 1, TimeBeforeFirst: 0.02 }),
       action("test_setup_props","ZombieDropProps",{ Zombies: [{ Type: "test_clock", SpawnGridYDelta: -1 }] }),
       action("test_expire","ZombieDropActionDefinition",{ Phase: "Attacking", PhaseAfter: "Emerging", AwardDrop: "test_expire_props", Weight: 1, TimeBeforeFirst: 0.02 }),
@@ -102,6 +103,18 @@ for (const cpp of [false, true]) {
     assert.equal(timer.m_clockRemaining, 3);
   });
 
+  test((cpp ? "cpp" : "default") + ": AnimationLoops replays full multicolor interval before the expiry drop", () => {
+    const board = createBoard(cpp, true, 1);
+    const timer = board.spawnZombie("test_clock", 2, LAWN_X + CELL_W / 2);
+    advance(board, 4.25);
+    assert.equal(timer.m_clockRemaining, 3);
+    assert.equal(timer.m_clockZero, false);
+    assert.equal(board.outcome, null);
+    advance(board, 4.1);
+    assert.equal(timer.m_clockZero, true);
+    assert.equal(board.outcome, "lose");
+  });
+
   for (const attack of [false, true]) test((cpp ? "cpp" : "default") + ": Clear Zombies preserves elapsed clock and " + (attack ? "expiry loss" : "blank zero"), () => {
     const board = createBoard(cpp, attack);
     const x = LAWN_X + CELL_W / 2;
@@ -117,6 +130,13 @@ for (const cpp of [false, true]) {
     assert.equal(timer.m_clockTick, tick);
     assert.equal(timer.actionPhase, phase);
     assert.ok(!board.zombies.includes(enemy));
+    if (attack) {
+      // The multicolor PAM shows t0 for one second before STOP: no attack yet.
+      advance(board, 1.70);
+      assert.equal(timer.m_clockRemaining, 0);
+      assert.equal(timer.m_clockZero, false);
+      assert.equal(board.outcome, null);
+    }
     // Clear repeatedly even during expiry: the spawned out-of-bounds attacker may not yet
     // have been processed by the house-line rule in the frame where the drop occurs.
     for (let f = 0; f < 180 && !board.outcome; f++) {

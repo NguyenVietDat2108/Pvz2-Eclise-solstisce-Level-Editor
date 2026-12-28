@@ -145,10 +145,14 @@ function cppTrySpawnOliveOilAtCell(self, board, col, row, props, resetTimer = tr
     const existingOil = board.gridItems.find((g) => g && g.col === col && g.row === row && String(g.id || "").toLowerCase() === oilId);
     if (existingOil) {
       existingOil.timer = 0;
+      existingOil._hazardCreatedAt = Number(board.time || 0);
       return 0;
     }
   }
-  board.spawnGridItem(oilId, col, row);
+  // Native PlantOlivePit writes its OilDuration, OilCondition and source families
+  // into the spawned GridItemOil actor. OilTime comes from the grid item sheet.
+  board.spawnGridItem(oilId, col, row, { source: self.m_plant || self.plant,
+    props: { Lifetime: props.OilDuration, OilCondition: props.OilCondition } });
   return 1;
 }
 

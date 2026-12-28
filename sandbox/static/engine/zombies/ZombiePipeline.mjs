@@ -811,6 +811,10 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     if (z.hp <= 0) {
+      if (z._b06TeleportHandler || z._b06ActiveHandler || z._b06SpawnRunner || z.m_cppHandler) {
+        sim._h3_cancelCurrentZombieAction?.(z);
+      }
+
       if (z.isUnderDancerPiano) {
         sim.zombies.splice(i, 1);
         continue;
@@ -1771,6 +1775,15 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     tickZombieConditions(sim, z, dt, isBallModePre && !z.ballBroken);
+    // TeleportActionHandler owns relocation and absolute TimeMgr deadlines.
+    // In legacy mode condition 41 does not itself suspend movement.
+    if (z._warpState?.owner) {
+      const owner = z._warpState.owner;
+      const caster = owner.cppZombie();
+      if (!caster || caster.hp <= 0 || !sim.zombies.includes(caster)) owner.endAction();
+      if (z._warpState?.owner || z.hp <= 0) continue;
+    }
+
     // ZombieGum::vfunc_29 (0xb7f7a4), vfunc_204..209 (0xb7f844..0xb7fa3c): run authoritative ZombieGum state machine
     if (z.isGumObstacle && typeof z.cppStepGumRuntime === "function") {
       z.cppStepGumRuntime(sim, dt, 1.0);
@@ -2148,53 +2161,6 @@ export function stepZombies(sim, dt, ch, caches) {
       z._parrotTarget = null;
       z._parrotPhase = "return";
       z._parrotReturning = true;
-    }
-    // ZombieTeleportActionHandler::vfunc_16 (0x148d450) & sub_148f5a8: vanish during TimeZombieIsGone, then warp in at destination with POPANIM_EFFECTS_ZMECH_PORT_FX "animation_end"
-    if (z._warpState) {
-      const ws = z._warpState;
-      ws.rem -= dt;
-      if (z._b06TeleportHandler && typeof z._b06TeleportHandler.updateAction === "function") {
-        z._b06TeleportHandler.updateAction(dt);
-      }
-      if (ws.phase === "gone") {
-        if (ws.rem <= 0) {
-          z.x = ws.dstX;
-          z.row = ws.dstRow;
-          z.visualRow = ws.dstRow;
-          if (Array.isArray(ws.remConds)) {
-            if (ws.remConds.some((c) => String(c || "").toLowerCase() === "gummed")) {
-              z.gumHp = 0;
-              z.gumTimer = 0;
-            }
-            if (z.activeConditions && typeof sim._h3_writeActiveCondValue === "function") {
-              for (let ci = 0; ci < ws.remConds.length; ci++) {
-                sim._h3_writeActiveCondValue(z.activeConditions, String(ws.remConds[ci] || "").toLowerCase(), 0);
-              }
-            }
-          }
-          const dstFootY = LAWN_Y + (clamp(ws.dstRow, 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H;
-          sim.splats.push({
-            pam: ws.portPam || "POPANIM_EFFECTS_ZMECH_PORT_FX",
-            clip: "animation_end",
-            x: z.x,
-            y: dstFootY - 40.0 * (CELL_H / 76.0),
-            scale: 1.0,
-            elapsed: 0,
-            dur: Math.max(0.75, ws.warpInDur || 1.0),
-          });
-          if (z._b06TeleportHandler && typeof z._b06TeleportHandler.endAction === "function") {
-            z._b06TeleportHandler.endAction();
-            z._b06TeleportHandler = null;
-          }
-          ws.phase = "warp_in";
-          ws.dur = Math.max(0.35, ws.warpInDur || 1.0);
-          ws.rem = ws.dur;
-        } else {
-          continue;
-        }
-      } else {
-        if (ws.rem <= 0) z._warpState = null;
-      }
     }
     // ZombieDarkJuggler::vfunc_29 (0xaf703c) & ZombieDarkJuggler::vfunc_207 (0xaf6874): step C++ juggle states (spin / spin_walk / spindown) and launch queued projectiles
     if ((z.isJester || hasExact(zChain, "ZombieDarkJuggler")) && !(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn && z.cppIsCoreClass("ZombieDarkJuggler")) && typeof z.cppStepDefaultRuntime === "function") {

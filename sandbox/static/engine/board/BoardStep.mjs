@@ -5,6 +5,7 @@
  */
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { stepDeferredActions } from "./DeferredActions.mjs";
 import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
@@ -77,20 +78,9 @@ export function stepBoard(sim, dt) {
     }
   }
 
-  for (let i = sim.pendingAmbushActions.length - 1; i >= 0; i--) {
-    const pa = sim.pendingAmbushActions[i];
-    pa.rem -= dt;
-    pa.elapsed = (pa.elapsed || 0) + dt;
-    if (pa.rem <= 0) {
-      sim.pendingAmbushActions.splice(i, 1);
-      sim.m_waveSpawnIdx = pa.waveIdx ?? -1;
-      const queued = sim.pendingAmbushActions.length;
-      if (pa.fn) pa.fn();
-      // follow-up spawns a wave action queues stay with its wave
-      for (let j = queued; j < sim.pendingAmbushActions.length; j++) sim.pendingAmbushActions[j].waveIdx = pa.waveIdx;
-    }
-  }
   sim.m_waveSpawn = false;
+  sim.m_waveSpawnIdx = -1;
+  stepDeferredActions(sim, dt);
 
   if (typeof sim._h2_ensureTickSubsystems === "function") {
     sim._h2_ensureTickSubsystems();

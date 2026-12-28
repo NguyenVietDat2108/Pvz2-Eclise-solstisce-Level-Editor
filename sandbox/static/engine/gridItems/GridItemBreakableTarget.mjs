@@ -149,10 +149,8 @@ export class GridItemBreakableTarget extends GridItemAnimation {
         _triggerDeathOrBreakAnim(this, board, props);
       }
     }
-    if (amount > 0) {
-      this.hp = Math.max(0, curHp - Number(info.amount || 0));
-      this.onDamaged(info, board);
-    }
+    // 0x132a720 forwards the copied DamageInfo to the base damage method.
+    // The base subtracts HP and notifies onDamaged; never apply the same hit twice.
     if (typeof super.applyDamage === "function") {
       return super.applyDamage(info, board);
     }

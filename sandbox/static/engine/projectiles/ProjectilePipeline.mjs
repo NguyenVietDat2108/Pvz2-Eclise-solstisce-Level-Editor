@@ -11,6 +11,7 @@ import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../
 import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../zombies/ConditionsSystem.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
+import { layPoisonTrailCell } from "../gridItems/GridItemEffects.mjs";
 import { SEGMENT_HIT_TOP_BU } from "../gridItems/ProtectorShieldSystem.mjs";
 import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../plants/PlantAbilitiesSystem.mjs";
 import { tombGraveTileOk } from "../zombies/ZombieSpecialsSystem.mjs";
@@ -19,6 +20,33 @@ import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collect
 import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
+
+function projectileDamageSource(sim, pr) {
+  const attacker = pr.ownerPlant ?? pr.instigator ?? null;
+  const sourceTags = pr.sourceTags ?? pr.plantFamilies ?? attacker?.families;
+  const ownerPiercing = attacker?.masteryResistancePiercing ?? attacker?.props?.MasteryResistancePiercing
+    ?? (attacker ? getPlantTierProps(sim, attacker)?.MasteryResistancePiercing : undefined);
+  const override = Number(pr.resistancePiercing ?? pr.resistancePiercingOverride);
+  const resistancePiercing = Number.isFinite(override) && override >= 0 ? override : ownerPiercing;
+  return { attacker, sourceTags, resistancePiercing };
+}
+
+// Projectile::vfunc_51 @ 0xca2dc8 -> sub_86f340 tests the target's collision
+// rect. For same-lane straight shots use its true horizontal bounds and the
+// shot's signed collision offsets, rather than an arbitrary +/-26 screen px.
+// Diagonal / shield / lob height geometry needs a separate native trace.
+export function sweptStraightProjectileGridHit(sim, pr, grid, prevX) {
+  const rect = grid.getCollisionRect?.(sim);
+  const shot = pr.collisionRect || pr.collisionRectBoard;
+  if (!rect || !shot || !Number.isFinite(Number(shot.mX)) || !Number.isFinite(Number(shot.mWidth))) return null;
+  const width = Number(shot.mWidth);
+  if (!(rect.mWidth > 0) || !(rect.mHeight > 0) || !(width > 0)) return false;
+  const x0 = sim._screenToBoardX(prevX);
+  const x1 = sim._screenToBoardX(pr.x);
+  const left = Math.min(x0, x1) + Number(shot.mX);
+  const right = Math.max(x0, x1) + Number(shot.mX) + width;
+  return left < rect.mX + rect.mWidth && right > rect.mX;
+}
 
 // BouncingAndRollingProjectile::vfunc_35 (0xca859c), used by BowlingBulbProjectile: the first hit turns the bulb to
 // +/- BounceAngle off the lane, every later hit reverses its vertical direction, the top and bottom rows always turn
@@ -184,7 +212,8 @@ export function hydrateProjectileRuntime(sim, pr, caches) {
   pr.projFields = fields;
   if (!pr.projObjClass) pr.projObjClass = (rec && rec.objclass) || (pr.projSpecRef && pr.projSpecRef.objclass) || "";
   if (typeof fields.ClassName === "string" && fields.ClassName.length > 0) {
-    pr.projClassName = fields.ClassName.endsWith("Projectile") ? fields.ClassName : "Projectile";
+    pr.projClassName = fields.ClassName.endsWith("Projectile") || fields.ClassName === "DusklobberPlantfoodProjectileBomb"
+      ? fields.ClassName : "Projectile";
   } else if (!pr.projClassName) {
     pr.projClassName = String((pr.projSpecRef && pr.projSpecRef.className) || "");
   }
@@ -344,7 +373,7 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
     return low !== "lobbed" && low !== "shooter";
   });
   const mask = parseCollisionMask(sim, pr.collisionFlags, Boolean(pr._hasExplicitCFlags));
-  const splashOpts = { damageFlags: splashFlags, condSpecs: pr.condSpecs, isSplash: true };
+  const splashOpts = { ...projectileDamageSource(sim, pr), damageFlags: splashFlags, condSpecs: pr.condSpecs, isSplash: true };
 
   for (const oz of sim.zombies) {
     if (!oz || oz === primaryZombie || oz._thymeWarp || (!pr.akeeBounce && pr.hitSet && pr.hitSet.has(oz)) || oz.hypnotized || oz.mowedDown || oz.isUnderDancerPiano || oz.hp <= 0) {
@@ -637,6 +666,13 @@ export function stepProjectiles(sim, dt, caches) {
     if (!pr) continue;
     hydrateProjectileRuntime(sim, pr, caches);
     const pFields = pr.projFields || {};
+    if (pr.projObjClass === "PoisonPeashooterPlantFoodProjectileProps" || pr.projClassName === "PlantPoisonPeashooterPlantFoodProjectile") {
+      // Native handleVirtualRealObjectStepVariant17 calls the poison-tile helper
+      // before base motion. ProjectilePropertySheet +0x170 is CollisionRect.mX.
+      const col = Math.floor((sim._screenToBoardX(pr.x) + Number(pFields.CollisionRect?.mX ?? pr.collisionRectBoard?.mX ?? 0) - 200) / 64);
+      const row = Math.floor((Number(pr.groundY ?? pr.y) - LAWN_Y) / CELL_H);
+      if (col >= 0 && col < COLS && row >= 0 && row < ROWS) layPoisonTrailCell(sim, pr, col, row);
+    }
 
     pr.age = (pr.age || 0) + dt;
     pr.rot = (pr.rot || 0) + (pr.spin || pr.angularVelocity || 0) * dt;
@@ -2061,7 +2097,8 @@ export function stepProjectiles(sim, dt, caches) {
             : projHalfW;
           const minSegXG = Math.min(prevX, pr.x) + Math.min(0, crLeftPx) - 26;
           const maxSegXG = Math.max(prevX, pr.x) + Math.max(0, crRightPx) + 26;
-          hitGrid = gx >= minSegXG && gx <= maxSegXG;
+          const rectHit = !isShieldSegment && !pr.lob ? sweptStraightProjectileGridHit(sim, pr, g, prevX) : null;
+          hitGrid = rectHit ?? (gx >= minSegXG && gx <= maxSegXG);
         }
         const shotHeightBu = pr.lob && pr._true3DLob ? Number(pr.boardZ || 0) : Number(pr.zHeight || 0) / bpxY;
         const lobLowEnoughForGrid = isShieldSegment
@@ -2520,7 +2557,7 @@ export function stepProjectiles(sim, dt, caches) {
             if (typeof pr.onGroundOrTargetImpact === "function") pr.onGroundOrTargetImpact(z, sim);
           }
 
-          const prDmgOpts = { damageFlags: baseFlags, condSpecs: pr.condSpecs };
+          const prDmgOpts = { ...projectileDamageSource(sim, pr), damageFlags: baseFlags, condSpecs: pr.condSpecs };
           if (!blockedByShovel) {
             if (pr.citronPfOrb || pr.projObjClass === "GiantPlasmaProjectileProps" || pr.projClassName === "GiantPlasmaProjectile") {
               if (!pr.projClassName) pr.projClassName = "GiantPlasmaProjectile";
@@ -2552,7 +2589,7 @@ export function stepProjectiles(sim, dt, caches) {
                 hasExact(zChain, "ZombiePiano")
               );
               if (isUntossableZ) {
-                sim._damageZombie(z, effectiveDmg, true, pr.conds, false, { damageFlags: ["lightning", "bypass_shield"], condSpecs: pr.condSpecs });
+                sim._damageZombie(z, effectiveDmg, true, pr.conds, false, { ...projectileDamageSource(sim, pr), damageFlags: ["lightning", "bypass_shield"], condSpecs: pr.condSpecs });
                 sim._getPam("popanim", "POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT");
                 sim.splats.push({ pam: "POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT", clip: "animation", x: z.x, y: hitImpactY, scale: 1.0, elapsed: 0, dur: 0.65 });
                 pr._citronOrbExploded = true;
@@ -2591,9 +2628,9 @@ export function stepProjectiles(sim, dt, caches) {
             } else if (effectiveDmg > 0 || (pr.condSpecs && pr.condSpecs.length > 0) || (pr.conds && pr.conds.length > 0)) {
               sim._damageZombie(z, effectiveDmg, pr.pierce || pr.lob, pr.conds, pr.fire, prDmgOpts);
               if (pr.projClassName === "StunionGasProjectile") {
-                sim._applyZombieCondition(z, pr.overrideStunCond || "stun", pr.stunDur || 20.0, { stunGasFx: true });
+                sim._applyZombieCondition(z, pr.overrideStunCond || "stun", pr.stunDur || 20.0, { ...projectileDamageSource(sim, pr), stunGasFx: true });
                 if ((pr.stunionPoisonDps || 0) > 0) {
-                  sim._applyZombieCondition(z, "poisoned", pr.stunDur || 20.0, { poisonDps: pr.stunionPoisonDps });
+                  sim._applyZombieCondition(z, "poisoned", pr.stunDur || 20.0, { ...projectileDamageSource(sim, pr), poisonDps: pr.stunionPoisonDps });
                 }
               }
             }
@@ -2610,12 +2647,14 @@ export function stepProjectiles(sim, dt, caches) {
             sim._applyZombieCondition(z, "poisoned", pDur);
             sim._applyZombieCondition(z, "stalled", pDur);
           } else if (!blockedByShovel && (pr.projObjClass === "PoisonPeashooterPlantFoodProjectileProps" || pr.projClassName === "PlantPoisonPeashooterPlantFoodProjectile")) {
-            const pfDur = Math.max(1.0, Number(pFields.PoisonAndSlowDuration || 5.0));
-            const pfDps = Math.max(20, Number(pFields.PoisonDPS || 100));
-            const kbBoard = Number(pFields.KnockBackDistance || 10);
-            z.poisonDpsOverride = Math.max(z.poisonDpsOverride || 0, pfDps);
-            sim._applyZombieCondition(z, "poisoned", pfDur);
-            sim._applyZombieCondition(z, "stalled", pfDur);
+            const pfDur = Number(pFields.PoisonAndSlowDuration ?? 0);
+            const pfDps = Number(pFields.PoisonDPS ?? 0);
+            const kbBoard = Number(pFields.KnockBackDistance ?? 0);
+            const opts = {attacker:pr.ownerPlant, resistancePiercing:pr.resistancePiercing ?? 0};
+            if (pfDps > (z.poisonTimer > 0 ? Number(z.poisonDpsOverride || 0) : 0)) {
+              sim._applyZombieCondition(z, "poisoned", pfDur, { ...opts, additionalDataValue: pfDps, poisonDps:pfDps });
+            }
+            sim._applyZombieCondition(z, "stackableslow", pfDur, { ...opts, additionalDataValue: 1-Number(pFields.SpeedPercentDecrease ?? 0)/100 });
             if (kbBoard > 0 && !(z.isStiltwalker && !z.stiltsLost)) {
               z.x += kbBoard * BOARD_TO_PX;
             }
@@ -3255,7 +3294,10 @@ export function stepProjectiles(sim, dt, caches) {
     const outRight = Math.max(sim.canvas.width + 640, maxCullScreenX + 560);
     const cullLeft = pr.x < outLeft && (pr.vx || 0) <= 0;
     const cullRight = pr.x > outRight && (pr.vx || 0) >= 0;
-    if (consumed || cullLeft || cullRight || pr.groundY < -160 || pr.groundY > sim.canvas.height + 160) {
+    // The flower bomb is intentionally spawned above the board and flies back
+    // to its linked flower; do not cull it while its planned flight is active.
+    const enteringDusk = pr._duskFlowerBomb && pr.age < pr.flightTime;
+    if (consumed || cullLeft || cullRight || (!enteringDusk && (pr.groundY < -160 || pr.groundY > sim.canvas.height + 160))) {
       if (consumed) {
         execSnowieProjectileActions(sim, pr, "Destroy", null, "");
       }

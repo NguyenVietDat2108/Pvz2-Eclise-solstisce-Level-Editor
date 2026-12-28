@@ -9,6 +9,7 @@
  *   - helper sub_c4987c -> libSnowie sub_9d9b0 @ 0x9d9b0 (attaches POPANIM_EFFECTS_ZOMBIE_SUN_EFFECT on condition 71)
  */
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
+import { NATIVE_ACTION_PHASES, nativeActionPhaseId } from "../zombieActions/ZombieActionPicker.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 const FLT_MAX = 3.4028235e38;
@@ -35,27 +36,16 @@ function getCurrentTime(board, entity) {
 
 function readGeneralPhase(entity) {
   if (!entity) return 0;
+  const phase = nativeActionPhaseId(entity.actionPhase);
+  if (entity.actionPhase != null && phase != null) return phase;
   if (Number.isFinite(Number(entity._generalPhaseId))) return Number(entity._generalPhaseId);
-  if (Number.isFinite(Number(entity.generalPhase))) return Number(entity.generalPhase);
   return 1;
 }
 
 function setGeneralPhase(entity, nextPhase, board) {
   if (!entity) return;
   entity._generalPhaseId = nextPhase;
-  entity.generalPhase = nextPhase;
-  const phaseNames = {
-    1: "Entering",
-    2: "Attacking",
-    3: "Stunned",
-    4: "Exiting",
-    5: "Dying",
-    6: "Dead",
-    7: "Exited",
-  };
-  if (phaseNames[nextPhase]) {
-    entity.actionPhase = phaseNames[nextPhase];
-  }
+  if (NATIVE_ACTION_PHASES[nextPhase] !== undefined) entity.actionPhase = NATIVE_ACTION_PHASES[nextPhase];
   if (typeof entity.onGeneralPhaseChanged === "function") {
     entity.onGeneralPhaseChanged(nextPhase, board);
   }
@@ -317,7 +307,6 @@ export class ZombieGeneralBase extends ZombieWithActions {
       super.setupFromProps(board);
     }
     this._generalPhaseId = 1;
-    this.generalPhase = 1;
     this._pendingStateId = 18;
     this._lifetimeDeadline = -FLT_MAX;
     this.skipHeadDropState = true;

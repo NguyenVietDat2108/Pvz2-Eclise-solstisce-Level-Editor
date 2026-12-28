@@ -49,6 +49,8 @@ function cppCopyDamageInfo(info) {
     attacker: src.attacker ?? null,
     conditions: Array.isArray(src.conditions) ? src.conditions.slice() : [],
     splashRadiusBoard: Number(src.splashRadiusBoard) || 0,
+    sourceTags: src.sourceTags,
+    resistancePiercing: src.resistancePiercing,
   });
   for (const key of Object.keys(src)) if (!(key in copy)) copy[key] = src[key];
   return copy;
@@ -740,40 +742,80 @@ export class Zombie extends BoardEntity {
 
   cppAdvanceAnim(dt) {
     const a = this._cppAnim;
-    if (!a) return;
+    const step = Number(dt);
+    if (!a || a.done || !Number.isFinite(step) || step < 0) return;
     const api = window.SolsticeAnimRig;
     const pam = this.cppPam();
-    const clipObj = api && pam ? api.resolveClip(pam, a.clip) : null;
-    const fps = (clipObj && clipObj.fps) || (pam && pam.fps) || 30;
-    const dur = api && pam ? api.getClipDuration(pam, a.clip, 0) : 0;
-    const prev = a.t;
-    let next = prev + dt;
-    if (clipObj && Array.isArray(clipObj.events)) {
-      for (const ev of clipObj.events) {
-        const d = decodePamEvent(ev, fps);
-        if (!d || !d.cmd) continue;
-        const key = d.frame + ":" + d.cmd + ":" + d.arg;
-        if (a.fired.has(key) || prev > d.t + 1e-6 || next < d.t - 1e-6) continue;
-        a.fired.add(key);
-        // PlaySample is played by the renderer for the drawn clip (BoardRender _h5_stepPamPlaySampleEvents)
+    // resolveClip deliberately has *render* fallbacks. An unresolved gameplay label must
+    // not dispatch another clip's commands or complete the native state transition at
+    // that clip's stop frame. Wait for the asset and expose an unresolved-label marker.
+    if (!api || !pam || !api.hasClip(pam, a.clip)) {
+      a.unresolvedClip = a.clip;
+      return;
+    }
+    delete a.unresolvedClip;
+    const clipObj = api.resolveClip(pam, a.clip);
+    const fps = clipObj.fps || pam.fps || 30;
+    const looping = a.mode === "loop";
+    const dur = api.getClipDuration(pam, a.clip, 0, { oneShot: !looping });
+    if (!Number.isFinite(dur) || dur < 0) return;
+    // Preserve command order (including distinct commands on the same frame). The
+    // event index identifies each native PAM command, not its display text.
+    if (a.eventClip !== clipObj) {
+      a.eventClip = clipObj;
+      a.timeline = (Array.isArray(clipObj.events) ? clipObj.events : []).map((ev, i) => ({ ...decodePamEvent(ev, fps), i }))
+        .filter(d => d.cmd && Number.isFinite(d.t)).sort((x, y) => x.t - y.t || x.i - y.i);
+    }
+    const updateTime = (time) => {
+      a.t = time;
+      const rig = this.m_animRig;
+      if (rig && rig.m_curClip === a.clip && rig.m_authoritative) rig.m_curTime = time;
+    };
+    const dispatch = (from, to) => {
+      for (const d of a.timeline) {
+        if (a.fired.has(d.i) || from > d.t + 1e-6 || to < d.t - 1e-6) continue;
+        a.fired.add(d.i);
+        updateTime(Math.min(to, Math.max(from, d.t)));
+        // PlaySample is played by the renderer (BoardRender _h5_stepPamPlaySampleEvents).
         if (d.cmd !== "PlaySample") this.cppCall(ZOMBIE_SLOT.onPopAnimEvent, d.cmd, d.arg, d.frame);
+        // A command can start a different action/rig or stop this clip. Never deliver
+        // commands from the old timeline or its onDone into the replacement state.
+        if (this._cppAnim !== a) return false;
+      }
+      updateTime(to);
+      return true;
+    };
+    const start = Math.min(dur, Math.max(0, a.t));
+    if (!looping || dur === 0) {
+      const next = Math.min(dur, start + step);
+      if (!dispatch(start, next)) return;
+      // Sexy::PopAnim reaches the one-shot stop frame at (nFrames - 1)/fps.
+      // A single-frame one-shot has duration 0 and still completes exactly once.
+      if (!looping && next >= dur) {
+        a.done = true;
+        if (typeof a.onDone === "function") a.onDone.call(this);
+      }
+      return;
+    }
+    let position = start, remaining = step;
+    // Walk each crossed cycle, then the wrapped interval. This is equivalent to
+    // stepping every crossed frame; a large dt cannot skip a spawn/attack command.
+    for (;;) {
+      const span = dur - position;
+      if (remaining < span) {
+        dispatch(position, position + remaining);
+        return;
+      }
+      if (!dispatch(position, dur)) return;
+      remaining -= span;
+      a.fired.clear();
+      position = 0;
+      updateTime(0);
+      if (remaining === 0) {
+        dispatch(0, 0);
+        return;
       }
     }
-    if (dur > 0 && next >= dur) {
-      if (a.mode === "loop") {
-        next %= dur;
-        a.fired.clear();
-      } else {
-        next = dur;
-        if (!a.done) {
-          a.done = true;
-          if (typeof a.onDone === "function") a.onDone.call(this);
-        }
-      }
-    }
-    a.t = next;
-    const rig = this.m_animRig;
-    if (rig && rig.m_curClip === a.clip && rig.m_authoritative) rig.m_curTime = next;
   }
 
   // Zombie::vfunc_29 (0xc3d7a0) per-frame part that runs the current state's update delegate. Base walk / eat stay
@@ -981,9 +1023,9 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_88 @ 0xc4de78 (GetAttackRect): the board's port of this function
-  getAttackRect() {
-    const b = this.m_board;
-    return b && typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
+  getAttackRect(board = null) {
+    const b = board || this.m_board;
+    return b && typeof b._baseGetZombieAttackRectBoard === "function" ? b._baseGetZombieAttackRectBoard(this) : null;
   }
 
   // Zombie::vfunc_93 @ 0xc5677c: false while m_zombieFlags bit 18 is set or condition 31, 34 or 60 is active;
@@ -2207,7 +2249,7 @@ export class Zombie extends BoardEntity {
   // sub_c431bc @ 0xc431bc: each condition the blow carries (its list at +0x18: id, duration, data) is applied
   // through the checked path sub_c43614 @ 0xc43614 (immunities, resistances). In the sandbox that path is the
   // board's _applyZombieCondition. The source tags (the attacker's, sub_c434dc @ 0xc434dc, or the blow's own list
-  // at +0x60) choose the resistance; the sandbox has no per-source resistance yet.
+  // at +0x60) choose the resistance; preserve both through the board bridge.
   cppApplyDamageConditions(info) {
     const list = info && Array.isArray(info.conditions) ? info.conditions : [];
     const board = this.m_board;
@@ -2218,7 +2260,10 @@ export class Zombie extends BoardEntity {
       const duration = Number(c.duration ?? c.dur ?? 0);
       if (id == null || !(duration > 0)) continue;
       const data = c.data ?? c.additionalDataValue;
-      board._applyZombieCondition(this, id, duration, data == null ? null : { additionalDataValue: Number(data) });
+      board._applyZombieCondition(this, id, duration, {
+        attacker: info.attacker, sourceTags: info.sourceTags, resistancePiercing: info.resistancePiercing,
+        additionalDataValue: data == null ? undefined : Number(data),
+      });
     }
   }
 
@@ -2741,7 +2786,7 @@ export class Zombie extends BoardEntity {
       ? info.sourceTags
       : plant && Array.isArray(plant.families) ? plant.families : [];
     const piercing = plant
-      ? Number(plant.masteryResistancePiercing ?? plant.props?.MasteryResistancePiercing ?? 0) || 0
+      ? Number(plant.masteryResistancePiercing ?? plant.props?.MasteryResistancePiercing ?? info?.resistancePiercing ?? 0) || 0
       : Number(info && info.resistancePiercing) || 0;
     let factor = 1;
     for (const entry of this.cppMatchingFamilyResistances(tags)) factor *= Number(entry.DamageResistance ?? 1);

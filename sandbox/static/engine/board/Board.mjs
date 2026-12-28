@@ -52,6 +52,7 @@ function installViewOrigin(ctx) {
   ctx._viewOriginInstalled = true;
 }
 
+const dispatchingAttackRects = new WeakSet();
 let _installBoard_done = false;
 export function installBoard() {
   if (_installBoard_done) return;
@@ -797,37 +798,44 @@ export function installBoard() {
       return { mX, mY, mWidth: rawW, mHeight: Math.max(0, mHeight) };
     }
 
-    // Exact Zombie::vfunc_88 @ 0xc4de78 (AttackRect + m_facing sign)
+    // The board query must dispatch Zombie::vfunc_88 to the actual class, including
+    // Swashbuckler, LostPilot and Surfer. The guard supports old overrides that
+    // ask the board for the base rectangle rather than calling super.
     _getZombieAttackRectBoard(z) {
+      if (!z) return { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
+      if (!dispatchingAttackRects.has(z) && typeof z.getAttackRect === "function") {
+        dispatchingAttackRects.add(z);
+        try {
+          const rect = z.getAttackRect(this);
+          if (rect) return rect;
+        } finally {
+          dispatchingAttackRects.delete(z);
+        }
+      }
+      return this._baseGetZombieAttackRectBoard(z);
+    }
+
+    // Exact base Zombie::vfunc_88 @ 0xc4de78 (AttackRect + m_facing sign).
+    // Class-specific offsets belong to their overrides, not to the base.
+    _baseGetZombieAttackRectBoard(z) {
       if (!z) return { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
       const posX = this._screenToBoardX(z.x);
       const visRow = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
       const posY = 222.0 + visRow * 76.0;
       const posZ = Number(z.zHeightBoard || 0);
-      let ar = z.attackRect;
-      let extraOffX = 0;
-      if (z.isExcavator && typeof z.getAttackRect === "function") {
-        return z.getAttackRect(this);
-      }
+      const ar = z.attackRect;
       const rawW = ar && ar.mWidth !== undefined ? (Number(ar.mWidth) | 0) : 50;
       const rawH = ar && ar.mHeight !== undefined ? (Number(ar.mHeight) | 0) : 125;
-      const rawMx = (ar && ar.mX !== undefined ? Number(ar.mX) : 10) + extraOffX;
+      const rawMx = ar && ar.mX !== undefined ? Number(ar.mX) : 10;
       const rawMy = ar && ar.mY !== undefined ? Number(ar.mY) : 10;
       if (rawW <= 0 || rawH <= 0 || Math.abs(rawMx) >= 50000) {
         return { mX: Math.trunc(posX + rawMx), mY: Math.trunc(posY + rawMy), mWidth: 0, mHeight: 0 };
       }
       const halfW = (rawW >= 0 ? rawW : (rawW + 1)) >> 1;
       const s2 = z.walkingRight ? -1.0 : 1.0;
-      // ZombieExplorer::vfunc_88 (0xb1d7f0): delegate to ZombieExplorer.getAttackRect for lit torch shift ("torch_end_lit" minus "zombie_expl_foot_inner_heel", clamped to -MaxTorchReach)
-      if (!z._inExplorerAttackRect && z.isTorch && typeof z.getAttackRect === "function") {
-        return z.getAttackRect(this);
-      }
-      const torchShift = (z.isTorch && !z.torchOut) ? this._h1_explorerTorchShiftBoard(z) : 0;
-      const mX = Math.trunc((posX - halfW) + s2 * (rawMx + torchShift));
-      const hangOffY = (z.parachutePhase === "hang") ? Number(z.hangingAttackRectOffsetY ?? -30) : 0;
-      const mY = Math.trunc(((posY - posZ) - rawH) + rawMy - hangOffY);
-      const mHeight = Math.max(rawH, rawH + Math.max(0, -hangOffY));
-      return { mX, mY, mWidth: rawW, mHeight };
+      const mX = Math.trunc((posX - halfW) + s2 * rawMx);
+      const mY = Math.trunc(((posY - posZ) - rawH) + rawMy);
+      return { mX, mY, mWidth: rawW, mHeight: rawH };
     }
 
     // Torch end x minus heel x of the explorer's current frame in board units (negative = in front), clamped to

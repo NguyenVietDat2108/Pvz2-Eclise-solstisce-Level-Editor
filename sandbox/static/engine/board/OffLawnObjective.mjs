@@ -14,6 +14,9 @@
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
+import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
+import { sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { resolveGridItemClass } from "../gridItems/GridItemRegistry.mjs";
 
 const COL0 = 200; // board units of the lawn's top-left corner and of one cell
 const ROW0 = 160;
@@ -24,7 +27,18 @@ const MONEY_STAT = "MagnifyingGrass_SunMoneyPerShot";
 
 const low = (s) => String(s || "").toLowerCase();
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
-const first = (range) => (range && typeof range === "object" ? num(range.Min ?? range.Max) : num(range));
+// Off-lawn entries are not in the board's typed array. Query the class's
+// ported vfunc_20 without promoting/initializing the hidden object (which
+// could register listeners or other runtime effects).
+function offLawnGridRect(sim, item) {
+  if (typeof item.getCollisionRect === "function") return item.getCollisionRect(sim);
+  const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
+  return ctor.prototype.getCollisionRect.call(item, sim);
+}
+
+function positiveRect(rect) {
+  return rect && rect.mWidth > 0 && rect.mHeight > 0;
+}
 
 function screenOf(bx, by) {
   const { LAWN_X, LAWN_Y, CELL_H, BOARD_TO_PX } = syncSharedViewport();
@@ -145,30 +159,52 @@ export function stepOffLawnObjective(sim, dt) {
     launch(sim, s.projectile, s.from);
   }
   const shots = sim.offLawnShots || [];
+  if (!(dt > 0) || shots.length === 0) return;
+  // Projectile::initializeTrajectory / vfunc_40: same dt and half-acceleration
+  // integration factor as the ordinary ProjectilePipeline. All positions and
+  // velocities here remain in native board units, including off-board cells.
+  const halfAcc = ensureUpdateCaches(sim).board.halfAccelFactor;
   for (let i = shots.length - 1; i >= 0; i--) {
     const shot = shots[i];
-    shot.z += shot.vz * dt;
-    if (shot.z > 0) continue;
+    shot.x += shot.vx * dt + halfAcc * shot.ax * dt * dt;
+    shot.y += shot.vy * dt + halfAcc * shot.ay * dt * dt;
+    shot.z += shot.vz * dt + halfAcc * shot.az * dt * dt;
+    shot.vx += shot.ax * dt;
+    shot.vy += shot.ay * dt;
+    shot.vz += shot.az * dt;
+    if (shot.z > 0 || shot.vz > 0) {
+      // This helper owns landing effects only. An ascending shot with no
+      // remaining downward acceleration cannot land and need not be retained.
+      if (shot.vz >= 0 && shot.az >= 0) shots.splice(i, 1);
+      continue;
+    }
+    shot.z = 0;
     shots.splice(i, 1);
     land(sim, shot);
   }
 }
 
-// a flying trap shot whose CollisionFlags name "griditems" meets the hit rects of the hidden items of its row
-// (GridItem::vfunc_20 0x806550: x = col * 64 + 200 + HitRectOffsetX, width 64 + HitRectOffsetWidth)
+// A flying trap shot whose CollisionFlags name "griditems" meets the hit rects
+// of the hidden items of its row. Ordinary shots are stepped after this helper,
+// so remember their previous observed position for the next frame's sweep.
+// Projectile collision uses previous/current projected bounds (see vfunc_51).
+const trapShotLastX = new WeakMap();
 function hitByTrapShots(sim) {
   const list = sim.projectiles || [];
-  if (!(sim.offLawnItems || []).length) return;
   for (let i = list.length - 1; i >= 0; i--) {
     const pr = list[i];
     if (!pr || !pr.trapShot || !(pr.collisionFlags || []).includes("griditems")) continue;
-    const box = pr.collisionRectBoard || { mX: -15, mWidth: 30 };
-    const x = sim._screenToBoardX(pr.x) + num(box.mX);
-    for (const entry of [...sim.offLawnItems]) {
+    const box = pr.collisionRectBoard || pr.collisionRect || { mX: -15, mWidth: 30 };
+    const xNow = sim._screenToBoardX(pr.x);
+    const xPrev = trapShotLastX.get(pr) ?? (Number.isFinite(pr.startX) ? sim._screenToBoardX(pr.startX) : xNow);
+    trapShotLastX.set(pr, xNow);
+    const left = Math.min(xNow, xPrev) + num(box.mX);
+    const right = Math.max(xNow, xPrev) + num(box.mX) + num(box.mWidth);
+    for (const entry of [...(sim.offLawnItems || [])]) {
       const { meta, item } = entry;
       if (!meta.destructible || !(item.hp > 0) || item.row !== pr.row) continue;
-      const x0 = COL0 + item.col * CELL_X + num(item.props.HitRectOffsetX);
-      if (x + num(box.mWidth) <= x0 || x >= x0 + CELL_X + num(item.props.HitRectOffsetWidth)) continue;
+      const rect = offLawnGridRect(sim, item);
+      if (!positiveRect(rect) || !(num(box.mWidth) > 0) || right <= rect.mX || left >= rect.mX + rect.mWidth) continue;
       if (pr.hitSet && pr.hitSet.has(item)) continue;
       if (pr.hitSet) pr.hitSet.add(item);
       hurt(sim, entry, num(pr.dmg));
@@ -182,10 +218,16 @@ function hitByTrapShots(sim) {
 
 function launch(sim, projectile, from) {
   const def = sim._h3_resolveProjectileDef(projectile);
-  const velocity = (def && def.getField("InitialVelocity")) || [];
-  const vz = first(velocity[2]);
-  if (!def || vz >= 0) return; // it never comes down on an item
-  sim.offLawnShots.push({ def, x: from.x, y: from.y, z: from.z, vz });
+  if (!def) return;
+  const velocity = def.getField("InitialVelocity") || [];
+  const acceleration = def.getField("InitialAcceleration") || [];
+  // Use the same range sampler as ordinary grid trap projectile creation.
+  // libPVZ2 initializes a full velocity and acceleration vector, not just z.
+  const sample = (v) => typeof sim._r4_sampleGridRange === "function" ? sim._r4_sampleGridRange(v, 0) : sampleRangeVal(v, 0);
+  const vx = sample(velocity[0]), vy = sample(velocity[1]), vz = sample(velocity[2]);
+  const ax = sample(acceleration[0]), ay = sample(acceleration[1]), az = sample(acceleration[2]);
+  if (vz >= 0 && az >= 0) return; // no landing trajectory in this helper
+  sim.offLawnShots.push({ def, x: from.x, y: from.y, z: from.z, vx, vy, vz, ax, ay, az });
 }
 
 function land(sim, shot) {
@@ -215,11 +257,14 @@ function land(sim, shot) {
   for (const entry of [...sim.offLawnItems]) {
     const { meta, item } = entry;
     if (!meta.destructible || !(item.hp > 0)) continue;
-    const x = COL0 + item.col * CELL_X + num(item.props.HitRectOffsetX);
-    const w = CELL_X + num(item.props.HitRectOffsetWidth);
+    const rect = offLawnGridRect(sim, item);
+    const covered = positiveRect(rect) && num(box.mWidth) > 0 && num(box.mHeight) > 0 &&
+      left < rect.mX + rect.mWidth && left + num(box.mWidth) > rect.mX &&
+      top < rect.mY + rect.mHeight && top + num(box.mHeight) > rect.mY;
     const y = ROW0 + item.row * CELL_Y;
-    const covered = left < x + w && left + num(box.mWidth) > x && top < y + CELL_Y && top + num(box.mHeight) > y;
-    // SplashRadius is in cells; the statues' own rectangles are moved away so that only the splash reaches them
+    // Preserve the existing meter splash selection by nominal cell. Its actual
+    // shifted/negative-width rects intentionally cannot take direct hits.
+    // The native splash query for these special off-board targets is unverified.
     const dx = (COL0 + (item.col + 0.5) * CELL_X - shot.x) / CELL_X;
     const dy = (y + FOOT_Y - shot.y) / CELL_Y;
     const splashed = radius > 0 && Math.hypot(dx, dy) <= radius;

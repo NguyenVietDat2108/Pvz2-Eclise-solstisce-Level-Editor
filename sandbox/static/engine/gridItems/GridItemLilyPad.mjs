@@ -267,14 +267,9 @@ export class GridItemLilyPad extends GridItemAnimation {
   // GridItemLilyPad::vfunc_62 @ 0xdef294
   onDamaged(damageInfo, board) {
     // Triggers hit flash timer (0.25f) via vfunc_64(0.25f)
-    const amount = Number.isFinite(damageInfo?.amount) ? damageInfo.amount : 0;
+    // The base applyDamage already changed HP; vfunc62 only flashes.
+    // vfunc63 is dispatched by the common destruction path.
     this.hitFlashTimer = LILYPAD_HIT_FLASH_DURATION;
-    if (amount > 0 && Number.isFinite(this.hp)) {
-      this.hp = Math.max(0, this.hp - amount);
-    }
-    if (damageInfo?.flags === DamageFlags.INSTANT || (this.hp === 0 && amount > 0)) {
-      this.onDestroyed(board);
-    }
     return this.hitFlashTimer;
   }
 

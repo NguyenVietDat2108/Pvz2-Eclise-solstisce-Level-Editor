@@ -5,6 +5,7 @@
  * Binary VTable: 0x23f9f58 (210 virtual slots)
  * Bound Solstice Entities: barrel_air, bomb_spawner_container, rascal_imp_spawner_container, potionpool_setup_container, tutorial_spawner_container, tutorial_armor1_spawner_container, tutorial_armor2_spawner_container, tutorial_gargantuar_spawner_container, tutorial_imp_spawner_container, modern_newspaper_spawner_container
  */
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { Zombie } from "./Zombie.mjs";
 
 const HB_STATE_IDLE = 16; // sub_b6a0fc (0xb6a0fc): ZS_HB_BarrelIdle
@@ -382,7 +383,7 @@ export class ZombieHamsterBall extends Zombie {
       : { amount: Number(damageInfo) || 0, flags: 0 };
     const rawFlags = Number(info.flags) || 0;
     if ((rawFlags & (1 << 14)) !== 0) {
-      info.flags = rawFlags | 1;
+      info.flags = unionDamageFlags(rawFlags, 1);
     }
     this.onFatalDeath(info, b);
     return info;

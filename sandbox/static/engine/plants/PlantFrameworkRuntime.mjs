@@ -3125,25 +3125,14 @@ export function installPlantFrameworkRuntime() {
       // Native PlantAction initial selection uses [InitialMinCooldownTime,
       // CooldownTimeMax], not half of the regular interval. A newly planted
       // ordinary automatic projectile plant with explicit bounds takes that
-      // range; preplaced plants and special state machines keep their own setup.
-      if (!isPreplaced && !isInstant && !manualTargetAim && !manualTapFire && !isCitronPlant) {
+      // range, including native InitialPlantPlacer: 0x63b19c -> 0x9bb46c ->
+      // 0x9bb1e0 -> Plant init 0x126f438 -> initial reset 0x126f74c.
+      if (!isInstant && !manualTargetAim && !manualTapFire && !isCitronPlant) {
         const initialCd = sampleInitialProjectileCooldown(prof.primaryAction);
         if (initialCd !== null) {
           plant.fireTimer = initialCd;
           plant._lastFireRechargeDur = initialCd;
         }
-      }
-      if (
-        isPreplaced && (
-          this._h2_hasItem(fwChain, "PlantElectricBlueberry") ||
-          this._h2_hasItem(fwChain, "PlantCaulipower"))
-      ) {
-        const fullCd = Math.max(1.0, Number(prof.fireInterval || (this._h2_hasItem(fwChain, "PlantCaulipower") ? 9.0 : 12.0)));
-        // Retain the existing preplaced-caster behavior pending a native battle-start trace.
-        plant._lastFireRechargeDur = fullCd;
-        plant.fireTimer = this._h2_hasItem(fwChain, "PlantElectricBlueberry")
-          ? Math.min(2.70, fullCd * 0.23)
-          : Math.min(1.50, fullCd * 0.20);
       }
       if (this._h2_hasItem(fwChain, "PlantReincarnation")) {
         const wMin = Number(prof.suffixStats.WhiteCooldownMin ?? tierProps.WhiteCooldownMin ?? plant.fireIntervalMin ?? plant.fireInterval ?? 1.35);

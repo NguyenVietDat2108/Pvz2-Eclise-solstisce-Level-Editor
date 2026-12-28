@@ -11,7 +11,7 @@
 // and LaunchAcceleration (sub_af7260). Non-catchable hits fall through to BoardEntity::vfunc_43; normal walking delegates
 // to Zombie::vfunc_124.
 import { Zombie } from "./Zombie.mjs";
-import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { ZOMBIE_STATE, ZOMBIE_SLOT } from "../core/CppCores.mjs";
 
 const lowSet = (v) => new Set((Array.isArray(v) ? v : []).map((s) => String(s).toLowerCase()));
 
@@ -401,14 +401,20 @@ export class ZombieDarkJuggler extends Zombie {
   // ZombieDarkJuggler::vfunc_212 @ 0xaf7038
   exitStateJuggleStop() {}
 
-  // "onAnimationJuggleStopDone" (0xaf550c): UNVERIFIED (callback body not included in pack) - returns to normal walk/eat once spindown completes
+  // onAnimationJuggleStopDone @ 0xaf6fd0 (registered by 0xaf550c):
+  // sub_c3e204 rejects states 3..8, 14, and dead storm states; vfunc_108
+  // finds the current eat target, then enter state 2 or call vfunc_62 (walk).
   cppOnJuggleStopDone() {
-    if (this.cppState() === 18 && !this.cppJuggling()) {
-      this.cppStopAnim();
-      this.cppSyncSpinVisual(null, false);
-      this._cppMoveSpeedMult = undefined;
-      this.cppSetState(this.cppEatTarget() ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK);
-    }
+    const state = this.cppState();
+    if ((state >= 3 && state <= 8) || state === 14 || ((state | 1) === 11 && !(this.hp > 0))) return;
+    const found = this.cppCall?.(ZOMBIE_SLOT.findEatTargetAhead);
+    const target = found === undefined ? (this.findEatTargetAhead?.() ?? Zombie.prototype.findEatTargetAhead.call(this)) : found;
+    this.cppStopAnim();
+    this.cppSyncSpinVisual(null, false);
+    this._cppMoveSpeedMult = undefined;
+    if (target) this.cppSetState(ZOMBIE_STATE.EAT);
+    else if (typeof this.vfunc_62 === "function") this.vfunc_62();
+    else Zombie.prototype.enterSecondaryClassState.call(this);
   }
 
   // State 18 ("spindown") stands stationary while states 16 ("spin", biting) and 17 ("spin_walk", walking) run melee/locomotion

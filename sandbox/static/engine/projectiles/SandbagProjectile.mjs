@@ -19,29 +19,11 @@ function cppTriggerSandbagTileTrap(board, g, gm) {
   if (!board || !g || !gm || !gm.isTriggerTrap) return false;
   if ((g._trapCooldown || 0) > 0) return false;
   const gProps = gm.props || g.props || {};
-  if (gm.isProjectileTrap) {
-    g._trapCooldown = Math.max(0.1, Number(gProps.TimeBetweenTriggersInSeconds ?? 7.5));
-    if (typeof board._playSfx === "function") {
-      board._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-    }
-    if (typeof board._r4_fireGridTrapProjectile === "function") {
-      board._r4_fireGridTrapProjectile(g, gm, gProps);
-    }
-    return true;
-  }
-  if (gm.isAoeTrap) {
-    g._trapCooldown = Math.max(0.5, Number(gProps.TimeBetweenTriggersInSeconds ?? 6.0));
-    if (typeof board._playSfx === "function") {
-      board._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-    }
-    const rampUpSfx = gProps.RampUpAudioEvent || "Play_LostCity_Trap_Flame_Start";
-    if (rampUpSfx && typeof board._playSfx === "function") {
-      board._playSfx(String(rampUpSfx), g.col);
-    }
-    return true;
-  }
-  g._trapCooldown = Math.max(0.1, Number(gProps.TimeBetweenTriggersInSeconds ?? 5.0));
-  return true;
+  if (gm.isProjectileTrap) return Boolean(board._activateGridProjectileTrap?.(g,gm,gProps));
+  if (gm.isAoeTrap) return Boolean(board._activateGridRegionTrap?.(g,gProps));
+  // Other TriggerTile subclasses have their own v69/v72 behavior.
+  if (typeof g.tryActivateTriggerTile === "function") return Boolean(g.tryActivateTriggerTile(board));
+  return false;
 }
 
 export class SandbagProjectile extends Projectile {

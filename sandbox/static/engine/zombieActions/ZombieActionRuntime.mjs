@@ -2268,27 +2268,12 @@ export function installZombieActionRuntime() {
       const evs = pam._zActionEvents[sel.clip];
       if (!evs) return false;
       const wrapped = prevT >= 0 && t < prevT;
-      const baseRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
       for (let i = 0; i < evs.length; i++) {
         const et = Number(evs[i][1] || 0);
         const due = prevT < 0 ? et <= t : (wrapped ? (et > prevT || et <= t) : (et > prevT && et <= t));
         if (!due) continue;
         const name = evs[i][2];
         const args = String(evs[i][3] || "");
-        if (String(name).toLowerCase() === "set_render_layer") {
-          // libSnowie sub_40c18 (0x40c18) "set_render_layer": writes Value into the entity render layer (+0x1dc) only when
-          // OnYLocation matches the entity row (pharaoh_dot: 100000+row foreground, pharaoh_dot_back: -10000+row background)
-          const onY = /OnYLocation:\s*(-?\d+)/.exec(args);
-          const lv = /Value:\s*(-?\d+)/.exec(args);
-          if (lv && (!onY || Number(onY[1]) === baseRow)) z._pamRenderLayer = Number(lv[1]);
-          continue;
-        }
-        if (name === "spawn_zombie") {
-          const past = /PastYLocation:\s*(-?\d+)/.exec(args);
-          const before = /BeforeYLocation:\s*(-?\d+)/.exec(args);
-          if (past && !(baseRow > Number(past[1]))) continue;
-          if (before && !(baseRow < Number(before[1]))) continue;
-        }
         this._w5c_execEntityArmorActions(z, { entitiesToSpawn: [{ ActionType: name, ActionArgs: args, ActivateOn: "AnimEvent" }] }, "AnimEvent");
         if (!this.zombies.includes(z)) return true;
       }
@@ -2330,11 +2315,32 @@ export function installZombieActionRuntime() {
           );
           if (!hasSky) continue;
         }
-        const taMatch = /TimeAlive:\s*([0-9.]+)/i.exec(rawArgs);
-        if (taMatch) {
-          const minAlive = Number(taMatch[1] || 0);
-          if (!((z._aliveSec || 0) >= minAlive)) continue;
+        // libSnowie sub_3b878 @ 0x3b994..0x3bbb4 checks all command
+        // guards before dispatch; sub_ae804 floors actual board-space X/Y
+        // rather than clamping or rounding them onto an on-lawn tile.
+        const at = zombieGroundPoint(this, z);
+        const gx = Math.floor((at.x - 200) / 64);
+        const gy = Math.floor((at.y - 160) / 76);
+        const argsMap = new Map(rawArgs.split(",").map(part => {
+          const i = part.indexOf(":");
+          return i < 0 ? ["", ""] : [part.slice(0, i).trim(), part.slice(i + 1).trim()];
+        }));
+        let pass = true;
+        for (const [key, value, compare] of [
+          ["PastXLocation", gx, (a,b) => a < b], ["BeforeXLocation", gx, (a,b) => a > b], ["OnXLocation", gx, (a,b) => a === b],
+          ["PastYLocation", gy, (a,b) => a < b], ["BeforeYLocation", gy, (a,b) => a > b], ["OnYLocation", gy, (a,b) => a === b],
+          // Float comparison helper sub_404f0 @ 0x3bea0..0x3bf54:
+          // strictly less/greater, TimeAlive measures current minus birth
+          // time; PastLocation/BeforeLocation use raw board-space X.
+          ["TimeAlive", Number(z._aliveSec || 0), (a,b) => a < b],
+          ["PastLocation", at.x, (a,b) => a < b], ["BeforeLocation", at.x, (a,b) => a > b],
+        ]) {
+          const arg = argsMap.get(key);
+          if (!arg) continue;
+          const limit = key.endsWith("XLocation") || key.endsWith("YLocation") ? parseInt(arg, 10) : parseFloat(arg);
+          if (!Number.isNaN(limit) && !compare(limit, value)) { pass = false; break; }
         }
+        if (!pass) continue;
         let parsedType = "";
         let parsedTeam = "";
         let mx = 0;
@@ -2432,6 +2438,10 @@ export function installZombieActionRuntime() {
           // Add 1.5-frame tail margin so end-of-clip PAM frame events (e.g. transform on final frame) fire cleanly
           z.smashTimer = Math.max(0.45, fullClipDur + 0.05);
           z.smashElapsed = 0;
+        } else if (aType === "set_render_layer") {
+          // libSnowie sub_40c18: render-layer write after common guards.
+          const lv = parseInt(argsMap.get("Value"), 10);
+          if (!Number.isNaN(lv)) z._pamRenderLayer = lv;
         } else if (aType === "set_invisible") {
           // libSnowie sub_40c18 (0x40c18) "set_invisible" -> sub_c4c80c (0xc4c80c)(zombie, 0): sets flag 0x40000 at +0x170,
           // the entity stops being a plant target; its PopAnim keeps drawing (1-0-1_changelog.txt: Pharaoh tornadoes are no
@@ -2469,7 +2479,6 @@ export function installZombieActionRuntime() {
       const zProps = (z.obb && z.obb.props && z.obb.props.objdata) || {};
 
       // 1. ZombieConditionTracker DOTs (sub_679190 @ 0x679190: bleeding enum 4 = 7% maxHp/s; poison enums 45..47)
-      // UNVERIFIED: ZombieLNYDragonWall (0xb18ffc) libSnowie 5-lane spawner payload is not present in OBB JSON or libPVZ2.so; left uninvented per Zero-Guess Governance.
       if (this._r4_hasZombieConditionEnum(z, 4)) {
         const bleedDot = 0.07 * Math.max(1, z.maxHp || 270) * dt;
         this._damageZombie(z, bleedDot, true, [], false, { noFlash: true });

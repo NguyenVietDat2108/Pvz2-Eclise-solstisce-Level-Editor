@@ -217,6 +217,9 @@ const LOCAL_SLOT_NAMES = {
     196: "getEatDamageInfo",
     203: "playEatSound",
   },
+  ZombieCamel: {
+    57: "enterRiseFromGround",
+  },
   ZombieWithActions: {
     204: "enterStateActionQueue",
     205: "updateStateActionQueue",

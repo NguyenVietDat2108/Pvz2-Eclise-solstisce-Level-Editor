@@ -26,7 +26,7 @@ globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({})
 
 await import("../static/engine/SolsticeBootstrap.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
-const { DamageInfo, DamageFlags } = await import("../static/engine/core/CombatTypes.mjs");
+const { DamageInfo, DamageFlags, parseDamageFlags, damageFlagNames, unionDamageFlags, removeDamageFlags } = await import("../static/engine/core/CombatTypes.mjs");
 const { tickZombieConditions } = await import("../static/engine/zombies/ConditionsSystem.mjs");
 const { sweptStraightProjectileGridHit, stepProjectiles } = await import("../static/engine/projectiles/ProjectilePipeline.mjs");
 const { ensureUpdateCaches } = await import("../static/engine/core/UpdateCaches.mjs");
@@ -169,5 +169,73 @@ for (const cpp of [false, true]) {
     assert.equal(sweptStraightProjectileGridHit(board, pr, grid, x(480)), true, "sweep may cross the whole grid in one tick");
     pr.x = x(495);
     assert.equal(sweptStraightProjectileGridHit(board, pr, grid, x(480)), false, "touching edge is not overlap");
+  });
+}
+
+// Raw DamageTypeFlags enum registration uses bit positions, not a 32-bit mask.
+test("native damage flags above bit31 round-trip without truncation", () => {
+  const flags = ["fire", "heals_iceblocks", "shooter", "no_bleed_on_death", "removed_from_board"];
+  const mask = parseDamageFlags(flags);
+  assert.equal(mask, 2**9 + 2**32 + 2**33 + 2**39 + 2**41);
+  for (const flag of flags) assert.ok(damageFlagNames(mask).includes(flag));
+  assert.equal(new DamageInfo({ flags }).hasFlag(DamageFlags.NO_BLEED_ON_DEATH), true);
+  assert.equal(unionDamageFlags(mask,DamageFlags.BYPASS_SHIELD), mask+4);
+  assert.equal(removeDamageFlags(mask+1,DamageFlags.FATAL),mask);
+});
+for (const cpp of [false, true]) {
+  const mode = cpp ? "cpp" : "default";
+  test(`${mode}: rounding precedes damage and fire factors, positive-only thaw and new payload`, () => {
+    const {board,spawn}=battle(cpp); const z=spawn("test_basic");
+    z.damageScale=.5;
+    board._damageZombie(z,10.001,false,[]);
+    assert.ok(Math.abs(z.hp-(200-5.005))<1e-8);
+    board._applyZombieCondition(z,0,5);
+    board._damageZombie(z,0,false,[],true);
+    assert.equal(board._r4_hasZombieConditionEnum(z,0),true);
+    board._damageZombie(z,1,false,[],true,{condSpecs:[{cond:1,dur:4}]});
+    assert.equal(board._r4_hasZombieConditionEnum(z,0),false);
+    assert.equal(board._r4_hasZombieConditionEnum(z,1),true);
+  });
+  test(`${mode}: native potion priority and Snowie vulnerability multiplier; condition 48 is not a universal 1.35x factor`, () => {
+    const {board,spawn}=battle(cpp); const z=spawn("test_basic");
+    for (const id of [19,17,72,73,48]) board._applyZombieCondition(z,id,10);
+    assert.equal(board._r4_getConditionDamageScale(z), .85*1.25*1.5);
+    board._damageZombie(z,20,false,[]);
+    assert.ok(Math.abs(z.hp-(200-20*.85*1.25*1.5))<1e-8);
+  });
+  test(`${mode}: encased condition 31 rejects direct damage and legacy state`, () => {
+    const {board,spawn}=battle(cpp); const z=spawn("test_basic");
+    board._applyZombieCondition(z,31,5);
+    board._damageZombie(z,20,false,[]);
+    assert.equal(z.hp,200);
+    const z2=spawn("test_basic"); z2._cppFlags170=0x1000;
+    board._damageZombie(z2,20,false,[]);
+    assert.equal(z2.hp,200);
+  });
+  test(`${mode}: ordered group takes first active condition and later group precedence`,()=>{
+    const {board,spawn}=battle(cpp);const z=spawn("test_basic");
+    board.catalog.solsticeRules={zombieSpeedConditionsMap:{groups:[[{Condition:"chilled",Value:.75},{Condition:"stalled",Value:.25}],[{Condition:"sapped",Value:.5}]]}};
+    board._applyZombieCondition(z,0,5);board._applyZombieCondition(z,35,5);
+    assert.equal(board._getZombieConditionSpeedFactor(z),.75);
+    board._applyZombieCondition(z,32,5);
+    assert.equal(board._getZombieConditionSpeedFactor(z),.5);
+  });
+}
+
+for (const cpp of [false,true]) {
+  test(`${cpp ? "cpp" : "default"}: Roman per-armor v114 checks catapult bit22, not lobbed bit10 or generic top-shield heuristic`, async()=>{
+    const {ZombieRomanShield}=await import("../static/engine/zombies/ZombieRomanShield.mjs");
+    const {board,spawn}=battle(cpp); const z=spawn("test_basic");
+    z.classChain=["ZombieRomanShield","ZombieCamel","Zombie"];
+    z.onArmorDamaged=ZombieRomanShield.prototype.onArmorDamaged;
+    const top={type:"RomanShieldTop",hp:100,maxHp:100,shield:true,flags:[],layers:[],layerHealth:[]};
+    const main={type:"RomanShieldMain",hp:100,maxHp:100,shield:true,flags:[],layers:[],layerHealth:[]};
+    z.armors=[top,main]; z.armorHp=200;
+    board._damageZombie(z,20,false,[],false,{damageFlags:["lobbed"]});
+    assert.equal(top.hp,100); assert.equal(main.hp,80); assert.equal(z.hp,200);
+    board._damageZombie(z,20,false,[],false,{damageFlags:["catapult"]});
+    assert.equal(top.hp,80); assert.equal(main.hp,80); assert.equal(z.hp,200);
+    board._damageZombie(z,20,false,[],false,{damageFlags:["catapult","bypass_shield"]});
+    assert.equal(top.hp,80); assert.equal(main.hp,80); assert.equal(z.hp,180);
   });
 }

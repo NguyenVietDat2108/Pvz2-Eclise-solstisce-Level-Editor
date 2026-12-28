@@ -125,11 +125,16 @@ export class ZombieMechDisco extends ZombieMech {
       for (let i = 0; i < list.length; i++) {
         const dancer = list[i];
         if (!dancer || !(dancer.hp > 0)) continue;
-        // sub_c40cc0(dancer, 51, 0, 0.0, 0.0f) & sub_c3e730(dancer, 0) in sub_b4f720 (0xb4f720)
-        if (b && typeof b._r4_applyZombieConditionEnum === "function") {
-          b._r4_applyZombieConditionEnum(dancer, 51, 0);
+        // 0xb4f720 loads FLT_MAX into s8, applies condition 51 with
+        // sub_c40cc0, then calls sub_c3e730(dancer,0). That helper copies
+        // dancer m_hitpoints (+0x178) into DamageInfo, sets FATAL bit 0,
+        // and invokes vfunc_35 (0xc3e75c..0xc3e78c).
+        if (b && typeof b._applyZombieCondition === "function") {
+          b._applyZombieCondition(dancer, "suiciding", 3.4028235e38);
         }
-        // UNVERIFIED: exact side-effect of sub_c3e730(dancer, 0) (0xc3e730) is not included in b08_pack.txt
+        if (b && typeof b._damageZombie === "function") {
+          b._damageZombie(dancer, dancer.hp, false, [], false, { damageFlags: ["fatal"] });
+        } else dancer.applyRemainingHitpointsAsDamage?.();
       }
       list.length = 0;
     }

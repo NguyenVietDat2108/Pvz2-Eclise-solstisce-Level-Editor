@@ -84,9 +84,10 @@ function syncHypnotizedFacing(z) {
 }
 
 // The game ends an Imp that lands off the lanes with sub_c3e730 (0xc3e730): a fatal blow of its remaining hit points
-// (DamageInfo { amount m_hitpoints, flags FATAL } through Zombie::vfunc_35). The sandbox has no port of vfunc_35
-// yet, so the Imp is still taken off the board here without a death animation.
-function removeImpSilently(z, board) {
+// (DamageInfo { amount m_hitpoints, flags FATAL } through Zombie::vfunc_35,
+// 0xc3e75c..0xc3e78c). Use the board damage entry so armor/death/listeners
+// run once; do not silently splice the Imp off the board.
+function killOffLaneImp(z, board) {
   if (!z) return;
   const b = resolveImpBoard(z, board);
   z.launchArc = null;
@@ -96,13 +97,9 @@ function removeImpSilently(z, board) {
   z._pendingWindupAction = null;
   z.smashTimer = 0;
   z.smashClip = "";
-  z.hp = 0;
-  z.isDead = true;
-  if (typeof z.cppStopAnim === "function") z.cppStopAnim();
-  if (b && Array.isArray(b.zombies)) {
-    const idx = b.zombies.indexOf(z);
-    if (idx >= 0) b.zombies.splice(idx, 1);
-  }
+  if (b && typeof b._damageZombie === "function") {
+    b._damageZombie(z, z.hp, false, [], false, { damageFlags: ["fatal"] });
+  } else z.applyRemainingHitpointsAsDamage?.();
 }
 
 // sub_c3d428 (0xc3d428): state transition dispatcher
@@ -637,7 +634,7 @@ export class ZombieImp extends ZombieBasic {
     const posY = getImpPosY600(this, b);
     const row = Math.floor((posY - BOARD_ORIGIN_Y) / BOARD_CELL_H);
     if (row < 0 || row >= BOARD_ROWS) {
-      removeImpSilently(this, b);
+      killOffLaneImp(this, b);
       return true;
     }
     let nextState = ZOMBIE_STATE.WALK;

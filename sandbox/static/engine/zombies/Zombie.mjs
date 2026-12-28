@@ -33,6 +33,20 @@ import { EntityArmor } from "./EntityArmor.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 
+// sub_7ca164 @ 0x7ca164: the DamageInfo copy constructor (attacker, amount, 64-bit flags, conditions and lists).
+function cppCopyDamageInfo(info) {
+  const src = info || {};
+  const copy = new DamageInfo({
+    amount: Number(src.amount) || 0,
+    flags: typeof src.flags === "number" ? src.flags : 0,
+    attacker: src.attacker ?? null,
+    conditions: Array.isArray(src.conditions) ? src.conditions.slice() : [],
+    splashRadiusBoard: Number(src.splashRadiusBoard) || 0,
+  });
+  for (const key of Object.keys(src)) if (!(key in copy)) copy[key] = src[key];
+  return copy;
+}
+
 export class Zombie extends BoardEntity {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -1659,7 +1673,6 @@ export class Zombie extends BoardEntity {
     const target = this.cppCall(ZOMBIE_SLOT.findEatTargetAhead);
     if (target) return this.cppEatTarget(target);
     const tracker = zombieConditions(this.m_board, this);
-    if (tracker) tracker.isSuspended();
     if (!this.cppIsSuspended()) return this.cppSetState(ZOMBIE_STATE.WALK);
   }
 
@@ -1832,7 +1845,6 @@ export class Zombie extends BoardEntity {
   findEatTargetAhead() {
     const board = this.m_board;
     const tracker = zombieConditions(board, this);
-    if (tracker) tracker.isSuspended();
     if (this.cppIsSuspended()) return null;
     if (!board || !Array.isArray(board.plants) || typeof board._getZombieAttackRectBoard !== "function") return null;
     if (typeof board._getPlantCollisionRectBoard !== "function" || typeof board._rectsOverlapStrictBoard !== "function") return null;
@@ -2048,7 +2060,6 @@ export class Zombie extends BoardEntity {
   // without a step of their own.
   updateAttachedEffectsAndConditions() {
     const tracker = zombieConditions(this.m_board, this);
-    if (tracker) tracker.isSuspended();
     return this.m_attachedEffects;
   }
 
@@ -2099,9 +2110,198 @@ export class Zombie extends BoardEntity {
     return this.cppCall(ZOMBIE_SLOT.applyDamage, new DamageInfo({ amount: Math.trunc(Number(this.hp) || 0), flags: DamageFlags.FATAL }));
   }
 
-  // Zombie::vfunc_182 @ 0xc40e18: an empty DamageInfo (sub_7ca164 @ 0x7ca164 of the empty template, as vfunc_114).
-  getEmptyDamageInfo() {
-    return new DamageInfo();
+  // Zombie::vfunc_182 @ 0xc40e18 (`mov x0, x8; b sub_7ca164`): a copy of the blow <info> that reaches the body
+  // (the copy constructor sub_7ca164 @ 0x7ca164 from the argument). Classes override it to change the body's share.
+  getBodyDamageInfo(info) {
+    return cppCopyDamageInfo(info);
+  }
+
+  // ---- the damage path: Zombie::vfunc_35 and the functions it calls ----
+
+  // Zombie::vfunc_35 @ 0xc43b90: the zombie takes a blow. (Named cppApplyDamage: several sandbox classes keep an
+  // applyDamage of their own with other arguments, which the board's damage code calls by that name.)
+  //   - Nothing happens in states 3..8 or 14 (mask 0x41f8), in state 10 / 11 with no hit points left, while zombie
+  //     flag 0x1000 or 0x2000 (+0x170) is set, or under ice block (31), present box (34) or stone (60).
+  //   - The blow is scaled by vfunc_55 and rounded up to the hundredth (ceilf(amount * 100) / 100).
+  //   - Fire (flag bit 9) with a positive amount ends frozen (1), then chilled (0) (sub_c4bc48 @ 0xc4bc48).
+  //   - The conditions the blow carries are applied (sub_c431bc @ 0xc431bc).
+  //   - A blow without the magnet flag (bit 21) sets zombie flag 0x100000. The condition tracker recomputes its
+  //     effects if they changed (the sandbox computes them when asked). The amount is scaled by m_damageScale (+0x190) and the tracker's damage factor (+0x274), and a fire
+  //     blow by FireDamageMultiplier (+0x58).
+  //   - A positive amount without zombie flag 0x20 or the no-flash flag (bit 7) flashes the zombie: condition 28 for
+  //     0.25 s (kept when it already lasts longer), with its effect (sub_c4987c @ 0xc4987c).
+  //   - An eating or mech blow (bit 16 or 18) from an attacker of another team is reflected (sub_c44e60 @ 0xc44e60).
+  //   - A blow that is not fatal (bit 0) goes through the helm (vfunc_188) unless it bypasses shields (bit 2); with
+  //     HelmAbsorbsOverflowDamage (+0x90), or with nothing left and no hits-shield-and-body flag (bit 4), it stops
+  //     there. Otherwise every armour (m_armor +0x218) takes it in turn (Armor::vfunc_13); a hits-shield-and-body blow
+  //     reaches the body whole, and a hits-only-shield blow (bit 5) never reaches it (sub_c450bc @ 0xc450bc).
+  //   - A fatal blow reaches every armour, then the helm for its full hit points (+0x80), then the body for
+  //     max(m_hitpoints, m_maxHitpoints).
+  //   - Listeners of event 0xc35748 hear the zombie and the scaled blow (sub_c45aac @ 0xc45aac). A magnet blow that
+  //     leaves the zombie dying also counts a statistic (sub_8a52f4 / sub_8a8538 / sub_8a8674); the sandbox keeps no
+  //     game statistics, so that count is not made.
+  cppApplyDamage(info) {
+    const state = this.cppState();
+    if (state >= 0 && state <= 14 && ((1 << state) & 0x41f8) !== 0) return;
+    if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return;
+    if (((Number(this._cppFlags170) || 0) & 0x3000) !== 0) return;
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return;
+    const scaled = cppCopyDamageInfo(this.cppCall(ZOMBIE_SLOT.scaleIncomingDamage, info) || info);
+    scaled.amount = Math.ceil((Number(scaled.amount) || 0) * 100) / 100;
+    const flags = Number(scaled.flags) || 0;
+    const has = (bit) => this.cppHasDamageFlag(flags, bit);
+    const tracker = zombieConditions(this.m_board, this);
+    if (scaled.amount > 0 && has(9) && tracker) {
+      tracker.remove(1);
+      tracker.remove(0);
+    }
+    this.cppApplyDamageConditions(info);
+    if (!has(21)) this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x100000;
+    scaled.amount *= (Number(this.damageScale ?? 1) || 0) * this.cppConditionDamageFactor();
+    if (has(9)) scaled.amount *= Number(this.cppProp("FireDamageMultiplier", 1)) || 0;
+    if (scaled.amount > 0 && !(((Number(this._cppFlags170) || 0) & 0x20) !== 0) && !has(7) && tracker) {
+      tracker.now = this.cppTime();
+      tracker.apply(28, 0.25);
+    }
+    const attacker = info && info.attacker;
+    if ((has(16) || has(18)) && attacker && ((Number(attacker.m_teamFlags) || 0) & this.cppTeamFlags()) === 0) {
+      this.cppReflectEatDamage(attacker, scaled.amount);
+    }
+    if (!has(0)) {
+      let rest = cppCopyDamageInfo(scaled);
+      if ((Number(this.helmType) || 0) !== 0 && !has(2)) {
+        rest = cppCopyDamageInfo(this.cppCall(ZOMBIE_SLOT.absorbDamageWithHelm, scaled) || scaled);
+        if (this.cppProp("HelmAbsorbsOverflowDamage", false)) return;
+        if (!has(4) && !(rest.amount > 0)) return;
+      }
+      for (const armor of this.cppArmors()) rest.amount = this.cppArmorTakesDamage(armor, rest.amount, flags);
+      if (has(4)) rest = cppCopyDamageInfo(scaled);
+      if (!has(5)) this.cppDamageBody(rest);
+    } else {
+      for (const armor of this.cppArmors()) this.cppArmorTakesDamage(armor, scaled.amount, flags);
+      this.cppCall(ZOMBIE_SLOT.absorbDamageWithHelm, { ...cppCopyDamageInfo(scaled), amount: Number(this.helmHitpoints) || 0 });
+      const hp = Number(this.hp) || 0;
+      const maxHp = Number(this.maxHp) || 0;
+      this.cppDamageBody({ ...cppCopyDamageInfo(scaled), amount: maxHp < hp ? hp : maxHp });
+    }
+    const bus = this.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35748, this, cppCopyDamageInfo(scaled));
+  }
+
+  // The condition tracker's damage factor (+0x274), set when it recomputes its effects. The sandbox keeps the one
+  // effect that changes it, the shrunken damage multiplier, as shrunkDamageMult.
+  cppConditionDamageFactor() {
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker && !tracker.has(44) && !tracker.has(43)) return 1;
+    const m = Number(this.shrunkDamageMult);
+    return this.shrunk && m > 0 ? m : 1;
+  }
+
+  // sub_c431bc @ 0xc431bc: each condition the blow carries (its list at +0x18: id, duration, data) is applied
+  // through the checked path sub_c43614 @ 0xc43614 (immunities, resistances). In the sandbox that path is the
+  // board's _applyZombieCondition. The source tags (the attacker's, sub_c434dc @ 0xc434dc, or the blow's own list
+  // at +0x60) choose the resistance; the sandbox has no per-source resistance yet.
+  cppApplyDamageConditions(info) {
+    const list = info && Array.isArray(info.conditions) ? info.conditions : [];
+    const board = this.m_board;
+    if (!list.length || !board || typeof board._applyZombieCondition !== "function") return;
+    for (const c of list) {
+      if (!c) continue;
+      const id = c.id ?? c.cond ?? c.condition;
+      const duration = Number(c.duration ?? c.dur ?? 0);
+      if (id == null || !(duration > 0)) continue;
+      const data = c.data ?? c.additionalDataValue;
+      board._applyZombieCondition(this, id, duration, data == null ? null : { additionalDataValue: Number(data) });
+    }
+  }
+
+  // sub_c44e60 @ 0xc44e60: FoeEatDamageReflectPct (+0x5c) of the blow comes back to the attacker as a blow of its own
+  // with flags 0x8080 (no flash, no sound), through the attacker's vfunc_35.
+  cppReflectEatDamage(attacker, amount) {
+    const pct = Number(this.cppProp("FoeEatDamageReflectPct", 0)) || 0;
+    if (!(pct > 0) || !attacker) return;
+    const reflected = new DamageInfo({ amount: pct * (Number(amount) || 0), flags: DamageFlags.NO_FLASH | DamageFlags.NO_SOUND, attacker: this });
+    if (typeof attacker.cppCall === "function") return attacker.cppCall(ZOMBIE_SLOT.applyDamage, reflected);
+    const board = this.m_board;
+    if (board && typeof board._damagePlantFromEat === "function" && Array.isArray(board.plants) && board.plants.includes(attacker)) {
+      board._damagePlantFromEat(this, attacker, reflected.amount, { burn: true });
+    }
+  }
+
+  // m_armor (+0x218): the armours in the order the zombie lists them.
+  cppArmors() {
+    return Array.isArray(this.armors) ? this.armors.filter((a) => a && !a.broken && Number(a.hp) > 0) : [];
+  }
+
+  // Armor::vfunc_13 @ 0x11519a0 through EntityArmor (zombies/EntityArmor.mjs): what is left of <amount> past it.
+  cppArmorTakesDamage(armor, amount, flags) {
+    if (!armor || typeof armor.absorbDamage !== "function") return amount;
+    return armor.absorbDamage(Number(amount) || 0, flags, this.m_board, this);
+  }
+
+  // sub_c450bc @ 0xc450bc: the body takes the blow <info>.
+  //   - vfunc_182 gives the body's share. With a positive amount: a blow with flag bit 45 (Ice Bloom's mastery
+  //     action) that would kill, from an attacker with a damage record (+0x80), encases the zombie instead
+  //     (sub_c42320 @ 0xc42320: condition 57 without end, then a ComponentIceBlockZombies ice block) and stops there
+  //     while condition 57 holds. The sandbox's Ice Bloom does this itself (plants/PlantIceBloom.mjs, action 1) and
+  //     its blows carry no damage record, so the branch is not taken here.
+  //   - m_hitpoints (+0x178) drop by min(amount, m_hitpoints). Unless the blow is silent (bit 15) SoundOnTakeDamage
+  //     (+0x198) plays (sub_10b0608). vfunc_184 hears the part taken.
+  //   - A zombie that can drop its arm (vfunc_81) drops it (sub_c47944 @ 0xc47944) once its hit points fall below
+  //     ArmDropFraction (vfunc_194) of m_maxHitpoints, except when the blow killed it outright with flag 1, 6 or 11.
+  //   - A zombie that is not dying yet (states 3..8, 14; storm states 10 / 11 never die here) and has no hit points
+  //     left keeps the blow as its killing blow (+0x378, sub_c45914). Zombie flag 0x200 stops it there. A zombie that
+  //     can drop its head (vfunc_82), hit by a blow without the flags 1, 6, 11, 13, 40 or 41 (mask 0x30000002842),
+  //     and for which vfunc_83 answers yes, bleeds out: state 3 (vfunc_179), the Zen Garden loot upgrade
+  //     (sub_c47bf8 @ 0xc47bf8, Zen Garden levels only: the sandbox has none) and the head drop (sub_c47e24).
+  //     Otherwise a blow with flag 41 drops the head first, and the zombie dies (sub_c48338 @ 0xc48338).
+  cppDamageBody(info) {
+    const body = cppCopyDamageInfo(this.cppCall(ZOMBIE_SLOT.getBodyDamageInfo, info) || info);
+    const flags = Number(info.flags) || 0;
+    const has = (bit) => this.cppHasDamageFlag(flags, bit);
+    if (body.amount > 0) {
+      const hp = Number(this.hp) || 0;
+      const taken = body.amount < hp ? body.amount : hp;
+      const left = hp - taken;
+      this.hp = left;
+      if (!has(15)) {
+        const sound = this.cppProp("SoundOnTakeDamage", "");
+        const board = this.m_board;
+        if (sound && board && typeof board._playSfx === "function") board._playSfx(String(sound));
+      }
+      this.cppCall(ZOMBIE_SLOT.onFatalDeath, { ...cppCopyDamageInfo(body), amount: taken });
+      if (this.cppCall(ZOMBIE_SLOT.canDropArm)) {
+        const threshold = Number(this.cppCall(ZOMBIE_SLOT.getArmDropHealthFraction)) * (Number(this.maxHp) || 0);
+        if (threshold >= 0 && (Number(this.hp) || 0) < threshold && !(left === 0 && (flags & 0x842) !== 0)) this.cppDropArm();
+      }
+    }
+    const state = this.cppState();
+    if (state >= 0 && state <= 14 && ((1 << state) & 0x41f8) !== 0) return;
+    if ((state | 1) === 11) return;
+    if ((Number(this.hp) || 0) > 0) return;
+    this._cppFatalDamage = cppCopyDamageInfo(info);
+    if (this.cppZombieFlag(9)) return;
+    const deadly = [1, 6, 11, 13, 40, 41].some(has);
+    if (this.cppCall(ZOMBIE_SLOT.canEnterHeadDropState)) {
+      // vfunc_83 (named after its base answer `mov w0, #1`; here it decides whether the zombie may bleed out)
+      if (!deadly && this.cppCall(ZOMBIE_SLOT.ignoresGridItemObstacles)) {
+        this.cppCall(ZOMBIE_SLOT.enterBleedingOut);
+        this.cppDropHead(flags);
+        return;
+      }
+      if (has(41)) this.cppDropHead(flags);
+    }
+    this.cppFinishBleedingOut();
+  }
+
+  // sub_c47944 @ 0xc47944: the arm drops once (zombie flag 0x2): the rig hides the arm (rig vfunc_46) and the arm
+  // part leaves (rig vfunc_45, sub_899048), metallic when MetallicBodyParts (+0x91) says so.
+  cppDropArm() {
+    if (this.cppZombieFlag(1)) return;
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x2;
+    this.armDropped = true;
+    const board = this.m_board;
+    if (board && typeof board._spawnZombiePartDrop === "function") board._spawnZombiePartDrop(this, "arm");
   }
 
   // Zombie::vfunc_198 @ 0xc42e94: the base rider launch offset is 0.0 (fmov s0, wzr); the riding zombies override it.
@@ -2355,7 +2555,6 @@ export class Zombie extends BoardEntity {
   // vfunc_193 (0.0). The condition tracker answers a pending change first (sub_67a3dc through the +0x280 byte).
   getEatDamageInfo() {
     const tracker = zombieConditions(this.m_board, this);
-    if (tracker) tracker.isSuspended();
     const dps = Number(this.cppProp("EatDPS", 0)) || 0;
     const scale = Number(this.dpsScale ?? 1);
     const dt = Number(this._cppStepDt) || 0;
@@ -2441,21 +2640,85 @@ export class Zombie extends BoardEntity {
     return shadow;
   }
 
-  // Zombie::vfunc_55 @ 0xc45c8c: the incoming blow <info> scaled. The attacker (sub_c434dc @ 0xc434dc packs its source)
-  // is read when it is a Plant (Plant RT class, vfunc_4); the family resistances of the zombie (m_familyResistances
-  // +0x3f8, 32-byte entries with a float at +0x18, sub_c46834 @ 0xc46834) multiply into the amount together with the
-  // sheet's +0x78 float; then the condition tracker's damage multipliers (sub_67a430 @ 0x67a430 with 1.0) apply while
-  // the blow carries no flag at bit 47, each matched entry scaling the amount again.
-  // UNVERIFIED: the exact arithmetic of the lifted code (378 instructions) is not reproduced beyond these factors;
-  // the slot is not called by the sandbox damage path, which keeps its own armour and scaling model.
+  // Zombie::vfunc_55 @ 0xc45c8c: the incoming blow <info>, scaled by the zombie's family resistances.
+  //   - The blow's source tags are its own list (+0x60) when it has one, else the attacker's (sub_c434dc @ 0xc434dc:
+  //     a Plant attacker's PlantType Families, +0x110 -> +0x78; anything else has none).
+  //   - The resistance piercing is the Plant attacker's MasteryResistancePiercing (PlantPropertySheet +0x1c0, through
+  //     the plant's sheet at +0x138), else the blow's own (+0x78).
+  //   - The family resistances that match a source tag (sub_c46834 @ 0xc46834; an entry with both resistances at 1
+  //     never matches) multiply into one factor, and the amount is scaled by piercing + that factor.
+  //   - Unless the blow carries flag bit 47, a source tag "Concealmint" scales the amount again by the data of
+  //     condition 64, or of 65 when 64 is not active (sub_67a430 @ 0x67a430 on the condition tracker +0x230; 1 when
+  //     neither is active).
+  //   - A blow scaled below 1 by the resistances loses its fatal flag (bit 0).
   scaleIncomingDamage(info) {
-    const tracker = zombieConditions(this.m_board, this);
-    const flags = Number(info.flags) || 0;
-    let amount = Number(info.amount) || 0;
-    const resistances = Array.isArray(this.familyResistances) ? this.familyResistances : [];
-    for (const entry of resistances) amount *= Number(entry && entry.multiplier) || 1;
-    if (!(flags / 2 ** 47 >= 1) && tracker && typeof tracker.damageMultiplier === "function") amount *= tracker.damageMultiplier(info);
-    return { ...info, amount };
+    const out = cppCopyDamageInfo(info);
+    const attacker = info && info.attacker;
+    const plant = this.cppIsPlant(attacker) ? attacker : null;
+    const tags = Array.isArray(info && info.sourceTags) && info.sourceTags.length
+      ? info.sourceTags
+      : plant && Array.isArray(plant.families) ? plant.families : [];
+    const piercing = plant
+      ? Number(plant.masteryResistancePiercing ?? plant.props?.MasteryResistancePiercing ?? 0) || 0
+      : Number(info && info.resistancePiercing) || 0;
+    let factor = 1;
+    for (const entry of this.cppMatchingFamilyResistances(tags)) factor *= Number(entry.DamageResistance ?? 1);
+    const multiplier = piercing + factor;
+    out.amount = (Number(out.amount) || 0) * multiplier;
+    const flags = Number(info && info.flags) || 0;
+    if (!this.cppHasDamageFlag(flags, 47)) {
+      const tracker = zombieConditions(this.m_board, this);
+      let concealmint = 1;
+      if (tracker && tracker.has(64)) concealmint = Number(tracker.conditions[64].additionalDataValue);
+      else if (tracker && tracker.has(65)) concealmint = Number(tracker.conditions[65].additionalDataValue);
+      for (const tag of tags) if (String(tag).toLowerCase() === "concealmint") out.amount *= concealmint;
+    }
+    if (multiplier < 1 && flags % 2 === 1) out.flags = flags - 1;
+    return out;
+  }
+
+  // Plant::getRtClass (sub_126b964) through RtObject::vfunc_4: the attacker is a plant on the board.
+  cppIsPlant(object) {
+    if (!object || typeof object !== "object") return false;
+    const plants = this.m_board && this.m_board.plants;
+    if (Array.isArray(plants) && plants.includes(object)) return true;
+    return object.isPlant === true;
+  }
+
+  // m_familyResistances (+0x3f8), filled when the zombie is set up (0xc3bd78..0xc3beb0): the level's
+  // FamilyResistanceSubSystem (sub_a7b314 @ 0xa7b314) gives its "global" list, then the list kept for this zombie's
+  // type name (vfunc_48). The subsystem holds the FamilyResistances of the level's ZombieResistancesModule.
+  cppFamilyResistances() {
+    if (Array.isArray(this.familyResistances)) return this.familyResistances;
+    const table = this.m_board && this.m_board.state && this.m_board.state.zombieFamilyResistances;
+    if (!table || typeof table !== "object") return [];
+    const type = String(this.typeName ?? this.type ?? "").toLowerCase();
+    const out = [];
+    for (const [key, list] of Object.entries(table)) {
+      const k = key.toLowerCase();
+      if (k === "global" && Array.isArray(list)) out.unshift(...list);
+      else if (type && k === type && Array.isArray(list)) out.push(...list);
+    }
+    this.familyResistances = out;
+    return out;
+  }
+
+  // sub_c46834 @ 0xc46834: the family resistances whose FamilyType is one of <tags> (strings compared after
+  // sub_14cf3cc @ 0x14cf3cc lower-cases them). An entry whose DamageResistance and ConditionResistance are both 1
+  // changes nothing and is skipped.
+  cppMatchingFamilyResistances(tags) {
+    const wanted = (Array.isArray(tags) ? tags : []).map((t) => String(t).toLowerCase());
+    if (!wanted.length) return [];
+    const out = [];
+    for (const entry of this.cppFamilyResistances()) {
+      if (!entry) continue;
+      const damage = Number(entry.DamageResistance ?? 1);
+      const condition = Number(entry.ConditionResistance ?? 1);
+      if (damage === 1 && condition === 1) continue;
+      const family = String(entry.FamilyType ?? "").toLowerCase();
+      for (const tag of wanted) if (tag === family) out.push(entry);
+    }
+    return out;
   }
 
   // Zombie::vfunc_145 @ 0xc531d0: state 8 (flicked off) update. The rotation eases linearly from 0 to

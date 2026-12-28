@@ -1481,7 +1481,14 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     // A newly hypnotized bull is still in ZS_BULL_Rearing: the smash block below runs its "bull jump back"
-    if (z.hypnotized && !(z.isBull && z.smashClip === "bull jump back" && (z.smashTimer || 0) > 0)) {
+    // A Bot Swarm imp hypnotized while it falls or unfolds keeps landing: condition 23 only attaches the hypnosis
+    // effect (sub_c4987c case 23) and ZombieFutureImp / ZombieImp::vfunc_71 handle condition 11 alone, so its drop
+    // (ZombieFutureImp::vfunc_225 @ 0xb41394), "impact" and "transition" (ZombieAnimRig_FutureImp::vfunc_86 / 89 @
+    // 0xb422cc / 0xb427e8) run on through the steps below; it turns to walk right once it has stood up
+    const hypnoLanding = (z.airDropTimer || 0) > 0 || Boolean(z._isFallingFromSky) ||
+      Boolean(z.m_animRig && z.m_animRig.m_isFallingFromSky) ||
+      Boolean((z.smashTimer || 0) > 0 && z._pendingWindupAction && /^bug_bot_/.test(String(z._pendingWindupAction.kind || "")));
+    if (z.hypnotized && !hypnoLanding && !(z.isBull && z.smashClip === "bull jump back" && (z.smashTimer || 0) > 0)) {
       z.walkingRight = true;
       z.canTriggerWin = false;
       tickZombieConditions(sim, z, dt, isBallModePre && !z.ballBroken);

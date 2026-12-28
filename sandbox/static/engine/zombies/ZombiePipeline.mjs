@@ -398,6 +398,43 @@ export function stepZombies(sim, dt, ch, caches) {
   // C++ class cores (core/CppCores.mjs): on only with ?engine=cpp
   const cppOn = Boolean(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn);
 
+  // ZombiesAteYourBrainsModule::sub_14369b8 checks the lose line outside the zombie state machine.
+  // Use the same mower and win-line rules for core-owned frames and for the legacy movement path.
+  // Returns true when the zombie loop must stop; removals need no further work on this zombie.
+  const checkZombieHouseLine = (z, zProps, i) => {
+    if (sim.zombies[i] !== z || z.m_isBeingDestroyed) return false;
+    if (sim.outcome === "lose") return true;
+    const canTriggerWin = !z.hypnotized && z.canTriggerWin !== false && zProps.CanTriggerZombieWin !== false;
+    const bypassesMowerHighFlyer = Boolean(z.flying && !z.balloonPopped && Number(z.hitRect && z.hitRect.mY) <= -50);
+    if (!z.bleedingOut && !z.mowedDown && canTriggerWin && z.x <= mowerTriggerX) {
+      const mower = bypassesMowerHighFlyer ? null : sim.mowers.find((m) => m.row === z.row && !m.used && !m.active);
+      if (mower) {
+        sim._activateMower(mower, false);
+        if (ch.saveMowersChallenge && !sim.outcome) {
+          sim.mowersLostCount = (sim.mowersLostCount || 0) + 1;
+          triggerObjectiveFail(sim, "MOWER LOST!", "Survive without any lawn mowers");
+          return true;
+        }
+        if (sim.outcome === "lose") return true;
+      } else if (z.x <= loseScreenX) {
+        if (zombieDiesAtWinLine || sim.endLevelBag || sim.outcome === "win") { // a level already won cannot be lost
+          sim.zombies.splice(i, 1);
+          return false;
+        }
+        sim.outcome = "lose";
+        sim.loseZombie = z;
+        // Keep the actual crossing position. TimerKillPlayerDrops starts beyond the camera.
+        sim.loseZombie.loseAlpha = 1.0;
+        sim.loseElapsed = 0;
+        if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
+        return true;
+      }
+    } else if (!z.walkingRight && z.x <= loseScreenX - 72) {
+      sim.zombies.splice(i, 1);
+    }
+    return false;
+  };
+
   // Gargantuars that left the board get their death cleanup once per frame, before and after the zombie loop. This used
   // to run inside the loop for every zombie, with an Array.includes over all zombies per tracked Gargantuar, which grows
   // with zombies x Gargantuars x zombies on crowded waves.
@@ -1866,7 +1903,10 @@ export function stepZombies(sim, dt, ch, caches) {
     }
     // C++ class cores: the class module runs its own states and animations (Zombie.mjs cppStep); true = the core
     // owned this frame (class state >= 16 or a core animation), so the old walk / eat / ability code is skipped
-    if (cppOn && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, sim)) continue;
+    if (cppOn && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, sim)) {
+      if (z.hp > 0 && checkZombieHouseLine(z, zProps, i)) break;
+      continue;
+    }
     if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
       // ZombieGargantuarMech::vfunc_29 (0xb4b444), sub_b11514 (0xb11514) & ZombieGargantuarMech::vfunc_124 (0xb4c534): drive EyeLaserTracker and state 18/19 machine
       if (z.cppStepDefaultGargMech(dt, spdFactor, sim)) continue;
@@ -3827,17 +3867,8 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     // ZombiePirateCannon::vfunc_124 (0xbc8028): C++ state machine (ZS_Walk -> ZS_PCannon_Waiting -> ZS_PCannon_PrepForFire -> ZS_PCannon_Firing / ZS_PCannon_Explode)
-    if (isCannonZ && !(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn) && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, sim)) {
-      // ZombiesAteYourBrainsModule::sub_14369b8 (0x14369b8) checks the lose line on its own, outside the zombie state
-      // machine: a cannon whose walk-in path was never set (spawned from a grid item: m_startPos / m_endPos = 0 in the
-      // constructor 0xbc6950, ZombiePirateCannon::vfunc_124 0xbc8028 moves it to x = 0) ends the level here
-      if (!z.bleedingOut && !z.mowedDown && z.canTriggerWin !== false && !(sim.outcome || sim.endLevelBag) && z.x <= loseScreenX) {
-        sim.outcome = "lose";
-        sim.loseZombie = z;
-        sim.loseZombie.loseAlpha = 1.0;
-        sim.loseElapsed = 0;
-        if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
-      }
+    if (isCannonZ && !cppOn && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, sim)) {
+      if (z.hp > 0 && checkZombieHouseLine(z, zProps, i)) break;
       continue;
     }
 
@@ -6253,35 +6284,7 @@ export function stepZombies(sim, dt, ch, caches) {
       break;
     }
 
-    const canTriggerWin = z.canTriggerWin !== false && zProps.CanTriggerZombieWin !== false;
-    const bypassesMowerHighFlyer = Boolean(z.flying && !z.balloonPopped && Number(z.hitRect && z.hitRect.mY) <= -50);
-    if (!z.bleedingOut && !z.mowedDown && canTriggerWin && z.x <= mowerTriggerX) {
-      const mower = bypassesMowerHighFlyer ? null : sim.mowers.find((m) => m.row === z.row && !m.used && !m.active);
-      if (mower) {
-        sim._activateMower(mower, false);
-        if (ch.saveMowersChallenge && !sim.outcome) {
-          sim.mowersLostCount = (sim.mowersLostCount || 0) + 1;
-          triggerObjectiveFail(sim, "MOWER LOST!", "Survive without any lawn mowers");
-          break;
-        }
-        if (sim.outcome === "lose") break;
-      } else if (z.x <= loseScreenX) {
-        if (zombieDiesAtWinLine || sim.endLevelBag) { // a level already won cannot be lost
-          sim.zombies.splice(i, 1);
-          continue;
-        }
-        sim.outcome = "lose";
-        sim.loseZombie = z;
-        // Keep the actual crossing position. TimerKillPlayerDrops starts beyond the camera.
-        sim.loseZombie.loseAlpha = 1.0;
-        sim.loseElapsed = 0;
-        if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
-        break;
-      }
-    } else if (!z.walkingRight && z.x <= loseScreenX - 72) {
-      sim.zombies.splice(i, 1);
-      continue;
-    }
+    if (checkZombieHouseLine(z, zProps, i)) break;
   }
   releaseGoneGargantuars(sim);
   // ZombieChickenSubsystem (0x697684) is a board subsystem: its critter streams tick once per frame, whatever the zombie

@@ -2,11 +2,11 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { makeContext, landingProfile, depthFactor } from "../static/objective_workshop/threat.mjs";
-import { design, WORLD_KEY } from "../static/objective_workshop/designer.mjs";
+import { makeContext, landingProfile, depthFactor, readLevel, zombieInfo } from "../static/objective_workshop/threat.mjs";
+import { design, WORLD_KEY, targetOf } from "../static/objective_workshop/designer.mjs";
 import { projectDraft, latestOnly } from "../static/objective_workshop/maker_draft.mjs";
 import { DATA } from "../static/objective_workshop/difficulty_data.mjs";
-import { analyze } from "../static/objective_workshop/difficulty.mjs";
+import { analyze, rawAt } from "../static/objective_workshop/difficulty.mjs";
 import { makeIndex, levelStats } from "../static/objective_workshop/level.js";
 import { makerView, resetMaker, setup, maker } from "../static/objective_workshop/maker_ui.js";
 
@@ -218,4 +218,24 @@ test("all ten campaign-world synthetic rosters keep complete wave schedules at e
    }
   }
  }
+});
+
+test("heavier armour is never worth the same as lighter armour, even when a level's own zombie keeps the old price", () => {
+  const own = (alias, armor) => [
+    { aliases:[alias], objclass:"ZombieType", objdata:{ TypeName:"future", ZombieClass:"ZombieBasic", Properties:`RTID(${alias}Props@CurrentLevel)` } },
+    { aliases:[`${alias}Props`], objclass:"ZombiePropertySheet", objdata:{ Hitpoints:190, WavePointCost:100, ZombieArmorProps:[`RTID(${alias}Armor@CurrentLevel)`] } },
+    { aliases:[`${alias}Armor`], objclass:"ArmorPropertySheet", objdata:{ BaseHealth:armor } },
+  ];
+  const level = { objects:[...own("cone",370), ...own("brick",2200)] };
+  const model = readLevel(ctx, level);
+  const cone = zombieInfo(ctx, model, "cone"), brick = zombieInfo(ctx, model, "brick");
+  assert.equal(brick.hp, 2390);
+  assert.ok(brick.points > cone.points * 2, `${brick.points} vs ${cone.points}`);
+});
+
+test("98% goes past the mod's own top levels, 85% and below stay on the campaign's scale", () => {
+  assert.equal(targetOf(85, DATA.raws), rawAt(85, DATA.raws));
+  assert.ok(targetOf(98, DATA.raws) > rawAt(98, DATA.raws) * 1.7);
+  let last = 0;
+  for (let p = 3; p <= 98; p++) { const t = targetOf(p, DATA.raws); assert.ok(t >= last); last = t; }
 });

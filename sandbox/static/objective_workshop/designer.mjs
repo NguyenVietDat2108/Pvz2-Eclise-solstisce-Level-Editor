@@ -268,6 +268,19 @@ function themeWeight(z, hard) {
 }
 
 /* ------------------------------------------------------------------ one plan, then as much budget as asked */
+/** 0 up to 85%, 1 at 98%.  The campaign is no ceiling for a player who has beaten it: the user cleared a 98% level on the
+ *  first try, because its breathers and debut waves were a pause to build in.  Past 85% those carry an escort too, the
+ *  opening climbs over six waves instead of three (the budget is far bigger, the player still starts with 50 sun), and the score aimed at climbs beyond the campaign's hardest ordinary levels. */
+export const brutality = (percentile) => clamp((percentile - 85) / 13, 0, 1);
+export const targetOf = (percentile, raws) => rawAt(percentile, raws) * (1 + BRUTAL * brutality(percentile) ** 1.5);
+const BRUTAL = 0.8;
+/* threat of waves 1-6 in the mod's steepest openings: SECRET10 5 9 17 21 24 25, SECRET14 8 10 16 30 30 41 */
+const OPENING = [8, 10, 17, 26, 30, 41];
+/* and how fast the rest may grow, per wave played: SECRET10 ends its 16 waves on a flag of 119, SECRET14 its 14 on 164, their
+ * ordinary waves reach 87 and 64.  Half as much again is beyond anything in the mod and still leaves time to build */
+const FLAG_CLIMB = 14, WAVE_CLIMB = 7;
+/* a level this close to the score aimed at (log ratio) is taken without another try */
+const ON_TARGET = 0.12;
 /** everything that does not depend on the budget: cast, rhythm, introductions, events, Plant Food, lawn */
 function prepare(ctx, o) {
   const rng = rngOf(o.seed);
@@ -443,12 +456,24 @@ function crowd(p, i, bodies, budget, tune) {
   return picks;
 }
 
+/** plain walkers beside a zombie's first showing, on levels past 85%: the newcomer still stands out, the wave still bites */
+function escort(p, i, budget, b, add) {
+  if (!(b > 0)) return;
+  const at = i / Math.max(1, p.waves.length - 1), basics = p.cast.basics.filter((z, k) => k <= 1 || at >= 0.2);
+  for (let room = budget, guard = 0; guard < 10; guard++) {
+    const z = [...basics].reverse().find((x) => x.points <= room / 2) || basics.find((x) => x.points <= room);
+    if (!z || !add(z)) break;
+    room -= z.points;
+  }
+}
+
 /** zombies of one wave (+ the ones an event brings), for a budget in threat points */
 function compose(p, i, budget, rng, boost, previousTheme=0, brought=0, tune=0) {
   const { cast, theme, supports, supportIntro, themeIntro, waves, hard } = p;
   const w = waves[i];
   const tough = clamp((hard - 0.6) / 0.35, 0, 1);
-  const cap = w.role === "flag" || w.role === "finale" ? 22 + Math.round(tough * 8) : w.role === "rest" || w.role === "open" ? 6 : 12 + Math.round(tough * 5);
+  const b = brutality(p.o.percentile);
+  const cap = w.role === "flag" || w.role === "finale" ? 22 + Math.round(tough * 8 + b * 6) : w.role === "open" ? 6 : w.role === "rest" ? 6 + Math.round(b * 8) : 12 + Math.round(tough * 5 + b * 5);
   const picks = new Map();
   let spent = 0, bodies = 0;
   const add = (z, n = 1) => { let k = 0; for (; k < n && bodies < cap; k++) { picks.set(z, (picks.get(z) || 0) + 1); spent += z.points; bodies++; } return k; };
@@ -456,6 +481,7 @@ function compose(p, i, budget, rng, boost, previousTheme=0, brought=0, tune=0) {
 
   if (i === themeIntro && theme) {
     add(theme, 1);
+    escort(p, i, budget * 0.6 * b, b, add);
     return picks;
   } else if (p.bodies && !supportIntro.includes(i)) {
     return crowd(p, i, Math.max(1, p.bodies[i].quick - brought), budget, tune);
@@ -480,7 +506,7 @@ function compose(p, i, budget, rng, boost, previousTheme=0, brought=0, tune=0) {
     }
   }
   const introIndex=supportIntro.indexOf(i);
-  if(introIndex>=0){ add(supports[introIndex],1); if(budget-spent>=cast.basics[0].points*2)add(cast.basics[0],1); return picks; }
+  if(introIndex>=0){ add(supports[introIndex],1); if(budget-spent>=cast.basics[0].points*2)add(cast.basics[0],1); escort(p, i, budget * 0.6 * b, b, add); return picks; }
   let shown = 0;
   supports.forEach((s, k) => {
     const at = supportIntro[k];
@@ -507,7 +533,7 @@ function compose(p, i, budget, rng, boost, previousTheme=0, brought=0, tune=0) {
     for (let guard = 0; guard < 40 && bodies < cap; guard++) {
       const room = budget - spent;
       if (room < cheapest.points * 0.5) break;
-      const can = (w.role === "rest" || w.role === "open" ? basics.slice(0, 2) : basics).filter((z) => z.points <= room + 0.5);
+      const can = (w.role === "open" || (w.role === "rest" && b < 0.5) ? basics.slice(0, 2) : basics).filter((z) => z.points <= room + 0.5);
       if (!can.length) break;
       add(pickWeighted(rng, can, (z) => 1 / Math.sqrt(z.points)));
     }
@@ -625,7 +651,10 @@ function assemble(ctx, p, scale, boost, catalog) {
     let budget = scale * envelope * flagRatio * w.v * (w.role === "finale" ? 1.15 : 1);
     if (p.ch) budget *= pressure(p.ch.id, i, n);
     // the first waves ramp in gently even on a hard level
-    if (i > 0 && i < 4) budget *= [0, 0.45, 0.65, 0.85][i];
+    const b = brutality(o.percentile);
+    if (i > 0 && i < 6) budget *= [0, 0.45, 0.65, 0.85, 1, 1][i] * (1 - b) + [0, 0.12, 0.2, 0.35, 0.55, 0.75][i] * b;
+    // the player still has 50 sun: no opening outgrows the steepest ones of the mod (SECRET10 and SECRET14)
+    if (o.mode === "normal") budget = Math.min(budget, w.role === "flag" || w.role === "finale" ? FLAG_CLIMB * (i + 1) : OPENING[i] ?? WAVE_CLIMB * (i + 1));
     // the opening stays as small as the campaign's, a breather stays a breather
     if (w.role === "open") budget = Math.min(budget, Math.max(1, data.firstWave || 2) * 1.5);
     if (w.role === "rest") budget *= 0.8;
@@ -699,7 +728,7 @@ export function design(ctx, o, catalog) {
     percentile: 50, waves: 12, flag: 6, events: true, lawn: true, style: "auto", mode: "normal", mowers: true,
     sun: 50, sunFalls: (data.sunShare ?? 1) >= 0.5, name: "Custom Level", seed: 1, ...o,
   };
-  const target = rawAt(opts.percentile, DATA.raws);
+  const target = targetOf(opts.percentile, DATA.raws);
   let best = null, p = null;
   // a random signature that cannot carry the asked difficulty is swapped for another one
   for (let tries = 0; tries < (opts.theme && !opts.challenge ? 1 : 4); tries++) {
@@ -709,7 +738,7 @@ export function design(ctx, o, catalog) {
     if (plan.ch) made.challenge = readChallenge(plan.ch, factsOfModel(ctx, made.report.model, { hard: plan.hard, noSun: opts.mode !== "normal" }), (id) => (ctx.zombies.get(low(id)) || {}).name || id);
     const better = !best || (Boolean(made.challenge) === Boolean(best.challenge) ? made.gap < best.gap : Boolean(made.challenge));
     if (better) { best = made; p = plan; }
-    if (Math.abs(made.report.percentile - opts.percentile) <= 4 && (!plan.ch || made.challenge)) break;
+    if (made.gap < ON_TARGET && (!plan.ch || made.challenge)) break;
   }
   return { ...best, theme: p.theme, supports: p.supports, supportIntro:p.supportIntro, themeIntro: p.themeIntro, percentile: best.report.percentile, notes: notesOf(p, best), seed: opts.seed, options: opts };
 }
@@ -743,7 +772,7 @@ function fit(ctx, p, target, catalog) {
     const strong = Boolean(p.theme && sig.top?.family === p.theme.family && sig.level === "strong");
     const cost = candidate.gap + (p.theme && !strong ? 0.035 : 0);
     if (!best || cost < best.cost) best = { ...candidate, cost };
-    if (!p.theme || (strong && Math.abs(candidate.report.percentile - p.o.percentile) <= 4)) break;
+    if (!p.theme || (strong && candidate.gap < ON_TARGET)) break;
   }
   return best;
 }

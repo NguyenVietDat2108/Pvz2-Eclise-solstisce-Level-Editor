@@ -61,6 +61,11 @@ export function makeContext({ catalog, elm }) {
   return { zombies, armor, modules, grid, classWords, elm: (elm && elm.zombieCosts) || {} };
 }
 
+/* bucket 1290 HP = 4 basics of 190 HP in the mod's own prices, so points grow with HP ^ (log 4 / log 6.79) */
+export const toughness = (hp, than) => (Math.max(1, hp) / Math.max(1, than)) ** 0.72;
+/* spawner shells and bosses carry fake or phase health: HP says nothing about them */
+const TOUGHEST = 12000;
+
 const isHarmless = (props) => {
   const art = props.ArtCenter || {};
   const hidden = num(art.x) >= 5000 || num(art.y) >= 5000;
@@ -107,6 +112,11 @@ export function zombieInfo(ctx, model, alias) {
   const harmless = isHarmless(props) || /SolarSageEnlightened/.test(cls);
   let points = ctx.elm[alias] ?? ctx.elm[key];
   if (points === undefined) points = wp > 0 && wp < 100000 ? wp / 100 : type && ctx.elm[type.TypeName] !== undefined ? ctx.elm[type.TypeName] : (body + armorHp) / 190;
+  // A level's own zombie often keeps the number of the zombie it was copied from: armour added to it has to show.
+  const stockHp = base ? num(base.hp, 190) + armorHpOf(list(base.armors)) : 190, hpNow = body + armorHp;
+  if (type && hpNow > stockHp && num(points) <= (ctx.elm[base && base.id] ?? num(base && base.wavePointCost) / 100)) points = num(points) * toughness(hpNow, stockHp);
+  // and nobody is worth less than 60% of a plain zombie as tough (the same line pricing.mjs draws); scripted bodies stay out
+  if (hpNow <= TOUGHEST) points = Math.max(num(points), 0.6 * toughness(hpNow, 190));
   const isGarg = Boolean(base && base.isGarg) || /gargantuar/i.test(cls);
   const info = {
     id: alias, cls, harmless, isGarg, speed, body, armorHp, cost: wp > 0 ? wp : 100, weight,

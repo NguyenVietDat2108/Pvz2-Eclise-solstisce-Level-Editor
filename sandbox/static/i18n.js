@@ -7,6 +7,10 @@
 
   const DICT = {
 
+    // page newer than the running server
+    "Máy chủ đang chạy bản cũ": "The server is still running an old version",
+    "Lưu màn, đóng hẳn cửa sổ editor rồi mở lại từ biểu tượng ECLISE Solstice. Tải lại trang (Ctrl+F5) là không đủ.": "Save your level, close the editor window and open it again from the ECLISE Solstice icon. Reloading the page (Ctrl+F5) is not enough.",
+
     // update from GitHub (installed copies)
     "Tự cập nhật: Bật": "Auto-update: On",
     "Tự cập nhật: Tắt": "Auto-update: Off",

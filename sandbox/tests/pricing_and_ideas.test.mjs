@@ -196,3 +196,12 @@ test("tiny helper cannot price a whole unrelated army or large stack as if all w
   assert.equal(ten.cost-ten.sum,one.cost-one.sum);
   assert.ok(ten.factor<one.factor);
 });
+
+test("authored secret levels use a placeholder escalation pool that must not imply uncertain zombie arrivals",()=>{
+  const st=stageOf(walk(zi(garg.id,"2")));
+  st.waveConfig={escalation:{enabled:true,flagCount:2,wavesPerFlag:9,startingPoints:-1,pointIncrement:0,zombiePool:[imp.id]}};
+  assert.deepEqual(waveGroups(st,fakeIdx)[0].omitted,[]);
+  assert.ok(!levelStats(st,{}, {...fakeIdx,byType:new Map()}).loose.has("escalation"));
+  st.waveConfig.escalation.startingPoints=100;
+  assert.deepEqual(waveGroups(st,fakeIdx)[0].omitted,["escalation"]);
+});

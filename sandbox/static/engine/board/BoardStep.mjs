@@ -9,6 +9,7 @@ import { stepDeferredActions } from "./DeferredActions.mjs";
 import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
+import { stepNativeWeightedIdleRigs } from "../anim/NativeWeightedRigIdle.mjs";
 import { stepSunBeanSubsystem } from "../plants/PlantSunBean.mjs";
 import { flushNativePlantDamageDeaths, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
@@ -133,6 +134,7 @@ export function stepBoard(sim, dt) {
   // 6. Plants update (C++ frameworkChain, Powers, Actions, PAM event fire sync)
   stepPlants(sim, dt, caches);
   if (sim.outcome) return;
+  stepNativeWeightedIdleRigs(sim);
 
   // 7. Splats & Projectiles (APK_COMPILED_RIGS.board.projectileKinematics Verlet step + ProjectileTypes)
   stepSplats(sim, dt);

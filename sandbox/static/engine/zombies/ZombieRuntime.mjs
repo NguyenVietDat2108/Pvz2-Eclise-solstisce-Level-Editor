@@ -661,45 +661,10 @@ export function installZombieRuntime() {
         if (typeof bp._h3_stepZombieActions === "function") {
           const origActions = bp._h3_stepZombieActions;
           bp._h3_stepZombieActions = function (z, dt, spdFactor, ...rest) {
-            if (isLostCityMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21) {
+            if (isLostCityMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21 && !z._b06ActiveHandler) {
               return false;
             }
             return origActions.call(this, z, dt, spdFactor, ...rest);
-          };
-        }
-        if (typeof bp._r4_executeSingleActionState === "function") {
-          const origExec = bp._r4_executeSingleActionState;
-          bp._r4_executeSingleActionState = function (z, actState, ...rest) {
-            const prevProjLen = Array.isArray(this.projectiles) ? this.projectiles.length : 0;
-            const ok = origExec.call(this, z, actState, ...rest);
-            if (ok && isLostCityMech(z) && actState && actState.def && actState.def.objclass === "ZombossDropSandbagActionDefinition") {
-              z.m_zombossState = 17;
-              z.m_cppState = 17;
-              z.m_lostCityJumpPhase = "";
-              if (typeof z.cppSetAuthoritativeClip === "function") z.cppSetAuthoritativeClip(this, "sandbag_drop", "once");
-              if (Array.isArray(this.projectiles) && this.projectiles.length > prevProjLen) {
-                const pr = this.projectiles[this.projectiles.length - 1];
-                if (pr && pr.projClassName === "SandbagProjectile") {
-                  const lawnX = Number(this.LAWN_X ?? 457.0);
-                  const lawnY = Number(this.LAWN_Y ?? 107.36);
-                  const cellW = Number(this.CELL_W ?? 98.304);
-                  const cellH = Number(this.CELL_H ?? 116.736);
-                  const scaleY = cellH / 76.0;
-                  const dstCol = Number.isFinite(Number(pr.targetCol)) ? Number(pr.targetCol) : 4;
-                  const dstRow = Number.isFinite(Number(pr.targetRow)) ? Number(pr.targetRow) : Number(z.row || 2);
-                  pr.lob = false;
-                  pr.x = lawnX + (dstCol + 0.5) * cellW;
-                  pr.groundY = lawnY + (dstRow + 0.5) * cellH;
-                  pr.zHeight = 100.0 * scaleY; // ZOMBIEACTIONS.json ZombossLostCityTriggerTrapTier1 ProjectileOffset
-                  pr.zHeightPx = pr.zHeight;
-                  pr.y = pr.groundY - pr.zHeight;
-                  pr.vz = -110.0 * scaleY; // PROJECTILETYPES.json LostCitySandbagProjectile InitialVelocity
-                  pr.az = -140.0 * scaleY; // PROJECTILETYPES.json LostCitySandbagProjectile InitialAcceleration
-                  pr._lostCityZombossOwner = z;
-                }
-              }
-            }
-            return ok;
           };
         }
         if (typeof bp._h4_spawnProjectileImpactSplat === "function") {

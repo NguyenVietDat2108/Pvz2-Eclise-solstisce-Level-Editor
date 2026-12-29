@@ -3633,7 +3633,7 @@ export function installPlantFrameworkRuntime() {
         // PlantMurkadamia::vfunc_7 (0xfbe988): Plant Food shield + regenerating murk shield
         plant.m_framework.initPlantFramework(this, prof, tierProps);
       }
-      if (this._h2_hasItem(fwChain, "PlantGoldbloom") && plant.m_framework && typeof plant.m_framework.startBloom === "function") {
+      if (this._h2_hasItem(fwChain, "PlantGoldbloom") && plant.m_framework && typeof plant.m_framework.cppStartBloom === "function") {
         // PlantGoldbloom::vfunc_7 / vfunc_9 / vfunc_36 (0xe57b38): waits its cooldown, then blooms out its sun
         plant.m_framework.initPlantFramework(this, prof, tierProps);
       }
@@ -3742,9 +3742,9 @@ export function installPlantFrameworkRuntime() {
         return;
       }
 
-      if (this._h2_hasItem(fwChain, "PlantGoldbloom") && p.m_framework && typeof p.m_framework.startBloom === "function") {
+      if (this._h2_hasItem(fwChain, "PlantGoldbloom") && p.m_framework && typeof p.m_framework.cppStartBloom === "function") {
         // PlantGoldbloom::vfunc_96 (0xe57df4): the bloom clip stopped; bloom now if the wait was cut short
-        if (p.m_framework.i32_10 === 10) p.m_framework.startBloom(this, prof, tierProps);
+        if (p.m_framework.i32_10 === 10) p.m_framework.cppStartBloom(this, prof, tierProps);
         p.m_framework.syncPlantAnimRigClips("", this);
         return;
       }

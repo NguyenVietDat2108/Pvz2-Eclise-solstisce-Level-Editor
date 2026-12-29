@@ -79,28 +79,6 @@ function readGravestoneDamageFlags(damageInfo) {
   return 0;
 }
 
-// libSnowie sub_85664 @ 0x85664: apply water-bobbing vertical offset when gravestone rests on water
-function applySnowieWaterBobOffset(self, board, baseOffset) {
-  const out = { x: Number(baseOffset.x || 0), y: Number(baseOffset.y || 0) };
-  const libProps = (board && board.libProps) || (self && self.libProps) || null;
-  if (!libProps || !libProps.waterBobEnabled) return out;
-  const onWater = Boolean(
-    self.isInWater ||
-    (board && typeof board.isWaterTile === "function" && board.isWaterTile(self.col, self.row))
-  );
-  if (!onWater) return out;
-  const col = Number(self.m_gridCol ?? self.col ?? 0);
-  const row = Number(self.m_gridRow ?? self.row ?? 0);
-  const curTime = board && Number.isFinite(Number(board.simTime)) ? Number(board.simTime) : Number(self._gravestoneElapsed || 0);
-  const freq = Number(libProps.waterBobFreq ?? 0.5);
-  const amp = Number(libProps.waterBobAmp ?? 3.0);
-  const raw = freq * (curTime + col * 0.31 + row * 0.77);
-  const frac = raw - Math.floor(raw);
-  const eased = 0.5 - 0.5 * Math.cos(frac * Math.PI * 2.0);
-  out.y -= amp * ((eased - 0.5) * 2.0);
-  return out;
-}
-
 function notifyGravestoneListeners(board, channel, self) {
   if (!board || typeof board.emit !== "function") return;
   board.emit(channel, self);
@@ -310,10 +288,8 @@ export class GridItemGravestone extends GridItemAnimation {
 
   // GridItemGravestone::vfunc_66 @ 0x804eb8
   getPopAnimRenderOffset(board = null) {
-    // 0x804eb8: reads ArtCenter (+0x138) from props (sub_8050d4); libSnowie sub_85664 adds water-bobbing offset on water tiles
-    const b = resolveGravestoneBoard(this, board);
-    const base = resolveGravestoneArtCenter(this);
-    return applySnowieWaterBobOffset(this, b, base);
+    // 0x804eb8: reads ArtCenter (+0x138); the 0x76e6ac hook is not this override.
+    return resolveGravestoneArtCenter(this);
   }
 
   // GridItemGravestone::vfunc_68 @ 0x1267090

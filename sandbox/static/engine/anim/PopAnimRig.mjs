@@ -1,3 +1,4 @@
+import { nativeLilyPadPose, nativeCoconutPose } from "./NativeWeightedRigIdle.mjs";
 /* ============================================================================
  * PopAnimRig Runtime Support (solstice-engine-data/1 + solstice-pam/2)
  * Consumes window.APK_COMPILED_RIGS (rigs.classes, slotRoles, commandDispatch)
@@ -1013,16 +1014,9 @@ export function installPopAnimRig() {
     }
   }
 
-  // GridItemAnimRig_LilyPad (sub_deeb40 0xdeeb40, run again from vfunc_22 0xdefecc when a clip ends): plays one idle at
-  // a time, picked by weight: "idle" 600, "idle2" 30, "idle3" 10 ("idle" alone is a 2-frame still). PlantLilyPad::vfunc_7
-  // (0xdecfa0) turns a planted pad into this grid item, so planted pads use it too.
+  // Native selection is stepped in the simulation, not a canvas render.
   function selectLilyPadIdle(owner, now, pam) {
-    if (!owner._lilyIdle || now < owner._lilyIdle.start || now - owner._lilyIdle.start >= owner._lilyIdle.dur) {
-      const roll = Math.random() * 640;
-      const clip = roll < 600 ? "idle" : (roll < 630 ? "idle2" : "idle3");
-      owner._lilyIdle = { clip, start: now, dur: getClipDuration(pam, clip, 2.0 / 30.0) };
-    }
-    return { clip: owner._lilyIdle.clip, t: now - owner._lilyIdle.start };
+    return nativeLilyPadPose(owner,pam,now);
   }
 
   function getClipDuration(pam, clipName, fallbackSec = 0.75, options = null) {
@@ -4649,12 +4643,13 @@ export function installPopAnimRig() {
   }
 
   function _clonePoseSnapshot(poses) {
-    if (!Array.isArray(poses) || !poses.length) return null;
+    if (!Array.isArray(poses) || (!poses.length && !poses.nativeRoots)) return null;
     const out = new Array(poses.length);
     for (let i = 0; i < poses.length; i++) {
       const p = poses[i];
       out[i] = Array.isArray(p) ? p.slice() : p;
     }
+    if (poses.nativeRoots) out.nativeRoots=poses.nativeRoots.map(r=>({...r,matrix:r.matrix.slice(),color:r.color.slice()}));
     return out;
   }
 
@@ -4726,7 +4721,7 @@ export function installPopAnimRig() {
       entity._forceAdditivePass ||
       !pam ||
       !Array.isArray(poses) ||
-      !poses.length
+      (!poses.length && !poses.nativeRoots)
     ) {
       return;
     }
@@ -4744,6 +4739,7 @@ export function installPopAnimRig() {
       for (let i = 0; i < poses.length; i++) {
         slot.lastRenderedPoses.push(poses[i]);
       }
+      if(poses.nativeRoots)slot.lastRenderedPoses.nativeRoots=poses.nativeRoots;
     } else {
       slot.lastRenderedPoses = poses;
       slot.lastCommitSim = clockNow;
@@ -4886,7 +4882,7 @@ export function installPopAnimRig() {
           slot.mBlendDelay = 0;
         } else {
           // Sexy::PopAnim::PlayBlend (0x15454e4): freeze exact last rendered poses (including any in-progress blend)
-          slot.blendSrcPoses = (slot.lastRenderedPoses && slot.lastRenderedPoses.length > 0)
+          slot.blendSrcPoses = (slot.lastRenderedPoses && (slot.lastRenderedPoses.length > 0 || slot.lastRenderedPoses.nativeRoots))
             ? _clonePoseSnapshot(slot.lastRenderedPoses)
             : null;
           slot.fromClip = outClip;
@@ -5956,53 +5952,7 @@ export function installPopAnimRig() {
 
     const isCoconutRig = Boolean(rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_CoconutCannon"));
     if (isCoconutRig && (p.reloadTimer || 0) <= 0) {
-      const cIdle1 = _findActualClipKey(pam, "idle");
-      const cIdle2 = _findActualClipKey(pam, "idle2") || cIdle1;
-      const cIdle3 = _findActualClipKey(pam, "idle3") || cIdle1;
-      if (cIdle1) {
-        if (!p._ccArmedClip || typeof p._ccArmedStartT !== "number" || idleT < p._ccArmedStartT) {
-          p._ccArmedClip = cIdle1;
-          p._ccArmedStartT = idleT;
-          p._ccArmedLoopsSinceBounce = 0;
-        } else {
-          const ccDur = Math.max(0.3, getClipDuration(pam, p._ccArmedClip, 1.0));
-          if (idleT - p._ccArmedStartT >= ccDur) {
-            p._ccArmedStartT = idleT;
-            p._ccArmedLoopsSinceBounce = (p._ccArmedLoopsSinceBounce || 0) + 1;
-            // Guarantee natural periodic bounce while respecting 10:5:1 C++ weight distribution
-            const roll = Math.random() * 16.0;
-            if (cIdle3 && (roll >= 15.0 || p._ccArmedLoopsSinceBounce >= 7)) {
-              p._ccArmedClip = cIdle3;
-              p._ccArmedLoopsSinceBounce = 0;
-            } else if (cIdle2 && roll >= 10.0) {
-              p._ccArmedClip = cIdle2;
-            } else {
-              p._ccArmedClip = cIdle1;
-            }
-          }
-        }
-        return { clip: p._ccArmedClip, t: Math.max(0, idleT - p._ccArmedStartT) };
-      }
-    }
-
-    // Lily Pad lawn idle cycle: strictly idle3 (65f), idle4 (93f), idle5 (97f small side Bubble_Burst) - NEVER Zen Garden "water" (124x86 cell-wide cup!)
-    if (hasClip(pam, "idle5") && hasClip(pam, "idle3") && _getClipFrameCount(pam, resolveClip(pam, "idle")) <= 4) {
-      const lpPool = ["idle3", "idle4", "idle5"].map((k) => _findActualClipKey(pam, k)).filter(Boolean);
-      if (lpPool.length > 0) {
-        if (!p._lpIdleClip || !lpPool.includes(p._lpIdleClip) || typeof p._lpIdleStartT !== "number" || idleT < p._lpIdleStartT) {
-          p._lpIdleIdx = 0;
-          p._lpIdleClip = lpPool[0];
-          p._lpIdleStartT = idleT;
-        } else {
-          const lpDur = Math.max(0.5, getClipDuration(pam, p._lpIdleClip, 2.5));
-          if (idleT - p._lpIdleStartT >= lpDur) {
-            p._lpIdleIdx = ((p._lpIdleIdx || 0) + 1) % lpPool.length;
-            p._lpIdleClip = lpPool[p._lpIdleIdx];
-            p._lpIdleStartT = idleT;
-          }
-        }
-        return { clip: p._lpIdleClip, t: Math.max(0, idleT - p._lpIdleStartT) };
-      }
+      return nativeCoconutPose(p,pam,idleT);
     }
 
     // Tangle Kelp ocean idle variations: strictly idle (52f), idle2 (52f), idle3 (52f) - NEVER Zen Garden fishbowl "water" or "zen_idle"!

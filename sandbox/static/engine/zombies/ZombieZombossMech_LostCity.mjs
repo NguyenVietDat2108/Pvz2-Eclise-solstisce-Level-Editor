@@ -390,7 +390,7 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
             this.cppSetAuthoritativeClip(b, "idle", "loop");
           }
         }
-      } else if (clipDone) {
+      } else if (clipDone && !this._b06ActiveHandler) {
         // Action clip (such as "sandbag_drop", 153f = 5.100s) finished -> return to State 21 ZombossIdle ("idle")
         this.m_zombossState = 21;
         this.m_cppState = 21;

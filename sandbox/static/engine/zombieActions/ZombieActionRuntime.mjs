@@ -8,6 +8,7 @@ import { ZombieSpawnActionHandler, spawnActionCanStart } from "./ZombieSpawnActi
 import { ZombossFanPullActionHandler } from "./ZombossFanPullActionHandler.mjs";
 import { ZombossSharkMinionAttackActionHandler, stepNativeSharkMinions } from "./ZombossSharkMinionAttackActionHandler.mjs";
 import { ZombossBeachDiveActionHandler } from "./ZombossBeachDiveActionHandler.mjs";
+import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
 import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierColumnActionHandler.mjs";
 import { ZombossFreezingWindRowActionHandler } from "./ZombossFreezingWindRowActionHandler.mjs";
@@ -1139,7 +1140,7 @@ export function installZombieActionRuntime() {
       const oc = def.objclass;
       // Actions with an explicit native active runner below must have a single
       // owner, never start the cached placeholder as well.
-      const explicitRunner=oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
+      const explicitRunner=oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
         oc==="ZombossSpawnGlacierColumnActionDefinition" || oc==="ZombossFreezingWindRowActionDefinition" ||
         oc==="ZombossBeachDiveActionDefinition" || oc==="ZombossFanPullActionDefinition" || oc==="ZombossSharkMinionAttackActionDefinition";
       if (!explicitRunner && actState.handler && typeof actState.handler.startAction === "function") {
@@ -1763,11 +1764,10 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombossDropSandbagActionDefinition") {
-        if (actState.projDef) {
-          const targetP = this.plants.find((p) => this._isPlantTargetable(p)) || { col: 4, row: z.row };
-          this._h3_fireCompiledZombieProjectile(z, actState, targetP);
-        }
-        actState.cooldown = 9.0;
+        const h=new ZombossDropSandbagActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        z._b06ActiveHandler=h;
+        z._b06HandlerDoneAdvance=advancePhase;
         return true;
       }
 

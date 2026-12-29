@@ -11,8 +11,8 @@
  * SunProducer for the plant's PowerPropsSunProducer, at the action's SpawnOffset. vfunc_96 (0xe57df4) removes the
  * plant when that clip stops.
  */
-import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-import { nativePlantLaunchInterval } from "./PlantConditionTracker.mjs";
+import { selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
+import { nativePlantRegularCooldownBounds, nativePlantResampleLaunch } from "./PlantConditionTracker.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { cppEmitSplitSunOrbs } from "./PlantSunflower.mjs";
@@ -57,44 +57,46 @@ export class PlantGoldbloom extends PlantFramework {
     const p = cppGoldbloomPlant(this);
     if (!p || !board) return 0;
     const tp = tierProps || (prof && prof.tierProps) || {};
-    const act = cppGoldbloomAction(p, tp);
-    const lo = Math.max(0, Number(act.CooldownTimeMin ?? 0));
-    const hi = Math.max(lo, Number(act.CooldownTimeMax ?? lo));
-    const wait = nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,lo,hi));
+    const action=selectPlantCooldownAction(p.actions??tp.Actions??[]);
+    const [lo,hi]=nativePlantRegularCooldownBounds(action);
+    const sample=()=>nativePlantResampleLaunch(board,p,lo,hi);
+    const wait=sample();
     p.fireTimer = Infinity;
     p.invulnerable = true;
-    // the engine's instant countdown ends with the bloom clip, where vfunc_96 removes the plant
-    p.instantFuse = Math.max(0.05, wait) + this.resolveBloomClip(board).dur;
+    // Only the authored state11 clip expires after the WAIT timestamp.
+    p.instantFuse = Infinity;
+    p.attackAnimTimer=0;
     p.instantElapsed = 0;
     if (!Array.isArray(board.pendingAmbushActions)) board.pendingAmbushActions = [];
     const tryBloom = () => {
-      if (!Array.isArray(board.plants) || !board.plants.includes(p)) return;
-      // sub_a43808 (0xa43808): only while the board is in its playing state (+0xe0 == 5) and not paused
+      if (!Array.isArray(board.plants) || !board.plants.includes(p)||this.i32_10!==GOLDBLOOM_STATE_WAIT) return;
       const playing = board.mode !== "setup" && !board.paused && (board.battlePhase === undefined || board.battlePhase === "playing");
-      if (!playing) {
-        board.pendingAmbushActions.push({ rem: 0.1, fn: tryBloom });
-        return;
-      }
-      this.startBloom(board, prof, tp);
+      if(playing)this.cppStartBloom(board,prof,tp);
+      // Native 0xe57b9c strict >; 0xe57bcc re-arms regular cooldown
+      // even if gameplay gate rejects, and after a successful start.
+      const next=sample();
+      if(!playing)board.pendingAmbushActions.push({rem:next,strictDeadline:true,fn:tryBloom});
     };
-    board.pendingAmbushActions.push({ rem: Math.max(0.01, wait), fn: tryBloom });
+    board.pendingAmbushActions.push({rem:wait,strictDeadline:true,fn:tryBloom});
     return 1;
   }
 
   // sub_e5794c (0xe5794c) with 11, then sub_12714fc (0x12714fc) -> vfunc_69
-  startBloom(board, prof, tierProps) {
+  cppStartBloom(board, prof, tierProps) {
     const p = cppGoldbloomPlant(this);
     if (!p || this.i32_10 !== GOLDBLOOM_STATE_WAIT) return 0;
     this.i32_10 = GOLDBLOOM_STATE_BLOOM;
-    const { clip, dur } = this.resolveBloomClip(board);
+    const { clip, dur } = this.cppResolveBloomClip(board);
     if (clip) p.attackClipKey = clip;
     p.attackAnimTimer = dur;
     p.attackAnimElapsed = 0;
-    this.produceSun(board, prof, tierProps);
+    p.instantFuse=dur;
+    p.instantElapsed=0;
+    this.cppProduceSun(board, prof, tierProps);
     return 1;
   }
 
-  resolveBloomClip(board) {
+  cppResolveBloomClip(board) {
     const p = cppGoldbloomPlant(this);
     let clip = "";
     let dur = GOLDBLOOM_FALLBACK_DUR_SEC;
@@ -113,7 +115,7 @@ export class PlantGoldbloom extends PlantFramework {
 
   // PlantGoldbloom::vfunc_69 @ 0xe57e2c: SunProducer (sub_a431cc / sub_a4329c) for PowerPropsSunProducer.Amount,
   // offset by the action's SpawnOffset (+0x70 / +0x74)
-  produceSun(board, prof, tierProps) {
+  cppProduceSun(board, prof, tierProps) {
     const p = cppGoldbloomPlant(this);
     if (!p || !board) return 0;
     const amount = cppResolveEnlightenmintSunAmount(board, p, prof, tierProps);

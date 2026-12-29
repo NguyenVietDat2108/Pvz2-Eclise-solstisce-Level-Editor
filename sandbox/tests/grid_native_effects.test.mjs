@@ -393,3 +393,40 @@ test('portal native initial delay draws twice; weighted selection and shuffle us
   assert.deepEqual(portal.cppBuildSpawnList(board),['c','b','a']);
   assert.equal(shuffleDraws.length,0);
 });
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': escalation separate epoch-second legacy MT streams and full budget',async()=>{
+ const b=createBoard(cpp);
+ const {NativeMt19937}=await import('../static/engine/core/NativeRandom.mjs');
+ const seeds=[42,43]; b.hooks={...b.hooks,nativeEscalationUnixSeconds:()=>seeds.shift()};
+ const specs={a:{id:'a',getProp:k=>k==='Weight'?1:1},b:{id:'b',getProp:k=>k==='Weight'?3:1}};
+ b._h3_resolveZombieSpec=id=>specs[id];
+ const cfg={flagCount:1,wavesPerFlag:2,plantfood:4,start:205,inc:0,max:205,pool:['a','b']};
+ const waves=b._h3_buildEscalation(cfg,2,[]);
+ const zRng=new NativeMt19937(43,{legacy:true});
+ const expected=Array.from({length:205},()=>zRng.legacy31()%4===0?'a':'b');
+ assert.deepEqual(waves[0].zombies,expected);
+ assert.equal(waves[1].zombies.length,512);
+ const pRng=new NativeMt19937(42,{legacy:true}),expectedPF=[1,0];
+ for(let i=0;i<3;i++)expectedPF[pRng.legacy31()%2]++;
+ assert.deepEqual(waves.map(w=>w.plantfood),expectedPF);
+ assert.deepEqual(seeds,[]);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': runtime WaveManager separate seeded MTRand for jitter and HP threshold',async()=>{
+ const b=createBoard(cpp);
+ const {NativeMt19937}=await import('../static/engine/core/NativeRandom.mjs');
+ b.hooks={...b.hooks,nativeWaveUnixSeconds:()=>1234};
+ b._h3_waveRandomStream(true);
+ const expected=new NativeMt19937(1234,{legacy:true});
+ const spec={id:'test_enemy',getProp:()=>({mWidth:10}),classChain:[]};b._h3_resolveZombieSpec=()=>spec;
+ const offsets=[0,0,0,0,0];
+ const x=b._h3_waveEntryX('test_enemy',1,offsets);
+ assert.equal(x,b._boardToScreenX(830+expected.legacy31()%30));
+ assert.equal(offsets[1],80);
+ b.state={waveConfig:{minNextWaveHp:.24,maxNextWaveHp:.32}};
+ const f=Math.fround;assert.equal(b._rollNextWaveHpThreshold(),f(f(.24)+f(expected.legacy31()/2147483647*f(f(.32)-f(.24)))));
+ const jit={ZombieSpawningOffsetIncrement:100,ZombieSpawningRandomJitter:7};
+ assert.equal(b._h3_waveEntryX('test_enemy',1,offsets,null,jit),b._boardToScreenX(910+expected.legacy31()%7));
+ assert.equal(offsets[1],180);
+ assert.equal(b._nativeWaveMt.drawCount,3);
+});

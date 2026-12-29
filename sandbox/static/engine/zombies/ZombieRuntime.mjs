@@ -1,3 +1,4 @@
+import { nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 /* APK Zombie, ZombieWithActions & Armor Hierarchy (engine/zombies/Zombie.mjs) */
 import { popPirateBarrelImps } from "./PirateBarrelImps.mjs";
@@ -923,32 +924,10 @@ export function installZombieRuntime() {
         return true;
       },
       vfunc_127_UpdateEating(board, targetPlant) {
-        if (!targetPlant || this.hypnotized || (this.smashTimer || 0) > 0) return false;
-        const wPamM = board._getPam("zombie", this.id);
-        const wRigM = window.SolsticeAnimRig;
-        const smClipW = (wRigM && wPamM && wRigM.firstExistingClip(wPamM, ["sheep", "cast", "power", "throw", "smash"])) || "sheep";
-        const fullDurW = (wRigM && wPamM && wRigM.getClipDuration) ? wRigM.getClipDuration(wPamM, smClipW, 69.0 / 30.0) : (69.0 / 30.0);
-        const rawEvtW = (wRigM && wPamM && wRigM.getClipEventTime) ? wRigM.getClipEventTime(wPamM, smClipW, ["use_action"], 37.0 / 30.0) : (37.0 / 30.0);
-        const fireSecW = rawEvtW > 0.05 ? rawEvtW : (37.0 / 30.0);
-        const zm = typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(this) : null;
-        const wizActM = zm ? zm.resolvedActions.find((a) => a.objclass === "ZombieDarkWizardZapActionDefinition") : null;
-        const wizFM = (wizActM && wizActM.fields) || {};
-        this.eating = false;
-        this._gsActive = false;
-        this.enterState(board, window.PvZ2Apk.ZombieState.SPECIAL_1, smClipW, "once", false);
-        this.smashClip = smClipW;
-        this.smashTimer = Math.max(fireSecW + 0.35, fullDurW);
-        this.smashElapsed = 0;
-        this._pendingWindupAction = {
-          kind: "wizard_sheep",
-          fireSec: fireSecW,
-          fired: false,
-          cand: targetPlant,
-          boltPam: wizFM.ProjectilePopAnim || "POPANIM_EFFECTS_DARK_WIZARD_LIGHTNINGBOLT",
-          sheepPam: wizFM.SheepPopAnim || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING",
-          sheepOffset: wizFM.SheepOffset || { mX: 0, mY: 20 },
-          soundOnActivate: wizFM.SoundOnActivate || "Play_RaZombie_WandActivate",
-        };
+        if(!targetPlant||this.hypnotized||(this.smashTimer||0)>0)return false;
+        const def=nativeWizardDefinition(board,this);
+        if(!beginNativeWizardLegacyCast(board,this,def))return false;
+        this.enterState?.(board,window.PvZ2Apk.ZombieState.SPECIAL_1,"sheep","once",false);
         return true;
       },
     });
@@ -1754,7 +1733,7 @@ export function installZombieRuntime() {
         const ponchoProto = ponchoRc && ponchoRc.ctor && ponchoRc.ctor.prototype;
         // ZombiePoncho::vfunc_169 (0xaee448): equip PonchoDefault and roll PlateProbability (+0x238) via MT19937 sub_14ceebc
         const ponchoSetup = (ponchoProto && typeof ponchoProto.setupFromProps === "function")
-          ? ponchoProto.setupFromProps.call({ armors: [], cppFindPonchoArmors: ponchoProto.cppFindPonchoArmors, cppGetPonchoProps: ponchoProto.cppGetPonchoProps, updateCustomArmorState: ponchoProto.updateCustomArmorState }, zSpec.getProp, ponchoEntry, plateEntry)
+          ? ponchoProto.setupFromProps.call({ m_board:this, armors: [], cppFindPonchoArmors: ponchoProto.cppFindPonchoArmors, cppGetPonchoProps: ponchoProto.cppGetPonchoProps, updateCustomArmorState: ponchoProto.updateCustomArmorState }, zSpec.getProp, ponchoEntry, plateEntry)
           : null;
         const plateProb = Number(zSpec.getProp("PlateProbability") ?? 0.5);
         const ponchoHp = ponchoSetup ? ponchoSetup.ponchoHp : Math.max(0, Number(zSpec.getProp("PonchoHealth") ?? (ponchoEntry && ponchoEntry.hp != null ? ponchoEntry.hp : 60)));
@@ -1792,7 +1771,7 @@ export function installZombieRuntime() {
           runtimeArmors.push(ponchoAr);
         }
         // sub_14ceebc (0x14ceebc) MT19937 uniform [0,1) vs ZOMBIEPROPERTIES.json ZombiePonchoDefault PlateProbability
-        if (ponchoSetup ? ponchoSetup.equipPlate : (Math.random() < plateProb)) {
+        if (ponchoSetup ? ponchoSetup.equipPlate : (nativeFloatRange(this,0,1)<=Math.fround(plateProb))) {
           const plateAr = {
             id: plateEntry ? (plateEntry.id || "PonchoPlateDefault") : "PonchoPlateDefault",
             objclass: "ArmorPropertySheet",
@@ -2262,10 +2241,13 @@ export function installZombieRuntime() {
       // Zombie init (sub_c3cde0 -> sub_c3e8f0 0xc3e8f0) draws every zombie's walk speed once from
       // [Speed * (1 - SpeedVariance), Speed * (1 + SpeedVariance)]; the ZombiePropertySheet ctor (0xc136a4) sets 0.16 / 0.1.
       // This is why zombies of one row drift together instead of staying one tile apart.
-      const speedRoll = 1 + Number(getProp("SpeedVariance") ?? 0.1) * (Math.random() * 2 - 1);
+      // c3e984..c3e994 computes the f32 endpoints then calls 14a4210
+      // even when SpeedVariance or Speed is zero.
+      const nativeSpeed=Math.fround(baseSpd),speedDelta=Math.fround(nativeSpeed*Math.fround(Number(getProp("SpeedVariance")??.1)));
+      const rolledSpeed=nativeFloatRange(this,Math.fround(nativeSpeed-speedDelta),Math.fround(nativeSpeed+speedDelta));
       const useSpd = (specOverrides && typeof specOverrides.speed === "number")
         ? Math.max(0, specOverrides.speed)
-        : Math.max(0, baseSpd * speedRoll * speedMultOverride);
+        : Math.max(0,Math.fround(rolledSpeed*Math.fround(speedMultOverride)));
       const useEatDps = (specOverrides && typeof specOverrides.eatDps === "number")
         ? specOverrides.eatDps
         : baseEatDps;
@@ -3807,7 +3789,7 @@ export function installZombieRuntime() {
           this._startPlantLaneRush(targetPlant);
           return;
         }
-        if (z && nativeBite && preBodyHp>=0 && preBodyHp-dmg<=0 && pFw === "PlantChilibean" && !z.hypnotized) {
+        if (z && nativeBite && preBodyHp>=0 && preBodyHp-dmg<=0 && pFw === "PlantChilibean") {
           const cbBiteSpec = (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function")
             ? targetPlant.m_framework.getWeaponSpawnOffset(z, dmg, true, this, preBodyHp)
             : null;
@@ -3820,7 +3802,7 @@ export function installZombieRuntime() {
             let frozenClipCb = null;
             let frozenTCb = null;
             const zPamCb = typeof this._getPam === "function" ? this._getPam("zombie", z.id) : null;
-            const rigCb = window.SolsticeAnimRig;
+            const rigCb = globalThis.SolsticeAnimRig;
             if (rigCb && typeof rigCb.selectZombieClipAndTime === "function" && zPamCb) {
               const preSelCb = rigCb.selectZombieClipAndTime(this, z, zPamCb);
               if (preSelCb && preSelCb.clip) {
@@ -3834,7 +3816,7 @@ export function installZombieRuntime() {
                 ? z.eatAnimTime
                 : (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0));
             }
-            z.chiliPoisonTimer = 1.40;
+            z.chiliPoisonTimer = 2.0;
             z._chiliChoking = true;
             z.chiliStunDur = Number((cbBiteSpec && cbBiteSpec.stunDuration) ?? fltCbEat.ActionStunDuration ?? targetPlant.stunDuration ?? 20.0);
             z.chiliDamage = Number((cbBiteSpec && cbBiteSpec.lethalDamage) ?? (targetPlant.actions && targetPlant.actions[0] && targetPlant.actions[0].Damage) ?? targetPlant.dmg ?? 8000);
@@ -3845,18 +3827,15 @@ export function installZombieRuntime() {
             z._chiliFlatulence = {
               state: 0,
               elapsed: 0,
-              fartElapsed: 0,
-              holdDur: 1.40,
-              fartDur: 2.00,
-              armPopAt: 0.33,
-              lethalPopAt: 0.50,
-              armPopped: false,
-              lethalApplied: false,
-              done: false,
-              lockedX: z.x,
+              startAt: Math.fround(this.time || 0),
+              stunDuration:z.chiliStunDur,
+              authoredDamage:z.chiliDamage,
+              masteryPiercing:Number(targetPlant.masteryResistancePiercing ?? getPlantTierProps(this,targetPlant)?.MasteryResistancePiercing ?? 0),
+              sourcePlant:targetPlant,
               frozenClip: frozenClipCb,
               frozenT: frozenTCb,
             };
+            this._applyZombieCondition(z,2,2.0);
           }
           // Zombie.cpp plays Play_Chomp_Soft while biting; PlantChilibeanSubSystem plays Play_ChiliBean_Fart on release
         }
@@ -5882,6 +5861,7 @@ export function installZombieRuntime() {
 
     _revertWizardSheepPlant(sp) {
       if (!sp || !sp.sheepedBy || sp._sheepLost) return;
+      const renderSheep=sp._wizardSheepPrimary!==false;
       const sheepPam = sp._sheepPam || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
       const shOff = sp._sheepOffset || { mX: 0, mY: 20 };
       // sub_afc3ec reverts only the cell group the Wizard remembered. A plant that a minecart, a rising gravestone or
@@ -5893,6 +5873,7 @@ export function installZombieRuntime() {
         sp._sheepLost = true;
       } else {
         sp.sheepedBy = null;
+        sp._wizardSheepPrimary=undefined;
         sp._sheepByGridItem = undefined;
         sp._sheepUntil = undefined;
         sp._sheepElapsed = undefined;
@@ -5900,7 +5881,7 @@ export function installZombieRuntime() {
         sp._sheepCast = undefined;
         sp._sheepLeftCell = undefined;
       }
-      if (Array.isArray(this.splats)) {
+      if (renderSheep && Array.isArray(this.splats)) {
         const shPamObj = this._getPam("popanim", sheepPam);
         const shSize = (shPamObj && Array.isArray(shPamObj.size) && shPamObj.size.length >= 2) ? shPamObj.size : [390.0, 390.0];
         const pRowPos = movedOut

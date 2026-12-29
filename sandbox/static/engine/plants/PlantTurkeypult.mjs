@@ -1,3 +1,4 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 /**
  * PlantTurkeypult.mjs
  * Pure ES6 implementation of libPVZ2.so PlantTurkeypult.
@@ -299,17 +300,7 @@ export class PlantTurkeypult extends PlantFramework {
       targetObj = Object.assign({}, targetObj, { x: footX + 32.0 * boardToPx });
     }
 
-    let vineDmgMult = 1.0;
-    if (!p.isVine && Array.isArray(board.plants) && typeof board._h2_hasItem === "function") {
-      const pvineHost = board.plants.find(
-        (vp) => vp && vp.isVine && vp.col === p.col && vp.row === p.row && board._h2_hasItem(vp.frameworkChain || [], "PlantPvine")
-      );
-      if (pvineHost && board.plantMap) {
-        const pvCat = board.plantMap.get(String(pvineHost.id || "").toLowerCase());
-        const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-        vineDmgMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-      }
-    }
+    const vineDmgMult=nativePlantDamageMultiplier(board,p);
 
     const baseDmg = Number((normAct && normAct.Damage) ?? normSpec.baseDamage ?? p.dmg ?? 10);
     const shotSpec = Object.assign({}, normSpec, {
@@ -317,7 +308,7 @@ export class PlantTurkeypult extends PlantFramework {
       _zHeight: startZPx,
       _launchProps: normLp,
     });
-    const pr = board._makeProjectileFromPlant(p, sx, footY, p.row, 300, 0, vineDmgMult, shotSpec, targetObj);
+    const pr = board._makeProjectileFromPlant(p, sx, footY, p.row, 300, 0, 1, shotSpec, targetObj, vineDmgMult);
     // 0xfc3260 copies TurkeyTypeToSpawn (+0x1c8) and TurkeyLevel (+0x1f8) onto TurkeypultProjectile (+376, +0x190)
     pr.m_turkeyType = String(props.TurkeyTypeToSpawn || "turkeypult_basic");
     pr.m_turkeyLevel = Number(props.TurkeyLevel ?? 1);

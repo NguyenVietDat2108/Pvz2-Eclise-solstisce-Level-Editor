@@ -1,3 +1,4 @@
+import {nativeFloatRange} from "../core/NativeRandom.mjs";
 /* APK ZombieAction & Hero/Boss Action State Machine (engine/zombieActions/ZombieAction.mjs) */
 import { dropCollectableFan, spawnLawnCollectable, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { pickZombieAction, nativeActionPhaseId, NATIVE_ACTION_PHASES } from "./ZombieActionPicker.mjs";
@@ -1613,7 +1614,7 @@ export function installZombieActionRuntime() {
         }
         const minD = Number(def.getField("MinDuration") ?? (animDur > 0 ? animDur : 1.2));
         const maxD = Math.max(minD, Number(def.getField("MaxDuration") ?? minD));
-        const dur = minD + Math.random() * (maxD - minD);
+        const dur = nativeFloatRange(this,minD,maxD); // native idle 0x1059288
         if (animName) {
           z.eating = false;
           z._gsActive = false;

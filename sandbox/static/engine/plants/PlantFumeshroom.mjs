@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 // PlantFumeshroom.mjs
 // Pure ES6 implementation of libPVZ2.so PlantFumeshroom.
 // RTTI Inheritance: PlantFumeshroom -> PlantFramework -> Sexy::RtObject
@@ -49,7 +50,7 @@ function cppResolveActionEntry(p, props, actionIdx) {
   return { rtAct, rawAct };
 }
 
-function cppBuildActionDamageInfo(self, p, props, actionIdx, overrideAmount = null) {
+function cppBuildActionDamageInfo(self, p, props, actionIdx, overrideAmount = null, board = null) {
   // sub_1272260 (0x1272260): builds DamageInfo from PlantAction (+0x98 + actionIdx * 120) and invokes slot 114
   const { rtAct, rawAct } = cppResolveActionEntry(p, props, actionIdx);
   const typeStr = String((rawAct && rawAct.Type) || (rtAct && rtAct.Type) || (actionIdx === 1 ? "special" : "projectile")).toLowerCase();
@@ -59,7 +60,7 @@ function cppBuildActionDamageInfo(self, p, props, actionIdx, overrideAmount = nu
     : Number((p && p.dmg) ?? (rtAct && rtAct.Damage) ?? (rawAct && rawAct.Damage) ?? 20.0);
   const dmgInfo = {
     attacker: p,
-    amount: overrideAmount !== null ? Number(overrideAmount) : baseDamage,
+    amount: overrideAmount !== null ? Number(overrideAmount) : nativePlantActionDamage(board,p,baseDamage),
     flags: ["bypass_shield"],
     isPlantFood: actionIdx === 1,
     condSpecs: (p && p.projectileSpec && Array.isArray(p.projectileSpec.conditionSpecs))
@@ -361,7 +362,7 @@ export class PlantFumeshroom extends PlantFramework {
     }
 
     // sub_e11068 (0xe11068): builds Action[0] DamageInfo via sub_1272260 (0x1272260) and applies targets via sub_e10520 (0xe10520)
-    const dmgInfo = cppBuildActionDamageInfo(this, p, props, 0, null);
+    const dmgInfo = cppBuildActionDamageInfo(this, p, props, 0, null,b);
     cppApplyFumeActionTargets(this, b, p, props, 0, dmgInfo, 0.0, {
       footX,
       footY,
@@ -404,8 +405,8 @@ export class PlantFumeshroom extends PlantFramework {
     }
 
     const props = cppResolveFumeshroomProps(b, p, ctx && ctx.tierProps);
-    const fullDmgInfo = cppBuildActionDamageInfo(this, p, props, 1, null);
-    const totalPfDamage = Math.max(0.0, Number(fullDmgInfo.amount || 1500.0));
+    const fullDmgInfo = cppBuildActionDamageInfo(this, p, props, 1, null,b);
+    const totalPfDamage = Math.max(0.0, Number(fullDmgInfo.amount ?? 1500.0));
     const applied = Number(this.m_plantfoodDamageApplied || 0.0);
     if (applied >= totalPfDamage) {
       return 0;
@@ -466,7 +467,7 @@ export class PlantFumeshroom extends PlantFramework {
     this.m_plantfoodAttackDuration = Math.max(1.0 / 30.0, pfClipDur - fireAt);
     this.m_plantfoodPushedZombies = [];
 
-    const fullDmgInfo = cppBuildActionDamageInfo(this, p, props, 1, null);
+    const fullDmgInfo = cppBuildActionDamageInfo(this, p, props, 1, null,b);
     const pushSpdTiles = Math.max(0.0, Number(props.PlantFoodPushSpeed ?? 2.0));
 
     p.pfTimer = pfClipDur;
@@ -478,7 +479,7 @@ export class PlantFumeshroom extends PlantFramework {
       streamDur: Math.max(1.0 / 30.0, pfClipDur - fireAt),
       totalDur: pfClipDur,
       emittedBeam: false,
-      totalDamage: Number(fullDmgInfo.amount || 1500.0),
+      totalDamage: Number(fullDmgInfo.amount ?? 1500.0),
       pushSpeedTiles: pushSpdTiles,
       hitFxAcc: 0,
     };
@@ -494,8 +495,8 @@ export class PlantFumeshroom extends PlantFramework {
     const b = board || (p && p.m_board) || null;
     if (p && b && this.m_hasStartedPlantfoodAttack) {
       const props = cppResolveFumeshroomProps(b, p, ctx && ctx.tierProps);
-      const fullDmgInfo = cppBuildActionDamageInfo(this, p, props, 1, null);
-      const totalPfDamage = Math.max(0.0, Number(fullDmgInfo.amount || 1500.0));
+      const fullDmgInfo = cppBuildActionDamageInfo(this, p, props, 1, null,b);
+      const totalPfDamage = Math.max(0.0, Number(fullDmgInfo.amount ?? 1500.0));
       const rem = totalPfDamage - Number(this.m_plantfoodDamageApplied || 0.0);
       if (rem > 1e-5) {
         const remInfo = Object.assign({}, fullDmgInfo, { amount: rem });

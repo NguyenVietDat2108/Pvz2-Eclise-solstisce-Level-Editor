@@ -1,3 +1,4 @@
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 /**
  * ZombieIdleActionHandler.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieIdleActionHandler.
@@ -39,13 +40,11 @@ export class ZombieIdleActionHandler extends ZombieTimedActionHandler {
       }
       return undefined;
     };
-    const rawMin = Number(getDefField("MinDuration") ?? 0);
-    const minDur = Number.isFinite(rawMin) && rawMin >= 0 ? rawMin : 0;
-    const rawMax = Number(getDefField("MaxDuration") ?? minDur);
-    const maxDur = Number.isFinite(rawMax) ? Math.max(minDur, rawMax) : minDur;
-    const duration = maxDur > minDur ? (minDur + Math.random() * (maxDur - minDur)) : minDur;
+    const minDur=Number(getDefField("MinDuration")??0);
+    const maxDur=Number(getDefField("MaxDuration")??minDur);
+    const duration=nativeFloatRange(b,minDur,maxDur);
     const curTime = z && typeof z.cppTime === "function" ? z.cppTime() : Number((b && b.time) || 0);
-    this.m_endTime = curTime + duration;
+    this.m_endTime = Math.fround(Math.fround(curTime)+duration);
     this.m_done = false;
     if (actionStateArg) {
       actionStateArg.started = true;

@@ -1,3 +1,5 @@
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
+import { pickNativeWizardTarget,activeNativeWizardSheep,nativeWizardDeadline,nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
 /**
  * ZombiePipeline.mjs
  * Zombie Frame Update Pipeline — Per-frame zombie state machines, eating, death transitions, armor/limb drops, and C++ core dispatch.
@@ -47,24 +49,9 @@ function pickKnightTarget(sim, king, zProps, S) {
   return best;
 }
 
-// sub_c41478 (0xc41478) as ZombieDarkWizard sub_afe308 calls it with its sheeped list (+0x488): the plant in the attack
-// rect, else a targetable plant ahead of it, rows without one of its sheep first, then the nearest row, then the
-// nearest column. A lily pad is a grid item in the engine, never a target.
-function pickWizardZapTarget(sim, z) {
-  const atk = sim._getZombieAttackRectBoard(z);
-  const lawnX = Number(sim.LAWN_X);
-  const cellW = Number(sim.CELL_W);
-  const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (Number(p.col) + 0.5) * cellW);
-  const overlaps = (p) => Boolean(atk && sim._rectsOverlapStrictBoard(atk, sim._getPlantCollisionRectBoard(p)));
-  const ok = (p) => Boolean(p && p.hp > 0 && !p.sheepedBy && !isLilyPadPlant(sim, p) && sim._isPlantTargetable(p));
-  const contact = sim.plants.filter((p) => ok(p) && p.row === z.row && overlaps(p)).sort((a, b) => b.col - a.col)[0];
-  if (contact) return contact;
-  const sheepRows = new Set(sim.plants.filter((p) => p && p.hp > 0 && p.sheepedBy === z).map((p) => (p._sheepCast ? p._sheepCast.cell : p.row)));
-  const zCol = Math.floor((z.x - lawnX) / cellW);
-  const cands = sim.plants.filter((p) => ok(p) && (plantX(p) <= z.x || overlaps(p)));
-  cands.sort((a, c) => (sheepRows.has(a.row) - sheepRows.has(c.row)) ||
-    (Math.abs(a.row - z.row) - Math.abs(c.row - z.row)) || (Math.abs(a.col - zCol) - Math.abs(c.col - zCol)));
-  return cands[0] || null;
+// Native select at use_action uses the active sheep group rows.
+function pickWizardZapTarget(sim,z) {
+  return pickNativeWizardTarget(sim,z,activeNativeWizardSheep(sim,z));
 }
 
 // The clocks the zombie clips read (eat uses eatAnimTime, most others animClock). Hypnotized zombies run
@@ -1191,7 +1178,7 @@ export function stepZombies(sim, dt, ch, caches) {
         if (z._playingChickenBucketDie === undefined) {
           // ZombieChicken::vfunc_172 (0xae7d7c): BucketPercentage (0.2) rolls chicken_bucket ONLY in ZS_Electrocute (state 5 / isZapDeath);
           // non-electrocute deaths (including ZS_Ash via no-op vfunc_173 @ 0xae7570) run vfunc_185 (0xae7994) -> vfunc_204(0) (0xae79e8) feather_burst.
-          z._playingChickenBucketDie = Boolean(isZapDeath) && Math.random() < Number(zProps.BucketPercentage ?? 0.20);
+          z._playingChickenBucketDie = Boolean(isZapDeath) && nativeFloatRange(sim,0,1)<Math.fround(Number(zProps.BucketPercentage??.20));
         }
         if (isZapDeath && !z._playingChickenBucketDie) {
           const shockPam = typeof z.getShockEffectPam === "function" ? z.getShockEffectPam(sim) : (zProps.ElectrocutePAMName || "POPANIM_EFFECTS_ZOMBIE_SHOCK");
@@ -3682,45 +3669,17 @@ export function stepZombies(sim, dt, ch, caches) {
     const isTombEntity = Boolean(z.isTombRaiser || hasExact(zChain, "ZombieTombRaiser"));
     if (isTombEntity && stepTombRaiser(sim, z, zProps, dt * spdFactor)) continue;
 
-    // ZombieDarkWizard::vfunc_124 (0xafca50): the first walk update sets the next zap to now + TimeBeforeFirst; when the
-    // board clock passes it, it re-arms to now + TimeBetween and zaps if sub_c41478 finds a target (otherwise that window
-    // is lost). The clock is TimeMgr's (chill does not slow it) and there is no column gate, so a wizard still right of the
-    // lawn zaps too. Contact with a plant zaps through vfunc_127 (ZombieRuntime vfunc_127_UpdateEating).
-    const isWizardEntity = Boolean(z.isWizard || hasExact(zChain, "ZombieDarkWizard"));
-    if (isWizardEntity && !z.hypnotized && !z.eating && !(z.smashTimer > 0) && !(cppOn && z.cppIsCoreClass && z.cppIsCoreClass("ZombieDarkWizard"))) {
-      const wizAct = zm ? zm.resolvedActions.find((a) => a.objclass === "ZombieDarkWizardZapActionDefinition") : null;
-      const wizF = (wizAct && wizAct.fields) || {};
-      const now = Number(sim.time || 0);
-      if (typeof z._wizNextZap !== "number") z._wizNextZap = now + sampleRangeVal(wizF.TimeBeforeFirst, 7.5);
-      if (now > z._wizNextZap) {
-        z._wizNextZap = now + sampleRangeVal(wizF.TimeBetween, 12.0);
-        const pam = sim._getPam("zombie", z.id);
-        const rigApi = globalThis.SolsticeAnimRig;
-
-        {
-          const cand = pickWizardZapTarget(sim, z);
-          if (cand) {
-            const smClip = (rigApi && pam && rigApi.firstExistingClip(pam, ["sheep", "cast", "power", "throw", "smash"])) || "sheep";
-            const fullDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, smClip, 69.0 / 30.0) : (69.0 / 30.0);
-            const rawEvt = (rigApi && pam && rigApi.getClipEventTime) ? rigApi.getClipEventTime(pam, smClip, ["use_action"], 37.0 / 30.0) : (37.0 / 30.0);
-            const fireSec = rawEvt > 0.05 ? rawEvt : (37.0 / 30.0);
-            z.eating = false;
-            z._gsActive = false;
-            z.smashClip = smClip;
-            z.smashTimer = Math.max(fireSec + 0.35, fullDur);
-            z.smashElapsed = 0;
-            z._pendingWindupAction = {
-              kind: "wizard_sheep",
-              fireSec,
-              fired: false,
-              cand,
-              boltPam: wizF.ProjectilePopAnim || "POPANIM_EFFECTS_DARK_WIZARD_LIGHTNINGBOLT",
-              sheepPam: wizF.SheepPopAnim || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING",
-              sheepOffset: wizF.SheepOffset || { mX: 0, mY: 20 },
-              soundOnActivate: wizF.SoundOnActivate || "Play_RaZombie_WandActivate",
-            };
-            continue;
-          }
+    // afca50: first/every repeat uses f32 board TimeMgr clock and MT
+    // (including equal endpoints); aff1a8 factory gates unsigned col<9.
+    const isWizardEntity=Boolean(z.isWizard||hasExact(zChain,"ZombieDarkWizard"));
+    if(isWizardEntity&&!z.hypnotized&&!z.eating&&!(z.smashTimer>0)&&!(cppOn&&z.cppIsCoreClass?.("ZombieDarkWizard"))) {
+      const def=nativeWizardDefinition(sim,z);
+      if(def) {
+        const fields=def.fields??def.obb?.objdata??def.objdata??{},now=Math.fround(sim.time||0);
+        if(typeof z._wizNextZap!=="number")z._wizNextZap=nativeWizardDeadline(sim,fields.TimeBeforeFirst,now);
+        if(now>z._wizNextZap) {
+          z._wizNextZap=nativeWizardDeadline(sim,fields.TimeBetween,now);
+          if(beginNativeWizardLegacyCast(sim,z,def))continue;
         }
       }
     }

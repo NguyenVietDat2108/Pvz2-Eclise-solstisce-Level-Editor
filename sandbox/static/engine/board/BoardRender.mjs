@@ -3746,6 +3746,7 @@ export function installBoardRender() {
 
           let deferredSheepSmokeElapsed = -1;
           if (p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && this.zombies.includes(p.sheepedBy)))) {
+            if(p._wizardSheepPrimary===false)continue;
             // ZombieDarkWizardZapActionHandler::sub_afec70 (0xafec70):
             // single POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING rig plays 51f "animation" intro then loops "idle" / "idle2" / "idle3" at identical [201, 258] hoof baseline
             const shIntroDur = 51.0 / 30.0;
@@ -6004,22 +6005,13 @@ export function installBoardRender() {
         hasMult = true;
       }
 
-      // PvZ2 Chili Bean choking & farting gas tint: smoky pea-olive CHILI_GAS_GREEN throughout holding (0..1.40s) and active fart (1.40..3.40s)
-      if (!forceIdle && ((z._chiliFlatulence && !z._chiliFlatulence.done) || (z.chiliPoisonTimer || 0) > 0)) {
+      // PlantChilibeanSubSystem 0x9b3134: multiply white toward RGB(145,255,130).
+      if (!forceIdle && z._chiliFlatulence) {
         const cfVis = z._chiliFlatulence;
-        const uChili = (cfVis && cfVis.state >= 1)
-          ? 1.0
-          : (cfVis
-              ? clamp(0.38 + 0.62 * (Number(cfVis.elapsed || 0) / Math.max(0.25, Number(cfVis.holdDur || 1.40))), 0.38, 1.0)
-              : clamp(1.0 - ((Number(z.chiliPoisonTimer) - 0.15) / 1.25), 0.38, 1.0));
-        mr = ((mr * 172 + 127) / 255) | 0;
-        mg = ((mg * 214 + 127) / 255) | 0;
-        mb = ((mb * 132 + 127) / 255) | 0;
+        const uChili=cfVis.state>=1?1:clamp(cfVis.elapsed/2,0,1);
+        mr = Math.round(mr*(255-110*uChili)/255);
+        mb = Math.round(mb*(255-125*uChili)/255);
         hasMult = true;
-        cr = 132;
-        cg = 168;
-        cb = 74;
-        ca = Math.round(78 * uChili);
       }
 
       // Slot +0x83 COLORIZE_OVERLAY (this + 104): poisoned/decaypoison (45, 47) & invincible Power of Love (40)

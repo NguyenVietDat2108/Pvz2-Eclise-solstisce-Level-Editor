@@ -266,7 +266,7 @@ export class PlantShineVine extends PlantFramework {
       return 0;
     }
 
-    const rateMult = Math.max(0, Number(chillRate ?? 1.0)) * (Number(board.enlightenTimer || 0) > 0 ? 2.5 : 1.0);
+    const rateMult = Math.max(0, Number(chillRate ?? 1.0));
     const stepDt = Math.max(0, Number(dt || 0)) * rateMult;
     const cdSec = Math.max(0.5, Number((act0 && act0.CooldownTimeMin) ?? 4.0));
     if (typeof p.shineFlashTimer !== "number") {

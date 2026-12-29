@@ -6,6 +6,7 @@
  * Bound Solstice Entities: dark_wizard, iz_wizard, dark_wizard_veteran, spring_wizard, sportzball_wizard, dark_wizard_template
  */
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
+import { nativeWizardDeadline,pickNativeWizardTarget } from "./NativeWizard.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 import {
   ZombieDarkWizardZapActionDefinition,
@@ -15,14 +16,6 @@ import { registerDarkWizardZapActionHandler } from "../zombieActions/ZombieDarkW
 
 const ZCOND_HYPNOTIZED = 23; // slot 71 (0xafd1a8): condition 23 reverts sheep (LibProps.RemoveMagicianImmunities = true @ offset 25)
 const ZCOND_ICEBLOCK = 57; // slot 71 (0xafd1a8): condition 57 reverts sheep
-
-// Uniform range draw reproducing MT19937 sub_14ceebc * 2^-32 in ZombieDarkWizard::vfunc_124 (0xafca50)
-function sampleRange(r) {
-  const lo = Number(r && r.Min);
-  const hi = Number(r && r.Max);
-  if (!Number.isFinite(lo)) return Number.isFinite(hi) ? hi : 0;
-  return lo + (Number.isFinite(hi) ? (hi - lo) * Math.random() : 0);
-}
 
 export class ZombieDarkWizard extends ZombieWithActions {
   static binaryMetadata = Object.freeze({
@@ -65,39 +58,7 @@ export class ZombieDarkWizard extends ZombieWithActions {
 
   // sub_c41478 (0xc41478): closest targetable plant ahead or in attack rect, weighted by new rows (0x871234) using PvZ2ApkShared LAWN_X/CELL_W
   cppFindWizardPlantTarget(exclude = []) {
-    const eat = this.cppEatTarget();
-    if (eat && !exclude.includes(eat)) return eat;
-    const b = this.m_board;
-    if (!b || !Array.isArray(b.plants)) return null;
-    const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-    const lawnX = Number((shared && shared.LAWN_X) ?? b.LAWN_X ?? 200);
-    const cellW = Number((shared && shared.CELL_W) ?? b.CELL_W ?? 64);
-    const ex = new Set(exclude);
-    const exRows = new Set(exclude.filter(Boolean).map((p) => p.row));
-    const zCol = Math.floor((Number(this.x || 0) - lawnX) / cellW);
-    const zRow = Number(this.row || 0);
-    const atk = typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
-    const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (Number(p.col || 0) + 0.5) * cellW);
-    const cands = b.plants.filter((p) => {
-      if (!p || !(p.hp > 0) || p.sheepedBy || ex.has(p)) return false;
-      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
-      if (plantX(p) <= Number(this.x || 0)) return true;
-      return Boolean(
-        atk &&
-        typeof b._getPlantCollisionRectBoard === "function" &&
-        typeof b._rectsOverlapStrictBoard === "function" &&
-        b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p))
-      );
-    });
-    cands.sort((a, c) => {
-      const aNew = !exRows.has(a.row);
-      const cNew = !exRows.has(c.row);
-      if (aNew !== cNew) return aNew ? -1 : 1;
-      const dr = Math.abs(a.row - zRow) - Math.abs(c.row - zRow);
-      if (dr !== 0) return dr;
-      return Math.abs(a.col - zCol) - Math.abs(c.col - zCol);
-    });
-    return cands[0] || null;
+    return this.m_board?pickNativeWizardTarget(this.m_board,this,exclude):null;
   }
 
   // sub_107af44 (0x107af44) -> ZombieDarkWizardZapActionDefinition::createActionHandler (slot 15 @ 0xaff1a8)
@@ -242,10 +203,10 @@ export class ZombieDarkWizard extends ZombieWithActions {
       const f = def.fields || {};
       const now = this.cppTime();
       if (this.m_cppNextZapTime === Infinity) {
-        this.m_cppNextZapTime = now + sampleRange(f.TimeBeforeFirst);
+        this.m_cppNextZapTime = nativeWizardDeadline(this.m_board,f.TimeBeforeFirst,now);
       }
-      if (now > this.m_cppNextZapTime) {
-        this.m_cppNextZapTime = now + sampleRange(f.TimeBetween);
+      if (Math.fround(now) > this.m_cppNextZapTime) {
+        this.m_cppNextZapTime = nativeWizardDeadline(this.m_board,f.TimeBetween,now);
         this.m_cppActionPhase = 1;
         if (this.cppStartAction(def)) {
           return;

@@ -1,3 +1,4 @@
+import { nativeWizardGroupMembers,canNativeWizardTargetGroup,canNativeWizardTransformGroup } from "./NativeWizard.mjs";
 /**
  * ZombieSpecialsSystem.mjs
  * Specialized Zombie Subsystems — Camel train spacing & armor propagation, Tomb Raiser bone throws, Lost City Bug flight, and Dark Wizard sheep polymorph.
@@ -308,6 +309,11 @@ export function stepBugFlight(sim, z, targetPlant) {
 // Live wizard sheep: bolt from wizard_staff_ball, impact burst, sheep rig on <cand>, SoundOnActivate. Shared by the
 // old ZombieDarkWizard block and the C++ core (ZombieDarkWizardZapActionHandler::vfunc_13 @ 0xafe40c, sub_afec70).
 export function wizardApplySheep(sim, z, cand, pwa) {
+  if(!cand||z.hypnotized||!canNativeWizardTargetGroup(sim,cand))return false;
+  const members=nativeWizardGroupMembers(sim,cand);
+  if(!members.length)return false;
+  cand=members[0];
+  const transformAllowed=canNativeWizardTransformGroup(sim,cand);
   const { CELL_H, CELL_W, LAWN_X, LAWN_Y, PAM_SCALE, ZOMBIE_CELL_Y } = syncSharedViewport();
   // ZombieDarkWizardZapActionHandler::vfunc_13 (0xafe40c) & sub_afec70 (0xafec70):
   // single POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING rig plays "animation" (51f) -> "idle"/"idle2"/"idle3" in-place without duplicate splat
@@ -348,18 +354,17 @@ export function wizardApplySheep(sim, z, cand, pwa) {
   sim._getPam("popanim", boltPam);
   sim._getPam("popanim", hitPam);
   sim._getPam("popanim", sheepPam);
-  cand.sheepedBy = z;
-  cand._sheepElapsed = 0; // sheep clock advances with board.update(dt) (sub_afec70 0xafec70 intro timing)
-  cand._sheepPam = sheepPam;
-  cand._sheepOffset = shOffW;
-  // sub_afec70 places the sheep effect once, where the plant stands now (sub_ac46dc): a minecart does not carry it
-  cand._sheepCast = {
-    x: px,
-    row: cand.cartRef && typeof cand.cartRef.rowPos === "number" ? cand.cartRef.rowPos : cand.row,
-    cell: cand.row,
-    onCart: Boolean(cand.cartRef),
-  };
-  cand._sheepLeftCell = false;
+  // 13399f8 primary condition2; 133753c starts at member index1,
+  // applying shared condition22 to every remaining group plant.
+  // One cell-bound sheep effect belongs to the primary, all are inert.
+  if(transformAllowed)for(let i=0;i<members.length;i++) {
+    const p=members[i];
+    p.sheepedBy=z;p._wizardSheepPrimary=i===0;
+    p._sheepElapsed=0;p._sheepPam=sheepPam;p._sheepOffset=shOffW;
+    p._sheepCast={x:px,row:cand.cartRef&&typeof cand.cartRef.rowPos==="number"?cand.cartRef.rowPos:cand.row,
+      cell:cand.row,onCart:Boolean(cand.cartRef)};
+    p._sheepLeftCell=false;
+  }
   if (typeof sim._playSfx === "function") {
     sim._playSfx(pwa.soundOnActivate || "Play_RaZombie_WandActivate", (z.x - LAWN_X) / CELL_W);
   }
@@ -369,6 +374,10 @@ export function wizardApplySheep(sim, z, cand, pwa) {
   sim.splats.push({
     rayBolt: true,
     cppClass: "RayEntity",
+    // Native ZombieDarkWizardZapActionHandler creates category 0x42
+    // and sets the RayEntity position to the source wand anchor.
+    _nativeBoardCategory: 0x42,
+    nativeBoardPosition: {x:sim._screenToBoardX(staffX),y:160+(staffY-LAWN_Y)/bpxY,z:Number(z.posZ??z.boardZ??z.zHeightBoard??0)},
     pam: boltPam,
     x: px,
     y: py,
@@ -392,4 +401,5 @@ export function wizardApplySheep(sim, z, cand, pwa) {
     elapsed: 0,
     dur: 23.0 / 30.0,
   });
+  return transformAllowed;
 }

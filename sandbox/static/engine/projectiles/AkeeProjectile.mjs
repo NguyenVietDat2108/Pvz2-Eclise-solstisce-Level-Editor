@@ -76,8 +76,14 @@ export function selectAkeeBounceTarget(board, projectile, hitEntity, row) {
 // Native sub_ca2d50 computes the retarget velocity/acceleration from actual
 // 3D position, not lead prediction or a second plant launch approximation.
 export function akeeRetargetTrajectory(start,target,height,time) {
-  const az=-Math.min(height-start.z,height-target.z)/(0.5*time-0.125*time*time);
-  return {vx:(target.x-start.x)/time,vy:(target.y-start.y)/time,vz:(target.z-start.z)/time-0.5*az*time,az};
+  // ARM s registers: ca2d60..ca2dc0 (no double intermediate or fused
+  // multiply-add). Velocity XY multiplies the reciprocal, not divides
+  // each axis separately; Z uses the same rounded reciprocal.
+  const f=Math.fround,t=f(time),h=f(height),z0=f(start.z),z1=f(target.z);
+  const denom=f(f(t*.5)+f(f(t*t)*-.125));
+  const az=f(-Math.min(f(h-z0),f(h-z1))/denom),inv=f(1/t);
+  return {vx:f(f(f(target.x)-f(start.x))*inv),vy:f(f(f(target.y)-f(start.y))*inv),
+    vz:f(f(inv*f(z1-z0))-f(f(az*t)*.5)),az};
 }
 
 export class AkeeProjectile extends Projectile {

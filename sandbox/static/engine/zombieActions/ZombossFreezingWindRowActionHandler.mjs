@@ -1,3 +1,4 @@
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 /**
  * ZombossFreezingWindRowActionHandler.mjs
  * Pure ES6 implementation of libPVZ2.so ZombossFreezingWindRowActionHandler.
@@ -42,7 +43,7 @@ export class ZombossFreezingWindRowActionHandler extends ZombieActionHandler {
   // 0xb96c9c: inclusive random integer 0..3, rig plays wind_(row+1).
   startAction(board,zombie) {
     this.board=board;this.m_zombie=zombie;this.m_done=false;
-    this.m_targetRow=Math.floor(Math.random()*4);
+    this.m_targetRow=nativeIntRange(board,0,3);
     this.clip="wind_"+(this.m_targetRow+1);
     this.playStarted=false;
     this.updateAction(0);

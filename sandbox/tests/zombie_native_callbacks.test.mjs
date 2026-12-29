@@ -38,12 +38,14 @@ const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
 const { LAWN_X, CELL_W } = globalThis.PvZ2ApkShared;
 const xAt = col => LAWN_X + (col + 0.5) * CELL_W;
 const ZOMBIES = {
+  "native_speed_basic":["ZombieBasic","Zombie","BoardEntity"],
   "getter_basic": ["ZombieBasic","Zombie","BoardEntity"],
   "native_disco": ["ZombieMechDisco","ZombieMech","Zombie","BoardEntity"],
   "native_imp": ["ZombieImp","ZombieBasic","Zombie","BoardEntity"],
   "native_camel_onehump": ["ZombieCamel","Zombie","BoardEntity"],
   "camel_segment": ["ZombieCamel","Zombie","BoardEntity"],
   "native_jester": ["ZombieDarkJuggler","Zombie","BoardEntity"],
+  "native_wizard":["ZombieDarkWizard","ZombieWithActions","Zombie","BoardEntity"],
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_beach_boss":["ZombieZombossMech_Beach","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
@@ -53,14 +55,15 @@ function record(id, chain) {
   const cls = chain[0];
   const props = { Hitpoints: 1000, Speed: 0, CanTriggerZombieWin: false, EatDPS: 100,
     AttackRect:{mX:0,mY:0,mWidth:80,mHeight:120}, HitRect:{mX:0,mY:0,mWidth:40,mHeight:100} };
+  if(id==="native_speed_basic")Object.assign(props,{Speed:.16,SpeedVariance:.1});
   if (id === "native_camel_onehump") Object.assign(props, { SegmentCount: 2, SegmentZombieType: "getter_basic", CamelSegmentOffset: 50 });
   if(id.endsWith("_boss")) props.Stages=[{HitPoints:1000,MinColumn:6,MaxColumn:7,RetreatAction:"RTID(native_jump@ZombieActions)"}];
   return { id, typeName:id, zombieClass:cls, propsClass:cls+"Props", classChain:chain, animRigClass:"ZombieAnimRig",
-    hp:props.Hitpoints, speed:props.Speed, actions:[], obb:{type:{objdata:{TypeName:id,ZombieClass:cls}},props:{objdata:props}} };
+    hp:props.Hitpoints, speed:props.Speed, actions:id==="native_wizard"?[{id:"native_wizard_zap"}]:[], obb:{type:{objdata:{TypeName:id,ZombieClass:cls}},props:{objdata:props}} };
 }
 function boardFor(cpp) {
   globalThis.PvZ2Apk.cppCoresOn = cpp;
-  const board = new Board(element(), {zombies:Object.entries(ZOMBIES).map(([id,chain])=>record(id,chain)), classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:false}}, zombieActions:[{id:"native_jump",objclass:"ZombossJumpActionDefinition",obb:{objdata:{JumpHeight:200,JumpHangTime:2,JumpAnimRateModifier:2}}}]});
+  const board = new Board(element(), {zombies:Object.entries(ZOMBIES).map(([id,chain])=>record(id,chain)), classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:false}}, zombieActions:[{id:"native_jump",objclass:"ZombossJumpActionDefinition",obb:{objdata:{JumpHeight:200,JumpHangTime:2,JumpAnimRateModifier:2}}},{id:"native_wizard_zap",objclass:"ZombieDarkWizardZapActionDefinition",obb:{objdata:{TimeBeforeFirst:{Min:7.5,Max:8.5},TimeBetween:{Min:12,Max:13}}}}]});
   board.mode="battle"; board.battlePhase="playing"; board.godSandbox=false; board.mowers.length=0;
   board._playSfx=noop; board._getPam=()=>null;
   board.runtimeWaves=[{actions:[]},{actions:[]}]; board.currentWaveIdx=-1; board.waveCountdown=100;
@@ -613,4 +616,69 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": Zomboss footprint ga
   squash=true;squashNativeZombossFootprint(b,boss);
   assert.ok(foe.hp<=0||!b.zombies.includes(foe));assert.equal(out.hp,1000);
   assert.ok(pad.hp<=0||!b.gridItems.includes(pad));assert.equal(pf.hp,100);
+});
+
+
+import { nativeWizardDeadline,pickNativeWizardTarget,nativeWizardOnLawn } from "../static/engine/zombies/NativeWizard.mjs";
+import { hasNativePlantCondition } from "../static/engine/plants/PlantConditionTracker.mjs";
+import { wizardApplySheep } from "../static/engine/zombies/ZombieSpecialsSystem.mjs";
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Wizard factory rejects off-lawn attempts and sheep applies one cell effect to full group",()=>{
+ const b=boardFor(cpp);
+ const mk=(count,events=[])=>({fps:30,start:0,end:count-1,count,events});
+ const pam={fps:30,frames:Array.from({length:69},()=>[]),clips:{sheep:mk(69,[[37,37/30,"use_action",""]]),walk:mk(69),eat:mk(69)}};
+ b._getPam=()=>pam;
+ b._levelZombieActions={native_wizard_zap:{objclass:"ZombieDarkWizardZapActionDefinition",obb:{objdata:{TimeBeforeFirst:{Min:7.5,Max:8.5},TimeBetween:{Min:12,Max:13}}}}};
+ const z=b.spawnZombie("native_wizard",2,xAt(9));
+ const pf={id:"pf",col:5,row:1,hp:100,pfTimer:5};
+ const primary={id:"test",col:2,row:2,hp:100},vine={id:"vine",col:2,row:2,hp:100,isVine:true};
+ b.plants=[pf,primary,vine];
+ assert.equal(nativeWizardOnLawn(b,z),false);
+ const rng=()=>0x80000000;b._nativeRandomUint32=rng;
+ assert.equal(nativeWizardDeadline(b,{Min:7.5,Max:8.5},0),8);
+ const tick=dt=>{b.time+=dt;stepZombies(b,dt,{},ensureUpdateCaches(b));};
+ tick(.01);
+ const next=cpp?z.m_cppNextZapTime:z._wizNextZap;assert.ok(next>7.5&&next<8.5,"native timer: "+next);
+ b.time=next+.01;stepZombies(b,.01,{},ensureUpdateCaches(b));assert.ok(!z._pendingWindupAction&&!z.m_cppHandler,"off-lawn overdue attempt is lost, not a cast");
+ z.x=xAt(6);z.boardX=b._screenToBoardX(z.x);
+ const chosen=pickNativeWizardTarget(b,z);assert.ok(chosen===primary||chosen===vine);
+ // Next overdue window is on the lawn. Actual use_action at 37/30,
+ // after entering native cast queue, re-queries the group.
+ b.time=(cpp?z.m_cppNextZapTime:z._wizNextZap)+.01;
+ tick(1/60);
+ for(let i=0;i<60;i++)tick(1/60);
+ assert.equal(primary.sheepedBy,undefined);assert.equal(vine.sheepedBy,undefined);
+ for(let i=0;i<30;i++)tick(1/60);
+ assert.equal(primary.sheepedBy,z);assert.equal(vine.sheepedBy,z);
+ const leader=[primary,vine].find(p=>p._wizardSheepPrimary),other=[primary,vine].find(p=>!p._wizardSheepPrimary);
+ assert.ok(hasNativePlantCondition(b,leader,2));assert.equal(hasNativePlantCondition(b,leader,22),false);
+ assert.ok(hasNativePlantCondition(b,other,22));assert.equal(hasNativePlantCondition(b,other,2),false);
+ assert.equal(pf.sheepedBy,undefined);
+ const before=b.splats.length;b._revertWizardSheepPlant(leader);b._revertWizardSheepPlant(other);
+ assert.equal(b.splats.length,before+1);assert.equal(leader.sheepedBy,null);assert.equal(other.sheepedBy,null);
+ assert.equal(hasNativePlantCondition(b,other,22),false);
+ delete b._nativeRandomUint32;
+});
+
+
+import { ZombieIceAgeDodo } from "../static/engine/zombies/ZombieIceAgeDodo.mjs";
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native zombie spawn speed uses f32 reflected endpoints",()=>{
+ const b=boardFor(cpp),f=Math.fround,base=f(.16),delta=f(base*f(.1));
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ const low=b.spawnZombie("native_speed_basic",2,xAt(6));
+ assert.equal(low.speed,f(base-delta));assert.ok(draws>=1);
+ b._nativeRandomUint32=()=>0x80000000;
+ const mid=b.spawnZombie("native_speed_basic",2,xAt(6));
+ const lo=f(base-delta),hi=f(base+delta);assert.equal(mid.speed,f(lo+f(f(hi-lo)*f(.5))));
+ delete b._nativeRandomUint32;
+});
+test("native Dodo random span excludes max endpoint and draws even zero chance after deadline",()=>{
+ const rolls=[0,1,0];let draws=0;
+ const b={time:10,_screenToBoardX:x=>x,_nativeRandomUint32:()=>{draws++;return rolls.shift()??0;}};
+ const z={m_board:b,_dodoPropsInitialized:true,x:500,m_nextCheckX:600,m_nextJumpAvailableTime:0,m_chanceToStartFlying:1,
+  rawProps:{MinRandomGridSquaresToFlyOver:1,MaxRandomGridSquaresToFlyOver:3,MaximumGridSquaresToFlyOver:4},
+  cppCanFlyOverEntity:()=>false,cppHasFlyOverObstacle:()=>false,cppTransitionDodoState(s){this.state=s;}};
+ assert.equal(ZombieIceAgeDodo.prototype.updateStateWalk.call(z),true);
+ assert.equal(z.state,16);assert.equal(z.m_nextCheckX,500-2*64);assert.equal(draws,2);
+ z.m_nextCheckX=600;z.m_chanceToStartFlying=0;
+ assert.equal(ZombieIceAgeDodo.prototype.updateStateWalk.call(z),false);assert.equal(draws,3);
 });

@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 /**
  * PlantUltomato.mjs
  * Pure ES6 implementation of libPVZ2.so PlantUltomato.
@@ -538,7 +539,7 @@ export class PlantUltomato extends PlantFramework {
 
     const props = cppResolveUltomatoProps(this, board, tierProps);
     const act1 = (props && Array.isArray(props.Actions) && props.Actions[1]) || (p.actions && p.actions[1]) || {};
-    const pfDmg = Number(act1.Damage ?? p.pfDamage ?? 2700);
+    const pfDmg = nativePlantActionDamage(board,p,act1.Damage ?? p.pfDamage ?? 2700);
     const expRadTiles = Number(act1.ExplodeRadius ?? 5.0);
     const halfSpanTiles = Math.max(2.0, expRadTiles * 0.5);
     const pfFlagMask = this.blocksPlantFoodActivation(1);

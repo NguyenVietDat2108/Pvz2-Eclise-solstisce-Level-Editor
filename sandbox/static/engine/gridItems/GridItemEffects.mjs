@@ -24,6 +24,20 @@ function overlap(a, b) {
 export function gridEffectRect(board, entity, kind) {
   if (kind === "plant") return board._getPlantCollisionRectBoard?.(entity);
   if (kind === "zombie") return board._getZombieCollisionRectBoard?.(entity);
+  if (kind === "creature") {
+    // Native Creature slot20 d45434, sheet HitRect + facing mirror.
+    const r=entity.sheet?.HitRect;
+    if(!r)return null;
+    const x=Number(board._screenToBoardX?.(entity.x)),y=Number(entity.boardY??entity.cppGroundY?.()??222+entity.row*76);
+    const z=Number(entity._dnZ??entity.boardZ??0),w=Math.trunc(r.mWidth),h=Math.trunc(r.mHeight);
+    return {mX:Math.trunc(x-Math.trunc(w/2)+(entity.facingRight?-1:1)*Number(r.mX??0)),
+      mY:Math.trunc(y-z-h+Number(r.mY??0)),mWidth:w,mHeight:h};
+  }
+  if (kind === "other") {
+    // RealObject::v20 10b03a0 returns trunc(x), trunc(y-z), 1x1.
+    const p=entity.nativeBoardPosition;
+    return p?{mX:Math.trunc(p.x),mY:Math.trunc(p.y-p.z),mWidth:1,mHeight:1}:null;
+  }
   return entity.getCollisionRect?.(board) || gridCellRect(entity);
 }
 export function gridEffectInCell(board, item, entity, kind) {
@@ -135,8 +149,9 @@ export function gridTargetInArea(board, item, entity, kind, area, range) {
   if (area === "lane" || area === "row") {
     // a1ba10..4c uses Board query 86f340 with fixed 800x76 rect,
     // x200, y=trunc(item.y-z-38), and row footprint interval.
-    const ext=entity.getGridExtents?.()??entity.gridExtents??{mY:1};
-    return item.row<=entity.row&&item.row>entity.row-Number(ext.mY??1)
+    const ext=kind==="creature"?entity.sheet?.GridExtents:entity.getGridExtents?.()??entity.gridExtents??{mY:1};
+    const row=kind==="other"?Math.floor((entity.nativeBoardPosition.y-160)/76):entity.row;
+    return item.row<=row&&item.row>row-Number(ext?.mY??1)
       &&overlap({mX:200,mY:Math.trunc(y-38),mWidth:800,mHeight:76},rect);
   }
   if (area === "circle") {

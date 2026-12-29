@@ -4,6 +4,7 @@
  * RTTI Inheritance: ZombieDarkWizardZapActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23e25d8 (19 virtual slots)
  */
+import { activeNativeWizardSheep,pickNativeWizardTarget } from "../zombies/NativeWizard.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
@@ -38,14 +39,10 @@ export class ZombieDarkWizardZapActionHandler extends ZombieActionHandler {
   // sub_afe308 (0xafe308): returns null if hypnotized, else sub_c41478 with the wizard's sheep list (+0x488) excluded
   cppPickTarget(z) {
     if (!z || z.hypnotized || z.cppHasCondition(ZCOND_HYPNOTIZED)) return null;
-    const sheep = Array.isArray(z.m_cppSheep)
-      ? z.m_cppSheep.filter((p) => p && p.hp > 0 && p.sheepedBy === z)
-      : [];
-    z.m_cppSheep = sheep;
-    if (typeof z.cppFindWizardPlantTarget === "function") {
-      return z.cppFindWizardPlantTarget(sheep);
-    }
-    return typeof z.cppFindPlantTarget === "function" ? z.cppFindPlantTarget(sheep) : null;
+    const b=z.m_board;
+    if(!b)return null;
+    z.m_cppSheep=activeNativeWizardSheep(b,z);
+    return pickNativeWizardTarget(b,z,z.m_cppSheep);
   }
 
   // ZombieDarkWizardZapActionHandler::vfunc_13 @ 0xafe40c
@@ -58,17 +55,17 @@ export class ZombieDarkWizardZapActionHandler extends ZombieActionHandler {
     const f = (this.m_definition && this.m_definition.fields) || {};
     // 0xafe40c: bolt from "wizard_staff_ball" (ProjectilePopAnim, impact POPANIM_EFFECTS_ZOMBIE_DARK_WIZARD_PROJECTILE_HIT "idle", 0.45s in sub_134d92c),
     // SoundOnActivate, and sub_afec70 sheep rig (PlantConditions cond 2 duration FLT_MAX via sub_13399f8 -> libSnowie sub_87358 @ 0x87358 & sub_9cc54 @ 0x9cc54)
-    b._wizardApplySheep(z, target, {
+    const applied=b._wizardApplySheep(z, target, {
       boltPam: f.ProjectilePopAnim,
       sheepPam: f.SheepPopAnim,
       sheepOffset: f.SheepOffset,
       soundOnActivate: f.SoundOnActivate,
     });
     const list = z.m_cppSheep || (z.m_cppSheep = []);
-    if (!list.includes(target)) {
+    if (applied && !list.includes(target)) {
       list.push(target);
     }
-    return true;
+    return !!applied;
   }
 
   // ZombieDarkWizardZapActionHandler::vfunc_16 @ 0xafdf8c

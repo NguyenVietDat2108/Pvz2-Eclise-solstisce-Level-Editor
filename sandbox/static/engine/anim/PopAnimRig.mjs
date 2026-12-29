@@ -6839,12 +6839,11 @@ export function installPopAnimRig() {
       : (((z.chillTimer || 0) > 0 ? ((sim && sim.speedCondMap && sim.speedCondMap.chilled) || 0.6) : 1.0) * ((z.dinoSpeedTimer || 0) > 0 ? 1.75 : 1.0));
     const liveT = typeof z.animClock === "number" ? z.animClock : (animTimeVal * rate + (z.animOffset || 0));
 
-    // PlantChilibeanSubSystem / ZombieFlatulence (0x9b237c) & real-device 30fps video (f006..f108):
-    // The exact instant a zombie finishes eating Chili Bean, freeze it right on that exact eating clip & frame
-    // (zero switch to "idle", zero frame advance!) throughout State 0 (1.40s holding) and State 1 (2.00s farting,
-    // while +0.33s arm pop & +0.50s head/helmet pop hide those layers on the frozen pose) until collapsing into "die".
+    // PlantChilibeanSubSystem 0x9b3200: after the two-second stun, v61
+    // enters idle while waiting for the 2.5-second damage deadline.
     if ((z._chiliFlatulence && !z._chiliFlatulence.done) || (z.chiliPoisonTimer || 0) > 0) {
       const cf = z._chiliFlatulence;
+      if (cf?.state===1) return {clip:firstExistingClip(zpam,[...rigIdleClips,"idle"])||"idle",t:Math.max(0,cf.elapsed-2)};
       if (cf && cf.frozenClip && hasClip(zpam, cf.frozenClip)) {
         return {
           clip: _findActualClipKey(zpam, cf.frozenClip) || cf.frozenClip,

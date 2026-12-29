@@ -152,3 +152,39 @@ export function nativeLegacyModulo(board,n,randomOverride) {
   if(!d)throw new RangeError("Native zero modulus");
   return nativeRandom31(board,randomOverride)%d;
 }
+
+/** Distinct libc++ std::random_shuffle stream. libPVZ2 b043cc invokes
+ * __rs_get / __rs_default::operator() (PLT 531480/532ca0), not 14ceebc.
+ * libc++_shared 49d44..49d88 seeds its process-static rolling MT with
+ * 5489, 49c68..49d24 advances it. Model independent live Board sessions
+ * without letting shuffle consume the gameplay or legacy MT words.
+ */
+const shuffleStreams=new WeakMap();
+let globalShuffleStream;
+export function nativeShuffleStream(board) {
+  if(!board||typeof board!=="object")return globalShuffleStream??=new NativeMt19937(5489);
+  let stream=shuffleStreams.get(board);
+  if(!stream){stream=new NativeMt19937(5489);shuffleStreams.set(board,stream);}
+  return stream;
+}
+export function setNativeShuffleSnapshot(board,snapshot) {
+  if(!board||typeof board!=="object")throw new TypeError("Board required");
+  const stream=NativeMt19937.fromSnapshot(snapshot);
+  shuffleStreams.set(board,stream);return stream;
+}
+export function nativeShuffle(board,items) {
+  // b04428..b04460 draws [0,last-current] from 5ff2b8's unsigned
+  // 64-bit independent_bits_engine (for small vectors: low ceil(log2 n)
+  // bits; reject >= count), swaps current with current+draw, then advances.
+  for(let i=0;i<items.length-1;i++) {
+    const count=items.length-i,mask=(2**Math.ceil(Math.log2(count))-1)>>>0;
+    let off;
+    do {
+      const word=typeof board?._nativeShuffleUint32==="function"
+        ?board._nativeShuffleUint32()>>>0:nativeShuffleStream(board).uint32();
+      off=(word&mask)>>>0;
+    }while(off>=count);
+    if(off!==0)[items[i],items[i+off]]=[items[i+off],items[i]];
+  }
+  return items;
+}

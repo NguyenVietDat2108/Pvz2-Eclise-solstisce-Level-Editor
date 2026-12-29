@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 // PlantJalapeno.mjs
 // Pure ES6 implementation of libPVZ2.so PlantJalapeno.
 // RTTI Inheritance: PlantJalapeno -> PlantFramework -> Sexy::RtObject
@@ -109,7 +110,7 @@ function cppApplyJalapenoWaveRange(self, board, p, minCol, maxCol) {
     }
   }
 
-  const rowDmg = Number(p.dmg ?? (p.profile && p.profile.damage) ?? 1800);
+  const rowDmg = nativePlantActionDamage(board,p,p.dmg ?? (p.profile && p.profile.damage) ?? 1800);
   const jFlags = cppBuildJalapenoDamageFlags(board, p);
   const bypassShieldOnly = false;
   const hasBoardRectHelper = typeof board._getZombieCollisionRectBoard === "function";

@@ -63,6 +63,21 @@ export function nativeGridActionTargets(board,item,meta,action) {
       if(group&&last&&eligible(last,"plant"))out.set(group,"plantgroup");
     }
   }
+  // Native query 86e414 manager category 0x44 (Creature), then 86e5e8
+  // manager category 0x42 (other). Neither category requires HP to be
+  // present. Creature and RayEntity use base slot35 5b0674 (no-op);
+  // slot38 628a54 sends negative damage through the same slot35.
+  const eligibleActor=(e,kind)=>e&&!e._dnDestroyed&&!e._removed&&!e.m_dead&&
+    (!teams.size||Boolean((Number(e.teamFlags??0)&teamMask)))&&gridTargetInArea(board,item,e,kind,area,range);
+  if(!meta.isHealerStaff&&(ents&8))for(const d of board.activeDinos||[]) {
+    if(eligibleActor(d,"creature"))out.set(d,"creature");
+  }
+  // Only explicitly registered category42 objects, not arbitrary VFX,
+  // projectiles, collectables or mowers merely reporting another mask.
+  if(!meta.isHealerStaff&&wants("other"))for(const e of board.splats||[]) {
+    if(e._nativeBoardCategory!==0x42||!e.nativeBoardPosition||e.elapsed>=e.dur)continue;
+    if(eligibleActor(e,"other"))out.set(e,"other");
+  }
   return out;
 }
 
@@ -108,9 +123,9 @@ export function spawnNativeGridActionHitEffect(board,action,target) {
   if(!seq.length)return null;
   const {LAWN_X,LAWN_Y,BOARD_TO_PX,CELL_H}=syncSharedViewport(),scaleY=CELL_H/76;
   const offset=action.HitAffectOffset||{};
-  const bx=Number(target.posX??target.boardX??(typeof target.x==="number"?board._screenToBoardX?.(target.x):232+64*target.col))+Number(offset.mX??0);
-  const by=Number(target.posY??target.boardY??(222+76*target.row))+Number(offset.mY??0);
-  const bz=Number(target.posZ??target.boardZ??target.zHeightBoard??0);
+  const bx=Number(target.nativeBoardPosition?.x??target.posX??(target.cppX?board._screenToBoardX?.(target.x):null)??target.boardX??(typeof target.x==="number"?board._screenToBoardX?.(target.x):232+64*target.col))+Number(offset.mX??0);
+  const by=Number(target.nativeBoardPosition?.y??target.posY??target.boardY??target.cppGroundY?.()??(222+76*target.row))+Number(offset.mY??0);
+  const bz=Number(target.nativeBoardPosition?.z??target.posZ??target.boardZ??target._dnZ??target.zHeightBoard??0);
   const x=LAWN_X+(bx-200)*BOARD_TO_PX,y=LAWN_Y+(by-bz-160)*scaleY;
   const effect={pam:name,clip:seq[0].clip,clipSeq:seq,x,y,scale:1,elapsed:0,dur:seq.reduce((n,c)=>n+c.dur,0),_fixedDuration:true};
   board.splats?.push(effect);

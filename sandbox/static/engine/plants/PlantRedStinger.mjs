@@ -432,7 +432,7 @@ export class PlantRedStinger extends PlantFramework {
       const zDmg = Number(zAct.Damage ?? rSpec.baseDamage ?? p.dmg ?? 30);
       const zShotSpec = Object.assign({}, rSpec, { baseDamage: zDmg });
 
-      const pr0 = b._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, rVineMult, zShotSpec);
+      const pr0 = b._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, 1, zShotSpec, null, rVineMult);
       if (Array.isArray(b.projectiles)) {
         b.projectiles.push(pr0);
       }

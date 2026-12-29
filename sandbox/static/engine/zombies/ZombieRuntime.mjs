@@ -664,6 +664,7 @@ export function installZombieRuntime() {
           const origActions = bp._h3_stepZombieActions;
           bp._h3_stepZombieActions = function (z, dt, spdFactor, ...rest) {
             if (isLostCityMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21 && !z._b06ActiveHandler) {
+              z._zombossIdleLeft = null; // drawn again when idle starts (0xb5d2e4)
               return false;
             }
             return origActions.call(this, z, dt, spdFactor, ...rest);

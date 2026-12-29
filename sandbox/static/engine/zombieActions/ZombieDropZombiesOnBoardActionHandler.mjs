@@ -117,3 +117,74 @@ export class ZombieDropZombiesOnBoardActionHandler extends ZombieActionHandler {
     return;
   }
 }
+
+// The same handler driven by a Zomboss mech on the board: the action lasts for its whole animation.
+export class ZombossParachuteDropRunner extends ZombieActionHandler {
+  constructor(actionSpec) {
+    super(actionSpec, "ZombieDropZombiesOnBoardActionHandler");
+    this.m_definition = actionSpec;
+  }
+
+  // vfunc_16 @ 0x148a0c0: sound time = now, drop time = now + TimeBeforeSpawn (+0xa0); RampUpAnimation once, or
+  // LoopingAnimation when it is empty.
+  startAction(board, zombie) {
+    this.board = board;
+    this.m_zombie = zombie;
+    this.m_done = false;
+    this.elapsed = 0;
+    this.soundPlayed = false;
+    this.dropped = false;
+    zombie.m_zombossState = zombie.m_cppState = 17;
+    zombie.m_lostCityJumpPhase = "";
+    const up = this.name("RampUpAnimation");
+    this.startClip(up || this.name("LoopingAnimation"), up ? "up" : "loop");
+    return true;
+  }
+
+  name(key) {
+    return String(getDropBoardField(this.m_definition, key, "") || "");
+  }
+
+  startClip(clip, phase) {
+    const b = this.board, z = this.m_zombie, api = globalThis.SolsticeAnimRig;
+    this.clip = clip;
+    this.phase = phase;
+    this.clipElapsed = 0;
+    this.pam = b._getPam?.("zombie", z.assetId || z.id);
+    this.clipDuration = clip && api?.hasClip?.(this.pam, clip) ? api.getClipDuration(this.pam, clip, 0, { oneShot: true }) : 0;
+    if (clip) z.cppSetAuthoritativeClip?.(b, clip, "once");
+  }
+
+  // vfunc_17 @ 0x148a490: DropAudioEvent on the first update, the drop (sub_148a694) once its time has come
+  updateAction(dt) {
+    if (this.m_done) return;
+    const b = this.board, z = this.m_zombie, step = Math.max(0, Number(dt) || 0);
+    this.elapsed += step;
+    if (!this.soundPlayed) {
+      this.soundPlayed = true;
+      // Class default of DropAudioEvent (+0x108)
+      const sfx = String(getDropBoardField(this.m_definition, "DropAudioEvent", "Play_Zomb_LostCity_Zomboss_ZombieDrop_Lever_AirStrike") || "");
+      if (sfx) b._playSfx?.(sfx);
+    } else if (!this.dropped && this.elapsed >= Number(getDropBoardField(this.m_definition, "TimeBeforeSpawn", 0))) {
+      this.dropped = true;
+      b._r4_spawnDroppedZombies(z, this.m_definition, "ZombieDropZombiesOnBoardActionDefinition");
+    }
+    this.clipElapsed += step;
+    if (this.pam && this.clip) b._h5_stepPamPlaySampleEvents?.(z, this.pam, this.clip, this.clipElapsed, z.x);
+    if (this.clipElapsed < this.clipDuration) return;
+    // onAnimationDone sub_148ad68 / sub_148af48: LoopingAnimation again until the drop, then RampDownAnimation, then done
+    if (this.phase === "down") this.cppFinish();
+    else if (!this.dropped) this.startClip(this.name("LoopingAnimation"), "loop");
+    else if (this.name("RampDownAnimation")) this.startClip(this.name("RampDownAnimation"), "down");
+    else this.cppFinish();
+  }
+
+  // vfunc_18 @ 0x148abf0 is empty; the boss returns to its idle state
+  endAction() {
+    const z = this.m_zombie;
+    if (z?.m_zombossState === 17) {
+      z.m_zombossState = z.m_cppState = 21;
+      z.cppSetAuthoritativeClip?.(this.board, "idle", "loop");
+    }
+  }
+}

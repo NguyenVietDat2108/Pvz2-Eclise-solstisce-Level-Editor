@@ -174,35 +174,7 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
       this.smashTimer = 39 / 30;
     }
 
-    if (!this._cppSeenFutureExplosions) {
-      Object.defineProperty(this, "_cppSeenFutureExplosions", {
-        value: new WeakSet(),
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      });
-    }
-
-    // Dispatch onZombossPhaseTransitionStart (0xb52ed8) once per cell impacted by ZombossFutureFire* rockets
-    if (Array.isArray(board.explosions) && board.explosions.length > 0) {
-      const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 107.36);
-      const cellW = Number(board.CELL_W ?? 98.304);
-      const cellH = Number(board.CELL_H ?? 116.736);
-      let handledCells = null;
-      for (let i = 0; i < board.explosions.length; i++) {
-        const exp = board.explosions[i];
-        if (!exp || typeof exp !== "object" || this._cppSeenFutureExplosions.has(exp)) continue;
-        this._cppSeenFutureExplosions.add(exp);
-        const col = cellW > 0 ? Math.floor((Number(exp.x || 0) - lawnX) / cellW) : 2;
-        const row = cellH > 0 ? Math.floor((Number(exp.y || 0) - lawnY) / cellH) : Number(this.row || 2);
-        const key = `${col},${row}`;
-        if (!handledCells) handledCells = new Set();
-        if (handledCells.has(key)) continue;
-        handledCells.add(key);
-        this.onZombossPhaseTransitionStart({ col, row, x: exp.x, y: exp.y }, board);
-      }
-    }
+    // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs
 
     return false;
   }

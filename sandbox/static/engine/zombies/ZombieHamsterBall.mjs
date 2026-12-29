@@ -644,9 +644,10 @@ export class ZombieHamsterBall extends Zombie {
 
   // ZombieHamsterBall::vfunc_208 @ 0xb6d468: m_position.x -= rollSpeed * condition speed multiplier (tracker +0x38), in
   // board units (64 per cell), once per LawnApp update (0x955db0). It reads neither the frame time nor a ground track,
-  // so on a device the speed follows the frame rate; the sandbox takes 60 updates per second.
+  // so the speed follows the game's frame rate. The mod holds that at 60: libSnowie sub_9ca78 (hook of 0x94817c) calls
+  // Graphics_SetFramerate(60) (mov w3, #0x3c @ 0x9cbb0) while its Use60FPS option is on, the default, and 30
+  // (0x9cc14) when it is off; AndroidRenderer.onDrawFrame sleeps to that rate.
   // The caller's time step carries the condition multiplier.
-  // UNVERIFIED: the frame rate of the user's device (TimeMgr 0x111af38 measures it, no constant sets it).
   cppRollPixelsPerSecond(board, rollSpeed) {
     const cellW = Number((board && board.CELL_W) || 98.304);
     const dirSign = (this.walkingRight || this.hypnotized) ? 1.0 : -1.0;

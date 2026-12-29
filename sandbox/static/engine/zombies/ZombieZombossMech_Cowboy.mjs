@@ -98,36 +98,7 @@ export class ZombieZombossMech_Cowboy extends ZombieZombossMech {
     }
     if (!board || !(this.hp > 0)) return false;
 
-    if (!this._cppSeenRocketExplosions) {
-      Object.defineProperty(this, "_cppSeenRocketExplosions", {
-        value: new WeakSet(),
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      });
-    }
-
-    // Detect newly landed ZombossCowboyFire* rocket impacts (ZombossFireActionDefinition in ZOMBIEACTIONS.json)
-    // and dispatch slot 222 (onZombossPhaseTransitionStart @ 0xaf4098) once per impacted cell.
-    if (Array.isArray(board.explosions) && board.explosions.length > 0) {
-      const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 107.36);
-      const cellW = Number(board.CELL_W ?? 98.304);
-      const cellH = Number(board.CELL_H ?? 116.736);
-      let handledCellKeys = null;
-      for (let i = 0; i < board.explosions.length; i++) {
-        const exp = board.explosions[i];
-        if (!exp || typeof exp !== "object" || this._cppSeenRocketExplosions.has(exp)) continue;
-        this._cppSeenRocketExplosions.add(exp);
-        const col = cellW > 0 ? Math.floor((Number(exp.x || 0) - lawnX) / cellW) : 2;
-        const row = cellH > 0 ? Math.floor((Number(exp.y || 0) - lawnY) / cellH) : Number(this.row || 2);
-        const cellKey = `${col},${row}`;
-        if (!handledCellKeys) handledCellKeys = new Set();
-        if (handledCellKeys.has(cellKey)) continue;
-        handledCellKeys.add(cellKey);
-        this.onZombossPhaseTransitionStart({ col, row, x: exp.x, y: exp.y }, board);
-      }
-    }
+    // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs
 
     return false;
   }

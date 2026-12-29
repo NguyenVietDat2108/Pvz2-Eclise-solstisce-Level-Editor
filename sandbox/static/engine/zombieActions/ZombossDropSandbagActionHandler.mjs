@@ -85,7 +85,7 @@ export class ZombossDropSandbagActionHandler extends ZombieActionHandler {
     const ref=field(this.m_definition,"ProjectileTypeToSpawn");
     const alias=b._h2_parseRtidAlias?.(ref)??String(ref??"").match(/^RTID\(([^@]+)/)?.[1];
     const p=alias&&spawnNativeProjectileFromSheet(b,alias,{x:f(pt.x+Number(offset.x??0)),y:f(pt.y+Number(offset.y??0)),z:f(Number(offset.z??0))},z,{team:snowieOwnerTeam(z,"zombie")});
-    if(p){p.ownerPlant=null;p.ownerZombie=z;p.targetCol=this.target.col;p.targetRow=this.target.row;p._lostCityZombossOwner=z;}
+    if(p){p.ownerPlant=null;p.ownerZombie=z;p.targetCol=this.target.col;p.targetRow=this.target.row;}
     this.m_dropped=true;
     return true;
   }

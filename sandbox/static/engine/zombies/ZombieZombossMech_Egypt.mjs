@@ -173,19 +173,6 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
       this._cppEgyptInited = true;
       this.m_egyptRocketImpactCount = 0;
       this.m_egyptBonesLaunched = 0;
-      Object.defineProperty(this, "_cppSeenRocketExplosions", {
-        value: new WeakSet(),
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      });
-      if (Array.isArray(board.explosions)) {
-        for (let i = 0; i < board.explosions.length; i++) {
-          if (board.explosions[i] && typeof board.explosions[i] === "object") {
-            this._cppSeenRocketExplosions.add(board.explosions[i]);
-          }
-        }
-      }
 
       // Enter ZombossIntro (state 20, 0xadf320): invincible during "intro" clip (78 frames, 2.600s @ 0x144a694).
       this.m_cppState = 20;
@@ -209,46 +196,8 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
     this.m_cppStateTime = Number(this.m_cppStateTime || 0) + sdt;
     this.cppAdvanceAnim(sdt);
 
-    // Detect newly fired ZombossEgyptFire* target cells from board.explosions (ZombossFireActionDefinition).
-    const pendingImpacts = [];
-    if (Array.isArray(board.explosions) && board.explosions.length > 0) {
-      const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 107.36);
-      const cellW = Number(board.CELL_W ?? 98.304);
-      const cellH = Number(board.CELL_H ?? 116.736);
-      const seenCellKeys = new Set();
-      for (let i = 0; i < board.explosions.length; i++) {
-        const exp = board.explosions[i];
-        if (!exp || typeof exp !== "object" || this._cppSeenRocketExplosions.has(exp)) continue;
-        this._cppSeenRocketExplosions.add(exp);
-        const col = cellW > 0 ? Math.floor((Number(exp.x || 0) - lawnX) / cellW) : 2;
-        const row = cellH > 0 ? Math.floor((Number(exp.y || 0) - lawnY) / cellH) : Math.trunc(Number(this.row || 2));
-        const key = `${col},${row}`;
-        if (seenCellKeys.has(key)) continue;
-        seenCellKeys.add(key);
-        pendingImpacts.push({ col, row, x: exp.x, y: exp.y });
-      }
-    }
+    // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs
 
-    if (pendingImpacts.length > 0) {
-      // Play ZombieAnimRig_ZombossMech rocket clips: "missile_start" (0x144a748) -> "rocket_launch" (0x144a754)
-      // and invoke slot 222 (onZombossPhaseTransitionStart @ 0xb25d84) upon launch impact.
-      const fireImpacts = () => {
-        for (let i = 0; i < pendingImpacts.length; i++) {
-          this.onZombossPhaseTransitionStart(pendingImpacts[i], board);
-        }
-      };
-      if (this.cppState() === ZOMBIE_STATE.WALK && Number(this.stunTimer || 0) <= 0) {
-        this.cppPlayAnim("missile_start", "once", () => {
-          fireImpacts();
-          this.cppPlayAnim("rocket_launch", "once", () => {
-            this.cppStopAnim();
-          });
-        });
-      } else {
-        fireImpacts();
-      }
-    }
 
     return this.cppOwnsFrame();
   }

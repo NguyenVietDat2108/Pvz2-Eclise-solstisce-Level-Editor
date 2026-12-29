@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import "./_live_boot.mjs";
 import { ZombieGargantuar } from "../static/engine/zombies/ZombieGargantuar.mjs";
 import { cppLeaveBoard } from "../static/engine/zombies/ZombieCppDeathBridge.mjs";
@@ -199,4 +200,39 @@ test("the board step runs the zombie loop through _h4_stepZombies, which the bos
   const { Board, stepBoard } = await import("./_live_boot.mjs");
   assert.match(String(stepBoard), /sim\._h4_stepZombies\(dt, ch, caches\)/);
   assert.match(String(Board.prototype._h4_stepZombies), /cppStep/);
+});
+
+test("Lost City parachute action keeps the boss busy through ramp-up, loop, drop and ramp-down", async () => {
+  const { ZombossParachuteDropRunner } = await import("../static/engine/zombieActions/ZombieDropZombiesOnBoardActionHandler.mjs");
+  const lengths = { air_strike: 2.4, air_strike_loop: 1, air_strike_end: 44 / 30 };
+  const oldRig = globalThis.SolsticeAnimRig;
+  globalThis.SolsticeAnimRig = { hasClip: (_p, c) => c in lengths, getClipDuration: (_p, c) => lengths[c] };
+  try {
+    const fields = { TimeBeforeSpawn: 3.5, RampUpAnimation: "air_strike", LoopingAnimation: "air_strike_loop", RampDownAnimation: "air_strike_end" };
+    const def = { getField: (k) => fields[k] };
+    const clips = [], sounds = [], drops = [];
+    let t = 0;
+    const board = { _getPam: () => ({}), _playSfx: (x) => sounds.push(x), _r4_spawnDroppedZombies: () => drops.push(t) };
+    const z = { x: 0, id: "boss", cppSetAuthoritativeClip: (_b, c) => clips.push(c) };
+    const h = new ZombossParachuteDropRunner(def);
+    assert.equal(h.startAction(board, z), true);
+    assert.equal(z.m_zombossState, 17);
+    while (!h.cppIsDone() && t < 20) { t += 1 / 60; h.updateAction(1 / 60); }
+    h.endAction();
+    assert.deepEqual(clips, ["air_strike", "air_strike_loop", "air_strike_loop", "air_strike_end", "idle"]);
+    assert.equal(sounds.length, 1);
+    assert.equal(drops.length, 1);
+    assert.ok(Math.abs(drops[0] - 3.5) < 0.04, `drop at ${drops[0]}`);
+    assert.ok(Math.abs(t - 5.87) < 0.1, `done at ${t}`);
+    assert.equal(z.m_zombossState, 21);
+  } finally {
+    globalThis.SolsticeAnimRig = oldRig;
+  }
+});
+
+test("Zomboss mechs leave plants alone when something other than their own rocket explodes", async () => {
+  for (const name of ["LostCity", "IceAge", "Cowboy", "Future", "Egypt", "Dino"]) {
+    const src = await readFile(new URL(`../static/engine/zombies/ZombieZombossMech_${name}.mjs`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /\.explosions\b/, name);
+  }
 });

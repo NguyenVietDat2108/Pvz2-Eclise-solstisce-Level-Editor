@@ -264,22 +264,9 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
         enumerable: false,
         configurable: true,
       });
-      Object.defineProperty(this, "_cppSeenRocketExplosions", {
-        value: new WeakSet(),
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      });
       if (Array.isArray(board.zombies)) {
         for (let i = 0; i < board.zombies.length; i++) {
           if (board.zombies[i]) this._cppKnownMinions.add(board.zombies[i]);
-        }
-      }
-      if (Array.isArray(board.explosions)) {
-        for (let i = 0; i < board.explosions.length; i++) {
-          if (board.explosions[i] && typeof board.explosions[i] === "object") {
-            this._cppSeenRocketExplosions.add(board.explosions[i]);
-          }
         }
       }
 
@@ -345,46 +332,9 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
       this.cppCall(curEntry.update);
     }
 
-    // Collect newly fired ZombossDinoRocketFire* target cells from board.explosions (ZombossFireActionDefinition).
-    const pendingImpacts = [];
-    if (Array.isArray(board.explosions) && board.explosions.length > 0) {
-      const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 107.36);
-      const cellW = Number(board.CELL_W ?? 98.304);
-      const cellH = Number(board.CELL_H ?? 116.736);
-      const seenCellKeys = new Set();
-      for (let i = 0; i < board.explosions.length; i++) {
-        const exp = board.explosions[i];
-        if (!exp || typeof exp !== "object" || this._cppSeenRocketExplosions.has(exp)) continue;
-        this._cppSeenRocketExplosions.add(exp);
-        const col = cellW > 0 ? Math.floor((Number(exp.x || 0) - lawnX) / cellW) : 2;
-        const row = cellH > 0 ? Math.floor((Number(exp.y || 0) - lawnY) / cellH) : Math.trunc(Number(this.row || 2));
-        const key = `${col},${row}`;
-        if (seenCellKeys.has(key)) continue;
-        seenCellKeys.add(key);
-        pendingImpacts.push({ col, row, x: exp.x, y: exp.y });
-      }
-    }
+    // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs
 
-    if (pendingImpacts.length > 0) {
-      // Play ZombieAnimRig_ZombossMech_Dino rocket clips: "rocket_buildup" (0xb15654) -> "rocket_launch" (0xb15660)
-      // and invoke slot 222 (onZombossPhaseTransitionStart @ 0xb137f8) upon rocket launch impact.
-      const fireImpacts = () => {
-        for (let i = 0; i < pendingImpacts.length; i++) {
-          this.onZombossPhaseTransitionStart(pendingImpacts[i], board);
-        }
-      };
-      if (this.cppState() === ZOMBIE_STATE.WALK && Number(this.stunTimer || 0) <= 0) {
-        this.cppPlayAnim("rocket_buildup", "once", () => {
-          fireImpacts();
-          this.cppPlayAnim("rocket_launch", "once", () => {
-            this.cppStopAnim();
-          });
-        });
-      } else {
-        fireImpacts();
-      }
-    } else if (this.cppState() === ZOMBIE_STATE.WALK && !this._cppAnim && Number(this.stunTimer || 0) <= 0 && Array.isArray(board.zombies)) {
+    if (this.cppState() === ZOMBIE_STATE.WALK && !this._cppAnim && Number(this.stunTimer || 0) <= 0 && Array.isArray(board.zombies)) {
       // Play ZombieAnimRig_ZombossMech_Dino summon clip ("summon_dinosaurs" @ 0xc027c4) when Jurassic Marsh minions spawn.
       let sawNewMinion = false;
       for (let i = 0; i < board.zombies.length; i++) {

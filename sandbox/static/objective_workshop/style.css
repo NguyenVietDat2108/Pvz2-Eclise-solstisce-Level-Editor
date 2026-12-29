@@ -74,8 +74,6 @@
 .obw-kind-m b .gico, .obw-mode b .gico { margin-right: 5px; }
 .obw-x-ico { width: 11px; height: 11px; margin-left: 2px; vertical-align: -1px; }
 .obw-bar1 > span .gico { width: 12px; height: 12px; margin: 0; }
-.obw-miniw > span .gico { width: 30px; height: 30px; }
-.obw-lawn-c .gico { width: 24px; height: 24px; }
 .obw-table td .gico { width: 24px; height: 24px; }
 .obw-exp { margin-left: 6px; padding: 0 6px; font-size: 11px; font-weight: 400; background: var(--amber-bg); color: #f8e3b0; white-space: nowrap; }
 .obw-exp.calm { background: var(--bg-btn); color: var(--text-dim); }
@@ -155,12 +153,6 @@
 .obw-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
 .obw-have { margin-top: 10px; padding: 8px 12px; background: var(--bg-well); border-left: 3px solid var(--sel-border); }
 .obw-have.warn { border-left-color: var(--amber-border); }
-.obw-lawn { display: grid; grid-template-columns: repeat(18, 1fr); max-width: 560px; margin-top: 12px; border: 1px solid var(--border); }
-.obw-lawn-c { height: 74px; padding: 0; background: #4d7a34; border: none; cursor: pointer; }
-.obw-lawn-c:nth-child(4n+1), .obw-lawn-c:nth-child(4n+2) { background: #5a8a3d; }
-.obw-lawn-c.in { filter: brightness(1.18); }
-.obw-lawn-c.on { box-shadow: inset -4px 0 0 #ff9ecb; }
-.obw-lawn-c:hover { box-shadow: inset -4px 0 0 #fff; }
 .obw-text, .obw-text1 { width: 100%; margin-bottom: 6px; font-size: 14px; }
 .obw-text { resize: vertical; }
 .obw-sugs { display: grid; gap: 5px; }
@@ -186,15 +178,37 @@
 .obw-idea { display: flex; flex-direction: column; gap: 5px; padding: 12px; background: var(--bg-panel); border: 1px solid #7a68ad; }
 .obw-idea b { color: #fff; }
 .obw-idea .obw-fixes { margin-top: auto; padding-top: 6px; }
-.obw-miniw { display: flex; align-items: center; gap: 8px; }
-.obw-miniw > span { font-size: 20px; }
-.obw-mini { display: grid; grid-template-columns: repeat(9, 1fr); flex: 1; max-width: 540px; border: 1px solid var(--border); touch-action: none; }
-.obw-cell { position: relative; aspect-ratio: 1 / 1.1; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: #4d7a34; border: 1px solid rgba(0, 0, 0, 0.18); cursor: pointer; }
-.obw-cell.alt { background: #5a8a3d; }
-.obw-cell:hover { filter: brightness(1.2); }
-.obw-cell.on { background: #c98a1b; box-shadow: inset 0 0 0 2px #ffe08a; }
 .obw-pic.xs { width: 80%; height: 80%; pointer-events: none; }
-.obw-cell .obw-pic { pointer-events: none; max-width: 90%; max-height: 90%; }
+/* the lawn to press on: the stage's own picture with a grid laid on its cells (lawn_view.js) */
+.obw-fieldw { max-width: 760px; margin-top: 12px; }
+.obw-field { position: relative; overflow: hidden; border: 2px solid #15161d; border-radius: 6px; background: #20212a; user-select: none; }
+.obw-field-bg, .obw-field-a, .obw-field-z { position: absolute; pointer-events: none; max-width: none; }
+.obw-field-bg { width: auto; }
+.obw-field-a { inset: 0; width: 100%; height: 100%; }
+.obw-pic.obw-field-z { object-fit: contain; object-position: 50% 100%; }
+.obw-mini, .obw-lawn { position: absolute; display: grid; touch-action: none; }
+.obw-mini { grid-template: repeat(5, 1fr) / repeat(9, 1fr); }
+.obw-lawn { grid-template-columns: repeat(18, 1fr); }
+.obw-cell, .obw-lawn-c { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.obw-cell { display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.obw-cell:hover { background: rgba(255, 255, 255, 0.24); }
+.obw-cell.on { background: rgba(255, 214, 79, 0.3); box-shadow: inset 0 0 0 2px #ffe08a; }
+.obw-cell .obw-pic { pointer-events: none; width: 92%; height: 92%; object-fit: contain; }
+.obw-mark { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; pointer-events: none; }
+.obw-cell.on > .obw-mark { display: flex; }
+.obw-cell.on > .obw-mark + .obw-pic, .obw-cell.on > .obw-pic:has(+ .obw-mark) { visibility: hidden; }
+.obw-lawn-c.in { background: rgba(255, 158, 203, 0.16); }
+.obw-lawn-c:hover { background: rgba(255, 255, 255, 0.24); }
+.obw-setup { margin-top: 8px; }
+.obw-setup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.obw-set { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.obw-set .gico { width: 24px; height: 24px; }
+.obw-set input[type="number"] { width: 84px; }
+.obw-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; max-height: 340px; overflow-y: auto; margin-top: 10px; padding: 8px; background: var(--bg-well); border: 1px solid var(--border); }
+.obw-stage { display: grid; gap: 4px; height: auto; padding: 4px; font: inherit; font-size: 12px; color: inherit; background: #2c2d38; border: 2px solid #4a4c5c; border-radius: 6px; cursor: pointer; }
+.obw-stage:hover { border-color: #7fb33a; }
+.obw-stage.on { border-color: #8bd13f; background: #33432c; }
+.obw-stage-pic { width: 100%; height: auto; display: block; border-radius: 3px; background: #1a1b22; }
 .obw-tiles.low { max-height: 230px; overflow-y: auto; margin-top: 8px; }
 .obw-measure { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 14px; background: var(--bg-well); border-left: 3px solid #6a9fd4; }
 .obw-measure > span { flex: 1; min-width: 220px; }

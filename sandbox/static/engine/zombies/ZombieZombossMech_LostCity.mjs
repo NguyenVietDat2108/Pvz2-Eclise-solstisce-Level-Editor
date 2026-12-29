@@ -449,29 +449,7 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
       }
     }
 
-    // Dispatch onZombossPhaseTransitionStart (0xbb1324) on any unconsumed cell explosion while active
-    if (!this._cppSeenLostCityExplosions) {
-      Object.defineProperty(this, "_cppSeenLostCityExplosions", {
-        value: new WeakSet(),
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      });
-    }
-    if (Array.isArray(b.explosions) && b.explosions.length > 0) {
-      const lawnX = Number(b.LAWN_X ?? 457.0);
-      const lawnY = Number(b.LAWN_Y ?? 107.36);
-      const cellW = Number(b.CELL_W ?? 98.304);
-      const cellH = Number(b.CELL_H ?? 116.736);
-      for (let i = 0; i < b.explosions.length; i++) {
-        const exp = b.explosions[i];
-        if (!exp || typeof exp !== "object" || this._cppSeenLostCityExplosions.has(exp)) continue;
-        this._cppSeenLostCityExplosions.add(exp);
-        const col = cellW > 0 ? Math.floor((Number(exp.x || 0) - lawnX) / cellW) : 2;
-        const row = cellH > 0 ? Math.floor((Number(exp.y || 0) - lawnY) / cellH) : Number(this.row || 2);
-        this.onZombossPhaseTransitionStart({ col, row, x: exp.x, y: exp.y }, b);
-      }
-    }
+    // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs
 
     return false;
   }

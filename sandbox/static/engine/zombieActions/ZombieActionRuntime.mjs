@@ -15,6 +15,15 @@ import { ZombossEightiesFireSpeakerRayActionHandler } from "./ZombossEightiesFir
 import { ZombossEightiesDropSpeakerActionHandler } from "./ZombossEightiesDropSpeakerActionHandler.mjs";
 import { ZombossDropZombieActionHandler } from "./ZombossDropZombieActionHandler.mjs";
 import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
+import { ZombossParachuteDropRunner } from "./ZombieDropZombiesOnBoardActionHandler.mjs";
+
+// Zomboss actions that stay active for their real length here, so the boss can wait its stage IdleTime between them
+// like ZombieZombossMech. The other Zomboss actions still resolve at once and keep their own cooldown.
+const ZOMBOSS_TIMED_ACTIONS = new Set([
+  "ZombossDropZombieActionDefinition",
+  "ZombossDropSandbagActionDefinition",
+  "ZombieDropZombiesOnBoardActionDefinition",
+]);
 import { NativeZombossFireRunner } from "./NativeZombossRocket.mjs";
 import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
@@ -806,6 +815,7 @@ export function installZombieActionRuntime() {
       }
       z._h3Actions = stageActions;
       z._nativeActionHistory = null;
+      z._zombossIdleLeft = null;
 
       const jamOrder = z.zombossStageJamOrder;
       if (Array.isArray(jamOrder) && jamOrder[clampedIdx] && typeof this._r4_applyMusicalJam === "function") {
@@ -1270,6 +1280,13 @@ export function installZombieActionRuntime() {
           // libSnowie overrides: sub_abb580 -> libSnowie sub_8799c @ 0x8799c; sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04
           globalThis.__pvz2PromoteActionDef?.(def);
           def.preloadReferencedResources?.(this);
+          if (z.isZombossMech) {
+            const h = new ZombossParachuteDropRunner(def);
+            h.startAction(this, z);
+            z._b06ActiveHandler = h;
+            z._b06HandlerDoneAdvance = advancePhase;
+            return true;
+          }
         }
         // UNVERIFIED: EffectTypeToShow (effectobject_planeshadow, Lost City Zomboss parachute drops) is not drawn. The
         // handler creates it when the action starts, TimeBeforeSpawn before the drop (0x148a490), and
@@ -2023,6 +2040,20 @@ export function installZombieActionRuntime() {
         const eligible = z._h3Actions.filter(st => st?.def && phaseMatches(st.def.getField("Phase")));
         const chosen = pickZombieAction(z, eligible, canStart, state => this._r4_executeSingleActionState(z, state));
         return Boolean(chosen);
+      }
+
+      if (z.isZombossMech && z._h3Actions.every((st) => ZOMBOSS_TIMED_ACTIONS.has(st?.def?.objclass))) {
+        // ZombieZombossMech::vfunc_238 (0xb5d2e4): entering idle draws the wait from the stage's IdleTime;
+        // vfunc_239 (0xb5d520) ends it; vfunc_225 (0xb5d574) picks among all the stage's actions, and waits half an
+        // IdleTime when none could start.
+        const rollIdle = () => this._h3_rollValueRange(z.zombossStages?.[z.zombossStageIdx || 0]?.IdleTime, 0);
+        if (!Number.isFinite(z._zombossIdleLeft)) z._zombossIdleLeft = rollIdle();
+        z._zombossIdleLeft -= stepDt;
+        if (z._zombossIdleLeft >= 0) return false;
+        const pool = z._h3Actions.filter((st) => phaseMatches(st.def.getField("Phase")));
+        const picked = pickZombieAction(z, pool, canStart, (state) => this._r4_executeSingleActionState(z, state));
+        z._zombossIdleLeft = picked ? null : rollIdle() * 0.5;
+        return Boolean(picked);
       }
 
       const ready = [];

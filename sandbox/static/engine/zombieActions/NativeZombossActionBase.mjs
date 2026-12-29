@@ -70,8 +70,9 @@ export function startZombossRetreat(board, z) {
       handler = new ZombossBeachDiveActionHandler(def);
       break;
     default:
-      // UNVERIFIED: IceAge (0xb913b4, CoverUp) and Eighties (0xb3a774, SwapJam) override slot 219; their own classes
-      // run those actions on a stage change, and what a stun chains into there was not read
+      // IceAge (0xb913b4, CoverUp) and Eighties (0xb3a774, SwapJam) run theirs in selectZombossPhaseAction. They never
+      // come here from a stun: only Rush, FireBreath, LobFireballs, Laser, FanPull, ImpCannon, Jump, Walk and Future's
+      // EMP enter state 22, and neither boss has one of those actions
       return null;
   }
   if (!handler.startAction(board, z, { def, targetCell: target })) return null;

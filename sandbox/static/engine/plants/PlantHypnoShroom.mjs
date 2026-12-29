@@ -159,20 +159,21 @@ export class PlantHypnoShroom extends PlantFramework {
       p.countsToPlantLoss = false;
     }
 
-    const postBiteHp = Number(p.hp || 0);
+    const preBiteHp = Number(p.hp || 0);
     const rawDmg = Math.max(0, Number(dmg || 0));
-    if (postBiteHp > 0 && postBiteHp - rawDmg > 0) {
+    if (!(preBiteHp>0&&preBiteHp-rawDmg<=0)) {
       return 0;
     }
 
     const info = ctx || {};
     const cfg = cppResolveHypnoShroomProps(board, p, info.getPlantProp);
-    if (cppIsZombieBlockedFromHypnosis(attackerZ, cfg.noHypList)) {
+    if (cppIsZombieBlockedFromHypnosis(attackerZ, cfg.noHypList)||board._h4_isZombieConditionImmune?.(attackerZ,"Hypnoshroom Absolute")) {
       return 0;
     }
 
     if (this.m_state === 5 || p.pfHypnoGarg) {
-      cppTransformZombieToHypnoGargantuar(board, attackerZ, info.idx);
+      const stageGargId=board.m_stageModule?.resolveStageGargantuarType?.(board),stageEntry=stageGargId&&board.zombieMap?.get(stageGargId.toLowerCase());
+      cppTransformZombieToHypnoGargantuar(board, attackerZ,stageEntry?{zombiesByClass:new Map([["ZombieGargantuar",[stageEntry]]])}:info.idx);
       if (typeof board._playSfx === "function") {
         board._playSfx("Play_Plant_DarkAges_HypnoShroom_Transform_PlantFood", p.col);
       }

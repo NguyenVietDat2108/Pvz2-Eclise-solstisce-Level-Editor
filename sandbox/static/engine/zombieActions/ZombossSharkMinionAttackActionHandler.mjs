@@ -8,6 +8,8 @@
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantGroup } from "../boardEntities/PlantGroup.mjs";
+import { damageGridItem } from "../gridItems/GridItemSystem.mjs";
+import { nativeIntRange,nativeFloatRange } from "../core/NativeRandom.mjs";
 import { DamageFlags } from "../core/CombatTypes.mjs";
 import { ZombossSharkMinionAttackActionDefinition } from "./ZombossSharkMinionAttackActionDefinition.mjs";
 
@@ -19,20 +21,41 @@ function sharkTargets(board,row) {
     if(p.isPad) c.pad=true;else c.plantGroup=true;
     cells.set(p.col,c);
   }
-  for(const g of board.gridItems||[]) if(String(g?.id).toLowerCase()==="lilypad" && g.row===row && g.col>=0 && g.col<=8) {
+  for(const g of board.gridItems||[]) if(String(g?.id).toLowerCase()==="lilypad" && g.hp>0 && !g._dying && !g.isDead && g.row===row && g.col>=0 && g.col<=8) {
     const c=cells.get(g.col)||{mX:g.col,mY:row,plantGroup:false,pad:false};c.pad=true;cells.set(g.col,c);
   }
-  return [...cells.values()].flatMap(c=>[...(c.plantGroup?[c]:[]),...(c.pad?[c]:[])]);
+  return [...cells.values()].sort((a,b)=>a.mX-b.mX).flatMap(c=>[...(c.plantGroup?[c]:[]),...(c.pad?[c]:[])]);
 }
 function pickSharkTarget(board,shark) {
   const v=sharkTargets(board,shark.row);
-  return v.length?v[Math.floor(Math.random()*v.length)]:null;
+  return v.length?v[nativeIntRange(board,0,v.length-1)]:null;
 }
 
 // 0x99fc64 / 0x99f2f0 call interpolation enum1 at 0x7ca638,
 // whose jump-table target 0x7ca800 is identity. Native endpoint
 // tolerance is .001 seconds; coordinates are BU grid rect centers.
 const sharkCell=(col,row)=>({x:232+64*col,y:198+76*row,z:0});
+// 0x99eb9c..0x99ed04: IntroPan effect is positioned at the native
+// col8 rectangle center plus the per-row offsets from .rodata 0x1bbfe48.
+// 0x9de0d4 randomizes the idle loop to a discrete frame before STOP.
+// Supplied original shark PAM has idle root 0..119 at 30 fps.
+const SHARK_INTRO_TILES=Object.freeze([2.8,5.6,3.6,20,2.2].map(Math.fround));
+export function initNativeSharkIntroPose(board,shark,rng) {
+  const row=Number(shark.row);
+  const pos=sharkCell(8,row);
+  pos.x=Math.fround(pos.x+Math.fround(64*SHARK_INTRO_TILES[row]));
+  const pam=board?._getPam?.("popanim","POPANIM_EFFECTS_ZOMBOSS_SHARK_PROJECTILE");
+  const c=pam?.clips?.idle, fps=Number(c?.fps||pam?.fps||30);
+  const span=Number(c?.stopFrame??c?.end??119)-Number(c?.start??0);
+  const offset=nativeIntRange(board,0,Math.max(0,span-1),rng)/fps;
+  shark.position=pos;shark.clip="idle";shark.hidden=false;
+  shark.clock=offset;shark.introOffset=offset;shark.introStartAnimTime=Number(board?.animTime||0);
+  return shark;
+}
+export function nativeSharkRenderTime(board,shark) {
+  if(shark.state==="SHARKMINION_IntroPan")return Number(shark.introOffset||0)+Math.max(0,Number(board.animTime||0)-Number(shark.introStartAnimTime||0));
+  return Number(shark.clock||0);
+}
 function sharkMotion(shark,start,end,delay,duration) {
   shark.motion={start,end,delay,duration};
   shark.position={...start};
@@ -78,7 +101,10 @@ export function stepNativeSharkMinions(board,z,dt) {
         shark.position=sharkCell(pos.mX,pos.mY);
         const info={amount:0,flags:DamageFlags.INSTANTLY_FATAL,attacker:shark};
         PlantGroup.atCell(board,pos.mX,pos.mY)?.takeSplashDamage(info);
-        for(const g of board.gridItems||[]) if(String(g?.id).toLowerCase()==="lilypad" && g.col===pos.mX && g.row===pos.mY) g.takeSplashDamage?.(info,board);
+        // GridItem v36 0x806b0c copies current HP and ORs FATAL bit0.
+        // Do not call the nonexistent takeSplashDamage method on LilyPad.
+        for(const g of [...board.gridItems]) if(String(g?.id).toLowerCase()==="lilypad"&&g.col===pos.mX&&g.row===pos.mY&&g.hp>0)
+          damageGridItem(board,g,g.hp,{...info,flags:info.flags|DamageFlags.FATAL});
       }
       shark.attackPhase="clip";shark.clip="attack";shark.clock=0;
     } else if(shark.state==="SHARKMINION_Attacking" && shark.attackPhase==="clip" && shark.clock>=dur("attack")) {
@@ -86,7 +112,7 @@ export function stepNativeSharkMinions(board,z,dt) {
       shark.hidden=true;
     } else if((shark.state==="SHARKMINION_Hidden" || shark.state==="SHARKMINION_IntroPan")&&shark.autoSpawnApproved!==false) {
       // 0x99ef28: start clock+randomDelay, end clock+duration+2*delay.
-      const delay=Math.random()*Number(shark.params?.AppearanceMaxRandomDelay);
+      const delay=nativeFloatRange(board,0,Number(shark.params?.AppearanceMaxRandomDelay));
       const duration=Number(shark.params?.AppearanceMotionDuration)+delay;
       change("SHARKMINION_Appearing","walk");shark.hidden=false;
       sharkMotion(shark,sharkCell(10,shark.row),sharkCell(8,shark.row),delay,duration);
@@ -120,14 +146,14 @@ export class ZombossSharkMinionAttackActionHandler extends ZombieActionHandler {
     const z=this.m_zombie,b=this.board;
     const eligible=[];
     for(const shark of z.m_sharkMinions||[]) {
-      if(shark.state!=="SHARKMINION_Idle" || shark.hidden || shark.attackApproved) continue;
+      if(shark.state!=="SHARKMINION_Idle" || shark.hidden) continue;
       const target=pickSharkTarget(b,shark);
       if(!target) continue;
       shark.attackTargetPosition=target;
       eligible.push(shark);
     }
     for(let i=0;i<this.m_sharksRemaining && eligible.length;i++) {
-      const shark=eligible.splice(Math.floor(Math.random()*eligible.length),1)[0];
+      const shark=eligible.splice(nativeIntRange(b,0,eligible.length-1),1)[0];
       shark.attackApproved=true; // 0x99dab8 sets +0x159, no instant bite
     }
   }

@@ -7,6 +7,10 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
+import { damageGridItem } from "../gridItems/GridItemSystem.mjs";
+import { damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
+import { Zombie } from "../zombies/Zombie.mjs";
+import { nativePlantDamageMultiplier,plantConditionTracker } from "./PlantConditionTracker.mjs";
 
 // Verified actual 30 FPS PAMs: a callback fires once per command; the
 // RedStinger attack2 contains two distinct commands, not a synthetic burst.
@@ -19,6 +23,30 @@ export function redStingerAttackFallbackEvents(plant,clip) {
 
 function cppClampNumber(val, lo, hi) {
   return val < lo ? lo : (val > hi ? hi : val);
+}
+
+// 86f180 -> 86eb90 -> 628308: strictly overlapping occupied grid
+// rectangles, not a screen-space center margin. 10b035c floors position
+// from native origin (200,160), extents grow right and up from anchor.
+function redStingerInLane(board,p,target,zombie){
+  const ext=target.getGridExtents?.()||(zombie?Zombie.prototype.getGridExtents.call(target):target.gridExtents)||{mX:1,mY:1};
+  const width=Number(ext.mX),height=Number(ext.mY);
+  const col=zombie?Math.floor((board._screenToBoardX(target.x)-200)/64):Number(target.col);
+  const anchor=zombie?Number(target.visualRow??target.row)+(target.isZombossMech?height-1:0):Number(target.row);
+  const row=Math.floor(anchor)+1-height;
+  return col<p.col+15&&col+width>p.col&&row<p.row+1&&row+height>p.row;
+}
+
+// c56b90 mask 0x2005: opposing team, native death state exclusion,
+// and v21 canBeHitAtHeight with RedStinger's framework v57 = 15.
+function redStingerZombieEligible(board,p,z){
+  const a=Number(p.m_teamFlags??p.teamFlags??1),b=Number(z.cppTeamFlags?.()??z.m_teamFlags??z.teamFlags??(z.hypnotized?1:2));
+  if(!((a&1&&b&2)||(a&2&&b&1)))return false;
+  const state=Number(z.cppState?.()??z.m_state??0);
+  if(state>=3&&state<15&&((0x83f>>>(state-3))&1))return false;
+  if((state|1)===11&&!(z.hp>0))return false;
+  const hit=z.canBeHitAtHeight??Zombie.prototype.canBeHitAtHeight;
+  return Boolean(hit.call(z,15))&&redStingerInLane(board,p,z,true);
 }
 
 function cppResolvePlantEntity(self) {
@@ -398,17 +426,7 @@ export class PlantRedStinger extends PlantFramework {
       const rSpawnY = m.footY + Number(rSo[1] || 0) * m.bpxY;
       const rVx = Number(rSpec.speed || 320) * m.boardToPx;
 
-      let rVineMult = 1.0;
-      if (!p.isVine && Array.isArray(b.plants) && b.plantMap) {
-        const pvineHost = b.plants.find(
-          (vp) => vp && vp.isVine && vp.col === p.col && vp.row === p.row && Array.isArray(vp.frameworkChain) && vp.frameworkChain.includes("PlantPvine")
-        );
-        if (pvineHost) {
-          const pvCat = b.plantMap.get(String(pvineHost.id || "").toLowerCase());
-          const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-          rVineMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-        }
-      }
+      const rVineMult=nativePlantDamageMultiplier(b,p);
 
 
       const zDmg = Number(zAct.Damage ?? rSpec.baseDamage ?? p.dmg ?? 30);
@@ -461,12 +479,7 @@ export class PlantRedStinger extends PlantFramework {
       if (sapCond && pfDur > 0 && Array.isArray(b.zombies) && typeof b._applyZombieCondition === "function") {
         for (let zi = 0; zi < b.zombies.length; zi++) {
           const lz = b.zombies[zi];
-          if (!lz || lz._citronTossed || lz.hypnotized || lz.isUnderDancerPiano || lz.bleedingOut || lz.mowedDown || lz.hp <= 0) {
-            continue;
-          }
-          if (lz.row === p.row && lz.x >= m.footX - 10) {
-            b._applyZombieCondition(lz, sapCond, pfDur);
-          }
+          if(lz&&redStingerZombieEligible(b,p,lz))b._applyZombieCondition(lz,sapCond,pfDur,{attacker:p});
         }
       }
       return 1;
@@ -484,37 +497,22 @@ export class PlantRedStinger extends PlantFramework {
         p.pfDamage ??
         120
       );
+      // 1272260 initializes DamageInfo from actual action[2] Damage,
+      // applies plant damage multiplier and only adds mask 0xa10 for
+      // Burns (+0x1d, default false). RedStinger v114 is a no-op.
+      const flags=pfAct?.Burns?["hits_shield_and_body","fire","ash_death"]:[];
+      const damage=Math.fround(pulseDmg*plantConditionTracker(b,p).attackFactor);
       if (Array.isArray(b.zombies) && typeof b._damageZombie === "function") {
         for (let zi = 0; zi < b.zombies.length; zi++) {
           const lz = b.zombies[zi];
-          if (!lz || lz._citronTossed || lz.hypnotized || lz.isUnderDancerPiano || lz.hp <= 0) {
-            continue;
-          }
-          if (lz.row === p.row && lz.x >= m.footX - 10) {
-            b._damageZombie(lz, pulseDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
-          }
+          if(lz&&redStingerZombieEligible(b,p,lz))b._damageZombie(lz,damage,false,[],Boolean(pfAct?.Burns),{damageFlags:flags,attacker:p});
         }
       }
-      if (Array.isArray(b.gridItems)) {
-        const gridIdx = typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null;
-        for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
-          const g = b.gridItems[gi];
-          if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row || g.col < p.col) {
-            continue;
-          }
-          g.hp -= pulseDmg;
-          if (g.hp <= 0) {
-            const gm = gridIdx && gridIdx.byId && gridIdx.byId.get(String(g.id || "").toLowerCase());
-            if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget) && typeof b._shatterIceBlockItem === "function") {
-              b._shatterIceBlockItem(gi, false);
-            } else {
-              if (typeof b._recordDestroyedGridItem === "function") {
-                b._recordDestroyedGridItem(g.id);
-              }
-              b.gridItems.splice(gi, 1);
-            }
-          }
-        }
+      // e7dc20..64: GridItem RTTI then virtual v52, not HasDirectHitRect.
+      for(const g of [...b.gridItems||[]])if(g?.isCrushableOrActiveObstacle?.()&&redStingerInLane(b,p,g,false))damageGridItem(b,g,damage,{source:p,damageFlags:flags});
+      for(const entry of [...b.offLawnItems||[]]){
+        const g=entry.item;
+        if(g?.isCrushableOrActiveObstacle?.()&&redStingerInLane(b,p,g,false))damageOffLawnGridEntry(b,entry,damage);
       }
       return 1;
     }

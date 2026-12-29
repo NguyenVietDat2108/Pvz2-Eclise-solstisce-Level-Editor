@@ -161,7 +161,7 @@ export class PlantChilibean extends PlantFramework {
   }
 
   // PlantChilibean::vfunc_77 @ 0xe02b88
-  getWeaponSpawnOffset(attackerZombie = null, damageAmount = 0, isBiteDamage = true, board = null) {
+  getWeaponSpawnOffset(attackerZombie = null, damageAmount = 0, isBiteDamage = true, board = null, hpBefore = null) {
     // 0xe02b88..0xe02df0: OnTakeDamage / ModifyDamage hook:
     // requires bite damage flag ((arg1->flags_0x12 & 1) != 0), RTTI Zombie attacker (0xc36fe4),
     // fatal bite transition (prevHp >= 0.0f && prevHp - damage <= 0.0f), sub_9b429c (0x9b429c) eligibility,
@@ -173,9 +173,9 @@ export class PlantChilibean extends PlantFramework {
     if (!p || !isBiteDamage || !attackerZombie) {
       return { eligible: false, excludedFromPlantLoss: Boolean(this.getRenderSortOffset()) };
     }
-    const curHp = Number(p.hp ?? 0);
+    const curHp = Number(hpBefore??p.hp??0);
     const dmg = Math.max(0, Number(damageAmount || 0));
-    const isFatalBite = curHp <= 0 || (curHp >= 0 && curHp - dmg <= 0);
+    const isFatalBite = curHp >= 0 && curHp - dmg <= 0;
     if (!isFatalBite || !cppCanZombieGetChiliFlatulence(attackerZombie, b)) {
       return { eligible: false, excludedFromPlantLoss: Boolean(this.getRenderSortOffset()) };
     }

@@ -5,6 +5,7 @@
  * Binary VTable: 0x24075e8 (70 virtual slots)
  * Bound Solstice Entities: tent
  */
+import { nativeFloatRange,nativeLinearFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { unionDamageFlags } from "../core/CombatTypes.mjs";
 import { GridItemGravestone } from "./GridItemGravestone.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
@@ -16,36 +17,43 @@ const TENT_RENDER_ORDER_BASE = 406990; // GridItemTent::vfunc_44 @ 0xba7bd8 (sub
 const TENT_PLANTING_REASON = 19; // GridItemTent::vfunc_68 @ 0xba7bd0
 // ba77b4..ba77dc and ba7ef4..ba7f20: sample the property range;
 // sub_14a4210 then samples [0, first sampled interval] for setup only.
-function rollTentSpawnDelay(props) {
+function rollTentSpawnDelay(props,board) {
   const range=props.TimeBetweenSpawns;
-  if(typeof range==="number")return range;
+  if(typeof range==="number")return nativeLinearFloatRange(board,range,range);
   const lo=Number(range?.Min??TENT_SPAWN_MIN_SEC),hi=Number(range?.Max??TENT_SPAWN_MAX_SEC);
-  return lo+(hi-lo)*Math.random();
+  return nativeLinearFloatRange(board,lo,hi);
 }
-export function initializeTentSpawner(item,props) {
-  item._tentNextSpawnAge=Number(item.timer||0)+rollTentSpawnDelay(props)*Math.random();
+export function initializeTentSpawner(item,props,board=item.m_board) {
+  item._tentNextSpawnAge=Math.fround(Number(item.timer||0)+nativeFloatRange(board,0,rollTentSpawnDelay(props,board)));
 }
-export function pickNativeGridZombieType(entries) {
-  const pool=Array.isArray(entries)?entries:[];
-  const positive=pool.filter(e=>e?.ZombieTypeName&&Number(e.Weight)>0);
-  const total=positive.reduce((n,e)=>n+Number(e.Weight),0);
-  if(!total)return "";
-  let roll=Math.random()*total;
-  for(const e of positive) {roll-=Number(e.Weight);if(roll<0)return e.ZombieTypeName;}
-  return positive.at(-1).ZombieTypeName;
+export function pickNativeGridZombieType(entries,board) {
+  // 0xba7fe0 builds the weighted name vector with 0x5c8888:
+  // add duplicate name weights to the existing first entry.
+  const pool=new Map();
+  for(const e of Array.isArray(entries)?entries:[]) {
+    const name=String(e?.ZombieTypeName??""),weight=Math.trunc(Number(e?.Weight)||0);
+    pool.set(name,(pool.get(name)||0)+weight);
+  }
+  const total=[...pool.values()].reduce((n,w)=>n+w,0);
+  if(total<=0)return "";
+  // 0x5c8bd0 default sampler 0x5ccfd0, no separately supplied legacy RNG.
+  const roll=nativeIntRange(board,0,total-1);
+  let cursor=0;
+  for(const [name,w] of pool){cursor+=w;if(roll<cursor)return name;}
+  return "";
 }
 export function stepNativeTentSpawner(item,board,props) {
   if(!board||item.isDestroying||item._dying)return;
   if(typeof item._tentNextSpawnAge!=="number") {
     // Setup normally initializes this before the first object update.
-    item._tentNextSpawnAge=rollTentSpawnDelay(props)*Math.random();
+    item._tentNextSpawnAge=nativeFloatRange(board,0,rollTentSpawnDelay(props,board));
   }
   const age=Number(item.timer||0);
   if(age>=item._tentNextSpawnAge&&item._tentLastStepAge!==age) {
     item._tentLastStepAge=age;
     // ba7de0..ba7e04: spawn then overwrite position with tent x+signed
     // integer ZombieSpawnPointOffset and the unchanged y,z; no lawn clamp.
-    const zType=pickNativeGridZombieType(props.ZombieTypesToSpawn);
+    const zType=pickNativeGridZombieType(props.ZombieTypesToSpawn,board);
     const bx=Number(item.posX??item.boardX??(232+64*item.col))+Math.trunc(Number(props.ZombieSpawnPointOffset??TENT_SPAWN_OFFSET_X));
     const z=zType?board.spawnZombie?.(zType,item.row,board._boardToScreenX(bx),false):null;
     if(z?.cppEnterTentSpawn) {
@@ -54,7 +62,7 @@ export function stepNativeTentSpawner(item,board,props) {
     }
     // ba7f10..ba7f28: add next sampled delay to previous deadline,
     // not current time. One spawn per update, no arbitrary maximum count.
-    item._tentNextSpawnAge+=rollTentSpawnDelay(props);
+    item._tentNextSpawnAge=Math.fround(item._tentNextSpawnAge+rollTentSpawnDelay(props,board));
   }
   if(Array.isArray(item._activeTentSpawns)) {
     item._activeTentSpawns=item._activeTentSpawns.filter(z=>z?.cppStepTentSpawn?.(board));
@@ -126,7 +134,7 @@ export class GridItemTent extends GridItemGravestone {
     this.damageStateMode = 3; // sub_1266de4(this, 3)
     this.isDestroying = false; // +0x174 u8_174 = 0
     const props = (this.props || (board && board._h4_getGridMeta && board._h4_getGridMeta(this)?.props) || {});
-    initializeTentSpawner(this,props);
+    initializeTentSpawner(this,props,board);
     this.tentNextSpawnTime=Number(board?.time||0)+this._tentNextSpawnAge;
     return this.tentNextSpawnTime;
   }

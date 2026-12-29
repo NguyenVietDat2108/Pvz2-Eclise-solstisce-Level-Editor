@@ -44,6 +44,8 @@ import { zombieConditions } from "../static/engine/zombies/ZombieConditionTracke
 const nativeGrid = (id, chain, objdata) => ({ id, name:id, gridClass:chain[0], classChain:[...chain,"GridItem","BoardEntity"],
   propsClass:chain[0]+"Props", hp:objdata.Hitpoints ?? 0,
   obb:{type:{objdata:{TypeName:id,GridItemClass:chain[0]}},props:{objdata}} });
+const {addOffLawnGridItem,stepOffLawnObjective}=await import("../static/engine/board/OffLawnObjective.mjs");
+const {plantConditionTracker}=await import("../static/engine/plants/PlantConditionTracker.mjs");
 const graveChain=["GridItemGravestone","GridItemAnimation"];
 const emitterChain=["GridItemEntityTargeting","GridItemBreakableTarget","GridItemAnimation"];
 const gridCatalog=[
@@ -57,7 +59,16 @@ const gridCatalog=[
   ]}),
   nativeGrid("test_native_staff",["GridItem_HealerStaff",...emitterChain],{Hitpoints:500,
     PopAnim:"POPANIM_ZOMBIE_ZOMBIE_ROMAN_HEALER_STAFF",Actions:[{Type:"healing",ActionAnimationName:"heal",
-      TargetArea:"circle",RangeInGridSquares:1.25,TeamsToAffect:["zombies"],EntitiesToAffect:["zombie"],Damage:25,SecondsBetweenEffects:.1}]}),
+      TargetArea:"circle",RangeInGridSquares:1.25,TeamsToAffect:["zombies"],EntitiesToAffect:["zombie"],Damage:25,SecondsBetweenEffects:.1,HitPopAnim:"POPANIM_EFFECTS_ZOMBIE_ROMAN_HEALER_EFFECT",HitAnimStartName:"start",HitAnimLoopName:"idle",HitAnimLoopTime:.75,HitAnimEndName:"end",HitAffectOffset:{mX:0,mY:-20}}]}),
+  nativeGrid("test_payload_emitter",emitterChain,{Hitpoints:500,Teams:["plants"],Actions:[
+    {Type:"damage",TargetArea:"board",EntitiesToAffect:["zombie","plant","griditem"],Damage:0,DamageFlags:["fatal"],SecondsBetweenEffects:1,
+      ZConditions:[{Condition:"chill",Duration:{Min:1,Max:3}}],PConditions:[{Condition:"rapidfire",Duration:{Min:2,Max:2}}],
+      GConditions:[{Condition:2,Duration:{Min:.5,Max:.5}}]}
+  ]}),
+  nativeGrid("test_hidden_rune",emitterChain,{Hitpoints:500,Actions:[{
+    Type:"damage",TargetArea:"rect",RangeInGridSquares:.7,EntitiesToAffect:["zombie"],TeamsToAffect:["zombies"],Damage:0,SecondsBetweenEffects:0,
+    ZConditions:[{Condition:"invincible",Duration:{Min:.3,Max:.3}}]
+  }]}),
   nativeGrid("test_wisp",["GridItemWisp","GridItemAnimation"],{Lifetime:6}),
   nativeGrid("poison_tile",["PoisonGridItem","GridItemAnimation"],{}),
   nativeGrid("test_lava",["GridItemLava","GridItemAnimation"],{DamagePerSecond:0,Lifetime:30}),
@@ -113,6 +124,7 @@ for(const cpp of [false,true]){
    const b=createBoard(cpp), t=b.spawnGridItem("test_grave",2,2);
    const e=b.spawnGridItem("test_grid_emitter",0,0,{teamFlags:1});
    const ally=zAt(b,5,3,true), foe=zAt(b,5,3);
+   ally.hitRect={mX:0,mY:0,mWidth:40,mHeight:60};foe.hitRect={...ally.hitRect}; // native lane strip overlap
    b.spawnGridItem("test_hypno_emitter",0,3);
    tick(b,.1);
    assert.equal(t.hp,470);assert.equal(e.hp,500);
@@ -136,7 +148,42 @@ for(const cpp of [false,true]){
    b._updateGridItems(.02);assert.equal(g._nativeEntityActionAnim,"heal",JSON.stringify({timer:g.timer,deadlines:g._nativeGridActionDeadlines,props:g.props,pam:g.popAnim,positions:[left.boardX,left.posX,left.x,g.boardX,g.posX],rect:b._getZombieCollisionRectBoard(left),flags:left.teamFlags,chain:left.classChain}));assert.equal(left.hp,900);
    b._updateGridItems(.46);assert.equal(left.hp,900);
    b._updateGridItems(.01);assert.equal(left.hp,925);assert.equal(right.hp,900);assert.equal(full.hp,1000);
+   const fx=b.splats.find(s=>s.pam==="POPANIM_EFFECTS_ZOMBIE_ROMAN_HEALER_EFFECT");
+   assert.ok(fx);assert.deepEqual(fx.clipSeq,[{clip:"start",dur:17/30},{clip:"idle",dur:.75,loop:true},{clip:"end",dur:15/30}]);
+   approx(fx.dur,17/30+.75+15/30);
+   approx(fx.x,left.x);approx(fx.y,b._boardToScreenY(222+2*76-20));
    b._updateGridItems(1.0);assert.equal(g._nativeEntityActionAnim,null);assert.equal(left.hp,925);
+ });
+ test(mode+": hidden native grid emitters/targets share scheduler and zero-damage condition payload",()=>{
+   const b=createBoard(cpp);
+   const r=addOffLawnGridItem(b,"test_hidden_rune",-1,2);
+   const z=b.spawnZombie("test_enemy",2,b._boardToScreenX(210));
+   stepOffLawnObjective(b,.01);
+   assert.equal(z.hp,1000);assert.ok(b._r4_hasZombieConditionEnum(z,40),"hidden protectionrune reaches overlapping lawn actor");
+   assert.equal(r.col,-1);
+   const t=addOffLawnGridItem(b,"test_grave",10,2);
+   const e=addOffLawnGridItem(b,"test_grid_emitter",-3,2);
+   // Avoid targeting our previous rune with future test assertions.
+   stepOffLawnObjective(b,.1);
+   assert.equal(t.hp,470);assert.equal(e.hp,500,"native candidate self-exclusion");
+   assert.equal(t.col,10);
+ });
+ test(mode+": GridItemAction samples one duration for all targets, ignores invented DamageFlags, applies P/G vectors",()=>{
+   const b=createBoard(cpp);
+   b.spawnGridItem("test_payload_emitter",2,2);
+   const z=zAt(b,3,2),z2=zAt(b,4,2);
+   const p={id:"test_plant",col:4,row:1,hp:400,maxHp:400,frameworkChain:[]};
+   b.plants.push(p);
+   const t=b.spawnGridItem("test_grave",5,2),hidden=addOffLawnGridItem(b,"test_grave",10,2);
+   b._updateGridItems(1.01);
+   assert.equal(z.hp,1000);assert.equal(z2.hp,1000);assert.equal(z.chillTimer,z2.chillTimer);
+   assert.ok(z.chillTimer>=1&&z.chillTimer<=3);
+   assert.equal(p.hp,400);assert.ok(plantConditionTracker(b,p).has(0));
+   assert.equal(t.hp,500);assert.equal(hidden.hp,500);
+   assert.ok(t.m_conditionTracker.entries.get(2).active);assert.ok(hidden.m_conditionTracker.entries.get(2).active);
+   b.time=.6; b._updateGridItems(.6);stepOffLawnObjective(b,.6);
+   assert.equal(t.m_conditionTracker.entries.get(2).active,false);
+   assert.equal(hidden.m_conditionTracker.entries.get(2).active,false);
  });
  test(mode+": Wisp uses source DPS on zombies and grid items and correct teams/cell",()=>{
    const b=createBoard(cpp);const z=zAt(b,2,2), ally=zAt(b,2,2,true), far=zAt(b,4,2);

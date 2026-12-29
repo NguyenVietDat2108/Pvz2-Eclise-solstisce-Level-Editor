@@ -8,6 +8,10 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { applySplashDamage,spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
+import { gridToBoardY,plantDrawBoardY } from "../core/BoardCoordinates.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
+import { Zombie } from "../zombies/Zombie.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 
 const STRAWBURST_EXPLODE_CLIPS = Object.freeze(["stage1_explode", "stage2_explode", "stage3_explode"]);
 const STRAWBURST_EXPLODE_FRAMES = Object.freeze([54, 67, 61]);
@@ -162,6 +166,72 @@ function cppResolveStrawburstActionSpec(board,plant,index){
   return action?.projSpec||board._h2_buildProjectileSpec?.(String(action?.Projectile||"").match(/RTID\(([^@)]+)@/i)?.[1])||null;
 }
 
+// f02f64 uses action0's v74/v75 target rectangle and v21/v22/v23
+// (7c8100/7c855c/7c8268). The base framework v112 returns score mode1
+// and flags1: select smallest collision rectangle X in the lane. If no
+// zombie, v24 (7c8610 -> 7d77d0) selects leftmost eligible grid obstacle
+// in (plant.col,row,9,1), else the exact +600 BU fallback.
+function strawburstNormalTarget(board,p,tof,plantX,plantY){
+  const rect={mX:Math.trunc(plantX),mY:Math.trunc(plantY-64),mWidth:800,mHeight:64};
+  let best=null,bestLeft=Infinity;
+  for(const z of board.zombies||[]){
+    if(!z)continue;
+    const state=Number(z.cppState?.()??0),team=Number(z.cppTeamFlags?.()??(z.hypnotized?1:2));
+    if(!(team&2)||(state>=3&&state<15&&((0x83f>>>(state-3))&1))||((state|1)===11&&!(z.hp>0)))continue;
+    if(!(z.isEligibleZombieTarget??Zombie.prototype.isEligibleZombieTarget).call(z)||!(z.canBeHitAtHeight??Zombie.prototype.canBeHitAtHeight).call(z,15))continue;
+    const ext=(z.getGridExtents??Zombie.prototype.getGridExtents).call(z),anchor=Math.floor(z.visualRow??z.row)+(z.isZombossMech?ext.mY-1:0);
+    if(anchor<p.row||anchor+1-ext.mY>p.row)continue;
+    const r=board._getZombieCollisionRectBoard(z);
+    if(r.mX<bestLeft&&board._rectsOverlapStrictBoard(rect,r)){best=z;bestLeft=r.mX;}
+  }
+  if(best){
+    const r=board._getZombieCollisionRectBoard(best),ahead=best.getPointAhead?.(tof);
+    const originX=best.posX??best.boardX,originY=best.posY??best.boardY;
+    const dx=Number.isFinite(ahead?.x)&&Number.isFinite(originX)?ahead.x-originX:0,dy=Number.isFinite(ahead?.y)&&Number.isFinite(originY)?ahead.y-originY:0;
+    let x=Math.trunc(r.mX+dx)+Math.trunc(r.mWidth/2);
+    if(x<plantX)x=plantX+32;
+    const y=Number.isFinite(originY)?originY:gridToBoardY(best.visualRow??best.row);
+    const z=y-(Math.trunc(r.mY+dy)+r.mHeight*Math.fround(.33333298563957214));
+    return {x,y,z,entity:best};
+  }
+  let grid=null;
+  for(const g of board.gridItems||[]){
+    const ext=g?.getGridExtents?.()??g?.gridExtents??{mX:1,mY:1};
+    if(g?.isCrushableOrActiveObstacle?.()&&g.col<p.col+9&&g.col+ext.mX>p.col&&g.row>=p.row&&g.row+1-ext.mY<=p.row&&(!grid||g.col<grid.col))grid=g;
+  }
+  if(grid){
+    const r=grid.getCollisionRect?.(board),y=Number(grid.posY??grid.boardY??gridToBoardY(grid.row));
+    if(r)return {x:r.mX+Math.trunc(r.mWidth/2),y,z:y-(r.mY+r.mHeight*Math.fround(.33333298563957214)),entity:grid};
+  }
+  return {x:plantX+600,y:plantY,z:0,entity:null};
+}
+
+function launchStrawburstNormal(self,board,p,stage){
+  // Native timed rig callback f012f4 -> f03220 -> aae5b4, f02f64,
+  // ca2ae4. Fixed native scaled offset 15 BU, Z=35 BU (f03320,
+  // f0332c), not the old screen offset and generic mortar trajectory.
+  const spec=cppResolveStrawburstActionSpec(board,p,stage);
+  const props=board._h4_getPlantTierProps?.(p)?.NormalLaunchProps??p.obb?.props?.objdata?.NormalLaunchProps;
+  if(!spec||!props||typeof board._makeProjectileFromPlant!=="function")return 0;
+  const shared=globalThis.PvZ2ApkShared||{},bpxY=Number(shared.CELL_H)/76,bpxX=Number(shared.BOARD_TO_PX),lawnX=Number(shared.LAWN_X),lawnY=Number(shared.LAWN_Y);
+  const x=p.worldX??(lawnX+(p.col+.5)*Number(shared.CELL_W)),plantX=board._screenToBoardX(x),plantY=plantDrawBoardY(p.cartRef?.rowPos??p.row);
+  const scale=Number(p.baseScale??1),sx=plantX+15*scale,sz=35*scale,sy=plantY;
+  const tof=Number(props.TimeOfFlight),height=Number(props.LobHeight);
+  if(!(tof>0&&height>0))return 0;
+  const dst=strawburstNormalTarget(board,p,tof,plantX,plantY);
+  const pr=spawnNativeProjectileFromSheet(board,spec.projAlias??"",{x:sx,y:sy,z:sz},p,{spec});
+  if(!pr)return 0;
+  // Native ca2ae4 varies H, T independently in [base,base+base*variance]
+  // (negative variance reverses endpoints); then solves exact 3D path.
+  const h=nativeFloatRange(board,height,height+height*Number(props.LobHeightVariance??0));
+  const t=nativeFloatRange(board,tof,tof+tof*Number(props.TimeOfFlightVariance??0));
+  const az=-Math.min(h-sz,h-dst.z)/(t*.5-t*t*.125),vx=(dst.x-sx)/t,vy=(dst.y-sy)/t,vz=(dst.z-sz)/t-.5*t*az;
+  Object.assign(pr,{lob:true,_true3DLob:true,boardX:sx,boardY:sy,boardZ:sz,vxBoard:vx,vyBoard:vy,vzBoard:vz,azBoard:az,flightTime:t,
+    vx:vx*bpxX,vy:vy*bpxY,dzDt:vz*bpxY,x:lawnX+(sx-200)*bpxX,groundY:lawnY+(sy-160)*bpxY,y:lawnY+(sy-160)*bpxY,
+    startY:lawnY+(sy-160)*bpxY,zHeight:sz*bpxY,zHeightPx:sz*bpxY,lobEndX:lawnX+(dst.x-200)*bpxX,lobEndY:lawnY+(dst.y-160)*bpxY,lobTargetZ:null});
+  return 1;
+}
+
 function cppExecuteStrawburstActionPayload(self, board, fatal=false) {
   // f0203c: stage + GrowthTimes vector length selects the self-destruct
   // projectile. aae5b4 allocates at exact plant X/Y, Z=0, with Plant
@@ -186,12 +256,14 @@ function cppExecuteStrawburstActionPayload(self, board, fatal=false) {
   if (fatal||self.m_state === 13) {
     const sdSpec=cppResolveStrawburstActionSpec(b,p,stgIdx+self.m_growthTimes.length);
     if(!sdSpec||typeof b._makeProjectileFromPlant!=="function")return 0;
-    const pr=b._makeProjectileFromPlant(p,cx,cy,p.row,0,0,1,{...sdSpec,_groundY:cy,_zHeight:0});
+    const pr=spawnNativeProjectileFromSheet(b,sdSpec.projAlias??"",{x:b._screenToBoardX(cx),y:plantDrawBoardY(p.cartRef?.rowPos??p.row),z:0},p,{spec:sdSpec});
+    if(!pr)return 0;
     // Native v36 is invoked synchronously, not queued for a later flight.
     // Preserve its actual projectile/team/source and property-sheet flags.
     pr.x=cx;pr.y=cy;pr.groundY=cy;pr.row=p.row;pr.zHeight=0;pr.zHeightPx=0;pr.lob=false;
     applySplashDamage(b,pr,p.row,null,pr.damageFlags||[]);
     spawnProjectileImpactSplat(b,pr,cx,cy,null);
+    const idx=b.projectiles.indexOf(pr);if(idx>=0)b.projectiles.splice(idx,1);
     if(fatal&&Array.isArray(b.splats)){
       const normal=cppResolveStrawburstActionSpec(b,p,stgIdx);
       const pamId=normal?.impactPam,clip=normal?.impactClips?.[0];
@@ -207,15 +279,7 @@ function cppExecuteStrawburstActionPayload(self, board, fatal=false) {
   }
 
   if (self.m_state === 10) {
-    const sSpec = (p.actions && p.actions[stgIdx] && p.actions[stgIdx].projSpec) || p.projectileSpec;
-    if (sSpec && typeof b._makeProjectileFromPlant === "function" && Array.isArray(b.projectiles)) {
-      const laneTgt = (Array.isArray(b.zombies) ? b.zombies : [])
-        .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0 && z.row === p.row && z.x > cx - 10)
-        .sort((a, z2) => a.x - z2.x)[0] || null;
-      const sPr = b._makeProjectileFromPlant(p, cx + 22, cy - 12, p.row, 300, 0, 1.0, sSpec, laneTgt);
-      b.projectiles.push(sPr);
-      return 1;
-    }
+    return launchStrawburstNormal(self,b,p,stgIdx);
   }
   return 0;
 }
@@ -545,8 +609,9 @@ export class PlantStrawburst extends PlantFramework {
     if (ev === "tap_fire" && p && b && this.m_state === 1 && !this.m_pfActive && this.m_transformRem <= 0) {
       const stgIdx = Math.max(0, Math.min(2, Math.trunc(Number(this.m_stage || 0))));
       const clipKey = STRAWBURST_ATTACK_CLIPS[stgIdx];
-      const dur = STRAWBURST_ATTACK_FRAMES[stgIdx] / 30.0;
-      const evtSec = STRAWBURST_ATTACK_EVENT_FRAMES[stgIdx] / 30.0;
+      const pam=b._getPam?.("plant",p.id),rig=globalThis.SolsticeAnimRig;
+      const dur=pam&&rig?.getClipDuration?rig.getClipDuration(pam,clipKey,STRAWBURST_ATTACK_FRAMES[stgIdx]/30,{oneShot:true}):STRAWBURST_ATTACK_FRAMES[stgIdx]/30;
+      const evtSec=pam&&rig?.getClipEventTime?rig.getClipEventTime(pam,clipKey,["use_action"],STRAWBURST_ATTACK_EVENT_FRAMES[stgIdx]/30):STRAWBURST_ATTACK_EVENT_FRAMES[stgIdx]/30;
       this.m_state = 10;
       this.m_animClip = clipKey;
       this.m_animDur = dur;

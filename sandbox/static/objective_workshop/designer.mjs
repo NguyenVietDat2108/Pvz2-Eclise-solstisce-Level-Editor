@@ -40,8 +40,10 @@ export function rngOf(seed) {
 function pickWeighted(rng, list, weight) {
   if (!list.length) return null;
   const w = list.map((x) => Math.max(0, weight(x)));
-  let r = rng() * sum(w);
-  for (let i = 0; i < list.length; i++) if ((r -= w[i]) <= 0) return list[i];
+  const total = sum(w);
+  if (!(total > 0)) return null;
+  let r = rng() * total;
+  for (let i = 0; i < list.length; i++) if (w[i] > 0 && (r -= w[i]) < 0) return list[i];
   return list[list.length - 1];
 }
 const shuffled = (rng, list) => list.map((x) => [rng(), x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
@@ -57,8 +59,8 @@ export function castOf(ctx, group, pool = null, exclude = null) {
   const data = worldData(key);
   const campaign = DATA.worlds[key] ? data.zombies : [];
   const usage = new Map(campaign.map((z) => [low(z[0]), { levels: z[1], walk: z[3] }]));
-  let ids = campaign.map((z) => z[0]);
-  if (ids.length < 6 && pool) ids = [...new Set([...ids, ...pool])];
+  // The installed world roster is the authority; campaign frequency orders candidates, not eligibility.
+  const ids = pool == null ? campaign.map((z) => z[0]) : pool;
   const model = blankModel();
   const seen = new Set();
   const all = [];
@@ -75,9 +77,14 @@ export function castOf(ctx, group, pool = null, exclude = null) {
   const basicsAll = all.filter((z) => z.family === "basic" || z.family === "armor");
   const common = basicsAll.filter((z) => z.levels >= often);
   const basics = [...(common.length >= 2 ? common : basicsAll)].sort((a, b) => a.points - b.points || b.levels - a.levels);
+  // Some holiday rosters contain only named walkers. Use a real, installed walker as their opener.
+  if (!basics.length) {
+    const anchor = all.filter((z) => z.family !== "gargantuar").sort((a,b) => a.points - b.points || b.levels - a.levels)[0];
+    if (anchor) basics.push(anchor);
+  }
   const heavy = [...basicsAll].sort((a, b) => a.points - b.points || b.levels - a.levels);
   const garg = all.filter((z) => z.family === "gargantuar").sort((a, b) => b.levels - a.levels || a.points - b.points)[0] || null;
-  const specials = all.filter((z) => !GENERIC.has(z.family) && z.family !== "gargantuar").sort((a, b) => b.levels - a.levels || a.points - b.points);
+  const specials = all.filter((z) => !basics.includes(z) && !GENERIC.has(z.family) && z.family !== "gargantuar").sort((a, b) => b.levels - a.levels || a.points - b.points);
   // themes: the kinds the campaign built whole levels around come first
   const themes = [];
   const taken = new Set();
@@ -180,7 +187,7 @@ function mirrored(rng, cols, count) {
 }
 
 /** {modules: [{alias, objclass, objdata}], graves: [ids], note: [vi, en][]} */
-function lawnFor(ctx, key, rng, hard, theme) {
+function lawnFor(ctx, key, rng, hard, theme, cast) {
   const modules = [];
   const items = [];
   const note = [];
@@ -240,7 +247,8 @@ function lawnFor(ctx, key, rng, hard, theme) {
     }
     note.push([`${items.length} gạch trượt đổi hàng`, `${items.length} sliders that change lanes`]);
     if (hard >= 0.45) {
-      const frozen = mirrored(rng, [6, 7], hard >= 0.75 ? 4 : 2).map(([c, r]) => ({ GridX: c, GridY: r, Condition: "icecubed", TypeName: theme && theme.points <= 6 ? theme.id : "iceage_armor1" }));
+      const resident = theme && theme.points <= 6 ? theme : cast.basics.find((z) => low(z.id) === "iceage_armor1") || cast.basics[0];
+      const frozen = mirrored(rng, [6, 7], hard >= 0.75 ? 4 : 2).map(([c, r]) => ({ GridX: c, GridY: r, Condition: "icecubed", TypeName: resident.id }));
       modules.push({ alias: "Frozen", objclass: "InitialZombieProperties", objdata: { InitialZombiePlacements: frozen } });
       note.push([`${frozen.length} zombie đóng băng sẵn trên sân`, `${frozen.length} frozen zombies already on the lawn`]);
     }
@@ -272,8 +280,7 @@ function prepare(ctx, o) {
   if (!cast.basics.length) throw new Error("no basic zombie for this world");
   let theme = o.theme ? cast.themes.find((z) => low(z.id) === low(o.theme)) : null;
   if (!theme && o.theme) {
-    const info = zombieInfo(ctx, blankModel(), o.theme);
-    theme = { id: o.theme, name: info.name, family: info.family, points: info.points };
+    throw new Error("Unavailable signature zombie: " + o.theme);
   }
   if (!theme) theme = pickWeighted(rng, cast.themes, (z) => themeWeight(z, hard)) || null;
   const waves = rhythm(rng, o.waves, o.flag);
@@ -286,7 +293,6 @@ function prepare(ctx, o) {
     else themeIntro = calm(2, waves.length);
     if (themeIntro < 0) themeIntro = Math.min(2, waves.length - 1);
   }
-  const second = waves.findIndex((w) => w.seg === 1);
   const supportPool = cast.themes.filter((z) => theme && z.family !== theme.family && z.family !== "gargantuar" && z.points <= Math.max(6, theme.points));
   const supports = [];
   const wanted = hard < 0.3 ? 1 : hard < 0.75 ? 2 : 3;
@@ -297,20 +303,31 @@ function prepare(ctx, o) {
     supports.push(s);
   }
   // each kind gets its own first showing, at least two waves apart
-  const shown = [themeIntro];
-  const supportIntro = supports.map((s, k) => {
-    const from = k === 0 ? (second > 0 ? second : themeIntro + 2) : Math.round(((k + 1) * waves.length) / (wanted + 1.5));
-    let at = calm(Math.max(themeIntro + 2, from), waves.length);
-    while (at >= 0 && shown.some((u) => Math.abs(u - at) < 2)) at = calm(at + 1, waves.length);
-    if (at < 0) at = Math.min(waves.length - 2, themeIntro + 2 + 2 * k);
-    shown.push(at);
-    return at;
-  });
+  const supportIntro = [];
+  // Leave a wave between introductions and never fake a debut on a rest or a flag.
+  // A short level should have a smaller cast, not several introductions piled onto its last two waves.
+  const spaces = waves.map((w, i) => w.role === "build" && i >= themeIntro + 2 && i < waves.length - 1 ? i : -1).filter((i) => i >= 0);
+  for (let k = 0; k < supports.length; k++) {
+    const ideal = Math.max(themeIntro + 2, Math.round((k + 1) * waves.length / (supports.length + 1)));
+    const eligible = spaces.filter((i) => !supportIntro.length || i >= supportIntro.at(-1) + 2);
+    if (!eligible.length) break;
+    supportIntro.push(eligible.reduce((best, i) => Math.abs(i - ideal) < Math.abs(best - ideal) ? i : best));
+  }
+  supports.length = supportIntro.length;
 
   // events: the world's own, on a build or big wave of each stretch, never on the first showing of the signature
   const events = new Map();
   const put = (i, kind) => { if (i < 0 || i >= waves.length) return; const l = events.get(i) || []; if (!l.includes(kind)) l.push(kind); events.set(i, l); };
-  const kinds = EVENT_KINDS[cast.key] || [];
+  const excluded = new Set((o.exclude || []).map(low));
+  const allowedCarrier = (id) => ctx.zombies.has(low(id)) && !excluded.has(low(id));
+  const fixed = { raid: "swashbuckler", imprain: "future_imp", parachute: "lostcity_lostpilot" };
+  const portals = (PORTALS[cast.key] || []).filter((t) => {
+    const grid = ctx.grid.get(low("zombieportal_" + t));
+    const entries = grid?.obb?.props?.objdata?.ZombieTypesToSpawn;
+    return Array.isArray(entries) && entries.length && entries.every((z) => allowedCarrier(z.ZombieTypeName));
+  });
+  const kinds = (EVENT_KINDS[cast.key] || []).filter((k) =>
+    (!fixed[k] || allowedCarrier(fixed[k])) && (k !== "portal" || portals.length) && (k !== "necromancy" || o.lawn !== false));
   const taken = new Set([themeIntro, ...supportIntro]);
   const spots = (seg) => waves.map((w, i) => (w.seg === seg && (w.role === "build" || w.role === "big") && !taken.has(i) && i > Math.max(1, themeIntro) ? i : -1)).filter((i) => i >= 0);
   if (o.events !== false) {
@@ -342,8 +359,8 @@ function prepare(ctx, o) {
   for (const i of shuffled(rng, extra)) { if (pf.size >= total) break; give(i); }
   for (let i = 3; i < waves.length && pf.size < total; i += 4) give(i);
 
-  const lawn = o.lawn === false ? { modules: [], graves: [], note: [] } : lawnFor(ctx, cast.key, rng, hard, theme);
-  return { o, cast, data, hard, theme, supports, supportIntro, themeIntro, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
+  const lawn = o.lawn === false ? { modules: [], graves: [], note: [] } : lawnFor(ctx, cast.key, rng, hard, theme, cast);
+  return { o, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
 }
 
 /** share of a wave's budget the signature takes, by role */
@@ -397,8 +414,7 @@ function compose(p, i, budget, rng, boost) {
   const basics = cast.basics.filter(tier);
   const cheapest = basics[0];
   if (!bodies && i !== themeIntro) add(cheapest, 1);
-  if (i === themeIntro) add(cheapest, clamp(Math.round((budget - spent) / cheapest.points), 1, 3));
-  else {
+  if (i !== themeIntro) {
     for (let guard = 0; guard < 40 && bodies < cap; guard++) {
       const room = budget - spent;
       if (room < cheapest.points * 0.5) break;
@@ -460,7 +476,7 @@ function eventAction(ctx, p, kind, i, budget, rng) {
       return { objclass: "BeachStageEventZombieSpawnerProps", objdata: { ColumnStart: 4, ColumnEnd: 6, GroupSize: count(id, 2, 5), ZombieCount: count(id, 2, 5), ZombieName: id, TimeBeforeFullSpawn: "0.5", TimeBetweenGroups: "0.25", WaveStartMessage: "[WARNING_LOW_TIDE]" } };
     }
     case "portal": {
-      const types = (PORTALS[cast.key] || PORTALS.modern).filter((t) => ctx.grid.has(low(`zombieportal_${t}`)));
+      const types = p.portals;
       if (!types.length) return null;
       const PortalType = types[Math.floor(rng() * types.length)];
       return { objclass: "SpawnModernPortalsWaveActionProps", objdata: { PortalColumn: 5 + Math.floor(rng() * 2), PortalRow: 1 + Math.floor(rng() * 3), PortalType, SpawnEffectAnimID: "", SpawnSoundID: "" } };
@@ -562,7 +578,7 @@ export function design(ctx, o, catalog) {
     const plan = prepare(ctx, { ...opts, seed: opts.seed + tries * 7919 });
     const made = fit(ctx, plan, target, catalog);
     if (!best || made.gap < best.gap) { best = made; p = plan; }
-    if (made.report.percentile >= opts.percentile - 4) break;
+    if (Math.abs(made.report.percentile - opts.percentile) <= 4) break;
   }
   return { ...best, theme: p.theme, supports: p.supports, themeIntro: p.themeIntro, percentile: best.report.percentile, notes: notesOf(p, best), seed: opts.seed, options: opts };
 }
@@ -585,9 +601,13 @@ function fit(ctx, p, target, catalog) {
   // the signature must stay the heart of the level: give it more room when the basics drowned it
   let best = null;
   for (const boost of [1, 1.4, 1.9]) {
-    best = search(boost);
-    const top = best.report.signature.top;
-    if (!p.theme || (top && top.family === p.theme.family && best.report.signature.level === "strong")) break;
+    const candidate = search(boost);
+    const sig = candidate.report.signature;
+    // Keep the closest playable candidate. Only break a near-tie to favour the requested theme.
+    const strong = Boolean(p.theme && sig.top?.family === p.theme.family && sig.level === "strong");
+    const cost = candidate.gap + (p.theme && !strong ? 0.035 : 0);
+    if (!best || cost < best.cost) best = { ...candidate, cost };
+    if (!p.theme || (strong && Math.abs(candidate.report.percentile - p.o.percentile) <= 4)) break;
   }
   return best;
 }

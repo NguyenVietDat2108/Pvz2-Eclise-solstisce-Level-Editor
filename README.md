@@ -63,6 +63,14 @@ Only if the machine has no usable Python does it ask to download one, checked ag
 If the Windows setup says it cannot write to a folder, copy the `.exe` somewhere else (for example Downloads) and run
 it from there: Windows restricts programs started from folders marked "low integrity".
 
+## Build a level (the workshop, not ELM)
+
+Choose **Build a level / Dựng màn** and pick a world. In step 2, choose the difficulty and length. The bars show estimated threat, not just headcount: an Imp landing beside the house is counted once but is a greater threat than the same Imp landing near the street. The campaign percentage is a design estimate under ordinary conditions, not an engine value or a guarantee that your loadout can beat the level.
+
+Under **Edit wave / Sửa trực tiếp đợt**, set the number of walkers of each type (0 removes that type). A wave with a ranged ambush also lets you keep its generated landing range or choose a column: **C1 = house, C9 = street**. Shuffling keeps your authored counts and landing overrides on the same wave numbers; reset an individual wave to return it to the generator. Picking another world starts a fresh roster.
+
+Step 3 imports the draft, applies the selected objective to a private copy, compiles it and shows the resulting wave count and estimated difficulty. **Build this level** uses that reviewed copy. The open level is not changed until you press Build; Undo restores it. Save or Play as usual.
+
 ## Updates
 
 An installed copy looks at this repository's `master` branch each time it starts. When there is a newer commit it

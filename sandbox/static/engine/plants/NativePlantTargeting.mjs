@@ -42,7 +42,7 @@ export function nativeCellAbilityEligible(board,col,row){
 // 0xedc32c/edc51c/edd954/edd9b8, FishHook group latch 0xd5310c
 // ->0x13392c4 and release 0xd53b64.
 export function nativePlantCollisionPassThrough(p){
- return Boolean(p?.m_isHooked||p?._isHookedByFisherman||
+ return Boolean(p?._nativeProtectedPlantPassThrough||p?.m_isHooked||p?._isHookedByFisherman||
    p?._stunionFired||((p?.frameworkChain??[]).includes("PlantGhostPepper")&&p.m_framework?.m_state===16));
 }
 // Plant v41 0x1274a44 checks only PF/relocation/dead, frost6/20,
@@ -75,4 +75,50 @@ export function nativePlantMatchesCollisionMask(board,p,mask){
  if(!mask)return true;
  const height=nativePlantHeightEnum(board,p);
  return Boolean([mask.allowGroundPlants,mask.allowLowPlants,mask.allowNormalPlants,mask.allowTallPlants][height]);
+}
+
+
+// Shared native ranged finder 0xc41478. Actual Wizard/Ballista
+// callers and Zombie convenience method use this same group query.
+export function pickNativeRangedPlantTarget(board,z,history=[],offset=null){
+ if(!board||!z||!Array.isArray(board.plants))return null;
+ const eat=z.cppEatTarget?.();
+ if(eat)return eat; // 0xc414d4: direct v108 group bypasses free query.
+ const lawnX=Number(board.LAWN_X),cellW=Number(board.CELL_W);
+ const x=typeof board._screenToBoardX==="function"?board._screenToBoardX(z.x):200+(z.x-lawnX)/cellW*64;
+ const row=typeof z.visualRow==="number"?z.visualRow:Number(z.row??0);
+ const zCol=Math.floor((x-200)/64),zRow=Math.floor((222+row*76-160)/76);
+ const rows=new Set(history.filter(p=>p&&p.hp!==0&&!p.removed).map(p=>p.row));
+ const rect=offset??z.getPlantTargetSearchRect?.();
+ const restricted=Number(rect?.mWidth??0)!==0;
+ const atk=board._getZombieAttackRectBoard?.(z);
+ const forced=z.m_forcedTarget;
+ const groups=new Map();
+ const priority=p=>{
+  const layer=String(board._h4_getPlantMeta?.(p)?.multiPlantLayer??p.multiPlantLayer??p.multiPlantLayerSlot??"").toLowerCase();
+  return p.isVine||p.isArmorPlant||layer==="vine"||layer==="armor"?3:p.isPad||layer==="water"||layer==="ground"?1:2;
+ };
+ for(const p of board.plants){
+  if(!p||p.hp<=0||p.removed||nativePlantIsLilyPad(board,p))continue;
+  const key=p.col+":"+p.row;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(p);
+ }
+ const candidates=[];
+ for(const members of groups.values()){
+  const {col,row}=members[0];
+  if(forced&&(col!==forced.col||row!==forced.row))continue;
+  if(restricted){
+   const l=zCol+rect.mX,t=zRow+rect.mY;
+   // 0x86eb90: strict occupied-grid rectangle overlap. Group 1x1.
+   if(!(col<l+rect.mWidth&&col+1>l&&row<t+rect.mHeight&&row+1>t))continue;
+  }
+  if(!nativeCellAbilityEligible(board,col,row))continue;
+  members.sort((a,c)=>priority(c)-priority(a));
+  if(232+64*col>x&&!(atk&&board._rectsOverlapStrictBoard?.(atk,board._getPlantCollisionRectBoard?.(members.at(-1)))))continue;
+  candidates.push(members[0]);
+ }
+ candidates.sort((a,c)=>Number(rows.has(a.row))-Number(rows.has(c.row))||
+   Math.abs(a.row-zRow)-Math.abs(c.row-zRow)||Math.abs(a.col-zCol)-Math.abs(c.col-zCol));
+ return candidates[0]??null;
 }

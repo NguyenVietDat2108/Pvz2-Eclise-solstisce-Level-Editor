@@ -474,3 +474,61 @@ for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native jitter wave 
  assert.equal(rowRng.n,1);assert.equal(b._spawnLanes[2].last,0);assert.equal(b._spawnLanes[2].secondLast,1);
  const tracker={prev:2};assert.equal(b._h3_resolveStatefulRow('prev',tracker,'test_enemy',rowRng),2);assert.equal(b._h3_resolveStatefulRow(8,tracker,'test_enemy',rowRng),0);assert.equal(rowRng.n,1);
 });
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Storm and Hamster authored PF is independent of additional count',()=>{
+ const b=createBoard(cpp),entries=[{id:'test_enemy',hasPlantfood:true},{id:'test_enemy'},{id:'test_enemy',hasPlantfood:true},{id:'test_enemy'},{id:'test_enemy'}];
+ assert.deepEqual([...b._h3_nativeStormPfIndices(entries,2)],[0,1,2,3]);
+ assert.deepEqual([...b._h3_nativeStormPfIndices(entries,0)],[0,2]);
+ assert.deepEqual([...b._h3_nativeStormPfIndices(entries,1,[{HasPlantfood:false},{HasPlantfood:true}])],[0,1,2]);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native dynamic difficulty follows supplied live feature flags and profile signed index',()=>{
+ const b=createBoard(cpp),fields={AdditionalPlantfood:9,DynamicPlantfood:[0,1,2,3,4,5]};
+ assert.equal(b._h3_resolveJitterPlantfoodCount(fields),3);
+ b.hooks={...b.hooks,nativeLiveFeatureToggles:{DynamicDifficulty:false,DynamicDifficultyNormalize:true}};assert.equal(b._h3_resolveJitterPlantfoodCount(fields),9);
+ b.hooks.nativeLiveFeatureToggles.DynamicDifficulty=true;b.hooks.nativeLiveFeatureToggles.DynamicDifficultyNormalize=false;b.hooks.nativePlayerInfo={dli:{l:2}};assert.equal(b._h3_resolveJitterPlantfoodCount(fields),1);
+});
+
+test('native sprout timer sector only after first placement, strict remaining fraction',async()=>{
+ const {beginNativeSproutWave,nativeSproutOverlayFraction,drawNativeSproutOverlay}=await import('../static/engine/levelModules/SproutWaveRuntime.mjs');
+ const b=createBoard(false);const s=beginNativeSproutWave(b,{WaveDuration:4,WaveSproutCount:1});assert.equal(nativeSproutOverlayFraction(b),null);
+ s.startedAt=0;b.time=2;assert.equal(nativeSproutOverlayFraction(b),.5);
+ const points=[];const ctx={save(){},restore(){},beginPath(){},rect(...x){points.push(x)},clip(){},moveTo(...x){points.push(x)},lineTo(...x){points.push(x)},closePath(){},fill(){}};
+ drawNativeSproutOverlay(b,ctx);assert.ok(points.length>=18);assert.equal(ctx.fillStyle,'rgba(0,125,0,0.25098039215686274)');
+ b.time=4;assert.equal(nativeSproutOverlayFraction(b),0);
+});
+
+test('native Storm selector consumes two legacy draws per actor, no shuffle stream',()=>{
+ const b=createBoard(false),draws=[1,3,0,1,0,0];b._nativeWaveMt={legacy31:()=>draws.shift()};
+ assert.deepEqual(b._h3_pickStormCells(3,2,3,2),[{row:1,col:3},{row:0,col:3},{row:0,col:2}]);assert.equal(draws.length,0);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Raid native one row draw per actor and grouped street spawn',()=>{
+ const b=createBoard(cpp),z=structuredClone(zRecord);z.id=z.typeName=z.obb.type.objdata.TypeName='swashbuckler';b.zombieMap.set('swashbuckler',z);
+ const draws=[2,0,1],events=[];b._nativeWaveMt={legacy31:()=>draws.shift()};b.spawnZombie=(...args)=>events.push(args);
+ b._executeWaveEvent({objclass:'RaidingPartyZombieSpawnerProps',fields:{SwashbucklerCount:3,GroupSize:2,TimeBetweenGroups:1,TimeBeforeFullSpawn:9}});
+ assert.equal(draws.length,0);assert.deepEqual(events.map(e=>e[1]),[2,0]);assert.ok(events.every(e=>e[2]===b._boardToScreenX(860)));assert.equal(b.pendingAmbushActions.length,1);
+ b.pendingAmbushActions[0].fn();assert.deepEqual(events.map(e=>e[1]),[2,0,3]);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Hamster native two target draws, authored inner type and bitwise behavior assignment',()=>{
+ const b=createBoard(cpp),draws=[0,1,0,2],actors=[];b._nativeWaveMt={legacy31:()=>draws.shift()};
+ b.spawnZombie=(id,row,x,hasPf)=>{const z={id,row,x,hasPf,classChain:['ZombieHamsterBall']};actors.push(z);return z;};
+ b._executeWaveEvent({objclass:'HamsterZombieSpawnerProps',fields:{GroupSize:2,AdditionalPlantfood:1,ColumnStart:2,ColumnEnd:4,Zombies:[{Type:'RTID(test_enemy@ZombieTypes)',HasPlantfood:true,Behavior:2,SpeedBeforeImpact:9,ZombieInsideBallType:'RTID(test_enemy@ZombieTypes)'},{Type:'RTID(test_enemy@ZombieTypes)',HasPlantfood:false,Behavior:1,SpeedBeforeImpact:6,ZombieInsideBallType:'RTID(test_enemy@ZombieTypes)'}]}});
+ assert.equal(draws.length,0);assert.equal(actors.length,2);assert.deepEqual(actors.map(z=>[z.row,z.hasPf,z.m_baseSpeed,z.m_behaviorMode,z.m_zombieInsideBallType]),[[0,true,9,0,'test_enemy'],[1,true,6,0,'test_enemy']]);assert.ok(actors.every(z=>z.x===b._boardToScreenX(860)));
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Sun wave exact one drop per strict 0.1 update and board position integer sampling',async()=>{
+ const b=createBoard(cpp),{stepNativeSunWaves}=await import('../static/engine/levelModules/EconomySystem.mjs'),{LAWN_X,LAWN_Y,CELL_W,CELL_H}=globalThis.PvZ2ApkShared;
+ const draws=[0,0,1,2],drops=[];b._nativeRandomUint32=()=>draws.shift();b._spawnSunOrb=(...a)=>drops.push(a);
+ b._executeWaveEvent({objclass:'SunDropperWaveActionProps',fields:{SunAmountToDrop:51}});assert.equal(drops.length,0);
+ b.time=0;stepNativeSunWaves(b,{});assert.equal(drops.length,1);assert.equal(drops[0][0],LAWN_X+60*CELL_W/64);assert.equal(drops[0][3],LAWN_Y+140*CELL_H/76);
+ b.time=.1;stepNativeSunWaves(b,{});assert.equal(drops.length,1);b.time=.101;stepNativeSunWaves(b,{});assert.equal(drops.length,2);assert.equal(b._nativeSunWaves[0].dropped,100);assert.equal(draws.length,0);
+ b.time=2;stepNativeSunWaves(b,{});assert.equal(drops.length,2);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Ground spawner native exclusive columns and immediate actor group',()=>{
+ const b=createBoard(cpp),draws=[4,5],spawns=[];b._nativeWaveMt={legacy31:()=>draws.shift()};b._spawnRisingZombie=(...a)=>spawns.push(a);
+ b._executeWaveEvent({objclass:'SpawnZombiesFromGroundSpawnerProps',fields:{ColumnStart:2,ColumnEnd:5},zombies:[{id:'test_enemy',row:1},{id:'test_enemy',row:2}]});
+ assert.deepEqual(spawns.map(a=>a.slice(0,3)),[['test_enemy',3,0],['test_enemy',4,1]]);assert.equal(draws.length,0);assert.equal(b.pendingAmbushActions.length,0);
+});

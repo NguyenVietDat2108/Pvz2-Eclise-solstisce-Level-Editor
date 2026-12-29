@@ -46,7 +46,7 @@ export class PamClipEvaluator {
     if (Array.isArray(clip.frames)) return clip.frames[fi] || null;
     if (pam && Array.isArray(pam.frames)) {
       const start = typeof clip.start === "number" ? clip.start : 0;
-      return pam.frames[start + fi] || null;
+      return pam.frames[clip._nativeFrameIndices?.[fi]??(start+fi)] || null;
     }
     return null;
   }
@@ -912,12 +912,13 @@ export class PamClipEvaluator {
       lowClipName === "reload" || lowClipName === "reload2" || lowClipName === "reload3" || lowClipName === "reload_end"
     );
     const isProjHold = Boolean(_blendEntity && _blendEntity._isProjectileClip && clip._projHoldEnd);
-    const shouldHold = !forceLoop && (
+    const nativePlan=clip._nativePlayPlan;
+    const shouldHold = nativePlan?nativePlan.stopOffset!==null:!forceLoop && (
       forceOneShot ||
       isProjHold ||
       (!isCyclicRole && (isOneShotRole || clip.loop === false || clip.stopFrame === true))
     );
-    const stopIdx = (typeof clip.stopFrame === "number" && typeof clip.start === "number")
+    const stopIdx = nativePlan?nativePlan.stopOffset:(typeof clip.stopFrame === "number" && typeof clip.start === "number")
       ? clamp(clip.stopFrame - clip.start, 0, nFrames - 1)
       : (nFrames - 1);
     // Sexy::PopAnim (0x1545b70): skip duplicated wrap frame on closed Flash loops (_loopClosesOnF0). A one-shot clip
@@ -925,7 +926,8 @@ export class PamClipEvaluator {
     // rig plays next (west_bull "bull run lead in" -> "bull die", "bull jump back" -> "imp fly"), so interpolating
     // into clip.end + 1 drew a stray pose of another clip (user-reported 2026-12-18)
     const loopSpan = (!shouldHold && clip._loopClosesOnF0 && nFrames >= 4) ? (nFrames - 1) : nFrames;
-    const fi = shouldHold ? (rawIdx > stopIdx ? stopIdx : rawIdx) : (rawIdx % loopSpan);
+    const prefix=nativePlan?nativePlan.end-nativePlan.start+1:0;
+    const fi = nativePlan? (shouldHold?Math.min(rawIdx,stopIdx):rawIdx<prefix?rawIdx:prefix+(rawIdx-prefix)%(nFrames-prefix)) : shouldHold ? (rawIdx > stopIdx ? stopIdx : rawIdx) : (rawIdx % loopSpan);
     const calls = this._h5_resolvePamClipFrameCalls(pam, clip, fi);
     if (!calls) return null;
     if (!calls.length && !(nativeFrameOnly && pam?.nativeRootBlend)) return null;
@@ -943,7 +945,7 @@ export class PamClipEvaluator {
     if (!this._pamInterpScratch) this._pamInterpScratch = new Float64Array(8);
     const scratch = this._pamInterpScratch;
     const poses = [];
-    const nativeRoots = nativeFrameOnly ? nativeRootFrame(pam, (Number(clip.start)||0)+fi) : null;
+    const nativeRoots = nativeFrameOnly ? nativeRootFrame(pam, clip._nativeFrameIndices?.[fi]??((Number(clip.start)||0)+fi)) : null;
     if (nativeRoots) poses.nativeRoots = nativeRoots;
 
     for (let i = 0; i < calls.length; i++) {

@@ -25,6 +25,8 @@ globalThis.Audio = class { addEventListener() {} play() { return Promise.resolve
 globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => "{}" });
 
 await import("../static/engine/SolsticeBootstrap.mjs");
+const {beginNativeMissileToeFiring}=await import("../static/engine/plants/PlantMissileToe.mjs");
+const {stepBlueberryClouds}=await import("../static/engine/anim/EffectsSystem.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
 const { stepDeferredActions }=await import("../static/engine/board/DeferredActions.mjs");
 const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
@@ -40,7 +42,7 @@ const { stepPlantLosses }=await import("../static/engine/levelModules/ChallengeS
 const { redStingerAttackFallbackEvents }=await import("../static/engine/plants/PlantRedStinger.mjs");
 const { applyPlantDamageInfo,flushNativePlantDamageDeaths }=await import("../static/engine/boardEntities/PlantGroup.mjs");
 const { squishPlant } = await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
-const { armStickybombEffect,stepChiliBeanFlatulence } = await import("../static/engine/zombies/ConditionsSystem.mjs");
+const { armStickybombEffect,stepChiliBeanFlatulence,nativeStickybombVisualPose } = await import("../static/engine/zombies/ConditionsSystem.mjs");
 const { stepSunBeanSubsystem } = await import("../static/engine/plants/PlantSunBean.mjs");
 const { plantConditionTracker } = await import("../static/engine/plants/PlantConditionTracker.mjs");
 const { nativePeaShotsDue } = await import("../static/engine/plants/NativePeaPlantfood.mjs");
@@ -125,7 +127,10 @@ function makeBoard(cpp) {
     }, {
       id:"test_sap",name:"test_sap",gridClass:"GridItemSap",classChain:["GridItemSap","GridItemAnimation","GridItem","BoardEntity"],propsClass:"GridItemSapProps",hp:100,
       obb:{type:{objdata:{TypeName:"test_sap",GridItemClass:"GridItemSap"}},props:{objdata:{Lifetime:2}}},
-    }],
+    }, ...[["planttarget_squid","GridItemPlantConditionTarget"],["planttarget_sauce","Sauced_GridItemPlantConditionTarget"]].map(([id,cls])=>({
+      id,name:id,gridClass:cls,classChain:[cls,"GridItemPlantConditionTarget","GridItemBoardEntityConditionTarget","GridItemBreakableTarget","GridItemAnimation","GridItem","BoardEntity"],
+      propsClass:"GridItemBreakableTargetProps",hp:100,obb:{type:{objdata:{TypeName:id,GridItemClass:cls}},props:{objdata:{Hitpoints:100}}}
+    }))],
     collectableTypes: ["sun","sun_small"].map((id,i) => ({ id, objclass: "CollectableSunType", obb: { objdata: { TypeName: id, SunValue: i ? 25 : 50 } } })),
     propertySheets: [{ id: "DefaultBoardProps", obb: { objdata: { PlantTargetingXThreshold: 450 } } }],
     powers: {TestShield:{objclass:"PowerPropsShield",obb:{objdata:{Health:800}}}},
@@ -217,6 +222,89 @@ for (const cpp of [false,true]) {
     assert.ok(!(outer.stunTimer>0)&&!(inner.stunTimer>0));
     b.time=7;assert.ok(tickNativePlantConditions(b,outer).has(15));
     b.time=7.001;assert.ok(!tickNativePlantConditions(b,outer).has(15)&&!tickNativePlantConditions(b,inner).has(23));
+  });
+  test(mode+": native ranged target uses groups, forced weak target and historical row weight",()=>{
+    const b=makeBoard(cpp),z=spawnZombie(b,650,1),outer=spawnPlant(b,"test_wallnut",4,1),inner=spawnPlant(b,"test_pea",3,1),other=spawnPlant(b,"test_pea",2,2);
+    outer.isVine=true;inner.col=outer.col;
+    assert.equal(z.cppFindPlantTarget(),outer);
+    assert.equal(z.cppFindPlantTarget([inner]),other);
+    z.m_forcedTarget=inner;assert.equal(z.cppFindPlantTarget([inner]),outer);
+    z.m_forcedTarget=null;
+    inner.pfTimer=1;assert.equal(z.cppFindPlantTarget(),other);
+    z._cppLiveEatTarget=outer;assert.equal(z.cppFindPlantTarget(),outer);
+  });
+  test(mode+": net condition effect plays real START IDLE END and love preserves start across pulses",async()=>{
+    const {nativePlantConditionEffectPose,tickNativePlantConditions}=await import("../static/engine/plants/PlantConditionTracker.mjs");
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_pea",2,1),t=plantConditionTracker(b,p);
+    const net={clips:{START:{},IDLE:{},END:{}}},love={clips:{animation:{}}};
+    const duration=(_pam,k)=>k==="START"?.42:k==="END"?.64:1;
+    b.time=1;t.now=1;t.apply(10,.5);t.apply(15,2);
+    assert.deepEqual(nativePlantConditionEffectPose(t,15,net,duration),{clip:"START",t:0,loop:false});
+    b.time=1.2;plantConditionTracker(b,p).apply(10,.5);
+    assert.ok(Math.abs(nativePlantConditionEffectPose(t,10,love,duration).t-.2)<1e-6);
+    b.time=1.5;tickNativePlantConditions(b,p);
+    const idle=nativePlantConditionEffectPose(t,15,net,duration);
+    assert.equal(idle.clip,"IDLE");assert.ok(Math.abs(idle.t-.08)<1e-6);
+    b.time=2.9;tickNativePlantConditions(b,p);assert.equal(nativePlantConditionEffectPose(t,15,net,duration).clip,"IDLE");
+    b.time=3.01;tickNativePlantConditions(b,p);
+    assert.ok(!t.has(15));assert.deepEqual(nativePlantConditionEffectPose(t,15,net,duration),{clip:"END",t:0,loop:false});
+    b.time=3.66;tickNativePlantConditions(b,p);assert.equal(nativePlantConditionEffectPose(t,15,net,duration),null);
+    assert.equal(nativePlantConditionEffectPose(t,10,love,duration),null);
+  });
+  test(mode+": Explode-o-nut blink only final native body phase and clears on healing",async()=>{
+    const {syncNativePlantDamagePhase}=await import("../static/engine/anim/NativePlantDamagePhase.mjs");
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_explodenut",1,0),fw=p.m_framework;
+    p.animRigClass="PlantAnimRig_ExplodeONut";
+    const pam={clips:{damage:{},damage2:{},damage3:{},animation:{}}},audio=[];
+    b._playSfx=(event)=>audio.push(event);p.maxHp=3000;b.time=2;
+    p.hp=1000;syncNativePlantDamagePhase(b,p,pam);
+    fw.updatePlantAbility(b,1/60);assert.equal(fw.m_blinkStep,0);
+    assert.equal(p._nativeDamageStage,2);assert.equal(p._eonBlinkAttachmentStart,undefined);
+    p.hp=749;syncNativePlantDamagePhase(b,p,pam);
+    assert.equal(p._nativeDamageStage,3);assert.equal(p._eonBlinkAttachmentStart,2);
+    assert.equal(audio.filter(x=>x==="Play_Plant_ExplodeONut_Blink_Reset").length,1);
+    fw.updatePlantAbility(b,1/60);assert.equal(fw.m_blinkStep,1);
+    fw.updatePlantAbility(b,1/60);assert.equal(fw.m_blinkStep,2);
+    syncNativePlantDamagePhase(b,p,pam);
+    assert.equal(audio.filter(x=>x==="Play_Plant_ExplodeONut_Blink_Reset").length,1);
+    p.hp=3000;syncNativePlantDamagePhase(b,p,pam);
+    assert.equal(p._eonBlinkAttachmentStart,undefined);assert.equal(p._nativeDamageStage,0);
+    fw.updatePlantAbility(b,1/60);assert.equal(fw.m_blinkStep,2);
+  });
+  test(mode+": squid and sauce native primary/group condition clear on captured grid removal",async()=>{
+    const {applyNativePlantWrap}=await import("../static/engine/boardEntities/PlantGroup.mjs");
+    const {PLANT_CONDITION_MAX_TIME}=await import("../static/engine/plants/PlantConditionTracker.mjs");
+    const b=makeBoard(cpp),outer=spawnPlant(b,"test_wallnut",1,0),inner=spawnPlant(b,"test_pea",2,0);
+    outer.isVine=true;inner.col=outer.col;b.time=5;
+    for(const [sauce,id,secondary] of [[false,1,21],[true,16,24]]){
+      const g=applyNativePlantWrap(b,1,0,sauce);
+      assert.ok(g,"group primary creates actual grid");assert.equal(g._wrappedPlant,outer);
+      assert.equal(g.conditionId,id);
+      const first=plantConditionTracker(b,outer),rest=plantConditionTracker(b,inner);
+      assert.ok(first.has(id)&&rest.has(secondary));
+      assert.equal(first.records[id].endTime,PLANT_CONDITION_MAX_TIME);
+      assert.equal(first.records[id].eventTime,5.5);
+      assert.equal(rest.records[secondary].eventTime,5.5);
+      b._destroyGridItemAt(b.gridItems.indexOf(g),{deathAnimDone:true});
+      assert.ok(!first.has(id)&&!rest.has(secondary));assert.ok(!b.gridItems.includes(g));
+    }
+  });
+  test(mode+": native condition framework v94/v95 release active PyreVine and suspend WitchHazel readiness",async()=>{
+    const {PlantPyreVine}=await import("../static/engine/plants/PlantPyreVine.mjs");
+    const {PlantWitchHazel}=await import("../static/engine/plants/PlantWitchHazel.mjs");
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_pea",2,1),w=spawnPlant(b,"test_wallnut",3,1);
+    p.m_framework=new PlantPyreVine(p);w.m_framework=new PlantWitchHazel(w);
+    const fl={clip:"idle2",elapsed:2,loop:true,dur:3};p._pyreFlames=[fl];b.splats.push(fl);
+    const sounds=[];b._playSfx=(s)=>sounds.push(s);b.time=2;
+    b._getPam=()=>({clips:{idle3:{start:0,end:9,frameCount:10,fps:30}}});
+    const t=plantConditionTracker(b,p);
+    assert.equal(t.apply(10,.5),true);assert.equal(p._pyreFlames,null);
+    assert.equal(fl.clip,"idle3");assert.equal(fl.loop,false);
+    assert.ok(Math.abs(fl.dur-.3)<1e-6);
+    b.time=2.1;plantConditionTracker(b,p).apply(10,.5);
+    assert.equal(sounds.filter(x=>x==="Play_Plant_PyreVine_Attack_End").length,1);
+    const wt=plantConditionTracker(b,w);wt.apply(15,2);assert.equal(w.m_framework.u8_18,0);
+    wt.clear(15);assert.equal(w.m_framework.u8_18,1);
   });
   test(mode+": nonbite native v77 shields and downed body transforms do not double-absorb",()=>{
     const b=makeBoard(cpp),w=spawnPlant(b,"test_wallnut",1,1),e=spawnPlant(b,"test_endurian",2,1),h=spawnPlant(b,"test_holonut",3,1);
@@ -396,6 +484,17 @@ for (const cpp of [false,true]) {
     z.bleedingOut=true;pr.updateAngularRotation(b,1/60);assert.equal(pr.m_overrideTarget,null);
     pr.updateAngularRotation(b,1/60);assert.equal(calls,0);
   });
+  test(mode+": Blueberry native fire allocates independently of target, cloud owns target RNG",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_blueberry",2,2),fw=p.m_framework;
+    let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+    fw.onPlantDying(b,null,false);assert.equal(b.blueberryClouds.length,1);
+    const cloud=b.blueberryClouds[0];assert.equal(cloud.target,null);assert.equal(draws,0);
+    const z=spawnZombie(b,400,2);draws=0;
+    assert.equal(fw.updatePlantExpiration(b,{}),1);assert.equal(draws,0);
+    stepBlueberryClouds(b,.4);assert.equal(cloud.target,null);assert.equal(draws,0);
+    stepBlueberryClouds(b,.6);assert.equal(cloud.target,null);assert.equal(cloud.phase,"idle");
+    stepBlueberryClouds(b,.02);assert.equal(cloud.target,z);assert.equal(cloud.targetsRem,0);
+  });
   test(mode+": MissileToe PF predicts cells and randomizes untargeted shots at launch",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_missiletoe",2,2),fw=p.m_framework;
     const z=spawnZombie(b,400,1);const times=[];
@@ -411,6 +510,19 @@ for (const cpp of [false,true]) {
     queue[1].fn();assert.equal(draws,2);
     queue[2].fn();queue[3].fn();assert.equal(draws,6);
     assert.equal(fired.length,4);assert.ok(fired.every(q=>q.row===0&&q.x===fired[0].x&&q.pf));
+  });
+  test(mode+": MissileToe native strict deadlines, authored cooldown maximum and PF preservation",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_missiletoe",2,2),fw=p.m_framework;
+    const props={Actions:[{CooldownTimeMax:.25}]};
+    b.time=10;beginNativeMissileToeFiring(p,b,1);p.attackAnimTimer=0;
+    b.time=11;fw.updatePlantAbility(b,0,props);assert.equal(p._mtState,11);
+    b.time=11.125;fw.updatePlantAbility(b,0,props);assert.equal(p._mtState,13);assert.equal(fw.m_reloadFinishTime,11.375);
+    p.reloadTimer=0;b.time=11.375;fw.updatePlantAbility(b,0,props);assert.equal(p._mtState,13);
+    b.time=11.5;fw.updatePlantAbility(b,0,props);assert.equal(p._mtState,14);assert.ok(p.reloadTimer>2);
+    fw.m_reloadFinishTime=17;b.time=12;fw.activatePlantFood(b,null,{NumPlantfoodRockets:0});
+    assert.equal(fw.m_reloadFinishTime,17);assert.equal(p._mtState,12);
+    b.time=fw.m_specialFinishTime;fw.updatePlantAbility(b,0,props);assert.equal(p._mtState,12);
+    b.time+=.01;fw.updatePlantAbility(b,0,props);assert.equal(p._mtState,13);assert.equal(fw.m_reloadFinishTime,17);
   });
   test(mode+": MissileToe launcher uses raw sheet and native ground impact conditions",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_missiletoe",2,2);
@@ -430,6 +542,18 @@ for (const cpp of [false,true]) {
     for(let i=0;i<25;i++)stepBoard(b,1/60);
     assert.equal(b.projectiles.includes(pr),false);assert.ok(z.hp<1000);
   });
+  test(mode+": Stickybomb normal native comparator uses tile proximity and query kind 2",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_rice",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestRice",className:"StickybombRiceProjectile",baseDamage:0,speed:300,scale:1,initVelSpec:[v(300),v(0),v(500)],_nativePropertySheet:true};
+    p.actions=[{projSpec:spec,SpawnOffset:{x:15,y:-95}}];
+    const farHouse=spawnZombie(b,232,2),backGap=spawnZombie(b,296,2),near=spawnZombie(b,424,2);
+    b._nativeRandomUint32=()=>0x80000000;
+    assert.equal(fw.onPlantDying(b,0),true);assert.equal(b.projectiles[0].lobTargetZ,near);
+    b.zombies.splice(b.zombies.indexOf(near),1);b.zombies.splice(b.zombies.indexOf(farHouse),1);
+    b.spawnGridItem("test_sun_grave",3,2);
+    assert.equal(fw.onPlantDying(b,0),false); // back rect width=col-1, not col, and grids excluded
+    assert.ok(b.zombies.includes(backGap));
+  });
   test(mode+": StickybombRice native launch snapshots bomb payload before PF or owner changes",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_rice",2,2),fw=p.m_framework;
     const v=n=>({Min:n,Max:n}),spec={projAlias:"TestRice",className:"StickybombRiceProjectile",baseDamage:0,speed:300,scale:1,initVelSpec:[v(300),v(0),v(500)],_nativePropertySheet:true};
@@ -446,6 +570,17 @@ for (const cpp of [false,true]) {
     p.pfTimer=20;p._mintDmgMult=5; // impact no longer reads these changes
     armStickybombEffect(b,regular,z,z.x,z.row);const bomb=z._stickyBombs[0];
     assert.equal(bomb.totalDmg,40);assert.equal(bomb.pendingObj.rem,1.25);
+  });
+  test(mode+": Stickybomb raw constructor defaults and no fallback ground actor",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_rice",2,2),z=spawnZombie(b,400,2);
+    p.pfTimer=20;p._mintDmgMult=9;
+    const pr={ownerPlant:p,sourceTags:["family_a"],resistancePiercing:.5,projClassName:"StickybombRiceProjectile"};
+    const n=b.pendingAmbushActions.length;
+    armStickybombEffect(b,pr,null,z.x,z.row);assert.equal(b.pendingAmbushActions.length,n);
+    armStickybombEffect(b,pr,z,z.x,z.row);const bomb=z._stickyBombs[0];
+    assert.equal(bomb.totalDmg,100);assert.equal(bomb.rad,1);assert.equal(bomb.pendingObj.rem,5);assert.equal(bomb.propMult,Math.fround(.1));
+    pr.sourceTags[0]="family_b";pr.resistancePiercing=1;assert.deepEqual(bomb.sourceTags,["family_a"]);assert.equal(bomb.resistancePiercing,.5);
+    b.zombies.splice(b.zombies.indexOf(z),1);stepDeferredActions(b,.01);assert.ok(bomb.detonated);assert.ok(!b.pendingAmbushActions.includes(bomb.pendingObj));
   });
   test(mode+": StickybombBomb native one actor stacks and delayed chain deadline",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_rice",2,2),z1=spawnZombie(b,400,2),z2=spawnZombie(b,420,2),far=spawnZombie(b,650,2);
@@ -475,6 +610,16 @@ for (const cpp of [false,true]) {
     const pr={ownerPlant:p,projClassName:"AppleMortarProjectile",x:z.x,row:2,splash:40,splashRadius:2.1,nativeAppleStunDuration:.5,damageFlags:["lobbed"],collisionFlags:["ground_zombies","off_ground_zombies","ground"],_hasExplicitCFlags:true,hitSet:new Set()};
     applySplashDamage(b,pr,2,null,pr.damageFlags);
     assert.ok(applied.some(([target,_key,d])=>target===z&&d===.5));assert.ok(!applied.some(([target])=>target===mech));
+  });
+  test(mode+": AppleMortar native score uses hit rect X, grid selector accepts same cell",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_apple",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestApple",className:"AppleMortarProjectile",baseDamage:80,speed:300,scale:1,initVelSpec:[v(300),v(0),v(500)],_nativePropertySheet:true};
+    p.actions=[{projSpec:spec,SpawnOffset:{x:15,y:-95}}];
+    const one=spawnZombie(b,400,2),two=spawnZombie(b,420,2),orig=b._getZombieCollisionRectBoard.bind(b);
+    b._getZombieCollisionRectBoard=z=>z===two?{mX:365,mY:300,mWidth:80,mHeight:100}:orig(z);
+    const g=b.spawnGridItem("test_sun_grave",2,3);b._nativeRandomUint32=()=>0x80000000;
+    assert.equal(fw.onPlantDying(b,0),1);
+    assert.ok(b.projectiles.some(q=>q.lobTargetZ===two));assert.ok(!b.projectiles.some(q=>q.lobTargetZ===one));assert.ok(b.projectiles.some(q=>q.lobTargetZ===g));
   });
   test(mode+": AppleMortar native PF raw indexed lobs at current actor XYZ and normal forecasts",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_apple",2,2),fw=p.m_framework;
@@ -1060,6 +1205,21 @@ for (const cpp of [false,true]) {
     assert.equal(draws,1);
     assert.equal(b.projectiles.length,0);
   });
+  test(mode+": Caulipower native weighted bucket and ground-plane raw projectile hypnosis",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_cauli",2,2),fw=p.m_framework;
+    const a=spawnZombie(b,430,0),other=spawnZombie(b,440,4);a.isBasicZombie=true;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestCauli",className:"CaulipowerProjectile",baseDamage:0,speed:250,scale:1,collisionFlags:["ground_zombies","off_ground_zombies"],collisionRect:{mX:-20,mY:-80,mWidth:40,mHeight:100},initVelSpec:[v(250),v(0),v(0)],initialPositionOffset:{x:0,y:"-60"},_nativePropertySheet:true};
+    p.actions=[{projSpec:spec}];p.fireTimer=100;b._nativeRandomUint32=()=>0;
+    const props={WeightTargetNormalZombie:1,WeightTargetGargantuarZombie:0,WeightTargetOtherZombie:0,CannotBeHypnotized:{ListType:"excludelist",List:[]},HealsOnHypnosis:true,HypnotismHealPercentage:0};
+    assert.equal(fw.findWeaponTargets(b,null,props),a);
+    assert.equal(fw.findWeaponTargets(b,null,{...props,WeightTargetNormalZombie:0}),null);
+    a.hp=300;const pr=fw.onPlantDying(b,a,0,{tierProps:props});assert.ok(pr._nativeRawLaunch);
+    assert.ok(Math.abs(b._screenToBoardY(pr.groundY)-(374-60))<1e-4);assert.equal(Math.abs(pr.zHeight),0);assert.equal(pr.f32_174,0);
+    const x=pr.x;pr.updateAngularRotation(b,1/60);assert.ok(pr.vy<0);assert.equal(pr.x,x);
+    assert.equal(pr.onGroundOrTargetImpact(b,other),0);assert.equal(other.hypnotized,false);
+    for(let i=0;i<120&&b.projectiles.includes(pr);i++)stepBoard(b,1/60);
+    assert.equal(a.hypnotized,true);assert.equal(a.hp,300);assert.equal(other.hypnotized,false);assert.equal(b.projectiles.includes(pr),false);
+  });
   test(mode + ": preplaced casters initialize real cooldown rather than shortened countdown", () => {
     const b=makeBoard(cpp), random=Math.random;
     try {
@@ -1128,3 +1288,16 @@ for (const cpp of [false,true]) {
     assert.equal(value,100,"reward grave must drop its sun");
   });
 }
+
+
+test("Stickybomb named component has its own native initial and stack-replacement clock",()=>{
+  const p={fps:30,clips:{animation:{start:0,end:9,stopFrame:9},animation2:{start:10,end:20},animation3:{start:21,end:31},animation4:{start:32,end:42}}};
+  const b={nativeBomb:true,createdAt:8,stacks:1};
+  assert.deepEqual(nativeStickybombVisualPose(b,p,8),{clip:"animation",t:0,forceOneShot:true});
+  const one=nativeStickybombVisualPose(b,p,8.5);
+  assert.equal(one.clip,"animation2");assert.ok(Math.abs(one.t-.2)<1e-9);
+  b.stacks=2;b.visualChangedAt=8.75;
+  assert.deepEqual(nativeStickybombVisualPose(b,p,9),{clip:"animation3",t:.25,forceLoop:true});
+  b.stacks=3;b.visualChangedAt=9;
+  assert.deepEqual(nativeStickybombVisualPose(b,p,9),{clip:"animation4",t:0,forceLoop:true});
+});

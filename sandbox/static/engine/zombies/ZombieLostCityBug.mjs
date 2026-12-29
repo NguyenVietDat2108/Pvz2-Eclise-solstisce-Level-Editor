@@ -12,6 +12,7 @@
  *   State 18: ZS_BUG_Flying_Down (enter: 210, update: 211, exit: 212)
  */
 import { Zombie } from "./Zombie.mjs";
+import { nativeLostCityBugDeathBase } from "../anim/NativeRigVariants.mjs";
 
 export class ZombieLostCityBug extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -169,18 +170,7 @@ export class ZombieLostCityBug extends Zombie {
     if (bugOnly && (ent._bugDie3 || ent.zapDeath || ent.ashDeath || this._bugDie3)) {
       return "die_bug3";
     }
-    const b = this.m_board;
-    const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-    const lawnX = Number((b && b.LAWN_X) ?? (shared && shared.LAWN_X) ?? 457.0);
-    const halfCellW = Number(((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.304) * 0.5);
-    const px = Number(ent.x ?? this.x ?? lawnX);
-    const rowIdx = Math.abs(Math.round(Number(ent.row ?? this.row ?? 0)));
-    const halfColBucket = Math.abs(Math.floor((px - lawnX) / Math.max(1.0, halfCellW)));
-    const pickVariant2 = ((halfColBucket + rowIdx) % 10) === 0;
-    if (bugOnly) {
-      return pickVariant2 ? "die_bug2" : "die_bug";
-    }
-    return pickVariant2 ? "die_bug2_zombie" : "die_bug_zombie";
+    return nativeLostCityBugDeathBase(this.m_board,ent,!bugOnly);
   }
 
   // ZombieLostCityBug::vfunc_35 @ 0xb99d80

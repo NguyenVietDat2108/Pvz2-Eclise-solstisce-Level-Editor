@@ -1,3 +1,4 @@
+import { transferNativeZombossLoot } from "../levelModules/LootTable.mjs";
 /**
  * ZombossDropZombieActionHandler.mjs
  * Pure ES6 implementation of libPVZ2.so ZombossDropZombieActionHandler.
@@ -45,6 +46,14 @@ function nativeDropQueue(b,z,def) {
     const cost=Number(prop("WavePointCost",100))|0,weight=Number(prop("Weight",4000))|0;
     if(cost<=0||cost>budget||weight<=0)continue;
     types.push({id:spec.id,cost,weight,canPf:Boolean(prop("CanSpawnPlantFood",false))});
+  }
+  // Native 0x70adb4/0x8d6a0c iterate an ordered type-pointer tree.
+  // Replay may supply the observed actual native pointer ordering; do not
+  // pretend alphabetical IDs or catalog order prove that ordering.
+  const observed=b.hooks?.nativeZombossDropPointerOrder?.(types.map(t=>t.id));
+  if(Array.isArray(observed)&&types.every(t=>observed.includes(t.id))){
+    const rank=new Map(observed.map((id,i)=>[id,i]));
+    types.sort((a,c)=>rank.get(a.id)-rank.get(c.id));
   }
   const picks=[];
   // Native pointer-tree order cannot be reproduced in JS without the original
@@ -139,6 +148,7 @@ export class ZombossDropZombieActionHandler extends ZombieActionHandler {
         z._nativeLostCityNextPfWave+=this.pfInterval();
       }
     }
+    if(!this.queue.length)transferNativeZombossLoot(z,child);
     return child;
   }
 

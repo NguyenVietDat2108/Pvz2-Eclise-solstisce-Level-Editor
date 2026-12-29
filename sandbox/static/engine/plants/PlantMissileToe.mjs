@@ -145,12 +145,20 @@ function cppEnterMissileToeState(self, nextState, board) {
     // vfunc_36 (0xf3650c) holds state 13 until the cooldown ends and only then plays "reload_end" (state 14), so the plant
     // is armed again one reload_end clip after the cooldown; with no cooldown left (Plant Food on an armed plant) state 13
     // lasts one tick
-    const dtStep = 1.0 / 60.0;
-    if (remToFinish <= 0) self.m_reloadFinishTime = now + dtStep;
-    p.reloadTimer = Math.max(remToFinish, dtStep) + endDur;
+    p.reloadTimer = remToFinish + endDur;
     p.reloadElapsed = 0;
   }
   return nextState;
+}
+
+// f35fbc..f35ff8 stores TimeMgr.now + special clip duration in Plant+cc.
+export function beginNativeMissileToeFiring(p,board,clipDuration) {
+  const fw=p?.m_framework;
+  if(!fw)return;
+  cppEnterMissileToeState(fw,MISSILETOE_STATE_FIRING,board);
+  fw.m_specialFinishTime=Math.fround(Math.fround(board.time)+Math.fround(clipDuration));
+  p.isAiming=false;
+  fw.m_reticleActive=false;
 }
 
 export class PlantMissileToe extends PlantFramework {
@@ -173,6 +181,7 @@ export class PlantMissileToe extends PlantFramework {
   constructor(plantEntity, className = "PlantMissileToe") {
     super(plantEntity, className);
     this.m_reloadFinishTime = 0;
+    this.m_specialFinishTime = 0;
     this.m_reticleActive = false;
     this.m_registeredBoard = null;
   }
@@ -181,6 +190,7 @@ export class PlantMissileToe extends PlantFramework {
   initPlantFramework(board, prof, _tierProps) {
     const p = cppGetMissileToePlant(this);
     this.m_reloadFinishTime = 0;
+    this.m_specialFinishTime = 0;
     this.m_reticleActive = false;
     if (p && p._mtState !== MISSILETOE_STATE_ARMED) {
       p._mtState = MISSILETOE_STATE_ARMED;
@@ -203,21 +213,21 @@ export class PlantMissileToe extends PlantFramework {
     }
     this.onBoardGridChanged(board);
 
-    const now = Number(board.time || 0);
+    const now = Math.fround(board.time || 0);
     if (typeof p._mtState !== "number") {
       p._mtState = MISSILETOE_STATE_ARMED;
     }
 
     if (p._mtState === MISSILETOE_STATE_FIRING) {
-      if ((p.attackAnimTimer || 0) <= 0) {
+      if (now > this.m_specialFinishTime) {
         const props = cppResolveMissileToeProps(board, p, pProps);
         const act0 = (Array.isArray(props.Actions) && props.Actions[0]) || (Array.isArray(p.actions) && p.actions[0]) || null;
-        const cdMax = Math.max(3.0, Number((act0 && act0.CooldownTimeMax) ?? p.fireInterval ?? 20.0));
-        this.m_reloadFinishTime = now + cdMax;
+        const cdMax = Math.fround(Number(act0?.CooldownTimeMax ?? 0));
+        this.m_reloadFinishTime = Math.fround(now + cdMax);
         cppEnterMissileToeState(this, MISSILETOE_STATE_RELOADING, board);
       }
     } else if (p._mtState === MISSILETOE_STATE_PLANTFOOD) {
-      if ((p.pfTimer || 0) <= 0) {
+      if (now > this.m_specialFinishTime) {
         this.onPlantFoodEnded(board);
       }
     } else if (p._mtState === MISSILETOE_STATE_RELOADING) {
@@ -227,13 +237,11 @@ export class PlantMissileToe extends PlantFramework {
         this.syncPlantAnimRigClips("reload", board);
       }
       const endDur = cppGetMissileToeClipDuration(board, p, "reload_end", 79.0 / 30.0);
-      if (now > (this.m_reloadFinishTime || 0) || (p.reloadTimer || 0) <= endDur) {
+      if (now > this.m_reloadFinishTime) {
         // sub_f368dc (0xf368dc): enters state 14 and plays "reload_end" (79f = 2.633s) with onAnimStoppedCallback
         p._mtState = MISSILETOE_STATE_RELOAD_END;
         p._mtReloadEndStarted = true;
-        if ((p.reloadTimer || 0) > endDur) {
-          p.reloadTimer = endDur;
-        }
+        p.reloadTimer = endDur;
       }
     } else if (p._mtState === MISSILETOE_STATE_RELOAD_END) {
       if ((p.reloadTimer || 0) <= 0) {
@@ -262,11 +270,8 @@ export class PlantMissileToe extends PlantFramework {
     const cols = Number(shared.COLS ?? 9);
     const rows = Number(shared.ROWS ?? 5);
 
-    const wasReloadingPrePf = (p.reloadTimer || 0) > 0;
-    const now = Number(board.time || 0);
-    // reloadTimer still carries the reload_end clip that follows the cooldown (cppEnterMissileToeState)
-    const endDurPrePf = cppGetMissileToeClipDuration(board, p, "reload_end", 79.0 / 30.0);
-    this.m_reloadFinishTime = wasReloadingPrePf ? (now + Math.max(0, Number(p.reloadTimer || 0) - endDurPrePf)) : 0;
+    const now = Math.fround(board.time || 0);
+    // Native PF v41 never changes framework+0x14 reload deadline.
 
     if (board.aimingArtilleryPlant === p) {
       board.aimingArtilleryPlant = null;
@@ -286,6 +291,8 @@ export class PlantMissileToe extends PlantFramework {
     const pfClipDur = cppGetMissileToeClipDuration(board, p, "plantfood", 99.0 / 30.0);
     p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDur, loop: false }];
     p.pfTimer = pfClipDur;
+    // f361c0..f3620c safety timeout is clip duration plus float .1.
+    this.m_specialFinishTime=Math.fround(Math.fround(now+Math.fround(pfClipDur))+Math.fround(.1));
     p.pfElapsed = 0;
     p.reloadTimer = 0;
     p.reloadElapsed = 0;
@@ -344,6 +351,7 @@ export class PlantMissileToe extends PlantFramework {
         const selected=chosenCells[k];
         board.pendingAmbushActions.push({
           rem:Math.fround(pfFireStep*(k+1)),
+          nativeDeadline:Math.fround(now+Math.fround(pfFireStep*(k+1))),
           fn:()=>{
             const dst=selected??{c:nativeIntRange(board,0,cols-1),r:nativeIntRange(board,0,rows-1)};
             board._launchArtilleryStrike(p,lawnX+(gridToBoardX(dst.c)-200)*cellW/64,lawnY+(gridToBoardY(dst.r)-160)*cellH/76,dst.r,true);
@@ -357,6 +365,8 @@ export class PlantMissileToe extends PlantFramework {
 
   // PlantMissileToe::vfunc_42 @ 0xf36f64
   onPlantFoodEnded(board) {
+    const p=cppGetMissileToePlant(this);
+    if(p?._mtState!==MISSILETOE_STATE_PLANTFOOD)return p?._mtState??0;
     return cppEnterMissileToeState(this, MISSILETOE_STATE_RELOADING, board);
   }
 

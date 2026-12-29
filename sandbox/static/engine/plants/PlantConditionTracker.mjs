@@ -14,6 +14,9 @@ const ATTACHMENT=Object.freeze({1:"planttarget_squid",6:"planttarget_iceblock",1
 const SHRUNK_DURATION=new Float32Array(new Uint32Array([0x7f7fff8b]).buffer)[0];
 const HIDE=[1,2,16,21,22,24];
 const SUSPEND=[1,6,2,14,21,20,22,15,23,16,24];
+// Plant::OnConditionAdded/Removed dispatch tables 0x1c2c28c/2ec.
+const TRANSFORM_CONTROL=new Set([1,2,6,10,15,16,20,21,22,24]);
+const GROUP_SECONDARY=Object.freeze({1:21,2:22,6:20,16:24});
 export function nativePlantConditionId(id) {
  if(typeof id==='string'&&Object.hasOwn(NAMES,id))return NAMES[id];
  if(typeof id==='number'&&Number.isInteger(id)&&id>=0&&id<46)return id;
@@ -42,7 +45,7 @@ export class PlantConditionTracker {
   this.owner=owner; this.now=0;
   this.flags=new Uint8Array(46);
   this.records=Array.from({length:46},()=>({startTime:MAX,endTime:MAX,eventTime:MAX,additionalValue:0}));
-  this.mirrored=new Set(); this.attachments=new Map(); this.board=null; this.dirty=true;
+  this.mirrored=new Set(); this.attachments=new Map(); this.conditionEffects=new Map(); this.groupConditionMembers=new Map(); this.board=null; this.dirty=true;
  }
  has(id){id=nativePlantConditionId(id);return id>=0&&!!this.flags[id];}
  hasCondition(id){return this.has(id);}
@@ -70,10 +73,22 @@ export class PlantConditionTracker {
   this.records[id].startTime=this.records[id].endTime=MAX;
   this.mirrored.delete(id);this.dirty=true;
   if(!wasMirror)this.onCleared(id);
+  else this.updateFrameworkCondition(id,false);
   return true;
  }
  // libPVZ2 127a750/127a3f0/127a608 attach owned GridItemConditionTargets.
+ updateFrameworkCondition(id,active) {
+  if(!TRANSFORM_CONTROL.has(id))return;
+  const fw=this.owner?.m_framework??this.owner?.framework;
+  if(active)fw?.releaseTrappedPlantTargets?.(this.board);
+  fw?.setPlantTransformReadyFlag?.(active?0:1);
+ }
  onApplied(id) {
+  if(id!==10||!this.conditionEffects.has(10))this.updateFrameworkCondition(id,true);
+  // Boombox 0x127a300 checks the existing attachment before creating it.
+  // Roman net 0x127a51c starts START->IDLE on every accepted extension.
+  if(id===10&&!this.conditionEffects.has(10))this.conditionEffects.set(10,{start:this.now,phase:"active"});
+  if(id===15)this.conditionEffects.set(15,{start:this.now,phase:"active"});
   const board=this.board,p=this.owner,alias=ATTACHMENT[id];
   if(!board||!p||!alias||typeof board.spawnGridItem!=="function")return;
   const existing=this.attachments.get(id);
@@ -83,6 +98,16 @@ export class PlantConditionTracker {
   if(item){item._wrappedPlant=p;item.conditionId=id;this.attachments.set(id,item);}
  }
  onCleared(id) {
+  this.updateFrameworkCondition(id,false);
+  // Native primary removal broadcasts group clear; 0x127b644 for
+  // squid21 and 0x127b560 for sauce24. Track actual weak members.
+  const members=this.groupConditionMembers.get(id);
+  this.groupConditionMembers.delete(id);
+  if(members&&GROUP_SECONDARY[id]!==undefined)
+   for(const member of members)plantConditionTracker(this.board,member)?.clear(GROUP_SECONDARY[id]);
+  // 0x127b3bc removes love immediately; 0x127b404 plays net END once.
+  if(id===10)this.conditionEffects.delete(10);
+  if(id===15)this.conditionEffects.set(15,{start:this.now,phase:"end"});
   // libSnowie 873e8..87428: clear shrinking -> add shrunken.
   if(id===29)this.apply(28,SHRUNK_DURATION);
   const item=this.attachments.get(id);
@@ -101,7 +126,7 @@ export class PlantConditionTracker {
  mirror(id,active,end=MAX) {
   if(active) {
    if(!this.flags[id]||this.mirrored.has(id)) {
-    if(!this.flags[id]){this.records[id].startTime=f(this.now);this.dirty=true;}
+    if(!this.flags[id]){this.records[id].startTime=f(this.now);this.dirty=true;this.flags[id]=1;this.mirrored.add(id);this.updateFrameworkCondition(id,true);}
     this.records[id].endTime=f(end);this.flags[id]=1;this.mirrored.add(id);
    }
   } else if(this.mirrored.has(id))this.clear(id);
@@ -313,4 +338,28 @@ export function stepNativePlantBoostRadius(board,owner,props,random) {
   }
  }
  return applied;
+}
+
+
+// The attachment plays authored clip durations; no synthetic .30s
+// start/end, random cell phase, or prediction of condition expiration.
+export function nativePlantConditionEffectPose(tracker,id,pam,getDuration){
+ const effect=tracker?.conditionEffects?.get(id);
+ if(!effect||!pam?.clips)return null;
+ const clips=Object.keys(pam.clips);
+ const key=n=>clips.find(k=>k.toLowerCase()===n);
+ const duration=k=>k?Math.max(0,Number(getDuration?.(pam,k,0)??0)):0;
+ const elapsed=Math.max(0,tracker.now-effect.start);
+ if(id===10){
+  const clip=key("animation");return clip?{clip,t:elapsed,loop:true}:null;
+ }
+ if(id!==15)return null;
+ if(effect.phase==="end"){
+  const clip=key("end"),len=duration(clip);
+  if(!clip||elapsed>=len){tracker.conditionEffects.delete(id);return null;}
+  return {clip,t:elapsed,loop:false};
+ }
+ const start=key("start"),len=duration(start);
+ if(start&&elapsed<len)return {clip:start,t:elapsed,loop:false};
+ const clip=key("idle");return clip?{clip,t:elapsed-len,loop:true}:null;
 }

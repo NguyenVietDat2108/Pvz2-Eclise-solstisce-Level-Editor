@@ -1,4 +1,5 @@
 /* APK SeedBankModule & SeedChooser (engine/levelModules/SeedBankModule.mjs) */
+import { refreshNativeSeedChooserOffers } from "./NativeSeedChooserOffers.mjs";
 import { PlantCooldownModifierModule } from "./LevelModuleRegistry.mjs";
 import { DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 let _installSeedBankModule_done = false;
@@ -622,6 +623,7 @@ export function installSeedBankModule() {
         }
       }
 
+      refreshNativeSeedChooserOffers(this,st,rawList);
       this._chooserRawPool = rawList;
       this._resortChooserPool();
 

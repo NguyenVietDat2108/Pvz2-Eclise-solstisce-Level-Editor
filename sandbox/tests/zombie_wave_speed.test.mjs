@@ -130,3 +130,22 @@ for (const cpp of [false, true]) {
     assert.ok(elapsed >= 4 && elapsed <= 4.05, "wave interval " + elapsed.toFixed(3) + " s");
   });
 }
+
+test("authored base walk uses truncated native ground velocity, integer reach and retained wrap displacement",async()=>{
+  const {nativeGroundTrackVelocity}=await import("../static/engine/anim/NativeGroundMotion.mjs");
+  const p={fps:4,mainSpriteFps:4,main:{workArea:[0,4],frameCount:5},
+    frames:Array.from({length:5},()=>[]),stopFrames:[4],
+    clips:{walk:{fps:4,start:0,end:4,labelEnd:4,frameCount:5,stopFrame:4}},
+    nativeNamedPose:{origins:{ground_swatch:[0,4,12,24,40].map(x=>["root",x,0,0,0])}}};
+  assert.equal(nativeGroundTrackVelocity(p,p.clips.walk,p.nativeNamedPose.origins.ground_swatch),9); // 12 BU * 4 / 5
+  const motion=globalThis.SolsticeAnimRig.stepZombieRootMotion;
+  const z={x:1000,animOffset:2.5,animRigClass:"ZombieAnimRig_Tutorial",artScale:3,m_translationMultiplier:.5};
+  const sim={tideCol:9,CELL_W:64};
+  motion(sim,z,p,9,.25,2);
+  assert.equal(z.walkAnimTime,.25,"direct native walk starts at frame0, not synthetic random offset");
+  assert.equal(z._cppReach268,2);
+  assert.equal(z.x,999,"translation uses scale field, not rendered artScale");
+  motion(sim,z,p,9,.25,2);assert.equal(z._cppReach268,4);assert.equal(z.x,997);
+  motion(sim,z,p,9,.25,2);assert.equal(z._cppReach268,6);assert.equal(z.x,994);
+  motion(sim,z,p,9,.25,2);assert.equal(z.walkAnimTime,0);assert.equal(z._cppReach268,6);assert.equal(z.x,991);
+});

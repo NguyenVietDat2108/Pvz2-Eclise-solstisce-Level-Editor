@@ -1,3 +1,5 @@
+import {stepNativeGroundMotion,clearNativeGroundMotion} from "./NativeGroundMotion.mjs";
+import { nativePlantDamagePhase } from "./NativePlantDamagePhase.mjs";
 import { nativeLilyPadPose, nativeCoconutPose, nativeConfiguredPlantIdlePose, nativeCyclingPlantIdlePose } from "./NativeWeightedRigIdle.mjs";
 import { selectNativeZombieDeathVariant, nativeRigTransition, nativeZombieRestVariantPose, nativeRigStopSeconds } from "./NativeRigVariants.mjs";
 /* ============================================================================
@@ -3644,7 +3646,7 @@ export function installPopAnimRig() {
       }
     }
 
-    const stateCtx = _buildPlantStateCtx(ent);
+    const stateCtx = _buildPlantStateCtx(ent, undefined, null, pam);
     const hasPfArmor = !!(
       ent.pfArmor ||
       ent.pfHelmet ||
@@ -4467,22 +4469,10 @@ export function installPopAnimRig() {
   }
 
   /* ===================== PLANT ANIMRIG CLIP SELECTOR ===================== */
-  function _buildPlantStateCtx(p, hpRatioOverride = undefined, simRef = null) {
-    const hpRatio = typeof hpRatioOverride === "number"
-      ? Math.max(0, Math.min(1, hpRatioOverride))
-      : Math.max(0, Math.min(1, (p.hp ?? 1) / Math.max(1, p.maxHp ?? 1)));
-    const isFourBandRig = Boolean(
-      p.animRigClass === "PlantAnimRig_Peanut" ||
-      p.animRigClass === "PlantAnimRig_Endurian" ||
-      p.animRigClass === "PlantAnimRig_ExplodeONut" ||
-      p.animRigClass === "PlantAnimRig_Wallnut" ||
-      p.animRigClass === "PlantAnimRig_Tallnut" ||
-      p.animRigClass === "PlantAnimRig_PrimalWallnut"
-    );
-    const fourBandIdx = hpRatio > 0.75 ? 0 : hpRatio > 0.50 ? 1 : hpRatio > 0.25 ? 2 : 3;
+  function _buildPlantStateCtx(p, hpRatioOverride = undefined, simRef = null, pam = null) {
     const damageIndex = typeof p.damageStage === "number"
       ? p.damageStage
-      : (isFourBandRig ? fourBandIdx : _computeThreeStageDamage(hpRatio));
+      : nativePlantDamagePhase(p,pam,hpRatioOverride);
     const col = typeof p.col === "number" ? p.col : 0;
     let resolvedColZone = typeof p.locZone === "number"
       ? p.locZone
@@ -5019,7 +5009,7 @@ export function installPopAnimRig() {
     if (p && sel && p.m_animRig && typeof p.m_animRig.syncObservedSelection === "function") {
       const pOnce = Boolean(sel.forceOneShot);
       const pLoop = !pOnce&&Boolean(sel.forceLoop || _isRestingIdleClipName(sel.clip));
-      p.m_animRig.syncObservedSelection(sel.clip, sel.t, pLoop, pOnce, pam, { getClipDuration:sel.nativeWorkArea?(a,b,c,d)=>nativeRigStopSeconds(a,b)??getClipDuration(a,b,c,d):getClipDuration });
+      p.m_animRig.syncObservedSelection(sel.clip, sel.t, pLoop, pOnce, pam, { getClipDuration:sel.nativeWorkArea?(a,b,c,d)=>nativeRigStopSeconds(a,b)??0:getClipDuration });
     }
     return sel;
   }
@@ -5028,7 +5018,7 @@ export function installPopAnimRig() {
     const script=p?._snowiePlantPamPlayback;
     if(script&&pam?.clips?.[script.clip])return{clip:script.clip,t:script.time,forceLoop:script.loop,forceOneShot:!script.loop};
     const rigInfo = getRigClassInfo(p, pam, "PlantAnimRig");
-    const stateCtx = _buildPlantStateCtx(p, undefined, sim);
+    const stateCtx = _buildPlantStateCtx(p, undefined, sim, pam);
 
     // Resting / idle clips from rig slot 55 (GetIdleAnimName), slots 33 / 32, and stage-indexed idle clips
     const idleStateCtx = { ...stateCtx, damageIndex: 0 };
@@ -5802,6 +5792,10 @@ export function installPopAnimRig() {
       if (shHit) return { clip: shHit, t: idleT };
     }
 
+    // These actual state-specific variant pools are selected in the
+    // simulation, before the compatibility name-priority fallbacks.
+    const stageNative=nativeConfiguredPlantIdlePose(p,pam,idleT);
+    if(stageNative&&p._nativeConfiguredIdle?.configKey)return stageNative;
     // Multi-stage / multi-head / leaf-count / column-zone idle variants
     const stg = stateCtx.stageOne;
     const isStageRig = !!(
@@ -6446,7 +6440,7 @@ export function installPopAnimRig() {
       return pushKey ? { clip: pushKey, t: ps.elapsed || 0, forceOneShot: true } : null;
     }
     if (z._gsActive && z.walkClipName && typeof z.walkAnimTime === "number" && hasClip(zpam, z.walkClipName)) {
-      return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: true };
+      return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: !z._nativeGroundCursor, forceOneShot: !!z._nativeGroundCursor, nativeWorkArea: !!z._nativeGroundCursor };
     }
     return null;
   }
@@ -6457,6 +6451,7 @@ export function installPopAnimRig() {
     if (!zpam || !zpam.clips || isFlying) {
       z._cppReach268 = 0;
       z._gsActive = false;
+      clearNativeGroundMotion(z);
       z.x += walkDir * targetPxPerSec * dt;
       return;
     }
@@ -6468,11 +6463,14 @@ export function installPopAnimRig() {
     if (inWater) {
       z._cppReach268 = 0;
       z._gsActive = false;
+      clearNativeGroundMotion(z);
       z.x += walkDir * targetPxPerSec * dt;
       return;
     }
     const rigInfo = getRigClassInfo(z, zpam, "ZombieAnimRig_Basic");
     const picked = pickZombieLocomotionClip(z, zpam, rigInfo);
+    if(stepNativeGroundMotion(sim,z,zpam,picked.clip,targetPxPerSec,dt))return;
+    clearNativeGroundMotion(z);
     const clipObj = resolveClip(zpam, picked.clip);
     const gx = _extractClipGroundTrackX(zpam, picked.clip, clipObj, z.groundTrackName);
     const zScale = (z.shrunk ? 0.55 : 1.0) * (z.artScale || 1.0);
@@ -6481,6 +6479,7 @@ export function installPopAnimRig() {
     if (!gx || gx.length < 2) {
       z._cppReach268 = 0;
       z._gsActive = false;
+      clearNativeGroundMotion(z);
       z.x += walkDir * targetPxPerSec * dt;
       return;
     }
@@ -6489,6 +6488,7 @@ export function installPopAnimRig() {
     if (totalScreenDx < 3.0) {
       z._cppReach268 = 0;
       z._gsActive = false;
+      clearNativeGroundMotion(z);
       z.x += walkDir * targetPxPerSec * dt;
       return;
     }
@@ -6643,6 +6643,10 @@ export function installPopAnimRig() {
     // 1. Direct C++ ZombieAnimRig authoritative playback when m_animRig is driving an active state clip
     if (z && z.m_animRig && z.m_animRig.m_authoritative && z.m_animRig.m_curClip && (!zpam || hasClip(zpam, z.m_animRig.m_curClip))) {
       const authClip = zpam ? (_findActualClipKey(zpam, z.m_animRig.m_curClip) || z.m_animRig.m_curClip) : z.m_animRig.m_curClip;
+      if(z._gsActive&&z._nativeGroundCursor?.pam===zpam&&authClip===z.walkClipName){
+        z._rigNativeWorkArea=true;z._rigPlayOneShot=true;z._rigPlayLoop=false;
+        return {clip:authClip,t:z.walkAnimTime,forceOneShot:true,nativeWorkArea:true};
+      }
       const isLoopAuth = z.m_animRig.m_playMode === "loop";
       const durAuth = zpam ? getClipDuration(zpam, authClip, 0, { oneShot: !isLoopAuth }) : 0;
       let tAuth = Math.max(0, Number(z.m_animRig.m_curTime || 0));
@@ -6665,7 +6669,7 @@ export function installPopAnimRig() {
       // Sync C++ m_animRig & wrap loop time modulo clipDuration exactly like Sexy::PopAnim::Update
       if (zpam && res.clip) {
         if (z.m_animRig && typeof z.m_animRig.syncObservedSelection === "function") {
-          res.t = z.m_animRig.syncObservedSelection(res.clip, res.t, isLoop, isOnce, zpam, { getClipDuration:res.nativeWorkArea?(a,b,c,d)=>nativeRigStopSeconds(a,b)??getClipDuration(a,b,c,d):getClipDuration });
+          res.t = z.m_animRig.syncObservedSelection(res.clip, res.t, isLoop, isOnce, zpam, { getClipDuration:res.nativeWorkArea?(a,b,c,d)=>nativeRigStopSeconds(a,b)??0:getClipDuration });
         } else if (isLoop) {
           const cDur = getClipDuration(zpam, res.clip, 0);
           if (cDur > 0 && res.t >= cDur) {
@@ -6746,7 +6750,7 @@ export function installPopAnimRig() {
         return { clip: pausedWalk, t: z._gsActive ? (z.walkAnimTime || 0) : (z.animOffset || 0), forceLoop: true };
       }
       if (z._gsActive && z.walkClipName && typeof z.walkAnimTime === "number") {
-        return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: true };
+        return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: !z._nativeGroundCursor, forceOneShot: !!z._nativeGroundCursor, nativeWorkArea: !!z._nativeGroundCursor };
       }
       const bleedPicked = pickZombieLocomotionClip({ ...z, eating: false, smashTimer: 0, isStationaryActor: false }, zpam, rigInfo);
       const walkKey = firstExistingClip(zpam, ["walk", bleedPicked.clip, "idle"]) || bleedPicked.clip || Object.keys(zpam.clips)[0] || "walk";
@@ -7158,7 +7162,7 @@ export function installPopAnimRig() {
     }
 
     if (z._gsActive && z.walkClipName && typeof z.walkAnimTime === "number" && hasClip(zpam, z.walkClipName)) {
-      return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: true };
+      return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: !z._nativeGroundCursor, forceOneShot: !!z._nativeGroundCursor, nativeWorkArea: !!z._nativeGroundCursor };
     }
 
     const picked = pickZombieLocomotionClip(z, zpam, rigInfo);
@@ -7172,7 +7176,14 @@ export function installPopAnimRig() {
       return "die";
     }
     const nativeDie=selectNativeZombieDeathVariant(sim,z,zpam);
-    if(nativeDie)return nativeDie.clip;
+    if(nativeDie){
+      // Native Bull v197 has its own death sound; keep the gameplay
+      // callback even when the resolved literal v63 bypasses the
+      // previous compatibility candidate list.
+      if(z.isBull&&!z.isBullVeteran&&sim?.mode==="battle"&&z.hp<=0)
+        z.enterStateDieForZombie?.(sim);
+      return nativeDie.clip;
+    }
     const rigInfo = getRigClassInfo(z, zpam, "ZombieAnimRig_Basic");
     const stateCtx = _buildZombieStateCtx(z || {});
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;

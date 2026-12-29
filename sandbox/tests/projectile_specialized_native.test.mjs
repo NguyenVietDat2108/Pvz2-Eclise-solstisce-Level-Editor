@@ -659,3 +659,185 @@ for(const cpp of [false,true]){
   assert.equal(draws,2);assert.ok(!z2.launchArc);assert.equal(z2.cppHasCondition(2),true);
  });
 }
+
+const {applyNativeSnowPeaLine}=await import("../static/engine/projectiles/NativeSnowPeaImpact.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": SnowPea v35 uses forward projected 76-high line query, owner team, one native draw per secondary condition",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const primary=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+  const near=b.spawnZombie("test_z",row,b._boardToScreenX(485),false);
+  const far=b.spawnZombie("test_z",row,b._boardToScreenX(610),false);
+  const other=b.spawnZombie("test_z",row+1,b._boardToScreenX(485),false);
+  const ally=b.spawnZombie("test_z",row,b._boardToScreenX(490),false);ally.hypnotized=true;ally.m_teamFlags=1;
+  const owner={id:"snowpea",families:[],teamFlags:1,row,col:0};b.plants.push(owner);
+  b._getZombieCollisionRectBoard=z=>({mX:z.posX,mY:z.posY-70,mWidth:30,mHeight:70});
+  const props={LinearAOE:1,Conditions:[{Condition:"chill",Duration:{min:2,max:4}}]};
+  const pr={projClassName:"SnowPeaProjectile",ownerPlant:owner,condSpecs:[{cond:"chill",min:2,max:4}]};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x80000000;};
+  const point={x:440,y:by-32};
+  assert.equal(applyNativeSnowPeaLine(b,pr,primary,point,props),1);
+  assert.equal(draws,1);assert.ok(near.cppHasCondition(0));assert.equal(near.hp,200);
+  assert.equal(primary.cppHasCondition(0),false);assert.equal(far.cppHasCondition(0),false);assert.equal(other.cppHasCondition(0),false);assert.equal(ally.cppHasCondition(0),false);
+  assert.ok(Math.abs(near.chillTimer-3)<1e-6);
+  b.plants.length=0;assert.equal(applyNativeSnowPeaLine(b,pr,primary,point,props),0);assert.equal(draws,1);
+ });
+ test(mode+": native condition visual scale shrink, morph, and warp phases",()=>{
+  const b=battle(cpp),row=2;
+  const spawn=()=>b.spawnZombie("test_z",row,b._boardToScreenX(490),false);
+  const shrink=spawn(),morph=spawn(),warpIn=spawn(),warpOut=spawn();
+  b.time=0;
+  b._applyZombieCondition(shrink,43,2,{additionalDataValue:.5});
+  b._applyZombieCondition(morph,25,2);
+  b._applyZombieCondition(warpIn,13,2);
+  b._applyZombieCondition(warpOut,41,2);
+  b.time=.25;
+  assert.ok(Math.abs(nativeZombieVisualScale(b,morph)-1.075)<1e-6);
+  b.time=.45;
+  assert.ok(Math.abs(nativeZombieVisualScale(b,warpIn)-1.25)<1e-6);
+  b.time=1;
+  assert.ok(Math.abs(nativeZombieVisualScale(b,shrink)-.625)<1e-6);
+  assert.equal(nativeZombieVisualScale(b,warpIn),1);
+  b.time=1.55;
+  assert.ok(Math.abs(nativeZombieVisualScale(b,warpOut)-.25)<1e-6);
+ });
+}
+
+const {nativeHollyKnockback}=await import("../static/engine/projectiles/HollyKnightLeaf.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Holly v36 waits for ground contact, exact splash then v49 strong knockback",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(450),false);
+  const near=b.spawnZombie("test_z",row,b._boardToScreenX(495),false);
+  b._getZombieCollisionRectBoard=o=>({mX:o.posX,mY:by-70,mWidth:25,mHeight:70});
+  const fields={SplashRadius:.8,KnockbackChance:1,KnockbackHeight:-5,KnockbackTime:.2,DamageFlags:["hits_submerged"]};
+  const pr={_h4Hydrated:true,projClassName:"HollyKnightLeaf",projFields:fields,collisionFlags:["ground"],collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8},
+    hitSet:new Set(),f32_170:20,f32_174:50,_true3DLob:true,lob:true,boardX:440,boardY:by,boardZ:20,vxBoard:0,vyBoard:0,vzBoard:-180,azBoard:0,
+    x:b._boardToScreenX(440),y:b._boardToScreenY(by-20),groundY:b._boardToScreenY(by),row,dmg:0,splash:0,damageFlags:["hits_submerged"]};
+  near.canStartPlantToss=kind=>{assert.equal(kind,0);return false;};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  b.projectiles.push(pr);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(z.hp,200);assert.equal(draws,0);assert.ok(b.projectiles.includes(pr));
+  pr.boardZ=2;stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(z.hp,180);assert.equal(near.hp,180);assert.equal(draws,2);
+  assert.equal(z.launchArc?.target.x,500);assert.ok(!near.launchArc);assert.ok(!b.projectiles.includes(pr));
+ });
+}
+
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": live freezing SnowPea native secondary before direct DamageInfo, including fixed duration draws",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const first=b.spawnZombie("test_z",row,b._boardToScreenX(430),false);
+  const next=b.spawnZombie("test_z",row,b._boardToScreenX(475),false);
+  const owner={id:"snowpea",families:[],teamFlags:1,row,col:0};b.plants.push(owner);
+  const fields={LinearAOE:1,Conditions:[{Condition:"freeze",Duration:2}]};
+  const pr={_h4Hydrated:true,projClassName:"SnowPeaFreezingProjectile",projFields:fields,
+    x:b._boardToScreenX(400),y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,
+    vx:3000,vy:0,dmg:10,ownerPlant:owner,conds:["freeze"],condSpecs:[{cond:"freeze",min:2,max:2}],
+    collisionFlags:["ground_zombies"],collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},hitSet:new Set()};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  b.projectiles.push(pr);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(draws,2);assert.equal(first.hp,190);assert.equal(next.hp,200);
+  assert.ok(first.cppHasCondition(1));assert.ok(next.cppHasCondition(1));
+ });
+}
+
+const {spawnNativeHollyStrike}=await import("../static/engine/plants/NativeHollyLauncher.mjs");
+const {HollyKnightLeaf}=await import("../static/engine/projectiles/HollyKnightLeaf.mjs");
+const {applySplashDamage}=await import("../static/engine/projectiles/ProjectilePipeline.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Holly launcher constructs falling shot at target and authored offset, sixteen native draws, no fake flight time",()=>{
+  const b=battle(cpp),owner={id:"holly",row:1,col:1,tier:1,families:[],frameworkChain:["PlantHollyKnight"]};
+  b.plants.push(owner);
+  const span=(x)=>({Min:x,Max:x});
+  const spec={className:"HollyKnightLeaf",projAlias:"native_holly",baseDamage:1,splashDamage:1,
+    collisionFlags:["ground"],collisionRect:{mX:-20,mY:-10,mWidth:40,mHeight:40},
+    nativeInitFields:{InitialVelocity:[span(0),span(0),span(-500)],InitialAcceleration:[span(0),span(0),span(-30)]}};
+  owner.actions=[{projSpec:spec,SpawnOffset:{x:8,y:-600}}];
+  const props={TargetOffset:{x:3,y:4},ProjectileDamage:1200,ProjectileKnockback:64,BarrierLeafHitpoints:600,BarrierLeafDamage:5};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+  const pr=spawnNativeHollyStrike(b,owner,4,2,false,props);
+  assert.ok(pr);assert.equal(draws,16);
+  assert.ok(Math.abs(b._screenToBoardX(pr.x)-499)<1e-6);
+  assert.ok(Math.abs(b._screenToBoardY(pr.groundY)-378)<1e-6);
+  assert.ok(Math.abs(pr.zHeight/(window.PvZ2ApkShared.CELL_H/76)-600)<1e-6);
+  assert.ok(Math.abs(pr.vz/(window.PvZ2ApkShared.CELL_H/76)+500)<1e-6);
+  assert.equal(pr.splash,1200);assert.equal(pr.f32_174,64);assert.equal(pr.f32_178,600);
+  assert.equal(pr.lob,false);assert.equal(pr._nativeRawLaunch,true);
+ });
+ test(mode+": Holly native heal preserves existing leaf capacity and damage, PF removes through plant death ledger, invalid cell does not clamp",()=>{
+  const b=battle(cpp),row=2,col=3;
+  const leaf={id:"hollybarrierleaf",row,col,hp:10,maxHp:100,dmg:7,frameworkChain:["HollyBarrierLeaf"]};
+  b.plants.push(leaf);
+  const pr={x:b._boardToScreenX(424),groundY:b._boardToScreenY(374),row,f32_178:600,f32_17c:5,f32_170:0,projFields:{IsFromPlantFood:false}};
+  assert.equal(HollyKnightLeaf.prototype.onFlightComplete.call(pr,b,col,row),1);
+  assert.equal(leaf.hp,100);assert.equal(leaf.maxHp,100);assert.equal(leaf.dmg,7);
+  const pf={...pr,_hollyFlightCompleted:false,projFields:{IsFromPlantFood:true}};
+  HollyKnightLeaf.prototype.onFlightComplete.call(pf,b,col,row);
+  assert.ok(!b.plants.includes(leaf));assert.equal(leaf._nativePlantRemoval.flags,2);
+  const edge={id:"hollybarrierleaf",row,col:0,hp:10,maxHp:100,dmg:7};b.plants.push(edge);
+  HollyKnightLeaf.prototype.onFlightComplete.call({...pr,_hollyFlightCompleted:false},b,-1,row);
+  assert.equal(edge.hp,10);
+ });
+ test(mode+": native v42 shares one sampled DamageInfo across blast targets and strips only mask bits10/33",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z1=b.spawnZombie("test_z",row,b._boardToScreenX(450),false);
+  const z2=b.spawnZombie("test_z",row,b._boardToScreenX(470),false);
+  b._getZombieCollisionRectBoard=z=>({mX:z.posX,mY:by-60,mWidth:20,mHeight:60});
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x80000000};
+  const pr={projClassName:"Projectile",projSpecRef:{_nativePropertySheet:true},condSpecs:[{cond:"chill",min:2,max:4}],conds:["chill"],
+    x:b._boardToScreenX(450),row,splash:10,splashRadius:1,collisionFlags:["ground"],hitSet:new Set()};
+  applySplashDamage(b,pr,row,null,2**33+2**10+2**24);
+  assert.equal(draws,1);assert.equal(z1.hp,190);assert.equal(z2.hp,190);
+  assert.equal(z1.chillTimer,3);assert.equal(z2.chillTimer,3);
+ });
+}
+
+const {selectNativeHollyPfCells,queueNativeHollyPf}=await import("../static/engine/plants/NativeHollyLauncher.mjs");
+const {stepDeferredActions}=await import("../static/engine/board/DeferredActions.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Holly PF minimum-column reverse tie, native v89 leads, fallback RNG consumed only at deadline",()=>{
+  const b=battle(cpp),owner={id:"holly",row:2,col:1,teamFlags:1,families:[],frameworkChain:["PlantHollyKnight"]};
+  b.plants.push(owner);
+  const a=b.spawnZombie("test_z",1,b._boardToScreenX(435),false);
+  const c=b.spawnZombie("test_z",2,b._boardToScreenX(441),false);
+  const d=b.spawnZombie("test_z",1,b._boardToScreenX(500),false);
+  const order=[];
+  for(const [name,z] of [["a",a],["c",c],["d",d]])z.getPointAhead=t=>{order.push([name,t]);return {x:z.posX-10*t,y:z.posY,z:0};};
+  b._getZombieCollisionRectBoard=z=>({mX:z.posX,mY:z.posY-50,mWidth:30,mHeight:50});
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+  const targets=selectNativeHollyPfCells(b,owner,{NumPlantfoodRockets:2,PlantfoodFireTime:.5});
+  assert.deepEqual(order,[["c",.5],["a",1]]);
+  assert.deepEqual(targets,[{col:3,row:2,fireDelay:.5},{col:3,row:1,fireDelay:1}]);
+  assert.equal(draws,1); // singleton second pick has no RNG draw
+  b.zombies.length=0;b.time=4;b.pendingAmbushActions=[];
+  owner.actions=[null,{projSpec:{className:"HollyKnightLeaf",projAlias:"native_holly_pf",collisionFlags:["ground"],
+    collisionRect:{mX:-20,mY:-10,mWidth:40,mHeight:40}},SpawnOffset:{x:0,y:-600}}];
+  const q=queueNativeHollyPf(b,owner,{NumPlantfoodRockets:1,PlantfoodFireTime:.5});
+  assert.deepEqual(q,[{col:-1,row:-1,fireDelay:.5}]);assert.equal(draws,1);
+  b.time=4.49;stepDeferredActions(b,.1);assert.equal(draws,1);
+  b.time=4.5;stepDeferredActions(b,.01);assert.equal(draws,19);assert.equal(b.projectiles.length,1);
+  assert.ok(Math.abs(b._screenToBoardX(b.projectiles[0].x)-232)<1e-6);
+ });
+ test(mode+": live Akee v50 samples near hit and changes stored next damage before callback",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,first=b.spawnZombie("test_z",row,b._boardToScreenX(430),false);
+  const next=b.spawnZombie("test_z",row,b._boardToScreenX(495),false);
+  const fields={ProjectileRetargetingRadius:200,PropertyReductionMultiplierPerBounce:.85,DamageReductionAmountPerBounce:-15};
+  const pr={_h4Hydrated:true,projClassName:"AkeeProjectile",_true3DLob:true,lob:true,akeeBounce:true,bounces:1,pierce:true,
+    projFields:fields,x:b._boardToScreenX(390),y:b._boardToScreenY(by),groundY:b._boardToScreenY(by),row,
+    boardX:390,boardY:by,boardZ:32,vxBoard:3000,vyBoard:0,vzBoard:0,azBoard:0,
+    dmg:30,m_initialLobHeightThisBounce:120,m_initialTimeOfFlightThisBounce:1.2,flightTime:1.2,
+    condSpecs:[{cond:"chill",min:2,max:2}],conds:["chill"],
+    collisionFlags:["ground_zombies","griditems","ground"],collisionRect:{mX:-6,mY:-6,mWidth:12,mHeight:12},hitSet:new Set()};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  const original=b._damageZombie.bind(b);let captured;
+  b._damageZombie=(z,amt,...args)=>{captured=pr.dmg;return original(z,amt,...args)};
+  b.projectiles.push(pr);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(captured,45);assert.equal(first.hp,170);assert.equal(next.hp,200);assert.equal(draws,1);
+  assert.equal(pr.dmg,45);assert.equal(pr._akeeNativeTarget,next);
+ });
+}

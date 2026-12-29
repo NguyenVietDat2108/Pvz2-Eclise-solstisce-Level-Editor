@@ -9,11 +9,7 @@
  * them before the compiled slot table.
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
-
-function pickWeightedSpringbeanIdle() {
-  // sub_eb41ec populates weighted table g_data_0x2586e40: "idle" (len 4, weight 10) vs "idle2" (len 5, weight 5) via sub_5c8888 + sub_e2e5bc
-  return Math.random() < (10 / 15) ? "idle" : "idle2";
-}
+import {chooseNativeSpringBeanIdle} from "../NativeWeightedRigIdle.mjs";
 
 export class PlantAnimRig_Springbean extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
@@ -37,7 +33,8 @@ export class PlantAnimRig_Springbean extends PlantAnimRig {
   playPlantDamageOrStageIdleAnim(stateCtx, pam) {
     // libSnowie sub_9d714 / sub_9d540 override point; weighted idle ("idle" w=10, "idle2" w=5) when i32_24c == 1
     if ((this.i32_24c ?? 1) === 1) {
-      const clip = pickWeightedSpringbeanIdle();
+      const entity=stateCtx?.entity??this.m_owner;
+      const clip=entity?._sbIdleClip??chooseNativeSpringBeanIdle(entity?.m_board,this._lastIdleClip);
       const res = typeof this.playClip === "function" ? this.playClip(clip, 0) : 0;
       if (res === -1) return false;
       this._lastIdleClip = clip;

@@ -6,6 +6,7 @@
  * Bound Solstice Entities: zombossmech_dino, zombossmech_dino2, zombossmech_dino_battlez, zombossmech_dino_rift, zombossmech_modern_dino
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import {createNativeZombossRetreatWalk} from "../zombieActions/ZombossWalkActionHandler.mjs";
 import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
@@ -94,64 +95,8 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     const stage = this.cppResolveDinoStage(props);
     const retreatActionRef = (stage && stage.RetreatAction) || "RTID(ZombossDinoWalk1@ZombieActions)";
 
-    const boardCols = Math.max(2, Math.trunc(Number((board && board.COLS) || 9)));
-    const boardRows = Math.max(2, Math.trunc(Number((board && board.ROWS) || 5)));
-    const lawnX = Number((board && board.LAWN_X) ?? 457.0);
-    const cellW = Number((board && board.CELL_W) ?? 98.304);
-    const minCol = Math.max(0, Math.trunc(Number(props.MinColumn ?? 6)));
-    const maxCol = Math.min(boardCols - 1, Math.trunc(Number(props.MaxColumn ?? 6)));
-    const rowSpan = Math.max(1, Math.trunc(Number((props.GridExtents && props.GridExtents.mY) ?? this.zombossRowSpan ?? 2)));
-    const maxTopRow = Math.max(0, boardRows - rowSpan);
-
-    let targetCol = maxCol;
-    let targetRow = Math.min(3, maxTopRow);
-    if (Number(nextState) === 24) {
-      // sub_114e98c (0x114e98c): ZombossBattleModule death cell coordinates (+0x8c, +0x88).
-      targetCol = Math.min(maxCol, Math.max(minCol, boardCols - 3));
-      targetRow = Math.min(2, maxTopRow);
-    } else {
-      // sub_addecc (0xaddecc) & sub_b5c9e0 (0xb5c9e0): valid retreat cell clamped to [MinColumn..MaxColumn] ([6..6]), fallback row 3.
-      targetCol = Math.max(minCol, maxCol);
-      targetRow = Math.min(3, maxTopRow);
-    }
-
-    const startX = Number(this.x || (lawnX + (maxCol + 0.5) * cellW));
-    const targetX = lawnX + (targetCol + 0.5) * cellW;
-    const zombieRef = this;
-
-    // sub_b12530 (0xb12530) & sub_6fb5e0 (0x6fb5e0): enqueue ZombossDinoWalkActionHandler with target {col, row}.
-    const dinoWalkHandler = {
-      handlerClass: "ZombossDinoWalkActionHandler",
-      retreatActionRef,
-      targetCol,
-      targetRow,
-      elapsed: 0,
-      duration: 0.4,
-      done: false,
-      cppStart() {
-        this.elapsed = 0;
-        this.done = false;
-      },
-      cppUpdate() {
-        this.elapsed += 1 / 60;
-        const u = Math.min(1.0, this.elapsed / Math.max(0.05, this.duration));
-        zombieRef.x = startX + (targetX - startX) * u;
-        if (u >= 1.0) {
-          zombieRef.x = targetX;
-          zombieRef.row = targetRow;
-          zombieRef.visualRow = targetRow;
-          this.done = true;
-        }
-      },
-      cppEnd() {
-        zombieRef.x = targetX;
-        zombieRef.row = targetRow;
-        zombieRef.visualRow = targetRow;
-      },
-      cppIsDone() {
-        return this.done;
-      },
-    };
+    const dinoWalkHandler=createNativeZombossRetreatWalk(board,this,nextState,retreatActionRef);
+    if(!dinoWalkHandler)return 0;
 
     const queue = this.m_cppActionQueue || (this.m_cppActionQueue = []);
     queue.push(dinoWalkHandler);

@@ -17,6 +17,14 @@ export function stepDeferredActions(board, dt) {
   for (let i = board.pendingAmbushActions.length - 1; i >= 0; i--) {
     if (board.outcome) break;
     const action = board.pendingAmbushActions[i];
+    // StickybombBomb owns a weak zombie pointer (+b8). An invalidated
+    // owner is no longer a viable native attachment; release its task
+    // immediately instead of retaining a dangling actor until deadline.
+    if(action.nativeWeakZombieOwner&&!board.zombies?.includes(action.nativeWeakZombieOwner)){
+      board.pendingAmbushActions.splice(i,1);
+      action.fn?.(); // native bomb callback releases, no damage/condition update
+      continue;
+    }
     // Native subsystems such as StickybombBomb fcc0a4 compare a stored
     // absolute float deadline with current board clock. This prevents a
     // same-frame chain update from deducting dt a second time.

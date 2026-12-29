@@ -1042,3 +1042,240 @@ removal of two trailing blank lines. All actor and wave test data are
 synthetic harnesses; original game packages/PAMs were used privately only
 to verify authored properties and labels. No archive, game asset or
 native binary included.
+
+## Exhaustive stock-evidence follow-up to the super-mega pass
+
+This is a continuation of the same consolidated branch, not another
+collection of isolated small PRs. Each formerly listed evidence gap
+was inspected against the APK instructions, actual package properties,
+and (where applicable) authored PAM metadata. The remaining boundaries
+below distinguish missing external/native state from implemented behavior.
+
+### Waves, world and economy
+
+- Storm/Hamster v13: instruction HasPlantfood OR AdditionalPlantfood;
+  only subtract additional count for previously unmarked instruction
+  (0xa748b0..a74998, 0xd0faa0..d0fd04). Beach 0x12b488c passes zero.
+  Jittered/Ground use eligible author-order distribution. Storm and
+  Hamster row/column vectors remove selected elements using legacy31
+  modulo, including singleton draws; Rain, Raid, Ground and Beach
+  exclusive column/row draws likewise use the native stream. Raid
+  0x11e0654/11e0534: last column, without-replacement row, street
+  X=820+HitRect width; the actual Swashbuckler actor owns its landing.
+  Grouped deadlines replace arbitrary .16/.18/.24 stagger. Hamster
+  authored instruction speed and raw float-to-int Behavior conversion
+  are passed to the actor; no fake collision mode.
+- 0x8d2660: disabled DynamicDifficulty -> 999; enabled + Normalize ->
+  3; otherwise PlayerInfo +330 signed dli.l minus1. Actual supplied
+  live-config switches are exported/read, not guessed; explicit
+  unavailable-service diagnostic when normalization is disabled and
+  no player info was provided.
+- Sprout HUD 0x1323e40/1323f80 -> 0x6b1378: Board+440 rect
+  (200,160,64*cols,76*rows), lawn-clipped 32-point sector from -pi/2,
+  green (0,125,0,64), transparent complement, nothing before first
+  stamp/after completion. The native to_string count is discarded:
+  no invented numeric HUD.
+- Generic dino spawn 0xaaf9d4 global inclusive int [0,39].
+  SunDropper v13 0x1301900 initializes dropped=0,last=FLT_MAX;
+  v14 0x1301910 emits one action sun per update, first immediately,
+  then strictly >last+.1, increments fixed 50 even when request is not
+  a multiple. Board 0xab5ae8 sky spawn integer coordinates relative
+  to lawn rect x=200+60+U[0,width-249], y=160+140+U[0,height-201].
+  Uncalled legacy weighted grid helper removed rather than retained.
+
+### Plant, projectile, conditional and group targeting
+
+- Caulipower raw 0xf47b04/f47b80 weighted native class bucket/item
+  MT draws and 0xa85 filter, condition31/34/60, target restriction and
+  v99. No invented fallback bucket or duplicate cooldown draw;
+  actual indexed projectile allocation + declared XYZ offset and heal
+  percentage snapshot, 0xf49c40 ground-plane vector before native base
+  motion, weak-owner retarget only while valid, exact locked impact and
+  heal floor. No teleport-by-proximity.
+- Missile Toe 0xf3650c states11/12/13 strict absolute deadlines,
+  authored cooldown maximum (including .25; no forced min), PF
+  preserves native +14 state and launcher callback queue absolute.
+  Electric Blueberry v18 0xf0a990 allocates cloud even on lost target,
+  copies weights; actual cloud activation and weighted bucket
+  selection at 0xf0d5b0..f0d88c. No fabricated initial target or min
+  speed/time cooldown. Apple Mortar actual default TriggerType absent
+  -> ctor enum -1, native width800/height228 and v119 0x7c84b0
+  negative hit-rect x priority; grid low-column priority 0x7d77d0
+  includes origin cell. Stickybomb Rice normal kind2 zombies only,
+  raw front width99, rear col-1, previous-target/raw filter and
+  0x87133c abs-column then row order. Bomb fallback ctor literal
+  raw 0x1bf7cc0 = timer5/radius1/damage100/propagation.1, same native
+  attachment; source family/resistance snapshot. Named bomb component
+  0xfcbb78/1230928/1230b0c begins attached animation then first loop at
+  actual STOP; accepted additional stacks 0x661c00 replace the loop on
+  local clock, no detached initial splat or global animation phase.
+  No synthetic bomb ground/recursive fallback. Invalidated weak owner guarded at
+  deferred callback; fatal event hook retained.
+- All 130 actual stock Zombie v32 implementations compared:
+  129 inherited 0x10b0454, Snorkel 0xacea94, no additional stock
+  actor overrides. Shrink/morph/warp tracker visual scale branches
+  tested. SnowPea/Freezing 0xec8d64/ec9958 condition-only linear AOE
+  width LinearAOE*64, Y projected-38,height76, primary excluded,
+  weak source opposite team; native 0x764314 condition samples even
+  equal bounds. Generic projectile v50 0xc9fbc4 builds DamageInfo
+  with exact condition draws; v42 splash shares one sampled payload
+  and clears native bits 10 and 33. Akee 0xe81e3c calls base v50 and
+  mutates next damage after this hit's payload is built.
+- HollyKnight 0x817038/818214 queues current+FireTime and spawns
+  actual downward authored projectile velocity/accel, absolute
+  target cell+offset, rather than synthetic lob. Normal/PF
+  0xf52eb0 overrides, exact native ground callback 0xf5680c,
+  splash rect and v98 toss. Native PF selection reverse-tie min
+  column, remove native cell, sampled repeats and v89 lookahead,
+  native second pass pointer-vector retention, invalid-target
+  random fallback at launch. 0x9b1718 invalid cell -1;
+  normal re-heal 0x1274648 preserves damage/max; PF replaces
+  via flag2 removal.
+- Plant +129 writer 0x827460 ProtectPlants initial placement;
+  0xa64d34/a64bfc JoustGameModule locked plants, not a generic
+  toggle. Snowie 0x3c368 writes stack string, not plant flag.
+  HP phase exact 0x12743b0/1271330 rig v50
+  0x5c720c->0x9e13b8 contiguous damage labels; integer HP bands,
+  overrideMinimumMaxHealth floor and true class count overrides
+  (Garlic/SweetPotato/Pumpkin 2, Peanut/HotDate 3, RedStinger only
+  zone2 count3, HollyKnight stored count). Explode-o-nut
+  0xf2f0f8/f2f244 blinks only final stage and attaches loop;
+  clears after native heal/phase change. v104 stock all base true
+  except verified EscapeRoot 0xf23cc8 tests condition13;
+  BrambleBush true. Native ranged query 0xc41478/13394d0/871234
+  group identity, forced target, history row weighting,
+  last weak-member rect; Ballista v119 0xbe7298/86eb90
+  strict offset-board intersection. Both actual Wizard and
+  Ballista callers use same group query.
+- Condition10 Boombox 0x127a2ac attached loop only once,
+  remove 0x127b3bc; Roman condition15 add 0x127a51c
+  START->IDLE, remove 0x127b404 END only after expiry, actual
+  PAM duration/attachment offsets. Squid/sauce 0xacd104/b73bb8
+  -> 0x13399f8 apply primary/group condition MAX and .5 callback,
+  immediately remove on actual captured grid actor removal
+  0xc95a6c/127b644/127b560. Native v94 trap release/v95 state
+  callbacks on condition edges; PyreVine 0xf9a3c4/f1124c fade
+  idle3, WitchHazel 0xf43030, Bramble existing release.
+
+### Zombie, boss and profile services
+
+- Zomboss loot-for-spawned vector +548 initializes at native
+  0x894154 five-time-unit sweep; native integer min..max and
+  periodic RNG, exact null-key 0x892ef0 gate. Supplied default
+  table has zero unkeyed entries (native stock boss stack empty).
+  Custom unkeyed entries honor explicit account/live toggles.
+  Native final-child +428 transfer LIFO 0xbb53c0..bb53e4, and
+  optional recorded process pointer ordering.
+- LevelMutator 0x12e25d4 first exact Level and exact/wildcard
+  negative LevelVersion, 0x60c4b4 one libc draw from each nonempty
+  GridMaps vector, normal Modules append at 0x60c9f4. Table and
+  reflected module catalog exported; explicit provided Rift version,
+  no synthesized difficulty or invalid aliases. Seed chooser
+  0x642464/642614 three category pools and actual erase-first
+  duplicate in subsequent vectors, only active with supplied real
+  entitlement/product provider.
+- Eighties SwapJam 0xb3aa34 actual stage-index AnimOrder/JamOrder,
+  repairs each missing speaker at col6 row0..4 via 0xb40a74 group
+  removal flags1, accepts base and subclass speaker; immediate
+  completion. Zomboss generic Walk native 0x6fb008 chance draws,
+  0xad6908 adjacent direction order, 0x6fb320 bounded choice,
+  0x6fc278 actual directional PAM/stage AnimRateModifier and
+  curve4 XYZ, 0x6fc814 footprint squash and PF-stun guard.
+  Dark/Dino v68 idle (actual sheets have no walk label), shared
+  forced retreat 0xb05f0c/b13790 direction0 with configured death
+  target/actor +508 time; removes separate fabricated .4s path.
+
+### Native animation and timing
+
+- 0x1541224..1270 native PAM loader sign-extends work-area shorts
+  then clamps {ws+wd} to frameCount-1. Audited all **1,415**
+  supplied PAMs privately: 25 main areas use [0,frameCount] and
+  thus require this exact clamp. 33,570 sprite definitions;
+  1,827 are multi-frame; no nonzero preload, non-unit timeScale,
+  explicit sprite frame number or delay command in this archive.
+  Two multi-frame sprite rates differ from header. No supplied
+  asset or archive is part of the commit.
+- 0x1545378/1544ea8 starts label without changing work area;
+  0x1546b60/1546d98 advances across labels, wraps nonterminal
+  work area and fires actual STOP even after wrap. Native
+  sampling now distinguishes label bounds from STOP/play
+  lifetime, preserves no-STOP traversal, and takes actual
+  main-frame command sequence. PlaySample dispatch for
+  simulation-owned scheduled variants/deaths happens once per
+  entered frame (including frame0 and STOP before callback);
+  canvas draws cannot duplicate it at 8x.
+- All four callback wrappers (0x9dbce4/dbdb8/dbedc/dbfb0)
+  use actual inherited v13 0x9dc50c->1545378. Literal
+  calls in actual class slots now choose direct Play, not
+  arbitrary .08-.16s crossfade; conflicting PlayBlend kept
+  distinct. v37 0x8dcd1c and Piano 0x70c678 base .5s mode2;
+  LostPilot/Helpdesk 0xbaf798 hanging branch direct mode0.
+  BeachSurfer/BullRider/ZcorpRacerZombie v66 false
+  0xbff294/d7e334/c12400 direct mode3; subclasses v63
+  actual bull/monkey/stilt/chair/rider, balloon and shovel
+  state, Surfer rig state6, Bug 0xb9c714 inclusive int[0,9]
+  prior to suffix draw. No coordinate-hashed Bug death.
+- Native base Zombie walk v33 (0x8dc460) now uses 0x5ab7a0
+  label interval START and END-1 named translations, integer
+  truncated native velocity, rate desiredBU/s/velocity, starts
+  direct at label instead of artificial random phase. 0x7491d0
+  steps full/fractional authored frame advances, 0x8dd084
+  samples integer before/after reach and retains cached reach
+  on a backward STOP restart; 0xc3da54..a90 applies actual
+  reach*translationMultiplier in board units, not continuous
+  interpolated/smoothed movement or artScale. Marked real
+  metadata only; old synthetic/unmarked/custom paths do not
+  pretend parity. Tracked source snapshot remains available
+  for accelerated death PlayBlend.
+- Native RedStinger 0xe7e7f0 zone0/1 20/10 exclude previous,
+  zone2 actual idle3_dmgN_1 single label; ChardGuard 0xe76d9c
+  leaf count 20/10/5 exclude previous; Puffshroom 0xe0f44c
+  stage weights80/20; PotatoMine armed v33 0xe247d0 mode2.
+  Explicit class idle callbacks use shared simulation choice,
+  removing duplicate Math.random and fake selection on draw.
+- Browser playback gates gameplay and animation clocks when
+  known wave/active/seed actor PAM metadata is still loading;
+  resolves actual missing definitions into diagnostics (never
+  blocks on missing atlas/preview). Scheduled known type
+  caches are checked once after settlement. This removes a
+  source of async RNG drift without inventing missing metadata.
+
+### Boundaries that still cannot honestly be called exact
+
+The remaining evidence limitations are not replaced by new guesses.
+The original game uses several native account/context services and
+runtime data structures absent from this editor. Non-normalized
+difficulty needs actual PlayerInfo; Rift dynamic grid/bonus/main
+module generation needs real map aliases/context (the provided
+package lacks those aliases); store offer/entitlement pools need
+actual store state; equal-key native pointer allocation traversal
+needs the original process's recorded order. Nonstock Cannon actors
+outside the Imp hierarchy have unrelated v206 ABI and are not
+supported as native landed Imps. Joust mode lock lifecycle is traced
+but no functioning Joust module exists here; JackOLantern's actual
+stream actor bridge is absent; EscapeRoot editor immediate swap is
+not the complete native staged condition13 producer.
+
+Further trace-specific limitations: Blueberry cloud actual visual
+motion/height, start/death PAM and attack/count/resistance/encased
+candidate details; Apple row-active internal map +188 and alternate
+authored TriggerType/multi-cell groups; full Stickybomb weak-event
+key and attachment transform (raw offsets known); arbitrary custom
+condition and rare projectile subclass dispatch including unusual
+GoldLeaf actor constructor; exact equal-priority candidate
+enumeration order; attached Eighties smoke transform; some scene
+effect/sky-sun flight aesthetics; manual editor synthetic wave
+actions; missing custom PAMs or independent nested sprite-instance
+state through arbitrary re-entry/attach; exact original cross-actor
+global RNG ordering when an actor can be generated mid-tick before
+its custom definition exists. These compatibility or unsupported
+paths remain explicitly labeled, not silently promoted to native.
+No APK executable run or bit-for-bit original-device integration
+is claimed by JavaScript/Python regression tests.
+
+### Consolidated verification
+
+Final combined run: **835/835 JavaScript tests passed** (81 additional
+regressions beyond the previous 754), **2/2 Python compiler tests**,
+default and CPP headless smoke both clean. `git diff --check` and
+staged diff checks are clean.

@@ -18,7 +18,7 @@ import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { transformPlantDamage,writeNativePlantBodyHp,hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs";
 
 import { nativePlantCollisionPassThrough, nativePlantProjectileEligible, nativePlantMatchesCollisionMask, nativePlantAbilityEligible } from "../plants/NativePlantTargeting.mjs";
-import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
+import { PLANT_CONDITION_MAX_TIME, plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { frostUnitsFromDamageFlags, applyNativePlantTemperature } from "../plants/PlantFrostNative.mjs";
 
 const ENTITY_TYPE_MASK_PLANT_GROUP = 32;
@@ -104,16 +104,33 @@ export function snowiePlantGroupMembers(board, plant) {
 // Roman Imp 0xbe04b0 -> PlantGroup 0x13399f8. Every member must
 // permit framework v104 (0x1279f10), then first gets condition15
 // and remaining members get group condition23 (0x1339adc/133753c).
-export function applyNativeRomanNet(board,col,row,duration){
+export function applyNativePlantGroupCondition(board,col,row,id,duration,eventDelay=0){
  const group=PlantGroup.atCell(board,col,row);
- if(!group?.canBeSelectedByZombieAbility())return false;
+ if(!group?.canBeSelectedByZombieAbility())return null;
  const members=group.plantsSortedByLayer().filter(p=>!isLilyPadPlant(board,p));
  if(!members.length||members.some(p=>{
   const fw=p.m_framework??p.framework;
+  // Stock v104 0x7ca10c and BrambleBush 0x10117dc return true;
+  // EscapeRoot 0xf23cc8 negates Plant condition flag13 (0x1279f70).
+  if((p.frameworkChain??[]).includes("PlantEscapeRoot"))return plantConditionTracker(board,p).has(13);
   return typeof fw?.canPlantSwapWithTarget==="function"&&!fw.canPlantSwapWithTarget(null,board);
- }))return false;
- for(let i=0;i<members.length;i++)plantConditionTracker(board,members[i]).apply(i===0?15:23,duration);
- return true;
+ }))return null;
+ const secondary=({1:21,2:22,6:20,15:23,16:24})[id];
+ if(secondary===undefined)return null;
+ const primary=plantConditionTracker(board,members[0]);
+ primary.groupConditionMembers.set(id,members.slice(1));
+ primary.apply(id,duration,eventDelay);
+ for(const member of members.slice(1))plantConditionTracker(board,member).apply(secondary,duration,eventDelay);
+ return primary;
+}
+export function applyNativeRomanNet(board,col,row,duration){
+ return Boolean(applyNativePlantGroupCondition(board,col,row,15,duration));
+}
+// Collision handlers acd104/b73bb8 call group13399f8 with FLT_MAX
+// and .5s eventDelay; grid attachment originates on first member only.
+export function applyNativePlantWrap(board,col,row,sauce=false){
+ const id=sauce?16:1;
+ return applyNativePlantGroupCondition(board,col,row,id,PLANT_CONDITION_MAX_TIME,.5)?.attachments.get(id)??null;
 }
 
 export class PlantGroup extends BoardEntity {

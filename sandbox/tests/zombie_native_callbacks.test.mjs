@@ -53,6 +53,8 @@ const ZOMBIES = {
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_beach_boss":["ZombieZombossMech_Beach","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
+  "native_dark_boss":["ZombieZombossMech_Dark","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
+  "native_dino_boss":["ZombieZombossMech_Dino","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_eighties_boss":["ZombieZombossMech_Eighties","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_lostcity_boss":["ZombieZombossMech_LostCity","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
 };
@@ -859,6 +861,7 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": LostCity zombie drop
  b._nativeRandomUint32=()=>0;
  assert.equal(nativeDropZombieBudget(z,def),200);
  assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ z._nativeZombossLootStack=["SilverCoin","GoldCoin"];
  const h=z._b06ActiveHandler;assert.equal(libc,2);assert.equal(h.queue.length,2);assert.equal(b.zombies.length,1);
  b._h3_stepZombieActions(z,h.moveDuration/2);assert.equal(h.m_phase,1);
  b._h3_stepZombieActions(z,h.moveDuration/2);assert.equal(h.m_phase,2);assert.equal(z.row,1);
@@ -871,7 +874,7 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": LostCity zombie drop
  advanceNativeLostCityFall(first,fall.duration/2);assert.equal(first.zHeightBoard,0);assert.equal(first._nativeLostCityFall,null);
  b._h3_stepZombieActions(z,.49);assert.equal(b.zombies.length,2);
  b._h3_stepZombieActions(z,.01);assert.equal(b.zombies.length,3);assert.equal(libc,5);
- const second=b.zombies[2];assert.equal(second.row,2);assert.equal(second.hasPf,false);assert.equal(second.zHeightBoard,152);
+ const second=b.zombies[2];assert.equal(second.row,2);assert.equal(second.hasPf,false);assert.equal(second.zHeightBoard,152);assert.equal(second.lootType,"GoldCoin");assert.deepEqual(z._nativeZombossLootStack,["SilverCoin"]);assert.equal(first.lootType,undefined);
  b._h3_stepZombieActions(z,.6);assert.equal(h.m_phase,4);
  b._h3_stepZombieActions(z,1.5);assert.equal(z._b06ActiveHandler,null);assert.equal(z.m_zombossState,21);
  assert.equal(z._nativeLostCityDropWave,1);assert.equal(z._nativeLostCityNextPfWave,1);
@@ -918,4 +921,97 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": Eighties FireSpeaker
  assert.equal(b.plants.length,0);assert.equal(b._nativePlantRemovalEvents.at(-1).flags,1);
  assert.equal(n.m_speakerState,0);b._updateGridItems(1);assert.equal(n.m_speakerState,2);
  b._updateGridItems(.01);assert.equal(n.m_speakerState,5);assert.equal(n.m_pendingPostDropBlast,false);
+});
+
+const {initNativeZombossLoot}=await import("../static/engine/levelModules/LootTable.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Zomboss null loot config selects unkeyed entries only and rolls five length units",()=>{
+ const b=boardFor(cpp);let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ b.catalog.levelModules=[{id:"DefaultLootTable",obb:{objdata:{Entries:[
+ {UniqueId:"test_boss_keyed_"+cpp,Type:"GoldCoin",Min:1,Max:2,Period:1,LevelLootKey:"default"},
+ {UniqueId:"test_boss_unkeyed_"+cpp,Type:"SilverCoin",Min:1,Max:1,Period:2}
+ ]}}}];
+ const z={};assert.deepEqual(initNativeZombossLoot(b,z),["SilverCoin","SilverCoin","SilverCoin"]);assert.equal(draws,3);
+ assert.equal(initNativeZombossLoot(b,z),z._nativeZombossLootStack);assert.equal(draws,3);
+});
+
+const {selectNativeMutatorTables,nativeResolvedLevelMutators}=await import("../static/engine/levelModules/NativeLevelMutator.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native level mutator matches first Level/version row and consumes one libc draw per nonempty grid vector",()=>{
+ const b=boardFor(cpp);let draws=0;b._nativeLibcRand31=()=>{draws++;return 3;};
+ const m={objdata:{MutatorTables:["RTID(t@LevelMutatorTables)","RTID(u@LevelMutatorTables)"]}};
+ const t={objdata:{Tables:[
+   {Level:2,LevelVersion:1,Modules:["wrong_version"]},
+   {Level:2,LevelVersion:-1,GridMaps:[{Grid:"a",Type:"mold"},{Grid:"b",Type:"griditems"}],Modules:["X","Y"]},
+   {Level:2,LevelVersion:3,Modules:["wrong_later"]}]}};
+ const u={objdata:{Tables:[{Level:2,LevelVersion:3,GridMaps:[{Grid:"c",Type:"none"}],ModuleType:"bonuschallenge",Modules:["Z"]}]}};
+ const res=selectNativeMutatorTables(b,m,2,3,p=>p.alias==="t"?t:u);
+ assert.deepEqual(res.normalModules,["X","Y"]);assert.deepEqual(res.bonusModules,["Z"]);assert.deepEqual(res.gridSelections.map(g=>g.Grid),["b","c"]);assert.equal(draws,2);
+ const state={nativeMutatorContext:{level:2,version:3},source:{objects:[]}};
+ b.catalog.levelMutatorModules=[{id:"m",obb:m}];b.catalog.levelMutatorTables=[{id:"t",obb:t},{id:"u",obb:u}];
+ const ld={objdata:{LevelMutator:"RTID(m@LevelMutatorModules)"}},local=new Map();
+ const r=nativeResolvedLevelMutators(b,state,ld,local);assert.equal(draws,4);
+ assert.equal(nativeResolvedLevelMutators(b,state,ld,local),r);assert.equal(draws,4);
+ const without={};assert.equal(nativeResolvedLevelMutators(b,without,ld,local),null);assert.equal(draws,4);
+});
+
+const {selectNativeSeedChooserOffers,refreshNativeSeedChooserOffers}=await import("../static/engine/levelModules/NativeSeedChooserOffers.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native seed-chooser explicit provider filters categories and erases first matching later offer",()=>{
+ const b=boardFor(cpp);let draws=0;b._nativeLibcRand31=()=>{draws++;return 0;};
+ assert.equal(refreshNativeSeedChooserOffers(b,{},[]),null);assert.equal(draws,0);
+ assert.deepEqual(selectNativeSeedChooserOffers(b,{storeAvailable:false}),[]);assert.equal(draws,0);
+ const provider={categories:[["owned","a"],["a","b"],["a","b","c"]],eligible:entry=>entry!=="owned"};
+ assert.deepEqual(selectNativeSeedChooserOffers(b,provider),["a","b","c"]);assert.equal(draws,3);
+ assert.deepEqual(provider.categories[1],["a","b"]);
+ const dup={...provider,categories:[["x"],["x","x"],[]]};
+ assert.deepEqual(selectNativeSeedChooserOffers(b,dup),["x","x"],"native erases only first matching duplicate");
+ assert.equal(draws,5);
+ b.hooks.nativeSeedChooserOfferProvider=()=>provider;assert.deepEqual(refreshNativeSeedChooserOffers(b,{},[]),["a","b","c"]);
+ assert.deepEqual(b._nativeChooserOfferChoices,["a","b","c"]);assert.equal(draws,8);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Eighties SwapJam uses stage modulo and repairs only missing speaker column",()=>{
+ const make=(id,cls)=>({id,gridClass:cls,classChain:[cls,"GridItemSpeaker","GridItemBreakableTarget","GridItemAnimation","GridItem","BoardEntity"],hp:100,propsClass:cls+"Props",obb:{type:{objdata:{TypeName:id,GridItemClass:cls}},props:{objdata:{Hitpoints:100}}}});
+ const b=boardFor(cpp,{gridItems:[make("speaker_zomboss","GridItemSpeakerZomboss"),make("speaker","GridItemSpeaker")]});
+ const z=b.spawnZombie("native_eighties_boss",2,xAt(6));z.i32_488=3;z.zombossStageIdx=3;
+ z.zombossStageJamOrder=["jam_punk","jam_rap"];const applied=[];b._r4_applyMusicalJam=k=>applied.push(k);
+ const g=b.spawnGridItem("speaker",6,2),g2=b.spawnGridItem("speaker_zomboss",6,4);
+ b.plants=[{id:"remove",col:6,row:3,hp:100},{id:"keep",col:5,row:3,hp:100}];
+ const def={objclass:"ZombossEightiesSwapJamActionDefinition",getField:()=>undefined};
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ assert.deepEqual(applied,["jam_rap"]);assert.equal(b.gridItems.length,5);
+ assert.ok(b.gridItems.includes(g));assert.ok(b.gridItems.includes(g2));
+ assert.equal(b.plants[0].id,"keep");assert.equal(b._nativePlantRemovalEvents.at(-1).flags,1);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Zomboss Walk favors occupied adjacent cell, traverses authored curve4 and squashes footprint",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_pirate_boss",2,xAt(6));
+ z.m_zombossState=z.m_cppState=21;z.zombossStages=[{MinColumn:6,MaxColumn:7,AnimRateModifier:2}];z.zombossStageIdx=0;z.i32_488=0;
+ z.getGridExtents=()=>({mX:1,mY:1});
+ const target={id:"test",col:6,row:3,hp:100};b.plants=[target];
+ const original=b._getPam;b._getPam=()=>({fps:30,frames:Array.from({length:120},()=>[]),clips:{walk_down:{fps:30,start:0,end:119,count:120,events:[]}}});
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ const def={objclass:"ZombossWalkActionDefinition",getField:k=>({WalkVerticalChance:1,WalkPreferSquashChance:1})[k]};
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);assert.equal(draws,2);
+ const h=z._b06ActiveHandler;assert.deepEqual(h.target,{col:6,row:3,direction:1});assert.equal(z.row,2);
+ const dur=h.m_walkDuration;assert.ok(dur>0);
+ b._h3_stepZombieActions(z,dur/4);assert.ok(z.visualRow>2&&z.visualRow<2.25);assert.equal(target.hp,100);
+ b._h3_stepZombieActions(z,dur/4);assert.ok(Math.abs(z.visualRow-2.5)<1e-6);assert.ok(b.plants.includes(target)||target.hp<=0);
+ b._h3_stepZombieActions(z,dur/2);assert.equal(z.visualRow,3);assert.equal(z._b06ActiveHandler,null);
+ assert.ok(!b.plants.includes(target)||target.hp<=0);
+ b._getPam=original;
+});
+
+for(const cpp of [false,true])for(const id of ["native_dark_boss","native_dino_boss"])test((cpp?"cpp":"default")+": "+id+" forced retreat uses configured death cell and actor clock without chance draws",()=>{
+ const b=boardFor(cpp);b.state={zombossConfig:{reservedCols:2,deathCol:6,deathRow:4}};
+ const durationFrames=id==="native_dark_boss"?100:87;
+ b._getPam=()=>({fps:30,frames:Array.from({length:durationFrames},()=>[]),clips:{idle:{fps:30,start:0,end:durationFrames-1,count:durationFrames,events:[]}}});
+ const z=b.spawnZombie(id,2,xAt(6));Object.defineProperty(z,"m_board",{value:b,writable:true,configurable:true});
+ z.getGridExtents=()=>({mX:1,mY:1});
+ z.f32_508=10;z.m_cppActionQueue=[];z.m_cppPendingState=-1;
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ assert.equal(z.selectZombossPhaseAction(24),1);assert.equal(draws,0);assert.equal(z.cppState(),16);
+ z.cppCall(205);assert.equal(z.cppState(),17);
+ const h=z.m_cppHandler;assert.equal(h.clip,"idle");assert.deepEqual(h.forcedTarget,{col:6,row:4,direction:0});
+ const dur=h.m_walkDuration;
+ z.f32_508=10+dur/2;z.cppCall(208);assert.ok(Math.abs(z.visualRow-3)<1e-5);assert.equal(z.cppState(),17);
+ z.f32_508=10+dur+.01;z.cppCall(208);assert.equal(z.visualRow,4);assert.equal(z.cppState(),16);
 });

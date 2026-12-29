@@ -51,54 +51,50 @@ function cppGetBoardConstants() {
   };
 }
 
-function cppIsAppleMortarZombieValid(board, p, z, maxRightPx) {
-  // PlantFramework::findTargets (0x7c7224 & 0x7c8100): live unhypnotized board zombie allowed for plant
-  if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano || z._thymeWarp) {
-    return false;
-  }
-  if (z.x > maxRightPx) return false;
-  if (board && typeof board._h2_isZombieAllowedForPlant === "function" && !board._h2_isZombieAllowedForPlant(z, p)) {
-    return false;
-  }
+function cppIsAppleMortarZombieValid(board,p,z){
+  // 7c8268 mask 0x2a85 (v112 returns {1,1}), c56b90 uses
+  // source team, type restrictions, hit-height gate; c56a54 uses
+  // state and DefaultBoardProps targeting X threshold.
+  if(!z)return false;
+  const team=Number(p.m_teamFlags??p.teamFlags??1),zt=Number(z.cppTeamFlags?.()??(z.hypnotized?1:2));
+  if(!((team&1&&zt&2)||(team&2&&zt&1)))return false;
+  const st=Number(z.cppState?.()??z.m_cppState??0);
+  if(st>=3&&st<15&&(0x83f>>>(st-3)&1)||((st|1)===11&&!(z.hp>0)))return false;
+  if(board._screenToBoardX(z.x)>plantTargetingXThreshold(board))return false;
+  if(board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(z,p))return false;
   return true;
 }
 
-function cppFindAppleMortarLaneTarget(board, p, dr) {
-  // sub_f30740 (0xf30740): queries single-row forward weapon rect (0x7c8e60) for closest Zombie (0x7c8100) or destructible GridItem (0x7c8610)
-  if (!board || !p) return null;
-  const c = cppGetBoardConstants();
-  const baseRow = Math.round((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row);
-  const targetRow = baseRow + Number(dr || 0);
-  if (targetRow < 0 || targetRow >= c.rows) return null;
-
-  const footX = p.worldX ?? (c.lawnX + (p.col + 0.5) * c.cellW);
-  const minZombieX = footX - 32.0 * c.boardToPx;
-  const maxRightPx = c.lawnX + (c.cols + 0.35) * c.cellW;
-
-  let bestZ = null;
-  const zombies = Array.isArray(board.zombies) ? board.zombies : [];
-  for (let i = 0; i < zombies.length; i++) {
-    const z = zombies[i];
-    if (!cppIsAppleMortarZombieValid(board, p, z, maxRightPx)) continue;
-    if (z.row !== targetRow || z.x < minZombieX) continue;
-    if (!bestZ || z.x < bestZ.x) bestZ = z;
+function cppFindAppleMortarLaneTarget(board,p,dr){
+  if(!board||!p)return null;
+  const row=Math.round(p.cartRef?.rowPos??p.row)+Number(dr||0);
+  if(row<0||row>=5)return null;
+  const posX=p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col),posY=gridToBoardY(p.cartRef?.rowPos??p.row);
+  // Actual AppleMortarDefault Actions[0] omits TriggerType => ctor
+  // sets enum -1 (622c44), v75 7c9174 leaves {x, y-64, 800,64};
+  // Apple override f30a78 subtracts one row and sets height 228.
+  const query={mX:Math.trunc(posX),mY:Math.trunc(posY-64)-76,mWidth:800,mHeight:228};
+  let best=null,bestScore=-Infinity;
+  for(const z of board.zombies||[]){
+    if(!cppIsAppleMortarZombieValid(board,p,z)||Math.round(z.visualRow??z.row)!==row)continue;
+    const hit=board._getZombieCollisionRectBoard(z);
+    if(!board._rectsOverlapStrictBoard(query,hit))continue;
+    // v119 7c84b0: target score is negative integer hit rect X
+    // (not the actor center); first candidate retained on a tie.
+    const score=-Math.trunc(hit.mX);
+    if(!best||score>bestScore){best=z;bestScore=score;}
   }
-  if (bestZ) return bestZ;
-
-  let bestG = null;
-  let bestGx = Infinity;
-  const gridItems = Array.isArray(board.gridItems) ? board.gridItems : [];
-  for (let i = 0; i < gridItems.length; i++) {
-    const g = gridItems[i];
-    if (!g || (!g.destructible || g.hasDirectHitRect === false) || (typeof g.hp === "number" && g.hp <= 0) || g.row !== targetRow) continue;
-    const gx = g.worldX ?? (c.lawnX + (g.col + 0.5) * c.cellW);
-    if (gx <= footX || gx > maxRightPx) continue;
-    if (gx < bestGx) {
-      bestGx = gx;
-      bestG = { isGridTarget: true, ref: g, x: gx, row: targetRow, speed: 0, eating: true };
-    }
+  if(best)return best;
+  // v24 7c8610 -> 7d77d0 selects lowest column <9 from grid rect
+  // {plant.col,row,9-col,1}; v52 eligibility, not distance to center.
+  let bestGrid=null,minCol=9;
+  for(const g of board.gridItems||[]){
+    if(!g||!(g.isCrushableOrActiveObstacle?.()??g.destructible)||g.col<p.col||g.col>=minCol||g.row!==row)continue;
+    minCol=g.col;bestGrid=g;
   }
-  return bestG;
+  if(!bestGrid)return null;
+  const c=cppGetBoardConstants();
+  return {isGridTarget:true,ref:bestGrid,x:bestGrid.worldX??c.lawnX+(bestGrid.col+.5)*c.cellW,row,speed:0,eating:true};
 }
 
 // Native f310f4 reads authored height/time and draws on each independently

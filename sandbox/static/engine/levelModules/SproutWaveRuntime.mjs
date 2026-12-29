@@ -50,3 +50,23 @@ export function refundNativeSproutShovel(board,col,row) {
   const s=activeNativeSproutWave(board);
   if(s&&s.planted.delete(key(col,row)))s.remaining++;
 }
+
+// Sprout render delegate 1323e40..1324004 clips to Board +440 rect
+// (a9ad88: 200,160,COLS*64,ROWS*76). 6b1378 draws a polygon sector
+// from -pi/2 through 2pi*remainingFraction, radius rect width. It uses
+// 32 samples, int screen coordinates, and color RGBA(0,125,0,64).
+// The complementary sector has RGBA(0,0,0,0); no text is drawn here.
+export function nativeSproutOverlayFraction(board) {
+  const s=activeNativeSproutWave(board);if(!s||s.startedAt===null||!(s.duration>0))return null;
+  const f=Math.fround;return f(1-f(f(f(board.time)-s.startedAt)/s.duration));
+}
+export function drawNativeSproutOverlay(board,ctx) {
+  const fraction=nativeSproutOverlayFraction(board);if(!(fraction>0))return;
+  const {LAWN_X,LAWN_Y,CELL_W,CELL_H,COLS,ROWS}=syncSharedViewport();
+  const width=COLS*CELL_W,height=ROWS*CELL_H,x=LAWN_X+Math.trunc(width/2),y=LAWN_Y+Math.trunc(height/2);
+  const f=Math.fround,start=f(-Math.PI/2),span=f(f(2*f(Math.PI))*fraction),end=f(start+span),step=f(Math.PI/16);
+  ctx.save();ctx.beginPath();ctx.rect(LAWN_X,LAWN_Y,width,height);ctx.clip();ctx.beginPath();ctx.moveTo(x,y);
+  const point=a=>ctx.lineTo(Math.trunc(f(x+f(f(Math.cos(a))*width))),Math.trunc(f(y+f(f(Math.sin(a))*width))));
+  for(let i=0;i<=32;i++){const a=f(start+f(i*step));if(a>=end)break;point(a);}
+  point(end);ctx.closePath();ctx.fillStyle='rgba(0,125,0,0.25098039215686274)';ctx.fill();ctx.restore();
+}

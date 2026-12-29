@@ -146,3 +146,118 @@ test("explicit native Play draws through intervening label until actual STOP",as
   assert.equal(ev.evaluate(p,"idle",1,null,null,mode)[0][5],4);
   assert.equal(ev.evaluate(p,"idle",3/30,null,null,{forceOneShot:true})[0][5],1);
 });
+
+test("main Play wraps its actual work area; a STOP after wrap is still a callback",async()=>{
+  const {PamClipEvaluator}=await import("../static/engine/pam/PamClipEvaluator.mjs");
+  const {nativeRigTimelineClip}=await import("../static/engine/anim/NativeRigVariants.mjs");
+  const p={fps:30, main:{workArea:[1,4],frameCount:6},drawCallLayout:Array(12).fill(null).concat("object"),
+    images:[{atlas:"a",aw:20,ah:20}],frames:Array.from({length:6},(_,i)=>[[0,1,0,0,1,i,0,1,0,0,-1,null,0]]),
+    clips:{start:{start:4,end:5,frameCount:2,fps:30}},stopFrames:[2],frameCommands:{2:[["PlaySample","stop"]]}};
+  const clip=nativeRigTimelineClip(p,p.clips.start),mode={forceOneShot:true,nativeWorkArea:true};
+  assert.equal(nativeRigStopSeconds(p,"start"),3/30);
+  assert.deepEqual(clip._nativeFrameIndices,[4,5,1,2]);
+  assert.deepEqual(clip.events,[[3,3/30,"PlaySample","stop"]]);
+  const ev=new PamClipEvaluator();
+  assert.equal(ev.evaluate(p,"start",2/30,null,null,mode)[0][5],1);
+  assert.equal(ev.evaluate(p,"start",3/30,null,null,mode)[0][5],2);
+  assert.equal(ev.evaluate(p,"start",9/30,null,null,mode)[0][5],2);
+  const never={...p,stopFrames:[],clips:{start:{...p.clips.start}}};
+  assert.equal(nativeRigStopSeconds(never,"start"),null);
+  // prefix 4,5 then loop 1,2,3,4,5,1...
+  assert.equal(ev.evaluate(never,"start",7/30,null,null,mode)[0][5],1);
+});
+
+test("specialized v63 getters and v66 gates use engine rig state and exact suffix draw",()=>{
+  const p=doc("bull die","bull die2","chair_crash","zombie die","surf_die","die_board","die","die_shovel","die_balloon_zombie","hang_die");
+  const b=rng(1);
+  assert.equal(selectNativeZombieDeathVariant(b,{animRigClass:"ZombieAnimRig_Bull"},p).clip,"bull die2");
+  assert.equal(selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_Zcorp_Racer"},p).blend,.5);
+  const rider=selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_BullRider"},p);
+  assert.deepEqual([rider.clip,rider.blend],["zombie die",0]);
+  const surfer={animRigClass:"ZombieAnimRig_BeachSurfer",_surferRigState:6,droppedSurfboard:true};
+  const d=selectNativeZombieDeathVariant(rng(),surfer,p);
+  assert.deepEqual([d.clip,d.blend],["surf_die",0]);
+  assert.equal(selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_BeachSurfer",_surferRigState:1,hasBoard:true},p).clip,"die_board");
+  assert.equal(selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_LostCityExcavator",shovelLost:false},p).clip,"die_shovel");
+  assert.equal(selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_ModernBalloon",balloonHasBalloon:false},p).clip,"die");
+  assert.equal(selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_ModernBalloon",balloonHasBalloon:true},p).clip,"die_balloon_zombie");
+  const hanging=selectNativeZombieDeathVariant(rng(),{animRigClass:"ZombieAnimRig_LostCityLostPilot",parachutePhase:"hang"},p);
+  assert.deepEqual([hanging.clip,hanging.blend],["hang_die",0]);
+});
+
+test("Lost City Bug uses native [0,9] getter then native suffix draw, not positions or render RNG",()=>{
+  const p=doc("die_bug","die_bug2","die_bug_zombie","die_bug2_zombie");
+  const b=rng(9),z={animRigClass:"ZombieAnimRig_LostCityBug",x:800,row:4,_bugOnlyKill:false};
+  const result=selectNativeZombieDeathVariant(b,z,p);
+  assert.equal(result.clip,"die_bug2_zombie");
+  z.x=500;z.row=1;
+  assert.equal(selectNativeZombieDeathVariant(b,z,p),result);
+  assert.equal(b.drawCount,1);
+  const live=rng(0,1);
+  assert.equal(selectNativeZombieDeathVariant(live,{animRigClass:"ZombieAnimRig_LostCityBug",_bugOnlyKill:true},p).clip,"die_bug2");
+  assert.equal(live.drawCount,2);
+});
+
+test("native direct-play transitions come from actual class literal callsites, not clip-role regex",()=>{
+  assert.deepEqual(nativeRigTransition({animRigClass:"ZombieAnimRig_Bull"},doc("bull run"),"bull run"),{duration:0,delay:0});
+  assert.deepEqual(nativeRigTransition({animRigClass:"PlantAnimRig_Chomper"},doc("bite"),"bite"),{duration:0,delay:0});
+  assert.deepEqual(nativeRigTransition({animRigClass:"PlantAnimRig_Chilibean"},doc("reload_loop"),"reload_loop"),{duration:0,delay:0});
+  assert.equal(nativeRigTransition({animRigClass:"ZombieAnimRig_Basic"},doc("die"),"die"),null,"real PlayBlend cannot be classified as direct");
+  assert.equal(nativeRigTransition({animRigClass:"UnknownModRig"},doc("bite"),"bite"),null);
+});
+
+test("simulation-owned native samples dispatch frame0, crossed labels, STOP once before next play",async()=>{
+  const {advanceNativeRigSamples,nativeRigSamplesOwned,clearNativeRigSamples}=await import("../static/engine/anim/NativeRigSamples.mjs");
+  const p={fps:30,main:{workArea:[0,4],frameCount:5},frames:Array.from({length:5},()=>[]),
+    clips:{a:{start:0,end:1,frameCount:2,fps:30}},stopFrames:[4],
+    frameCommands:{0:[["PlaySample","start"]],2:[["PlaySample","middle"]],4:[["PlaySample","end"]]}};
+  const e={x:800},sounds=[],board={_playSfx:s=>sounds.push(s)};
+  const token={};
+  advanceNativeRigSamples(board,e,p,"a",0,token);
+  advanceNativeRigSamples(board,e,p,"a",4/30,token);
+  advanceNativeRigSamples(board,e,p,"a",1,token);
+  assert.deepEqual(sounds,["start","middle","end"]);
+  assert.ok(nativeRigSamplesOwned(e,p,"a"));
+  advanceNativeRigSamples(board,e,p,"a",0,{});
+  assert.deepEqual(sounds,["start","middle","end","start"]);
+  clearNativeRigSamples(e);assert.equal(nativeRigSamplesOwned(e,p,"a"),false);
+});
+
+test("state-specific Red Stinger, Chard and Puff idle pools use native labels and shared simulation draws",()=>{
+  const p=doc("idle1_1","idle1_2","idle2_1","idle2_2","idle3_1","idle3_dmg3_1","idle_leaves2","idle2_leaves2","idle3_leaves2","idle_stage2","idle2_stage2");
+  const red={id:"red",animRigClass:"PlantAnimRig_RedStinger",redStingerLocState:0,hp:100,maxHp:100,animClock:0};
+  const b=Object.assign(rng(29,0,34,99),{mode:"battle",battlePhase:"playing",plants:[red],gridItems:[],_getPam:()=>p});
+  stepNativeWeightedIdleRigs(b);assert.equal(red._nativeConfiguredIdle.clip,"idle1_2");
+  red.animClock=.1;stepNativeWeightedIdleRigs(b);assert.equal(red._nativeConfiguredIdle.clip,"idle1_1");
+  assert.equal(b.drawCount,1,"two candidates alternate without another RNG draw");
+  red.redStingerLocState=2;red.hp=5;red.animClock=.118;stepNativeWeightedIdleRigs(b);
+  assert.equal(red._nativeConfiguredIdle.clip,"idle3_dmg3_1");
+  const ch={id:"ch",animRigClass:"PlantAnimRig_ChardGuard",leaves:2,hp:100,animClock:0};
+  b.plants=[ch];stepNativeWeightedIdleRigs(b);assert.equal(ch._nativeConfiguredIdle.clip,"idle3_leaves2");
+  const puff={id:"puff",animRigClass:"PlantAnimRig_Puffshroom",zoyStage:2,hp:100,animClock:0};
+  b.plants=[puff];stepNativeWeightedIdleRigs(b);assert.equal(puff._nativeConfiguredIdle.clip,"idle2_stage2");
+  assert.equal(b.drawCount,4);
+});
+
+test("native loader clamps raw work-area duration at frameCount-1",async()=>{
+  const {nativePamWorkArea}=await import("../static/engine/anim/NativeRigVariants.mjs");
+  const p={fps:30,frames:[[],[],[],[]],main:{frameCount:4,workArea:[0,4]},
+    clips:{a:{start:1,end:2,frameCount:2}},stopFrames:[3]};
+  assert.deepEqual(nativePamWorkArea(p),{ws:0,wd:3,end:3,n:4});
+  assert.equal(nativeRigStopSeconds(p,"a"),2/30);
+});
+
+test("pending known rig assets hold both gameplay and animation clocks without waiting on unrelated artwork",async()=>{
+  const {nativeRigAssetsReady}=await import("../static/engine/anim/NativeRigAssetGate.mjs");
+  const {stepPlayingFrame}=await import("../static/engine/board/BoardOutcome.mjs");
+  const cache=new Map([["zombie:z",{loading:true}],["popanim:unrelated",{loading:true}]]);
+  const sim={runtimeWaves:[{actions:[{Zombies:[{Type:"RTID(z@ZombieTypes)"}]}]}],zombieMap:new Map([["z",{}]]),
+    _pamCache:cache,_getPam(kind,id){return this._pamCache.get(kind+":"+id)?.data||null;},
+    _nativeRigAssetsReady(){return nativeRigAssetsReady(this);},animTime:5,time:3,speed:8};
+  assert.equal(stepPlayingFrame(sim,1/60,(b,dt)=>b.time+=dt),0);
+  assert.equal(sim.animTime,5);assert.equal(sim.time,3);
+  assert.deepEqual(sim.nativeRigAssetStatus.pending,["zombie:z"]);
+  cache.set("zombie:z",{ok:false,loading:false}); // missing custom data, not forever pending
+  assert.ok(stepPlayingFrame(sim,1/60,(b,dt)=>b.time+=dt)>0);
+  assert.deepEqual(sim.nativeRigAssetStatus.missing,["zombie:z"]);
+});

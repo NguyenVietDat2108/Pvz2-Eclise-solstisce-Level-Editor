@@ -1,3 +1,4 @@
+import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 import { awaitingNativeSproutPlacement, stepNativeSproutWaves } from "../levelModules/SproutWaveRuntime.mjs";
 /**
  * stepBoard.mjs
@@ -21,7 +22,7 @@ import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";
 import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveSuccess, stepObjectiveVisualStates, stepKillInTime, stepPlantLosses, stepSimultaneousPlants, stepZombieConditionCount } from "../levelModules/ChallengeSystem.mjs";
 import { completeSporeshroomZombieConversion } from "../zombies/ConditionsSystem.mjs";
 import { stepDinos } from "../boardEntities/DinosaurRuntime.mjs";
-import { stepSeedBankOrConveyor, stepSunAndCollectables } from "../levelModules/EconomySystem.mjs";
+import { stepSeedBankOrConveyor, stepSunAndCollectables, stepNativeSunWaves } from "../levelModules/EconomySystem.mjs";
 import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "../anim/EffectsSystem.mjs";
 import { dropRomanHealerStaffAt, placeSurfboard, shatterSurfboardAt, stepMinecartsAndGridItems, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
 import { stepMowers } from "../boardEntities/MowerSystem.mjs";
@@ -127,6 +128,7 @@ export function stepBoard(sim, dt) {
   if (sim.outcome) return;
 
   // 3. Sky SunDropper, SunBombChallenge physics, Ra sun pull, Ground Coins, PlantFood Drops
+  stepNativeSunWaves(sim,caches);
   stepSunAndCollectables(sim, dt, ch, caches);
   if (sim.outcome) return;
 
@@ -161,6 +163,10 @@ export function stepBoard(sim, dt) {
   for (let i = sim.dyingZombies.length - 1; i >= 0; i--) {
     const dz = sim.dyingZombies[i];
     dz.elapsed += dt;
+    if(dz._rigNativeWorkArea){
+      const pam=sim._getPam?.("zombie",dz.assetId||dz.id);
+      advanceNativeRigSamples(sim,dz,pam,dz.dieKey,dz.elapsed,dz);
+    }
     dz.animClock = (typeof dz.animClock === "number" && Number.isFinite(dz.animClock))
       ? (dz.animClock + dt)
       : ((sim.animTime || 0) + dt);

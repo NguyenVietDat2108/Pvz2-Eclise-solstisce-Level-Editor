@@ -166,7 +166,7 @@ export function levelStats(state, catalog, idx = makeIndex(state, catalog)) {
       const f = a.fields || {};
       if (cls !== "SpawnGravestonesWaveActionProps" && !RAIN[cls]) for (const z of a.zombies || []) if (z && z.id) addZ(wave, z.id, Math.max(1, num(z.count, 1)));
       if (/RainZombieSpawnerProps$/.test(cls)) addZ(wave, f.SpiderZombieName || f.ZombieName || RAIN[cls] || "future_imp", Math.max(0, num(f.SpiderCount ?? f.ZombieCount, 1)));
-      else if (cls === "RaidingPartyZombieSpawnerProps") addZ(wave, "pirate_swashbuckler", Math.max(0, num(f.SwashbucklerCount, 0)));
+      else if (cls === "RaidingPartyZombieSpawnerProps") addZ(wave, "swashbuckler", Math.max(0, num(f.SwashbucklerCount, 0)));
       else if (cls === "BeachStageEventZombieSpawnerProps") addZ(wave, f.ZombieName || "beach", Math.max(0, num(f.ZombieCount, 1)));
       else if (cls === "SpawnGravestonesWaveActionProps" || cls === "SpawnGridItemsWaveActionProps") {
         for (const g of f.GravestonePool || []) if (g && g.Type) addG(gridSpawned, g.Type, Math.max(0, num(g.Count, 1)));

@@ -1,0 +1,28 @@
+name: Custom Build Level checks
+on:
+  pull_request:
+    paths:
+      - 'sandbox/static/objective_workshop/**'
+      - 'sandbox/level_codec*.py'
+      - 'sandbox/tests/build_level*'
+      - 'sandbox/tests/run_builder_browser.py'
+      - '.github/workflows/build-level-authoring.yml'
+permissions:
+  contents: read
+jobs:
+  authoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            sandbox
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exercise authoring controls with the real Python import/compile codec
+        run: node --test sandbox/tests/build_level_authoring.test.mjs
+      - name: Open the workshop through its actual toolbar in Chrome
+        run: python3 sandbox/tests/run_builder_browser.py

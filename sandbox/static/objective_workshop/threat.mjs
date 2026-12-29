@@ -122,12 +122,24 @@ export function zombieInfo(ctx, model, alias) {
 }
 
 /* ------------------------------------------------------------------ reading a level */
-const col = (od, a = "ColumnStart", b = "ColumnEnd", d = 5) => (num(od[a], d) + num(od[b], num(od[a], d))) / 2;
-const tiles = (c) => Math.max(0, Math.min(8, 8 - c));
+// Engine column contracts: storm/hamster include ColumnEnd; ground, rain and beach exclude it.
+// We estimate danger, not HP or win probability. Moving nearer the house only changes points.
+const bound = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+export const depthFactor = (col) => AMBUSH_PER_TILE ** (8 - bound(col, 0, 8));
+export function landingProfile(kind, fields = {}) {
+  const storm = kind === "storm", ground = kind === "ground";
+  const lo = bound(Math.round(num(fields.ColumnStart, ground ? 2 : 5)), 0, 8);
+  const end = Math.round(num(fields.ColumnEnd, ground ? 9 : 8));
+  // An empty range in the native rain/ground modulo path is not a fixed landing.
+  if (!storm && kind !== "beach" && end <= lo) return { columns: [], factor: 1 };
+  const hi = storm ? bound(end, lo, 8) : Math.max(lo, Math.min(9, end) - 1);
+  const columns = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  return { columns, factor: columns.reduce((a, c) => a + depthFactor(c), 0) / columns.length };
+}
 
 /** the on-lawn and off-lawn objects, modules, seed bank, goals */
 function readLawn(ctx, model, mods) {
-  const lawn = { graves: 0, gravesPreplaced: [], craters: 0, sliders: 0, gold: 0, traps: 0, planks: null, railCols: 0, tide: null, power: 0, plants: 0, iced: 0, mold: 0, protect: 0, mowers: false, startPf: 0, sunDropper: false, conveyor: false, lastStand: null, preset: [], include: [], exclude: [], gridTypes: new Set(), initialZombies: [] };
+  const lawn = { graves: 0, gravesPreplaced: [], gridColumns: new Map(), craters: 0, sliders: 0, gold: 0, traps: 0, planks: null, railCols: 0, tide: null, power: 0, plants: 0, iced: 0, mold: 0, protect: 0, mowers: false, startPf: 0, sunDropper: false, conveyor: false, lastStand: null, preset: [], include: [], exclude: [], gridTypes: new Set(), initialZombies: [] };
   const gridKind = (t) => {
     const local = model.localGrid.get(low(t));
     const g = ctx.grid.get(low(t));
@@ -142,6 +154,9 @@ function readLawn(ctx, model, mods) {
         lawn.gridTypes.add(t);
         const x = num(p.GridX), y = num(p.GridY);
         if (x < 0 || x > 8 || y < 0 || y > 4) continue;
+        const columns = lawn.gridColumns.get(t) || [];
+        columns.push(x);
+        lawn.gridColumns.set(t, columns);
         const k = gridKind(p.TypeName);
         if (/Gravestone/i.test(k)) { lawn.graves++; lawn.gravesPreplaced.push([x, y]); }
         else if (/Crater|WhiteCrater/i.test(k)) lawn.craters++;
@@ -305,31 +320,42 @@ export function readLevel(ctx, level) {
 
 function readAction(ctx, model, wave, act, gridTypes) {
   const c = String(act.objclass || ""), od = act.objdata || {};
-  const add = (alias, count, via, factor = 1, row = 0) => {
+  const add = (alias, count, via, factor = 1, row = 0, columns = []) => {
     if (!alias || count <= 0) return;
     const info = zombieInfo(ctx, model, alias);
-    wave.spawns.push({ info, count, via, factor, points: info.points * count * factor, hp: info.harmless ? 0 : info.hp * count, row, family: info.family });
+    wave.spawns.push({ info, count, via, factor, columns, points: info.points * count * factor, hp: info.harmless ? 0 : info.hp * count, row, family: info.family });
   };
-  const listed = (via, factor) => {
-    for (const z of list(od.Zombies)) add(rtid(typeof z === "string" ? z : z.Type).alias, 1, via, factor, num(z && z.Row));
+  const listed = (via, factor, columns = []) => {
+    for (const z of list(od.Zombies)) add(rtid(typeof z === "string" ? z : z.Type).alias, 1, via, factor, num(z && z.Row), columns);
   };
   wave.pf += num(od.AdditionalPlantfood) || num(list(od.DynamicPlantfood)[0]);
   if (c === "SpawnZombiesJitteredWaveActionProps") listed("walk", 1);
-  else if (c === "SpawnZombiesFromGroundSpawnerProps") listed("ground", AMBUSH_PER_TILE ** tiles(col(od)));
-  else if (c === "StormZombieSpawnerProps") listed("storm", AMBUSH_PER_TILE ** tiles(col(od)));
-  else if (/RainZombieSpawner|RainSpawnerProps/.test(c)) add(od.SpiderZombieName || od.ZombieName, num(od.SpiderCount ?? od.ZombieCount), "rain", AMBUSH_PER_TILE ** tiles(col(od)));
-  else if (c === "BeachStageEventZombieSpawnerProps") add(od.ZombieName, num(od.ZombieCount), "beach", AMBUSH_PER_TILE ** tiles(col(od)));
+  else if (c === "SpawnZombiesFromGroundSpawnerProps" || c === "StormZombieSpawnerProps" || c === "HamsterZombieSpawnerProps") {
+    const via = c === "SpawnZombiesFromGroundSpawnerProps" ? "ground" : "storm";
+    const { columns, factor } = landingProfile(via, od);
+    listed(via, factor, columns);
+  } else if (/RainZombieSpawner|ZombieRainSpawnerProps|RainSpawnerProps/.test(c)) {
+    const { columns, factor } = landingProfile("rain", od);
+    add(od.SpiderZombieName || od.ZombieName || "future_imp", num(od.SpiderCount ?? od.ZombieCount, 1), "rain", factor, 0, columns);
+  } else if (c === "BeachStageEventZombieSpawnerProps") {
+    const { columns, factor } = landingProfile("beach", od);
+    add(od.ZombieName || "beach", num(od.ZombieCount, 1), "beach", factor, 0, columns);
+  }
   else if (c === "RaidingPartyZombieSpawnerProps") add("swashbuckler", num(od.SwashbucklerCount), "raid", AMBUSH_PER_TILE ** 3);
   else if (c === "SpawnZombiesFromGridItemSpawnerProps") {
     const types = list(od.GridTypes).map((g) => low(rtid(g).alias));
     const there = types.filter((t) => gridTypes.has(t));
     // an action that only fires from objects the level never has does nothing
     if (!there.length && od.SuppressActionIfNoGridItemsFound) return;
-    listed("grid", there.some((t) => /gravestone|tombstone/.test(t)) ? NECROMANCY : 1);
+    // Prefer authored positions; with only a future/random grave pool the landing is unknown.
+    const cells = there.flatMap((id) => model.lawn.gridColumns.get(id) || []);
+    const factor = cells.length ? cells.reduce((sum, x) => sum + depthFactor(x), 0) / cells.length :
+      there.some((t) => /gravestone|tombstone/.test(t)) ? NECROMANCY : 1;
+    listed("grid", factor, [...new Set(cells)].sort((a,b) => a-b));
   } else if (c === "SpawnModernPortalsWaveActionProps") {
     const g = ctx.grid.get(low(`zombieportal_${od.PortalType}`));
     const spawns = list(g && g.obb && g.obb.props && g.obb.props.objdata && g.obb.props.objdata.ZombieTypesToSpawn);
-    for (const s of spawns) add(s.ZombieTypeName, 1, "portal", AMBUSH_PER_TILE ** tiles(num(od.PortalColumn, 8)));
+    for (const s of spawns) add(s.ZombieTypeName, 1, "portal", depthFactor(num(od.PortalColumn, 6)), 0, [num(od.PortalColumn, 6)]);
     wave.events.push("portal");
   } else if (c === "DinoWaveActionProps") {
     const d = low(od.DinoType);

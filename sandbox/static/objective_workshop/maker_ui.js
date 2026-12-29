@@ -5,7 +5,8 @@ import { KIND } from "./kinds.js";
 import { addObjective, clone, low } from "./level.js";
 import { describe } from "./doctor.js";
 
-import { applyIdea, ideasFor, modSamples, objectiveEvidence } from "./ideas.mjs";
+import { cardOf, linesOf } from "./ideas.mjs";
+import { CHALLENGES, challengeOf, factsOfModel, playable, readChallenge } from "./challenges.mjs";
 import { latestOnly, projectDraft, summarize } from "./maker_draft.mjs";
 import { castOf, design } from "./designer.mjs";
 import { makeContext } from "./threat.mjs";
@@ -31,7 +32,7 @@ const levelOf = (p) => (p < 35 ? "easy" : p < 60 ? "mid" : p < 85 ? "hard" : "in
 
 export function resetMaker() {
   reviewGate.invalidate();
-  m = { step: 0, world: null, night: false, length: "mid", percentile: 48, theme: "", debut:-1, supportLimit:-1, themeShare:"balanced", supports:[], exclude: [], seed: 1 + Math.floor(Math.random() * 1e6), design: null, error: "", edits: {}, wave: 0, source: null, draft: null, review: null, reviewError: "", ideaRoll: 0, ideaRequest:0, ideaLoading:false, sampledSource:null, plan: [], style: "normal", bank: "chooser", preset: [], belt: [], mowers: true, sunFalls: true, lawn: true, events: true, goal: -1, ideas: [], name: "", named: false };
+  m = { step: 0, world: null, night: false, length: "mid", percentile: 48, theme: "", debut:-1, supportLimit:-1, themeShare:"balanced", supports:[], exclude: [], seed: 1 + Math.floor(Math.random() * 1e6), design: null, error: "", edits: {}, wave: 0, source: null, draft: null, review: null, reviewError: "", ideaRoll: 0, challenge: "", plan: [], style: "normal", bank: "chooser", preset: [], belt: [], mowers: true, sunFalls: true, lawn: true, events: true, goal: -1, ideas: [], name: "", named: false };
   context();
 }
 
@@ -70,13 +71,18 @@ function redesign() {
   const c = context();
   if (!c || !m.world) return;
   try {
-    const o = options(), len = byId(LENGTHS, m.length);
-    const made = design(c, { group: m.world.g, pool: poolOf(m.world), stage: o.stage, mower: o.mower, mowers: o.mowers, sunFalls: o.sunFalls, sun: o.sun, name: o.name, waves: len.waves, flag: len.flag, percentile: m.percentile, theme: m.theme || null, debut:m.debut, supportLimit:m.supportLimit<0?undefined:m.supportLimit, themeShare:m.themeShare, supports:m.supports, exclude: m.exclude, events: m.events, lawn: m.lawn, mode: m.style, belt: m.belt, preset: o.preset, seed: m.seed }, k.catalog());
-    m.design = made;
+    const cast = castOf(c, m.world.g, poolOf(m.world), m.exclude);
+    if (m.challenge && !playable(challengeOf(m.challenge), cast, terms())) m.challenge = "";
+    m.design = designWith(m.challenge);
     applyEdits();
   } catch (e) {
     m.error = String((e && e.message) || e);
   }
+}
+/** the level for the choices on screen, its waves shaped by a challenge ("" = none) */
+function designWith(challenge) {
+  const o = options(), len = byId(LENGTHS, m.length);
+  return design(context(), { challenge, group: m.world.g, pool: poolOf(m.world), stage: o.stage, mower: o.mower, mowers: o.mowers, sunFalls: o.sunFalls, sun: o.sun, name: o.name, waves: len.waves, flag: len.flag, percentile: m.percentile, theme: m.theme || null, debut:m.debut, supportLimit:m.supportLimit<0?undefined:m.supportLimit, themeShare:m.themeShare, supports:m.supports, exclude: m.exclude, events: m.events, lawn: m.lawn, mode: m.style, belt: m.belt, preset: o.preset, seed: m.seed }, k.catalog());
 }
 function choose(w) {
   if (m.world?.g !== w.g) { m.edits = {}; m.wave = 0; }
@@ -99,24 +105,49 @@ function options() {
 function applyEdits() {
   reviewGate.invalidate();
   m.source = m.review = null;
-  m.ideaLoading=false; m.ideaRequest++;
   m.ideas = [];
   m.goal = -1;
   m.reviewError = "";
-  const allowed = new Set(poolOf(m.world).filter((id) => !m.exclude.includes(id)));
-  m.draft = projectDraft(context(), m.design, m.edits, allowed);
+  m.draft = draftOf(m.design);
   m.plan = m.draft.plan;
   m.wave = Math.min(m.wave, m.plan.length - 1);
 }
-const ctxOf = (st) => ({ ...k.ctxFor(st), noSun: m.style !== "normal", exclude: m.exclude, makerGroup: m.world.g, percentile:m.percentile });
-function roll(st, samples=[]) { m.ideas=ideasFor(ctxOf(st),samples,m.ideaRoll++); }
-async function otherIdeas() {
-  const session=m, source=m.source, request=++m.ideaRequest;
-  m.ideaLoading=true; k.render();
-  const samples=await modSamples(source.meta?.stage||options().stage);
-  if(m!==session || m.source!==source || m.step!==2 || m.ideaRequest!==request)return;
-  m.ideaLoading=false; roll(source,samples);m.goal=-1;review();k.render();
+const terms = () => ({ mode: m.style, theme: m.theme, waves: byId(LENGTHS, m.length).waves, flag: byId(LENGTHS, m.length).flag });
+function draftOf(made) {
+  const allowed = new Set(poolOf(m.world).filter((id) => !m.exclude.includes(id)));
+  return projectDraft(context(), made, m.edits, allowed);
 }
+/** a challenge read from the waves as they are now, hand edits included; null when it no longer bites */
+const readWith = (id, draft) => readChallenge(challengeOf(id), factsOfModel(context(), draft.report.model, { hard: m.percentile / 100, noSun: m.style !== "normal" }), k.zName);
+const readNow = () => (m.challenge && m.draft ? readWith(m.challenge, m.draft) : null);
+/** up to three challenges, each with a level of its own; the chosen one stays first */
+function roll() {
+  const cast = castOf(context(), m.world.g, poolOf(m.world), m.exclude);
+  const ids = CHALLENGES.filter((ch) => ch.id !== m.challenge && playable(ch, cast, terms())).map((ch) => ch.id);
+  const from = ids.length ? (m.seed + m.ideaRoll * 2) % ids.length : 0;
+  m.ideas = [];
+  for (const id of [m.challenge, ...ids.slice(from), ...ids.slice(0, from)].filter(Boolean)) {
+    if (m.ideas.length >= 3) break;
+    try {
+      const made = id === m.challenge ? m.design : designWith(id), draft = id === m.challenge ? m.draft : draftOf(made), hit = readWith(id, draft);
+      // some worlds have no walkers tough enough for a hard level with this few bodies
+      if (hit && (id === m.challenge || Math.abs(made.percentile - m.percentile) <= 12)) m.ideas.push({ ...cardOf(hit), design: made, draft });
+    } catch (_) { /* this challenge has no level with these choices */ }
+  }
+  m.goal = m.ideas.findIndex((it) => it.id === m.challenge);
+}
+/** the picked card brings its own waves */
+function take(i) {
+  const it = m.ideas[i];
+  m.challenge = it ? it.id : "";
+  m.design = it ? it.design : designWith("");
+  m.draft = it ? it.draft : draftOf(m.design);
+  m.plan = m.draft.plan;
+  m.wave = Math.min(m.wave, m.plan.length - 1);
+  m.source = m.review = null;
+  m.goal = i;
+}
+function otherIdeas() { m.ideaRoll++; roll(); review(); k.render(); }
 
 /** Import the real generated file, apply the selected goal to a private copy, then compile
  * that exact editor state. Late server responses must not publish an obsolete preview. */
@@ -125,22 +156,15 @@ function review() {
   if (!design) return;
   m.review = null;
   m.reviewError = "";
-  const o = options(), source = m.source;
+  if (!m.ideas.length) roll();
+  const source = m.source;
   return reviewGate.run(async () => {
     const imported = source || (await post("/api/levels/import_raw", { levelJson: design.level })).state;
     if (m !== session || m.draft !== design || m.step !== 2) return null;
     m.source = imported;
-    if (!m.ideas.length) roll(imported);
-    if(m.sampledSource!==imported) {
-      m.sampledSource=imported;
-      modSamples(imported.meta?.stage||o.stage).then(samples=>{
-        if(m!==session||m.source!==imported||m.step!==2||m.goal>=0||m.ideaLoading||!samples.length)return;
-        m.ideas=ideasFor(ctxOf(imported),samples);k.render();
-      });
-    }
     const idea = m.ideas[m.goal];
     const st = clone(imported);
-    if (idea) applyIdea(ctxOf(st),idea,st);
+    if (idea) for (const d of clone(idea.drafts)) addObjective(st, d);
     const result = await post("/api/levels/compile", { state: st });
     if (result.validation?.errors?.length) throw Error(result.validation.errors.join("; "));
     const report = analyze(context(), result.levelJson);
@@ -160,7 +184,9 @@ export function surprise() {
   m.length = any(["short", "mid", "mid", "long"]);
   choose(any(all));
   if (!m.design) { m.step = 1; return; }
-  m.goal = 0;
+  const cast = castOf(context(), m.world.g, poolOf(m.world));
+  const fits = CHALLENGES.filter((ch) => playable(ch, cast, terms()));
+  if (fits.length) { m.challenge = any(fits).id; redesign(); }
   m.step = 2;
   review();
 }
@@ -337,6 +363,10 @@ function zombiePage() {
       el("div", { class: "obw-quick" }, TARGETS.map(([p, name]) => btn(P(name), set("percentile", p), m.percentile === p ? "on" : "", { "data-pct": p }))),
       el("div", { class: "obw-slider" }, el("input", { type: "range", min: 3, max: 98, value: m.percentile, "data-id": "m-pct", oninput: (e) => { e.target.nextSibling.textContent = `${e.target.value}%`; }, onchange: (e) => set("percentile", Number(e.target.value))() }), el("b", {}, `${m.percentile}%`)),
       el("div", { class: "obw-dim" }, measured())),
+    row(L("Thử thách", "Challenge"),
+      el("div", { class: "obw-quick" }, btn(L("Không có", "None"), set("challenge", ""), m.challenge ? "" : "on", { "data-challenge": "" }),
+        CHALLENGES.filter((ch) => playable(ch, castOf(c, w.g, poolOf(w), m.exclude), terms())).map((ch) => btn(P(ch.title), set("challenge", ch.id), m.challenge === ch.id ? "on" : "", { "data-challenge": ch.id }))),
+      el("div", { class: "obw-dim" }, m.challenge ? P((readNow() || { sum: ["Với lựa chọn này thử thách chưa đủ ép người chơi. Đổi độ dài, độ khó hoặc bấm Xếp lại.", "With these choices the challenge does not press the player yet. Change length or difficulty, or shuffle."] }).sum) : L("Chọn thử thách trước, các đợt sẽ được xếp để phục vụ nó.", "Pick the challenge first; the waves are built to serve it."))),
     row(L("Dài bao nhiêu", "Length"), el("div", { class: "obw-quick" }, LENGTHS.map((x) => btn(P(x.name), set("length", x.id), m.length === x.id ? "on" : "", { "data-len": x.id })))),
     row(L("Zombie chủ đạo", "Signature zombie"),
       el("div", { class: "obw-tiles low" },
@@ -391,22 +421,22 @@ function zombiePage() {
 function goalPage() {
   const { el, btn } = k;
   const o = options();
-  if (!m.source) return el("p", { class: "obw-lead" }, m.reviewError || L("Đang đọc màn vừa dựng…", "Reading the generated level…"), m.reviewError ? btn(L("Thử lại", "Retry"), () => review()) : null);
-  const ctx = ctxOf(m.source);
+  if (!m.source && !m.ideas.length) return el("p", { class: "obw-lead" }, m.reviewError || L("Đang đọc màn vừa dựng…", "Reading the generated level…"), m.reviewError ? btn(L("Thử lại", "Retry"), () => review()) : null);
   const finalPlan = m.review?.plan || [];
   const nm = k.names();
-  const pick = (i) => () => { m.goal = i; review(); k.render(); };
+  const pick = (i) => () => { take(i); review(); k.render(); };
   const lv = { name: m.review?.report.tier || tierOf(m.percentile) };
   const open = k.state();
   const dirty = ((open.waves || []).length || (open.meta || {}).stage) ? L("Màn đang mở sẽ được thay bằng màn này. Bấm ↶ là có lại.", "This replaces the open level. ↶ brings it back.") : L("Không ưng thì bấm ↶ là quay lại như cũ.", "Press ↶ to go back if you don't like it.");
   return el("div", {},
     el("div", { class: "obw-param" }, el("div", { class: "obw-param-l" }, L("Tên màn", "Level name")), el("input", { type: "text", class: "obw-search", style: "margin:0", maxlength: 60, value: m.name, "data-id": "m-name", oninput: (e) => { m.name = e.target.value; m.named = true; } })),
-    el("div", { class: "obw-sub" }, el("b", {}, L("Muốn thêm thử thách gì?", "Add a challenge?")), " ", btn([gameIcon("ideas"), L("Ý tưởng khác", "Other ideas")], otherIdeas, "sm", { "data-id": "m-roll" })),
+    el("div", { class: "obw-sub" }, el("b", {}, L("Màn này thử thách điều gì?", "What does this level challenge?")), " ", btn([gameIcon("ideas"), L("Ý tưởng khác", "Other ideas")], otherIdeas, "sm", { "data-id": "m-roll" })),
     el("div", { class: "obw-recs" },
-      el("button", { type: "button", class: `obw-idea pick ${m.goal < 0 ? "on" : ""}`, "data-goal": -1, onclick: pick(-1) }, el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon("house")), el("b", {}, L("Chỉ cần sống sót", "Just survive"))), el("div", {}, L("Hạ hết zombie là thắng, như màn thường.", "Defeat every zombie to win, like a normal level."))),
+      el("button", { type: "button", class: `obw-idea pick ${m.goal < 0 ? "on" : ""}`, "data-goal": -1, onclick: pick(-1) }, el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon("house")), el("b", {}, L("Chỉ cần sống sót", "Just survive"))), el("div", {}, L("Hạ hết zombie là thắng, như màn thường. Các đợt xếp theo nhịp thường.", "Defeat every zombie to win, like a normal level. The waves follow the usual rhythm."))),
       m.ideas.map((it, i) => el("button", { type: "button", class: `obw-idea pick ${m.goal === i ? "on" : ""}`, "data-goal": i, onclick: pick(i) },
-        el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon(it.icon)), el("b", {}, it.title)), el("p",{class:"obw-dim"},it.note), it.drafts.map((d) => el("div", {class:"obw-contract-rule"}, gameIcon(KIND[d.kind].icon), " ", describe(d, nm), el("small",{},KIND[d.kind].type==="limit"?L("THUA NGAY nếu phạm","LOSE if broken"):L("Phải đạt khi hết màn","Required at level end")),el("small",{},objectiveEvidence(ctx,d))))))),
-    m.ideaLoading ? el("p",{},L("Đang tìm bộ mục tiêu thật của mod…","Looking for real mod objective sets…")) : null,
+        el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon(it.icon)), el("b", {}, it.title)), linesOf(it).map(([label, text]) => el("p", { class: "obw-dim" }, el("b", {}, label, ": "), text)), it.drafts.map((d) => el("div", {class:"obw-contract-rule"}, gameIcon(KIND[d.kind].icon), " ", describe(d, nm), el("small",{},KIND[d.kind].type==="limit"?L("THUA NGAY nếu phạm","LOSE if broken"):L("Phải đạt khi hết màn","Required at level end"))))))),
+    el("p", { class: "obw-dim" }, L("Chọn thẻ nào thì các đợt được xếp lại quanh thử thách đó. Độ khó ước tính chỉ tính zombie, thử thách làm màn khó hơn con số này.", "Picking a card rebuilds the waves around that challenge. The estimate only weighs the zombies; the challenge makes the level harder than it says.")),
+    m.challenge && m.goal < 0 ? el("p", { class: "obw-have warn" }, L("Các đợt bạn sửa tay làm thử thách đã chọn mất tác dụng, nên mục tiêu của nó không được gắn. Khôi phục các đợt đó hoặc chọn thẻ khác.", "Your wave edits took the bite out of the chosen challenge, so its goal is not added. Reset those waves or pick another card.")) : null,
     el("div", { class: "obw-sub" }, L("Màn sẽ có:", "The level will have:")),
     el("ul", { class: "obw-adds" },
       el("li", {}, L(`${P(m.world.name)}${m.night && (m.world.night || m.world.dark) ? ", ban đêm" : ""}, độ khó ${P(lv.name).toLowerCase()}`, `${P(m.world.name)}${m.night && (m.world.night || m.world.dark) ? " at night" : ""}, ${P(lv.name).toLowerCase()}`)),

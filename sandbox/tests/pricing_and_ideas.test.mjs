@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { groupCost, levelFacts, rolesOf, suggestCost } from "../static/objective_workshop/pricing.mjs";
-import { applyIdea, ideasFor, mechanicsOf, validateIdea } from "../static/objective_workshop/ideas.mjs";
+import { applyIdea, ideasFor, linesOf, validateIdea } from "../static/objective_workshop/ideas.mjs";
+import { CHALLENGES, herdDinos, playable } from "../static/objective_workshop/challenges.mjs";
+import { design } from "../static/objective_workshop/designer.mjs";
+import { makeContext } from "../static/objective_workshop/threat.mjs";
 import { levelStats, listObjectives, makeIndex } from "../static/objective_workshop/level.js";
 
 const Z = (id, zombieClass, hp, wavePointCost, extra = {}) => ({ id, typeName: id, name: id, zombieClass, hp, speed: 0.18, eatDps: 100, wavePointCost, armors: [], obb: { props: { objdata: { Hitpoints: hp, Speed: 0.18, EatDPS: 100, WavePointCost: wavePointCost, ...extra } } } });
@@ -50,38 +53,88 @@ test("a group is worth more than its parts only when its zombies help each other
   assert.ok(rolesOf(octo).has("disable") && rolesOf(garg).has("tank"));
 });
 
-const catalog = { zombies: [basic, garg, octo, healer, imp], gridItems: [{ id: "gravestone_egypt", gridClass: "GridItemGravestone" }], plants: [] };
-function level(zombies, { mode = "chooser", graves = 0, mowers = "M", waves = 12 } = {}) {
-  const st = { meta: { stage: "EgyptStage", mowers }, seedBank: { mode }, challenges: { extraObjectives: [] }, lawn: { plants: [], gridItems: Array.from({ length: graves }, (_, i) => ({ id: "gravestone_egypt", col: 5, row: i % 5 })) },
-    waves: Array.from({ length: waves }, () => ({ actions: [{ objclass: "SpawnZombiesJitteredWaveActionProps", zombies: zombies.map(([id, count]) => ({ id, count })) }] })) };
-  const idx = makeIndex(st, catalog);
-  return { idx, state: st, stats: levelStats(st, catalog, idx), zName: (x) => x, gName: (x) => x, percentile: 50 };
+const Zr = (id, cls, hp, cost, speed = 0.18) => ({ ...Z(id, cls, hp, cost), speed, obb: { props: { objdata: { Hitpoints: hp, Speed: speed, EatDPS: 100, WavePointCost: cost } } } });
+const pool = [Zr("mummy", "ZombieBasic", 190, 100), Zr("mummy_armor1", "ZombieBasic", 560, 200), Zr("mummy_armor2", "ZombieBasic", 1290, 400), Zr("mummy_armor4", "ZombieBasic", 2400, 700),
+  Zr("wizard", "ZombieDarkWizard", 500, 400), Zr("runner", "ZombieRunner", 300, 250, 0.4), Zr("egypt_gargantuar", "ZombieGargantuar", 3600, 1500)];
+const world = { zombies: pool, gridItems: [], plants: [{ id: "sunflower" }], levelModules: [{ id: "EgyptMowers", objclass: "LawnMowerProperties" }] };
+const ctx = makeContext({ catalog: world });
+const make = (challenge, extra = {}) => design(ctx, { group: "Ancient Egypt", pool: pool.map((z) => z.id), stage: "EgyptStage", mower: "EgyptMowers", waves: 12, flag: 6, percentile: 60, seed: 5, lawn: false, challenge, ...extra }, world);
+const bodies = (d) => d.report.model.waves.map((w) => w.spawns.filter((s) => s.via !== "grid").reduce((a, s) => a + s.count, 0));
+const mods = (d) => JSON.stringify(d.level.objects[0].objdata.Modules);
+
+const quickOf = (d) => d.report.model.waves.map((w) => w.spawns.filter((s) => s.info.id !== "egypt_gargantuar").reduce((a, s) => a + s.count, 0));
+const four = (n, i) => n[i] + n[i + 1] + n[i + 2] + n[i + 3];
+test("herd is built like S-16: the crowd of the first flag is the chance, the finale is bait full of Gargantuars", () => {
+  for (const seed of [1, 5, 9, 14]) {
+    const d = make("herd", { seed }), n = quickOf(d), all = bodies(d), goal = d.challenge.drafts[0].count, flag = 5;
+    assert.equal(d.challenge.drafts[0].kind, "combo");
+    assert.ok(Math.max(...n) <= goal * 0.8, `${goal} against ${n}`);
+    assert.equal(four(n, flag - 1), goal + 3);
+    for (let i = flag - 1; i <= flag + 2; i++) assert.equal(all[i], n[i], "no Gargantuar near the first flag");
+    for (let i = flag + 3; i + 4 <= n.length; i++) assert.ok(four(n, i) < goal);
+    assert.ok(four(n, 8) < goal && all.at(-1) > n.at(-1), "the last waves look crowded and fall short");
+    assert.ok(!mods(d).includes("Mowers"));
+    assert.equal(d.report.model.waves.reduce((a, w) => a + w.pf, 0), 0);
+    assert.equal(d.level.objects[0].objdata.SuppressPlantfoodPurchase, true);
+    assert.ok(d.report.model.waves.filter((w) => w.events.length).length >= 5, "the world has to break the herd up");
+  }
+  assert.throws(() => make("herd", { waves: 8, flag: 8 }), /challenge herd/);
+});
+test("in the marsh every herd wave brings dinosaurs, so few zombies are enough", () => {
+  for (const hard of [0.3, 0.8]) for (let i = 1; i < 14; i++) {
+    const pack = herdDinos(i, hard, () => 0.4);
+    assert.ok(pack.length >= 1 && pack.length <= 4 && pack.every((d) => d.DinoRow >= 0 && d.DinoRow <= 4));
+  }
+  assert.equal(herdDinos(3, 0.8, () => 0.4).length, 4);
+});
+test("every challenge shapes its own waves, and its number is read from them", () => {
+  const plain = JSON.stringify(make("").level);
+  const guard = make("guard");
+  assert.equal(guard.theme.id, "wizard");
+  const wizards = guard.report.model.waves.flatMap((w) => w.spawns).filter((s) => s.info.id === "wizard").reduce((a, s) => a + s.count, 0);
+  assert.ok(wizards >= guard.challenge.drafts[0].count * 2 || wizards >= 5);
+  const line = make("line");
+  assert.equal(line.theme.id, "runner");
+  assert.ok(line.report.model.waves.every((w) => w.spawns.every((s) => s.via === "walk" && s.info.id !== "egypt_gargantuar")));
+  const budget = make("budget"), hp = budget.report.table.map((w) => w.hp), all = hp.reduce((a, b) => a + b, 0);
+  assert.ok(hp.slice(8).reduce((a, b) => a + b, 0) > all / 2 && all / budget.challenge.drafts[0].count >= 8);
+  const shift = make("shift"), crushed = new Set();
+  for (const w of shift.report.model.waves) { const rows = w.spawns.filter((s) => s.via === "walk").map((s) => s.row); if (rows.length >= 3 && rows.every((r) => r === rows[0])) crushed.add(rows[0]); }
+  assert.ok(crushed.size >= 2);
+  for (const d of [guard, line, budget, shift]) assert.notEqual(JSON.stringify(d.level), plain);
+});
+test("a challenge the world cannot play is refused, never faked", () => {
+  assert.throws(() => make("guard", { exclude: ["wizard"] }), /no zombies for the challenge/);
+  assert.equal(CHALLENGES.find((c) => c.id === "budget") && playable(CHALLENGES.find((c) => c.id === "budget"), { themes: [] }, { mode: "conveyor" }), false);
+});
+
+function level(waves, { mode = "chooser", mowers = "M" } = {}) {
+  const st = { meta: { stage: "EgyptStage", mowers }, seedBank: { mode }, challenges: { extraObjectives: [] }, lawn: { plants: [], gridItems: [] },
+    waves: waves.map((zombies) => ({ actions: [{ objclass: "SpawnZombiesJitteredWaveActionProps", zombies: Object.entries(zombies).map(([id, count]) => ({ id, count })) }] })) };
+  const idx = makeIndex(st, world);
+  return { idx, state: st, stats: levelStats(st, world, idx), zName: (x) => x, gName: (x) => x, percentile: 50 };
 }
-test("the first idea answers what the zombies of the level do", () => {
-  const first = (z) => ideasFor(level([["tutorial", 3], [z, 2]]))[0];
-  for (const z of ["beach_octopus", "healer"]) {
-    const it = first(z);
-    assert.deepEqual(it.drafts[0].targets, [z]);
-    assert.ok(it.note.includes(z) && it.drafts.length === 2);
-  }
-  assert.equal(ideasFor(level([["tutorial_imp", 9]]))[0].drafts[0].kind, "combo");
-  assert.ok(mechanicsOf(level([["tutorial", 3]])).size === 0);
+const kindsOf = (c) => ideasFor(c).flatMap((it) => it.drafts.map((d) => d.kind));
+test("an open level only gets goals that bite; an easy one gets none", () => {
+  assert.deepEqual(ideasFor(level(Array(8).fill({ mummy: 2 }))), []);
+  assert.ok(!kindsOf(level([...Array(9).fill({ mummy: 3 }), { mummy: 30 }])).includes("combo"), "one big wave reaches the goal by itself");
+  // the waves of SECRET16.json: [ordinary zombies, Gargantuars]
+  const s16Waves = [[2], [2], [3], [3], [4], [4], [15], [5], [4], [3, 1], [3, 1], [5], [2, 2], [14, 3]];
+  const s16With = (id) => level(s16Waves.map(([a, g]) => ({ [id]: a, ...(g ? { egypt_gargantuar: g } : {}) })));
+  const s16 = s16With("mummy_armor2");
+  assert.ok(!ideasFor(s16With("mummy")).some((x) => x.id === "herd"), "thin zombies fall fast enough to make the herd by themselves");
+  const it = ideasFor(s16).find((x) => x.id === "herd");
+  assert.equal(it.drafts[0].count, 25, "the number of S-16 itself, read from its first flag");
+  assert.match(it.sum[1], /Waves 6-9 add up to 28/);
+  assert.ok(!ideasFor(s16).some((x) => x.drafts.some((d) => d.kind === "defeat")));
 });
-test("three cards start with three different goals, all fit the level and none changes its waves", () => {
-  for (const zombies of [[["tutorial", 6]], [["tutorial", 4], ["tutorial_gargantuar", 1]], [["beach_octopus", 1], ["tutorial_imp", 5]]]) for (let roll = 0; roll < 5; roll++) {
-    const c = level(zombies, { graves: roll }), ideas = ideasFor(c, [], roll);
-    assert.equal(ideas.length, 3);
-    assert.ok(new Set(ideas.map((i) => i.drafts[0].kind)).size >= 2);
-    for (const it of ideas) {
-      assert.ok(it.title && it.note && validateIdea(c, it), it.id);
-      const copy = level(zombies, { graves: roll }), before = JSON.stringify(copy.state.waves);
-      applyIdea(copy, it, copy.state);
-      assert.equal(JSON.stringify(copy.state.waves), before);
-      assert.equal(listObjectives(copy.state).length, it.drafts.length);
-    }
-  }
-});
-test("no sun goals on a conveyor level, no mower goal without mowers", () => {
-  const c = level([["tutorial", 4], ["tutorial_gargantuar", 1]], { mode: "conveyor", mowers: "" });
-  for (let roll = 0; roll < 8; roll++) for (const it of ideasFor(c, [], roll)) for (const d of it.drafts) assert.ok(!/^sun|saveMowers/.test(d.kind), d.kind);
+test("applying an idea leaves the waves alone and is refused twice; no sun goals on a conveyor", () => {
+  const c = level([...Array(8).fill({ mummy: 2, wizard: 1 }), { mummy_armor2: 12 }, { mummy_armor2: 16, egypt_gargantuar: 2 }]), before = JSON.stringify(c.state.waves), ideas = ideasFor(c);
+  assert.ok(ideas.length && ideas.every((it) => validateIdea(c, it) && linesOf(it).length >= 2));
+  applyIdea(c, ideas[0]);
+  assert.equal(JSON.stringify(c.state.waves), before);
+  assert.equal(listObjectives(c.state).length, ideas[0].drafts.length);
+  assert.equal(validateIdea(c, ideas[0]), false);
+  const belt = level([...Array(8).fill({ mummy: 2 }), { mummy_armor2: 30 }], { mode: "conveyor" });
+  assert.ok(!kindsOf(belt).some((k) => /^sun/.test(k)));
 });

@@ -12,6 +12,7 @@ import { DATA } from "./difficulty_data.mjs";
 import { analyzeModel, rawAt, GENERIC, waveTable, metricsOf, modifiersOf, factorOf, baseOf } from "./difficulty.mjs";
 import { depthFactor, landingProfile, low, readLevel, zombieInfo } from "./threat.mjs";
 import { NOT_ALONE, skeleton } from "./maker.js";
+import { challengeOf, factsOfModel, herdDinos, herdPlan, lanesFor, leadsFor, playable, pressure, readChallenge, rolesFor } from "./challenges.mjs";
 
 /* group of solstice_codenames.json -> world of the calibration.  Front lawn and holiday worlds borrow modern day. */
 export const WORLD_KEY = {
@@ -71,7 +72,7 @@ export function castOf(ctx, group, pool = null, exclude = null) {
     const info = zombieInfo(ctx, model, id);
     const use = usage.get(low(id));
     if (!info.known || info.harmless || !(info.points > 0) || (use && use.walk < 0.4)) continue;
-    all.push({ id, name: info.name, family: info.family, points: info.points, levels: use ? use.levels : 0 });
+    all.push({ id, name: info.name, family: info.family, points: info.points, hp: info.hp, levels: use ? use.levels : 0, roles: rolesFor(ctx.zombies.get(low(id))) });
   }
   const often = Math.max(2, Math.round((data.levels || 30) * 0.12));
   const basicsAll = all.filter((z) => z.family === "basic" || z.family === "armor");
@@ -278,7 +279,15 @@ function prepare(ctx, o) {
   if (!theme && o.theme && o.theme !== "none") {
     throw new Error("Unavailable signature zombie: " + o.theme);
   }
-  if (!theme && o.theme !== "none") theme = pickWeighted(rng, cast.themes, z => themeWeight(z,hard)/cast.themes.filter(t=>t.family===z.family).length) || null;
+  const ch = challengeOf(o.challenge);
+  if (ch && !playable(ch, cast, { mode: o.mode, theme: o.theme, waves: o.waves, flag: o.flag })) throw new Error("This world has no zombies for the challenge " + ch.id);
+  // the challenge picks its own signature; Gargantuars throw Imps over a flower line, so that one goes without
+  if (ch && ch.lead && !theme) theme = pickWeighted(rng, leadsFor(ch, cast), (z) => 1 + (z.levels || 0) + (z.signature || 0) * 2);
+  if (ch && ch.net.includes("garg")) cast.garg = null;
+  // the herd counts bodies: nobody walks in alone, a chosen Gargantuar takes the place of the world's own
+  const herd = Boolean(ch && ch.id === "herd");
+  if (herd && theme && theme.family === "gargantuar") { cast.garg = theme; theme = null; }
+  if (!theme && !herd && o.theme !== "none") theme = pickWeighted(rng, cast.themes, z => themeWeight(z,hard)/cast.themes.filter(t=>t.family===z.family).length) || null;
   const waves = rhythm(rng, o.waves, o.flag);
   const segments = waves[waves.length - 1].seg + 1;
   // the signature walks in alone on an early calm wave; an expensive one waits for the first big wave
@@ -292,7 +301,7 @@ function prepare(ctx, o) {
   }
   const supportPool = cast.themes.filter(z=>(!theme||z.family!==theme.family)&&z.family!=="gargantuar"&&((o.supports||[]).includes(z.id)||z.points<=Math.max(6,theme?.points||6)));
   const supports = [];
-  const wanted = Number.isInteger(o.supportLimit)?clamp(o.supportLimit,0,3):hard < 0.3 ? 1 : hard < 0.75 ? 2 : 3;
+  const wanted = herd ? 0 : Number.isInteger(o.supportLimit)?clamp(o.supportLimit,0,3):hard < 0.3 ? 1 : hard < 0.75 ? 2 : 3;
   const left = [...supportPool];
   while (supports.length < wanted && left.length) {
     const requested=(o.supports||[]).find(id=>left.some(z=>z.id===id));
@@ -333,7 +342,8 @@ function prepare(ctx, o) {
     (!fixed[k] || allowedCarrier(fixed[k])) && (k !== "portal" || portals.length) && (k !== "necromancy" || o.lawn !== false));
   const taken = new Set([themeIntro, ...supportIntro]);
   const spots = (seg) => waves.map((w, i) => (w.seg === seg && (w.role === "build" || w.role === "big") && !taken.has(i) && i > Math.max(1, themeIntro) ? i : -1)).filter((i) => i >= 0);
-  if (o.events !== false) {
+  if (ch && ch.net.includes("events")) { /* walkers only: an ambush past the line would lose the level by itself */ }
+  else if (o.events !== false) {
     for (let seg = 0; seg < segments; seg++) {
       const here = spots(seg);
       if (here.length && kinds.length) put(here[Math.floor(rng() * here.length)], kinds[seg % kinds.length]);
@@ -347,6 +357,13 @@ function prepare(ctx, o) {
     if (cast.key === "beach") flags.forEach((i) => { put(i, "tide"); const next = i + 1; if (next < waves.length) put(next, "tide"); });
     if (cast.key === "dark" && flags.length > 1) put(flags[0] + 1, "graves");
     if (cast.key === "eighties") waves.forEach((w, i) => { if (i === 0 || w.seg !== waves[i - 1].seg || i === themeIntro) put(i, "jam"); });
+  }
+
+  // herding: the world drops or drags zombies past the wall on every second wave, like the dinosaurs of S-16
+  if (herd && o.events !== false) {
+    events.clear();
+    const pull = cast.key === "dino" ? "dino" : kinds.find((k) => k !== "portal" && k !== "necromancy");
+    if (pull) for (let i = 1; i < waves.length; i += pull === "dino" ? 1 : 2) if (i !== themeIntro) put(i, pull);
   }
 
   // No special can arrive via a fixed carrier or portal before its announced walking debut.
@@ -368,16 +385,54 @@ function prepare(ctx, o) {
   for (const i of shuffled(rng, extra)) { if (pf.size >= total) break; give(i); }
   for (let i = 3; i < waves.length && pf.size < total; i += 4) give(i);
 
+  if (ch && ch.net.includes("pf")) pf.clear();
+  if (ch && ch.net.includes("halfpf")) [...pf.keys()].sort((a, b) => a - b).forEach((i, k) => { if (k % 2) pf.delete(i); });
+
   const lawn = o.lawn === false ? { modules: [], graves: [], note: [] } : lawnFor(ctx, cast.key, rng, hard, theme, cast);
-  return { o, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, showcase, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
+  // nobody may already stand past the flower line
+  if (ch && ch.id === "line") lawn.modules = lawn.modules.filter((m) => m.alias !== "Frozen");
+  return { o, ch, bodies: ch && ch.id === "herd" ? herdPlan(waves, hard) : null, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, showcase, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
 }
 
 /** share of a wave's budget the signature takes, by role */
 const SHARE = { build: 0.3, big: 0.35, flag: 0.35, finale: 0.45 };
 const oThemeShare=v=>v==="featured"?1.25:v==="accent"?0.65:1;
 
+/** a wave with exactly `bodies` zombies: the cheapest walkers, then tougher ones while the budget lasts */
+function crowd(p, i, bodies, budget, tune) {
+  const { cast, theme, waves, themeIntro } = p, picks = new Map();
+  let room = budget, left = bodies;
+  const add = (z, n) => { picks.set(z, (picks.get(z) || 0) + n); room -= z.points * n; left -= n; };
+  if (theme && i > themeIntro && (waves[i].role === "flag" || waves[i].role === "finale")) add(theme, Math.min(left, 2));
+  // walkers have to fall fast: the toughest armour of a world is a Gargantuar in all but name
+  const soft = cast.heavy.filter((z) => !z.roles.has("tank")), ladder = soft.length ? soft : cast.basics;
+  // the head counts are the puzzle and stay put; the difficulty search (tune 0..1) moves health and Gargantuars instead
+  const slow = p.bodies[i].slow ? Math.max(1, Math.round(p.bodies[i].slow * (0.4 + tune * 1.8))) : 0;
+  if (cast.garg && slow) { const keep = left; add(cast.garg, slow); left = keep; }
+  if (p.bodies[i].hp && left > 0) {
+    // the crowd is made of armour: thin zombies would call the next waves early and pile up by themselves
+    const want = p.bodies[i].hp * (0.8 + tune * 0.6), by = [...ladder].sort((a, b) => a.hp - b.hp || a.points - b.points), n = left;
+    const hi = by.find((z) => z.hp >= want) || by.at(-1), lo = [...by].reverse().find((z) => z.hp <= want) || by[0];
+    const strong = hi.hp > lo.hp ? clamp(Math.round((n * (want - lo.hp)) / (hi.hp - lo.hp)), 0, n) : n;
+    if (strong) add(hi, strong);
+    if (n > strong) add(lo, n - strong);
+    return picks;
+  }
+  if (left > 0) add(ladder[0], left);
+  for (let guard = 0; guard < 200; guard++) {
+    const from = ladder.find((z) => picks.get(z) > 0);
+    const to = from && ladder.find((z) => z.points > from.points && z.points - from.points <= room);
+    if (!to) break;
+    picks.set(from, picks.get(from) - 1);
+    if (!picks.get(from)) picks.delete(from);
+    picks.set(to, (picks.get(to) || 0) + 1);
+    room -= to.points - from.points;
+  }
+  return picks;
+}
+
 /** zombies of one wave (+ the ones an event brings), for a budget in threat points */
-function compose(p, i, budget, rng, boost, previousTheme=0) {
+function compose(p, i, budget, rng, boost, previousTheme=0, brought=0, tune=0) {
   const { cast, theme, supports, supportIntro, themeIntro, waves, hard } = p;
   const w = waves[i];
   const tough = clamp((hard - 0.6) / 0.35, 0, 1);
@@ -390,6 +445,13 @@ function compose(p, i, budget, rng, boost, previousTheme=0) {
   if (i === themeIntro && theme) {
     add(theme, 1);
     return picks;
+  } else if (p.bodies && !supportIntro.includes(i)) {
+    return crowd(p, i, Math.max(1, p.bodies[i].quick - brought), budget, tune);
+  } else if (p.ch && p.ch.lead && theme && i > themeIntro && w.role !== "rest") {
+    // the challenge is about this zombie: some in every wave, more and more of them, always with company
+    const calm = Math.min(1, 12 / waves.length); // long levels: about as many in total, spread thinner
+    const most = Math.max(1, Math.round((w.role === "finale" ? 6 : w.role === "flag" ? 5 : w.role === "big" ? 4 : 1 + (2 * i) / waves.length) * (p.ch.id === "guard" ? calm : 1)));
+    add(theme, clamp(Math.floor((budget * 0.55) / theme.points), 1, most));
   } else if (theme && i > themeIntro && themeIntro >= 0 && special) {
     const heavy = theme.family === "gargantuar" || theme.points > 8;
     if (!heavy || w.role !== "build" || i===p.showcase) {
@@ -453,7 +515,7 @@ function compose(p, i, budget, rng, boost, previousTheme=0) {
   return picks;
 }
 
-const zombieRefs = (picks) => [...picks].flatMap(([z, n]) => Array.from({ length: n }, () => ({ Type: rtidOf(z.id, "ZombieTypes") })));
+const zombieRefs = (picks, lanes = null) => [...picks].flatMap(([z, n]) => Array.from({ length: n }, () => ({ Type: rtidOf(z.id, "ZombieTypes") }))).map((z, k) => (lanes ? { ...z, Row: lanes[k] } : z));
 
 /** the wave's event as a game action.  `brought` = zombies the event carries, taken from the budget */
 function eventAction(ctx, p, kind, i, budget, rng) {
@@ -528,11 +590,13 @@ function assemble(ctx, p, scale, boost, catalog) {
   const list = [];
   const plan = [];
   let themePeak=0;
+  const laneMemo = {};
   waves.forEach((w, i) => {
     const waveRng=rngOf(p.compSeed+104729*i);
     const end = flagAt.has(w.seg) ? flagAt.get(w.seg) : n - 1;
     const envelope = Math.max(0.6, curve[Math.round((end / Math.max(1, n - 1)) * (curve.length - 1))]);
     let budget = scale * envelope * flagRatio * w.v * (w.role === "finale" ? 1.15 : 1);
+    if (p.ch) budget *= pressure(p.ch.id, i, n);
     // the first waves ramp in gently even on a hard level
     if (i > 0 && i < 4) budget *= [0, 0.45, 0.65, 0.85][i];
     // the opening stays as small as the campaign's, a breather stays a breather
@@ -541,16 +605,35 @@ function assemble(ctx, p, scale, boost, catalog) {
     const kinds = events.get(i) || [];
     const carried = kinds.filter((k) => CARRIES.has(k));
     const share = carried.length ? Math.min(0.45, 0.35 * carried.length) : 0;
-    const picks = compose(p, i, budget * (1 - share), waveRng, boost,themePeak);
+    // zombies an event brings belong to the herd too, so they are counted before the walkers
+    const ready = new Map();
+    let brought = 0;
+    if (p.bodies) for (const k of carried) {
+      const a = eventAction(ctx, p, k, i, p.cast.basics[0].points * 3, waveRng);
+      if (!a) continue;
+      ready.set(k, a);
+      // never more than the wave may hold, or a second crowd would grow after the first flag
+      const x = a.objdata, room = Math.max(1, p.bodies[i].quick - 1 - brought);
+      if (x.Zombies) x.Zombies.length = Math.min(room, x.Zombies.length);
+      for (const key of ["SpiderCount", "SwashbucklerCount", "ZombieCount"]) if (x[key] !== undefined) x[key] = Math.min(room, Number(x[key]));
+      brought += x.Zombies ? x.Zombies.length : Number(x.SpiderCount ?? x.SwashbucklerCount ?? x.ZombieCount ?? 0);
+    }
+    const picks = compose(p, i, budget * (1 - share), waveRng, boost,themePeak, brought, Math.log(scale) / Math.log(240));
     themePeak=Math.max(themePeak,[...picks].filter(([z])=>z.id===p.theme?.id).reduce((n,[,qty])=>n+qty,0));
     const refs = [];
-    const spawn = { aliases: [`Wave${i + 1}`], objclass: "SpawnZombiesJitteredWaveActionProps", objdata: { Zombies: zombieRefs(picks) } };
+    const spawn = { aliases: [`Wave${i + 1}`], objclass: "SpawnZombiesJitteredWaveActionProps", objdata: { Zombies: zombieRefs(picks, p.ch ? lanesFor(p.ch.id, i, picks, p.theme?.id, waveRng, laneMemo) : null) } };
     if (pf.get(i)) spawn.objdata.AdditionalPlantfood = pf.get(i);
     objects.push(spawn);
     refs.push(rtidOf(`Wave${i + 1}`, "CurrentLevel"));
     const made = [];
     kinds.forEach((kind, k) => {
-      const a = eventAction(ctx, p, kind, i, carried.length ? (budget * share) / carried.length : 0, waveRng);
+      const pack = p.bodies && kind === "dino" ? herdDinos(i, p.hard, waveRng) : null;
+      if (pack) {
+        pack.forEach((dino, j) => { const alias = `Wave${i + 1}Dino${j + 1}`; objects.push({ aliases: [alias], objclass: "DinoWaveActionProps", objdata: { ...dino, DinoWaveDuration: 3 } }); refs.push(rtidOf(alias, "CurrentLevel")); });
+        made.push(kind);
+        return;
+      }
+      const a = ready.get(kind) || eventAction(ctx, p, kind, i, carried.length ? Math.min((budget * share) / carried.length, Infinity) : 0, waveRng);
       if (!a) return;
       const alias = `Wave${i + 1}Event${k + 1}`;
       objects.push({ aliases: [alias], ...a });
@@ -562,8 +645,9 @@ function assemble(ctx, p, scale, boost, catalog) {
   });
 
   const last = o.percentile >= 85 ? "insane" : o.percentile >= 62 ? "hard" : o.percentile >= 35 ? "mid" : "easy";
-  const level = skeleton({ name: o.name, stage: o.stage, mower: o.mower, mowers: o.mowers, sunFalls: o.sunFalls, sun: o.sun, level: last, style: o.mode, belt: o.belt, preset: o.preset }, catalog);
+  const level = skeleton({ name: o.name, stage: o.stage, mower: o.mower, mowers: o.mowers && !(p.ch && p.ch.net.includes("mowers")), sunFalls: o.sunFalls, sun: o.sun, level: last, style: o.mode, belt: o.belt, preset: o.preset }, catalog);
   const def = level.objects[0].objdata;
+  if (p.ch && p.ch.net.includes("pf")) def.SuppressPlantfoodPurchase = true;
   def.Modules.push("RTID(NewWaves@CurrentLevel)");
   for (const m of p.lawn.modules) def.Modules.push(rtidOf(m.alias, "CurrentLevel"));
   level.objects.push(
@@ -591,11 +675,14 @@ export function design(ctx, o, catalog) {
   const target = rawAt(opts.percentile, DATA.raws);
   let best = null, p = null;
   // a random signature that cannot carry the asked difficulty is swapped for another one
-  for (let tries = 0; tries < (opts.theme ? 1 : 4); tries++) {
+  for (let tries = 0; tries < (opts.theme && !opts.challenge ? 1 : 4); tries++) {
     const plan = prepare(ctx, { ...opts, seed: opts.seed + tries * 7919 });
     const made = fit(ctx, plan, target, catalog);
-    if (!best || made.gap < best.gap) { best = made; p = plan; }
-    if (Math.abs(made.report.percentile - opts.percentile) <= 4) break;
+    // a challenge whose numbers do not bite on these waves is worth nothing, however close the difficulty is
+    if (plan.ch) made.challenge = readChallenge(plan.ch, factsOfModel(ctx, made.report.model, { hard: plan.hard, noSun: opts.mode !== "normal" }), (id) => (ctx.zombies.get(low(id)) || {}).name || id);
+    const better = !best || (Boolean(made.challenge) === Boolean(best.challenge) ? made.gap < best.gap : Boolean(made.challenge));
+    if (better) { best = made; p = plan; }
+    if (Math.abs(made.report.percentile - opts.percentile) <= 4 && (!plan.ch || made.challenge)) break;
   }
   return { ...best, theme: p.theme, supports: p.supports, supportIntro:p.supportIntro, themeIntro: p.themeIntro, percentile: best.report.percentile, notes: notesOf(p, best), seed: opts.seed, options: opts };
 }

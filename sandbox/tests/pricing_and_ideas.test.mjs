@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { groupCost, levelFacts, rolesOf, suggestCost } from "../static/objective_workshop/pricing.mjs";
 import { applyIdea, ideasFor, linesOf, validateIdea } from "../static/objective_workshop/ideas.mjs";
-import { CHALLENGES, herdDinos, playable } from "../static/objective_workshop/challenges.mjs";
+import { CHALLENGES, guardedPlants, herdDinos, playable } from "../static/objective_workshop/challenges.mjs";
 import { design } from "../static/objective_workshop/designer.mjs";
 import { makeContext } from "../static/objective_workshop/threat.mjs";
 import { levelStats, listObjectives, makeIndex } from "../static/objective_workshop/level.js";
@@ -93,15 +93,25 @@ test("every challenge shapes its own waves, and its number is read from them", (
   assert.equal(guard.theme.id, "wizard");
   const wizards = guard.report.model.waves.flatMap((w) => w.spawns).filter((s) => s.info.id === "wizard").reduce((a, s) => a + s.count, 0);
   assert.ok(wizards >= guard.challenge.drafts[0].count * 2 || wizards >= 5);
-  const line = make("line");
-  assert.equal(line.theme.id, "runner");
-  assert.ok(line.report.model.waves.every((w) => w.spawns.every((s) => s.via === "walk" && s.info.id !== "egypt_gargantuar")));
+  // the flowers do not need runners; the world may drop zombies, but never on the line itself (the engine fails on touch)
+  const line = make("line"), at = line.challenge.drafts[0].count;
+  assert.ok(at >= 3.5 && at <= 5);
+  assert.ok(line.report.model.waves.some((w) => w.events.length), "the mod's flower levels keep their events");
+  for (const o of line.level.objects) if (o.objdata && o.objdata.ColumnStart !== undefined) assert.ok(o.objdata.ColumnStart > at - 1 && o.objdata.ColumnStart + 0.5 > at);
   const budget = make("budget"), hp = budget.report.table.map((w) => w.hp), all = hp.reduce((a, b) => a + b, 0);
   assert.ok(hp.slice(8).reduce((a, b) => a + b, 0) > all / 2 && all / budget.challenge.drafts[0].count >= 8);
   const shift = make("shift"), crushed = new Set();
   for (const w of shift.report.model.waves) { const rows = w.spawns.filter((s) => s.via === "walk").map((s) => s.row); if (rows.length >= 3 && rows.every((r) => r === rows[0])) crushed.add(rows[0]); }
   assert.ok(crushed.size >= 2);
   for (const d of [guard, line, budget, shift]) assert.notEqual(JSON.stringify(d.level), plain);
+});
+test("endangered plants stand on dry, free cells and none may be lost", () => {
+  const plants = [{ id: "wallnut", name: "Wall-nut" }, { id: "torchwood", name: "Torchwood" }], rng = () => 0.4;
+  const front = guardedPlants(0.5, rng, plants), back = guardedPlants(0.95, rng, plants);
+  assert.ok(front.length >= 3 && front.every((p) => p.PlantType === "wallnut" && p.GridX >= 3 && p.GridX <= 6));
+  assert.ok(back.length === 5 && back.every((p) => p.PlantType === "torchwood" && p.GridX <= 3));
+  assert.ok(guardedPlants(0.5, rng, plants, { most: 3 }).every((p) => p.GridX <= 3));
+  assert.deepEqual(guardedPlants(0.5, rng, []), []);
 });
 test("a challenge the world cannot play is refused, never faked", () => {
   assert.throws(() => make("guard", { exclude: ["wizard"] }), /no zombies for the challenge/);

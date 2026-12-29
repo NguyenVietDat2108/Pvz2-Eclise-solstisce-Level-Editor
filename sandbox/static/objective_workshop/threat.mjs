@@ -177,7 +177,10 @@ function readLawn(ctx, model, mods) {
       lawn.plants += ps.filter((p) => low(p.Condition) !== "icecubed").length;
     } else if (c === "InitialZombieProperties") {
       for (const p of list(od.InitialZombiePlacements)) lawn.initialZombies.push({ id: rtid(p.TypeName).alias, col: num(p.GridX, 8), row: num(p.GridY) + 1, iced: low(p.Condition) === "icecubed" });
-    } else if (c === "ProtectThePlantChallengeProperties") lawn.protect = list(od.Plants).length;
+    } else if (c === "ProtectThePlantChallengeProperties") {
+      lawn.protect = list(od.Plants).length;
+      lawn.protectAt = list(od.Plants).map((p) => ({ id: p.PlantType, col: Number(p.GridX), row: Number(p.GridY) }));
+    }
     else if (/MoldColony/.test(c)) lawn.mold += 1;
     else if (c === "BoardGridMapProps") lawn.mold += list(od.Values).reduce((a, row) => a + list(row).filter((v) => num(v) > 0).length, 0);
     else if (c === "LawnMowerProperties") lawn.mowers = true;

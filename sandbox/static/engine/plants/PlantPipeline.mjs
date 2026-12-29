@@ -1,5 +1,5 @@
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-import { tickNativePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius } from "./PlantConditionTracker.mjs";
+import { tickNativePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /**
  * PlantPipeline.mjs
@@ -51,7 +51,9 @@ export function stepPlants(sim, dt, caches) {
     const sm = getPlantMeta(sim, sp);
     const sChain = (sm && sm.frameworkChain) || sp.frameworkChain || [];
     const sProps = getPlantTierProps(sim, sp);
-    stepNativePlantBoostRadius(sim,sp,sProps);
+    const boostFramework=hasExact(sChain,"PlantPvine")||hasExact(sChain,"PlantMoonFlower")||hasExact(sChain,"PlantGloomVine")||hasExact(sChain,"PlantNoctarineCloud")||
+      (hasExact(sChain,"PlantConcealmint")&&(sp.m_framework?.m_regionActive||sp.m_framework?.i32_28===11));
+    if(boostFramework)stepNativePlantBoostRadius(sim,sp,sProps);
     sp.isShadowAuraSource = Boolean(
       sp.isShadowSource === true ||
       (sm && (
@@ -66,19 +68,6 @@ export function stepPlants(sim, dt, caches) {
   if (typeof sim._h2_ensureTickSubsystems === "function") {
     sim._h2_ensureTickSubsystems();
   }
-
-  const shadowSources = sim.plants.filter((sp) => {
-    if (!sp || sp.instantFuse > 0 || (sp.frostStage || 0) >= 3) return false;
-    if (sp.isShadowSource === true) return true;
-    const sm = getPlantMeta(sim, sp);
-    if (!sm) return false;
-    return Boolean(
-      hasExact(sm.frameworkChain, "PlantNoctarineCloud") ||
-      (hasExact(sm.frameworkChain, "PlantSunflower") && sm.hasMoonflowerNeighborProps) ||
-      (hasExact(sm.frameworkChain, "PlantExplodeONut") && sm.hasConcealmintProps) ||
-      sm.isGloomVineShadow
-    );
-  });
 
   const rowWide = sim.gridItems.filter((g) => laneWideGridSpan(sim, g)).map((g) => [g, g.worldX]);
   for (let i = sim.plants.length - 1; i >= 0; i--) {
@@ -181,14 +170,8 @@ export function stepPlants(sim, dt, caches) {
       }
     }
 
-    p.shadowPowered = Boolean(pm && pm.hasShadowProps) && (nativeConditions?.has(11)||nativeConditions?.has(12)||shadowSources.some((ms) => {
-      const msm = getPlantMeta(sim, ms);
-      if (msm && msm.hasConcealmintProps) return true;
-      if (msm && msm.isGloomVineShadow) {
-        return ms.col === p.col && ms.row === p.row;
-      }
-      return Math.abs(ms.col - p.col) <= 1 && Math.abs(ms.row - p.row) <= 1;
-    }));
+    // Plant::sub_127bbdc is exactly condition11 OR condition12.
+    p.shadowPowered = nativePlantShadowPowered(sim,p);
     p.powered = p.shadowPowered;
 
     if (hasExact(fwChain, "PlantPowerVine")) {
@@ -1042,30 +1025,21 @@ export function stepPlants(sim, dt, caches) {
         const pfSo = (pfSpecS && pfSpecS.spawnOffset) || [34, -48];
         const sx = sFootX + pfSo[0] * BOARD_TO_PX;
         const sy = sFootY + pfSo[1] * bpxYS;
-        let pfHostMult = 1.0;
-        if (!p.isVine) {
-          const pvHost = sim.plants.find((vp) => vp !== p && vp.isVine && vp.col === p.col && vp.row === p.row && hasExact(vp.frameworkChain || [], "PlantPvine"));
-          if (pvHost) {
-            const pvProps = getPlantTierProps(sim, pvHost);
-            const pvLib = pvProps && pvProps.LibProps && pvProps.LibProps.PVineEffects;
-            const fwBoost = pvHost.m_framework && pvHost.m_framework.m_boostRadiusComponent && pvHost.m_framework.m_boostRadiusComponent.additionalValue;
-            pfHostMult = Number(fwBoost || (pvProps && pvProps.BoostRadius && pvProps.BoostRadius.AdditionalValue) || (pvLib && pvLib.BoostRadius && pvLib.BoostRadius.AdditionalValue) || 1.5);
-          }
-        }
+        const pfHostMult=nativePlantDamageMultiplier(sim,p);
         const rawPfDmgVal = (p.pfDamage > 0)
           ? p.pfDamage
           : ((pfActS && (pfActS.DamagePF ?? pfActS.Damage) > 0)
             ? Number(pfActS.DamagePF ?? pfActS.Damage)
             : ((pfSpecS && pfSpecS.baseDamage > 0) ? pfSpecS.baseDamage : Math.max(20, p.dmg || 20)));
-        const pfDmgVal = rawPfDmgVal * pfHostMult;
+
         while (p.pfStreamRem > 0 && p.pfStreamTimer >= interval) {
           p.pfStreamTimer -= interval;
           p.pfStreamRem--;
           if (pfSpecS && pfSpecS.velZ > 0 && pfSpecS.initVelSpec && typeof sim._sampleProjKinematics === "function") {
             const kin = sim._sampleProjKinematics(pfSpecS);
             const startZPx = Math.max(0, -pfSo[1]) * bpxYS;
-            const arcPfSpec = Object.assign({}, pfSpecS, { _zHeight: startZPx, _groundY: sFootY, _noAutoScatter: true, _isPfShot: true });
-            const streamPr = sim._makeProjectileFromPlant(p, sx, sFootY - startZPx, p.row, kin.vx * BOARD_TO_PX, kin.vy * bpxYS, 1.0, arcPfSpec);
+            const arcPfSpec = Object.assign({}, pfSpecS, { baseDamage:rawPfDmgVal,_zHeight: startZPx, _groundY: sFootY, _noAutoScatter: true, _isPfShot: true });
+            const streamPr = sim._makeProjectileFromPlant(p, sx, sFootY - startZPx, p.row, kin.vx * BOARD_TO_PX, kin.vy * bpxYS, 1.0, arcPfSpec,null,pfHostMult);
             streamPr.lob = false;
             streamPr._isBallisticArc = true;
             streamPr._hasExplicitCFlags = true;
@@ -1080,7 +1054,6 @@ export function stepPlants(sim, dt, caches) {
             streamPr.groundY = sFootY;
             streamPr.y = sFootY - startZPx;
             streamPr.multiRowDiag = Math.abs(kin.vy) > 0.5;
-            streamPr.dmg = pfDmgVal;
             streamPr.splash = Number(pfSpecS.splashDamage || 0);
             if (streamPr.rotateToVel) streamPr.rot = Math.atan2(-streamPr.vz, streamPr.vx);
             sim.projectiles.push(streamPr);
@@ -1091,12 +1064,11 @@ export function stepPlants(sim, dt, caches) {
             const shotIdx = p.pfStreamShotIdx || 0;
             p.pfStreamShotIdx = shotIdx + 1;
             const depthOffPx = Math.sin(shotIdx * 10.0) * 5.0 * bpxYS;
-            const streamPr = sim._makeProjectileFromPlant(p, sx, sy, p.row, useSpd, 0, 1.0, pfSpecS);
+            const streamPr = sim._makeProjectileFromPlant(p, sx, sy, p.row, useSpd, 0, 1.0,{...pfSpecS,baseDamage:rawPfDmgVal},null,pfHostMult);
             streamPr.vx *= 1.0 + Math.random() * 0.7;
             streamPr.y += depthOffPx;
             streamPr.startY += depthOffPx;
             streamPr.groundY += depthOffPx;
-            streamPr.dmg = pfDmgVal;
             sim.projectiles.push(streamPr);
           }
         }
@@ -1794,12 +1766,13 @@ export function stepPlants(sim, dt, caches) {
           b.vy || 0,
           b.dmgMult ?? 1.0,
           b.customSpec || null,
-          b.targetZ || null
+          b.targetZ || null,
+          b.nativeConditionDamage ? nativePlantDamageMultiplier(sim,p) : undefined
         );
         if (bPr && typeof b.groundDy === "number" && Number.isFinite(b.groundDy)) {
           bPr.groundY += b.groundDy;
         }
-        if (b.customSpec && b.customSpec.baseDamage > 0) {
+        if (!b.nativeConditionDamage && b.customSpec && b.customSpec.baseDamage > 0) {
           bPr.dmg = b.customSpec.baseDamage * (b.dmgMult ?? 1.0);
         }
         if (b.pierce || (b.customSpec && b.customSpec.pierces)) {
@@ -3350,7 +3323,7 @@ export function stepPlants(sim, dt, caches) {
         continue;
       }
       if (!p._pendingSunEmit && (p.growAnimTimer || 0) <= 0 && (p.pfTimer || 0) <= 0) {
-        p.sunTimer = (typeof p.sunTimer === "number" ? p.sunTimer : 6.0) - dt * chillRate * (sim.enlightenTimer > 0 ? 2.5 : 1.0);
+        p.sunTimer = (typeof p.sunTimer === "number" ? p.sunTimer : 6.0) - dt * chillRate;
         if (p.sunTimer <= 0) {
           p.sunTimer = Math.max(4.0, Number(p.sunInterval || 24.0));
           const sPam = sim._getPam("plant", p.id);

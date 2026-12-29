@@ -280,6 +280,32 @@ binaries. These remain explicit evidence limits rather than approximated
 implementations.
 
 
+### Native consumers and downstream callback follow-up
+
+This pass uses the actual previous trace residuals and additional raw
+function bodies. It also closes significant constructor/animation and
+RNG mismatches in the current S-6 paths.
+
+| Branch | Native evidence / behavior |
+| --- | --- |
+| Projectile constructor / v40 | Board allocator 0xaae5b4 calls 0xc9d028→0xc9d514, 0xc9daf8, class v39, owner assignment 0xca1e14 and position 0xca1bac. The base constructor consumes **16** MT32 draws: InitialScale +0xd8, angular velocity +0xd0, rotation +0xc8; three ValueRange vectors InitialVelocity +0x78, Acceleration +0x90, VelocityScale +0xa8 (9 draws, ctor scale defaults all1), independent base rotation, current rotation, angular velocity (3), and InitialHeight +0xc0 (**adds to Y**, not Z; 1). The preliminary overwritten rotation/spin draws still advance the stream. Native scalar StunDuration +0x5c is copied, not sampled at construction. The raw script allocator and authored sheet factory share the sampled record rather than double drawing. Base v40 0xc9f010 uses f32 position += (velocity*scale)*dt + .5*((acc*dt)*dt), all 3 axes; velocity += acc*dt; rotation-to-velocity uses previous VX/VZ and base rotation. Class-specific v39/40 overrides remain distinct. |
+| Separate libc++ shuffle / Tombraiser | 0xb043cc calls libc++ __rs_get / __rs_default (PLT 0x531480/0x532ca0/0x533000), not the PVZ gameplay MT. libc++_shared.so 0x49d44..88 initializes seed5489; 0x49c68..d24 rolling words. Forward index i exchanges with i+draw from unsigned uniform low bits/rejection 0x5ff2b8. This independent board replay stream now drives Tombraiser and confirmed Sapfling, CeleryStalker, Bombardmint, Buttercup, Egypt boss rocket grave cells and random grid placement wave actions; no singleton draw or gameplay-stream consumption. Tombraiser constructs all 16 base draws before the exact f32 0xca2d50 solver, including Y offset and the actual independent base/current rotation and spin. |
+| Lob timing / Pepperpult | 0xca2ae4 uses independent, signed **one-sided** height/time offsets and the native f32 0xca2d50 solver (position/velocity reciprocal and f32 operation ordering, no arbitrary apex clamp). Sapfling's actual specialized launcher allocates once, then draws H/T once; no discarded generic lob. Buttercup 0x1004490→0x100475c, PF 0x10048fc, and Cabbagepult v18 0xe252ac→0xe25510 use authored launch timing. Cabbage zombie v90 predicts at base time, backward X guard plantX+32, missing target plantX+600 same Y/Z0; grid v58 is separate. Buttercup uses v90 predicted point with authored −64*AmountToAimLeftOfZombie, invalid-cell fallback and native PF cell target. Pepperpult PF v41 0xe738c0 emits four quadrants, each ±20 plus independent [0,55] MT offsets, Y clipped [0,600], no X clip; child source parent X/projected Y/Z60, H300+[0,300], T.6+[0,.09], actual owner/team/family/resistance. All four child allocations precede base v41 splash. |
+| ChiliBean / Hypno | ChiliFlatulence subsystem update 0x9b2f84: registration at 0x9b4978 applies condition2 duration2.0; state0 strictly elapsed>2.0 gas, state1 total>2.5 kill with native 0x9b3244, no video-derived 1.4/2s wait or invented arm/head removal. Gas uses native occupied rectangle tail direction 0x9b3720, eligibility at 0x9b3d48, canonical type families 0x9b4614; family resistance is applied on eater, cumulative condition duration. Resisted lethal operation uses raw component +0x1c mastery-resistance-piercing as amount, not fabricated 8000. Hypno 0xeca3e8 checks exact CannotBeHypnotized list + v99 and condition resistance, native 0xc41d3c/0xc41e8c heal floor max(currentHP,trunc(maxHP*pct)), not addition. PF 0xeca5c4 copies XYZ and applies conditions 23/25, old actor v36 0xc46b90 through actual HP+fatal DamageInfo, not list splice. |
+| Mint / shadow / damage factors | Native 0x12708d0→0xaae504 region flags, 0x1465a98 mint name mapping, 0x14822b4 exact <mint>_<PlantType> level alias lookup, 0x1466270 effective mask. Actual supplied PACKAGES/PLANTLEVELS.json: 201 records, **zero** mint-specific level aliases. Remove fabricated family-wide 1.65 damage, 1.45 rate, Enlightenmint 1.85 sun and proximity/global shadow effects. Shadow query 0x127bbdc is condition11 OR12; authored BoostRadius producer remains, actual MoonFlower and Conceal mappings do not create a generic boost. Noctarine Cloud inherits powered state. Native direct DamageInfo 0x1272260/+1cc and indexed projectile 0x127638c/+1d8 are separate factors; per-action projectile multiplier converts direct to i32, leaves zero override on sheet base, never multiplies splash by the condition factor. |
+| Dark Wizard / zombie RNG | Actual current S-6 t450 uses dark/armor1/2/gargantuar/dark_wizard/doublewave. DarkWizard 0xaff1a8→0xc4d4cc refuses cast outside col0..8, 0xafca50 exact f32 first/between range samples, original PAM sheep root435→use_action472→STOP503 at 30fps (37/30 effect, not generic 1s). 0x13399f8 applies primary condition2 and additional PlantGroup member22; all-member native PF/framework gate, one render effect and release whole group. SpeedVariance 0xc3e984..994 samples Speed±f32(Speed*Variance), even equal endpoints; Dodo strict chance and max-exclusive jump span, Chicken strict threshold, Monkey inclusive [0,100] >= chance, Poncho <= probability always samples, IceAge Wind row integer0..3, Timed Idle 0x1059288 exact float sample. |
+| Creature / Other target masks | Native 0x86e498 manager category44 mask8, 0x86e66c manager category42 mask16. Creature/Dinosaur v46 is mask8 (not16), hitrect 0xd45434; actual RayEntity is category42 with v20 0x10b03a0 point rectangle trunc(x),trunc(y−z),1×1. Both base damage v35 0x5b0674 is no-op, v38 0x628a54 forwards negative damage to the same no-op, so target selection/visual action occurs without invented HP. Only typed, explicitly represented native category42 actors included; not arbitrary splats/collectables. |
+
+Further evidence limits: native named GConditions enum registration is absent
+from supplied libraries (numeric conditions only). Not all native category42
+actors have a live simulator representation. ShadowShroom/SunBean downstream
+payload, custom mint-level full resynchronization (no actual mint sheets in
+this package), class-specific projectile post-init hooks and remaining
+untraced random producers or other specialized classes still require
+independent traces. Native executable same-frame visual and global RNG replay
+is not available. Missing terrain0/4 and Rift/Future classes still have no
+located writer/implementation. No fabricated substitute is added.
+
 ## Verification
 
 From the repository root:
@@ -347,3 +373,11 @@ test passed, both default and CPP headless smoke checks clean. Independent
 C++ MT19937 reference words and f32 sampling matched the native port;
 original supplied Tombraiser and Fan PAM timing/pose metadata was inspected
 locally, without committing the original art or extracted package data.
+
+Native downstream/constructor pass: **569/569** JavaScript repository tests
+passed (23 added over PR #27); **1/1** synthetic Python PAM compiler test
+passed and both default/CPP headless smoke checks clean. Original supplied
+S-6 Wizard PAM, projectile properties and mint-level aliases were checked
+locally; the newly closed branches use actual ARM64 traces and regression
+fixtures rather than game-asset copies. No game archive, original art,
+native binary or extracted package is committed.

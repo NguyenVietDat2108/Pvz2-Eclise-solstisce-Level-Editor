@@ -292,7 +292,7 @@ export class PlantSunshroom extends PlantSunflower {
     // Tail-call PlantSunflower::vfunc_36 (0xe0b55c) periodic sun production with PlantAnimRig_Sunshroom stage clip & audio
     const { minCd, maxCd } = cppResolveSunshroomCooldownBounds(p, props);
     if (!p._pendingSunEmit && b.battlePhase !== "last_stand_setup") {
-      const rateMul = rate * ((b.enlightenTimer || 0) > 0 ? 2.5 : 1.0);
+      const rateMul = rate;
       // sub_12714fc (0x12714fc) -> sub_14ceebc (0x14ceebc): initial [0.125 * maxCd, 0.5 * maxCd] and periodic [minCd, maxCd]
       const curTimer = typeof p.sunTimer === "number"
         ? p.sunTimer

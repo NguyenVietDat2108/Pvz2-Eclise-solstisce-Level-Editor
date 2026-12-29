@@ -1,3 +1,4 @@
+import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 /**
  * ZombieIceAgeDodo.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieIceAgeDodo (vtable 0x24010e8, 213 virtual slots).
@@ -220,11 +221,12 @@ export class ZombieIceAgeDodo extends Zombie {
     const crossedGridCheck = dir < 0 ? (posX < this.m_nextCheckX) : (posX > this.m_nextCheckX);
     if (crossedGridCheck) {
       this.m_nextCheckX = (this.m_nextCheckX + dir * 64) | 0;
-      const canRollRandom = curTime > this.m_nextJumpAvailableTime && this.m_chanceToStartFlying > 0 && Math.random() < this.m_chanceToStartFlying;
+      const canRollRandom = Math.fround(curTime)>Math.fround(this.m_nextJumpAvailableTime)&&nativeFloatRange(b,0,1)<Math.fround(this.m_chanceToStartFlying);
       if (canRollRandom) {
         const minRandSq = Math.max(0, Math.trunc(Number(props.MinRandomGridSquaresToFlyOver ?? 0)));
         const maxRandSq = Math.max(minRandSq, Math.trunc(Number(props.MaxRandomGridSquaresToFlyOver ?? 0)));
-        const spanSq = minRandSq + (maxRandSq > minRandSq ? Math.floor(Math.random() * (maxRandSq - minRandSq + 1)) : 0);
+        // b89fb4..b89fd8 uses max-min-1: max is EXCLUSIVE.
+        const spanSq=maxRandSq>minRandSq?nativeIntRange(b,minRandSq,maxRandSq-1):minRandSq;
         const maxSqInt = Math.max(0, Math.trunc(Number(props.MaximumGridSquaresToFlyOver ?? 3)));
         this.m_flightStartX = Math.trunc(posX);
         this.m_nextCheckX = Math.trunc(posX + dir * (spanSq << 6));
@@ -232,7 +234,7 @@ export class ZombieIceAgeDodo extends Zombie {
         this.cppTransitionDodoState(16);
         return true;
       }
-      this.m_chanceToStartFlying += Number(props.AddRandomChanceForJumpPerGridWalked ?? 0);
+      this.m_chanceToStartFlying=Math.fround(Math.fround(this.m_chanceToStartFlying)+Math.fround(Number(props.AddRandomChanceForJumpPerGridWalked??0)));
     }
     return false;
   }

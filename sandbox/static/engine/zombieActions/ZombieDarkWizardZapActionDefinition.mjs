@@ -4,6 +4,7 @@
  * RTTI Inheritance: ZombieDarkWizardZapActionDefinition -> ZombieActionDefinition -> PropertySheetBase -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23e2528 (16 virtual slots)
  */
+import { nativeWizardOnLawn,pickNativeWizardTarget } from "../zombies/NativeWizard.mjs";
 import { RtObject } from "../core/RtReflection.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import {
@@ -39,25 +40,10 @@ export class ZombieDarkWizardZapActionDefinition extends RtObject {
   createActionHandler(definition = null, zombie = null) {
     const defSpec = definition || this;
     if (zombie) {
-      const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-      const board = zombie.m_board;
-      const lawnX = Number((shared && shared.LAWN_X) ?? (board && board.LAWN_X) ?? 200);
-      const cellW = Number((shared && shared.CELL_W) ?? (board && board.CELL_W) ?? 64);
-      // sub_c4d4cc (0xc4d4cc): grid column must satisfy (uint32_t)col < 9 (on the lawn)
-      const zCol = Math.floor((Number(zombie.x || 0) - lawnX) / cellW);
-      if (!(zCol >= 0 && zCol < 9)) {
-        return null;
-      }
-      // sub_c41478 (0xc41478): requires at least one targetable plant ahead or in the attack rect
-      const activeSheep = Array.isArray(zombie.m_cppSheep)
-        ? zombie.m_cppSheep.filter((p) => p && p.hp > 0 && p.sheepedBy === zombie)
-        : [];
-      const target = typeof zombie.cppFindWizardPlantTarget === "function"
-        ? zombie.cppFindWizardPlantTarget(activeSheep)
-        : (typeof zombie.cppFindPlantTarget === "function" ? zombie.cppFindPlantTarget(activeSheep) : null);
-      if (!target) {
-        return null;
-      }
+      const board=zombie.m_board;
+      // Factory 0xaff1a8 calls c41478 with EMPTY exclude list; only use_action
+      // later consumes live sheep exclusions.
+      if(!board||!nativeWizardOnLawn(board,zombie)||!pickNativeWizardTarget(board,zombie,[]))return null;
     }
     const Reg = typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
     if (Reg) {

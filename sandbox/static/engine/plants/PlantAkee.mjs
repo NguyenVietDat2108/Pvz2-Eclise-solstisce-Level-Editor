@@ -278,10 +278,7 @@ export class PlantAkee extends PlantFramework {
         fireOnlyForward: true,
       },
     });
-    const pr = board._makeProjectileFromPlant(p, footX, footY, p.row, baseSpd, 0, vineMult, shotSpec, tgt);
-    if (shotSpec.baseDamage > 0) {
-      pr.dmg = shotSpec.baseDamage * vineMult;
-    }
+    const pr = board._makeProjectileFromPlant(p, footX, footY, p.row, baseSpd, 0, 1, shotSpec, tgt, vineMult);
     cppPromoteAndInitAkeeProjectile(board,pr,shotSpec,p.row,normBounces);
     if(!setAkeeInitialTrajectory(board,pr,origin,aim,launch.height,launch.time))return 0;
     board.projectiles.push(pr);

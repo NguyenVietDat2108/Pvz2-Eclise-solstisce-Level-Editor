@@ -1,3 +1,6 @@
+import {nativeShuffle,nativeFloatRange} from "../core/NativeRandom.mjs";
+import {spawnNativeProjectileFromSheet} from "../projectiles/NativeProjectileSpawn.mjs";
+import {akeeRetargetTrajectory} from "../projectiles/AkeeProjectile.mjs";
 // PlantSapfling.mjs
 // Pure ES6 implementation of libPVZ2.so PlantSapfling.
 // RTTI Inheritance: PlantSapfling -> PlantFramework -> Sexy::RtObject
@@ -37,16 +40,7 @@ function cppResolveSapflingProps(board, p, tierPropsHint = null) {
   return (p && p.obb && p.obb.props && p.obb.props.objdata) || {};
 }
 
-function cppShuffleArrayInPlace(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    // sub_7c7d94 (0x7c7d94) & sub_b043cc (0xb043cc) -> sub_5ff2b8 (0x5ff2b8): uniform integer swap in [0, i]
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = arr[i];
-    arr[i] = arr[j];
-    arr[j] = tmp;
-  }
-  return arr;
-}
+function cppShuffleArrayInPlace(board,arr) {return nativeShuffle(board,arr);}
 
 function cppIsPlantFoodActive(self) {
   // PlantFramework::vfunc_39 (0x7c9e38): checks Plant::m_isPlantFoodActive (+0x128)
@@ -71,7 +65,10 @@ function cppLaunchSapflingPinecone(board, p, spec, sx, sy, startZPx, launchProps
     _groundY:groundY,
   });
   const dstRow = targetObj && typeof targetObj.row === "number" ? targetObj.row : p.row;
-  const pr = board._makeProjectileFromPlant(p, sx, sy, dstRow, 300, 0, 1.0, shotSpec, targetObj);
+  const pr=spawnNativeProjectileFromSheet(board,shotSpec.projAlias??"",{x:startBoardX,y:startBoardY,z:startBoardZ},p,{spec:shotSpec});
+  if(!pr)return null;
+  const actualY=board._screenToBoardY(pr.groundY);
+  pr.lob=true;
   pr.projClassName = "SapflingProjectile";
   pr.projectileClass = "SapflingProjectile";
   pr.sapTargetBoardX = targetBoardX;
@@ -80,15 +77,14 @@ function cppLaunchSapflingPinecone(board, p, spec, sx, sy, startZPx, launchProps
   // Native sub_ca2ae4 @ ca2c90..ca2d28 samples launch height and time
   // independently. It uses min(H-startZ,H-targetZ), with the native
   // denominator T/2 - T*T/8 (not the generic sandbox apex heuristic).
-  const vary=(base,variance)=>{const span=base*variance;return base+Math.min(0,span)+Math.abs(span)*Math.random();};
+  const f=Math.fround,vary=(base,variance)=>f(f(base)+nativeFloatRange(board,0,f(f(base)*f(variance||0))));
   const height=vary(launchProps.lobHeight,launchProps.lobHeightVar);
   const time=vary(launchProps.timeOfFlight,launchProps.timeOfFlightVar);
-  const ax=-(Math.min(height-startBoardZ,height-targetBoardZ))/(time*0.5-time*time*0.125);
-  const vx=(targetBoardX-startBoardX)/time,vy=(targetBoardY-startBoardY)/time;
-  const vz=(targetBoardZ-startBoardZ)/time-0.5*time*ax;
-  Object.assign(pr,{_true3DLob:true,boardX:startBoardX,boardY:startBoardY,boardZ:startBoardZ,
-    vxBoard:vx,vyBoard:vy,vzBoard:vz,azBoard:ax,flightTime:time,
-    vx:vx*boardToPx,vy:vy*bpxY,dzDt:vz*bpxY,groundY,y:groundY,startY:groundY,
+  const {vx,vy,vz,az}=akeeRetargetTrajectory({x:startBoardX,y:actualY,z:startBoardZ},{x:targetBoardX,y:targetBoardY,z:targetBoardZ},height,time);
+  const actualGroundY=pr.groundY;
+  Object.assign(pr,{_true3DLob:true,boardX:startBoardX,boardY:actualY,boardZ:startBoardZ,
+    vxBoard:vx,vyBoard:vy,vzBoard:vz,azBoard:az,flightTime:time,
+    vx:vx*boardToPx,vy:vy*bpxY,dzDt:vz*bpxY,groundY:actualGroundY,y:actualGroundY,startY:actualGroundY,
     lobEndX:lawnX+(targetBoardX-200)*boardToPx,lobEndY:lawnY+(targetBoardY-160)*bpxY,
     lobTargetZ:null});
   if (isPfShot) {
@@ -97,7 +93,6 @@ function cppLaunchSapflingPinecone(board, p, spec, sx, sy, startZPx, launchProps
   } else {
     pr.sapItemName = pr.sapItemName || "sap";
   }
-  board.projectiles.push(pr);
   return pr;
 }
 
@@ -172,7 +167,7 @@ export class PlantSapfling extends PlantFramework {
         if (cellMap.has(`${c},${r}`)) zCands.push({z,c,r,x,y,height:Number(z.zHeightBoard||0)});
       }
     }
-    cppShuffleArrayInPlace(zCands);
+    cppShuffleArrayInPlace(b,zCands);
 
     let fired = 0;
     for (let i = 0; i < zCands.length && fired < totalCount; i++) {
@@ -197,7 +192,7 @@ export class PlantSapfling extends PlantFramework {
     }
 
     const remCells = Array.from(cellMap.values());
-    cppShuffleArrayInPlace(remCells);
+    cppShuffleArrayInPlace(b,remCells);
     if (remCells.length > 0) {
       while (fired < totalCount && remCells.length > 0) {
         // Native removes the last shuffled cell and stops if none remain

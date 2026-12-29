@@ -1,3 +1,5 @@
+import { nativeSlotInfo } from "../core/NativeSlotDispatch.mjs";
+import {nativeProjectileInitSample} from "./NativeProjectileInit.mjs";
 /* APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs) */
 import { TombraiserProjectile } from "./TombraiserProjectile.mjs";
 import { RomanBallistaProjectile } from "./RomanBallistaProjectile.mjs";
@@ -231,7 +233,7 @@ export function installProjectileRuntime() {
       };
 
       const initVel = getField("InitialVelocity");
-      const speedX = Array.isArray(initVel) && initVel[0] ? this._h2_avgRange(initVel[0], 320) : 320;
+      const speedX = Array.isArray(initVel) && initVel[0] ? this._h2_avgRange(initVel[0], 0) : 0;
       const speedY = Array.isArray(initVel) && initVel[1] ? this._h2_avgRange(initVel[1], 0) : 0;
       const speedZ = Array.isArray(initVel) && initVel[2] ? this._h2_avgRange(initVel[2], 0) : 0;
       const initAcc = getField("InitialAcceleration");
@@ -383,6 +385,11 @@ export function installProjectileRuntime() {
       const resolvedLifetime = Number(getField("Lifetime") ?? getField("LifeTime") ?? 0);
 
       const spec = {
+        _nativePropertySheet:true,
+        nativeInitFields:{InitialVelocity:initVel,InitialAcceleration:initAcc,
+          InitialVelocityScale:getField("InitialVelocityScale"),InitialHeight:getField("InitialHeight"),
+          InitialScale:rawInitScale,InitialAngularVelocity:rawSpin,InitialRotation:rawInitRot},
+        nativeStunDuration:typeof getField("StunDuration")==="number"?getField("StunDuration"):0,
         projAlias: found.alias,
         objclass: rec.objclass || "ProjectilePropertySheet",
         classChain: Array.isArray(rec.classChain) ? rec.classChain : [],
@@ -664,7 +671,7 @@ export function installProjectileRuntime() {
       return false;
     },
 
-    _makeProjectileFromPlant(p, px, py, row, vx, vy, dmgMult = 1.0, customSpec = null, targetZ = null) {
+    _makeProjectileFromPlant(p, px, py, row, vx, vy, dmgMult = 1.0, customSpec = null, targetZ = null, conditionDamageMultiplier = undefined) {
       const _ownerLaunchElevBu = (p && typeof this.getTileElevationBu === "function")
         ? Number(this.getTileElevationBu(p.col, p.row) || 0)
         : 0;
@@ -680,6 +687,9 @@ export function installProjectileRuntime() {
         spec = p.actions[1].projSpec;
       }
 
+      const nativeInit=spec?._nativeInitSample??(spec?._nativePropertySheet?nativeProjectileInitSample(this,spec):null);
+      const nativeYOff=(!spec?._nativeYOffsetApplied&&nativeInit)?nativeInit.positionYOffset*(CELL_H/76):0;
+      py+=nativeYOff;
       let pamId = (spec && spec.pam) || "";
       let clipName = "animation";
       let pamAnchor = (spec && spec.pamAnchor) ? [spec.pamAnchor[0], spec.pamAnchor[1]] : null;
@@ -688,7 +698,7 @@ export function installProjectileRuntime() {
       let renderImg = (spec && spec.renderImg) || "";
       let impactPam = (spec && spec.impactPam) || "";
       let impactClip = "animation";
-      const scale = spec
+      const scale = nativeInit?nativeInit.scale:spec
         ? ((spec.scaleMin === 0 && spec.scaleMax === 0)
           ? 0
           : this._h2_sampleRange({ Min: spec.scaleMin ?? spec.scale ?? 1.0, Max: spec.scaleMax ?? spec.scale ?? 1.0 }, spec.scale ?? 1.0))
@@ -764,7 +774,7 @@ export function installProjectileRuntime() {
       const projPamObj = pamId ? this._getPam("popanim", pamId) : null;
       if (impactPam) this._getPam("popanim", impactPam);
       const hasSpinSpec = Boolean(spec && (Math.abs(spec.spinMin || 0) > 0.01 || Math.abs(spec.spinMax || 0) > 0.01 || Math.abs(spec.spin || 0) > 0.01));
-      const rotateToVel = !isBloomerang && !isStarFruit && !isXShot && (
+      const rotateToVel = rawLaunch?Boolean(spec?.rotateToVel):!isBloomerang && !isStarFruit && !isXShot && (
         Boolean(spec && spec.rotateToVel) ||
         clsName === "ThreepeaterProjectile" ||
         isAkee ||
@@ -783,18 +793,18 @@ export function installProjectileRuntime() {
         pamAnchor = clipVisualCenter;
         pamAnchorInPamUnits = true;
       }
-      const sampledSpin = spec
+      const sampledSpin = nativeInit?nativeInit.spin:spec
         ? this._h2_sampleRange({ Min: spec.spinMin ?? spec.spin ?? 0, Max: spec.spinMax ?? spec.spin ?? 0 }, spec.spin || 0)
         : 0;
       // Projectile::vfunc_40 (0xc9f010): m_rotation += m_angularVelocity * dt whenever !RotatesToMatchVelocity;
       // with RotateToMatchVelocity the angle is atan2f(vz, vx) and InitialAngularVelocity is never read (AkeeDefault 10..20)
       let spinVel = (spec && spec.rotateToVel) ? 0 : sampledSpin;
-      if (isButter && Math.abs(sampledSpin) <= 0.01) {
+      if (!nativeInit&&isButter && Math.abs(sampledSpin) <= 0.01) {
         spinVel = 13.5;
       } else if (pamHasInternalSpin && Math.abs(sampledSpin) <= 0.01) {
         spinVel = 0;
       }
-      const initRot = spec
+      const initRot = nativeInit?nativeInit.rotation:spec
         ? this._h2_sampleRange({ Min: spec.initRotMin ?? 0, Max: spec.initRotMax ?? 0 }, 0)
         : 0;
 
@@ -828,7 +838,10 @@ export function installProjectileRuntime() {
 
       const stunMinVal = Number((spec && spec.stunMin) || 0);
       const stunMaxVal = Number((spec && spec.stunMax) || stunMinVal);
-      const initStunDur = stunMaxVal > 0 ? this._h2_sampleRange({ Min: stunMinVal, Max: stunMaxVal }, stunMaxVal) : 0;
+      // Projectile +f4 is copied directly from the scalar property +5c
+      // at c9d634; condition ranges are sampled on impact, not in the ctor.
+      const initStunDur = nativeInit ? Number(spec.nativeStunDuration??(stunMinVal===stunMaxVal?stunMaxVal:0)) :
+        (stunMaxVal > 0 ? this._h2_sampleRange({ Min: stunMinVal, Max: stunMaxVal }, stunMaxVal) : 0);
 
       const chillCond = this._h2_condName(0);
       const freezeCond = this._h2_condName(1);
@@ -944,9 +957,16 @@ export function installProjectileRuntime() {
       } else {
         rawShotDmg = Number((spec && spec.baseDamage) ?? 0);
       }
-      const mintMult = (!rawLaunch && p && typeof p._mintDmgMult === "number" && p._mintDmgMult > 0) ? p._mintDmgMult : 1.0;
+      const mintMult = 1.0; // Native mint level-sheet resolution owns its stats, not a global multiplier.
       const cactusMult = (!rawLaunch && p && p.cactusPfBoosted && !(customSpec && p.actions && p.actions[1] && customSpec === p.actions[1].projSpec)) ? 1.5 : 1.0;
-      const baseShotDmg = rawShotDmg * dmgMult * mintMult * cactusMult;
+      // 0x127638c: multiply the action damage by PlantConditionTracker
+      // +1d8, convert to signed integer; a zero leaves the property sheet
+      // amount unchanged. Splash +30 is independently assigned and not
+      // scaled by this tracker factor.
+      const condMult=conditionDamageMultiplier??customSpec?._nativeConditionDamageMultiplier;
+      const conditioned=condMult===undefined?rawShotDmg:Math.trunc(Math.fround(Math.fround(rawShotDmg)*Math.fround(condMult)));
+      const directAmount=condMult!==undefined&&conditioned===0?Number(spec?.baseDamage??0):conditioned;
+      const baseShotDmg = directAmount * dmgMult * mintMult * cactusMult;
 
       const rawSplashDmg = customSpec
         ? Number(customSpec.splashDamage ?? (spec && spec.splashDamage) ?? 0)
@@ -978,11 +998,11 @@ export function installProjectileRuntime() {
         ? ((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : (typeof p.row === "number" ? p.row : row))
         : row;
       const usePlantLaunchOrigin = Boolean(isLob && p && !(customSpec && customSpec._skyDropAtTarget));
-      const groundYDefault = (customSpec && typeof customSpec._groundY === "number")
+      const groundYDefault = ((customSpec && typeof customSpec._groundY === "number")
         ? customSpec._groundY
         : (usePlantLaunchOrigin
           ? (LAWN_Y + (pEffRow + PLANT_CELL_Y) * CELL_H - (p && p.cartRef ? 8 : 0))
-          : (LAWN_Y + (row + PLANT_CELL_Y) * CELL_H));
+          : (LAWN_Y + (row + PLANT_CELL_Y) * CELL_H)))+nativeYOff;
       let initAx = 0;
       let initAy = 0;
       let initVz = 0;
@@ -1002,7 +1022,7 @@ export function installProjectileRuntime() {
         scatterDiag=k.vy!==0||k.ay!==0;
         isBallisticArc=k.vz!==0||k.az!==0;
       } else if (!isLob && !isHoming && !isMultiDir && spec && spec.initVelSpec && !(customSpec && customSpec._noAutoScatter)) {
-        const kin = this._sampleProjKinematics(spec);
+        const kin = nativeInit??this._sampleProjKinematics(spec);
         initAx = kin.ax * BOARD_TO_PX;
         initAy = kin.ay * bpxYProj;
         const v0 = spec.initVelSpec[0];
@@ -1075,11 +1095,14 @@ export function installProjectileRuntime() {
         vx: effVx,
         vy,
         vz: initVz,
+        ...(nativeInit?{velScaleX:nativeInit.sx,velScaleY:nativeInit.sy,velScaleZ:nativeInit.sz,
+          _nativeProjectileInit:nativeInit,_nativeBaseRotation:nativeInit.baseRotation,
+          _nativeBaseMotion:nativeSlotInfo(clsName||"Projectile",40)?.address===0xc9f010}:{}),
         ax: initAx,
         ay: initAy,
         az: initAz,
         internalSpin: pamHasInternalSpin,
-        baseRot: initRot,
+        baseRot: nativeInit?.baseRotation??initRot,
         mirrored: Boolean((customSpec && customSpec.mirrored) || effVx < -0.01),
         dmg: baseShotDmg,
         splash: resolvedSplashDmg,
@@ -1197,7 +1220,7 @@ export function installProjectileRuntime() {
         scale: scale * ((customSpec && typeof customSpec._scaleMult === "number") ? customSpec._scaleMult : 1.0),
         rotateToVel,
         age: 0,
-        rot: (rotateToVel || (isXShot && Math.abs(spinVel) <= 0.01))
+        rot: nativeInit?initRot:(rotateToVel || (isXShot && Math.abs(spinVel) <= 0.01))
           ? (((effVx || 0) !== 0 || (vy || 0) !== 0) ? Math.atan2(vy || 0, effVx || 0) : 0)
           : initRot,
         spin: spinVel,

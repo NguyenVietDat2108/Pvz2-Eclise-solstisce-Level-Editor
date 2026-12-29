@@ -39,6 +39,7 @@ const { stepPlantLosses }=await import("../static/engine/levelModules/ChallengeS
 const { redStingerAttackFallbackEvents }=await import("../static/engine/plants/PlantRedStinger.mjs");
 const { applyPlantDamageInfo,flushNativePlantDamageDeaths }=await import("../static/engine/boardEntities/PlantGroup.mjs");
 const { squishPlant } = await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
+const { stepChiliBeanFlatulence } = await import("../static/engine/zombies/ConditionsSystem.mjs");
 
 const rectangularAction = { Type: "projectile", TriggerType: "rect", RectTriggerRange: { mX: 0, mY: -70, mWidth: 10, mHeight: 20 }, InitialMinCooldownTime: 1, CooldownTimeMin: 2, CooldownTimeMax: 3, Damage: 100 };
 const plantRecords = [
@@ -393,16 +394,62 @@ for (const cpp of [false,true]) {
     assert.ok(Math.abs(shot.sapTargetBoardX-(Math.trunc(rect.mX+deltaX)+Math.trunc(rect.mWidth/2)-.33*64))<1e-5);
     assert.ok(shot.sapTargetBoardZ>0);
     const T=shot.flightTime;
-    assert.ok(Math.abs(shot.boardX+shot.vxBoard*T-shot.sapTargetBoardX)<1e-6);
-    assert.ok(Math.abs(shot.boardY+shot.vyBoard*T-shot.sapTargetBoardY)<1e-6);
-    assert.ok(Math.abs(shot.boardZ+shot.vzBoard*T+.5*shot.azBoard*T*T-shot.sapTargetBoardZ)<1e-6);
-    assert.ok(Math.abs(shot.azBoard+Math.min(500-shot.boardZ,500-shot.sapTargetBoardZ)/(.5*T-.125*T*T))<1e-6);
+    // ca2d50 uses reciprocal and individual float32 operations (not
+    // double precision trajectory endpoint equality).
+    const f=Math.fround,tf=f(T),inv=f(1/tf),startZ=f(shot.boardZ),endZ=f(shot.sapTargetBoardZ);
+    assert.equal(shot.vxBoard,f(f(f(shot.sapTargetBoardX)-f(shot.boardX))*inv));
+    assert.equal(shot.vyBoard,f(f(f(shot.sapTargetBoardY)-f(shot.boardY))*inv));
+    const az=f(-Math.min(f(500-startZ),f(500-endZ))/f(f(tf*.5)+f(f(tf*tf)*-.125)));
+    assert.equal(shot.azBoard,az);
+    assert.equal(shot.vzBoard,f(f(inv*f(endZ-startZ))-f(f(az*tf)*.5)));
     b.zombies.length=0;
     const dropped=fw.onPlantDying(b,0,{p,spec});
     assert.ok(dropped);
     assert.equal(dropped.sapTargetBoardX,232+2*64+600);
     assert.equal(dropped.sapTargetBoardY,212+2*76);
     assert.equal(dropped.sapTargetBoardZ,0);
+  });
+  test(mode + ": HypnoShroom native v99 eligibility and heal floor", ()=>{
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_hypno",3,2),z=spawnZombie(b,440,2);
+    p.healPct=.5;z.hp=400;z.isGarg=true;
+    z.canBeHypnotized=()=>true;
+    b._hypnotizeZombie=(actor,heal)=>{assert.equal(heal,0);actor.hypnotized=true;};
+    applyPlantDamageInfo(b,p,{attacker:z,flags:["eating"],amount:300});
+    assert.equal(z.hypnotized,true);assert.equal(z.hp,500);
+    const p2=spawnPlant(b,"test_hypno",4,2),z2=spawnZombie(b,440,2);
+    p2.healPct=.5;z2.hp=750;
+    applyPlantDamageInfo(b,p2,{attacker:z2,flags:["eating"],amount:300});
+    assert.equal(z2.hp,750);
+    const p3=spawnPlant(b,"test_hypno",5,2),z3=spawnZombie(b,440,2);
+    z3.canBeHypnotized=()=>false;
+    applyPlantDamageInfo(b,p3,{attacker:z3,flags:["eating"],amount:300});
+    assert.ok(!z3.hypnotized);
+  });
+  test(mode + ": ChiliBean native flatulence deadlines, lane query and resistance payload", ()=>{
+    const b=makeBoard(cpp), p=spawnPlant(b,"test_chili_dup",3,2),z=spawnZombie(b,440,2);
+    p.families=["Enforcemint"];p.actions=[{Damage:8000,StunDuration:7}];
+    const behind=spawnZombie(b,780,2),front=spawnZombie(b,300,2),other=spawnZombie(b,780,1);
+    behind.flying=true;
+    const applied=[],damage=[];
+    b._applyZombieCondition=(actor,id,dur,opts)=>applied.push({actor,id,dur,opts});
+    b._damageZombie=(actor,amount,ignore,conds,fire,opts)=>damage.push({actor,amount,opts});
+    b.time=0;b._damagePlantFromEat(z,p,301);
+    assert.equal(z._chiliFlatulence.state,0);assert.equal(applied[0].dur,2);
+    b.time=2;stepChiliBeanFlatulence(b,z);assert.equal(applied.length,1);
+    b.time=2.01;stepChiliBeanFlatulence(b,z);
+    assert.deepEqual(applied.slice(1).map(a=>a.actor),[behind]);
+    assert.equal(applied[1].dur,7);
+    b.time=2.5;stepChiliBeanFlatulence(b,z);assert.equal(damage.length,0);
+    b.time=2.51;stepChiliBeanFlatulence(b,z);
+    assert.equal(damage[0].amount,z.hp);assert.deepEqual(damage[0].opts.damageFlags,["fatal"]);
+    assert.equal(z._chiliFlatulence,null);
+    const p2=spawnPlant(b,"test_chili_dup",4,3),z2=spawnZombie(b,440,3);
+    p2.families=["Enforcemint"]; p2.masteryResistancePiercing=.25;
+    z2.familyResistances=[{FamilyType:"Enforcemint",DamageResistance:.5,ConditionResistance:1}];
+    b.time=3;b._damagePlantFromEat(z2,p2,301);
+    b.time=5.01;stepChiliBeanFlatulence(b,z2);
+    b.time=5.51;stepChiliBeanFlatulence(b,z2);
+    assert.equal(damage[1].amount,.25);assert.deepEqual(damage[1].opts.damageFlags,[]);
   });
   test(mode + ": native duplicator chooses first nonempty range per shuffled row, never outside ranges", ()=>{
     const b=makeBoard(cpp), chili=spawnPlant(b,"test_chili_dup",3,2);

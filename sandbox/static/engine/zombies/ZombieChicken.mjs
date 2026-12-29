@@ -1,3 +1,4 @@
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 /**
  * ZombieChicken.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieChicken (vtable 0x23dc568, 205 virtual slots).
@@ -120,7 +121,7 @@ export class ZombieChicken extends Zombie {
     const zm = b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
     const props = (zm && zm.props) || (this.obb && this.obb.props && this.obb.props.objdata) || this.rawProps || {};
     const bucketPct = Number(props.BucketPercentage ?? -1);
-    if (bucketPct > 0 && Math.random() < bucketPct) { // ZombieChicken::vfunc_172 (0xae7d7c) sub_14ceebc BucketPercentage
+    if (nativeFloatRange(b,0,1)<Math.fround(bucketPct)) { // ZombieChicken::vfunc_172 (0xae7d7c) sub_14ceebc BucketPercentage
       return this.explodeCritterIntoFeathers(1, b);
     }
     this._critterDeathClip = "feather_burst";

@@ -48,8 +48,9 @@ export function nativeMedusaConvert(board,pr,hit){
    }
    count++;
   }
-  // c43030 original Zombie v36 sends instant-fatal + suicide.
-  board._damageZombie(z,0,false,[],false,{damageFlags:["instantly_fatal","suicide"]});
+  // sub_c42eb0 (0xc43030) ends the original through Zombie::vfunc_36 (0xc46b90) with flags 0x800000002 (instantly
+  // fatal, suicide); that slot adds bit 0 (fatal), so a zero-damage blow still kills it whatever armor it wears
+  board._damageZombie(z,0,false,[],false,{damageFlags:["fatal","instantly_fatal","suicide"]});
  }
  return count;
 }

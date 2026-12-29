@@ -11,7 +11,8 @@ export function nativePlantDamageCount(p,pam){
  if(cls==="PlantAnimRig_RedStinger")return Number(p.redStingerLocState??p.locZone??p.m_framework?.m_locState)===2?3:0;
  if(pam==null&&Number.isInteger(p?._nativeDamageStageCount))return p._nativeDamageStageCount;
  let n=0;
- while(n<255&&Object.hasOwn(pam?.clips??{},n===0?"damage":"damage"+(n+1)))n++;
+ const names=new Set(Object.keys(pam?.clips??{}).map(k=>k.toLowerCase()));
+ while(n<255&&names.has(n===0?"damage":"damage"+(n+1)))n++;
  return n;
 }
 // Plant 0x12743b0..0x12744e4 uses signed integer division; +0xa8

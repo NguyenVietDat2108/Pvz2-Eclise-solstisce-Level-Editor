@@ -1,3 +1,4 @@
+import {advanceNativeLoopSamples,clearNativeRigSamples,nativeRigPlaybackStopped} from "../anim/NativeRigSamples.mjs";
 // PlantSpringbean.mjs
 // Pure ES6 implementation of libPVZ2.so PlantSpringbean.
 // RTTI Inheritance: PlantSpringbean -> PlantFramework -> Sexy::RtObject
@@ -225,6 +226,7 @@ function cppTransitionSpringbeanState(self, board, p, props, nextState) {
   }
   self.m_state = nextState;
   self._phaseElapsed = 0.0;
+  if(nextState!==10&&p)clearNativeRigSamples(p);
 
   if (nextState === 10) {
     // sub_eb21d0 (0xeb21d0): state 16 -> 10 end notification (no Wwise audio media bank entry in Solstice OBB)
@@ -232,7 +234,8 @@ function cppTransitionSpringbeanState(self, board, p, props, nextState) {
     self._idleElapsed = 0.0;
     self._idleClip = chooseNativeSpringBeanIdle(board,self._lastUsedIdleClip??null);
     self._lastUsedIdleClip=self._idleClip;
-    if(p)p._ccSkipBlendOnce=true;
+    self._nativeIdleToken={};
+    if(p){p._ccSkipBlendOnce=true;advanceNativeLoopSamples(board,p,board?._getPam?.("plant",p.id),self._idleClip,0,self._nativeIdleToken);}
     if (p) p.reloadTimer = 0;
   } else if (nextState === 11) {
     // sub_eb21d0: plays "attack" (30f = 1.0s) and "Play_SpringBean_Select"
@@ -383,13 +386,16 @@ export class PlantSpringbean extends PlantFramework {
 
       if (this.m_state === 10) {
         p.reloadTimer = 0;
-        const idleDur = nativeRigStopSeconds(b._getPam?.("plant",p.id),this._idleClip||"idle");
+        const idlePam=b._getPam?.("plant",p.id);
+        const idleDur = nativeRigStopSeconds(idlePam,this._idleClip||"idle");
         this._idleElapsed += guardIter === 1 ? stepDt : 0.0;
-        if (idleDur!==null && this._idleElapsed+1e-7 >= idleDur) {
+        this._nativeIdleToken??={};
+        advanceNativeLoopSamples(b,p,idlePam,this._idleClip||"idle",this._idleElapsed,this._nativeIdleToken);
+        if (nativeRigPlaybackStopped(p,idlePam,this._idleClip||"idle",this._idleElapsed,idleDur)) {
           this._idleElapsed = 0;
           this._idleClip = chooseNativeSpringBeanIdle(b,this._lastUsedIdleClip??null);
-          this._lastUsedIdleClip=this._idleClip;
-          p._ccSkipBlendOnce=true;
+          this._lastUsedIdleClip=this._idleClip;this._nativeIdleToken={};
+          p._ccSkipBlendOnce=true;advanceNativeLoopSamples(b,p,idlePam,this._idleClip,0,this._nativeIdleToken);
         }
         if (cppHasProximityTarget(this, b, p, props)) {
           cppTransitionSpringbeanState(this, b, p, props, 11);

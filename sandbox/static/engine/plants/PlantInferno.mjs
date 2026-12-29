@@ -5,6 +5,9 @@
  * Binary VTable: 0x2483098 (121 virtual slots)
  * Bound Solstice Entities: inferno
  */
+import {fireNativeIndexedPlantAction} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {initializeNativeInferno} from "../projectiles/NativeInfernoProjectile.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
@@ -113,156 +116,15 @@ export class PlantInferno extends PlantFramework {
     }
 
     const props = cppResolveInfernoProps(this, sim, tierProps);
-    const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const lawnX = Number(L.LAWN_X ?? 240);
-    const lawnY = Number(L.LAWN_Y ?? 150);
-    const cellW = Number(L.CELL_W ?? 82);
-    const cellH = Number(L.CELL_H ?? 97.6);
-    const plantCellY = Number(L.PLANT_CELL_Y ?? 0.72);
-    const boardToPx = Number(L.BOARD_TO_PX ?? (cellW / 64.0));
-    const bpxY = cellH / 76.0;
-    const footX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-    const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
-    const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-    const curTime = typeof sim.time === "number" ? sim.time : 0;
-
-    const pfActive = Boolean(isPfAction) || p._infernoState === 11;
-    if (pfActive) {
-      // InfernoDefault Actions[1] -> InfernoProjectilePlantfood (BaseDamage=17, SpawnOffset={65,-30}, InitialVelocity=[{75,85},0,0], InitialScale=1.1)
-      p.m_activeActionIndex = 1;
-      const act1 = (Array.isArray(p.actions) && p.actions[1]) || null;
-      const basePfSpec = (act1 && act1.projSpec) || p.pfProjectileSpec || p.projectileSpec || {};
-      const soPf = (act1 && act1.SpawnOffset) || { x: 65, y: -30 };
-      const vxBoardPf = cppSampleInfernoRange(75.0, 85.0);
-      const vxPxPf = vxBoardPf * boardToPx;
-      const pfShotSpec = Object.assign({}, basePfSpec, {
-        className: "InfernoPFProjectile",
-        projectileClass: "InfernoPFProjectile",
-        baseDamage: Number(basePfSpec.baseDamage || 17),
-        pam: "POPANIM_EFFECTS_INFERNO_PROJECTILE",
-        clips: ["animation2"],
-        impactPam: "POPANIM_EFFECTS_INFERNO_PROJECTILE_HIT",
-        impactClips: ["animation"],
-        scale: 1.1,
-        scaleMin: 1.1,
-        scaleMax: 1.1,
-        diesOnImpact: false,
-        pierces: true,
-        _isPfShot: true,
-      });
-      const sxPf = footX + Number(soPf.x ?? 65) * boardToPx;
-      const syPf = footY + Number(soPf.y ?? -30) * bpxY;
-      const prPf = sim._makeProjectileFromPlant(p, sxPf, syPf, p.row, vxPxPf, 0, 1.0, pfShotSpec);
-      prPf.projClassName = "InfernoPFProjectile";
-      prPf.projObjClass = "InfernoPFProjectileProps";
-      prPf.projFields = cppResolveProjectileCatalogFields(sim, "infernoprojectileplantfood", basePfSpec, {
-        ClassName: "InfernoPFProjectile",
-        BaseDamage: 17,
-        DamagePulseMultiple: 5,
-        TimeBetweenDamagePulses: 0.2,
-        InitialExtraVelocityStart: 200,
-        InitialExtraVelocitySeconds: 0.5,
-        InitialExtraVelocityCurve: "ease_in_out",
-        CyclonePullSquareRange: 1.5,
-        LaneChangeTime: 0.6,
-        ImpactPAM: "POPANIM_EFFECTS_INFERNO_PROJECTILE_HIT",
-        ImpactSoundEvent: "Play_Ignite",
-      });
-      prPf.clipName = "animation2";
-      prPf.pierce = true;
-      prPf.diesOnImpact = false;
-      prPf._h4Hydrated = true;
-      prPf._isInfernoTornado = false;
-      prPf._cppInfernoWhirlwind = true;
-      prPf.collisionFlags = ["none"];
-      prPf._hasExplicitCFlags = true;
-      prPf.groundY = footY;
-      prPf.zHeightPx = footY - syPf;
-      prPf._infernoIsPf = true;
-      prPf._infernoBaseVx = vxPxPf;
-      const pfDur = Number(props.PFTornadoDuration ?? 3.05);
-      const cap = Math.max(1, Math.trunc(Number(props.CycloneZombieCap ?? 6)));
-      prPf.f32_1a8 = pfDur;
-      prPf.f32_19c = curTime + pfDur;
-      prPf.i32_1c8 = cap;
-      prPf.maxLifetime = pfDur + 2.5;
-      if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-        window.PvZ2Apk.RtClassRegistry.promoteEntity(prPf, "Projectile", sim);
-      }
-      if (!prPf._infernoSpawnInited && typeof prPf.onPostImpact === "function") {
-        prPf.onPostImpact(sim);
-      }
-      sim.projectiles.push(prPf);
-      p.m_activeActionIndex = -1;
-      return prPf;
-    }
-
-    // InfernoDefault Actions[0] -> InfernoProjectileDefault (BaseDamage=11, SpawnOffset={50,-32}, InitialVelocity=[{95,105},0,0], ProjectileLaunchSound="Play_Throw")
-    p.m_activeActionIndex = 0;
-    const act0 = (Array.isArray(p.actions) && p.actions[0]) || null;
-    const baseNormSpec = (act0 && act0.projSpec) || p.projectileSpec || {};
-    const soNorm = (act0 && act0.SpawnOffset) || { x: 50, y: -32 };
-    const vxBoardNorm = cppSampleInfernoRange(95.0, 105.0);
-    const vxPxNorm = vxBoardNorm * boardToPx;
-    const normShotSpec = Object.assign({}, baseNormSpec, {
-      className: "InfernoProjectile",
-      projectileClass: "InfernoProjectile",
-      baseDamage: Number(baseNormSpec.baseDamage || 11),
-      pam: "POPANIM_EFFECTS_INFERNO_PROJECTILE",
-      clips: ["animation"],
-      impactPam: "POPANIM_EFFECTS_INFERNO_PROJECTILE_HIT",
-      impactClips: ["animation"],
-      scale: 1.0,
-      scaleMin: 1.0,
-      scaleMax: 1.0,
-      diesOnImpact: false,
-      pierces: true,
-    });
-    const sxNorm = footX + Number(soNorm.x ?? 50) * boardToPx;
-    const syNorm = footY + Number(soNorm.y ?? -32) * bpxY;
-    const prNorm = sim._makeProjectileFromPlant(p, sxNorm, syNorm, p.row, vxPxNorm, 0, 1.0, normShotSpec);
-    prNorm.projClassName = "InfernoProjectile";
-    prNorm.projObjClass = "InfernoProjectileProps";
-    prNorm.projFields = cppResolveProjectileCatalogFields(sim, "infernoprojectiledefault", baseNormSpec, {
-      ClassName: "InfernoProjectile",
-      BaseDamage: 11,
-      DamagePulseMultiple: 5,
-      TimeBetweenDamagePulses: 0.2,
-      InitialExtraVelocityStart: 200,
-      InitialExtraVelocitySeconds: 0.5,
-      InitialExtraVelocityCurve: "ease_in_out",
-      ImpactPAM: "POPANIM_EFFECTS_INFERNO_PROJECTILE_HIT",
-      ImpactSoundEvent: "Play_Ignite",
-    });
-    prNorm.clipName = "animation";
-    prNorm.pierce = true;
-    prNorm.diesOnImpact = false;
-    prNorm._h4Hydrated = true;
-    prNorm._isInfernoTornado = false;
-    prNorm._cppInfernoWhirlwind = true;
-    prNorm.collisionFlags = ["none"];
-    prNorm._hasExplicitCFlags = true;
-    prNorm.groundY = footY;
-    prNorm.zHeightPx = footY - syNorm;
-    prNorm._infernoIsPf = false;
-    prNorm._infernoBaseVx = vxPxNorm;
-    const normDur = Number(props.TornadoDuration ?? 1.05);
-    prNorm.f32_1a8 = normDur;
-    // 0xfe2bc4 & 0xfe4124: normal tornado keeps f32_19c = FLT_MAX until it captures its target zombie
-    prNorm.f32_19c = Number.POSITIVE_INFINITY;
-    prNorm.maxLifetime = 30.0;
-    if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-      window.PvZ2Apk.RtClassRegistry.promoteEntity(prNorm, "Projectile", sim);
-    }
-    if (!prNorm._infernoSpawnInited && typeof prNorm.onPostImpact === "function") {
-      prNorm.onPostImpact(sim);
-    }
-    if (typeof sim._playSfx === "function") {
-      sim._playSfx("Play_Throw", p.col);
-    }
-    sim.projectiles.push(prNorm);
-    p.m_activeActionIndex = -1;
-    return prNorm;
+    const pfActive=Boolean(isPfAction)||p._infernoState===11;
+    const index=pfActive?1:0;
+    // fe1718: native indexed action constructor, then write duration/cap.
+    const oldNativeIndex=p._nativeActionIndex;
+    p.m_activeActionIndex=index;
+    const shot=fireNativeIndexedPlantAction(sim,p,index,nativePlantGroundPoint(sim,p));
+    p.m_activeActionIndex=-1;p._nativeActionIndex=pfActive?-1:oldNativeIndex;
+    if(shot)initializeNativeInferno(sim,shot,props);
+    return shot;
   }
 
   // PlantInferno::vfunc_36 @ 0xfe1688

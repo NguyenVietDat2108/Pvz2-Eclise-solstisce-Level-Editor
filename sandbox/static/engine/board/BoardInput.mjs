@@ -1,3 +1,6 @@
+import {armNativeMissileToe,canAimNativeMissileToe,cancelNativeMissileToeAim,nativeMissileToeSourceHit} from "../plants/PlantMissileToe.mjs";
+import {nativeEscapeRootCanSelect} from "../plants/PlantEscapeRoot.mjs";
+import { endNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
 import { activeNativeSproutWave, awaitingNativeSproutPlacement, tapNativeSproutCell, nativeSproutShovelPermission, refundNativeSproutShovel } from "../levelModules/SproutWaveRuntime.mjs";
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
 import { HUD_SHIFT_LEFT, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
@@ -136,7 +139,7 @@ export function installBoardInput() {
         if (!p || p.col !== col || p.row !== row || p.hp <= 0) continue;
         const isEr = p.role === "PlantEscapeRoot" || (Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantEscapeRoot"));
         if (!isEr) continue;
-        if (!p.armed || (p.frostStage || 0) >= 3 || p.sheepedBy) continue;
+        if (!nativeEscapeRootCanSelect(this,p)) continue;
         if (typeof p.swapCooldownUntil === "number" && (this.time || 0) < p.swapCooldownUntil) continue;
         return p;
       }
@@ -144,7 +147,7 @@ export function installBoardInput() {
     },
 
     _trySwapEscapeRootWith(erPlant, dstCol, dstRow) {
-      if (!erPlant || !this.plants.includes(erPlant) || erPlant.hp <= 0 || erPlant.armed === false) return false;
+      if (!this.plants.includes(erPlant)||!nativeEscapeRootCanSelect(this,erPlant)) return false;
       if ((this.time || 0) < (erPlant.swapCooldownUntil || 0)) return false;
       if (dstCol === erPlant.col && dstRow === erPlant.row) return false;
       const srcCol = erPlant.col;
@@ -160,8 +163,8 @@ export function installBoardInput() {
       const unswapSpec = erProps.UnswappablePlants || null;
       const target = this.plants.find((tp) => {
         if (!tp || tp === erPlant || tp.col !== dstCol || tp.row !== dstRow || tp.hp <= 0) return false;
-        if (erPlant.m_framework && typeof erPlant.m_framework.canPlantSwapWithTarget === "function") {
-          return Boolean(erPlant.m_framework.canPlantSwapWithTarget(tp, this, erProps));
+        if (erPlant.m_framework && typeof erPlant.m_framework.cppCanSwapEscapeTarget === "function") {
+          return Boolean(erPlant.m_framework.cppCanSwapEscapeTarget(tp, this, erProps));
         }
         if (tp.endangered || tp.isPad || tp.isVine || tp.isArmorPlant || tp.isMint || tp.isInstant || tp.invulnerable) return false;
         if ((tp.frostStage || 0) >= 3 || tp.sheepedBy) return false;
@@ -177,46 +180,8 @@ export function installBoardInput() {
       if (dstInWater) return false;
       if (srcInWater && !target.canLiveOnWaves) return false;
 
-      const srcCart = erPlant.cartRef || (typeof this._getCartAt === "function" ? this._getCartAt(srcCol, srcRow) : null);
-      const dstCart = target.cartRef || (typeof this._getCartAt === "function" ? this._getCartAt(dstCol, dstRow) : null);
-
-      erPlant.col = dstCol;
-      erPlant.row = dstRow;
-      delete erPlant.worldX;
-      erPlant.cartRef = dstCart || null;
-      const swapCd = Math.max(0, Number(erProps.SwapCooldownTime ?? 0));
-      erPlant.swapCooldownUntil = (this.time || 0) + swapCd;
-
-      delete target.worldX;
-
-      target.col = srcCol;
-      target.row = srcRow;
-      target.cartRef = srcCart || null;
-
-      erPlant._erRecoverTimer = 35.0 / 30.0;
-      erPlant._erRecoverElapsed = 0;
-      erPlant._erSelectElapsed = undefined;
-      this._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
-      this.splats.push({
-        pam: "POPANIM_EFFECTS_PLANT_PLANTED",
-        clip: "animation",
-        x: LAWN_X + (dstCol + 0.5) * CELL_W,
-        y: LAWN_Y + (dstRow + ((window.PvZ2ApkShared && window.PvZ2ApkShared.PLANT_CELL_Y) || 0.78)) * CELL_H,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 0.65,
-      });
-      this.splats.push({
-        pam: "POPANIM_EFFECTS_PLANT_PLANTED",
-        clip: "animation",
-        x: LAWN_X + (srcCol + 0.5) * CELL_W,
-        y: LAWN_Y + (srcRow + ((window.PvZ2ApkShared && window.PvZ2ApkShared.PLANT_CELL_Y) || 0.78)) * CELL_H,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 0.65,
-      });
-      this._playSfx("Play_Plant_EscapeRoot_Recover");
-      return true;
+      // Native starts the lock, not an immediate grid exchange.
+      return Boolean(erPlant.m_framework?.cppBeginNativeSwap?.(this,target,erProps));
     },
 
     _isDraggingSeedPacket() {
@@ -458,6 +423,7 @@ export function installBoardInput() {
             this.isDraggingSeedPacket = false;
             this.selectedSeedIdx = -1;
             this.toolMode = null;
+            cancelNativeMissileToeAim(this);
             this.aimingArtilleryPlant = null;
             this.swappingEscapeRoot = null;
             this.dragInteraction = null;
@@ -536,6 +502,7 @@ export function installBoardInput() {
           this.selectedSeedIdx = -1;
           this.isDraggingSeedPacket = false;
           this.toolMode = null;
+          cancelNativeMissileToeAim(this);
           this.aimingArtilleryPlant = null;
           this.swappingEscapeRoot = null;
           this.dragInteraction = null;
@@ -850,6 +817,7 @@ export function installBoardInput() {
               pkt.cooldownRem = pkt.startingCooldown;
             }
           }
+          endNativeJoustPlantLocks(this);
           this.battlePhase = "ready";
           this.readyDuration = 1.82;
           this.readyTimer = 1.82;
@@ -1115,6 +1083,12 @@ export function installBoardInput() {
         if (this.aimingArtilleryPlant) {
           const artP = this.aimingArtilleryPlant;
           this.aimingArtilleryPlant = null;
+          if(artP.frameworkChain?.includes("PlantMissileToe")){
+            if(nativeMissileToeSourceHit(this,artP,c.wx,c.wy)||!c.valid||!this.plants.includes(artP)){
+              cancelNativeMissileToeAim(this,artP);return;
+            }
+            this._launchArtilleryStrike(artP,c.wx,c.wy,c.row);return;
+          }
           const isSelfCell = c.valid && c.col === artP.col && c.row === artP.row;
           if (isSelfCell) {
             const fwA = artP.frameworkChain || [];
@@ -1269,7 +1243,10 @@ export function installBoardInput() {
               return;
             }
             const tapPlant = this.plants.find((tp) => {
-              if (!tp || tp.col !== c.col || tp.row !== c.row) return false;
+              if(!tp)return false;
+              if(tp.frameworkChain?.includes("PlantMissileToe"))
+                return tp.multiPlantLayerSlot!=="armor"&&nativeMissileToeSourceHit(this,tp,c.wx,c.wy)&&canAimNativeMissileToe(this,tp);
+              if (tp.col !== c.col || tp.row !== c.row) return false;
               if ((tp.reloadTimer || 0) > 0 || (tp.attackAnimTimer || 0) > 0 || (tp.pfTimer || 0) > 0 || (tp.frostStage || 0) >= 3 || tp.sheepedBy) return false;
               const tapCat = this.plantMap ? this.plantMap.get(String(tp.id || "").toLowerCase()) : null;
               return Boolean(
@@ -1292,13 +1269,11 @@ export function installBoardInput() {
                 this.aimingArtilleryPlant = tapPlant;
                 const isFrostT = Array.isArray(fwT) && fwT.includes("PlantMissileToe");
                 const isHollyT = Array.isArray(fwT) && fwT.includes("PlantHollyKnight");
-                if (isFrostT) {
-                  tapPlant._mtState = 10;
-                  tapPlant.isAiming = true;
-                  if (tapPlant.m_framework) tapPlant.m_framework.m_reticleActive = true;
+                if(isFrostT)armNativeMissileToe(this,tapPlant);
+                else{
+                  this._getPam("popanim",isHollyT?"POPANIM_EFFECTS_HOLLY_RETICLE":"POPANIM_EFFECTS_BANANA_RETICLE");
+                  this._playSfx(isHollyT?"Play_Plant_Holly_Ready_Start":"Play_Plant_Banana_Attack_Activate");
                 }
-                this._getPam("popanim", isHollyT ? "POPANIM_EFFECTS_HOLLY_RETICLE" : (isFrostT ? "POPANIM_EFFECTS_MISSILE_TOE_RETICLE" : "POPANIM_EFFECTS_BANANA_RETICLE"));
-                this._playSfx(isHollyT ? "Play_Plant_Holly_Ready_Start" : (isFrostT ? "Play_Plant_MissileToe_Attack_Activate" : "Play_Plant_Banana_Attack_Activate"));
                 this.dragInteraction = {
                   kind: "artillery_aim",
                   plant: tapPlant,
@@ -1310,7 +1285,7 @@ export function installBoardInput() {
               }
             }
             const erAtCell = this._findEscapeRootAt(c.col, c.row);
-            if (erAtCell && erAtCell.armed !== false) {
+            if (erAtCell) {
               this.swappingEscapeRoot = erAtCell;
               erAtCell._erSelectElapsed = 0;
               this._playSfx("Play_Plant_EscapeRoot_Plant_Active_Start");
@@ -1376,6 +1351,11 @@ export function installBoardInput() {
           const artP = drag.plant;
           if (drag.moved) {
             this.aimingArtilleryPlant = null;
+            if(artP?.frameworkChain?.includes("PlantMissileToe")){
+              if(nativeMissileToeSourceHit(this,artP,c.wx,c.wy)||!c.valid||!this.plants.includes(artP))cancelNativeMissileToeAim(this,artP);
+              else this._launchArtilleryStrike(artP,c.wx,c.wy,c.row);
+              return;
+            }
             const onSameCell = c.valid && artP && c.col === artP.col && c.row === artP.row;
             if (onSameCell) {
               const fwA = (artP && artP.frameworkChain) || [];

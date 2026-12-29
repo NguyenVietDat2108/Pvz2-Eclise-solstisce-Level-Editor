@@ -1,7 +1,9 @@
+import {nativePumpkinArmorIndex} from "./NativeStockIdlePlan.mjs";
+import {nativeRigPlayback} from "./NativeRigSamples.mjs";
 import {stepNativeGroundMotion,clearNativeGroundMotion} from "./NativeGroundMotion.mjs";
 import { nativePlantDamagePhase } from "./NativePlantDamagePhase.mjs";
 import { nativeLilyPadPose, nativeCoconutPose, nativeConfiguredPlantIdlePose, nativeCyclingPlantIdlePose } from "./NativeWeightedRigIdle.mjs";
-import { selectNativeZombieDeathVariant, nativeRigTransition, nativeZombieRestVariantPose, nativeRigStopSeconds } from "./NativeRigVariants.mjs";
+import { selectNativeZombieDeathVariant, nativeRigTransition, nativeZombieRestVariantPose, nativeRigStopSeconds, nativeZombieWalkBase } from "./NativeRigVariants.mjs";
 /* ============================================================================
  * PopAnimRig Runtime Support (solstice-engine-data/1 + solstice-pam/2)
  * Consumes window.APK_COMPILED_RIGS (rigs.classes, slotRoles, commandDispatch)
@@ -68,38 +70,13 @@ export function installPopAnimRig() {
   // Coconut Cannon resting darken & gradual wake-up pulsing/brightening (PopAnimRig::m_shaderOverrideColor):
   // Darkened charcoal-gray while sleeping in 'recover', then accelerating brightness pulses across final 3.2s
   // into 'recover2', clearing to null (full 100% brightness) once armed. Quantized to 8-level gray steps for LRU cache safety.
-  function computePlantReloadTint(p, animTime = 0) {
-    if (!p || (p.reloadTimer || 0) <= 0 || (p.attackAnimTimer || 0) > 0 || (p.pfTimer || 0) > 0) {
-      return null;
-    }
-    const fw = Array.isArray(p.frameworkChain) ? p.frameworkChain : [];
-    const isCoconut = fw.includes("PlantCoconutCannon") || String(p.id || "").toLowerCase() === "coconutcannon";
-    if (!isCoconut) return null;
-
-    const rem = Math.max(0, Number(p.reloadTimer || 0));
-    const totalDur = Math.max(rem, Number(p.reloadDuration || p.fireInterval || 15.0), 1.0);
-    const overallProg = Math.max(0, Math.min(1, 1.0 - rem / totalDur));
-    const wakeWindow = Math.min(3.2, Math.max(1.6, totalDur * 0.25));
-
-    let lum = 1.0;
-    if (rem > wakeWindow) {
-      const sleepSpan = Math.max(0.001, totalDur - wakeWindow);
-      const sleepProg = Math.max(0, Math.min(1, (totalDur - rem) / sleepSpan));
-      lum = 0.47 + 0.13 * sleepProg; // #787878 -> #999999 darkened sleep
-    } else {
-      const wakeProg = Math.max(0, Math.min(1, (wakeWindow - rem) / wakeWindow));
-      // Accelerating blink phase (~2.2 Hz -> ~5.8 Hz) with rising floor AND rising peak
-      const phase = (wakeWindow - rem) * (13.0 + 18.0 * wakeProg);
-      const wave = 0.5 - 0.5 * Math.cos(phase);
-      const floorLum = 0.58 + 0.34 * wakeProg;
-      const peakLum = Math.min(1.0, 0.78 + 0.26 * wakeProg);
-      lum = floorLum + (peakLum - floorLum) * wave;
-    }
-
-    const qByte = Math.max(112, Math.min(255, Math.round((lum * 255.0) / 8.0) * 8));
-    if (qByte >= 252) return null;
-    const h2 = qByte.toString(16).padStart(2, "0");
-    return `#${h2}${h2}${h2}`;
+  function computePlantReloadTint(p,_animTime=0){
+    // Native Coconut v36 writes the shader byte. Before initialisation
+    // or in armed/attack/PF/wakeup states the native override is white.
+    if(!p||p._nativeCoconutState!==11)return null;
+    const b=Number(p._cppCoconutShaderByte);
+    if(!Number.isFinite(b)||b>=255)return null;
+    const h=Math.trunc(b).toString(16).padStart(2,"0");return `#${h}${h}${h}`;
   }
 
   function getTintedSubSprite(atlasImg, ax, ay, aw, ah, hexColor) {
@@ -4519,7 +4496,9 @@ export function installPopAnimRig() {
     const pfActive = !!(p.pfActive || (p.pfTimer || 0) > 0);
     const pfArmorActive = !!(p.pfArmor || p.pfHelmet || (p.pfArmorHp || 0) > 0);
     let computedArmorIdx = 0;
-    if (typeof p.pfArmorIndex === "number") {
+    if(String(p.animRigClass||p.plantCat?.animRigClass||"")==="PlantAnimRig_Pumpkin"){
+      computedArmorIdx=nativePumpkinArmorIndex(p)??4;
+    } else if (typeof p.pfArmorIndex === "number") {
       computedArmorIdx = p.pfArmorIndex;
     } else if (typeof p.pfArmorHp === "number" && typeof p.pfArmorMaxHp === "number" && p.pfArmorMaxHp > 0 && p.pfArmorHp > 0) {
       const arRatio = Math.max(0, Math.min(1, p.pfArmorHp / p.pfArmorMaxHp));
@@ -4975,7 +4954,7 @@ export function installPopAnimRig() {
       ? (animTimeVal + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0))
       : (typeof p.animClock === "number" ? p.animClock : (animTimeVal * chillRate + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0)));
     const rawSel = _selectPlantClipAndTimeInner(sim, p, pam, modeStr, rawIdleClock);
-    const sel = p?._snowiePlantPamPlayback ? rawSel : observeSnowiePrefix(p,pam,rawSel);
+    const sel = p?._snowiePlantPamPlayback||p?._nativeEscapeSwap ? rawSel : observeSnowiePrefix(p,pam,rawSel);
     if(p){
       if(sel.nativeWorkArea){p._rigNativeWorkArea=true;p._rigPlayOneShot=true;p._rigPlayLoop=false;}
       else if(p._rigNativeWorkArea){p._rigNativeWorkArea=false;p._rigPlayOneShot=false;p._rigPlayLoop=false;}
@@ -5015,8 +4994,26 @@ export function installPopAnimRig() {
   }
 
   function _selectPlantClipAndTimeInner(sim, p, pam, modeStr, idleT) {
+    const recovery=p?._nativeEscapePfRecovery;
+    if(recovery&&pam?.clips?.recover)return {clip:"recover",t:recovery.elapsed,forceOneShot:true,forceLoop:false,nativeWorkArea:true};
+    const escapeSwap=p?._nativeEscapeSwap;
+    if(escapeSwap&&pam?.clips?.[escapeSwap.clip])
+      return {clip:escapeSwap.clip,t:escapeSwap.clipElapsed??escapeSwap.elapsed,forceOneShot:true,forceLoop:false};
+    const guacPf=p?._nativeGuacPf;
+    if(guacPf&&guacPf.pam===pam)return {clip:guacPf.key,t:guacPf.time,forceLoop:false,forceOneShot:true,nativeWorkArea:true};
     const script=p?._snowiePlantPamPlayback;
-    if(script&&pam?.clips?.[script.clip])return{clip:script.clip,t:script.time,forceLoop:script.loop,forceOneShot:!script.loop};
+    if(script&&pam?.clips?.[script.clip]){
+      const native=!!nativeRigPlayback(p,pam,script.clip);
+      return {clip:script.clip,t:script.time,forceLoop:!native&&script.loop,forceOneShot:native||!script.loop,nativeWorkArea:native};
+    }
+    // The simulation's exact stock v33 plan is authoritative while its
+    // gameplay state remains resting. This also covers Aloe nocharge,
+    // buried mines and Celery, which otherwise returned a label guess
+    // before reaching the generic rest selector.
+    if(modeStr==="battle"&&p._nativeConfiguredIdle?.nativeStock){
+      const ownedRest=nativeConfiguredPlantIdlePose(p,pam,idleT);
+      if(ownedRest)return ownedRest;
+    }
     const rigInfo = getRigClassInfo(p, pam, "PlantAnimRig");
     const stateCtx = _buildPlantStateCtx(p, undefined, sim, pam);
 
@@ -5608,6 +5605,17 @@ export function installPopAnimRig() {
       }
     }
 
+    // Coconut v36 eb6540: recover2 starts only AFTER strict expiry;
+    // recover and recover2 are actual sequential PAM clips, not a
+    // generic last fraction of the cooldown timer.
+    if(!stateCtx.pfActive&&p._nativeCoconutState===11&&hasClip(pam,"recover"))return {clip:_findActualClipKey(pam,"recover")||"recover",t:p.reloadElapsed||0,forceOneShot:true,nativeWorkArea:true};
+    if(!stateCtx.pfActive&&p._nativeCoconutState===12&&hasClip(pam,"recover2"))return {clip:_findActualClipKey(pam,"recover2")||"recover2",t:p._nativeCoconutRecover2Elapsed||0,forceOneShot:true,nativeWorkArea:true};
+    // MissileToe v36 f3650c and STOP callback f36c8c own exact clips.
+    if(!stateCtx.pfActive&&p._mtState===13){
+      const clip=p._mtReloadLooping?"reload_idle":"reload";
+      if(hasClip(pam,clip))return {clip:_findActualClipKey(pam,clip)||clip,t:p._mtReloadElapsed||0,forceOneShot:!p._mtReloadLooping,forceLoop:!!p._mtReloadLooping,nativeWorkArea:true};
+    }
+    if(!stateCtx.pfActive&&p._mtState===14&&hasClip(pam,"reload_end"))return {clip:_findActualClipKey(pam,"reload_end")||"reload_end",t:p._mtReloadEndElapsed||0,forceOneShot:true,nativeWorkArea:true};
     // Reload / Cooldown 3-phase C++ state machine (entry reload -> looping reload_idle/recover -> exit reload_end/recover2/ready)
     if (((p.reloadTimer || 0) > 0 && (p.attackAnimTimer || 0) <= 0 && !stateCtx.pfActive) || p.isCoolingDown || p.m_isCoolingDown || p.isReloading) {
       if ((p.attackAnimTimer || 0) <= 0 && !stateCtx.pfActive) {
@@ -5756,6 +5764,12 @@ export function installPopAnimRig() {
       const loopDurGb = Math.max(0.2, getClipDuration(pam, atkLoopKey, 20.0 / 30.0));
       return { clip: atkLoopKey, t: (actEl - introDurGb) % loopDurGb };
     }
+
+    // A proven stock v33 state-specific plan owns its exact clock,
+    // even for damage, shadow-powered or PF-armor resting branches.
+    // All active action/aim/transition branches above retain precedence.
+    const exactRest=nativeConfiguredPlantIdlePose(p,pam,idleT);
+    if(exactRest&&p._nativeConfiguredIdle?.configKey)return exactRest;
 
     // Shadow-powered / Helped branch (slots 61, 60, 39, 38)
     if (p.shadowPowered) {
@@ -6010,6 +6024,9 @@ export function installPopAnimRig() {
       const hitZbJam = firstExistingClip(zpam, [jamToClip, "idle_punk"]);
       if (hitZbJam) return { clip: hitZbJam, rateMul: 1.0 };
     }
+    const exactWalk=(!z._jesterSpinState&&!z.spinning&&!z.pushingBlocks&&!z.pushingArcade&&!z._bugFly&&
+      !z._parrotPhase&&!z.isParrot&&!z.isDove&&!z._nativeFanPullOwner&&z.m_pharaohState!==16)?nativeZombieWalkBase(z,zpam):null;
+    if(exactWalk)return {clip:exactWalk,rateMul:1.0};
     if (z.jamActive) {
       const rigJamWalk = _collectSlotClips(rInfo, [59, 33], zpam, stateCtx);
       const jamWalk = firstExistingClip(zpam, [...rigJamWalk, "walk_jam", "jam_walk"]);
@@ -6646,6 +6663,10 @@ export function installPopAnimRig() {
       if(z._gsActive&&z._nativeGroundCursor?.pam===zpam&&authClip===z.walkClipName){
         z._rigNativeWorkArea=true;z._rigPlayOneShot=true;z._rigPlayLoop=false;
         return {clip:authClip,t:z.walkAnimTime,forceOneShot:true,nativeWorkArea:true};
+      }
+      if(nativeRigPlayback(z,zpam,authClip)){
+        z._rigNativeWorkArea=true;z._rigPlayOneShot=true;z._rigPlayLoop=false;
+        return {clip:authClip,t:Math.max(0,Number(z.m_animRig.m_curTime||0)),forceOneShot:true,nativeWorkArea:true};
       }
       const isLoopAuth = z.m_animRig.m_playMode === "loop";
       const durAuth = zpam ? getClipDuration(zpam, authClip, 0, { oneShot: !isLoopAuth }) : 0;

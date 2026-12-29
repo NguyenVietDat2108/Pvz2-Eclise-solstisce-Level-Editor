@@ -1,3 +1,6 @@
+import {nativeSporeshroomTier} from "../projectiles/NativeSporeshroom.mjs";
+import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
+import {offLawnGridRect,damageOffLawnGridEntry} from "../board/OffLawnObjective.mjs";
 import { nativeClipName,nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 /**
  * ConditionsSystem.mjs
@@ -510,7 +513,8 @@ export function completeSporeshroomZombieConversion(sim, dz) {
   }
   const sc = rawCol;
   const sr = rawRow;
-  const sTier = spec.spawnTier || 1;
+  if(!spec.spawnId)return false; // plantify smoke without subsystem weak-set member
+  const sTier = nativeSporeshroomTier(sim);
   // PlantSporeshroom conversion (0xe3fb38 -> 0xe3fc9c): suppress seed-packet dirt puff and play "grow" (0xe3fddc)
   const prevSuppressFx = Boolean(sim._suppressNextPlantingFx);
   sim._suppressNextPlantingFx = true;
@@ -552,55 +556,6 @@ export function completeSporeshroomZombieConversion(sim, dz) {
   return okSpawn;
 }
 
-export function trySpawnSporeshroomFromKill(sim, pr, z) {
-  const { CELL_W, COLS, LAWN_X, ROWS } = syncSharedViewport();
-  if (!pr || !z || z.hp > 0 || z.hypnotized || z._sporeshroomSpawnedOnce) return false;
-  const baseFlags = pr.damageFlags || [];
-  const isSporeShot = Boolean(
-    pr._sporeshroomSpawnId ||
-    pr.projClassName === "SporeshroomProjectile" ||
-    hasCI(baseFlags, "death_spawn_sporeshroom")
-  );
-  if (!isSporeShot) return false;
-  const spawnId = pr._sporeshroomSpawnId || (pr.ownerPlant && pr.ownerPlant.id) || "";
-  if (!spawnId || !sim.plantMap || !sim.plantMap.has(String(spawnId).toLowerCase())) return false;
-  const zm = getZombieMeta(sim, z);
-  const zChain = (zm && zm.classChain) || z.classChain || [];
-  if (z.isZombossMech || z.isGeneralActor || hasExact(zChain, "ZombieMech")) return false;
-  const dupSpec = pr._sporeshroomDuplicatable || (pr.ownerPlant && getPlantTierProps(sim, pr.ownerPlant).DuplicatableZombies) || null;
-  if (dupSpec && !evalRestrictionSet(sim, dupSpec, [z.id, z.typeName], zChain)) {
-    return false;
-  }
-  z._sporeshroomSpawnedOnce = true;
-  // SporeshroomProjectile::vfunc_35 (0xe40398): clear bleed-out walk flag so zombie enters shrink death state (0xc48678 -> 0xc53778)
-  z.bleedingOut = false;
-  z.bleedTimer = 0;
-  const sc = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
-  const sr = clamp(Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row), 0, ROWS - 1);
-  const sTier = pr._sporeshroomSpawnTier || (pr.ownerPlant && pr.ownerPlant.tier) || pr.tier || 1;
-  const zProps = (zm && zm.props) || {};
-  const shrinkDur = Number(zProps.SporeShrinkDuration ?? 0.50);
-  sim._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
-  sim._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
-  if (zProps.ExplodesWhenMowed) {
-    return completeSporeshroomZombieConversion(sim, {
-      x: z.x,
-      row: sr,
-      flying: z.flying,
-      isSpawnedFlying: z.isSpawnedFlying,
-      sporeSpec: { spawnId, spawnTier: sTier, col: sc, row: sr },
-    });
-  }
-  z._sporeShrinkSpec = {
-    spawnId,
-    spawnTier: sTier,
-    col: sc,
-    row: sr,
-    dur: shrinkDur > 0.001 ? shrinkDur : 0.50,
-  };
-  return true;
-}
-
 // StickybombBomb fcbb78: first creates ONE named "bomb" component
 // playing animation, then 1230928/1230b0c schedules the stack loop at
 // FLT_MAX; a subsequent accepted stack invokes 661c00 mode2 with the
@@ -620,6 +575,39 @@ export function nativeStickybombVisualPose(bomb,pam,now){
   return clip?{clip,t:Math.max(0,age-(dur??0)),forceLoop:true}:null;
 }
 
+// Raw AttachedBoardEntityNode v3 0x6613d8 adds the native XYZ
+// directly, unaffected by actor mirroring/visual scale. AttachedEffect
+// v3 661eec -> ac4898 projects its own offset as (x,y-z).
+export function nativeStickybombPositions(board,z){
+  const f=Math.fround;
+  const owner={x:f(Number(z.posX??board._screenToBoardX(z.x))),y:f(Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row))),z:f(Number(z.posZ??z.zHeightBoard??0))};
+  const actor={x:f(owner.x-10),y:owner.y,z:f(owner.z+20)};
+  // Effect_PopAnim v9 1231ed0 sets normalized anchor(0,0),
+  // scale(1,1), rotation=0, translation=0, identity transform.
+  const component={x:f(actor.x+20),y:f(f(actor.y-actor.z)-10)};
+  const explosion={x:f(actor.x-80),y:f(f(actor.y-100)-actor.z)};
+  return {owner,actor,component,explosion};
+}
+export function nativeStickybombResisted(board,z,tags,piercing){
+  // fcd0a4 passes named event "Stickybomb Bomb" to c46588.
+  // The latter rejects whenever either product is <1 after adding
+  // mastery piercing; this is stricter than a zero-immunity threshold.
+  const f=Math.fround,matching=z.cppMatchingFamilyResistances?.(tags);
+  let rs=matching;
+  if(!Array.isArray(rs)){
+    let all=z.familyResistances;
+    if(!Array.isArray(all)){
+      const table=board.state?.zombieFamilyResistances??{},type=String(z.typeName??z.id??"").toLowerCase();
+      all=Object.entries(table).flatMap(([k,v])=>["global",type].includes(k.toLowerCase())&&Array.isArray(v)?v:[]);
+    }
+    rs=[];
+    for(const entry of all)for(const tag of tags)if(String(entry?.FamilyType??"").toLowerCase()===String(tag).toLowerCase())rs.push(entry);
+  }
+  let damage=1,condition=1;
+  for(const r of rs){damage=f(damage*f(Number(r.DamageResistance??1)));condition=f(condition*f(Number(r.ConditionResistance??1)));}
+  return f(damage+f(piercing))<1||Math.max(0,Math.min(1,f(condition+f(piercing))))<1;
+}
+
 // Native StickybombRiceProjectile::v41 fccfb8 -> fccfe4 only
 // attaches to a zombie. StickybombBomb fcbb78 owns one active actor per
 // zombie, fcc048 tests now>deadline, and fcc4b8 detonates/propagates.
@@ -629,8 +617,13 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
   // from 1bf7cc0. Raw/script-created rice without a plant action uses
   // these, never the owner's later Plant Food state or synthetic values.
   const payload=pr.nativeStickybombPayload??{timer:5,radius:1,damage:100,propagation:Math.fround(.1)},f=Math.fround;
+  const tags=Array.from(pr.sourceTags??pr.plantFamilies??pr.ownerPlant?.families??[]);
+  const piercing=Number(pr.resistancePiercing??pr.resistancePiercingOverride??pr.ownerPlant?.masteryResistancePiercing??0);
+  if(nativeStickybombResisted(sim,z,tags,piercing))return;
   z._stickyBombs??=[];
-  const active=z._stickyBombs.find(b=>b&&!b.detonated);
+  // Exact native attachment map key (c497cc/c49818) and its
+  // child AttachedEffectManager component "bomb".
+  const active=z._stickyBombs.find(b=>b&&!b.detonated&&b.nativeAttachmentKey==="stickybomb");
   if(active){
     // fcbbb4..fcbc64 adds base damage when stage<=2. No timer/radius
     // or propagation refresh for subsequent stages (fcbecca returns).
@@ -639,34 +632,55 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
   }
   const mech=Boolean(z.isZombossMech||z.classChain?.includes("ZombieZombossMech"));
   if(!mech)sim._applyZombieCondition?.(z,sim._h2_condName?.(61)||"stickybombed",3.4028234663852886e38);
-  const now=f(sim.time),bomb={createdAt:now,sourceTags:Array.from(pr.sourceTags??pr.plantFamilies??pr.ownerPlant?.families??[]),resistancePiercing:Number(pr.resistancePiercing??pr.resistancePiercingOverride??pr.ownerPlant?.masteryResistancePiercing??0),stacks:1,totalDmg:f(payload.damage),rad:f(payload.radius),propMult:f(payload.propagation),propagationStage:0,detonated:false,pendingObj:null,detonateNow:null,nativeBomb:true};
-  const {LAWN_Y,CELL_H,ZOMBIE_CELL_Y}=syncSharedViewport();
+  const now=f(sim.time),bomb={createdAt:now,sourceTags:tags,resistancePiercing:piercing,nativeAttachmentKey:"stickybomb",nativeComponentName:"bomb",stacks:1,totalDmg:f(payload.damage),rad:f(payload.radius),propMult:f(payload.propagation),propagationStage:0,detonated:false,pendingObj:null,detonateNow:null,nativeBomb:true};
   sim._getPam?.("popanim","POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
   // Initial animation belongs to the attached bomb component, not a detached world splat.
   function detonate(){
     if(bomb.detonated)return;bomb.detonated=true;
     if(bomb.pendingObj){bomb.pendingObj.nativeDeadline=-1;bomb.pendingObj.rem=-1;}
-    // Native explosion center is attached actor position (+18/+1c).
+    const index=z._stickyBombs?.indexOf(bomb)??-1;if(index>=0)z._stickyBombs.splice(index,1);
+    // Native damage circle is centred on weak ZOMBIE +18/+1c
+    // at fcc548, not the displaced bomb actor or its visual projection.
     // If weak owner was invalidated, the attached actor no longer exists.
     if(!sim.zombies.includes(z))return;
     sim._removeZombieConditionEnum?.(z,61);
-    const x=sim._screenToBoardX(z.x),y=Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row));
-    const radius=f(Math.sqrt(bomb.rad)*64);
-    const overlaps=r=>{
+    const {owner,explosion}=nativeStickybombPositions(sim,z),{x,y}=owner;
+    const radius=f(f(Math.sqrt(bomb.rad))*64);
+    // 86fae0 derives an *unclamped* footprint row interval from
+    // world centre ± radius. Then 86f5e0 checks nominal grid extents
+    // before 86fd90 evaluates signed float32 rectangle-circle overlap.
+    const first=Math.floor(f(f(f(y-radius)-160)/76)),last=Math.floor(f(f(f(y+radius)-160)/76));
+    const overlaps=(e,r,isZombie=false)=>{
       if(!r||!(radius>=0))return false;
-      const hw=r.mWidth*.5,hh=r.mHeight*.5,dx=Math.abs(r.mX+hw-x),dy=Math.abs(r.mY+hh-y);
-      if(dx>hw+radius||dy>hh+radius)return false;
-      return dx<=hw||dy<=hh||(dx-hw)**2+(dy-hh)**2<=radius*radius;
+      const height=Math.max(1,Number(e.getGridExtents?.()?.mY??e.zombossRowSpan??e.props?.GridExtents?.mY??1));
+      const row=Number(e.row)+(isZombie&&e.isZombossMech?height-1:0);
+      if(!(row>=first&&row+1-height<=last))return false;
+      const hw=f(r.mWidth*.5),hh=f(r.mHeight*.5);
+      const dx=Math.abs(f(f(f(r.mX)+hw)-f(x))),dy=Math.abs(f(f(f(r.mY)+hh)-f(y)));
+      if(dx>f(hw+radius)||dy>f(hh+radius))return false;
+      if(dx<=hw||dy<=hh)return true;
+      const a=f(dx-hw),b=f(dy-hh);
+      return f(f(a*a)+f(b*b))<=f(radius*radius);
     };
     // fcc598..fcc5ec: totalDmg + totalDmg*propagationStage*propMult,
     // native flag bit11 ('ash_death'), not fabricated catapult/bypass.
     const damage=f(f(bomb.totalDmg)+f(f(f(bomb.totalDmg)*f(bomb.propagationStage))*f(bomb.propMult)));
-    const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(sim._getZombieCollisionRectBoard(o)));
-    const hitG=(sim.gridItems||[]).filter(g=>g&&(Number(g.m_teamFlags??g.teamFlags??2)&2)&&overlaps(g.getCollisionRect?.(sim)));
-    const src={attacker:pr.ownerPlant??null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]};
+    const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(o,sim._getZombieCollisionRectBoard(o),true));
+    const offByItem=new Map((sim.offLawnItems||[]).map(e=>[e.item,e]));
+    const hitG=nativeGridRegistryOrder(sim).filter(g=>{
+      if(!(Number(g.m_teamFlags??g.teamFlags??2)&2))return false;
+      const off=offByItem.get(g);
+      return off?off.meta?.destructible&&g.hp>0&&overlaps(g,offLawnGridRect(sim,g)):overlaps(g,g.getCollisionRect?.(sim));
+    });
+    // 86dc1c bit1 copies Board+4e0 zombie vector and traverses in
+    // vector order, followed by bit2 GridItem manager weak-ID iterator
+    // at 86de30. No distance/X sorting or equal-key comparator.
+    // fcc5e8 stores null attacker, copied family vector at +60
+    // and captured resistance piercing at +78.
+    const src={attacker:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"],explosion:true};
     for(const o of hitZ){
       sim._damageZombie(o,damage,false,[],false,src);
-      const other=o._stickyBombs?.find(b=>b&&b!==bomb&&!b.detonated);
+      const other=o===z?null:o._stickyBombs?.find(b=>b&&b!==bomb&&!b.detonated&&b.nativeAttachmentKey==="stickybomb");
       if(!other||!other.nativeBomb)continue;
       // fcc898 draws U(.18,.22) from gameplay RNG once per other bomb.
       // fcc8ec shortens current deadline, fcc940 increments chain depth
@@ -675,8 +689,19 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
       if(other.pendingObj.nativeDeadline>at){other.pendingObj.nativeDeadline=at;other.pendingObj.rem=f(at-f(sim.time));}
       if(other.propagationStage<=bomb.propagationStage)other.propagationStage=Math.min(5,bomb.propagationStage+1);
     }
-    for(const g of hitG)damageGridItem(sim,g,damage,{source:pr.ownerPlant??null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
-    sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip:"animation5",x:z.x,y:LAWN_Y+((z.visualRow??z.row)+ZOMBIE_CELL_Y)*CELL_H-36,scale:1,elapsed:0,dur:28/30});
+    for(const g of hitG){
+      const off=offByItem.get(g);
+      if(off)damageOffLawnGridEntry(sim,off,damage);
+      else damageGridItem(sim,g,damage,{source:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
+    }
+    // fcc1ec..fcc24c spawns a detached Effect_PopAnim at bomb
+    // position + (-80,-100,0), playing animation5 mode0. Actual STOP
+    // governs lifetime; omitted clip is a missing visual, not gameplay.
+    const pam=sim._getPam?.("popanim","POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
+    const clip=nativeClipName(pam,"animation5"),dur=nativeRigStopSeconds(pam,clip);
+    if(clip&&dur>0)sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip,
+      x:sim._boardToScreenX(explosion.x),y:sim._boardToScreenY(explosion.y),scale:1,alpha:1,
+      pamAnchor:[0,0],pamAnchorInPamUnits:true,elapsed:0,dur,_fixedDuration:true});
   }
   bomb.detonateNow=detonate;
   const deadline=mech?now:f(now+f(payload.timer));

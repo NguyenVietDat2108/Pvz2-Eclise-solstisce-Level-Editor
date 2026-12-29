@@ -1,6 +1,7 @@
+import {nativeZombieRestPlan,nativeZombieGetter} from "./NativeZombieRigGetter.mjs";
 import { nativeIntRange, nativeRandom32 } from "../core/NativeRandom.mjs";
 import { nativeRootFrame } from "../pam/NativeRootBlend.mjs";
-import {advanceNativeRigSamples,clearNativeRigSamples} from "./NativeRigSamples.mjs";
+import {advanceNativeLoopSamples,clearNativeRigSamples,nativeRigPlaybackStopped,nativeRigSnapshot} from "./NativeRigSamples.mjs";
 
 // 154772c/14cf18c normalizes the label lookup; 9e13b8 counts the base
 // and then name2, name3 ... stopping at the FIRST missing suffix.
@@ -179,6 +180,11 @@ export function nativeRigSlotVa(slots,i){const direct=slots?.[i];return (direct?
 // the pose at the death event. Only use an actually tracked clip/clock.
 function nativeDeathSource(z,pam){
   if(!pam.nativeRootBlend)return null;
+  const actual=nativeRigSnapshot(z,pam);
+  if(actual){
+    const roots=nativeRootFrame(pam,actual.absoluteFrame);
+    if(roots)return {roots,clip:actual.clip,time:actual.time};
+  }
   let clip,time;
   const ground=z._gsActive&&z._nativeGroundCursor;
   if(ground?.pam===pam){
@@ -317,58 +323,95 @@ export function nativeRigTransition(entity,pam,clip){
   }
   // Base PlantAnimRig direct Play entry points; exact idle/cycling scheduler
   // sets the direct-play flag itself, even when a selected label repeats.
-  const plantCalls=[[34,"0x5c5d50",56,"0x5c8df8","attack"],[35,"0x5c6270",57,"0x5c8e20","plantfood_on"],
+  if(nativeRigSlotVa(slots,34)==="0x5c5d50"&&low==="attack")return {duration:0,delay:0};
+  const plantCalls=[[35,"0x5c6270",57,"0x5c8e20","plantfood_on"],
     [36,"0x5c6558",58,"0x5c8e54","plantfood"],[37,"0x5c66d0",59,"0x5c8e84","plantfood_off"]];
   for(const [slot,va,get,gv,base] of plantCalls)
     if(nativeRigSlotVa(slots,slot)===va&&nativeRigSlotVa(slots,get)===gv&&low===base)return{duration:0,delay:0};
-  return literalNativeDirectPolicy(slots,pam,low);
+  const literal=literalNativeDirectPolicy(slots,pam,low);
+  if(literal)return literal;
+  // Full executable .text BL/B xref scan: only 8dcd9c calls
+  // 9dc7d8; 15454e4 has only that wrapper and unreferenced 9dc95c.
+  // No relocation pointers, no libSnowie constant address caller.
+  // All 291 compiled stock rig v13 entries are 9dc50c direct Play.
+  // Preserve the known selected v37 death snapshot above; for stock
+  // loaded raw PAMs every other observed selector transition is a cut,
+  // never an invented clip-duration-dependent .08-.16 second blend.
+  // A missing death-state mapping remains diagnostic, not a guessed tween.
+  if(pam.nativeSpritePlayback?.version===1&&nativeRigSlotVa(slots,13)==="0x9dc50c"){
+    if(entity._isDyingZombie&&!entity._nativeDeathVariant&&
+      ["0x8dcd1c","0xbaf798","0x70c678"].includes(nativeRigSlotVa(slots,37))&&
+      nativeRigSlotVa(slots,66)==="0x5dba20"&&!entity.ashDeath&&!entity.zapDeath&&!entity.mowedDown)
+      entity._nativeDeathBlendUnresolved=clip;
+    return {duration:0,delay:0};
+  }
+  return null;
 }
 
 
 // Base ZombieAnimRig v32/v35 calls 9dbfb0/9dbedc with variation mode3.
 // Advance only actors with those actual inherited slots, and only when
-// the native contiguous variant count exceeds one. Single-label rigs
-// continue through the existing animation owner.
+// the actual contiguous variant set exists. Single-label mode3
+// repeats via STOP with no unnecessary RNG draw.
 export function stepNativeZombieRestVariants(board){
   if(board?.mode!=="battle"||(board.battlePhase||"playing")!=="playing")return;
   for(const z of board.zombies||[]){
     const st=z?._nativeRestVariant;
     if(!z||z.hp<=0||z.bleedingOut||z._cppAnim||z.m_animRig?.m_authoritative||z._snowiePamPlayback){
-      if(st)st.active=false;
-      if(!z?._gsActive||!z._nativeGroundCursor)clearNativeRigSamples(z);continue;
+      // Explicit CPP/Snowie plays published their own cursor earlier in
+      // this Board::Update. A rest scheduler may retire ONLY its token,
+      // never the current delegate's SpriteInst (which would reenable
+      // renderer-driven audio and flattened poses at 8x).
+      if(st){st.active=false;clearNativeRigSamples(z,st);}continue;
     }
-    const role=z.eating?"eat":(z.cppState?.()===0||z.isStationaryActor&&!z.stationaryIdleClip?"idle":null);
+    const role=z.eating?"eat":(!z._gsActive&&(z.cppState?.()===0||z.isStationaryActor&&!z.stationaryIdleClip)?"idle":null);
     if(!role||z.riseTimer>0||z.stormKind||z.swingState||z.parachutePhase||z.flying||z._nativeFanPullOwner){
-      if(st)st.active=false;
-      if(!z._gsActive||!z._nativeGroundCursor)clearNativeRigSamples(z);continue;
+      if(st){st.active=false;clearNativeRigSamples(z,st);}continue;
     }
     const slots=nativeRigSlots(z,null);
-    const actual=role==="eat"?nativeRigSlotVa(slots,35)==="0x8dca58"&&nativeRigSlotVa(slots,61)==="0x8ddf1c":
-      nativeRigSlotVa(slots,32)==="0x8dc27c"&&nativeRigSlotVa(slots,58)==="0x8ddea8";
-    if(!actual){if(st)st.active=false;clearNativeRigSamples(z);continue;}
+    const plan=nativeZombieRestPlan(z,nativeRigSlotVa(slots,role==="eat"?35:32),nativeRigSlotVa(slots,role==="eat"?61:58),role);
+    if(!plan||z.smashTimer>0||z.rangedAttackTimer>0||z._newspaperEnraging||z._helpdeskThrowingLaptop||z._parrotPhase||z._jesterSpinState){
+      if(st){st.active=false;clearNativeRigSamples(z,st);}continue;
+    }
     const pam=board._getPam?.("zombie",z.assetId||z.id);
-    if(nativeVariantNames(pam,role).length<2){if(st)st.active=false;clearNativeRigSamples(z);continue;}
+    if(!nativeClipName(pam,plan.base)){if(st){st.active=false;clearNativeRigSamples(z,st);}continue;}
     if(z.freezeTimer>0||z.stunTimer>0||z.butterTimer>0)continue;
     const clock=role==="eat"?Number(z.eatAnimTime||0):Number(z.animClock||0);
-    const same=st?.active&&st.role===role&&clock>=st.start;
+    const same=st?.active&&st.role===role&&st.base===plan.base&&clock>=st.start;
     const dur=same?nativeRigStopSeconds(pam,st.clip):null;
-    if(same)advanceNativeRigSamples(board,z,pam,st.clip,clock-st.start,st);
-    if(!same||(dur!==null&&clock-st.start+1e-7>=dur)){
-      const next=selectNativeRigVariant(board,pam,role,3,same?st.index:null);
+    if(same)advanceNativeLoopSamples(board,z,pam,st.clip,clock-st.start,st);
+    if(!same||nativeRigPlaybackStopped(z,pam,st.clip,clock-st.start,dur)){
+      const next=selectNativeRigVariant(board,pam,plan.base,plan.mode,same?st.index:null);
       if(next?.clip){
-        z._nativeRestVariant={active:true,role,clip:next.clip,index:next.index,start:!same&&role==="eat"?0:clock};
+        z._nativeRestVariant={active:true,role,base:plan.base,clip:next.clip,index:next.index,start:!same&&role==="eat"&&(!st?.active||st.role!=="eat")?0:clock};
         z._ccSkipBlendOnce=true;
         if(role==="idle"&&z.soundOnIdle)board._playSfx?.(z.soundOnIdle,(Number(z.x||0)-Number(board.LAWN_X??457))/Number(board.CELL_W||98.304));
       }
     }
     const current=z._nativeRestVariant;
-    if(current?.active)advanceNativeRigSamples(board,z,pam,current.clip,clock-current.start,current);
+    if(current?.active)advanceNativeLoopSamples(board,z,pam,current.clip,clock-current.start,current);
   }
 }
 
 export function nativeZombieRestVariantPose(z,pam,requested){
   const s=z?._nativeRestVariant;
-  if(!s?.active||String(requested||"").toLowerCase()!==s.role||!nativeClipName(pam,s.clip))return null;
+  if(!s?.active||!nativeClipName(pam,s.clip))return null;
+  const low=String(requested||"").toLowerCase();
+  if(low!==s.role&&low!==String(s.base||s.role).toLowerCase()&&
+    !nativeVariantNames(pam,s.base||s.role).some(k=>k.toLowerCase()===low))return null;
   const clock=s.role==="eat"?Number(z.eatAnimTime||0):Number(z.animClock||0);
   return {clip:s.clip,t:Math.max(0,clock-s.start),forceOneShot:true,nativeWorkArea:true};
+}
+
+// Native ZombieAnimRig v33 inherited get59 is authoritative for
+// mapped state-dependent normal walk labels. Special actions use
+// their own play delegates, not this getter.
+export function nativeZombieWalkBase(z,pam){
+  const slots=nativeRigSlots(z,pam);
+  if(nativeRigSlotVa(slots,33)!=="0x8dc460")return null;
+  const va=nativeRigSlotVa(slots,59);
+  // The base literal walk is already used by legacy ordinary cases;
+  // only dynamic/overridden getters need to supersede name guesses.
+  if(va==="0x8ddecc")return null;
+  return nativeClipName(pam,nativeZombieGetter(z,va));
 }

@@ -1,5 +1,9 @@
+import { beginNativeBoardShake } from "../anim/NativeBoardShake.mjs";
+import {setNativePlantCollisionPassThrough} from "../plants/NativePlantCollisionByte.mjs";
+import { beginNativeJoustPlantLocks, resetNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import {nativeRigAssetsReady} from "../anim/NativeRigAssetGate.mjs";
-import { nativeResolvedLevelMutators,lookupNativeMutatorRecord } from "../levelModules/NativeLevelMutator.mjs";
+import { nativeResolvedLevelMutators,lookupNativeMutatorRecord,materializeNativeMutatorChallenges,applyNativeMutatorGridMaps } from "../levelModules/NativeLevelMutator.mjs";
 /* ============================================================================
  * APK Board & Core Engine (engine/boardAndCore/Board.mjs)
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
@@ -504,12 +508,9 @@ export function installBoard() {
       return LAWN_X + ((Number(bx || 0) - 200.0) / 64.0) * CELL_W;
     }
 
-    // sub_abb580 (0xabb580): ShakeBoard(m_xAmount, m_yAmount, duration), duration <= 0 -> 0.12 s. The renderer draws
-    // one amplitude, the larger of the two board-unit amounts, not the engine's per-axis curve.
-    _shakeBoard(ampX, ampY, duration = 0) {
-      const mag = Math.max(Math.abs(ampX), Math.abs(ampY)) * (CELL_H / 76.0);
-      this.boardShakeMag = (this.boardShakeTimer || 0) > 0 ? Math.max(this.boardShakeMag || 4.5, mag) : mag;
-      this.boardShakeTimer = Math.max(this.boardShakeTimer || 0, duration > 0 ? duration : 0.12);
+    // sub_abb580 -> native ShakeBoard controller.
+    _shakeBoard(ampX,ampY,duration=0) {
+      return beginNativeBoardShake(this,ampX,ampY,duration);
     }
 
     // Screen point of an entity's m_position on its lane. A plant or grid item sits at (232 + col * 64,
@@ -2918,10 +2919,10 @@ export function installBoard() {
         }
       }
       const nativeMutators=nativeResolvedLevelMutators(this,rawState,levelDefObj,localByAlias);
-      // Native normal module list append 0x60c9f4. Main/bonus challenge
-      // replacement and dynamic grid-generation descriptors stay explicit
-      // until their own native state adapters are available.
+      // 0x60c9f4 appends normal modules, while main/bonus nested
+      // Challenge property sheets are materialized separately.
       simState.nativeMutatorSelection=nativeMutators;
+      simState.nativeMutatorChallenges=materializeNativeMutatorChallenges(this,rawState,levelDefObj,localByAlias,nativeMutators);
       const modRefs = [...((levelDefObj && levelDefObj.objdata && Array.isArray(levelDefObj.objdata.Modules))
         ? levelDefObj.objdata.Modules : []),...(nativeMutators?.normalModules??[])];
       for (let i = 0; i < modRefs.length; i++) {
@@ -3251,11 +3252,6 @@ export function installBoard() {
       if (sb.sideBelt) sb.sideBelt.plants = withTiers(sb.sideBelt.plants);
 
       // 4. Lawn mold (nullable in solstice-level-state/2), power tiles, grid items, plants + challenges.protectPlants
-      lawn.hasMoldChallenge = Array.isArray(lawn.mold) && lawn.mold.some((r) => Array.isArray(r) && r.some((v) => Number(v) > 0));
-      if (!Array.isArray(lawn.mold)) {
-        lawn.mold = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-      }
-
       // Level modules the level only references (RTID(Name@LevelModules), e.g. SECRET6 TimerAttackModule) may place
       // grid items of their own (InitialGridItemProperties at LevelModules level). A state built before the codec
       // imported them lacks those, so they are taken from the catalog's copy of the module here.
@@ -3281,6 +3277,11 @@ export function installBoard() {
           }
         }
       } catch (_e) { /* the level's own list stays as the state built it */ }
+      // The checked native placement sees ordinary existing grid items.
+      lawn.gridItems=gridItems;
+      applyNativeMutatorGridMaps(lawn,simState.nativeMutatorChallenges);
+      lawn.hasMoldChallenge=Array.isArray(lawn.mold)&&lawn.mold.some(r=>Array.isArray(r)&&r.some(v=>Number(v)!==0));
+      if(!Array.isArray(lawn.mold))lawn.mold=Array.from({length:ROWS},()=>Array(COLS).fill(0));
       const onLawnGridItems = [];
       const offLawnSimGrids = Array.isArray(lawn.offLawnSimGrids) ? [...lawn.offLawnSimGrids] : [];
       for (let i = 0; i < gridItems.length; i++) {
@@ -3691,7 +3692,7 @@ export function installBoard() {
 
     _nativeRigAssetsReady(){return nativeRigAssetsReady(this);}
 
-    _getPam(kind, id) {
+    _getPam(kind, id, metadataOnly=false) {
       if (!id) return null;
       let cleanId = kind === "popanim" ? String(id).toUpperCase() : String(id).toLowerCase();
       if (kind === "zombie") {
@@ -3704,15 +3705,18 @@ export function installBoard() {
       let entry = this._pamCache.get(key);
       if (!entry) {
         if (typeof fetch !== "function") return null;
-        entry = { ok: false, loading: true, data: null };
+        entry = { ok: false, loading: true, data: null, wantAtlases: !metadataOnly, atlasRequested: false };
         this._pamCache.set(key, entry);
         fetch(`/api/pam/${kind}/${encodeURIComponent(cleanId)}.json?v=${ASSET_VER}`)
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
-            if (data && Array.isArray(data.images) && data.images.length > 0 && data.clips && Object.keys(data.clips).length > 0) {
+            if (data && Array.isArray(data.images) && data.clips && Object.keys(data.clips).length > 0) {
               this._h1_normalizePam(data);
-              for (const im of data.images) {
-                if (im.atlas) this._getImg(`/api/atlas/${im.atlas}.png`);
+              if(entry.wantAtlases){
+                for (const im of data.images) {
+                  if (im.atlas) this._getImg(`/api/atlas/${im.atlas}.png`);
+                }
+                entry.atlasRequested=true;
               }
               entry.data = data;
               entry.ok = true;
@@ -3723,7 +3727,17 @@ export function installBoard() {
             entry.loading = false;
           });
       }
-      return (entry.ok && entry.data && Array.isArray(entry.data.images) && entry.data.images.length > 0) ? entry.data : null;
+      // The simulation may preload reachable metadata before its actual
+      // actor exists. Request atlas pixels only once a normal consumer
+      // (renderer/current game state) wants this asset.
+      if(!metadataOnly){
+        entry.wantAtlases=true;
+        if(entry.ok&&entry.data&&!entry.atlasRequested){
+          entry.atlasRequested=true;
+          for(const im of entry.data.images||[])if(im.atlas)this._getImg(`/api/atlas/${im.atlas}.png`);
+        }
+      }
+      return (entry.ok && entry.data && Array.isArray(entry.data.images)) ? entry.data : null;
     }
 
     _isPamAtlasReady(pam) {
@@ -4107,6 +4121,7 @@ export function installBoard() {
     }
 
     _w6c_initSpecialLevelState(st) {
+      resetNativeJoustPlantLocks(this);
       this._w6c_seedRngFromState(st);
       this.playState = "playing";
       this.isBeghouled = false;
@@ -5100,6 +5115,8 @@ export function installBoard() {
       this._jamEnvPrevJam = "";
       this._jamEnvStartTime = 0;
       this._pfFullWarnedAt = undefined;
+      this._nativeBoardShakes=[];
+      this._nativeBoardShakeOffset=null;
       this._r4ActiveJamCond = "";
       this._boomboxOverrideDepth = 0;
       this._jamBeforeBoombox = undefined;
@@ -5125,6 +5142,7 @@ export function installBoard() {
       this.partDrops = [];
       this.explosions = [];
       this.bossRockets = [];
+      this._nativeOrbitalFlames = [];
       this.bossDebris = [];
       this.crushedPlants = [];
       this.mowers = [];
@@ -5354,6 +5372,7 @@ export function installBoard() {
         };
       }
       this.skySunDropCount = 0;
+      this._nativeSkySunDeadline=null;
       this.skySunBaseInterval = typeof sd.baseInterval === "number" ? sd.baseInterval : 4.25;
       this.skySunRange = Number(sd.countdownRange || 0);
       this.skySunIncPerSun = sd.increasePerSun ?? 0.1;
@@ -5362,7 +5381,7 @@ export function installBoard() {
       this.skySunFirstDelay = firstSunDelay;
       this.skySunTimer = firstSunDelay >= 0
         ? firstSunDelay
-        : (this.skySunBaseInterval + (this.skySunRange > 0 ? Math.random() * this.skySunRange : 0));
+        : Math.fround(Math.min(Math.fround(this.skySunBaseInterval),Math.fround(this.skySunMaxInterval))+nativeFloatRange(this,0,this.skySunRange));
       this.skySunInterval = this.skySunBaseInterval;
 
       this.mold = this.state.lawn.mold || Array.from({ length: ROWS }, () => Array(COLS).fill(0));
@@ -5386,7 +5405,7 @@ export function installBoard() {
       for (const p of this.state.lawn.plants || []) {
         if (this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true) && this.plants.length) {
           const lastP = this.plants[this.plants.length - 1];
-          if(p._nativeProtectedPlantPassThrough)lastP._nativeProtectedPlantPassThrough=true;
+          if(p._nativeProtectedPlantPassThrough)setNativePlantCollisionPassThrough(lastP,true);
           const pCat = this.plantMap && this.plantMap.get(String(p.id || "").toLowerCase());
           if (lastP && pCat && pCat.extraProps && !lastP.extraProps) lastP.extraProps = pCat.extraProps;
         }
@@ -5612,7 +5631,7 @@ export function installBoard() {
         const created = this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true);
         if (created && this.plants.length) {
           const last = this.plants[this.plants.length - 1];
-          if(p._nativeProtectedPlantPassThrough)last._nativeProtectedPlantPassThrough=true;
+          if(p._nativeProtectedPlantPassThrough)setNativePlantCollisionPassThrough(last,true);
           const k = `${p.col}:${p.row}:${p.id}`;
           if (prevOffsets.has(k)) last.animOffset = prevOffsets.get(k);
         }
@@ -6005,6 +6024,7 @@ export function installBoard() {
                   this.seedBankSlide = 1;
                   this.hudSlide = 1;
                   this.battlePhase = "last_stand_setup";
+                  beginNativeJoustPlantLocks(this);
                   this.streetPreviewZombies = [];
                   this.streetPreviewDinos = [];
                   this._startLawnMowerEntry();
@@ -6056,6 +6076,7 @@ export function installBoard() {
                   this.seedBankSlide = 1;
                   this.hudSlide = 1;
                   this.battlePhase = "last_stand_setup";
+                  beginNativeJoustPlantLocks(this);
                   this.streetPreviewZombies = [];
                   this.streetPreviewDinos = [];
                   for (const pkt of this.seedPackets) pkt.cooldownRem = 0;

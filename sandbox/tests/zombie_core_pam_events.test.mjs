@@ -31,6 +31,8 @@ const { Board } = globalThis.PvZ2ApkShared;
 
 
 const { ZOMBIE_SLOT } = await import("../static/engine/core/CppCores.mjs");
+const {stepNativeZombieRestVariants}=await import("../static/engine/anim/NativeRigVariants.mjs");
+const {nativeRigPlayback}=await import("../static/engine/anim/NativeRigSamples.mjs");
 function fixture(pam, onEvent = null) {
   const board = new Board(element(), {
     zombies: [{
@@ -161,4 +163,110 @@ test("a command belonging only to an unrelated class is not a generic plant firi
   assert.equal(event.isGenericAction,false);
   assert.equal(event.handled,false);
   assert.equal(api.getClipFireDelay(pam,"attack",0),0);
+});
+
+function v6NativeFixture(commands={}){
+  const pose=[1,0,0,1,0,0,255,255,255,255];
+  return {fps:10,main:{frameCount:5,workArea:[0,4]},stopFrames:[4],
+    frames:[[],[],[],[],[]],clips:{spin:{fps:10,start:0,end:1,frameCount:2},other:{fps:10,start:2,end:2,frameCount:1},next:{fps:10,start:3,end:4,frameCount:2}},
+    nativeRootBlend:{poses:[pose],imageMatrices:[],roots:Array.from({length:5},()=>[[9,0,0]])},
+    nativeSpritePlayback:{version:1,root:1,snapshots:[[],[[9,0,1,0,null,0,0]]],
+      defs:[{frames:[0,0,0],stops:[],workArea:[0,2],commands:{"1":[["nested",""]]}},
+      {frames:[1,1,1,1,1],stops:[4],workArea:[0,4],commands}]}
+  };
+}
+
+test("v6 actual CPP Play dispatches initial and nested commands, then continues past the adjacent label until STOP",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"2":[["middle",""]],"4":[["end",""]]});
+  const {z,events}=fixture(p);let done=0;
+  z.cppPlayAnim("spin","once",()=>done++);
+  assert.deepEqual(events,["start"],"native initial callback is synchronous in Play");
+  z.cppAdvanceAnim(.1);
+  assert.deepEqual(events,["start"],"first Update sees child parent discontinuity and resets it");
+  z.cppAdvanceAnim(.1);
+  assert.deepEqual(events,["start","middle","nested"],"main and nested frame commands use authored cursor, not label end");
+  assert.equal(done,0);
+  z.cppAdvanceAnim(.2);
+  assert.equal(events.at(-1),"end");
+  assert.equal(done,1);
+  z.cppAdvanceAnim(1);assert.equal(done,1);
+});
+
+test("v6 actual CPP command interruption stops old nested frame and completion, new Play has immediate callback",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"2":[["change",""]],"3":[["ready",""]],"4":[["stale_end",""]]});
+  const {z,events}=fixture(p,(owner,cmd)=>{if(cmd==="change")owner.cppPlayAnim("next","once");});
+  let oldDone=0;
+  z.cppPlayAnim("spin","once",()=>oldDone++);
+  z.cppAdvanceAnim(.4);
+  assert.deepEqual(events,["start","change","ready"]);
+  assert.equal(z._cppAnim.clip,"next");
+  assert.equal(z._cppAnim.t,0);
+  assert.equal(oldDone,0);
+});
+
+test("native terminal work-area completion precedes final frame command, replacing the old Play when callback changes clip",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"3":[["ready",""]],"4":[["old_terminal",""]]});
+  const {z,events}=fixture(p);
+  z.cppPlayAnim("spin","once",()=>z.cppPlayAnim("next","once"));
+  z.cppAdvanceAnim(.4);
+  assert.deepEqual(events,["start","nested","ready","ready"],"frame3 on old path, then replacement Play start; old final command never dispatched");
+  assert.equal(z._cppAnim.clip,"next");
+  assert.equal(z._cppAnim.t,0);
+});
+
+test("native generic PlantAnimRig stepRig uses exact command clock instead of clip.commands guesses",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"2":[["use_action2",""]],"4":[["end",""]]});
+  const {z,board}=fixture(p);const rig=z.ensureAnimRig();
+  const events=[],owner={m_framework:{vfunc_86_OnAnimEvent:(_b,ev)=>events.push(ev)},vfunc_OnAnimDone:()=>events.push("done")};
+  rig.playAnim("spin","once",0,true);
+  rig.stepRig(.2,p,board,owner);
+  assert.deepEqual(events,["start","use_action2","nested"]);
+  rig.stepRig(.2,p,board,owner);
+  assert.equal(events.at(-2),"done");
+  assert.equal(events.at(-1),"end");
+});
+
+test("native Snowie direct Play starts immediately, invokes original and custom command in order, follows nested sprite clock to STOP",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"2":[["middle",""]],"4":[["end",""]]});
+  const {z,events,board}=fixture(p);
+  const custom=[];
+  board._w5c_dispatchSnowiePamCommand=(owner,cmd)=>{assert.equal(owner,z);assert.equal(events.at(-1),cmd);custom.push(cmd);return false;};
+  let done=0;
+  board._w5c_startSnowiePamPlayback(z,"spin",false,()=>done++);
+  assert.deepEqual(custom,["start"]);
+  board._w5c_stepSnowiePamPlayback(z,p,.2);
+  assert.deepEqual(custom,["start","middle","nested"]);
+  board._w5c_stepSnowiePamPlayback(z,p,.2);
+  assert.equal(done,1);
+  assert.equal(custom.at(-1),"end");
+  const sel=globalThis.SolsticeAnimRig.selectZombieClipAndTime(board,z,p);
+  assert.equal(sel.t,.4);
+  assert.equal(sel.nativeWorkArea,true);
+});
+
+test("native Snowie repeat restarts at actual STOP instead of next label and honors replacement command",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"3":[["later",""]],"4":[["end",""]]});
+  const {z,events,board}=fixture(p);
+  board._w5c_startSnowiePamPlayback(z,"spin",true);
+  board._w5c_stepSnowiePamPlayback(z,p,.3);
+  assert.deepEqual(events,["start","nested","later"]);
+  board._w5c_stepSnowiePamPlayback(z,p,.1);
+  assert.deepEqual(events,["start","nested","later","start"]);
+  assert.equal(z._snowiePamPlayback.time,0);
+});
+
+test("board idle scheduler cannot erase native script/CPP cursor and duplicate renderer event dispatch",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"2":[["middle",""]]});
+  const {z,board}=fixture(p);
+  z._nativeRestVariant={active:true,role:"idle",clip:"spin",start:0};
+  board.mode="battle";board.battlePhase="playing";
+  board._w5c_startSnowiePamPlayback(z,"spin",false);
+  board._w5c_stepSnowiePamPlayback(z,p,.2);
+  stepNativeZombieRestVariants(board);
+  assert.equal(z._nativeRestVariant.active,false);
+  assert.equal(nativeRigPlayback(z,p,"spin")?.absoluteFrame,2);
+  z.cppPlayAnim("spin","once");
+  z.cppAdvanceAnim(.2);
+  stepNativeZombieRestVariants(board);
+  assert.equal(nativeRigPlayback(z,p,"spin")?.absoluteFrame,2);
 });

@@ -1,3 +1,4 @@
+import {nativeGridRegistryOrder} from "./NativeGridRegistry.mjs";
 import {gridTargetTeamMatches,gridTargetInArea} from "./GridItemEffects.mjs";
 import {nativeLinearFloatRange} from "../core/NativeRandom.mjs";
 import {syncSharedViewport} from "../core/ViewportState.mjs";
@@ -42,7 +43,7 @@ export function nativeGridActionTargets(board,item,meta,action) {
     out.set(z,"zombie");
   }
   if(!meta.isHealerStaff&&wants("griditem")) {
-    const all=new Set([...(board.gridItems||[]),...(board.offLawnItems||[]).map(e=>e.item)]);
+    const all=nativeGridRegistryOrder(board);
     for(const g of all)if(eligible(g,"griditem")&&(g.hasHitpoints?.()??g.destructible))out.set(g,"griditem");
   }
   if(!meta.isHealerStaff&&wants("plant"))for(const p of board.plants||[]) {

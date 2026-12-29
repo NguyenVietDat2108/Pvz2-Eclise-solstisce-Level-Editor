@@ -1,165 +1,86 @@
-/**
- * GiantPlasmaProjectile.mjs
- * Pure ES6 implementation of libPVZ2.so GiantPlasmaProjectile.
- * RTTI Inheritance: GiantPlasmaProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x24516a8 (53 virtual slots)
- * Bound Solstice Entities: GiantPlasmaBall
- */
-import { installCppCores } from "../core/CppCores.mjs";
-import { Projectile } from "./Projectile.mjs";
-
-function cppIsUntossableCitronTarget(board, z, zChain, zProps) {
-  // 0xe4aac8..0xe4ab70: RTTI checks for ZombieZombossMech (sub_adcdfc), ZombieMech (sub_b45e24),
-  // ZombieGeneralBase (sub_b6eac8), ZombieGargantuar (sub_b304a8), and unbroken immunity shields/vehicles (sub_c463d4)
-  const hasCls = (cls) => Boolean(
-    board && typeof board._h4_hasExact === "function"
-      ? board._h4_hasExact(zChain, cls)
-      : (Array.isArray(zChain) && zChain.includes(cls))
-  );
-  const isUnbrokenBallZ = Boolean(
-    (z.isHamsterBall || hasCls("ZombieHamsterBall")) &&
-    !z.ballBroken &&
-    Number((zProps && zProps.Behavior) ?? z.behaviorMode ?? -1) !== 1
-  );
-  return Boolean(
-    z.isBoss ||
-    z.isGarg ||
-    z.isZombossMech ||
-    z.isGeneralActor ||
-    z.isStationaryActor ||
-    z.isCannon ||
-    z.isPiano ||
-    isUnbrokenBallZ ||
-    hasCls("ZombieZombossMech") ||
-    hasCls("ZombieMech") ||
-    hasCls("ZombieGeneralBase") ||
-    hasCls("ZombieGargantuar") ||
-    hasCls("ZombiePirateCannon") ||
-    hasCls("ZombieRomanBallista") ||
-    hasCls("ZombieDarkKing") ||
-    hasCls("ZombiePiano")
-  );
+/** GiantPlasmaProjectile v35 e4a9b0, flick e4afe8, effect e4acb0. */
+import {installCppCores} from "../core/CppCores.mjs";
+import {Projectile} from "./Projectile.mjs";
+import {nativeLinearFloatRange} from "../core/NativeRandom.mjs";
+import {nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
+const f=Math.fround;
+export function isNativeGiantPlasma(pr){return pr?.projClassName==="GiantPlasmaProjectile"||pr?.projObjClass==="GiantPlasmaProjectileProps"||pr?.citronPfOrb;}
+function source(b,pr){
+ const src=pr.instigator??pr.ownerPlant??pr.ownerZombie;
+ return b.plants?.includes(src)||b.zombies?.includes(src)?src:null;
 }
-
-function cppSpawnCitronOrbImpactFx(board, z, hitImpactY, isShockFlick) {
-  // sub_e4acb0 (0xe4acb0): spawns POPANIM_EFFECTS_CITRON_PLANTFOOD_SHOCK ("animation3") when arg2 == 1,
-  // or POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT ("animation") when exploding on an untossable target (arg2 == 0)
-  if (!board) return;
-  const pamId = isShockFlick
-    ? "POPANIM_EFFECTS_CITRON_PLANTFOOD_SHOCK"
-    : "POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT";
-  const clip = isShockFlick ? "animation3" : "animation";
-  const dur = isShockFlick ? 0.45 : 0.65;
-  if (typeof board._getPam === "function") {
-    board._getPam("popanim", pamId);
-  }
-  if (Array.isArray(board.splats)) {
-    board.splats.push({
-      pam: pamId,
-      clip,
-      x: z.x,
-      y: hitImpactY,
-      scale: 1.0,
-      elapsed: 0,
-      dur,
-    });
-  }
+function dead(z){
+ const s=Number(z.cppState?.()??z.m_cppState??(z.bleedingOut?3:1));
+ return (s>=3&&s<15&&((0x83f>>>(s-3))&1))||((s|1)===11&&!(z.hp>0));
 }
-
-function cppFlickTossZombieOffBoard(proj, board, z, hitImpactY, bpxY, pFields) {
-  // sub_e4afe8 (0xe4afe8): samples toss angle in [MinTossAngle, MaxTossAngle] via sub_14a4210, intersects X=850.0f
-  // via sub_6b1658, launches zombie via sub_c52bfc, deals 100.0f shock damage (sub_c40cc0), spawns shock PAM
-  // (sub_e4acb0(..., 1)), and plays "Play_Plant_Future_Citron_PF_Impact_Flick" (sub_a38d18)
-  const fields = pFields || (proj && proj.rawProps) || {};
-  const minAngleDeg = Number(fields.MinTossAngle ?? 30.0);
-  const maxAngleDeg = Math.max(minAngleDeg, Number(fields.MaxTossAngle ?? 85.0));
-  const tossSpdBoard = Math.max(100.0, Number(fields.TossSpeed ?? 500.0));
-
-  if (board && typeof board._damageZombie === "function") {
-    board._damageZombie(z, 100, true, [], false, { damageFlags: ["lightning", "bypass_shield", "plantfood_effect"] });
-  }
-  cppSpawnCitronOrbImpactFx(board, z, hitImpactY, true);
-  if (board && typeof board._playSfx === "function") {
-    board._playSfx("Play_Plant_Future_Citron_PF_Impact_Flick");
-  }
-
-  if (z.hp > 0 && !z.bleedingOut) {
-    z._citronTossed = true;
-    z.eating = false;
-    // sub_e4afe8 (0xe4afe8) -> sub_14a4210 (0x14a4210): uniform random angle in [MinTossAngle=30, MaxTossAngle=85] (PROJECTILETYPES.json GiantPlasmaBall)
-    const angleDeg = minAngleDeg + Math.random() * (maxAngleDeg - minAngleDeg);
-    const tossTheta = (angleDeg * Math.PI) / 180.0;
-    const curBoardX = (board && typeof board._screenToBoardX === "function") ? board._screenToBoardX(z.x) : 520.0;
-    const targetBoardX = Math.max(curBoardX + 140.0, 850.0);
-    const vxBoardT = Math.max(140.0, tossSpdBoard * Math.cos(tossTheta));
-    const vzBoardT = tossSpdBoard * Math.sin(tossTheta);
-    const rawDur = (targetBoardX - curBoardX) / vxBoardT;
-    const tossDur = Math.max(0.35, Math.min(1.50, rawDur));
-    const endPxT = (board && typeof board._h4_boardToScreenX === "function")
-      ? board._h4_boardToScreenX(targetBoardX)
-      : (z.x + 420);
-    const useBpxY = typeof bpxY === "number" && bpxY > 0 ? bpxY : 1.0;
-    z.launchArc = {
-      startX: z.x,
-      endX: endPxT,
-      apexPx: Math.max(48, vzBoardT * tossDur * 0.25 * useBpxY),
-      elapsed: 0,
-      dur: tossDur,
-      ejectOffBoard: true,
-    };
-  }
+function blocksFlick(b,pr,z){
+ // e4aac8..e4ab84 only these four RTTI families or a resisting
+ // source family query (c463d4). No invented cannon/piano/hamster gate.
+ if(z.isZombossMech||z.isGarg||z.isGeneralActor||["ZombieZombossMech","ZombieMech","ZombieGeneralBase","ZombieGargantuar"].some(n=>z.classChain?.includes(n)))return true;
+ const attacker=source(b,pr);
+ let dmg=1,cond=1;
+ for(const r of z.cppMatchingFamilyResistances?.(attacker?.families??[])??[]){
+  dmg=f(dmg*f(Number(r.DamageResistance??1)));cond=f(cond*f(Number(r.ConditionResistance??1)));
+ }
+ const piercing=f(Number(attacker?.masteryResistancePiercing??attacker?.props?.MasteryResistancePiercing??(attacker?b._h4_getPlantTierProps?.(attacker)?.MasteryResistancePiercing:0)??0));
+ return f(dmg+piercing)<1||f(cond+piercing)<1;
 }
-
-export class GiantPlasmaProjectile extends Projectile {
-  static binaryMetadata = Object.freeze({
-    sourceBinary: "libPVZ2.so",
-    vtableAddress: "0x24516a8",
-    virtualSlotCount: 53,
-    rttiChain: ["GiantPlasmaProjectile", "Projectile", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
-    boundEntityIds: ["GiantPlasmaBall"],
-    referencedClipsAndEvents: ["CitronPlasmaBurst SpecialDamage or NormalDamage", "Play_Plant_Future_Citron_PF_Impact_Flick"],
-  });
-
-  constructor(projectileSpec, options = {}) {
-    super(projectileSpec, { ...options, classNameOverride: options.classNameOverride || "GiantPlasmaProjectile" });
-  }
-
-  // GiantPlasmaProjectile::vfunc_35 @ 0xe4a9b0
-  onTargetImpact(board = null, target = null, ctx = null) {
-    // 0xe4a9b0: non-zombie / grid obstacle takes BaseDamage (0x1000 flag); untossable zombie takes BaseDamage (2500),
-    // spawns POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT (sub_e4acb0), and destroys the orb (sub_8aeb28); tossable zombie
-    // is flick-tossed off-board via sub_e4afe8 while the orb continues piercing down the lane.
-    if (!target || !board) return 0;
-    const info = ctx || {};
-    const zChain = info.zChain || target.classChain || [];
-    const zProps = info.zProps || {};
-    const pFields = info.pFields || this.rawProps || {};
-    const hitImpactY = typeof info.hitImpactY === "number" ? info.hitImpactY : (target.y || 0);
-    const bpxY = typeof info.bpxY === "number" ? info.bpxY : 1.0;
-    const effectiveDmg = Number(info.effectiveDmg ?? this.dmg ?? this.damage ?? 2500);
-
-    if (cppIsUntossableCitronTarget(board, target, zChain, zProps)) {
-      if (typeof board._damageZombie === "function") {
-        board._damageZombie(target, effectiveDmg, true, this.conds || [], false, {
-          damageFlags: ["lightning", "bypass_shield", "plantfood_effect"],
-          condSpecs: this.condSpecs,
-        });
-      }
-      cppSpawnCitronOrbImpactFx(board, target, hitImpactY, false);
-      this._citronOrbExploded = true;
-      return 1;
-    }
-
-    cppFlickTossZombieOffBoard(this, board, target, hitImpactY, bpxY, pFields);
-    return 0;
-  }
+function fx(b,z,shock){
+ const pam=shock?"POPANIM_EFFECTS_CITRON_PLANTFOOD_SHOCK":"POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT",clip=shock?"animation3":"animation";
+ const resource=b._getPam?.("popanim",pam),dur=resource?.clips?nativeRigStopSeconds(resource,clip):(shock?8:34)/30;
+ // e4af24 adds raw vector {-85,-135}, carries actor Z.
+ const x=f(Number(z.posX??b._screenToBoardX(z.x))),y=f(Number(z.posY??(222+76*z.row))),h=f(Number(z.posZ??z.zHeightBoard??0));
+ if(Number.isFinite(dur))b.splats?.push({pam,clip,x:b._boardToScreenX(f(x-85)),y:b._boardToScreenY(f(f(y-135)-h)),scale:1,elapsed:0,dur,_fixedDuration:true});
 }
-
-const _installSelf = () => {
-  if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-    installCppCores(window.PvZ2Apk.RtClassRegistry, [{ classes: { GiantPlasmaProjectile } }]);
-  }
-};
-if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) _installSelf();
-if (typeof queueMicrotask === "function") queueMicrotask(_installSelf);
-if (typeof setTimeout === "function") setTimeout(_installSelf, 0);
+export function nativeGiantPlasmaFlick(b,pr,z,pFields){
+ const angle=f(f(nativeLinearFloatRange(b,Number(pFields.MinTossAngle??30),Number(pFields.MaxTossAngle??85))*f(Math.PI))/180);
+ const dx=f(Math.cos(angle)),dz=f(Math.sin(angle)),x=f(Number(z.posX??b._screenToBoardX(z.x))),h=f(Number(z.posZ??z.zHeightBoard??0));
+ // 6b1658 line intersection: ray (X,Z) + t*(cos,sin) and
+ // (850,0)+u*(0,1); if determinant <1e-4 retain default (850,Z).
+ let dstX=850,dstZ=h;
+ if(Math.abs(dx)>=f(.0001)){
+  const t=f(f(850-x)/dx);dstX=f(f(t*dx)+x);dstZ=f(f(t*dz)+h);
+ }
+ const speed=f(Number(pFields.TossSpeed??500)),spin=f(Number(pFields.TossSpinRadiansPerSecond??-500));
+ // c52bfc clears only these condition enums, then sets state 8 and
+ // target/timeToTarget/finalRotation. Condition 5 has 100s duration;
+ // it is NOT 100 HP of electrical damage.
+ for(const c of [14,15,16,17,18,19,27,44])b._removeZombieConditionEnum?.(z,c);
+ const d=f(Math.sqrt(f(f(f(dstX-x)*f(dstX-x))+f(f(dstZ-h)*f(dstZ-h)))));
+ const dur=f((d===0?1:d)/speed);
+ z.launchArc=null;z.eating=false;z._untargetableByPlants=true;
+ z.m_flickOffTarget={x:dstX,y:Number(z.posY??222+76*z.row),z:dstZ};
+ z.m_flickOffTimeToTarget=dur;z.m_flickOffFinalRotation=f(dur*spin);
+ z.cppSetState?.(8);
+ z._flick={x0:x,z0:h,x1:dstX,z1:dstZ,t:0,dur,spinDegPerSec:f(spin*180/Math.PI),angleDeg:0};
+ b._applyZombieCondition?.(z,5,100,{attacker:source(b,pr)});
+ fx(b,z,true);b._playSfx?.("Play_Plant_Future_Citron_PF_Impact_Flick");
+}
+export function nativeGiantPlasmaImpact(b,pr,target,ctx={}){
+ if(!target)return false;
+ const attacker=source(b,pr);
+ if(!b.zombies?.includes(target)||dead(target)){
+  // e4aa04 constructs zero-initialized DamageInfo and only ORs bit12.
+  // This branch does not consume the projectile and does not call
+  // Projectile::v47/v41 generic damage/impact effect.
+  if(b.gridItems?.includes(target))target.applyDamage?.({amount:0,flags:4096,attacker,conditions:[]},b);
+  else if(b.zombies?.includes(target))b._damageZombie?.(target,0,false,[],false,{attacker,damageFlags:4096});
+  return false;
+ }
+ if(blocksFlick(b,pr,target)){
+  const flags=pr.damageFlags??[];
+  b._damageZombie?.(target,Number(pr.dmg??0),false,pr.conds??[],Boolean(pr.fire),{...ctx.damageSource,attacker,damageFlags:flags,condSpecs:ctx.sampleConditions?.()??ctx.condSpecs??pr.condSpecs});
+  fx(b,target,false);pr._citronOrbExploded=true;
+  return true;
+ }
+ nativeGiantPlasmaFlick(b,pr,target,ctx.pFields??pr.projFields??pr.rawProps??{});
+ return false;
+}
+export class GiantPlasmaProjectile extends Projectile{
+ static binaryMetadata=Object.freeze({sourceBinary:"libPVZ2.so",vtableAddress:"0x24516a8",virtualSlotCount:53,rttiChain:["GiantPlasmaProjectile","Projectile","ModularRealObject","RealObject","GameObject","Sexy::RtObject"],boundEntityIds:["GiantPlasmaBall"]});
+ constructor(spec,options={}){super(spec,{...options,classNameOverride:options.classNameOverride||"GiantPlasmaProjectile"});}
+ onTargetImpact(board,target,ctx){return nativeGiantPlasmaImpact(board,this,target,ctx)?1:0;}
+}
+const install=()=>{const r=globalThis.PvZ2Apk?.RtClassRegistry;if(r)installCppCores(r,[{classes:{GiantPlasmaProjectile}}]);};
+if(globalThis.PvZ2Apk?.RtClassRegistry)install();
+if(typeof queueMicrotask==="function")queueMicrotask(install);

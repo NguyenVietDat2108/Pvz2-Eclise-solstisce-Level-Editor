@@ -261,3 +261,100 @@ test("pending known rig assets hold both gameplay and animation clocks without w
   assert.ok(stepPlayingFrame(sim,1/60,(b,dt)=>b.time+=dt)>0);
   assert.deepEqual(sim.nativeRigAssetStatus.missing,["zombie:z"]);
 });
+
+test("actual stock rig has no crossfade heuristic for an unresolved literal direct Play",()=>{
+  const p=doc("custom_action","animated_state");
+  p.nativeSpritePlayback={version:1};
+  assert.deepEqual(nativeRigTransition({animRigClass:"ZombieAnimRig_Basic"},p,"animated_state"),{duration:0,delay:0});
+  assert.deepEqual(nativeRigTransition({animRigClass:"PlantAnimRig_Peanut"},p,"custom_action"),{duration:0,delay:0});
+  assert.equal(nativeRigTransition({animRigClass:"UnknownModRig"},p,"animated_state"),null);
+  const dead={animRigClass:"ZombieAnimRig_Basic",_isDyingZombie:true};
+  assert.deepEqual(nativeRigTransition(dead,p,"unbound_death"),{duration:0,delay:0});
+  assert.equal(dead._nativeDeathBlendUnresolved,"unbound_death");
+});
+
+function stagedIdleFixture(cls,pam,fields,words=[]){
+  const p={id:"test",animRigClass:cls,hp:100,maxHp:100,animClock:0,...fields};
+  const b=Object.assign(rng(...words),{mode:"battle",battlePhase:"playing",plants:[p],gridItems:[],_getPam:()=>pam,_h4_getPlantTierProps:()=>({})});
+  return {p,b,step(t){p.animClock=t;stepNativeWeightedIdleRigs(b);return nativeConfiguredPlantIdlePose(p,pam,t)?.clip;}};
+}
+test("native base damage phase switches directly and does not consume idle RNG",()=>{
+  const p=doc("idle","idle2","damage","damage2"),f=stagedIdleFixture("PlantAnimRig",p,{hp:20,maxHp:300});
+  assert.equal(f.step(0),"damage2");assert.equal(f.b.drawCount,0);
+});
+test("native stage-specific Sunshroom v55 consumes a single bit when entering stage, not each mode3 STOP",()=>{
+  const pam=doc("idle_stage1","idle2_stage1","idle_stage2","idle2_stage2");
+  const f=stagedIdleFixture("PlantAnimRig_Sunshroom",pam,{growthStage:1},[0,1]);
+  assert.equal(f.step(0),"idle2_stage1");
+  assert.equal(f.step(.1),"idle2_stage1");
+  assert.equal(f.b.drawCount,1);
+  f.p.growthStage=2;assert.equal(f.step(.2),"idle_stage2");assert.equal(f.b.drawCount,2);
+});
+test("native Garlic and SweetPotato direct STOP callbacks draw one raw bit per play",()=>{
+  for(const cls of ["PlantAnimRig_Garlic","PlantAnimRig_SweetPotato"]){
+    const pam=doc("idle","idle2","idle_damage","idle2_damage","idle_damage2","idle2_damage2");
+    const f=stagedIdleFixture(cls,pam,{hp:50,maxHp:300},[0,1]);
+    assert.equal(f.step(0),"idle_damage2");assert.equal(f.step(.1),"idle2_damage2");
+    assert.equal(f.b.drawCount,2);
+  }
+});
+test("native Peanut uses signed int remainder for phase1 and mode3 base is retained at STOP",()=>{
+  const pam=doc("idle","idle_damage1","idle2_damage1","idle3_damage1");
+  const f=stagedIdleFixture("PlantAnimRig_Peanut",pam,{hp:60,maxHp:100},[0xffffffff]);
+  assert.equal(f.step(0),"idle3_damage1");assert.equal(f.step(.1),"idle3_damage1");
+  assert.equal(f.b.drawCount,1);
+});
+test("native Peapod/Sunpod exact stage and Pumpkin Shield index have no artificial variant draw",()=>{
+  for(const cls of ["PlantAnimRig_Peapod","PlantAnimRig_Sunpod"]){
+    const f=stagedIdleFixture(cls,doc("idle","idle2","idle3","idle4","idle5"),{heads:3});
+    assert.equal(f.step(0),"idle3");f.p.heads=5;assert.equal(f.step(.03),"idle5");
+    assert.equal(f.b.drawCount,0);
+  }
+  const f=stagedIdleFixture("PlantAnimRig_Pumpkin",doc("idle","idle2","idle3","idle_plantfood","idle_plantfood2","idle_plantfood3","idle_plantfood4"),{pfArmorHp:749,pfArmorMaxHp:1000});
+  assert.equal(f.step(0),"idle_plantfood2");f.p.pfArmorHp=999;assert.equal(f.step(.03),"idle_plantfood");
+  f.p.pfArmorHp=0;assert.equal(f.step(.06),"idle");assert.equal(f.b.drawCount,0);
+});
+test("native Nightshade/Dusklobber v33 excludes previous with two choices without drawing again",()=>{
+  for(const cls of ["PlantAnimRig_Nightshade","PlantAnimRig_Dusklobber"]){
+    const f=stagedIdleFixture(cls,doc("idle","idle2"),{},[0]);
+    assert.equal(f.step(0),"idle");assert.equal(f.step(.1),"idle2");assert.equal(f.b.drawCount,1);
+  }
+});
+
+test("asset gate follows transitive typed references and nested Snowie spawn/transform before gameplay MT advances",async()=>{
+  const {nativeRigAssetsReady}=await import("../static/engine/anim/NativeRigAssetGate.mjs");
+  const parent={id:"parent",action:{ZombieType:"RTID(child@ZombieTypes)"}};
+  const child={id:"child",action:{ProjectileType:"RTID(shot@ProjectileTypes)"}};
+  const cache=new Map();
+  const board={runtimeWaves:[{actions:[{Type:"RTID(parent@ZombieTypes)"}]}],
+    zombieMap:new Map([["parent",parent],["child",child],["final",{id:"final"}]]),
+    projectileCatalog:{shot:{id:"shot"}},plantMap:new Map([["bud",{id:"bud"}]]),_pamCache:cache,
+    _getPam(kind,id){const key=kind+":"+id;if(!cache.has(key))cache.set(key,{ok:false,loading:true});return cache.get(key).data||null;}};
+  assert.equal(nativeRigAssetsReady(board),false);
+  assert.deepEqual(board.nativeRigAssetStatus.pending,["zombie:parent","zombie:child","projectile:shot"]);
+  cache.set("zombie:parent",{ok:true,data:{nativeSpritePlayback:{defs:[{commands:{"0":[["spawn_plant","Type:bud"]]}}]}}});
+  cache.set("zombie:child",{ok:true,data:{frameCommands:{"5":[["transform","TransformArgs[Zombie,final]"]]}}});
+  cache.set("projectile:shot",{ok:true,data:{frameCommands:{}}});
+  assert.equal(nativeRigAssetsReady(board),false);
+  assert.deepEqual(board.nativeRigAssetStatus.pending,["plant:bud","zombie:final"]);
+  cache.set("plant:bud",{ok:true,data:{frameCommands:{}}});
+  cache.set("zombie:final",{ok:true,data:{frameCommands:{}}});
+  assert.equal(nativeRigAssetsReady(board),true);
+  assert.deepEqual(board.nativeRigAssetStatus.missing,[]);
+});
+
+test("native Zombie rig dynamic getters choose exact names and idle/eat mode from actual v32/v35 slot",async()=>{
+  const {nativeZombieWalkBase}=await import("../static/engine/anim/NativeRigVariants.mjs");
+  const pam=doc("walk","walk_jam","idle","idle_jam","eat","eat2","walk_newspaper","idle_newspaper","eat_newspaper");
+  const punk={id:"punk",animRigClass:"ZombieAnimRig_EightiesPunk",hp:100,isStationaryActor:true,jamActive:true,animClock:0,cppState:()=>0};
+  const b=Object.assign(rng(),{mode:"battle",battlePhase:"playing",zombies:[punk],_getPam:()=>pam});
+  stepNativeZombieRestVariants(b);
+  assert.equal(nativeZombieWalkBase(punk,pam),"walk_jam");
+  assert.equal(nativeZombieRestVariantPose(punk,pam,"idle_jam")?.clip,"idle_jam");
+  punk.jamActive=false;punk.animClock=.03;stepNativeZombieRestVariants(b);
+  assert.equal(nativeZombieWalkBase(punk,pam),"walk");
+  assert.equal(nativeZombieRestVariantPose(punk,pam,"idle")?.clip,"idle");
+  const newspaper={animRigClass:"ZombieAnimRig_Newspaper",newspaperLost:false};
+  assert.equal(nativeZombieWalkBase(newspaper,pam),"walk_newspaper");
+  newspaper.newspaperLost=true;assert.equal(nativeZombieWalkBase(newspaper,pam),"walk");
+});

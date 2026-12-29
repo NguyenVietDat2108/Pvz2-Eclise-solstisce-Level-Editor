@@ -84,6 +84,13 @@ function cppDetonateCenterBoardBalloon(self, board, targetEntity = null) {
   return 1;
 }
 
+// fdebfc checks current (pre-integration) native X in direction of vx.
+// Zero vx belongs to the nonnegative branch. Equality never detonates.
+export function nativeBoomFlowerPFCrossed(board,pr){
+ const x=Math.fround(board._screenToBoardX(pr.x)),limit=Math.fround(467.2);
+ return pr.vx<0?x<limit:x>limit;
+}
+
 export class BoomFlowerPlantfoodProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",

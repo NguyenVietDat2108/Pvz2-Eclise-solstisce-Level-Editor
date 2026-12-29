@@ -1,3 +1,4 @@
+import {noteNativePlantGroupBirth} from "./NativePlantGroupRegistry.mjs";
 import { nativeGumPlantPayload,nativeGumHealth } from "../zombies/NativeGum.mjs";
 /**
  * PlantAbilitiesSystem.mjs
@@ -804,6 +805,8 @@ export function startPlantRelocation(sim, p, dstCol, dstRow, opts = null) {
   if (!isOffBoard) {
     p.col = dstCol;
     p.row = endRow;
+    // 1271d48 -> 9ba23c -> 12716ec emits arrival message 126b950.
+    noteNativePlantGroupBirth(sim,p);
   }
   p.cartRef = null;
   p.relocating = true;

@@ -1,5 +1,6 @@
 /* APK Collectable, SunDropper & Currency Subsystem (engine/collectables/Collectable.mjs) */
 import { worldToBoard } from "./CollectableMotion.mjs";
+import { createNativePlantfoodMotion,startNativePlantfoodCollect,stepNativePlantfoodCollect,nativePlantfoodIdleAlpha } from "./NativePlantfoodMotion.mjs";
 import { collectLawnItem, spawnLawnCollectable, stepFlyingItems } from "./LawnCoins.mjs";
 import { tapRewardBag } from "./RewardBag.mjs";
 
@@ -245,28 +246,10 @@ export function installCollectable() {
           const pfd = this.pfDrops[i];
           if (!pfd) continue;
           if (pfd.collecting) {
-            if (standaloneTick) {
-              pfd._collectT = (pfd._collectT || 0) + dt;
-              if (pfd._collectT >= 0.45) {
-                const pfCap = this.maxPlantFood ?? 5;
-                this.plantFood = clamp((this.plantFood || 0) + 1, 0, pfCap);
-                this.pfCount = (this.pfCount || 0) + 1;
-                this.pfDrops.splice(i, 1);
-              }
-            }
+            if(standaloneTick&&stepNativePlantfoodCollect(this,pfd,dt))this.pfDrops.splice(i,1);
             continue;
           }
-          pfd.glowPhase = ((pfd.glowPhase || 0) + dt * 4.2) % (Math.PI * 2);
-          const blinkD = Math.max(0, Number(pfd.blinkOutDuration ?? 4.0));
-          const fadeD = Math.max(0.1, Number(pfd.fadeOutDuration ?? 1.0));
-          pfd.blinkActive = blinkD > 0 && pfd.life <= blinkD;
-          if (pfd.life < fadeD) {
-            pfd.alpha = clamp(pfd.life / fadeD, 0, 1);
-          } else if (pfd.blinkActive) {
-            pfd.alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((pfd.age || 0) * 14.0));
-          } else {
-            pfd.alpha = 1.0;
-          }
+          pfd.alpha=nativePlantfoodIdleAlpha(pfd);
         }
       }
 
@@ -358,42 +341,18 @@ export function installCollectable() {
       if (pfSpec.popAnim) this._getPam("popanim", pfSpec.popAnim);
       if (!this.pfDrops) this.pfDrops = [];
       if (pfSpec.spawnSound) this._playSfx(pfSpec.spawnSound);
-      const clampedX = clamp(wx, LAWN_X + 42, LAWN_X + COLS * CELL_W - 42);
-      const estRow = clamp(Math.floor((wy + 68 - LAWN_Y) / CELL_H), 0, ROWS - 1);
-      const pCellY = (window.PvZ2ApkShared && typeof window.PvZ2ApkShared.PLANT_CELL_Y === 'number') ? window.PvZ2ApkShared.PLANT_CELL_Y : (52.0 / 76.0);
-      const groundTargetY = LAWN_Y + (estRow + pCellY) * CELL_H;
-      const hoverBaseY = clamp(wy - 26, LAWN_Y + 24, groundTargetY - 48);
-      const lawnMidX = LAWN_X + (COLS * CELL_W) * 0.5;
-      const lawnMidY = LAWN_Y + (ROWS * CELL_H) * 0.5;
-      const dirX = clampedX > lawnMidX + 70 ? -1 : (clampedX < lawnMidX - 70 ? 1 : (Math.random() < 0.5 ? 1 : -1));
-      const dirY = hoverBaseY > lawnMidY + 55 ? -1 : (hoverBaseY < lawnMidY - 55 ? 1 : (Math.random() < 0.5 ? 1 : -1));
-      const roamAng = (0.48 + Math.random() * 0.46); // ~27..54 deg diagonal glide across rows & columns
-      const roamSpeed = 132.0 + Math.random() * 20.0;
       const drop = {
-        x: clampedX,
-        y: wy + 6,
-        spawnX: clampedX,
-        spawnY: wy + 6,
-        targetY: groundTargetY,
-        hoverY: hoverBaseY,
-        roamX: clampedX,
-        roamY: hoverBaseY,
-        roamSpeed,
-        vx: dirX * Math.cos(roamAng) * roamSpeed,
-        vy: dirY * Math.sin(roamAng) * roamSpeed,
-        emergeDur: 0.40,
-        swayAmpX: 7.5,
-        bobAmpY: 5.0,
-        bobPhase: Math.random() * Math.PI * 2,
-        swayPhase: Math.random() * Math.PI * 2,
+        x: wx,
+        y: wy,
+        _nativePlantfoodMotion: createNativePlantfoodMotion(wx,wy),
         age: 0,
         alpha: 1.0,
-        glowPhase: 0,
-        blinkActive: false,
-        life: pfSpec.expireDuration > 0 && pfSpec.expireDuration < 1e6 ? pfSpec.expireDuration : 12.0,
+        life: Number.isFinite(pfSpec.expireDuration) ? pfSpec.expireDuration : 12.0,
         fadeOutDuration: pfSpec.fadeOutDuration,
         blinkOutDuration: pfSpec.blinkOutDuration,
         collectSound: pfSpec.collectSound,
+        scale:pfSpec.scale??1,
+        animation:pfSpec.animation??"idle",
         popAnim: pfSpec.popAnim,
         collecting: false,
       };
@@ -407,25 +366,20 @@ export function installCollectable() {
       const idx = this._h2_ensureCollectableIndex();
       const sfx = pfd.collectSound || idx.pfPickup.collectSound;
       if (this.plantFood >= (this.maxPlantFood ?? 3)) {
-        if (manualClick && this.toolMode === null) {
-          const pIdx = this.pfDrops ? this.pfDrops.indexOf(pfd) : -1;
-          if (pIdx !== -1) this.pfDrops.splice(pIdx, 1);
-          if (sfx) this._playSfx(sfx);
-          this.selectedSeedIdx = -1;
-          this.toolMode = "pf";
-          // The tapped leaf itself is what the PF cursor holds; the bank is left untouched (_consumePlantFoodUse)
-          this._pfFromLawn = true;
-          this._playSfx("Play_FoodArm");
-        } else if (!(this.time - this._pfFullWarnedAt < 0.5)) {
-          // sub_a9c5cc (0xa9c5cc): the leaf stays, buzzer and advice at most every 0.5 s
-          this._pfFullWarnedAt = this.time;
+        // a9c8f0..904 strict warning interval; full bank leaves pickup in lawn.
+        if(this.time-Math.fround(this._pfFullWarnedAt??0)>.5){
+          this._pfFullWarnedAt=Math.fround(this.time);
           this._playSfx("Play_Buzzer");
           this._showBanner(this.adviceStrings.ADVICE_PLANT_FOOD_BANK_FULL || "Plant Food full! Use one before picking up more.", "advice");
         }
         return;
       }
-      if (sfx) this._playSfx(sfx);
-      pfd.collecting = true;
+      // a9c788..794 immediately credits the bank before the 1s visual glide.
+      this.plantFood=Math.min(this.maxPlantFood??3,(this.plantFood??0)+1);
+      this.pfCount=(this.pfCount||0)+1;
+      if(sfx)this._playSfx(sfx);
+      startNativePlantfoodCollect(this,pfd);
+      this.hooks?.onHudUpdate?.();
     },
 
     _spawnSunOrb(x, y, val, targetY = null, isBomb = false, opts = null) {
@@ -453,7 +407,8 @@ export function installCollectable() {
         fadeOutDuration: spec.fadeOutDuration,
         collectSound: spec.collectSound,
         popAnim: spec.popAnim,
-        age: Math.random() * 1.2,
+        age: opts?.nativeSkyMotion ? 0 : Math.random() * 1.2,
+        ...(opts?.nativeSkyMotion ? {_nativeSkyMotion:{...opts.nativeSkyMotion}} : {}),
         life: expDur,
         isBomb: !!isBomb,
         collecting: false,

@@ -4,6 +4,8 @@
  * RTTI Inheritance: PlantAppeasemint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject
  * Bound Solstice Entities: appeasemint
  */
+import {spawnNativeProjectileFromSheet} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantEmpowermint } from "./PlantEmpowermint.mjs";
 
@@ -15,7 +17,7 @@ function cppResolveAppeasemintPlant(self) {
 }
 
 function cppGetAppeasemintBoardTime(board) {
-  return board && typeof board.time === "number" ? board.time : 0.0;
+  return board && typeof board.time === "number" ? Math.fround(board.time) : 0.0;
 }
 
 function cppResolveAppeasemintProps(board, p, prof = null, tierProps = null) {
@@ -131,55 +133,18 @@ function cppDespawnAppeasemint(self, board, prof, tierProps) {
   return 1;
 }
 
-function cppFireAppeasemintGiantPea(self, board, p, prof, tierProps, actions) {
-  // sub_f75070 (0xf75070): spawns 1 rightward AppeasemintProjectile (AppeasemintProjectileDefault, BaseDamage = 300, vx = 400 BU/s)
-  // carrying AppeasemintProjectileChildDefault (NumberOfChildProjectiles = 6, BaseDamage = 100, speed = 320 BU/s) for radial burst on impact (0xf755c4)
-  if (!board || !p || typeof board._makeProjectileFromPlant !== "function") return 0;
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-  const lawnX = Number(shared.LAWN_X ?? 200);
-  const lawnY = Number(shared.LAWN_Y ?? 160);
-  const cellW = Number(shared.CELL_W ?? 64);
-  const cellH = Number(shared.CELL_H ?? 76);
-  // Plant::m_position.y = 222 + row * 76 (ZOMBIE_CELL_Y = 62/76 ground baseline) in sub_f75070 (0xf75070)
-  const groundCellY = Number(shared.ZOMBIE_CELL_Y ?? (62.0 / 76.0));
-  const boardToPx = Number(shared.BOARD_TO_PX ?? (cellW / 64.0));
-  const bpxY = cellH / 76.0;
-
-  const act0 = self.m_projectileAction || (actions && actions[0]) || (prof && prof.primaryAction) || null;
-  const act1 = self.m_childProjectileAction || (actions && actions[1]) || null;
-  const mainSpec = (act0 && act0.projSpec)
-    || (prof && prof.activeProjSpec)
-    || (p && p.projectileSpec)
-    || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("AppeasemintProjectileDefault") : null);
-  const childSpec = (act1 && act1.projSpec)
-    || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("AppeasemintProjectileChildDefault") : null);
-  if (!mainSpec) return 0;
-
-  const soX = Number((act0 && act0.SpawnOffset && act0.SpawnOffset.x) ?? 24);
-  const soY = Number((act0 && act0.SpawnOffset && act0.SpawnOffset.y) ?? -28);
-  const cx = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-  const footY = lawnY + (p.row + groundCellY) * cellH;
-  const sx = cx + soX * boardToPx;
-  const zLiftPx = Math.max(20 * bpxY, Math.abs(soY) * bpxY);
-  const spdPx = Number(mainSpec.speed || 400) * boardToPx;
-  const childCount = Math.max(1, Number((tierProps && tierProps.NumberOfChildProjectiles) ?? self.i32_childCount ?? 6));
-
-  const shotSpec = Object.assign({}, mainSpec, {
-    className: mainSpec.className || "AppeasemintProjectile",
-    baseDamage: Number(mainSpec.baseDamage || 300),
+export function cppFireAppeasemintGiantPea(self, board, p, prof, tierProps, actions) {
+  // f75070 uses the framework v27 position offset with scale 1.0,
+  // directly allocates the action's sheet; integer Damage and complete
+  // vector magnitude only override when nonzero. No extra offset.
+  const action=self.m_projectileAction??actions?.[0],alias=action?._projAlias??board._h2_parseRtidAlias?.(String(action?.Projectile??""));
+  const spec=alias&&board._h2_buildProjectileSpec?.(alias);
+  if(!spec)return 0;
+  const f=Math.fround,at=nativePlantGroundPoint(board,p),off=action.SpawnOffset??{};
+  const shot=spawnNativeProjectileFromSheet(board,alias,{x:f(at.x+Number(off.x??0)),y:at.y,z:f(-Number(off.y??0))},p,{
+    spec,amount:Math.trunc(Number(action.Damage??0))||undefined,velocityMagnitude:action.XVelocityOverride??0
   });
-  const apr = board._makeProjectileFromPlant(p, sx, footY - zLiftPx, p.row, spdPx, 0, 1.0, shotSpec);
-  apr.projClassName = "AppeasemintProjectile";
-  apr.lob = false;
-  apr.dmg = Number(mainSpec.baseDamage || 300);
-  apr.groundY = footY;
-  apr.y = footY - zLiftPx;
-  apr.zHeight = zLiftPx;
-  apr.zHeightPx = zLiftPx;
-  apr._appeaseChildSpec = childSpec;
-  apr._appeaseChildCount = childCount;
-  board.projectiles.push(apr);
-  return 1;
+  return shot?1:0;
 }
 
 export class PlantAppeasemint extends PlantEmpowermint {
@@ -230,11 +195,11 @@ export class PlantAppeasemint extends PlantEmpowermint {
     this.u8_38 = 0;
     this.i32_40 = 0;
     this.f32_c4 = cppGetAppeasemintBoardTime(board);
-    this.i32_3c = Math.max(1, Number(props.NumberOfProjectiles ?? 3));
+    this.i32_3c = Math.trunc(Number(props.NumberOfProjectiles ?? 3));
     this.i32_childCount = Math.max(1, Number(props.NumberOfChildProjectiles ?? 6));
     this.m_projectileAction = (actions && actions[0]) || null;
     this.m_childProjectileAction = (actions && actions[1]) || null;
-    this.f32_c0 = Math.max(0.01, Number(props.TimeBetweenShots ?? 0.25));
+    this.f32_c0 = Math.fround(Number(props.TimeBetweenShots ?? 0.25));
     return res;
   }
 
@@ -252,9 +217,9 @@ export class PlantAppeasemint extends PlantEmpowermint {
     const { introDur, loopDur, outroDur, actionSec } = cppResolveAppeasemintClipTimings(board, p, props);
     const stepDt = Math.max(0.0, Number(dt || 0));
 
-    this.i32_3c = Math.max(1, Number(props.NumberOfProjectiles ?? this.i32_3c ?? 3));
+    this.i32_3c = Math.trunc(Number(props.NumberOfProjectiles ?? this.i32_3c ?? 3));
     this.i32_childCount = Math.max(1, Number(props.NumberOfChildProjectiles ?? this.i32_childCount ?? 6));
-    this.f32_c0 = Math.max(0.01, Number(props.TimeBetweenShots ?? this.f32_c0 ?? 0.25));
+    this.f32_c0 = Math.fround(Number(props.TimeBetweenShots ?? this.f32_c0 ?? 0.25));
     if (!this.m_projectileAction && actions && actions[0]) this.m_projectileAction = actions[0];
     if (!this.m_childProjectileAction && actions && actions[1]) this.m_childProjectileAction = actions[1];
 
@@ -308,7 +273,7 @@ export class PlantAppeasemint extends PlantEmpowermint {
     // 0xf74f14: burst firing loop while m_shouldFire (u8_38) != 0 and m_timeToFire (f32_c4) < TimeMgr::m_curTime
     if (this.u8_38 !== 0 && curT > this.f32_c4) {
       cppFireAppeasemintGiantPea(this, board, p, prof, props, actions);
-      this.f32_c4 = curT + this.f32_c0;
+      this.f32_c4 = Math.fround(curT + this.f32_c0);
       this.i32_40 += 1;
       if (this.i32_40 >= this.i32_3c) {
         this.u8_38 = 0;
@@ -326,11 +291,11 @@ export class PlantAppeasemint extends PlantEmpowermint {
     const libCfg = typeof window !== "undefined" && window.PvZ2Apk ? window.PvZ2Apk.LibPropertiesConfig : null;
     this._snowieSpearmintActionFrameEnabled = libCfg ? Boolean(libCfg.SpearmintUsesActionFrame) : true;
     if (tierProps && typeof tierProps.TimeBetweenShots === "number") {
-      this.f32_c0 = Math.max(0.01, Number(tierProps.TimeBetweenShots));
+      this.f32_c0 = Math.fround(Number(tierProps.TimeBetweenShots));
     }
     this.u8_38 = 1;
     this.i32_40 = 0;
-    this.f32_c4 = cppGetAppeasemintBoardTime(board) + this.f32_c0;
+    this.f32_c4 = Math.fround(cppGetAppeasemintBoardTime(board) + this.f32_c0);
     return 1;
   }
 }

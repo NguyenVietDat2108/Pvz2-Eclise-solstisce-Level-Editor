@@ -1,3 +1,4 @@
+import {nativeSlotInfo} from "../core/NativeSlotDispatch.mjs";
 import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
 import {nativeClipName,nativeRigTimelineClip} from "./NativeRigVariants.mjs";
 
@@ -6,8 +7,8 @@ import {nativeClipName,nativeRigTimelineClip} from "./NativeRigVariants.mjs";
 // before the actual STOP delegate. Explicit simulation-owned native
 // plays must not wait for a canvas frame (especially at 8x).
 const managed=new WeakMap();
-export function clearNativeRigSamples(entity){
-  if(entity)managed.delete(entity);
+export function clearNativeRigSamples(entity,token){
+  if(entity&&(token===undefined||managed.get(entity)?.token===token))managed.delete(entity);
 }
 export function nativeRigSamplesOwned(entity,pam,clip){
   const old=entity&&managed.get(entity);
@@ -26,11 +27,41 @@ export function adoptNativeRigPlayback(entity,pam,clip,clock,elapsed,token){
   const key=nativeClipName(pam,clip);
   if(entity&&key&&clock)managed.set(entity,{pam,clip:key,clock,token,lastTime:elapsed,last:-1});
 }
+// For an exact simulation transition (e.g. native death PlayBlend)
+// snapshot the currently owned actor clock, not the last canvas draw.
+export function nativeRigSnapshot(entity,pam){
+  const st=entity&&managed.get(entity);
+  return st?.pam===pam&&st.clock?{clip:st.clip,time:st.lastTime,absoluteFrame:st.clock.absoluteFrame}:null;
+}
+// Ground-root motion already splits UpdateF's whole/fractional steps.
+// Use the exact currently owned SpriteInst for each single step (a
+// built-in delay can hold the clock). Do not rebase from wall time.
+export function advanceOwnedNativeRigFrame(entity,pam,clip,token,delta,terminalBeforeEnter=null){
+  const st=entity&&managed.get(entity);
+  if(!st?.clock||st.pam!==pam||st.clip!==nativeClipName(pam,clip)||st.token!==token)return null;
+  st.clock.advanceStep(delta,terminalBeforeEnter);st.lastTime=st.clock.relativeSeconds;
+  return st.clock;
+}
 export function nativeRigPlaybackStopped(entity,pam,clip,elapsed,knownStop){
   const native=nativeRigPlayback(entity,pam,clip);
   return native?native.done:knownStop!==null&&Number(elapsed)+1e-7>=knownStop;
 }
-export function advanceNativeRigSamples(board,entity,pam,clip,elapsed,token,frameDelta){
+// Plant::onPopAnimCommand 1279c40 checks valid grid (-1 rejects),
+// then framework v86; only if that callback rejects the exact
+// command "play_sound" does 1279cdc play the supplied entity sample.
+// Snapdragon ead590 accepts only use_action, base 7ca078 returns0.
+export function nativePamSampleCommandAllowed(entity,cmd){
+ if(String(cmd).toLowerCase()==="playsample")return true;
+ if(cmd!=="play_sound"||!entity||entity.col===-1||entity.row===-1)return false;
+ const fw=entity.frameworkChain?.[0]??entity.plantFramework;
+ if(!fw)return false;
+ const slot=nativeSlotInfo(fw,86);
+ return slot?.address===0xead590||(slot?.kind==="int"&&slot.value===0);
+}
+export function advanceNativeLoopSamples(board,entity,pam,clip,elapsed,token,frameDelta){
+  return advanceNativeRigSamples(board,entity,pam,clip,elapsed,token,frameDelta,true);
+}
+export function advanceNativeRigSamples(board,entity,pam,clip,elapsed,token,frameDelta,repeat=false){
   if(!entity||!pam?.clips)return;
   const key=nativeClipName(pam,clip);
   if(!key)return;
@@ -46,21 +77,25 @@ export function advanceNativeRigSamples(board,entity,pam,clip,elapsed,token,fram
   let st=managed.get(entity);
   const cellW=Number(board?.CELL_W||98.304),left=Number(board?.LAWN_X??457);
   const dispatch=(cmd,arg)=>{
-    if(String(cmd).toLowerCase()!=="playsample"||!arg)return;
+    if(!nativePamSampleCommandAllowed(entity,cmd)||!arg)return;
     const pos=Number.isFinite(entity.x)?entity.x:Number(entity.worldX);
-    board?._playSfx?.(String(arg),Number.isFinite(pos)?(pos-left)/cellW:4);
+    board?._playSfx?.(String(arg),cmd==="play_sound"&&Number.isFinite(entity.col)?entity.col:(Number.isFinite(pos)?(pos-left)/cellW:4));
   };
   if(!st||st.token!==token||st.clip!==key||st.pam!==pam||t<st.lastTime){
     st={pam,clip:key,token,last:-1,lastTime:0};
     if(pam.nativeSpritePlayback?.version===1&&Number.isInteger(c.start)){
-      st.clock=new NativeSpritePlayback(pam,c.start,dispatch);
+      st.clock=new NativeSpritePlayback(pam,c.start,dispatch,{board});
     }
     managed.set(entity,st);
   }
   if(st.clock){
     const dt=t-st.lastTime;
-    if(frameDelta!==undefined)st.clock.advanceFrames(frameDelta);
-    else if(dt>0)st.clock.advanceSeconds(dt);
+    // Interior STOP commands run before its delegate; the terminal
+    // work-area clamp calls a repeat delegate before entering old final
+    // frame, so that command path belongs to the replacement Play.
+    const beforeTerminal=repeat?()=>false:null;
+    if(frameDelta!==undefined)st.clock.advanceFrames(frameDelta,beforeTerminal);
+    else if(dt>0)st.clock.advanceSeconds(dt,beforeTerminal);
     st.lastTime=t;st.last=through;
     return;
   }
@@ -70,7 +105,7 @@ export function advanceNativeRigSamples(board,entity,pam,clip,elapsed,token,fram
   for(let i=st.last+1;i<=through;i++){
     const f=plan&&stop===null&&i>=prefix?prefix+(i-prefix)%(frames-prefix):i;
     for(const e of events){
-      if(Number(e[0])===f&&String(e[2]).toLowerCase()==="playsample"&&e[3])
+      if(Number(e[0])===f&&nativePamSampleCommandAllowed(entity,e[2])&&e[3])
         dispatch(e[2],e[3]);
     }
   }

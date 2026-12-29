@@ -390,7 +390,7 @@ export function installSexyRtObject() {
             board?._playSfx?.(String(arg),Number.isFinite(x)?(x-left)/w:4);
           }else onEventFn?.(cmd,cursor?Math.max(0,cursor.absoluteFrame-c.start):0);
           return alive();
-        });
+        },{board});
         if(!alive()||next.cancelled)return false;
         cursor=next;st=this._nativeStepCursor={cursor,pam,cName,serial};
         return true;

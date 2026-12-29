@@ -1,3 +1,4 @@
+import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
 import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { applyPlantDamageInfo,PlantGroup } from "../boardEntities/PlantGroup.mjs";
@@ -340,7 +341,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     };
     const targets=[];
     for(const q of b.zombies||[])if(q&&q.hp>0&&occupiedRow(q,q.gridHeight)&&hit(b._getZombieCollisionRectBoard?.(q)))targets.push(["zombie",q]);
-    for(const g of b.gridItems||[])if(g&&g.hp>0&&occupiedRow(g,g.gridHeight)&&hit(g.getCollisionRect?.(b)))targets.push(["grid",g]);
+    for(const g of nativeGridRegistryOrder(b))if((b.gridItems||[]).includes(g)&&g.hp>0&&occupiedRow(g,g.gridHeight)&&hit(g.getCollisionRect?.(b)))targets.push(["grid",g]);
     const cells=new Set();
     for(const p of b.plants||[]){
       if(!p||p.hp<=0||p.removed)continue;

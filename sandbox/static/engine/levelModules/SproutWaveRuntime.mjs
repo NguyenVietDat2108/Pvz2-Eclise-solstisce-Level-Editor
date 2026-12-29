@@ -9,7 +9,8 @@ export function beginNativeSproutWave(board,fields) {
   (board._nativeSproutWaves??=[]).push(s);
   // aa3808 displays this advice and moves Board+378 to state0; the
   // first successful placement calls aabff4 -> aa4824 (state2 -> 3).
-  board._showBanner?.('LET THERE BE SPROUTS','',1.8);
+  // Advice mode26 142ec4c jump table -> 142ed90 = .82f.
+  board._showBanner?.('LET THERE BE SPROUTS','',Math.fround(.82));
   return s;
 }
 export function activeNativeSproutWave(board) {return board._nativeSproutWaves?.find(s=>!s.done)??null;}

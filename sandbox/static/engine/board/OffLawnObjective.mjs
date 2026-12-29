@@ -1,3 +1,4 @@
+import {noteNativeGridBirth} from "../gridItems/NativeGridRegistry.mjs";
 /**
  * OffLawnObjective.mjs
  * What a level keeps off the lawn (columns outside 0..8): the sun meter (Magnifying Grass at columns 27-30, its statue
@@ -123,6 +124,7 @@ function adopt(sim, source) {
   const entry = { source, meta, item };
   if (meta.isTriggerTrap) sim.offLawnTraps.push(entry);
   sim.offLawnItems.push(entry);
+  noteNativeGridBirth(sim,item);
   return entry;
 }
 

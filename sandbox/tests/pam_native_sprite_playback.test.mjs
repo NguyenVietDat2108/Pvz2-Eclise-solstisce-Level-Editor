@@ -83,3 +83,38 @@ test("native zero-duration main work area does not invoke terminal completion me
   assert.equal(clock.absoluteFrame,0);
   assert.equal(clock.root.cycles,2);
 });
+
+test("native built-in PAM delay holds at integer boundary, consumes one MT modulo draw only for ranges",()=>{
+  const p=fixture(),events=[];
+  p.nativeSpritePlayback.defs[2].commands={"0":[["delay","2"],["PlaySample","start"]],"1":[["delay","1,3"]],"2":[["PlaySample","next"]]};
+  let draws=0;
+  const clock=new NativeSpritePlayback(p,0,(cmd,arg)=>events.push([cmd,arg]),{randomWord:()=>{draws++;return 1;}});
+  assert.equal(clock.root.delay,2);assert.equal(draws,0);
+  clock.advanceStep(.5);assert.equal(clock.root.frame,.5);
+  clock.advanceStep(.5);assert.equal(clock.root.frame,0);assert.equal(clock.root.delay,1);
+  clock.advanceStep(1);assert.equal(clock.root.frame,0);assert.equal(clock.root.delay,0);
+  clock.advanceStep(1);assert.equal(clock.absoluteFrame,1);assert.equal(clock.root.delay,2);assert.equal(draws,1);
+  clock.advanceStep(1);clock.advanceStep(1);assert.equal(clock.absoluteFrame,1);
+  clock.advanceStep(1);assert.equal(clock.absoluteFrame,2);
+  assert.deepEqual(events.filter(e=>e[1]==="next"),[["PlaySample","next"]]);
+});
+test("native delay range with equal bounds draws one word and native listener can consume command",()=>{
+  const p=fixture();p.nativeSpritePlayback.defs[2].commands={"0":[["delay","3,3"]]};
+  let draws=0;const rng=()=>{draws++;return 123;};
+  const a=new NativeSpritePlayback(p,0,null,{randomWord:rng});
+  assert.equal(a.root.delay,3);assert.equal(draws,1);
+  const b=new NativeSpritePlayback(p,0,()=>({handled:true}),{randomWord:rng});
+  assert.equal(b.root.delay,0);assert.equal(draws,1);
+});
+
+test("known loop delegate replaces play before terminal frame commands at native work-area clamp",async()=>{
+  const {advanceNativeLoopSamples}=await import("../static/engine/anim/NativeRigSamples.mjs");
+  const p=fixture();p.nativeSpritePlayback.defs[2].commands={"0":[["PlaySample","rootStart"]],"4":[["PlaySample","oldTerminal"]]};
+  const sounds=[],b={_playSfx:s=>sounds.push(s)},entity={},token={};
+  advanceNativeLoopSamples(b,entity,p,"idle",0,token);
+  advanceNativeLoopSamples(b,entity,p,"idle",1,token);
+  assert.equal(nativeRigPlayback(entity,p,"idle").done,true);
+  assert.ok(!sounds.includes("oldTerminal"));
+  advanceNativeLoopSamples(b,entity,p,"idle",0,{});
+  assert.equal(sounds.filter(x=>x==="rootStart").length,2);
+});

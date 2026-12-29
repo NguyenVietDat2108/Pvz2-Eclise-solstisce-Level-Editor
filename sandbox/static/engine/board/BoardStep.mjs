@@ -1,4 +1,5 @@
-import {advanceNativeBossRocket} from "../zombieActions/NativeZombossRocket.mjs";
+import {nativePlantGroupRegistryOrder} from "../plants/NativePlantGroupRegistry.mjs";
+import {advanceNativeBossRocket,stepNativeOrbitalFlames} from "../zombieActions/NativeZombossRocket.mjs";
 import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 import { awaitingNativeSproutPlacement, stepNativeSproutWaves } from "../levelModules/SproutWaveRuntime.mjs";
 /**
@@ -144,6 +145,8 @@ export function stepBoard(sim, dt) {
 
   // 6. Plants update (C++ frameworkChain, Powers, Actions, PAM event fire sync)
   stepPlants(sim, dt, caches);
+  // Reconcile the PlantGroupSubsystem occupancy before native ranged queries.
+  nativePlantGroupRegistryOrder(sim);
   if (sim.outcome) return;
   stepNativeWeightedIdleRigs(sim);
 
@@ -415,6 +418,7 @@ export function stepBoard(sim, dt) {
     }
   }
 
+  stepNativeOrbitalFlames(sim,dt);
   // Zomboss rockets in the air (ZombieActionRuntime, FireRocketHitTime)
   if (Array.isArray(sim.bossRockets) && sim.bossRockets.length) {
     for (let i = sim.bossRockets.length - 1; i >= 0; i--) {

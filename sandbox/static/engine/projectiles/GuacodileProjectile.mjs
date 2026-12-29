@@ -7,6 +7,53 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
+import {nativeProjectileMotionSample} from "./NativeProjectileInit.mjs";
+import {syncSharedViewport} from "../core/ViewportState.mjs";
+import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
+import {adoptNativeRigPlayback} from "../anim/NativeRigSamples.mjs";
+
+const f=Math.fround;
+function nativeGuacPlay(board,pr,clip){
+  const st=pr._nativeGuacRush;
+  st.clip=clip;st.time=0;st.cursor=null;pr.clipName=clip;
+  const pam=board._getPam?.("popanim",pr.pamId);
+  const c=pam?.clips?.[clip];
+  if(!c||pam.nativeSpritePlayback?.version!==1||!Number.isInteger(c.start)){
+    // Do not make up an entry timeline for an unsupplied rig.
+    (board._nativeGuacMissingPam??=new Set()).add(String(pr.pamId)+":"+clip);return;
+  }
+  st.cursor=new NativeSpritePlayback(pam,c.start,(cmd,arg)=>{
+    if(String(cmd).toLowerCase()==="playsample")board._playSfx?.(arg,(pr.x-syncSharedViewport().LAWN_X)/syncSharedViewport().CELL_W);
+    if(cmd==="start_motion"){
+      const v=nativeProjectileMotionSample(board,pr.projSpecRef??{});
+      const L=syncSharedViewport(),sy=L.CELL_H/76;
+      Object.assign(pr,{vx:v.vx*L.BOARD_TO_PX,vy:v.vy*sy,vz:v.vz*sy,ax:v.ax*L.BOARD_TO_PX,ay:v.ay*sy,az:v.az*sy,
+        velScaleX:v.sx,velScaleY:v.sy,velScaleZ:v.sz,baseRot:v.baseRotation,_nativeBaseRotation:v.baseRotation,rot:v.rotation,spin:v.spin});
+      st.started=true;
+    }
+  },{board});
+  adoptNativeRigPlayback(pr,pam,clip,st.cursor,0,st);
+}
+export function beginNativeGuacodileRush(board,pr){
+  pr._nativeGuacRush={clip:"special2",time:0,started:false,cursor:null};
+  Object.assign(pr,{_cppGuacPostInit:true,_guacGroundFollow:1,_nativeGuacNextPulse:f(board.time??0),i32_178:0,i32_17c:-1,_guacRigDelegateBound:true,
+    vx:0,vy:0,vz:0,_isProjectileClip:true,_noRigBlend:true,_rigNativeWorkArea:true});
+  nativeGuacPlay(board,pr,"special2");
+}
+export function stepNativeGuacodileRush(board,pr,dt){
+  const st=pr._nativeGuacRush;if(!st)return;
+  const pam=board._getPam?.("popanim",pr.pamId);
+  if(!st.cursor){nativeGuacPlay(board,pr,st.clip);if(!st.cursor)return;}
+  if(st.cursor.done){
+    // df9c68..df9d00 tests previous entry completion, then Play loop.
+    pr.i32_178=1;nativeGuacPlay(board,pr,"special2_projectile");
+  }
+  if(st.cursor){
+    st.cursor.advanceSeconds(dt);st.time=st.cursor.relativeSeconds;
+    adoptNativeRigPlayback(pr,pam,st.clip,st.cursor,st.time,st);
+  }
+}
+
 
 // df9c04..df9c64: one pulse at an absolute float32 deadline,
 // then TimeMgr.now + 1 / sheet.ChompsPerSecond (not accumulated dt).
@@ -66,6 +113,7 @@ export class GuacodileProjectile extends Projectile {
     // (sub_9dcbe8, sub_9dbedc); checks Pit of Doom region (sub_aada00 -> sub_aadbb0 + sub_8aeb28)
     // The live board pipeline owns the single v29 damage pulse after the
     // shared swept collision geometry has been assembled.
+    if(this._nativeGuacRush){stepNativeGuacodileRush(board,this,_dt);return 0;}
     if (!this.i32_178) {
       if (this.plantPamId === "guacodile" && (!this.clipName || this.clipName === "special2_projectile")) {
         this.clipName = "special2_projectile";

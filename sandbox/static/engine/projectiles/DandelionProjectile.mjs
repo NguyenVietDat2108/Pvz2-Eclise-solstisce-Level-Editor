@@ -27,11 +27,40 @@ function cppResolveDandelionProjectileProps(self, projFields = null) {
   return {};
 }
 
-function cppEvalEaseCurve4(u) {
-  // sub_7ca638 (0x7ca638) curve mode 4: double smoothstep on clamped progress u in [0, 1]
-  const t = Math.max(0.0, Math.min(1.0, Number(u) || 0.0));
-  const h = t * t * (3.0 - 2.0 * t);
-  return h * h * (3.0 - 2.0 * h);
+const f=Math.fround;
+// 7ca638 curve4 f32 double smooth; match operation order.
+// Native ef62d0 uses the f32 end-start span and epsilon at 1b94f88.
+function decay(start,target,period,born,now) {
+  const end=f(born+period),span=f(end-born);
+  if(Math.abs(span)<f(.001))return target;
+  const u=f(f(now-born)/span);
+  if(u<=0)return start;if(u>=1)return target;
+  const smooth=u=>f(f(f(f(u*3)*u)+f(f(f(u*-2)*u)*u)));
+  const e=smooth(smooth(u));
+  return f(start+f(e*f(target-start)));
+}
+export function initializeNativeDandelion(pr,board,props=null) {
+  const {boardToPx,bpxY}=cppGetDandelionProjectileScale();
+  pr.f32_174=f(pr._nativeDandelionBornAt??board?.time??0);
+  pr.f32_17c=f((pr.vx??0)/boardToPx);
+  pr.f32_178=f((pr.vz??0)/bpxY);
+  if(props)pr._dandelionProps=props;
+  pr._dandelionPostInit=true;pr._nativeBaseMotion=true;
+  return pr;
+}
+export function stepNativeDandelion(pr,board,dt,props=null) {
+  if(!pr._dandelionPostInit)initializeNativeDandelion(pr,board,props);
+  props=cppResolveDandelionProjectileProps(pr,props);
+  const {boardToPx,bpxY}=cppGetDandelionProjectileScale();
+  const resistance=f(Number(props.ResistancePerSecond??0));
+  let vy=f((pr.vy??0)/bpxY);
+  if(resistance>0){const d=f(resistance*f(dt));vy=vy<0?Math.min(0,f(vy+d)):Math.max(0,f(vy-d));}
+  pr.vy=vy*bpxY;
+  const now=f(board?.time??pr.f32_174);
+  const xp=f(Number(props.DriftDecayXPeriod??0)),zp=f(Number(props.DriftDecayZPeriod??0));
+  if(xp>0)pr.vx=decay(pr.f32_17c,f(Number(props.DriftDecayXTargetVelocity??0)),xp,pr.f32_174,now)*boardToPx;
+  if(zp>0)pr.vz=decay(pr.f32_178,f(Number(props.DriftDecayZTargetVelocity??0)),zp,pr.f32_174,now)*bpxY;
+  return pr;
 }
 
 export class DandelionProjectile extends Projectile {
@@ -53,81 +82,12 @@ export class DandelionProjectile extends Projectile {
 
   // DandelionProjectile::vfunc_39 @ 0xef6120
   onPostImpact(board = null, projFields = null) {
-    // 0xef6120: records m_spawnTime (f32_174 = TimeMgr::m_curTime), initial m_vel.x (f32_17c = +0x90), and initial m_vel.z (f32_178 = +0x98)
-    const curTime = (board && typeof board.time === "number") ? board.time : 0.0;
-    this.f32_174 = curTime;
-    this.f32_17c = Number(this.vx || 0.0);
-    this.f32_178 = Number(this.vz || 0.0);
-    if (projFields && typeof projFields === "object") {
-      this._dandelionProps = projFields;
-    }
-    this._dandelionPostInit = true;
-    return this;
+    return initializeNativeDandelion(this,board,projFields);
   }
 
-  // DandelionProjectile::vfunc_40 @ 0xef6194
+  // DandelionProjectile::vfunc_40 @ ef6194, then base c9f010
   updateAngularRotation(board = null, dt = 0, projFields = null) {
-    // 0xef6194: applies ResistancePerSecond (+0x280) lateral Y damping, DriftDecayXPeriod/TargetVelocity (+0x294/+0x298), and DriftDecayZPeriod/TargetVelocity (+0x28c/+0x290) via sub_7ca638(4)
-    if (!this._dandelionPostInit) {
-      this.onPostImpact(board, projFields);
-    }
-    const props = cppResolveDandelionProjectileProps(this, projFields);
-    const { boardToPx, bpxY } = cppGetDandelionProjectileScale();
-    const stepDt = Math.max(0.0, Number(dt) || 0.0);
-    const curTime = (board && typeof board.time === "number") ? board.time : Number(this.f32_174 || 0.0);
-
-    const resistanceY = Number(props.ResistancePerSecond ?? 0.0);
-    if (resistanceY > 0.0 && stepDt > 0.0 && !this._threepeaterDecel) {
-      const curVy = Number(this.vy || 0.0);
-      const deltaVy = resistanceY * bpxY * stepDt;
-      if (curVy < 0.0) {
-        this.vy = (curVy + deltaVy < 0.0) ? (curVy + deltaVy) : 0.0;
-      } else if (curVy > 0.0) {
-        this.vy = (curVy - deltaVy > 0.0) ? (curVy - deltaVy) : 0.0;
-      }
-    }
-
-    const decayXPeriod = Number(props.DriftDecayXPeriod ?? 0.0);
-    if (decayXPeriod > 0.0) {
-      const tStart = Number(this.f32_174 || 0.0);
-      const initVx = Number(this.f32_17c ?? this.vx ?? 0.0);
-      const targetVx = Number(props.DriftDecayXTargetVelocity ?? 0.0) * boardToPx;
-      if (Math.abs(decayXPeriod) < 0.001) {
-        this.vx = targetVx;
-      } else {
-        const progressX = (curTime - tStart) / decayXPeriod;
-        if (progressX >= 1.0) {
-          this.vx = targetVx;
-        } else if (progressX > 0.0) {
-          const easeX = cppEvalEaseCurve4(progressX);
-          this.vx = initVx + easeX * (targetVx - initVx);
-        } else {
-          this.vx = initVx;
-        }
-      }
-    }
-
-    const decayZPeriod = Number(props.DriftDecayZPeriod ?? 0.0);
-    if (decayZPeriod > 0.0) {
-      const tStart = Number(this.f32_174 || 0.0);
-      const initVz = Number(this.f32_178 ?? this.vz ?? 0.0);
-      const targetVz = Number(props.DriftDecayZTargetVelocity ?? 0.0) * bpxY;
-      if (Math.abs(decayZPeriod) < 0.001) {
-        this.vz = targetVz;
-      } else {
-        const progressZ = (curTime - tStart) / decayZPeriod;
-        if (progressZ >= 1.0) {
-          this.vz = targetVz;
-        } else if (progressZ > 0.0) {
-          const easeZ = cppEvalEaseCurve4(progressZ);
-          this.vz = initVz + easeZ * (targetVz - initVz);
-        } else {
-          this.vz = initVz;
-        }
-      }
-    }
-
-    return this;
+    return stepNativeDandelion(this,board,dt,projFields);
   }
 }
 

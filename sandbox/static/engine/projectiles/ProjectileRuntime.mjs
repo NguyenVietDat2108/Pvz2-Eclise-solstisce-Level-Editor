@@ -456,6 +456,8 @@ export function installProjectileRuntime() {
         lifetime: resolvedLifetime,
         bounceCount: Number(getField("BouncesUntilSelfDestruct") || 0),
         damagePerChomp: Number(getField("DamagePerChomp") || 0),
+        slowDownPercentage:Number(getField("SlowDownPercentage")??0),
+        slowDownTime:Number(getField("SlowDownTime")??0),
         knockbackChance: Number(getField("KnockbackChance") || 0),
         knockbackDist: Number(getField("KnockbackDistance") ?? getField("KnockBackDistance") ?? 0),
         knockbackTime: Number(getField("KnockbackTime") ?? getField("KnockBackTime") ?? 0),
@@ -752,8 +754,6 @@ export function installProjectileRuntime() {
         clsName === "PokraProjectile" ||
         clsName === "GuacodileProjectile" ||
         clsName === "ParsnipProjectile" ||
-        clsName === "ElectricPeaProjectile" ||
-        clsName === "ElectricPeaPlantfoodProjectile" ||
         clsName === "InfernoProjectile" ||
         clsName === "InfernoPFProjectile" ||
         Boolean(spec && spec.pierces) ||
@@ -905,9 +905,7 @@ export function installProjectileRuntime() {
 
       const dmgFlags = Array.isArray(spec && spec.damageFlags) ? [...spec.damageFlags] : [];
       const isPoisonPea = this._h2_hasItem(fwChain, "PlantPoisonPeashooter") || clsName === "PoisonPeaProjectile" || clsName === "PoisonPeaPlantfoodProjectile";
-      if (isPoisonPea && !this._h2_hasItemCI(dmgFlags, "bypass_shield")) {
-        dmgFlags.push("bypass_shield");
-      }
+      // Native PoisonPea v35 applies its conditions before ordinary shooter damage; flags remain authored.
       const isWindGust = Boolean(
         clsName === "PlantDraftodilProjectile" ||
         (spec && spec.objclass === "DraftodilProjectileProps") ||
@@ -1082,6 +1080,9 @@ export function installProjectileRuntime() {
         zHeightPx: initZHeight,
         _isBallisticArc: isBallisticArc,
         _nativeRawLaunch:rawLaunch,
+        ...(clsName==="DandelionProjectile"?{_nativeDandelionBornAt:Math.fround(this.time??0)}:{}),
+        ...(clsName==="ParsnipProjectile"?{_nativeParsnipBornAt:Math.fround(this.time??0)}:{}),
+        ...(clsName==="BoomFlowerProjectile"?{_nativeBoomBornAt:Math.fround(this.time??0)}:{}),
         dzDt: 0,
         lobEndX,
         lobEndY,

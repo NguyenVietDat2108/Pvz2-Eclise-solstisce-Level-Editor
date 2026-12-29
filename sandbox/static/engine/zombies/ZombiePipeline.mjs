@@ -1,3 +1,4 @@
+import {stepNativeInfernoLane} from "../projectiles/NativeInfernoProjectile.mjs";
 import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 import { advanceNativeLostCityFall } from "./NativeLostCityFall.mjs";
@@ -1758,6 +1759,12 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     tickZombieConditions(sim, z, dt, isBallModePre && !z.ballBroken);
+    if(stepNativeInfernoLane(sim,z,dt)){z.eating=false;continue;}
+    if(z._nativeInfernoOwner){
+      if(sim.projectiles.includes(z._nativeInfernoOwner)){z.eating=false;continue;}
+      const owner=z._nativeInfernoOwner;delete z._nativeInfernoOwner;
+      z._cppFlags170=(Number(z._cppFlags170)||0)&~(owner.projClassName==="InfernoPFProjectile"?0x400:0x600);
+    }
     // Native Fan handler owns controlled victim position (+0x170 bits10/23)
     // until the weak-ref cleanup. Conditions still advance above.
     if(z._nativeFanPullOwner) {
@@ -6060,7 +6067,7 @@ export function stepZombies(sim, dt, ch, caches) {
           }
         }
       }
-      if (pxPerSec > 0 && !(isStandaloneBarrelPre && z._barrelPushed && z._barrelPusher && z._barrelPusher.hp > 0 && sim.zombies.includes(z._barrelPusher))) {
+      if (pxPerSec > 0 && !z._nativeIceweedPushed && !(isStandaloneBarrelPre && z._barrelPushed && z._barrelPusher && z._barrelPusher.hp > 0 && sim.zombies.includes(z._barrelPusher))) {
         // While pushed by ZombiePirateBarrelPusher (sub_bc4dc0), barrel X is driven exclusively by pusher.x - 39 BU (eliminates 1-frame jitter!)
         const rigApi = globalThis.SolsticeAnimRig;
         if (rigApi && rigApi.stepZombieRootMotion && !(isBallMode || isAirBarrelMode || isStandaloneBarrelPre)) {

@@ -125,7 +125,7 @@ CACHE_DIR = os.path.join(SANDBOX_DIR, "cache")
 CACHE_VERSION = "v47"
 PORTRAIT_CACHE_VERSION = "v47"
 PAM_FORMAT = "solstice-pam/2"
-PAM_COMPILER_REV = 6   # 6: retains authored sprite instances for native independent playback
+PAM_COMPILER_REV = 7   # 7: retained SpriteInst frames include traced native delay commands
 LIBS = ("libPVZ2.so", "libSnowie.so")
 # RESOURCES composite groups offer the resolution tiers "768" and "1536"; the sandbox view uses the 768 tier.
 ART_RESOLUTION_TIER = "768"
@@ -772,8 +772,6 @@ def _native_sprite_playback_data(pam, flat, root_blend, chain_ix, chains, chain_
             if any(a[4] not in (None, 0) or a[6] not in (None, 1) for a in fr[1]):
                 return None
             if any(ch[6] is not None for ch in fr[2]):
-                return None
-            if any(str(cmd).lower() == "delay" for cmd, _ in fr[5]):
                 return None
     snapshots, snapshot_ix, defs, structural = [], {}, [], []
     for si, sp in enumerate(all_sp):
@@ -2695,7 +2693,7 @@ class ObbAssetManager:
             },
         }
         if sprite_playback is None:
-            head["unresolved"].append({"kind":"nativeSpritePlaybackUnsupported","note":"custom preload/time scale/frame override/delay or missing main; compatibility flattened frames retained"})
+            head["unresolved"].append({"kind":"nativeSpritePlaybackUnsupported","note":"custom preload/time scale/frame override or missing main; compatibility flattened frames retained"})
         native_named = _native_named_frame_data(pam, flat)
         if native_named is not None:
             head["nativeNamedPose"] = native_named
@@ -3504,6 +3502,7 @@ class ObbAssetManager:
         payload = dict(head)
         if not include_frames:
             payload.pop("nativeRootBlend", None)  # only useful with full draw calls
+            payload.pop("nativeSpritePlayback", None)  # requires the raw root pose pool
         ov = self._entity_overlay(head, ent)
         payload["clips"] = ov.pop("clips")
         payload["unresolved"] = list(head.get("unresolved") or []) + [{"kind": "entity", "reason": u} for u in ov.pop("unresolved")]

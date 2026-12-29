@@ -1,3 +1,5 @@
+import {nativeRigPlayback} from "../static/engine/anim/NativeRigSamples.mjs";
+import {stepNativeWeightedIdleRigs} from "../static/engine/anim/NativeWeightedRigIdle.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -165,8 +167,11 @@ for (const cpp of [false,true]) {
     const group=PlantGroup.atCell(b,1,0),mask=parseCollisionMask(b,["plants"],true);
     assert.equal(group.canBeHitByProjectile(null,mask),true);
     outer.pfTimer=1;assert.equal(group.canBeHitByProjectile(null,mask),false);
-    outer.m_isHooked=true;assert.equal(group.canBeHitByProjectile(null,mask),true);
-    outer.m_isHooked=false;outer.pfTimer=0;
+    const {setNativePlantCollisionPassThrough}=await import("../static/engine/plants/NativePlantCollisionByte.mjs");
+    outer.m_isHooked=true; // unrelated legacy marker alone isn't the native byte
+    assert.equal(group.canBeHitByProjectile(null,mask),false);
+    setNativePlantCollisionPassThrough(outer,true);assert.equal(group.canBeHitByProjectile(null,mask),true);
+    setNativePlantCollisionPassThrough(outer,false);outer.m_isHooked=false;outer.pfTimer=0;
     const t=plantConditionTracker(b,outer);
     t.apply(20,5);assert.equal(group.canBeHitByProjectile(null,mask),false);
     t.clear(20);t.apply(1,5);assert.equal(group.canBeHitByProjectile(null,mask),true);
@@ -322,18 +327,27 @@ for (const cpp of [false,true]) {
   test(mode+": Escape Root native condition13 locks both through burrow/unwrap then root recovery",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
     p.armed=true;p.m_state=11;b.time=10;
+    b.plantCostumes={escaperoot:218,escaperoot_sos:219};
     assert.ok(b._trySwapEscapeRootWith(p,3,1));
     const a=plantConditionTracker(b,p),c=plantConditionTracker(b,q);
     assert.ok(a.has(13)&&c.has(13));assert.equal(p.swapCooldownUntil,14);
     assert.deepEqual([p.col,p.row,q.col,q.row],[1,0,3,1]);
     p.m_framework.cppStepNativeSwap(b,1/30);
-    assert.equal(p._nativeEscapeSwap.phase,"unwrap");assert.ok(c.has(13));
+    assert.equal(p._nativeEscapeSwap.phase,"target-wrap");assert.equal(q._nativeEscapeOverlay.clip,"wrap");assert.equal(q._nativeEscapeOverlay.costumeTag,"custom_01");assert.ok(c.has(13));
+    b.plantCostumes.escaperoot=219;
     assert.deepEqual([p.col,p.row,q.col,q.row],[1,0,3,1]);
+    p.m_framework.cppStepNativeSwap(b,1/30);
+    assert.equal(p._nativeEscapeSwap.phase,"target-burrow");assert.ok(q._nativeEscapeHoudini);
+    assert.equal(q._nativeEscapeOverlay.costumeTag,"custom_01");
+    p.m_framework.cppStepNativeSwap(b,1/30);
+    assert.equal(p._nativeEscapeSwap.phase,"unwrap");
     p.m_framework.cppStepNativeSwap(b,1/30);
     assert.deepEqual([p.col,p.row,q.col,q.row],[3,1,1,0]);
     assert.ok(a.has(13)&&!c.has(13));assert.equal(p.m_state,10);
-    p.m_framework.cppStepNativeSwap(b,33/30);assert.ok(a.has(13));
-    p.m_framework.cppStepNativeSwap(b,1/30);assert.ok(!a.has(13));assert.equal(p.m_state,11);
+    assert.equal(q._nativeEscapeOverlay.clip,"unwrap_quick2");assert.equal(q._nativeEscapeOverlay.costumeTag,"custom_02");
+    p.m_framework.cppStepNativeSwap(b,1/30);assert.ok(!q._nativeEscapeHoudini&&!q._nativeEscapeOverlay);
+    p.m_framework.cppStepNativeSwap(b,32/30);assert.ok(a.has(13));
+    p.m_framework.cppStepNativeSwap(b,1/30+.000001);assert.ok(!a.has(13));assert.equal(p.m_state,11);
   });
   test(mode+": Escape Root swap target deletion and native encasement veto clear condition13",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
@@ -341,7 +355,7 @@ for (const cpp of [false,true]) {
     assert.ok(b._trySwapEscapeRootWith(p,3,1));
     p.m_framework.cppStepNativeSwap(b,1/30);
     plantConditionTracker(b,q).apply(2,10);
-    p.m_framework.cppStepNativeSwap(b,1/30);
+    for(let i=0;i<3;i++)p.m_framework.cppStepNativeSwap(b,1/30);
     assert.deepEqual([p.col,p.row,q.col,q.row],[1,0,3,1]);
     assert.ok(!plantConditionTracker(b,p).has(13)&&!plantConditionTracker(b,q).has(13));
     plantConditionTracker(b,q).clear(2);b.time=15;
@@ -366,7 +380,11 @@ for (const cpp of [false,true]) {
   });
   test(mode+": native Guacodile and Parsnip differentiate damage flag bytes, Kiwi accumulates incoming",()=>{
     const b=makeBoard(cpp),g=spawnPlant(b,"test_guac",1,1),g2=spawnPlant(b,"test_guac",2,1),p=spawnPlant(b,"test_parsnip",3,1),p2=spawnPlant(b,"test_parsnip",4,1),k=spawnPlant(b,"test_kiwi",5,1);
-    assert.equal(applyPlantDamageInfo(b,g,{amount:20,flags:["shooter"]}),0);assert.ok(g._guacRushState);assert.equal(g.hp,300);
+    const v=n=>({Min:n,Max:n});
+    const gs={projAlias:"GuacTest",className:"GuacodileProjectile",baseDamage:0,initVelSpec:[v(200),v(0),v(0)],scale:1,_nativePropertySheet:true,chompsPerSecond:5,damagePerChomp:150,pam:"GUAC_TEST",clip:"special2_projectile"};
+    b._h2_buildProjectileSpec=id=>id==="GuacTest"?gs:null;
+    g.actions=[{}, {_projAlias:"GuacTest",SpawnOffset:{x:0,y:-35}}];
+    assert.equal(applyPlantDamageInfo(b,g,{amount:20,flags:["shooter"]}),0);assert.ok(!b.plants.includes(g));assert.ok(b.projectiles[0]._nativeGuacRush);
     assert.equal(applyPlantDamageInfo(b,g2,{amount:20,flags:["no_death_spawns"]}),20);assert.equal(g2.hp,280);assert.ok(!g2._guacRushState);
     assert.equal(applyPlantDamageInfo(b,p,{amount:400,flags:["shooter"]}),0);assert.ok(p._parsnipRushState);assert.equal(p.hp,300);
     assert.equal(applyPlantDamageInfo(b,p2,{amount:400,flags:["fatal"]}),400);assert.ok(!p2._parsnipRushState);
@@ -1200,22 +1218,25 @@ for (const cpp of [false,true]) {
   test(mode + ": native PlantGroup displacement leaves GridItemLilyPad backing in place", () => {
     const board = makeBoard(cpp);
     const pad = spawnPlant(board, "test_pad_proxy", 3, 2);
-    const pea = spawnPlant(board, "test_pea", 3, 2);
+    let pea = spawnPlant(board, "test_pea", 3, 2);
     assert.equal(isGridBackedPlant(pad), true);
     assert.equal(isGridBackedPlant(pea), false);
     // Native Ground plants are still Plant actors even on the same layer.
     assert.equal(isGridBackedPlant({isPad:true,frameworkChain:["PlantOlivePit"],_linkedGridPad:pad._linkedGridPad}),false);
     assert.equal(isGridBackedPlant({frameworkChain:["PlantLilyPad"]}),false);
-    // No landing cell: only the actual PlantGroup member is damaged.
+    // No landing cell: direct Plant::Die only for the actual PlantGroup member.
     const damaged = [];
     board.canPlacePlant = () => false;
     board._damagePlantFromEat = (_attacker, target) => damaged.push(target);
     throwPlantsOut(board,3,2);
-    assert.deepEqual(damaged,[pea]);
+    assert.deepEqual(damaged,[]);
+    assert.equal(board.plants.includes(pea),false);
+    assert.equal(pea._nativePlantRemoval.flags,2**39);
     assert.equal(pad._relocation,undefined);
     assert.equal(pad.hp,300);
     assert.equal(pad._linkedGridPad.col,3);
     // A backing grid at the destination is not a PlantGroup occupant.
+    pea=spawnPlant(board,"test_pea",3,2);
     assert.equal(board.spawnPlant("test_pad_proxy",2,2,1),true);
     const destination = board.plants.find(p => p.id === "test_pad_proxy" && p.col === 2 && p.row === 2);
     assert.ok(isGridBackedPlant(destination));
@@ -1498,7 +1519,316 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Snowie explic
   execSnowieActorAction(b,p,"plant","play_anim","Type:script");
   assert.equal(has("ready"),true,"initial script command occurs in Play");
   stepPlantSnowiePamEvents(b,p,.2);assert.equal(has("ready"),false);assert.equal(has("nested"),true);
+  p.animRigClass="PlantAnimRig";p._nativeConfiguredIdle={active:true,clip:"script",start:0};
+  stepNativeWeightedIdleRigs(b);
+  assert.equal(p._nativeConfiguredIdle.active,false);
+  assert.equal(nativeRigPlayback(p,pam,"script")?.absoluteFrame,2);
   stepPlantSnowiePamEvents(b,p,.2);assert.equal(has("nested"),false);assert.equal(p._snowiePlantPamPlayback.done,true);
   const sel=globalThis.SolsticeAnimRig.selectPlantClipAndTime(b,p,pam);
   assert.equal(sel.t,.4);assert.equal(sel.nativeWorkArea,true);
 });
+
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": EscapeRoot buried touch selects native buried clip and completes recovery",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
+  p.armed=false;p.m_state=0;p._erArmState={phase:"buried",elapsed:0,armDur:5};
+  b.time=10;
+  assert.equal(b._findEscapeRootAt(1,0),p);
+  p.swapCooldownUntil=15;assert.equal(p.m_framework.canPlantSwapWithTarget(null,b),1);
+  p.swapCooldownUntil=0;
+  plantConditionTracker(b,p).apply(10,10);assert.equal(b._findEscapeRootAt(1,0),null);
+  plantConditionTracker(b,p).clear(10);
+  assert.ok(b._trySwapEscapeRootWith(p,3,1));
+  assert.equal(p._nativeEscapeSwap.clip,"plant_active_burrow");
+  p.m_framework.cppStepNativeSwap(b,1/30);assert.equal(p._nativeEscapeSwap.phase,"burrow");
+  for(let i=0;i<4;i++)p.m_framework.cppStepNativeSwap(b,1/30);assert.equal(p._nativeEscapeSwap.phase,"recover");
+  assert.deepEqual([p.col,p.row,q.col,q.row],[3,1,1,0]);
+  p.m_framework.cppStepNativeSwap(b,34/30);
+  assert.equal(p.armed,true);assert.equal(p._erArmState,null);assert.equal(p.m_state,11);
+ });
+}
+
+const {nativeStickyCandidateSort}=await import("../static/engine/plants/PlantStickybombRice.mjs");
+test("Sticky native pointer sort stable short ties, large raw median partition deterministic",()=>{
+ const short=Array.from({length:30},(_,i)=>({i,key:i%2}));
+ nativeStickyCandidateSort(short,(a,b)=>a.key<b.key);
+ assert.deepEqual(short.map(x=>x.i),[...Array.from({length:15},(_,i)=>i*2),...Array.from({length:15},(_,i)=>i*2+1)]);
+ const allEqual=Array.from({length:32},(_,i)=>({i,key:1}));
+ nativeStickyCandidateSort(allEqual,(a,b)=>a.key<b.key);
+ assert.deepEqual(allEqual.map(x=>x.i),Array.from({length:32},(_,i)=>i));
+ // 872b58 special minimum-pivot path swaps odd prefix entries
+ // with the last equal-minimum entries from the end.
+ const mixed=Array.from({length:32},(_,i)=>({i,key:i%2}));
+ nativeStickyCandidateSort(mixed,(a,b)=>a.key<b.key);
+ assert.deepEqual(mixed.map(x=>x.i),[0,30,2,28,4,26,6,24,8,22,10,20,12,18,14,16,15,17,13,19,11,21,9,23,7,25,5,27,3,29,1,31]);
+});
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Stickybomb native front rectangle always precedes independently sorted back rectangle",()=>{
+ const b=makeBoard(cpp),p=spawnPlant(b,"test_rice",4,2),fw=p.m_framework;
+ const v=n=>({Min:n,Max:n}),spec={projAlias:"TestRice",className:"StickybombRiceProjectile",baseDamage:0,speed:300,scale:1,initVelSpec:[v(300),v(0),v(500)],_nativePropertySheet:true};
+ p.actions=[{projSpec:spec,SpawnOffset:{x:15,y:-95}}];
+ const back=spawnZombie(b,360,2),front=spawnZombie(b,744,2);
+ b._nativeRandomUint32=()=>0x80000000;
+ assert.equal(fw.onPlantDying(b,0),true);
+ assert.equal(b.projectiles[0].lobTargetZ,front);
+ assert.ok(b.zombies.includes(back));
+});
+
+const {launchNativeCoconutManual}=await import("../static/engine/plants/NativeCoconutManual.mjs");
+const {armNativeMissileToe,cancelNativeMissileToeAim,canAimNativeMissileToe,cppGetMissileToeClipDuration,nativeMissileToeSourceHit}=await import("../static/engine/plants/PlantMissileToe.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Coconut rig callback ignores authored offset/splash/stun, samples sheet, overrides exact damage and remaining frame time",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"coconutcannon",2,2);
+  const v=n=>({Min:n,Max:n}),spec={projAlias:"TestCocoNormal",className:"Projectile",baseDamage:900,splashDamage:400,initVelSpec:[v(3),v(4),v(0)],initAccSpec:[v(0),v(0),v(0)],damageFlags:["lobbed","shooter"],collisionFlags:["ground_zombies"],scale:1,_nativePropertySheet:true};
+  b._h2_buildProjectileSpec=()=>spec;
+  p.actions=[{_projAlias:spec.projAlias,Damage:83,SplashDamage:901,StunDuration:123,SpawnOffset:{x:71,y:-19},XVelocityOverride:10}];
+  p.baseScale=1.25;const x=232+64*p.col;
+  const snd=[];b._playSfx=name=>snd.push(name);
+  b._fireCoconutCannon(p,false);assert.equal(snd.length,0);
+  stepNativeJackCoconut(b,p,.39);assert.equal(b.projectiles.length,0);
+  stepNativeJackCoconut(b,p,.02);const q=b.projectiles[0],vp=globalThis.PvZ2ApkShared;
+  assert.equal(q.dmg,83);assert.equal(q.splash,400);assert.ok(Math.abs(b._screenToBoardX(q.x)-(x+18.75))<1e-4,JSON.stringify({expected:x+18.75,actual:b._screenToBoardX(q.x)}));
+  assert.ok(Math.abs(q.zHeight/(vp.CELL_H/76)-43.75)<1e-4);
+  assert.ok(Math.abs(q.vx/vp.BOARD_TO_PX-6)<1e-4);assert.ok(Math.abs(q.vy/(vp.CELL_H/76)-8)<1e-4);
+  assert.ok(Math.abs(q._nativeStepOverride-.01)<1e-5);assert.deepEqual(snd,["Play_Coconut_Cannon_Fire"]);
+ });
+ test(mode+": Coconut PF class live weak push vector, f32 speed scale, threshold explosion and STOP cleanup",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"coconutcannon",1,2);
+  const v=n=>({Min:n,Max:n}),spec={projAlias:"TestCoconutPF",pam:"POPANIM_EFFECTS_T_COCONUT_PROJECTILE_EXPLOSION",className:"CoconutCannonProjectile",baseDamage:1200,splashDamage:1200,splashRadius:2.1,initVelSpec:[v(200),v(0),v(0)],initAccSpec:[v(0),v(0),v(0)],damageFlags:["lobbed"],collisionFlags:["ground_zombies","griditems"],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},diesOnImpact:false,scale:1,_nativePropertySheet:true};
+  b._h2_buildProjectileSpec=()=>spec;
+  b._h4_getPlantTierProps=()=>({ExplodeAtXPosition:500,MinimumSpeedScaleWhilePushing:.3,NumPushedZombiesForMinSpeed:4});
+  p.actions=[{}, {_projAlias:spec.projAlias}];
+  const q=launchNativeCoconutManual(b,p,1);assert.ok(q.damageFlags.includes("plantfood_effect"));assert.equal(q._nativeCoconutExplosionX,500);
+  const z=spawnZombie(b,330,2);z.hp=z.maxHp=3000;
+  let i=0;for(;i<80&&!q._nativeCoconutPushed?.has(z);i++)stepBoard(b,1/60);
+  assert.ok(q._nativeCoconutPushed?.has(z),"actual Board collision enrolls zombie");assert.equal(z._cppFlags170&0x400,0x400);assert.ok(Math.abs(q.velScaleX-.825)<1e-6);
+  const before=b._screenToBoardX(z.x),beforeQ=b._screenToBoardX(q.x);
+  stepBoard(b,1/60);assert.ok(Math.abs((b._screenToBoardX(z.x)-before)-(b._screenToBoardX(q.x)-beforeQ))<1e-3,JSON.stringify({zBefore:before,zAfter:b._screenToBoardX(z.x),qBefore:beforeQ,qAfter:b._screenToBoardX(q.x),posX:z.posX,flags:z._cppFlags170}));
+  for(i=0;i<120&&!q._nativeCoconutExplosion;i++)stepBoard(b,1/60);
+  assert.ok(q._nativeCoconutExplosion);assert.equal(z._cppFlags170&0x400,0);assert.ok(z.hp<3000,"native splash includes already held target");
+  assert.equal(b.projectiles.includes(q),true,"explosion rig owns actor until STOP");
+  for(i=0;i<140&&b.projectiles.includes(q);i++)stepBoard(b,1/60);
+  assert.equal(b.projectiles.includes(q),false);
+ });
+ test(mode+": MissileToe actual Board tick reloads and native state14 can be interrupted by reticle",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_missiletoe",2,2),fw=p.m_framework;
+  const orig=b._h4_getPlantTierProps;b._h4_getPlantTierProps=pl=>pl===p?{Actions:[{CooldownTimeMax:2}]}:orig.call(b,pl);
+  p.actions=[{CooldownTimeMax:2}];
+  assert.equal(cppGetMissileToeClipDuration(b,p,"special"),35/30);
+  assert.equal(cppGetMissileToeClipDuration(b,p,"reload"),38/30);
+  assert.equal(cppGetMissileToeClipDuration(b,p,"reload_end"),78/30);
+  assert.equal(cppGetMissileToeClipDuration(b,p,"plantfood"),98/30);
+  assert.equal(armNativeMissileToe(b,p),true);assert.equal(p._mtState,10);assert.equal(b.aimingArtilleryPlant,p);
+  const rect=b._getPlantCollisionRectBoard(p);assert.ok(nativeMissileToeSourceHit(b,p,b._boardToScreenX(rect.mX+rect.mWidth/2),b._boardToScreenY(rect.mY+rect.mHeight/2)));
+  beginNativeMissileToeFiring(p,b,.2);
+  for(let i=0;i<20&&p._mtState!==13;i++)stepBoard(b,1/60);
+  assert.equal(p._mtState,13,"normal firing must progress in live tick");assert.ok(!canAimNativeMissileToe(b,p));
+  for(let i=0;i<80&&!p._mtReloadLooping;i++)stepBoard(b,1/60);
+  assert.equal(p._mtReloadLooping,true);
+  for(let i=0;i<130&&p._mtState!==14;i++)stepBoard(b,1/60);
+  assert.equal(p._mtState,14);assert.ok(canAimNativeMissileToe(b,p));
+  assert.ok(armNativeMissileToe(b,p));assert.equal(p.reloadTimer,0);assert.ok(cancelNativeMissileToeAim(b,p));assert.equal(p._mtState,1);assert.equal(b.aimingArtilleryPlant,null);
+ });
+}
+
+test("native ranged sort preserves raw median partition tie swaps, not JS stable ordering",async()=>{
+ const {nativeRangedSort}=await import("../static/engine/core/NativeRangedSort.mjs");
+ const candidates=Array.from({length:31},(_,i)=>({i,rank:[10,20].includes(i)?0:1}));
+ nativeRangedSort(candidates,(a,b)=>a.rank<b.rank);
+ // c59620 backward guard finds idx20 first, then c59678 moves idx10.
+ assert.deepEqual(candidates.slice(0,2).map(q=>q.i),[20,10]);
+ const ties=Array.from({length:31},(_,i)=>({i,rank:0}));
+ nativeRangedSort(ties,(a,b)=>a.rank<b.rank);
+ assert.deepEqual(ties.map(q=>q.i),Array.from({length:31},(_,i)=>i));
+});
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": ranged equal priority group query uses bucket47 newest live group, not plant render array",()=>{
+  const b=makeBoard(cpp),z=spawnZombie(b,650,2);
+  const a=spawnPlant(b,"test_pea",2,1),c=spawnPlant(b,"test_pea",2,3);
+  b.plants.reverse();
+  assert.equal(z.cppFindPlantTarget(),c);
+  removePlantDirect(b,a);stepBoard(b,1/60);
+  const later=spawnPlant(b,"test_pea",2,1);
+  assert.equal(z.cppFindPlantTarget(),later);
+ });
+}
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": queued MissileToe rocket preserves property and weak owner after plant removal",()=>{
+ const b=makeBoard(cpp),p=spawnPlant(b,"test_missiletoe",2,2),v=n=>({Min:n,Max:n});
+ const spec={projAlias:"QueuedMissile",className:"Projectile",baseDamage:0,splashDamage:121,splashRadius:2.1,collisionFlags:["ground"],initVelSpec:[v(0),v(0),v(-500)],initAccSpec:[v(0),v(0),v(0)],scale:1,_nativePropertySheet:true};
+ p.actions=[{Type:"projectile",projSpec:spec,SpawnOffset:{x:7,y:-100},ProjectileLaunchSound:"test_fire",SplashDamage:200}];p.projectileSpec=spec;
+ const calls=[];b._playSfx=name=>calls.push(name);
+ p.m_framework.activatePlantFood(b,null,{NumPlantfoodRockets:1,PlantfoodFireTime:.5,TargetOffset:{x:12,y:-20}});
+ const queue=b.pendingAmbushActions.at(-1);
+ p.actions=[];p.projectileSpec=null;removePlantDirect(b,p);
+ queue.fn();const q=b.projectiles.at(-1);
+ assert.ok(q);assert.equal(q.splash,200);assert.equal(q.instigator,null);assert.equal(q.m_teamFlags,1);assert.ok(!calls.includes("test_fire"));
+});
+
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": native relocation destination group birth order follows move events",async()=>{
+  const {startPlantRelocation}=await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
+  const b=makeBoard(cpp),z=spawnZombie(b,650,2);
+  const a=spawnPlant(b,"test_pea",1,1),c=spawnPlant(b,"test_pea",1,3);
+  assert.ok(startPlantRelocation(b,c,2,3));assert.ok(startPlantRelocation(b,a,2,1));
+  // At destination arrival the registry order has already been fixed;
+  // actual target is suppressed while each Plant is relocating.
+  assert.equal(z.cppFindPlantTarget(),null);
+  a._relocation=null;a.relocating=false;c._relocation=null;c.relocating=false;
+  assert.equal(z.cppFindPlantTarget(),a);
+ });
+}
+
+const {spawnNativeProjectileFromSheet}=await import("../static/engine/projectiles/NativeProjectileSpawn.mjs");
+const {nativeGiantPlasmaImpact}=await import("../static/engine/projectiles/GiantPlasmaProjectile.mjs");
+const {spawnNativeAppeasemintChildren}=await import("../static/engine/projectiles/AppeasemintProjectile.mjs");
+const {nativeAppeasemintChildIgnores}=await import("../static/engine/projectiles/AppeasemintChildProjectile.mjs");
+const {DartichokeLeaf}=await import("../static/engine/projectiles/DartichokeLeaf.mjs");
+const {nativeHeathTargets,HeathSeekerProjectile,nativeHeathPrepareHit}=await import("../static/engine/projectiles/HeathSeekerProjectile.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ const v=n=>({Min:n,Max:n});
+ const spec=(name,cls,extra={})=>({projAlias:name,className:cls,baseDamage:190,initVelSpec:[v(300),v(0),v(0)],initAccSpec:[v(0),v(0),v(0)],damageFlags:["shooter"],collisionFlags:["ground_zombies","griditems","off_ground_zombies"],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},scale:1,_nativePropertySheet:true,...extra});
+ test(mode+": GiantPlasma toss uses native X=850 line intersection and condition5 duration, not fake 100HP shock",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),z=spawnZombie(b,380,2),g=b.spawnGridItem("test_sun_grave",4,2);
+  const s=spec("GiantPlasmaBall","GiantPlasmaProjectile",{baseDamage:2500});
+  const q=spawnNativeProjectileFromSheet(b,s.projAlias,{x:338,y:374,z:35},p,{spec:s});
+  const calls=[],old=b._applyZombieCondition;b._applyZombieCondition=(a,c,d,o)=>{calls.push([a,c,d]);return old.call(b,a,c,d,o);};
+  const hp=z.hp;
+  assert.equal(nativeGiantPlasmaImpact(b,q,z,{pFields:{MinTossAngle:45,MaxTossAngle:45,TossSpeed:500,TossSpinRadiansPerSecond:0}}),false);
+  assert.equal(z.hp,hp);assert.equal(z._flick.x1,850);assert.ok(Math.abs(z._flick.z1-470)<1e-3);
+  assert.ok(Math.abs(z._flick.dur-Math.sqrt(2)*470/500)<1e-5);assert.ok(calls.some(c=>c[0]===z&&c[1]===5&&c[2]===100));
+  const garg=spawnZombie(b,400,2);garg.isGarg=true;garg.hp=garg.maxHp=4000;
+  assert.ok(nativeGiantPlasmaImpact(b,q,garg,{pFields:{}}));assert.equal(garg.hp,1500);assert.equal(garg._flick,undefined);
+  const ghi=b.gridItems.find(g=>g.col===4&&g.row===2);if(ghi){const ghiHP=ghi.hp;assert.equal(nativeGiantPlasmaImpact(b,q,ghi,{}),false);assert.equal(ghi.hp,ghiHP);}
+ });
+ test(mode+": Appeasemint native child origin uses parent hit rect center and actual velocity, excludes original entity",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),target=spawnZombie(b,380,2);
+  b._nativeRandomUint32=()=>0;
+  const main=spec("App","AppeasemintProjectile",{initVelSpec:[v(300),v(400),v(0)],collisionRect:{mX:-9,mY:-7,mWidth:10,mHeight:12}}),
+       child=spec("AppChild","AppeasemintChildProjectile",{baseDamage:100,initVelSpec:[v(320),v(0),v(0)]});
+  b._h2_buildProjectileSpec=()=>child;
+  const q=spawnNativeProjectileFromSheet(b,main.projAlias,{x:356,y:374,z:30},p,{spec:main});
+  q._appeaseChildSpec=child;q._appeaseChildCount=2;
+  const out=spawnNativeAppeasemintChildren(b,q,target),vp=globalThis.PvZ2ApkShared;
+  assert.equal(out.length,2);assert.ok(out.every(c=>nativeAppeasemintChildIgnores(c,target)));
+  assert.ok(out.every(c=>Math.abs(b._screenToBoardX(c.x)-352)<1e-4&&Math.abs(b._screenToBoardY(c.groundY)-343)<1e-4&&c.zHeight===0));
+  assert.ok(Math.abs(out[0].vx/vp.BOARD_TO_PX-500)<1e-3);assert.ok(Math.abs(out[1].vx/vp.BOARD_TO_PX+500)<1e-3);
+ });
+ test(mode+": Dartichoke raw steering uses delta without teleport and deflected strict lifetime",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),t=spawnZombie(b,400,1);
+  const s=spec("Dart","DartichokeLeaf",{maxRotRps:.1,lifetime:5});
+  const q=spawnNativeProjectileFromSheet(b,s.projAlias,{x:360,y:374,z:32},p,{spec:s});q.m_lockedTarget=t;q.homingTarget=t;
+  const x=q.x,y=q.y;DartichokeLeaf.prototype.updateAngularRotation.call(q,b,.01);
+  assert.equal(q.x,x);assert.equal(q.y,y);assert.equal(q._homingSnapTo,null);assert.ok(q.vy<0);assert.equal(q.u8_180,0);
+  DartichokeLeaf.prototype.onSpawnedFromWeapon.call(q);b.time=5;DartichokeLeaf.prototype.updateAngularRotation.call(q,b,0);assert.ok(!q._expired);
+  b.time=5.001;DartichokeLeaf.prototype.updateAngularRotation.call(q,b,0);assert.equal(q._expired,true);
+ });
+ test(mode+": HeathSeeker every live collision retargets and last remaining target receives final damage",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),a=spawnZombie(b,350,2),c=spawnZombie(b,445,2);
+  const s=spec("Heath","HeathSeekerProjectile",{baseDamage:190,diesOnImpact:false,lifetime:5,maxRotRps:2.75,initVelSpec:[v(700),v(0),v(0)]});
+  const q=spawnNativeProjectileFromSheet(b,s.projAlias,{x:320,y:374,z:35},p,{spec:s});
+  q.m_homingTarget=q.homingTarget=a;q.maxPierceHits=3;q.finalHitDamage=560;q.pierce=true;
+  assert.deepEqual(nativeHeathTargets(b,q),[a,c]);
+  for(let i=0;i<25&&q.m_numberOfTargetsHit!==1;i++)stepBoard(b,1/60);
+  assert.equal(q.m_numberOfTargetsHit,1);assert.equal(a.hp,810);assert.equal(q.homingTarget,c);
+  assert.ok(b.projectiles.includes(q));
+  // One remaining queried actor upgrades current impact immediately, not
+  // only when the old hitSet count reaches an arbitrary cap.
+  b.zombies.splice(b.zombies.indexOf(a),1);
+  assert.equal(nativeHeathPrepareHit(q,b,c),true);assert.equal(q.dmg,560);assert.equal(q.m_numberOfTargetsHit,2);
+ });
+}
+
+const {stepNativeGuacodileRush}=await import("../static/engine/projectiles/GuacodileProjectile.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Guacodile allocates rush immediately, raw start_motion resamples twelve fields; PF offset and toss",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_guac",2,2),v=n=>({Min:n,Max:n});
+  const spec={projAlias:"GuacTest",className:"GuacodileProjectile",baseDamage:0,initVelSpec:[v(200),v(0),v(0)],scale:1,_nativePropertySheet:true,chompsPerSecond:5,damagePerChomp:150,pam:"GUAC_TEST",clip:"special2_projectile"};
+  p.actions=[{}, {_projAlias:"GuacTest",SpawnOffset:{x:0,y:-35},RectTriggerRange:{mX:-40,mY:-50,mWidth:120,mHeight:60}}];
+  b._h2_buildProjectileSpec=id=>id==="GuacTest"?spec:null;
+  const pam={fps:30,clips:{special2:{start:0,end:25},special2_projectile:{start:26,end:37}},
+    nativeRootBlend:{poses:[[1,0,0,1,0,0,255,255,255,255]]},nativeSpritePlayback:{version:1,root:0,snapshots:[[]],defs:[{fps:30,frames:Array(38).fill(0),workArea:[0,37],stops:[25,37],commands:{"9":[["start_motion",""]]}}]}};
+  b._getPam=()=>pam;
+  const x=b._screenToBoardX(p.worldX??b._boardToScreenX(360));let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+  assert.equal(p.m_framework.getWeaponSpawnOffset(b,0),1);
+  assert.equal(b.plants.includes(p),false);assert.equal(b.projectiles.length,1);
+  const pr=b.projectiles[0];assert.equal(b._screenToBoardX(pr.x),x-15);assert.equal(pr.vx,0);
+  const initial=draws;
+  stepNativeGuacodileRush(b,pr,.25);assert.equal(pr.vx,0);assert.equal(draws,initial);
+  stepNativeGuacodileRush(b,pr,.06);
+  assert.ok(Math.abs(pr.vx/globalThis.PvZ2ApkShared.BOARD_TO_PX-200)<1e-5);assert.equal(draws,initial+12);
+  stepNativeGuacodileRush(b,pr,.6);stepNativeGuacodileRush(b,pr,1/60);assert.equal(pr.clipName,"special2_projectile");
+  const q=spawnPlant(b,"test_guac",4,2);q.actions=p.actions;
+  const pf=q.m_framework.onPlantDying(b,0,1);
+  assert.ok(pf);assert.ok(pf.damageFlags.includes("plantfood"));
+  assert.ok(Math.abs(b._screenToBoardX(pf.x)-(232+64*4+60))<1e-5);
+  const z=spawnZombie(b,232+64*4+50,2);
+  b._getZombieCollisionRectBoard=()=>({mX:232+64*4+40,mY:222+2*76-40,mWidth:20,mHeight:20});
+  q.m_framework.activatePlantFood(b,{PlantFoodPlayCount:4},{pam:null,pfActG:q.actions[1]});
+  assert.equal(z.launchArc?.dur,1);assert.equal(z.launchArc?.target.x,232+64*4+128);
+});
+
+const {PlantDartichoke}=await import("../static/engine/plants/PlantDartichoke.mjs");
+const {launchNativeHeathDart,stepNativeHeathSeeker}=await import("../static/engine/plants/PlantHeathSeeker.mjs");
+const {cppFireAppeasemintGiantPea}=await import("../static/engine/plants/PlantAppeasemint.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ const v=n=>({Min:n,Max:n});
+ const source=(b,p,cls,velocity,amount=190)=>{
+  const name="NativeLaunchFixture",s={projAlias:name,className:cls,baseDamage:amount,initVelSpec:velocity.map(v),initAccSpec:[v(0),v(0),v(0)],collisionRect:{mX:-10,mY:-10,mWidth:20,mHeight:20},scale:1,_nativePropertySheet:true};
+  const old=b._h2_buildProjectileSpec.bind(b);
+  b._h2_buildProjectileSpec=a=>a===name?s:old(a);
+  const action={_projAlias:name,projSpec:s,SpawnOffset:{x:0,y:0}};
+  p.actions=[action,action,action];return action;
+ };
+ test(mode+": Dartichoke launch preserves sheet XYZ and action origin (no double append)",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),z=spawnZombie(b,600,p.row);
+  source(b,p,"DartichokeLeaf",[300,40,120],40);
+  const fw=new PlantDartichoke(p);fw._verifiedTickInit=true;fw.u8_10=1;fw.m_lockedTarget=z;
+  const pr=fw.onPlantDying(b,z,0,{tierProps:{DartichokeNormalBoostChance:0,DartichokeMaxAmmo:6}});
+  const {BOARD_TO_PX,CELL_H}=globalThis.PvZ2ApkShared;
+  assert.ok(pr);assert.equal(b.projectiles.length,1);assert.equal(pr.homingTarget,z);
+  assert.ok(Math.abs(pr.vx/BOARD_TO_PX-300)<1e-5);assert.ok(Math.abs(pr.vy/(CELL_H/76)-40)<1e-5);assert.ok(Math.abs(pr.vz/(CELL_H/76)-120)<1e-5);
+ });
+ test(mode+": Appeasemint direct action0 launch has no fabricated offset and inherits sheet velocity",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),action=source(b,p,"AppeasemintProjectile",[300,40,120],40);
+  assert.equal(cppFireAppeasemintGiantPea({},b,p,null,{},[action]),1);
+  const pr=b.projectiles[0],{BOARD_TO_PX,CELL_H}=globalThis.PvZ2ApkShared;
+  assert.ok(Math.abs(b._screenToBoardX(pr.x)-(232+64*p.col))<1e-4);assert.equal(Math.abs(pr.zHeight),0);
+  assert.ok(Math.abs(pr.vx/BOARD_TO_PX-300)<1e-5);assert.ok(Math.abs(pr.vy/(CELL_H/76)-40)<1e-5);assert.ok(Math.abs(pr.vz/(CELL_H/76)-120)<1e-5);
+ });
+ test(mode+": HeathSeeker launch starts on STOP, one dart per due update, sheet magnitude and authored damage",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea"),z=spawnZombie(b,600,p.row);
+  source(b,p,"HeathSeekerProjectile",[300,400,0]);
+  const props={DartStartOffset:40,DartSlotDegree:25,DartCount:2,DartsDiffTime:.01,PiercingDamage:190,FinalDamage:560,MaxTargets:3};
+  stepNativeHeathSeeker(b,p,props,0);
+  assert.equal(b.projectiles.length,0);assert.equal(p._nativeHeathState,10);
+  b.time=.7;stepNativeHeathSeeker(b,p,props,.7);
+  assert.equal(b.projectiles.length,1);assert.equal(p._nativeHeathState,11);
+  const pr=b.projectiles[0],{BOARD_TO_PX,CELL_H}=globalThis.PvZ2ApkShared;
+  assert.ok(Math.abs(Math.hypot(pr.vx/BOARD_TO_PX,pr.vy/(CELL_H/76))-500)<1e-3);
+  assert.equal(pr.homingTarget,z);assert.equal(pr.dmg,190);assert.equal(pr.m_finalDamage,560);
+  b.time=2;stepNativeHeathSeeker(b,p,props,1.3);
+  assert.equal(b.projectiles.length,2);assert.equal(p._nativeHeathState,12);assert.ok(b.plants.includes(p));
+  b.time=3;stepNativeHeathSeeker(b,p,props,1);assert.ok(!b.plants.includes(p));
+ });
+}
+
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Snapdragon native Plant command plays authored play_sound on simulation frame, not deal_damage",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_snap"),sounds=[];
+  const pam={fps:30,main:{workArea:[0,8],frameCount:9},frames:Array.from({length:9},()=>[]),
+    clips:{plantfood:{start:0,end:8,frameCount:9,hasStop:true,stopFrame:8,fps:30,
+      events:[[0,0,"play_sound","start"],[2,2/30,"play_sound","flap"],[4,4/30,"use_action",""],[4,4/30,"play_sound","fire"],[7,7/30,"deal_damage",""]]}},stopFrames:[8],
+    frameCommands:{0:[["play_sound","start"]],2:[["play_sound","flap"]],4:[["use_action",""],["play_sound","fire"]],7:[["deal_damage",""]]}};
+  b._getPam=()=>pam;b._playSfx=s=>sounds.push(s);
+  let damage=0;const original=p.m_framework.onPlantAnimEvent.bind(p.m_framework);
+  p.m_framework.onPlantAnimEvent=(...a)=>{if(a[1]==="use_action")damage++;return original(...a);};
+  p.m_framework.activatePlantFood(b,{p,pam,rigApi:globalThis.SolsticeAnimRig});
+  assert.ok(sounds.includes("start"));assert.equal(p.m_framework.onPlantAnimEvent(b,"deal_damage",{}),0);
+  stepBoard(b,5/30);
+  stepBoard(b,3/30);
+  assert.deepEqual(sounds.filter(s=>["start","flap","fire"].includes(s)),["start","flap","fire"]);
+  assert.equal(damage,1);
+ });
+}

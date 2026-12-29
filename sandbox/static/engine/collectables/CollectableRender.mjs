@@ -99,3 +99,12 @@ export function drawRewardBag(board, ctx) {
     drawCentredPam(board, ctx, PRIZE_SPAWN_PAM, "animation", bag.elapsed, bag.spawnX, bag.spawnY, 1, 1, ONCE);
   }
 }
+
+
+// Same native centered effect path as every other Collectable. No
+// synthetic shadow, decorative gradient or emerge scaling.
+export function drawPlantfoodPickups(board,ctx){
+  for(const item of board.pfDrops??[]){
+    drawCentredPam(board,ctx,item.popAnim,item.animation||"idle",item.age,item.x,item.y,(item.scale??1)*(item._nativeVisualScale??1),item.alpha??1,LOOP);
+  }
+}

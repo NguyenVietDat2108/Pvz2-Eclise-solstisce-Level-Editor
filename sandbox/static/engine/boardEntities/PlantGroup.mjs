@@ -69,7 +69,7 @@ export function applyPlantDamageInfo(board, plant, info, temperatureHandled = fa
   let damage = Math.fround(amount);
   damage=Math.fround(transformPlantDamage(board,plant,damage,attacker,flags));
   if (!(damage > 0)) return 0;
-  flashDamagedPlant(plant);
+  flashDamagedPlant(plant,board);
   writeNativePlantBodyHp(plant,Math.fround(Math.fround(before) - damage));
   plant.lastDamageFlags = flags;
   plant.regenTimer = 0;
@@ -196,7 +196,7 @@ export class PlantGroup extends BoardEntity {
   spawnHitEffect(info) {
     for (const p of this.livePlants()) {
       if (typeof p.spawnHitEffect === "function") p.spawnHitEffect(info);
-      else flashDamagedPlant(p);
+      else flashDamagedPlant(p,this.m_board);
     }
   }
 

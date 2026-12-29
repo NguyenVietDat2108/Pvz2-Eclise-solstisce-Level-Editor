@@ -7,6 +7,8 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { nativePeaShotsDue,spawnNativePeaPlantfoodShot } from "./NativePeaPlantfood.mjs";
 import { boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./PlantFramework.mjs";
 
 export class PlantSnowPea extends PlantFramework {
@@ -24,7 +26,7 @@ export class PlantSnowPea extends PlantFramework {
   }
 
   // PlantSnowPea::vfunc_18 @ 0xec855c
-  onPlantDying(_board = null, tierProps = null, prof = null) {
+  onPlantDying(board = null, tierProps = null, prof = null) {
     // 0xec855c..0xec85e0: returns 0 if PlantFood is active; else draws sub_14a4318(0, 100) and compares against
     // SnowPeaProps::PercentChanceOfFreezingPea (+0x1c8 via sub_ec8174) to select Actions[2] (FreezingPeaDefault) vs Actions[0] (SnowPeaDefault)
     const p = this.m_plant || this.plant;
@@ -35,8 +37,8 @@ export class PlantSnowPea extends PlantFramework {
       raw.PercentChanceOfFreezingPea ??
       0
     );
-    // Reproduces sub_14a4318(0, 100) integer roll in [0, 99] compared via s8 > (float)w0 at 0xec85bc
-    const roll = Math.floor(Math.random() * 100);
+    // sub_14a4318(0,100) is inclusive; 0xec85cc requires chance > roll.
+    const roll = nativeIntRange(board,0,100);
     const actIdx = freezeChance > roll ? 2 : 0;
     p._snowPeaActiveActionIdx = actIdx;
     if (actIdx === 2 && Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {
@@ -46,28 +48,18 @@ export class PlantSnowPea extends PlantFramework {
   }
 
   // PlantSnowPea::vfunc_38 @ 0xec8288
-  fireAttack(_board = null, shotIdx = 0, ctx = {}) {
+  fireAttack(board = null, shotIdx = 0, ctx = {}) {
     // 0xec8288..0xec83a8: steps PeashooterPlantfood stream sub_7d7d1c(this + 16, props, &pos, actions + 360, facing)
     // firing Actions[3] (SnowPeaPFDefault CactusProjectile) with 5*sin(10*k) BU depth jitter, U(1.0, 1.7) velocity multiplier, and 0x1000 flag
-    const k = Math.max(0, Number(shotIdx) || 0);
-    const depthOffsetBoard = 5.0 * Math.sin(10.0 * k);
-    // Reproduces sub_7d7d1c MT19937 (0x9908b0df) uniform [1.0, 1.7] speed factor
-    const speedScale = 1.0 + 0.7 * Math.random();
-    if (this._snowPeaPfStream) {
-      this._snowPeaPfStream.spawnedCount = Math.min(
-        this._snowPeaPfStream.totalCount,
-        Number(this._snowPeaPfStream.spawnedCount || 0) + 1
-      );
-      this._snowPeaPfStream.lastDepthOffsetBoard = depthOffsetBoard;
-      this._snowPeaPfStream.lastSpeedScale = speedScale;
-    }
-    return {
-      shotIndex: k,
-      depthOffsetBoard,
-      speedScale,
-      pfDamageFlag0x1000: true,
-      projSpec: (ctx && ctx.pfSpec) || null,
-    };
+    const stream=this._snowPeaPfStream,p=this.m_plant||this.plant;
+    if(!stream?.active||!p||!board)return 0;
+    const due=nativePeaShotsDue(board.time,stream.startTime,0,stream.ratePerSecond,stream.totalCount,stream.spawnedCount);
+    for(let i=0;i<due;i++)spawnNativePeaPlantfoodShot(board,p,3,stream.spawnedCount++);
+    return due;
+  }
+
+  cppStepPlantFood(board){
+    return this.fireAttack(board);
   }
 
   // PlantSnowPea::vfunc_40 @ 0xec79dc
@@ -125,13 +117,14 @@ export class PlantSnowPea extends PlantFramework {
     // and PlantPropertySheet::PlantFoodDurationSeconds (+0x54) and initializes PeashooterPlantfood stream sub_7d7c80(this + 16, count, dur, 0.0f)
     const p = this.m_plant || this.plant;
     const raw = tierProps || (p && p.profile && p.profile.rawProps) || {};
-    const count = Math.max(1, Math.round(Number((p && p.pfProjectileCount) || raw.PlantFoodProjectileCount || 3)));
-    const duration = Math.max(0.5, Number((p && p.pfDuration) || raw.PlantFoodDurationSeconds || 3.0));
+    const count = Math.max(0, Math.trunc(Number(raw.PlantFoodProjectileCount ?? p?.pfProjectileCount ?? 0)));
+    const duration = Number(raw.PlantFoodDurationSeconds ?? p?.pfDuration ?? 0);
     this._snowPeaPfStream = {
       active: true,
       totalCount: count,
       durationSeconds: duration,
-      ratePerSecond: count / duration,
+      ratePerSecond: duration>0?Math.fround(count / duration):0,
+      startTime:Math.fround(_board?.time??0),
       spawnedCount: 0,
       initialDelay: 0.0,
     };

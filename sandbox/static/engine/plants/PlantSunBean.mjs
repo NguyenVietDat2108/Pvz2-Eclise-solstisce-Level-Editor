@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -47,175 +48,122 @@ function cppEnsureSunBeanSubSystem(board, props = null) {
 }
 
 function cppComputeZombieTotalHp(z) {
-  // sub_c40718 (0xc40718) -> sub_c3fd1c (0xc3fd1c): body HP (+0x80) + active armor hitpoints (+0x218..+0x220)
-  if (!z || typeof z !== "object") {
-    return 0;
-  }
-  return Math.max(
-    0,
-    Number(z.hp || 0) + Math.max(0, Number(z.helmHp || 0)) + Math.max(0, Number(z.shieldHp || 0))
-  );
+  // c40718: body + helm + finite armor vector. Live Board armorHp already
+  // includes finite helmet and shield actors (avoid double counting).
+  return Math.max(0,Math.fround(Number(z?.hp||0)+Number(z?.armorHp||0)));
 }
-
-function cppIsImmuneToSupernova(z) {
-  // sub_e128bc (0xe128bc) -> sub_c4677c (0xc4677c, "SunBean SuperNova Absolute")
-  if (!z || typeof z !== "object") {
-    return true;
-  }
-  if (z.isGeneralActor || z.isZombossMech) {
-    return true;
-  }
-  const chain = Array.isArray(z.classChain) ? z.classChain : [];
-  return chain.includes("ZombieGeneralBase") || chain.includes("ZombieZombossMech");
+function cppSunBeanFamilyResistance(z,tags,piercing=0) {
+  let r=1;
+  for(const entry of z.cppMatchingFamilyResistances?.(tags)??[])
+    r=Math.fround(r*Number(entry.ConditionResistance??1));
+  return Math.min(1,Math.max(0,Math.fround(r+piercing)));
 }
-
-function cppSpawnSunBurstOrbs(board, x, y, totalSun, onlyLargeSun = false) {
-  // sub_e158b4 (0xe158b4) -> sub_aacd9c (0xaacd9c): spawns 50-sun and 25/5-sun orbs (suppressing small orbs when OnlyLargeSun is set)
-  if (!board || typeof board._spawnSunOrb !== "function" || !(totalSun > 0)) {
-    return 0;
-  }
-  let rem = Math.trunc(totalSun);
-  let spawned = 0;
-  const largeDenom = 50;
-  const smallDenom = onlyLargeSun ? 50 : 25;
-  while (rem >= largeDenom) {
-    board._spawnSunOrb(x, y, largeDenom, null, false);
-    rem -= largeDenom;
-    spawned += largeDenom;
-  }
-  if (!onlyLargeSun) {
-    while (rem >= smallDenom) {
-      board._spawnSunOrb(x, y, smallDenom, null, false);
-      rem -= smallDenom;
-      spawned += smallDenom;
-    }
-    if (rem >= 5) {
-      board._spawnSunOrb(x, y, rem, null, false);
-      spawned += rem;
-    }
+function canonicalSunBeanTags(board) {
+  const cat=board.plantMap?.get("sunbean");
+  return cat?.families??cat?.obb?.type?.objdata?.Families??[];
+}
+function cppSunBeanPosition(z) {
+  // Zombie Position XYZ at registration / refresh; removed weak targets
+  // retain the previous sampled point (e145ac).
+  const {LAWN_Y,CELL_H,ZOMBIE_CELL_Y}=syncSharedViewport();
+  return {x:z.x,y:LAWN_Y+(Number(z.visualRow??z.row)+ZOMBIE_CELL_Y)*CELL_H-
+    Number(z.zHeightBoard||0)*CELL_H/76};
+}
+function cppSpawnSunBurstOrbs(board, point, totalSun, onlyLargeSun=false) {
+  // aaca2c uses CollectableTypes.sun and sun_small actual SunValue.
+  // aacd9c suppresses only small count when OnlyLargeSun is true.
+  const types=board._h2_ensureCollectableIndex?.()?.byId;
+  const large=Number(types?.get("sun")?.sunValue??50);
+  const small=Number(types?.get("sun_small")?.sunValue??5);
+  let rem=Math.trunc(totalSun),spawned=0;
+  if(!(large>0&&small>0&&rem>0))return 0;
+  for(const denom of (onlyLargeSun?[large]:[large,small])){
+    while(rem>=denom){board._spawnSunOrb(point.x,point.y,denom,null,false);rem-=denom;spawned+=denom;}
   }
   return spawned;
 }
-
-function cppExecuteSunBeanFatalBite(self, board, p, attackerZombie) {
-  // sub_e128bc (0xe128bc): branches on this->u8_10 (m_pfCharged).
-  // - u8_10 != 0: checks sub_c4677c ("SunBean SuperNova Absolute"), starts ZombieSupernova (sub_e13bd8 @ 0xe13bd8):
-  //   phase 0->1 (sub_e14a84 @ 0xe14a84) overlays POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY1 and stuns for 2.0s;
-  //   phase 1->2 (sub_e148e0 @ 0xe148e0 -> sub_e14fe4 @ 0xe14fe4) after 2.0s overlays OVERLAY2 at y - 378 BU, bursts sun
-  //   min(trunc(totalHp * SunPerHitpoint) * SunMultiplierOnPlantfoodBurst, MaxSunPerZombieOnPlantfoodBurst) via sub_e157c8 (0xe157c8),
-  //   and disintegrates the zombie with damage flag 0x800.
-  // - u8_10 == 0: applies ZombieCondition 24 (sunbean) via sub_c40cc0 (0xc40cc0), plays "Play_Plant_DarkAges_SunBean_Transform"
-  //   via sub_a38d18 (0xa38d18), and registers SpewingZombieTracker in PlantSunBeanSubSystem (vfunc_13 @ 0xe144d8).
-  if (!board || !p || !attackerZombie || attackerZombie.hypnotized) {
-    return 0;
+function cppSunBeanRate(subsys) {
+  return Number(subsys.propertySheet?.SunPerHitpoint??.5);
+}
+function cppSunBeanOverlay(board,z,stage) {
+  const point=cppSunBeanPosition(z), {CELL_H}=syncSharedViewport();
+  const pamName="POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY"+stage;
+  const pam=board._getPam?.("popanim",pamName);
+  const dur=globalThis.SolsticeAnimRig?.getClipDuration?.(pam,"animation",stage===1?2:1.2)??(stage===1?2:1.2);
+  board.splats?.push({pam:pamName,clip:"animation",x:point.x,y:point.y-(stage===2?378*CELL_H/76:0),scale:1,elapsed:0,dur});
+}
+export function stepSunBeanSubsystem(board,_dt=0) {
+  const ss=board._sunBeanSubsystem;if(!ss)return;
+  // e144d8 iterates spewing records in reverse. Debit the HP equivalent
+  // of the actual collectables spawned, preserving unspent damage and
+  // respecting recovery: never sum individual accepted hits.
+  for(let i=ss.spewingTrackers.length-1;i>=0;i--){
+    const r=ss.spewingTrackers[i],z=r.zombie,alive=board.zombies.includes(z);
+    const cur=alive?cppComputeZombieTotalHp(z):0;
+    const point=alive?cppSunBeanPosition(z):r.point;
+    const rate=cppSunBeanRate(ss);
+    const sun=Math.min(r.sunRemaining,Math.trunc(Math.fround(Math.fround(r.lastTotalHp-cur)*rate)));
+    const paid=cppSpawnSunBurstOrbs(board,point,sun,Boolean(ss.propertySheet?.OnlyLargeSun));
+    r.sunRemaining=Math.fround(r.sunRemaining-paid);
+    if(!alive){ss.spewingTrackers.splice(i,1);z._nativeSunBeanTracked=false;continue;}
+    if(rate>0)r.lastTotalHp=Math.fround(r.lastTotalHp-Math.fround(paid/rate));
+    r.point=point;z.sunBeanRem=r.sunRemaining;
   }
-  const { props, suffix } = cppResolveSunBeanProfile(board, p);
-  const subsys = cppEnsureSunBeanSubSystem(board, props);
-  const baseRate = Number(suffix.Sunbean_SunPerHitpoint ?? suffix.SunPerHitpoint ?? props.SunPerHitpoint ?? 0.24);
-  const baseCap = Number(suffix.Sunbean_MaxSunPerZombie ?? suffix.MaxSunPerZombie ?? props.MaxSunPerZombie ?? 350);
-  const multBurst = Number(props.SunMultiplierOnPlantfoodBurst ?? 2.0);
-  const pfCap = Number(
-    suffix.Sunbean_MaxSunPerZombieOnPlantfoodBurst
-    ?? suffix.MaxSunPerZombieOnPlantfoodBurst
-    ?? props.MaxSunPerZombieOnPlantfoodBurst
-    ?? 600
-  );
-  const onlyLarge = Boolean(props.OnlyLargeSun);
-  const pfCharged = Boolean(self.m_pfCharged || p.sunBeanPfCharged);
-  const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnY = Number((shared && shared.LAWN_Y) ?? 180.0);
-  const cellH = Number((shared && shared.CELL_H) ?? 96.0);
-  const rows = Number((shared && shared.ROWS) ?? 5);
-  const bpxY = cellH / 76.0;
-
-  if (pfCharged) {
-    if (cppIsImmuneToSupernova(attackerZombie)) {
-      return 0;
+  // e148e0 compares absolute start+delay <= now. Stage 1 changes delay
+  // from 1 to 2 without resetting start, not a 2s delayed action callback.
+  const now=Math.fround(board.time||0);
+  for(let i=0;i<ss.supernovas.length;){
+    const r=ss.supernovas[i],z=r.zombie;
+    if(!board.zombies.includes(z)){ss.supernovas.splice(i,1);continue;}
+    const tags=canonicalSunBeanTags(board);
+    if(now<Math.fround(r.startAt+(r.phase===0?1:2))){i++;continue;}
+    if(r.phase===0){
+      cppSunBeanOverlay(board,z,1);
+      board._applyZombieCondition(z,2,2,{sourceTags:tags});
+      r.phase=1;i++;continue;
     }
-    if (typeof board._getPam === "function") {
-      board._getPam("popanim", "POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY1");
-      board._getPam("popanim", "POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY2");
+    cppSunBeanOverlay(board,z,2);
+    if(cppSunBeanFamilyResistance(z,tags)===1){
+      const burst=Math.min(r.cap,Math.fround(Math.trunc(Math.fround(cppComputeZombieTotalHp(z)*cppSunBeanRate(ss)))*Number(ss.propertySheet?.SunMultiplierOnPlantfoodBurst??2)));
+      cppSpawnSunBurstOrbs(board,cppSunBeanPosition(z),burst,false);
     }
-    const zRow = Math.max(0, Math.min(rows - 1, Math.round(attackerZombie.visualRow ?? attackerZombie.row ?? p.row)));
-    const zFootY = lawnY + (zRow + 0.78) * cellH;
-    if (Array.isArray(board.splats)) {
-      board.splats.push({
-        pam: "POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY1",
-        clip: "animation",
-        x: attackerZombie.x,
-        y: zFootY,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 2.0,
-      });
-    }
-    const stunTok = (typeof board._h2_condName === "function" && board._h2_condName(2)) || "stun";
-    if (typeof board._applyZombieCondition === "function" && stunTok) {
-      board._applyZombieCondition(attackerZombie, stunTok, 2.0);
-    }
-    const supernovaEntry = { zombie: attackerZombie, cap: pfCap, phase: 1 };
-    if (subsys) {
-      subsys.supernovas.push(supernovaEntry);
-    }
-    if (Array.isArray(board.pendingAmbushActions)) {
-      board.pendingAmbushActions.push({
-        rem: 2.0,
-        fn: () => {
-          supernovaEntry.phase = 2;
-          if (!Array.isArray(board.zombies) || !board.zombies.includes(attackerZombie) || attackerZombie.hp <= 0) {
-            return;
-          }
-          const remTotalHp = cppComputeZombieTotalHp(attackerZombie);
-          const rawBurst = Math.trunc(remTotalHp * baseRate) * multBurst;
-          const burstSun = Math.min(rawBurst, pfCap);
-          const curRow = Math.max(0, Math.min(rows - 1, Math.round(attackerZombie.visualRow ?? attackerZombie.row ?? p.row)));
-          const curFootY = lawnY + (curRow + 0.78) * cellH;
-          if (Array.isArray(board.splats)) {
-            board.splats.push({
-              pam: "POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY2",
-              clip: "animation",
-              x: attackerZombie.x,
-              y: curFootY - 378.0 * bpxY,
-              scale: 1.0,
-              elapsed: 0,
-              dur: 1.2,
-            });
-          }
-          cppSpawnSunBurstOrbs(board, attackerZombie.x, lawnY + (curRow + 0.42) * cellH, burstSun, false);
-          board._playSfx("Play_Plant_DarkAges_SunBean_Disintegrate"); // sub_e14fe4 (0xe14fe4)
-          if (typeof board._damageZombie === "function") {
-            attackerZombie.helmHp = 0;
-            attackerZombie.shieldHp = 0;
-            board._damageZombie(attackerZombie, attackerZombie.hp + 99999, true, [], true, {
-              damageFlags: ["bypass_shield", "plantfood_effect"],
-            });
-          }
-        },
-      });
-    }
+    // c3cdc4 clears only flag12; bit19 is left as native sets it.
+    z._cppFlags170=Number(z._cppFlags170||0)&~0x1000;
+    // e15474 dispatches v36; base c46b90 replaces the supplied flags with
+    // HP-valued FATAL DamageInfo. Route via the live damage bridge.
+    board._damageZombie(z,z.hp,false,[],false,{damageFlags:["fatal"]});
+    board._playSfx?.("Play_Plant_DarkAges_SunBean_Disintegrate");
+    ss.supernovas.splice(i,1);
+  }
+}
+function cppExecuteSunBeanFatalBite(self,board,p,z) {
+  if(!board||!p||!z)return 0;
+  const {props,suffix}=cppResolveSunBeanProfile(board,p);
+  const subsys=cppEnsureSunBeanSubSystem(board,{
+    ...props,SunPerHitpoint:Number(suffix.Sunbean_SunPerHitpoint??suffix.SunPerHitpoint??props.SunPerHitpoint??.5),
+    MaxSunPerZombie:Number(suffix.Sunbean_MaxSunPerZombie??suffix.MaxSunPerZombie??props.MaxSunPerZombie??300),
+    MaxSunPerZombieOnPlantfoodBurst:Number(suffix.Sunbean_MaxSunPerZombieOnPlantfoodBurst??suffix.MaxSunPerZombieOnPlantfoodBurst??props.MaxSunPerZombieOnPlantfoodBurst??600)
+  });
+  if(self.m_pfCharged||p.sunBeanPfCharged){
+    // e12938 requires source family's absolute condition factor 1.
+    const piercing=Number(p.masteryResistancePiercing??props.MasteryResistancePiercing??0);
+    if(cppSunBeanFamilyResistance(z,p.families??[],piercing)<1)return 0;
+    board._getPam?.("popanim","POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY1");
+    board._getPam?.("popanim","POPANIM_EFFECTS_SUNBEAN_PLANTFOOD_EFFECT_OVERLAY2");
+    board._applyZombieCondition(z,2,1,{sourceTags:canonicalSunBeanTags(board)});
+    z._cppFlags170=Number(z._cppFlags170||0)|0x81000;
+    subsys.supernovas.push({zombie:z,startAt:Math.fround(board.time||0),phase:0,cap:subsys.propertySheet.MaxSunPerZombieOnPlantfoodBurst});
     return 1;
   }
-
-  attackerZombie.sunBeanMult = (attackerZombie.sunBeanMult || 0) + baseRate;
-  attackerZombie.sunBeanRem = (attackerZombie.sunBeanRem || 0) + baseCap;
-  attackerZombie._sunBeanOnlyLarge = onlyLarge;
-  if (typeof board._getPam === "function") {
-    board._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_SUN_EFFECT");
-  }
-  const beanTok = (typeof board._h2_condName === "function" && board._h2_condName(24)) || "sunbean";
-  if (typeof board._applyZombieCondition === "function" && beanTok) {
-    board._applyZombieCondition(attackerZombie, beanTok, 999999);
-  }
-  if (typeof board._playSfx === "function") {
-    board._playSfx("Play_Plant_DarkAges_SunBean_Transform");
-  }
-  if (subsys) {
-    subsys.spewingTrackers.push({
-      zombie: attackerZombie,
-      lastTotalHp: cppComputeZombieTotalHp(attackerZombie),
-      sunRemaining: baseCap,
-    });
-  }
+  // e12998 registers only if condition24 was newly accepted (FLT_MAX).
+  const before=board._r4_hasZombieConditionEnum(z,24);
+  board._applyZombieCondition(z,24,3.4028234663852886e38,{attacker:p});
+  if(before||!board._r4_hasZombieConditionEnum(z,24))return 0;
+  const cap=subsys.propertySheet.MaxSunPerZombie;
+  z.sunBeanMult=cppSunBeanRate(subsys);z.sunBeanRem=cap;z._nativeSunBeanTracked=true;
+  board._getPam?.("popanim","POPANIM_EFFECTS_ZOMBIE_SUN_EFFECT");
+  board._playSfx?.("Play_Plant_DarkAges_SunBean_Transform");
+  subsys.spewingTrackers.push({zombie:z,lastTotalHp:cppComputeZombieTotalHp(z),sunRemaining:cap,point:cppSunBeanPosition(z)});
   return 1;
 }
 

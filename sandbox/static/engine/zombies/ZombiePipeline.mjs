@@ -1,3 +1,5 @@
+import { stepNativeCritterStreams } from "./NativeCritterStreams.mjs";
+import { fireNativeBallista } from "./NativeBallista.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { pickNativeWizardTarget,activeNativeWizardSheep,nativeWizardDeadline,nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
 /**
@@ -14,6 +16,7 @@ import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, ge
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, parseRtidAlias, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { triggerObjectiveFail, zombieAtFlowerLine } from "../levelModules/ChallengeSystem.mjs";
+import { beginBrainsLoss } from "../board/BoardOutcome.mjs";
 import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects, placeSurfboard, shatterSurfboardAt, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
@@ -297,28 +300,7 @@ function surfboardDropCol(sim, z) {
 
 // ZombieChickenSubsystem (0x697684): release the queued critters of every active stream
 function tickCritterStreams(sim, dt, ROWS) {
-  if (!Array.isArray(sim._activeCritterStreams) || sim._activeCritterStreams.length === 0) return;
-  for (let csi = sim._activeCritterStreams.length - 1; csi >= 0; csi--) {
-    const stC = sim._activeCritterStreams[csi];
-    if (!stC || stC.remaining <= 0) {
-      sim._activeCritterStreams.splice(csi, 1);
-      continue;
-    }
-    stC.timer -= dt;
-    while (stC.timer <= 0 && stC.remaining > 0) {
-      stC.timer += stC.interval;
-      stC.remaining--;
-      const drC = ((stC.seq++) % 3) - 1;
-      const rrC = clamp(stC.baseRow + drC, 0, ROWS - 1);
-      const czS = sim.spawnZombie(stC.critterId, rrC, stC.x + ((stC.seq % 3) - 1) * 14, false);
-      if (czS && stC.hypnotized) {
-        czS.hypnotized = true;
-        czS.walkingRight = true;
-        czS.canTriggerWin = false;
-      }
-    }
-    if (stC.remaining <= 0) sim._activeCritterStreams.splice(csi, 1);
-  }
+  stepNativeCritterStreams(sim,ROWS);
 }
 
 // ZombieGargantuar death cleanup (onDeathCleanup) for tracked Gargantuars that are dead or no longer on the board
@@ -416,13 +398,8 @@ export function stepZombies(sim, dt, ch, caches) {
           sim.zombies.splice(i, 1);
           return false;
         }
-        sim.outcome = "lose";
-        sim.loseZombie = z;
         // Keep the actual crossing position. TimerKillPlayerDrops starts beyond the camera.
-        sim.loseZombie.loseAlpha = 1.0;
-        sim.loseElapsed = 0;
-        if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
-        return true;
+        return beginBrainsLoss(sim, z);
       }
     } else if (!z.walkingRight && z.x <= loseScreenX - 72) {
       sim.zombies.splice(i, 1);
@@ -435,6 +412,7 @@ export function stepZombies(sim, dt, ch, caches) {
   // with zombies x Gargantuars x zombies on crowded waves.
   releaseGoneGargantuars(sim);
   for (let i = sim.zombies.length - 1; i >= 0; i--) {
+    if (sim.outcome) break;
     const z = sim.zombies[i];
     if (!z) continue;
     // sub_8aeb28 (0x8aeb28): a zombie the C++ core marked as destroyed leaves the board on this frame
@@ -3419,52 +3397,7 @@ export function stepZombies(sim, dt, ch, caches) {
         } else if (pwa.kind === "ballista_fire_vase") {
           // ZombieRomanBallista sub_be61f8: spawn RomanTossedVase at (x - 10, y, z + 145 BU) with VaseShotHeight (500 BU) & VaseShotTime (1.0s)
           z._ballistaShots = (z._ballistaShots || 0) + 1;
-          const zColB = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 2, COLS - 1);
-          const leftOff = Number(zProps.VaseTargetLeftmostGridXOffset ?? -6);
-          const rightOff = Number(zProps.VaseTargetRightmostGridXOffset ?? -2);
-          const minColB = clamp(zColB + leftOff, 0, COLS - 2);
-          const maxColB = clamp(zColB + rightOff, minColB, COLS - 2);
-          const laneTargets = sim.plants.filter((p) => p && p.hp > 0 && p.row === z.row && !p.isPad && p.col >= minColB && p.col <= maxColB && sim._isPlantTargetable(p));
-          const defGridX = Number(zProps.VaseDefaultGridX ?? 3) + (Math.random() > Number(zProps.ChanceImpFallsInWater ?? 0.0) ? 0 : 1);
-          const dstColB = typeof z._cppResolvedVaseCol === "number"
-            ? clamp(z._cppResolvedVaseCol, 0, COLS - 2)
-            : (laneTargets.length ? laneTargets[0].col : clamp(defGridX, 0, COLS - 2));
-          // RomanBallistaProjectile::v41 @ be7fb4 resolves owner and rolls
-          // ZombieSpawnData on impact. Do not consume this RNG at launch.
-          // sub_be61f8 -> sub_be70a0 -> sub_ca2d50 (0xca2d50): exact 3D board-space launch from (x - 10, y, z = 145 BU) with VaseShotHeight = 500 & VaseShotTime = 1.0s
-          const startBoardX = 200.0 + ((z.x - LAWN_X) / BOARD_TO_PX) - 10.0;
-          const endBoardX = 232.0 + dstColB * 64.0 + 16.0;
-          const laneBoardY = 160.0 + (z.row + ZOMBIE_CELL_Y) * 76.0;
-          const startZBu = 145.0;
-          const ftV = Math.max(0.45, Number(zProps.VaseShotTime ?? 1.0));
-          const shotHBu = Math.max(180.0, Number(zProps.VaseShotHeight ?? 500.0));
-          const s0Bu = Math.min(shotHBu, shotHBu - startZBu);
-          const denomT = Math.max(0.05, ftV * 0.5 - ftV * ftV * 0.125);
-          const azBu = (-s0Bu) / denomT;
-          const vz0Bu = ((0.0 - startZBu) / ftV) - 0.5 * azBu * ftV;
-          const sxV = LAWN_X + (startBoardX - 200.0) * BOARD_TO_PX;
-          const exV = LAWN_X + (endBoardX - 200.0) * BOARD_TO_PX;
-          const eyV = LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H;
-          sim._getPam("popanim", "POPANIM_VASEBREAKER_VASE_BROWN");
-          sim.projectiles.push({
-            _true3DLob: true,
-            boardX: startBoardX, boardY: laneBoardY, boardZ: startZBu,
-            vxBoard: (endBoardX - startBoardX) / ftV, vyBoard: 0, vzBoard: vz0Bu, azBoard: azBu,
-            x: sxV, startX: sxV, y: eyV, startY: eyV, groundY: eyV,
-            zHeight: startZBu * (CELL_H / 76.0), zHeightPx: startZBu * (CELL_H / 76.0), dzDt: vz0Bu * (CELL_H / 76.0),
-            lobEndX: exV, lobEndY: eyV, flightTime: ftV, peakH: 202.0 * (CELL_H / 76.0),
-            row: z.row, vx: (exV - sxV) / ftV, vy: 0,
-            dmg: 1750, splash: 0, bounces: 0, pierce: false, lob: true, enemyShot: true,
-            romanBallistaVase: true, projClassName: "RomanBallistaProjectile",
-            targetCol: dstColB, ownerZombie: z,
-            collisionFlags:["normal_plants","tall_plants","griditems","ground"],_hasExplicitCFlags:true,
-            collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8},damageFlags:["lobbed","catapult","shooter"],
-            noPeaFallback: true, conds: [],
-            pamId: "POPANIM_VASEBREAKER_VASE_BROWN", clipName: "idle", renderImg: "",
-            impactPam: "POPANIM_VASEBREAKER_VASE_BROWN", impactClip: "break2",
-            scale: 0.95, age: 0, rot: -Math.random() * Math.PI * 2.0,
-            spin: -(10.0 + Math.random() * 10.0), hitSet: new Set(),
-          });
+          fireNativeBallista(sim,z,zProps);
         } else if (pwa.kind === "roman_imp_land_net") {
           // ZombieRomanImp::vfunc_226 (0xbe04b0): suspend plant on landing cell for NetSuspendSeconds (10s) and hide impnet_ball / impnet_rope
           if (typeof z.onImpLandedHook === "function") {

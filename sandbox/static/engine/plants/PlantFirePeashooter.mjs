@@ -5,6 +5,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 
 // PlantAnimRig_FirePeashooter +0x424: 0.098s stagger per flame tile (sub_ec24e0 @ 0xec24e0)
 const FLAME_SQUARE_STAGGER_SEC = 0.098;
@@ -227,8 +228,8 @@ export class PlantFirePeashooter extends PlantFramework {
       props.PercentChanceOfPlasmaPea ??
       0
     );
-    // 0xec1440 -> sub_14a4318 (0x14a4318): uniform integer roll in [0, 99] compared via fcmp s8 > float(roll)
-    const roll = Math.floor(Math.random() * 100);
+    // 0xec1440 -> sub_14a4318: inclusive integer roll [0,100].
+    const roll = nativeIntRange(b,0,100);
     const actionIdx = plasmaChance > roll ? 2 : 0;
     p._firePeaActiveActionIdx = actionIdx;
     if (actionIdx === 2 && Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {

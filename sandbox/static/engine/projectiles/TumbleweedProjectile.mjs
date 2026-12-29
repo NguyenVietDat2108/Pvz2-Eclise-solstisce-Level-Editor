@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { BouncingAndRollingProjectile } from "./BouncingAndRollingProjectile.mjs";
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 
 function cppGetLayoutMetrics() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
@@ -90,28 +91,13 @@ function cppTryTumbleweedToss(self, target, board, props) {
     return false;
   }
   const chance = Number(tossArr[bucketIdx] ?? 0);
-  if (!(chance > 0)) {
-    return false;
-  }
-  // sub_fb1c7c @ 0xfb1c7c draws uniform [0, 1) roll via sub_14ceebc @ 0x14ceebc
-  if (Math.random() > chance) {
-    return false;
-  }
-  if (!cppIsZombieTarget(target, board)) {
-    return false;
-  }
-  if (target.isBoss || cppIsZombossMechTarget(target) || target.isGeneralActor) {
-    return false;
-  }
-  // sub_fb1b20 @ 0xfb1b20 flings zombie off-board right via sub_c52bfc @ 0xc52bfc ({x + 850.0f, max(z, 150.0f)}, 400.0f, -1120.0f)
-  if (board) {
-    if (typeof board._dropZombieLootAndScoreOnce === "function") {
-      board._dropZombieLootAndScoreOnce(target);
-    }
-    if (Array.isArray(board.zombies)) {
-      const idx = board.zombies.indexOf(target);
-      if (idx !== -1) board.zombies.splice(idx, 1);
-    }
+  // Native draws even when chance is zero, and accepts equality.
+  if (nativeLinearFloatRange(board,0,1) > chance) return false;
+  // A successful bucket roll skips the knockback/stun branch even when
+  // the target is not a zombie (fb1b84 -> fb1c50).
+  if (cppIsZombieTarget(target,board) && target.cppFlickOff && board?._screenToBoardX) {
+    target.cppFlickOff(board,board._screenToBoardX(target.x)+850,
+      Math.max(Number(target.zHeightBoard||0),150),400,-1120);
   }
   return true;
 }
@@ -119,6 +105,7 @@ function cppTryTumbleweedToss(self, target, board, props) {
 function cppCanTargetBeKnockedBack(target) {
   // sub_fb1e80 @ 0xfb1e80 checks target->vfunc_97(1) (Zombie knockback / plant-toss eligibility)
   if (!target) return false;
+  if(typeof target.canBePlantTossed==="function")return target.canBePlantTossed(1);
   if (target.canBePlantTossedWeak === false) return false;
   if (target.isGumObstacle || target.isStatueObstacle || (target.gumHp || 0) > 0) return false;
   if (target.isStiltwalker && !target.stiltsLost) return false;
@@ -129,20 +116,19 @@ function cppCanTargetBeKnockedBack(target) {
 function cppTryTumbleweedKnockback(self, target, board, props) {
   // sub_fb1e80 @ 0xfb1e80 rolls MT19937 [0, 1) (sub_14ceebc @ 0x14ceebc) <= m_tumbleKnockbackChance (+0x184)
   // and applies knockback via sub_ca0438 @ 0xca0438 -> ZombieTosserSubSystem sub_6a0ba4 @ 0x6a0ba4
+  const roll=nativeLinearFloatRange(board,0,1);
   if (!cppIsZombieTarget(target, board)) return false;
   const kbChance = Number(
     self.m_tumbleKnockbackChance !== undefined
       ? self.m_tumbleKnockbackChance
-      : (props.KnockbackChance ?? 0)
+      : 0
   );
   const kbDistBu = Number(
     self.m_tumbleKnockbackDistance !== undefined
       ? self.m_tumbleKnockbackDistance
-      : (props.KnockbackDistance ?? 0)
+      : 0
   );
-  if (!(kbChance > 0) || !(kbDistBu > 0)) return false;
-  // sub_fb1e80 @ 0xfb1e80 draws uniform [0, 1) roll via sub_14ceebc @ 0x14ceebc
-  if (Math.random() > kbChance) return false;
+  if (roll>kbChance || !(kbDistBu>0))return false;
   if (!cppCanTargetBeKnockedBack(target)) return false;
 
   const { lawnX, cellW, cellH, cols, boardToPx } = cppGetLayoutMetrics();
@@ -150,9 +136,10 @@ function cppTryTumbleweedKnockback(self, target, board, props) {
   const kbTime = Number(props.KnockbackTime ?? 0);
   const kbHeight = Number(props.KnockbackHeight ?? 0);
   // sub_6a0ba4 @ 0x6a0ba4 clamps target x + dist against right board bound (776.0f BU)
-  const maxRightPx = lawnX + (cols + 0.35) * cellW;
+  const maxRightPx = board?._boardToScreenX?.(776) ?? (lawnX + 9*cellW);
   const dstX = Math.max(lawnX, Math.min(maxRightPx, Number(target.x || lawnX) + kbPx));
 
+  if(dstX<=Number(target.x))return false;
   if (kbTime >= 0.05 && !target.launchArc) {
     target.eating = false;
     target.launchArc = {
@@ -184,26 +171,15 @@ function cppTryTumbleweedKnockback(self, target, board, props) {
 function cppTryTumbleweedStun(self, target, board, props) {
   // sub_fb1fec @ 0xfb1fec rolls MT19937 [0, 1) (sub_14ceebc @ 0x14ceebc) <= m_tumbleStunChance (+0x178),
   // excludes ZombieZombossMech (sub_adcdfc @ 0xadcdfc), and applies condition 2 ("stun") via sub_c40cc0 @ 0xc40cc0
-  const stunChance = Number(
-    self.m_tumbleStunChance !== undefined
-      ? self.m_tumbleStunChance
-      : (props.TumbleStunChance ?? 0)
-  );
-  const rawDur = self.m_tumbleStunDuration !== undefined
-    ? self.m_tumbleStunDuration
-    : props.TumbleStunDuration;
-  const stunDur = (board && typeof board._h4_sampleRangeVal === "function")
-    ? board._h4_sampleRangeVal(rawDur, 0)
-    : Number(rawDur ?? 0);
-
-  if (!(stunChance > 0) || !(stunDur > 0)) return false;
-  // sub_fb1fec @ 0xfb1fec draws uniform [0, 1) roll via sub_14ceebc @ 0x14ceebc
-  if (Math.random() > stunChance) return false;
+  const roll=nativeLinearFloatRange(board,0,1);
+  const stunChance=Number(self.m_tumbleStunChance??0);
+  const stunDur=Number(self.m_tumbleStunDuration??0);
+  if(roll>stunChance||!(stunDur>0))return false;
   if (!cppIsZombieTarget(target, board)) return false;
   if (cppIsZombossMechTarget(target)) return false;
 
   if (board && typeof board._applyZombieCondition === "function") {
-    board._applyZombieCondition(target, "stun", stunDur);
+    board._applyZombieCondition(target,2,stunDur,{attacker:self.ownerPlant??self.instigator});
   } else {
     target.stunTimer = Math.max(Number(target.stunTimer || 0), stunDur);
   }

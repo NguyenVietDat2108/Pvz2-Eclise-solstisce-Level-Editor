@@ -7,7 +7,22 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
-import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+
+// f09948: capture chance and integer draw BEFORE base 0xc9f50c,
+// apply the reduction AFTER its damage/secondary effects. No separate
+// grid or zombie chance stream; base DiesOnImpact return is ignored.
+export function prepareCactusImpact(board,pr,fields) {
+  if(!pr._cactusPierceInitialized)CactusProjectile.prototype.onPostImpact.call(pr,fields);
+  return Number(pr._cactusPierceChance)>nativeIntRange(board,0,99);
+}
+export function completeCactusImpact(pr,fields,pierces) {
+  if(!pierces)return true;
+  const reduce=Number(fields?.PierceChanceReductionPerHit??pr.pierceReduce??0);
+  pr._cactusPierceChance=Math.fround(pr._cactusPierceChance-reduce);
+  pr.pierceChanceCur=pr._cactusPierceChance;
+  return false;
+}
 
 export class CactusProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
@@ -39,21 +54,7 @@ export class CactusProjectile extends Projectile {
     if (targetEntity) {
       this._cactusHitTargets.add(targetEntity);
     }
-    // Reproduces sub_14ceebc + sub_5ccfd0 uniform_int_distribution(0, 99)
-    const roll = Math.floor(Math.random() * 100);
-    if (Number(this._cactusPierceChance) > roll) {
-      const reduce = Number(
-        (projFields && projFields.PierceChanceReductionPerHit) ??
-        this.pierceReduce ??
-        0
-      );
-      this._cactusPierceChance = Number(this._cactusPierceChance) - reduce;
-      this.pierceChanceCur = Math.max(0, this._cactusPierceChance);
-      return 0;
-    }
-    this._cactusPierceChance = 0;
-    this.pierceChanceCur = 0;
-    return 1;
+    return Number(completeCactusImpact(this,projFields,prepareCactusImpact(this.m_board,this,projFields)));
   }
 
   // CactusProjectile::vfunc_39 @ 0xf098f0

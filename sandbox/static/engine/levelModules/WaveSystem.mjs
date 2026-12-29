@@ -20,6 +20,7 @@ export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
   for (const z of sim.zombies) {
     if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.isStationaryActor) continue;
     if (!allowAnyZombie && !z.isPreplaced) continue;
+    if (allowAnyZombie && sim._objectiveLossRecovery?.has(z)) continue;
     const condMult = sim._getZombieConditionSpeedFactor(z);
     if (z.eating || condMult <= 0) continue;
     const zSpd = (z.speed || 0.16) * CELL_W * condMult;

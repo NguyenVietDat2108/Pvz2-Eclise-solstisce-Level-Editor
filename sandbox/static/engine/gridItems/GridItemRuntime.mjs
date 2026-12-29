@@ -16,6 +16,8 @@ import { applyGridTargetingOwnTeam,spawnNativeGridActionHitEffect,stepNativeGrid
 import { stepNativeButterGridItem } from "./GridItemButter.mjs";
 import { stepNativeArcadeCabinet } from "./GridArcadeRuntime.mjs";
 import { stepNativeTentSpawner } from "./GridItemTent.mjs";
+import { stepNativeSacrificeTile } from "./GridItemSacrificeTile.mjs";
+import { stepNativeSauceTarget } from "./Sauced_GridItemPlantConditionTarget.mjs";
 import { stepZombossSpeakerFlash } from "./GridSpeakerRuntime.mjs";
 import { startSliderTileAnimation, stepSliderTileAnimation, nativeSliderTargets, nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 let _installGridItemRuntime_done = false;
@@ -1480,9 +1482,11 @@ export function installGridItemRuntime() {
       const pam = g.popAnim ? this._getPam("popanim", g.popAnim) : null;
       const clip = String(props.PopAnimDeathAnim || "");
       const meta = pam && pam.clips && pam.clips[clip];
-      if (!meta) return false;
-      const frames = Number(meta.frameCount || (meta.end - meta.start + 1) || 1);
-      g._dying = { clip, elapsed: 0, dur: frames / Math.max(1, Number(meta.fps || pam.fps || 30)) };
+      const knownSauce=String(g.popAnim??"").toUpperCase()==="POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT"&&clip==="animation3";
+      if (!meta&&!knownSauce) return false;
+      // STOP callback fires on the STOP frame, not one frame later.
+      const dur=nativePamStopSpan(pam,clip,knownSauce?15:Math.max(0,Number(meta?.frameCount??(meta?.end-meta?.start+1)??1)-1));
+      g._dying = { clip, elapsed: 0, dur };
       g.destructible = false;
       g.hasDirectHitRect = false;
       // a Hot Potato squash is dropped here so the sushi is visible. This follows the user's description of the game;
@@ -2078,13 +2082,9 @@ export function installGridItemRuntime() {
           continue;
         }
 
-        // 10b. Sauced_GridItemPlantConditionTarget (planttarget_sauce): EvaporateTimeSeconds (8s) timed expiry -> animation3 splat
-        if (gm && gm.isSauceTarget) {
-          const evapSec = Math.max(1.0, Number(gProps.EvaporateTimeSeconds ?? gProps.Lifetime ?? 8.0));
-          if ((g.timer || 0) >= evapSec) {
-            this._destroyGridItemAt(i, null);
-            continue;
-          }
+        if(gm?.isSauceTarget) {
+          stepNativeSauceTarget(this,g,gProps);
+          continue;
         }
 
         // Native Wisp v29 (0xf16174): source-dependent DPS every frame.
@@ -2093,13 +2093,11 @@ export function installGridItemRuntime() {
           continue;
         }
 
-        // 11. GridItemSacrificeTile: tracks sacrificial plant sun accumulation on tile
-        if (gm && gm.isSacrificeTile && Array.isArray(this.plants)) {
-          const onPlant = this.plants.find((p) => p && p.col === g.col && p.row === g.row && !p.isPad && p.hp > 0 && p.cost > 0);
-          if (onPlant && !onPlant._sacrificedOnTile) {
-            onPlant._sacrificedOnTile = true;
-            g.sacrificedSun = (g.sacrificedSun || 0) + Number(onPlant.cost || 50);
-          }
+        // Snowie dynamic subclass slot29 5c054 consumes PlantGroup;
+        // onSummonEnd delegate selects authored reward and refunds excess.
+        if(gm?.isSacrificeTile) {
+          stepNativeSacrificeTile(this,g,gProps);
+          continue;
         }
 
         // Polymorphic C++ GridItem::vfunc_61_Update dispatch for subclass GridItems (TimeSpawner)

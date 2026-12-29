@@ -40,6 +40,9 @@ const { redStingerAttackFallbackEvents }=await import("../static/engine/plants/P
 const { applyPlantDamageInfo,flushNativePlantDamageDeaths }=await import("../static/engine/boardEntities/PlantGroup.mjs");
 const { squishPlant } = await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
 const { stepChiliBeanFlatulence } = await import("../static/engine/zombies/ConditionsSystem.mjs");
+const { stepSunBeanSubsystem } = await import("../static/engine/plants/PlantSunBean.mjs");
+const { plantConditionTracker } = await import("../static/engine/plants/PlantConditionTracker.mjs");
+const { nativePeaShotsDue } = await import("../static/engine/plants/NativePeaPlantfood.mjs");
 
 const rectangularAction = { Type: "projectile", TriggerType: "rect", RectTriggerRange: { mX: 0, mY: -70, mWidth: 10, mHeight: 20 }, InitialMinCooldownTime: 1, CooldownTimeMin: 2, CooldownTimeMax: 3, Damage: 100 };
 const plantRecords = [
@@ -52,6 +55,7 @@ const plantRecords = [
     {Type:"special",TriggerType:"rect_grid",RectTriggerRange:{mX:-1,mY:-1,mWidth:3,mHeight:3}},
   ] },
   { id: "test_pea", framework: "PlantPeashooter", props: {}, actions: [rectangularAction] },
+  { id:"test_snowpea",framework:"PlantSnowPea",props:{PlantFoodDurationSeconds:1,PlantFoodProjectileCount:3,PercentChanceOfFreezingPea:100},actions:[{Type:"projectile"},{Type:"special",ChillDuration:7},{Type:"projectile",SecondaryAction:true},{Type:"projectile",SecondaryAction:true}] },
   { id:"test_default_cd",framework:"PlantPeashooter",props:{},actions:[{Type:"projectile",TriggerType:"row"}] },
   { id:"test_primal_cd",framework:"PlantPrimalPeashooter",props:{},actions:[{Type:"projectile",TriggerType:"row",CooldownTimeMin:3.5,CooldownTimeMax:4}] },
   { id:"test_chili_dup",framework:"PlantChilibean",props:{},actions:[] },
@@ -178,7 +182,95 @@ for (const cpp of [false,true]) {
     applyPlantDamageInfo(b,bean,{amount:300,attacker:z4,flags:["eating"]});assert.equal(effects.some(e=>e.target===z4),false);
     applyPlantDamageInfo(b,bean2,{amount:301,attacker:z4,flags:["eating"]});assert.equal(effects.some(e=>e.target===z4),true);
   });
-  test(mode+": ExplodeONut native shield transition triggers one burst, direct removal does not invoke v77",()=>{
+  test(mode+": pea PF native frame-due stream consumes constructor RNG then wave and velocity sample",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_pea",2,2);
+    const v=(n)=>({Min:n,Max:n});
+    const spec={projAlias:"PeaTest",className:"Projectile",baseDamage:12,speed:300,
+      initVelSpec:[v(300),v(0),v(0)],initAccSpec:[v(0),v(0),v(0)],scale:1,
+      collisionFlags:["ground"],_nativePropertySheet:true};
+    p.actions=[{Type:"projectile"},{Type:"projectile",SpawnOffset:{x:10,y:-32},Damage:53,SplashDamage:9,projSpec:spec}];
+    let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x80000000;};
+    p.m_framework.activatePlantFood(b,{tierProps:{PlantFoodProjectileCount:3,PlantFoodDurationSeconds:1}});
+    assert.equal(draws,0);assert.equal(b.pendingAmbushActions.length,0);
+    b.time=.25;p.m_framework.cppStepPlantFood(b,0);assert.equal(b.projectiles.length,0);
+    b.time=.34;p.m_framework.cppStepPlantFood(b,0);assert.equal(b.projectiles.length,1);assert.equal(draws,17);
+    const first=b.projectiles[0],vp=globalThis.PvZ2ApkShared,sy=vp.CELL_H/76;
+    assert.equal(first.dmg,53);assert.equal(first.splash,9);
+    assert.ok(first.damageFlags.includes("plantfood_effect"));
+    assert.ok(Math.abs(first.vx/vp.BOARD_TO_PX-405)<1e-3);
+    assert.ok(Math.abs(first.zHeight/sy-32)<1e-4);
+    b.time=.9;p.m_framework.cppStepPlantFood(b,0);assert.equal(b.projectiles.length,2);
+    const second=b.projectiles[1],s=Math.fround(Math.sin(10));
+    assert.ok(Math.abs((second.groundY-first.groundY)/sy-5*s)<1e-3);
+    assert.ok(Math.abs((second.zHeight-first.zHeight)/sy+10*s)<1e-3);
+    b.time=1;p.m_framework.cppStepPlantFood(b,0);assert.equal(b.projectiles.length,3);
+    assert.equal(nativePeaShotsDue(.34,0,0,3,3,0),1);
+    const snow=spawnPlant(b,"test_snowpea",3,2);snow.actions[2].projSpec=spec;snow.actions[3].projSpec=spec;
+    // Native integer distribution is inclusive [0,100] and strictly less-than chance.
+    b._nativeRandomUint32=()=>100;
+    assert.equal(snow.m_framework.onPlantDying(b,{PercentChanceOfFreezingPea:100}),null);
+    b._nativeRandomUint32=()=>99;
+    assert.equal(snow.m_framework.onPlantDying(b,{PercentChanceOfFreezingPea:100}),spec);
+    // The live SnowPea PF applies chill once to the grid lane, not every
+    // frame; later entrants are unaffected. The single native stream
+    // owns actual allocations instead of a second visual-only queue.
+    const sb=makeBoard(cpp),sp=spawnPlant(sb,"test_snowpea",2,2);
+    sp.actions[3].projSpec=spec;
+    const target=spawnZombie(sb,420,2),behind=spawnZombie(sb,290,2);
+    const fired=[];const make=sb._makeProjectileFromPlant.bind(sb);
+    sb._makeProjectileFromPlant=(...args)=>{const pr=make(...args);if(pr?.isPfShot)fired.push(pr);return pr;};
+    sb._activateSinglePlantPFNativeBody(sp);
+    assert.ok(target.chillTimer>0);assert.equal(behind.chillTimer||0,0);
+    const late=spawnZombie(sb,700,2);
+    for(let i=0;i<145;i++)stepBoard(sb,1/60);
+    assert.equal(fired.length,3);assert.equal(late.chillTimer||0,0);
+  });
+  test(mode+": ShadowShroom native poison source, PF remaining condition45 and zero burst flags",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_shadowshroom",1,1),z=spawnZombie(b,440,1);
+    p.families=["Instant"];z.familyResistances=[{FamilyType:"Instant",ConditionResistance:.5,DamageResistance:1}];
+    // Both effects use the plant as source; the contagion record has no DPS.
+    plantConditionTracker(b,p).apply(11,100);
+    applyPlantDamageInfo(b,p,{attacker:z,flags:["eating"],amount:300});
+    assert.ok(b._r4_hasZombieConditionEnum(z,45));assert.ok(b._r4_hasZombieConditionEnum(z,46));
+    assert.equal(z.poisonTimer,15);
+    const p2=spawnPlant(b,"test_shadowshroom",2,1),other=spawnZombie(b,460,1);
+    // Poisoned PF detonates only 45; decay or contagion alone are not 45.
+    b._applyZombieCondition(other,47,10,{additionalDataValue:4});
+    p2.m_framework.m_plantState=5;
+    const hits=[];b._damageZombie=(target,damage,shield,conds,fire,opts)=>hits.push({target,damage,shield,opts});
+    p2.m_framework.onPlantAnimEvent(b,"use_action");
+    assert.equal(hits.length,1);assert.equal(hits[0].target,z);assert.equal(hits[0].damage,450);
+    assert.equal(hits[0].shield,false);assert.deepEqual(hits[0].opts.damageFlags,[]);
+    assert.ok(!b._r4_hasZombieConditionEnum(z,45));assert.ok(!b._r4_hasZombieConditionEnum(z,46));
+    assert.ok(b._r4_hasZombieConditionEnum(other,45));assert.ok(b._r4_hasZombieConditionEnum(other,47));
+  });
+  test(mode+": SunBean native HP snapshot payout, actual denominations, nonstacking condition24 and two PF phases",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_sunbean",1,1),z=spawnZombie(b,440,1);
+    const drops=[];b._spawnSunOrb=(_x,_y,v)=>drops.push(v);
+    b._h2_ensureCollectableIndex().byId.get("sun_small").sunValue=5;
+    applyPlantDamageInfo(b,p,{attacker:z,flags:["eating"],amount:301});
+    assert.ok(b._r4_hasZombieConditionEnum(z,24));assert.ok(z._nativeSunBeanTracked);
+    z.hp=980;stepSunBeanSubsystem(b);assert.deepEqual(drops,[]);
+    z.hp=975;stepSunBeanSubsystem(b);assert.deepEqual(drops,[5]);
+    z.hp=990;stepSunBeanSubsystem(b);assert.deepEqual(drops,[5]);
+    z.hp=949;stepSunBeanSubsystem(b);assert.deepEqual(drops,[5,5]);
+    const p2=spawnPlant(b,"test_sunbean",2,1);
+    applyPlantDamageInfo(b,p2,{attacker:z,flags:["eating"],amount:301});
+    assert.equal(b._sunBeanSubsystem.spewingTrackers.length,1);
+    const p3=spawnPlant(b,"test_sunbean",3,2),z2=spawnZombie(b,440,2);
+    p3.sunBeanPfCharged=true;b.time=10;
+    applyPlantDamageInfo(b,p3,{attacker:z2,flags:["eating"],amount:301});
+    assert.equal(z2._cppFlags170&0x81000,0x81000);
+    const damage=[];b._damageZombie=(target,amount,_ignore,_conds,_fire,opts)=>damage.push({target,amount,opts});
+    b.time=10.999;stepSunBeanSubsystem(b);assert.equal(b._sunBeanSubsystem.supernovas[0].phase,0);
+    b.time=11;stepSunBeanSubsystem(b);assert.equal(b._sunBeanSubsystem.supernovas[0].phase,1);
+    b.time=11.999;stepSunBeanSubsystem(b);assert.equal(damage.length,0);
+    b.time=12;stepSunBeanSubsystem(b);assert.equal(damage[0].target,z2);
+    assert.deepEqual(damage[0].opts.damageFlags,["fatal"]);assert.equal(z2._cppFlags170&0x1000,0);
+    assert.equal(b._sunBeanSubsystem.supernovas.length,0);
+    assert.deepEqual(drops.slice(2),Array(8).fill(50));
+  });
+  test(mode+ ": ExplodeONut native shield transition triggers one burst, direct removal does not invoke v77",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_explodenut",1,1);p.pfArmorHp=100;p.pfArmor=true;
     let bursts=0;b._executeInstantPlant=()=>bursts++;
     assert.equal(applyPlantDamageInfo(b,p,{amount:20,flags:["shooter"]}),0);assert.equal(bursts,0);
@@ -607,6 +699,28 @@ for (const cpp of [false,true]) {
     assert.equal(p.actions[0].InitialMinCooldownTime,1);
     assert.equal(p.actions[0].CooldownTimeMax,3);
     assert.equal(p.fireTimer,2.5);
+  });
+  test(mode + ": present ExtraPlantProps uses native constructor defaults only when omitted",()=>{
+    const b=makeBoard(cpp);
+    for(const normalize of [b._h1_normalizePlantExtraProps.bind(b),b._h2_normalizeExtraProps.bind(b)]){
+      assert.equal(normalize(null),null);
+      const defaults=normalize({Type:"custom"});
+      assert.equal(defaults.CanSink,false);assert.equal(defaults.canSink,false);
+      assert.equal(defaults.CanBob,true);assert.equal(defaults.canBob,true);
+      assert.equal(defaults.CountsToPlantLoss,false);assert.equal(defaults.countsToPlantLoss,false);
+      const explicit=normalize({CanSink:true,CanBob:false,CountsToPlantLoss:true});
+      assert.equal(explicit.CanSink,true);assert.equal(explicit.CanBob,false);assert.equal(explicit.CountsToPlantLoss,true);
+    }
+  });
+  test(mode + ": stock projectile re-arms native cooldown before no-target query",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_cabbage");
+    const t=plantConditionTracker(b,p);t.apply(26,10);
+    p.fireTimer=-.01;let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x80000000;};
+    stepBoard(b,1/60);
+    assert.equal(p.fireTimer,5);
+    assert.equal(p._lastFireRechargeDur,5);
+    assert.equal(draws,1);
+    assert.equal(b.projectiles.length,0);
   });
   test(mode + ": preplaced casters initialize real cooldown rather than shortened countdown", () => {
     const b=makeBoard(cpp), random=Math.random;

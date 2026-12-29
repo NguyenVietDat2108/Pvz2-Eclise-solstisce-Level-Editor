@@ -339,11 +339,8 @@ export class ZombieDinoBullyVeteran extends ZombieDinoBully {
     if (isCppEngineActive() && typeof this.cppPlayAnim === "function") {
       const handle = this.m_smashAnimHandle;
       if (hasEatWindup) {
-        this.cppPlayAnim("eat", "once", function onWindupDone() {
-          if (this.m_smashAnimHandle !== handle) return;
-          this.cppPlayAnim("smash_left", "once", function onSmashDone() {
-            if (this.m_smashAnimHandle === handle) this._smashAnimDone = true;
-          });
+        this.cppPlaySequence("eat", "smash_left", function onSmashDone() {
+          if (this.m_smashAnimHandle === handle) this._smashAnimDone = true;
         });
       } else {
         this.cppPlayAnim("smash_left", "once", function onSmashDone() {

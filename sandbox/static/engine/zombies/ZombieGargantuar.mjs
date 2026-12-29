@@ -809,11 +809,8 @@ export class ZombieGargantuar extends Zombie {
     this.m_animPlayHandle = handle;
 
     if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof this.cppPlayAnim === "function") {
-      this.cppPlayAnim(windupClip, "once", () => {
-        if (windupClip !== impactClip) {
-          this.cppPlayAnim(impactClip, "once", null);
-        }
-      });
+      if (windupClip !== impactClip) this.cppPlaySequence(windupClip, impactClip);
+      else this.cppPlayAnim(impactClip, "once");
     } else {
       const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : this.m_animRig;
       if (rig) rig.playAnim(windupClip, "once", 0, true);
@@ -886,11 +883,8 @@ export class ZombieGargantuar extends Zombie {
     this._gargThrowingImp = true;
 
     if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof this.cppPlayAnim === "function") {
-      this.cppPlayAnim(windupClip, "once", () => {
-        if (windupClip !== impactClip) {
-          this.cppPlayAnim(impactClip, "once", null);
-        }
-      });
+      if (windupClip !== impactClip) this.cppPlaySequence(windupClip, impactClip);
+      else this.cppPlayAnim(impactClip, "once");
     } else {
       const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : this.m_animRig;
       if (rig) rig.playAnim(windupClip, "once", 0, true);

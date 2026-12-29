@@ -749,6 +749,20 @@ export class Zombie extends BoardEntity {
     if(Number.isInteger(c?.start))this.cppAdvanceNativeSpriteAnim(a,0,pam,c,mode==="loop",true);
   }
 
+  // One non-looping sequence of two labels, e.g. "eat" then "smash_left" (ZombieAnimRig::vfunc_38 0x8dce60). The PAM's own
+  // timeline runs through both labels up to its stop command; <second> is started only when <first> stops before it.
+  cppPlaySequence(first, second, onDone = null) {
+    this.cppPlayAnim(first, "once", () => {
+      const cursor = this._cppAnim?._nativeSpriteCursor;
+      const next = cursor ? globalThis.SolsticeAnimRig?.resolveClip?.(cursor.pam, second) : null;
+      if (next && cursor.start < next.start && cursor.absoluteFrame >= next.start) {
+        if (typeof onDone === "function") onDone.call(this);
+      } else {
+        this.cppPlayAnim(second, "once", onDone);
+      }
+    });
+  }
+
   cppStopAnim() {
     this._snowiePamPlayback = null;
     clearNativeRigSamples(this);
@@ -863,6 +877,9 @@ export class Zombie extends BoardEntity {
       a._creatingNativeSprite=true;
       const next=new NativeSpritePlayback(pam,clipObj.start,(cmd,arg,sprite,frame)=>{
         if(this._cppAnim!==a)return false;
+        // The old runtime plays the clip of a dying zombie (its dying entry) and its commands
+        const state=this.cppState();
+        if(state===ZOMBIE_STATE.DIE||state===ZOMBIE_STATE.ELECTROCUTE||state===ZOMBIE_STATE.ASH)return true;
         const t=cursor?.relativeSeconds??0;
         updateTime(t);
         if(String(cmd).toLowerCase()==="playsample"){
@@ -981,8 +998,10 @@ export class Zombie extends BoardEntity {
     if (e && e.update != null) this.cppCall(e.update);
     this._cppOldRuntimeBites = false;
     const owns = this.cppOwnsFrame();
-    // Another clip played on the rig: the next walk starts from its first ground sample, not from the old cursor
-    if (owns) this._gsActive = false;
+    // Another clip played on the rig: the next walk starts from its first ground sample, not from the old cursor.
+    // Only on the way back: classes that run in a state of their own step the ground cursor themselves.
+    if (!owns && this._cppOwnedLastFrame) this._gsActive = false;
+    this._cppOwnedLastFrame = owns;
     return owns;
   }
 

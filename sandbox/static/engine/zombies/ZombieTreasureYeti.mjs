@@ -339,6 +339,9 @@ export class ZombieTreasureYeti extends Zombie {
         if (wrappedCycle && this.m_countdownStarted && this.m_countdown <= 0) {
           if (typeof this.cppSetState === "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
             this.cppSetState(STATE_RUN_AWAY);
+            // state_tables.mjs has no entry for this class (registered with slots 204 / 205 / 206 at 0xb67ab0), so the
+            // enter delegate is run here
+            if (this.m_state !== STATE_RUN_AWAY) this.enterStateRunAway(STATE_WALK);
           } else {
             this.enterStateRunAway(STATE_WALK);
           }

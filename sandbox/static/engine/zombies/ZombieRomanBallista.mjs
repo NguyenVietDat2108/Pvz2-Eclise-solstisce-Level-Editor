@@ -391,6 +391,8 @@ export class ZombieRomanBallista extends Zombie {
 
   // ZombieRomanBallista::vfunc_124 @ 0xbe6a58
   updateStateWalk(_dt = 0, board = null) {
+    // The class keeps its state in m_ballistaState; Zombie.cppStep still sees "walk" while the ballista loads or fires
+    if (this.m_ballistaState > BALLISTA_STATE_WALK) return;
     const b = board || this.m_board;
     const props = this.cppGetBallistaProps(b);
     const walkDur = Number(props.TimeToWalkInToPosition ?? 3.0);

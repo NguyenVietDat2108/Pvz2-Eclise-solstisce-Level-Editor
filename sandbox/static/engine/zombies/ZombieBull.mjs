@@ -305,7 +305,9 @@ export class ZombieBull extends Zombie {
     board = this.cppBoardArg(board);
     // 0xae3a64: plays "Play_Zomb_WildWest_Bull_Death" (sub_10b0608 @ 0x10b0608) and delegates to Zombie::vfunc_197 (0xc51a40).
     const b = board || this.m_board || null;
-    if (!this._playedBullDeathSfx && b && typeof b._playSfx === "function") {
+    // ZombieBullVeteran also has it as SoundOnDeath, which the damage code has played
+    const played = this._playedBullDeathSfx || (this.soundOnDeath && (this._playedDeathSfx || this._cppDeathSfx));
+    if (!played && b && typeof b._playSfx === "function") {
       this._playedBullDeathSfx = true;
       b._playSfx("Play_Zomb_WildWest_Bull_Death", this.cppGetPanColumn());
     }

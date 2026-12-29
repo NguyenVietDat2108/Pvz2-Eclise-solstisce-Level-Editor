@@ -32,7 +32,7 @@ export class ZombieZCorpImp extends ZombieImp {
     // when non-null, transitions to State 21 (ZS_ZCorpImp_Smashing) via sub_c3d428(this, 21, 0).
     this.cannotBeFlicked = !this.canBeFlicked();
     const tgt = targetPlant || (typeof this.cppEatTarget === "function" ? this.cppEatTarget() : null);
-    if (!tgt) return 0;
+    if (!tgt || this.smashTimer > 0) return 0; // the core calls this every walk frame; a running smash goes on
     this.enterStateZCorpImpSmashing(board, tgt, zProps);
     return 21;
   }

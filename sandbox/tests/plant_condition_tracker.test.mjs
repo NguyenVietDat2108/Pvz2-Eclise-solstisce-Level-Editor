@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PlantConditionTracker, PLANT_CONDITION_MAX_TIME as MAX, plantConditionTracker,
   hasNativePlantCondition, nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, copyNativePlantConditions, nativeReflectedPlantConditionId, nativePlantConditionId,
-  tickNativePlantConditions, applySnowieProjectilePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius } from "../static/engine/plants/PlantConditionTracker.mjs";
+  tickNativePlantConditions, applySnowieProjectilePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius, finishNativePlantFood, nativePlantInitialCooldownBounds } from "../static/engine/plants/PlantConditionTracker.mjs";
 import { applyPlantDamageInfo, PlantGroup } from "../static/engine/boardEntities/PlantGroup.mjs";
 import { nativeMintEffectiveMask, nativeMintStatSheets, nativePlantMatchesMint } from "../static/engine/plants/NativeMintRegions.mjs";
 import { DamageFlags } from "../static/engine/core/CombatTypes.mjs";
@@ -161,4 +161,13 @@ test("grid parser alias names are not reflected PlantConditions enum names",()=>
  assert.equal(nativeReflectedPlantConditionId("shrunken"),28);
  assert.equal(nativeReflectedPlantConditionId("shrinking"),29);
  assert.equal(nativeReflectedPlantConditionId(24),24);
+});
+
+test("native PF end consumes one MT word even absent/explode initial pair",()=>{
+ let draws=0;const b={time:4,_nativeRandomUint32(){draws++;return 0x80000000;}};
+ const p={frameworkChain:[]};
+ assert.equal(finishNativePlantFood(b,p,{},null),0);
+ assert.equal(finishNativePlantFood(b,p,{},{Type:"explode",InitialMinCooldownTime:5,CooldownTimeMax:7}),0);
+ assert.equal(draws,2);
+ assert.deepEqual(nativePlantInitialCooldownBounds({frameworkChain:["PlantPowerLily"]},{Type:"sun",InitialMinCooldownTime:9,CooldownTimeMin:2,CooldownTimeMax:4}),[2,4]);
 });

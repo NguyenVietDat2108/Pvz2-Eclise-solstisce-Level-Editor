@@ -5,8 +5,44 @@ import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { akeeRetargetTrajectory } from "../projectiles/AkeeProjectile.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
+import { isTideRegionAtPoint } from "../board/BoardTerrain.mjs";
+import { nativeSlotInfo } from "../core/NativeSlotDispatch.mjs";
 const f=Math.fround;
-const ground=(b,p)=>f(Number(b.getTileElevationBu?.(Math.floor((p.x-200)/64),Math.floor((p.y-160)/76))??0));
+const terrainGround=(b,p)=>f(Number(b.getTileElevationBu?.(Math.floor((p.x-200)/64),Math.floor((p.y-160)/76))??0));
+
+/** 10b03c4 -> BoardRegionTideWater v16 80d9a8 -> RealObject
+ * v32 10b0454. The native water plane is signed NEGATIVE board Z,
+ * not visual draw depth. No use of last rendered _tideSeaEdgeX.
+ */
+export function nativeTossGround(b,z,p) {
+ if(!isTideRegionAtPoint(b,p.x,p.y))return terrainGround(b,p);
+ if(typeof z.usesWaterLine==="function"&&!z.usesWaterLine())return 0;
+ const sheet=(b.catalog?.propertySheets??[]).find(e=>e?.id==="DefaultBoardProps")?.obb?.objdata??{};
+ const drop=f(Number(sheet.MaxTideDropoffDistance??40));
+ const cols=b.COLS??syncSharedViewport().COLS;
+ const edge=Math.trunc(f(200+cols*64+f(-64*f(cols-b.tideCol))));
+ let depth=-1;
+ if(Math.abs(drop)>=f(.001)) {
+  const u=f(f(p.x-edge)/drop);
+  if(u<=0)return 0;
+  if(u<1) {
+   // mode5 7ca69c: separate f32 multiplies, then fadd.
+   const a=f(f(f(u*-2)*u)*u),c=f(f(u*3)*u);
+   depth=f(-f(a+c));
+  }
+ }
+ const props=z.cppProps?.()??z.obb?.props?.objdata??{};
+ if(props.IgnoreWaterLine===true)return 0;
+ let pct=f(Number(props.MaxTideLoweredPercent??0));
+ if(pct===0)pct=f(Number(sheet.ZombieTideMaxHeightPct??.4));
+ const rect=b._getZombieCollisionRectBoard?.(z);
+ if(!rect)return terrainGround(b,p);
+ const slot=nativeSlotInfo(z.zombieClass??z.classChain?.[0]??"Zombie",32);
+ // Other class-owned v32 (e.g. snorkel transition) requires its
+ // specific native rig-time multiplier; don't invent one here.
+ if(slot&&slot.address!==0x10b0454)return terrainGround(b,p);
+ return f(depth*f(pct*Number(rect.mHeight)));
+}
 function sx(b,x){const S=syncSharedViewport();return b._boardToScreenX?.(x)??S.LAWN_X+(x-200)*S.BOARD_TO_PX;}
 function pos(b,z,p){
  z.x=sx(b,p.x);z.boardX=p.x;z.boardY=p.y;z.posY=p.y;z.zHeightBoard=p.z;
@@ -14,7 +50,7 @@ function pos(b,z,p){
 }
 export function beginNativeCannonToss(b,z,start,dest,height,duration){
  if(!z||!(duration>0))return false;
- const p={x:f(start.x),y:f(start.y),z:f(start.z)},target={x:f(dest.x),y:f(dest.y),z:ground(b,dest)};
+ const p={x:f(start.x),y:f(start.y),z:f(start.z)},target={x:f(dest.x),y:f(dest.y),z:nativeTossGround(b,z,dest)};
  const v=akeeRetargetTrajectory(p,target,f(height),f(duration));
  if(![v.vx,v.vy,v.vz,v.az].every(Number.isFinite))return false;
  pos(b,z,p);
@@ -42,7 +78,7 @@ export function beginNativeProjectileToss(b,z,distance,height,duration,owner=nul
  factor=f(Math.min(1,Math.max(0,f(factor+f(owner?.masteryResistancePiercing??owner?.props?.MasteryResistancePiercing??(b.plants?.includes(owner)?getPlantTierProps(b,owner)?.MasteryResistancePiercing:undefined)??0)))));
  if(!(factor>0))return false;
  const dest={x:destX,y:p.y,z:0};
- dest.z=ground(b,dest);
+ dest.z=nativeTossGround(b,z,dest);
  // 69f9d4..69fa08 scales all displacement axes and signed apex,
  // but does not scale flight duration.
  const target={x:f(p.x+f(f(dest.x-p.x)*factor)),y:f(p.y+f(f(dest.y-p.y)*factor)),z:f(p.z+f(f(dest.z-p.z)*factor))};
@@ -80,7 +116,11 @@ export function advanceNativeCannonToss(b,z,dt){
  p.z=f(f(p.z+f(v.vz*t))+f(halfT2*v.az));v.vz=f(v.vz+f(t*v.az));
  // Raw 6a056c/78: below current ground AND downward, both strict;
  // this is not a duration timer. Snap to the originally stored target.
- const landed=p.z<ground(b,p)&&v.vz<0;
+ const contactGround=nativeTossGround(b,z,p);
+ const landed=p.z<contactGround&&v.vz<0;
+ // 6a0584 overwrites the stored destination Z with contact plane
+ // evaluated at the actual crossing, BEFORE SetPosition.
+ if(landed)arc.target.z=contactGround;
  pos(b,z,landed?arc.target:p);
  return landed;
 }

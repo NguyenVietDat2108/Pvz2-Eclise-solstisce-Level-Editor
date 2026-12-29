@@ -7,6 +7,8 @@
  */
 import { Projectile } from "./Projectile.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { BOARD_SPACE,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 const TWO_PI = 6.2831855; // 2 * PI float constant @ 0xee1b30 / 0xee1b80
 const PI_RAD = 3.1415927; // PI float constant @ 0xee1b9c
@@ -48,123 +50,53 @@ export class HomingThistleLeaf extends Projectile {
 
   // HomingThistleLeaf::vfunc_40 @ 0xee194c
   updateAngularRotation(board = null, dt = 0) {
-    // 0xee194c: checks Lifetime (+0x284) expiration via sub_8aeb28 (0x8aeb28), steers toward m_overrideTarget (+376) with
-    // Board::Scale(-15.0f) vertical offset (sub_6d0dd4 @ 0x6d0dd4), clamps angular step to MaxRotationsPerSecond (+0x280) * 2*PI * dt,
-    // updates velocity via sub_ca327c (0xca327c), and clears dead/phased/allied m_overrideTarget via sub_ee05e8 (0xee05e8)
-    const b = board || this.m_board || null;
-    const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
-    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
-    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
-    const rows = shared && typeof shared.ROWS === "number" ? shared.ROWS : 5;
-    const plantCellY = shared && typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.725;
-    const boardToPx = cellW / 64.0;
-    const bpxY = cellH / 76.0;
-
-    const maxLife = Number(this.maxLifetime ?? (this.projSpecRef && this.projSpecRef.lifetime) ?? 2.0);
-    if (typeof this.age === "number" && maxLife > 0 && this.age > maxLife) {
-      this._expired = true;
-      return 0;
+    const b=board||this.m_board;if(!b)return 0;
+    const f=Math.fround,{BOARD_TO_PX,CELL_H}=syncSharedViewport(),sy=CELL_H/76;
+    const lifetime=Number(this.maxLifetime??this.projSpecRef?.lifetime??2);
+    // ee19bc..ee19e0: absolute clock > birth + property-sheet duration.
+    const born=Number(this.f32_184??this._snowieBornTime??(b.time-Number(this.age||0)));
+    if(f(b.time)>f(f(born)+f(lifetime))){this._expired=true;return 0;}
+    // Both ee1b00 (null weak target) and ee1be8 call the base motion.
+    // Let the shared projectile integration apply raw velocity scales,
+    // acceleration and z; never synthesize a screen-space snap.
+    this._nativeBaseMotion=true;this._homingSnapTo=null;
+    let tgt=this.m_overrideTarget??this.homingTarget;
+    if(tgt&&(tgt.isGridTarget?!b.gridItems?.includes(tgt.gridItem):!b.zombies?.includes(tgt))){
+      this.m_overrideTarget=this.homingTarget=tgt=null;
     }
-
-    if (this.m_deflected || Number(this.u8_180 || 0) !== 0 || this.enemyShot) {
-      return 0;
+    if(!tgt)return 1;
+    const px=b._screenToBoardX(this.x),py=b._screenToBoardY(this.groundY??this.y),pz=(this.zHeight||0)/sy;
+    const actual=tgt.gridItem??tgt;
+    const tx=Number(actual.posX??actual.boardX??b._screenToBoardX(tgt.x??actual.worldX));
+    const ty=Number(actual.posY??actual.boardY??gridToBoardY(tgt.row));
+    const tz=Number(actual.posZ??actual.zHeightBoard??0);
+    // ee1a5c: SexyAppBase::Scale(-15) reads the 768p art scale
+    // (6d0dd4). It is added to native Y, not to the projectile Z.
+    const dy=f(f(ty-f(15*BOARD_SPACE.SEXY_ART_SCALE))-py),dx=f(tx-px),dz=f(tz-pz);
+    const len=f(Math.sqrt(f(f(f(dx*dx)+f(dy*dy))+f(dz*dz))));
+    const nx=len===0?dx:f(dx/len),ny=len===0?dy:f(dy/len);
+    const cur=f(Number(this.f32_d8??-Number(this.homingAngle||0)));
+    // ee1ad8..ee1b4c: special near-zero normalized X case, otherwise
+    // choose the nearest of atan2(-Y,X) and that angle + signed 2pi.
+    let desired;
+    if(Math.abs(nx)<f(.001))desired=ny<0?f(-Math.PI/2):f(Math.PI/2);
+    else{
+      const a=f(Math.atan2(-ny,nx)),c=f(a+(cur<0?-TWO_PI:TWO_PI));
+      desired=Math.abs(f(cur-a))<Math.abs(f(cur-c))?a:c;
     }
-
-    let tgt = this.m_overrideTarget !== undefined ? this.m_overrideTarget : this.homingTarget;
-    if (!cppIsLiveLockedZombieTarget(b, tgt)) {
-      // 0xee1c40: sub_ee05e8(this, 0) clears dead/invalid m_overrideTarget; re-acquire if board target finder exists
-      this.m_overrideTarget = null;
-      this.homingTarget = null;
-      if (b && typeof b._findThistleTarget === "function") {
-        const ownerMeta = typeof b._h4_getPlantMeta === "function" ? b._h4_getPlantMeta(this.ownerPlant) : null;
-        const onlyRowFront = Boolean(
-          ownerMeta &&
-          typeof b._h4_hasExact === "function" &&
-          b._h4_hasExact(ownerMeta.frameworkChain, "PlantDartichoke")
-        );
-        tgt = b._findThistleTarget(this.ownerPlant || null, this.x, onlyRowFront);
-        this.m_overrideTarget = tgt;
-        this.homingTarget = tgt;
-      }
-    }
-
-    const spdBoard = (typeof this.homingBoardSpeed === "number" && this.homingBoardSpeed > 0)
-      ? this.homingBoardSpeed
-      : ((Number(this.homingSpeed) || Math.hypot(Number(this.vx || 320), Number(this.vy || 0))) / boardToPx);
-    const spdPx = spdBoard * boardToPx;
-    let curX = Number(this.x || 0);
-    let curY = Number(this.y || 0);
-    let curZ = typeof this.zHeight === "number"
-      ? this.zHeight
-      : (typeof this.zHeightPx === "number" ? this.zHeightPx : Math.max(0, Number(this.groundY || curY) - curY));
-    let curAng = typeof this.homingAngle === "number"
-      ? this.homingAngle
-      : (typeof this.f32_d8 === "number" ? this.f32_d8 : Math.atan2(Number(this.vy || 0), Number(this.vx || 320)));
-
-    if (tgt) {
-      const tx = Number(tgt.x || 0);
-      const tGroundY = tgt.isGridTarget
-        ? (lawnY + (Number(tgt.row || 0) + plantCellY) * cellH)
-        : (lawnY + ((typeof tgt.visualRow === "number" ? tgt.visualRow : Number(tgt.row || 0)) + plantCellY) * cellH);
-      // 0xee1a5c: sub_6d0dd4(-15.0f) aims 15.0f scaled units above target m_position.y
-      const tHitZ = tgt.isGridTarget
-        ? (15.0 * bpxY)
-        : ((Number(tgt.zHeightBoard || 0) + 15.0) * bpxY);
-      const ty = tGroundY - tHitZ;
-      const maxRotPerSec = Number((this.projSpecRef && this.projSpecRef.maxRotationsPerSecond) ?? 20.0);
-      const effTurnRate = Number(this.maxTurnRadPerSec) || (maxRotPerSec * TWO_PI);
-      const dxPx = tx - curX;
-      const dyPx = ty - curY;
-      const distPx = Math.hypot(dxPx, dyPx);
-
-      if (distPx <= 0.01) {
-        curX = tx;
-        curY = ty;
-        curZ = tHitZ;
-      } else {
-        const normDx = dxPx / distPx;
-        const normDy = dyPx / distPx;
-        const wantAng = Math.abs(normDx) < 0.001
-          ? (normDy < 0 ? -PI_RAD * 0.5 : PI_RAD * 0.5)
-          : Math.atan2(dyPx, dxPx);
-        const dAng = Math.atan2(Math.sin(wantAng - curAng), Math.cos(wantAng - curAng));
-        const maxStep = effTurnRate * dt;
-        curAng += cppClampVal(dAng, -maxStep, maxStep);
-        if (curAng > PI_RAD) curAng -= TWO_PI;
-        else if (curAng < -PI_RAD) curAng += TWO_PI;
-
-        const stepLenPx = spdPx * dt;
-        if (Math.abs(dAng) <= maxStep + 1e-4 && stepLenPx >= distPx) {
-          curX = tx;
-          curY = ty;
-          curZ = tHitZ;
-        } else {
-          curX += Math.cos(curAng) * stepLenPx;
-          curY += Math.sin(curAng) * stepLenPx;
-          curZ += (tHitZ - curZ) * cppClampVal(stepLenPx / distPx, 0.0, 1.0);
-        }
-      }
-      this.row = tgt.row;
-    } else {
-      curX += Math.cos(curAng) * spdPx * dt;
-      curY += Math.sin(curAng) * spdPx * dt;
-    }
-
-    // sub_ca327c (0xca327c): updates velocity vector from current heading f32_d8 and scalar speed
-    const nextGroundY = curY + curZ;
-    this.f32_d8 = curAng;
-    this.homingAngle = curAng;
-    this.rot = curAng;
-    this.vx = Math.cos(curAng) * spdPx;
-    this.vy = Math.sin(curAng) * spdPx;
-    this._homingSnapTo = {
-      x: curX,
-      y: curY,
-      groundY: nextGroundY,
-      zHeight: curZ,
-      row: tgt ? tgt.row : cppClampVal(Math.floor((nextGroundY - lawnY) / cellH), 0, rows - 1),
-    };
+    const delta=f(desired-cur),rate=f(Number(this.projSpecRef?.maxRotRps??this.projSpecRef?.maxRotationsPerSecond??20));
+    const maxDelta=f(f(rate*TWO_PI)*f(dt));
+    let angle=f(cur+Math.sign(delta)*Math.min(maxDelta,Math.abs(delta)));
+    if(Math.abs(angle)>PI_RAD)angle=f(angle-Math.sign(angle)*TWO_PI);
+    const vx=f((this.vx||0)/BOARD_TO_PX),vy=f((this.vy||0)/sy),vz=f((this.vz||0)/sy);
+    const speed=f(Math.sqrt(f(f(f(vx*vx)+f(vy*vy))+f(vz*vz))));
+    this.f32_d8=angle;this.homingAngle=-angle;this.rot=-angle;
+    this.vx=f(Math.cos(angle)*speed)*BOARD_TO_PX;this.vy=f(-Math.sin(angle)*speed)*sy;this.vz=0;
+    this.homingBoardSpeed=speed;this.homingSpeed=speed*BOARD_TO_PX;
+    // ee1bec..ee1c4c: validates the still-live target after rotation;
+    // invalid zombie clears weak ptr; there is NO board re-acquisition.
+    // Motion already determined by the velocity above for this tick.
+    if(!tgt.isGridTarget&&!cppIsLiveLockedZombieTarget(b,tgt))this.m_overrideTarget=this.homingTarget=null;
     return 1;
   }
 

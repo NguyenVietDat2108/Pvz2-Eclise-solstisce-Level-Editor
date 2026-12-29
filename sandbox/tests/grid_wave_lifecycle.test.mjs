@@ -284,14 +284,13 @@ for (const cpp of [false,true]) {
    const b=createBoard(cpp);
    b.m_stageModule=new DarkStage(b);
    b.spawnGridItem(shortcutId,4,2);
-   const old=Math.random;
-   Math.random=()=>0;
-   try {
+   b._nativeWaveMt={legacy31:()=>0};
+   {
      const x=b._h3_waveEntryX(zombieId,2,new Array(5).fill(0));
      const stageX=b.m_stageModule.getStageZombieSpawnRightX(2,b);
      assert.equal(stageX,438);
      assert.equal(x,b._boardToScreenX(stageX));
      assert.equal(b._h3_waveEntryX(zombieId,1,new Array(5).fill(0)),b._boardToScreenX(820));
-   } finally { Math.random=old; }
+   }
  });
 }

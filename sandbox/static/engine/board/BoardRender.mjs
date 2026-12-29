@@ -14,7 +14,7 @@ import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
 import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
 import { butterGridPose } from "../gridItems/GridItemButter.mjs";
 import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
-import { nativeExtraPlantTideLowering } from "../plants/NativePlantWater.mjs";
+import { nativeExtraPlantTideLowering, nativePlantWaterBobBU, nativeLilyPadWaterBobBU } from "../plants/NativePlantWater.mjs";
 import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
@@ -23,6 +23,7 @@ import { lawnItemAt } from "../collectables/LawnCoins.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
 import { getWarpInLook } from "../zombies/ConditionsSystem.mjs";
 import { PamClipEvaluator } from "../pam/PamClipEvaluator.mjs";
+import { applyNativeRootBlend } from "../pam/NativeRootBlend.mjs";
 import { ensureClipTimelineMeta, resolveClipLoose } from "../pam/PamClipTimeline.mjs";
 import {
   drawPlacedProtectorShield,
@@ -1282,8 +1283,8 @@ export function installBoardRender() {
         elapsedSec = (Math.floor(Math.max(0, elapsedSec) * barrelFps + 1e-6) + 0.002) / barrelFps;
       }
       const rigApi = window.SolsticeAnimRig;
-      const targetPoses = this._h5_evalPamClipPoses60(pam, clipName, elapsedSec, tagFilterFn, _blendEntity);
-      if (!targetPoses || !targetPoses.length) return false;
+      let targetPoses = this._h5_evalPamClipPoses60(pam, clipName, elapsedSec, tagFilterFn, _blendEntity);
+      if (!targetPoses || (!targetPoses.length && !targetPoses.nativeRoots)) return false;
 
       const canTrackRigBlend = Boolean(
         ctx === this.ctx &&
@@ -1300,10 +1301,11 @@ export function installBoardRender() {
         : null;
       let matchedFrom = null;
       let blendW = 1.0;
+      let sourceRoots = null;
       if (blendState && blendState.weight < 0.999) {
         // Sexy::PopAnim::PlayBlend (0x15454e4): use the exact frozen last-rendered pose snapshot
         // directly (falls back to evaluating fromClip only if no prior frame was rendered).
-        const fromPoses = (Array.isArray(blendState.blendSrcPoses) && blendState.blendSrcPoses.length > 0)
+        const fromPoses = (Array.isArray(blendState.blendSrcPoses) && (blendState.blendSrcPoses.length > 0 || blendState.blendSrcPoses.nativeRoots))
           ? blendState.blendSrcPoses
           : (blendState.fromClip
             ? this._h5_evalPamClipPoses60(
@@ -1315,7 +1317,10 @@ export function installBoardRender() {
                 { forceLoop: blendState.fromPlayLoop, forceOneShot: blendState.fromPlayOneShot }
               )
             : null);
-        if (fromPoses && fromPoses.length > 0) {
+        if (targetPoses.nativeRoots) {
+          sourceRoots = fromPoses?.nativeRoots;
+          blendW = blendState.weight;
+        } else if (fromPoses && fromPoses.length > 0) {
           matchedFrom = this._h5_matchCallList1To1(pam, targetPoses, fromPoses, false);
           blendW = blendState.weight;
         }
@@ -1330,6 +1335,11 @@ export function installBoardRender() {
         alphaMul > 0.05
       );
       const committedPoses = shouldCommitPoses ? [] : null;
+      const nativePoses=applyNativeRootBlend(pam,targetPoses,sourceRoots,blendW);
+      if(nativePoses){
+        targetPoses=nativePoses;
+        if(committedPoses)committedPoses.nativeRoots=nativePoses.nativeRoots;
+      }
 
       const spinPivotOverride = (
         Math.abs(rotRad || 0) > 0.002 &&
@@ -1440,7 +1450,7 @@ export function installBoardRender() {
         drewAny = true;
       }
       ctx.restore();
-      if (committedPoses && committedPoses.length > 0) {
+      if (committedPoses && (committedPoses.length > 0 || committedPoses.nativeRoots)) {
         rigApi._commitRenderedPoses(_blendEntity, pam, committedPoses, blendClockNow, this._renderFrameSerial);
       }
       return drewAny;
@@ -3128,7 +3138,7 @@ export function installBoardRender() {
             const gForStandingClip = isSetupStanding ? Object.assign({}, g, { spawnElapsed: 99 }) : g;
             // lily pad idles: GridItemAnimRig_LilyPad's weighted clips (see selectLilyPadIdle in PopAnimRig)
             const lilyIdle = String(g.id || "").toLowerCase() === "lilypad" && rigApi && gPam && gPam.clips
-              ? rigApi.selectLilyPadIdle(g, Number(this.animTime || 0), gPam)
+              ? rigApi.selectLilyPadIdle(g, Number(this.time || 0), gPam)
               : null;
             // a dying octopus / sauce plays its death clip once (_beginGridDeathAnim)
             const dyingGrid = !isSetupStanding && g._dying ? g._dying : null;
@@ -3248,8 +3258,9 @@ export function installBoardRender() {
             const rawStandingOff = (baseStandingOff && (isOctoGrid || isSauceGrid))
               ? { x: Number(baseStandingOff.x), y: Number(baseStandingOff.y) + 20 }
               : baseStandingOff;
+            const lilyBobBU=nativeLilyPadWaterBobBU(this,g);
             const gRenderOff = (rawStandingOff && Math.abs(Number(rawStandingOff.x || 0)) < 50000 && Math.abs(Number(rawStandingOff.y || 0)) < 50000)
-              ? rawStandingOff
+              ? { ...rawStandingOff,y:Math.fround(Number(rawStandingOff.y??0)-lilyBobBU) }
               : null;
             const useExplicitGridAnc = Boolean(
               gRenderOff &&
@@ -3262,7 +3273,7 @@ export function installBoardRender() {
             // libPVZ2.so GridItemAnimation::Draw @ 0x76e288: board origin = (col*64 + 232, row*76 + 222) -> row + 62/76 at 1:1 scale
             const gFootY = useExplicitGridAnc
               ? (LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H)
-              : (y + CELL_H * 0.78);
+              : (y + CELL_H * 0.78 + lilyBobBU*(CELL_H/76));
             const gScale = (useExplicitGridAnc || isInfinutShield || isGraveGrid || isSeedGrid || isPlantIceGrid || isOctoGrid || isSauceGrid)
               ? ((CELL_H / 152.0) / PAM_SCALE)
               : 0.92;
@@ -3915,13 +3926,14 @@ export function installBoardRender() {
             ? (this.mode === "setup" ? -10.0 : (-12.0 + 152.0 * Math.pow(gbEatProg, 1.05)))
             : 0;
           const tideLowerPx=nativeExtraPlantTideLowering(this,p,footX,CELL_H/76);
+          const waterBobPx=nativePlantWaterBobBU(this,p)*(CELL_H/76);
           const waterClipY=LAWN_Y+(pRowPos+67/76)*CELL_H+bgNudgeY-(onCartHere?10:0);
           const withPlantWaterClip=fn=>{
             if(!(tideLowerPx>0))return fn();
             ctx.save();ctx.beginPath();ctx.rect(0,-10000,ctx.canvas.width,10000+waterClipY);ctx.clip();
             try{return fn();}finally{ctx.restore();}
           };
-          const drawPlantY = tideLowerPx+(isGbPlant ? gbBaseFootY : footY) + (p.squashLiftY || 0) - relocLiftPx + (typeof p._parrotLiftOffsetY === "number" ? p._parrotLiftOffsetY : 0) + plantOffYPx + gbVerticalOffPx;
+          const drawPlantY = waterBobPx+tideLowerPx+(isGbPlant ? gbBaseFootY : footY) + (p.squashLiftY || 0) - relocLiftPx + (typeof p._parrotLiftOffsetY === "number" ? p._parrotLiftOffsetY : 0) + plantOffYPx + gbVerticalOffPx;
           let drawPlantAlpha = typeof p.squashAlpha === "number" ? p.squashAlpha : 1.0;
           if (typeof p._imitaterFadeInElapsed === "number") {
             drawPlantAlpha *= clamp(p._imitaterFadeInElapsed / Math.max(0.05, Number(p._imitaterFadeInDur || 0.30)), 0, 1);
@@ -4168,7 +4180,7 @@ export function installBoardRender() {
               const fitScale = Math.min(86 / pImg.width, 80 / pImg.height);
               const dw = Math.max(12, Math.round(pImg.width * fitScale));
               const dh = Math.max(12, Math.round(pImg.height * fitScale));
-              withPlantWaterClip(()=>ctx.drawImage(drawImg, footX - dw * 0.5, footY + tideLowerPx + 4 - dh, dw, dh));
+              withPlantWaterClip(()=>ctx.drawImage(drawImg, footX - dw * 0.5, footY + waterBobPx + tideLowerPx + 4 - dh, dw, dh));
             }
           }
           if (isBackVineOnly) continue;

@@ -980,7 +980,7 @@ export function stepProjectiles(sim, dt, caches) {
           pr.onSpawnedFromWeapon(sim);
         }
       }
-      if (pr.isHomingLeaf && !pr.enemyShot && isThistleLeafCore) {
+      if (isThistleLeafCore) {
         // HomingThistleLeaf::vfunc_40 (0xee194c): 20 rot/sec steering toward m_overrideTarget (+376) with -15.0f Y offset
         pr.projectileClass = "HomingThistleLeaf";
         if (typeof pr.updateAngularRotation !== "function" && typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {

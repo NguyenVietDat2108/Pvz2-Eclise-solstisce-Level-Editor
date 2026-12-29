@@ -4491,7 +4491,13 @@ export function installZombieRuntime() {
         if (z.isBull || z.isPiano) z.onConditionApplied?.(this, condEnumVal, dur);
         else if (z.isStandaloneBarrel) z.onConditionApplied?.(condEnumVal, dur, this, cLow);
         else if (z.isCannon) z.onConditionApplied?.(cLow, dur);
-        else if (!z.isRomanBallista && !z.isStiltwalker) z.cppCall?.(ZOMBIE_SLOT.onConditionApplied, condEnumVal);
+        // false: the class takes the condition off again (sub_c420d0), as the veto does on the default engine.
+        // Taking shrinking (43) off leaves shrunken (44) behind (sub_c4bc48), so a refusal takes both.
+        else if (!z.isRomanBallista && !z.isStiltwalker
+          && z.cppCall?.(ZOMBIE_SLOT.onConditionApplied, condEnumVal) === false) {
+          tracker.remove(condEnumVal);
+          if (condEnumVal === 43) tracker.remove(44);
+        }
         tracker.syncLegacyWrites();
       }
     },

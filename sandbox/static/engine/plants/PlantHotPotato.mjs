@@ -124,15 +124,15 @@ function cppApplyProximityMeltDps(board, p, pProps, meltDt) {
   if (!(proxDps > 0)) return;
   const { lawnX, cellW } = cppGetLayoutMetrics();
   const hx = lawnX + (p.col + 0.5) * cellW;
-  const hpRectBoard = typeof board._getPlantCollisionRect === "function"
-    ? board._getPlantCollisionRect(p)
+  const hpRectBoard = typeof board._getPlantCollisionRectBoard === "function"
+    ? board._getPlantCollisionRectBoard(p)
     : { mX: Math.trunc(200 + p.col * 64), mY: Math.trunc(160 + p.row * 76), mWidth: 64, mHeight: 68 };
   for (let zi = 0; zi < board.zombies.length; zi++) {
     const z = board.zombies[zi];
     if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.row !== p.row) continue;
-    const zRectBoard = typeof board._getZombieHitRectBoard === "function" ? board._getZombieHitRectBoard(z) : null;
-    const hitsZ = (zRectBoard && typeof board._rectsOverlapBoard === "function")
-      ? board._rectsOverlapBoard(hpRectBoard, zRectBoard)
+    const zRectBoard = typeof board._getZombieCollisionRectBoard === "function" ? board._getZombieCollisionRectBoard(z) : null;
+    const hitsZ = (zRectBoard && typeof board._rectsOverlapStrictBoard === "function")
+      ? board._rectsOverlapStrictBoard(hpRectBoard, zRectBoard)
       : (Math.abs(z.x - hx) <= cellW * 0.72);
     if (hitsZ && typeof board._damageZombie === "function") {
       board._damageZombie(z, proxDps * meltDt, true, [], true, { damageFlags: ["fire", "bypass_shield"], noFlash: true });

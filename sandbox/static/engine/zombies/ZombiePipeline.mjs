@@ -4110,6 +4110,7 @@ export function stepZombies(sim, dt, ch, caches) {
           z.swingState = null;
           z.x = finalX;
           z.zHeightBoard = 0;
+          z.cppApplyShrinkOnLanding?.(sim);
         }
       }
       if (z.swingState) continue;

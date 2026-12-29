@@ -15,6 +15,8 @@ const BALLISTA_STATE_WAITING = 16;
 const BALLISTA_STATE_PREP_FOR_FIRE = 17;
 const BALLISTA_STATE_FIRING = 18;
 const BALLISTA_STATE_EXPLODE = 19;
+// condition ids with a timer of their own here: chillTimer, freezeTimer, stunTimer, butterTimer
+const BALLISTA_TIMED_CONDITIONS = ["chill", "freeze", "stun", "butter"];
 
 export class ZombieRomanBallista extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -167,14 +169,16 @@ export class ZombieRomanBallista extends Zombie {
   // Delegate 0xbe73c8 (0xbe73c8) -> sub_c40cc0 (0xc40cc0): flush buffered conditions after transitioning from ZS_PCannon_Firing (18) to ZS_PCannon_Waiting (16)
   cppFlushPendingConditions() {
     if (!Array.isArray(this.m_pendingConditions) || this.m_pendingConditions.length === 0) return;
-    for (const entry of this.m_pendingConditions) {
+    const b = this.m_board;
+    for (const entry of this.m_pendingConditions.splice(0)) {
       if (!entry || !(entry.duration > 0)) continue;
-      if (entry.condition === "chill") this.chillTimer = Math.max(Number(this.chillTimer) || 0, entry.duration);
-      else if (entry.condition === "freeze") this.freezeTimer = Math.max(Number(this.freezeTimer) || 0, entry.duration);
-      else if (entry.condition === "stun") this.stunTimer = Math.max(Number(this.stunTimer) || 0, entry.duration);
-      else if (entry.condition === "butter") this.butterTimer = Math.max(Number(this.butterTimer) || 0, entry.duration);
+      if (b && typeof b._applyZombieCondition === "function") {
+        b._applyZombieCondition(this, entry.condition, entry.duration);
+      } else if (BALLISTA_TIMED_CONDITIONS.includes(entry.condition)) {
+        const prop = `${entry.condition}Timer`;
+        this[prop] = Math.max(Number(this[prop]) || 0, entry.duration);
+      }
     }
-    this.m_pendingConditions.length = 0;
   }
 
   cppStepBallistaRuntime(dt, spdFactor, board) {
@@ -212,13 +216,6 @@ export class ZombieRomanBallista extends Zombie {
     this.eating = false;
     this._gsActive = false;
     this.isStationaryActor = true;
-    // Intercept active conditions during state 18 (Firing) or state 19 (Explode) per slot 71 (0xbe66c8)
-    if (this.m_ballistaState === BALLISTA_STATE_FIRING || this.m_ballistaState === BALLISTA_STATE_EXPLODE) {
-      if ((Number(this.chillTimer) || 0) > 0) this.onConditionApplied("chill", Number(this.chillTimer), b);
-      if ((Number(this.freezeTimer) || 0) > 0) this.onConditionApplied("freeze", Number(this.freezeTimer), b);
-      if ((Number(this.stunTimer) || 0) > 0) this.onConditionApplied("stun", Number(this.stunTimer), b);
-      if ((Number(this.butterTimer) || 0) > 0) this.onConditionApplied("butter", Number(this.butterTimer), b);
-    }
     if (this.m_ballistaState === BALLISTA_STATE_DIE || this.m_ballistaState === BALLISTA_STATE_EXPLODE) {
       return;
     }
@@ -305,10 +302,12 @@ export class ZombieRomanBallista extends Zombie {
           },
           set(nextVal) {
             const num = Number(nextVal) || 0;
+            const prev = _val;
             _val = num;
+            // only a rising timer is a new condition: vfunc_71 is not called while one runs down
             if (
               !_inCondHook &&
-              num > 0 &&
+              num > prev &&
               (self.m_ballistaState === BALLISTA_STATE_FIRING || self.m_ballistaState === BALLISTA_STATE_EXPLODE)
             ) {
               _inCondHook = true;
@@ -349,31 +348,25 @@ export class ZombieRomanBallista extends Zombie {
     this.cppTransitionBallistaState(BALLISTA_STATE_WALK, b);
   }
 
-  // ZombieRomanBallista::vfunc_71 @ 0xbe66c8
-  onConditionApplied(condition, durationSec = 0, _board = null) {
-    const condKey = String(condition || "").toLowerCase();
-    if (this.m_ballistaState === BALLISTA_STATE_FIRING) {
-      const rem = Math.max(0, Number(durationSec) || 0);
+  // ZombieRomanBallista::vfunc_71 @ 0xbe66c8: while firing (18) a new condition is buffered with its remaining
+  // time and taken off, to be applied again after the shot (0xbe73c8); while exploding (19) it is only taken off;
+  // otherwise it stays. false rejects it here. The board passes (board, id, duration), the timer hooks
+  // (name, duration).
+  onConditionApplied(a, b, c) {
+    const st = this.m_ballistaState;
+    if (st !== BALLISTA_STATE_FIRING && st !== BALLISTA_STATE_EXPLODE) return true;
+    const boardFirst = Boolean(a && typeof a === "object");
+    const raw = boardFirst ? b : a;
+    const key = BALLISTA_TIMED_CONDITIONS[raw] ?? String(raw ?? "").toLowerCase();
+    const prop = BALLISTA_TIMED_CONDITIONS.includes(key) ? `${key}Timer` : null;
+    const rem = Math.max(Number(boardFirst ? c : b) || 0, (prop && Number(this[prop])) || 0);
+    if (st === BALLISTA_STATE_FIRING && rem > 0) {
       if (!Array.isArray(this.m_pendingConditions)) this.m_pendingConditions = [];
-      const existing = this.m_pendingConditions.find((e) => e.condition === condKey);
-      if (existing) {
-        if (existing.duration < rem) existing.duration = rem;
-      } else {
-        this.m_pendingConditions.push({ condition: condKey, duration: rem });
-      }
-      if (condKey === "chill") this.chillTimer = 0;
-      else if (condKey === "freeze") this.freezeTimer = 0;
-      else if (condKey === "stun") this.stunTimer = 0;
-      else if (condKey === "butter") this.butterTimer = 0;
-      return true;
+      const existing = this.m_pendingConditions.find((e) => e.condition === key);
+      if (!existing) this.m_pendingConditions.push({ condition: key, duration: rem });
+      else if (existing.duration < rem) existing.duration = rem;
     }
-    if (this.m_ballistaState === BALLISTA_STATE_EXPLODE) {
-      if (condKey === "chill") this.chillTimer = 0;
-      else if (condKey === "freeze") this.freezeTimer = 0;
-      else if (condKey === "stun") this.stunTimer = 0;
-      else if (condKey === "butter") this.butterTimer = 0;
-      return true;
-    }
+    if (prop) this[prop] = 0;
     return false;
   }
 

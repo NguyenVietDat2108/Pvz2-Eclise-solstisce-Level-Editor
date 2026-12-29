@@ -93,8 +93,8 @@ function cppFindMeleeZombieInHalf(self, board, p, isLeft) {
     if (!z || z.row !== p.row || !self.canTriggerAbilityNow(z)) continue;
     if (typeof board._h2_isZombieAllowedForPlant === "function" && !board._h2_isZombieAllowedForPlant(z, p)) continue;
     let overlaps = false;
-    if (typeof board._getZombieHitRectBoard === "function") {
-      const zr = board._getZombieHitRectBoard(z);
+    if (typeof board._getZombieCollisionRectBoard === "function") {
+      const zr = board._getZombieCollisionRectBoard(z);
       if (zr && (zr.mX + zr.mWidth) >= rect.mX && zr.mX <= (rect.mX + rect.mWidth)) {
         overlaps = true;
       }
@@ -702,8 +702,8 @@ export class PlantHeadbutterLettuce extends PlantFramework {
         if (!z || z.row !== p.row || !this.canTriggerAbilityNow(z)) continue;
         if (typeof b._h2_isZombieAllowedForPlant === "function" && !b._h2_isZombieAllowedForPlant(z, p)) continue;
         let inRect = false;
-        if (typeof b._getZombieHitRectBoard === "function") {
-          const zr = b._getZombieHitRectBoard(z);
+        if (typeof b._getZombieCollisionRectBoard === "function") {
+          const zr = b._getZombieCollisionRectBoard(z);
           if (zr && (zr.mX + zr.mWidth) >= rect1.mX && zr.mX <= (rect1.mX + rect1.mWidth)) {
             inRect = true;
           }

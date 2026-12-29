@@ -17,7 +17,7 @@
 import { ZombieGeneralBase } from "./ZombieGeneralBase.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
-// 64-bit immunity mask from ZombieGeneralZmech::vfunc_71 @ 0xb798f4 (bits 0, 3, 35, 41, 43, 52, 61)
+// 64-bit immunity mask from ZombieGeneralZmech::vfunc_71 @ 0xb798f4 (bits 0, 3, 35, 45, 47, 52, 61)
 const ZMECH_IMMUNE_COND_MASK = 0x2010a00800000009n;
 // Phases 1,3,4,5,6,7 ignore EMP (bitmask 250 = 0b11111010)
 const ZMECH_EMP_IGNORE_PHASE_MASK = 250;
@@ -115,9 +115,11 @@ export class ZombieGeneralZmech extends ZombieGeneralBase {
     return true;
   }
 
-  // ZombieGeneralZmech::vfunc_71 @ 0xb798f4
-  onConditionApplied(conditionId, board) {
-    const cid = Number(conditionId);
+  // ZombieGeneralZmech::vfunc_71 @ 0xb798f4: its own mask, then ZombieGeneralBase's. Either argument order, as there.
+  onConditionApplied(a, b) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    const board = boardFirst ? a : b;
+    const cid = Number(boardFirst ? b : a);
     if (cid >= 0 && cid <= 61 && ((1n << BigInt(cid)) & ZMECH_IMMUNE_COND_MASK) !== 0n) {
       if (this.conditionTimers && typeof this.conditionTimers === "object") {
         delete this.conditionTimers[cid];

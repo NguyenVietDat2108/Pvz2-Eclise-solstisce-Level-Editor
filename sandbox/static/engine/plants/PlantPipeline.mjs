@@ -934,14 +934,14 @@ export function stepPlants(sim, dt, caches) {
             0
           );
           if (proxDps > 0) {
-            const hpRectBoard = typeof sim._getPlantCollisionRect === "function"
-              ? sim._getPlantCollisionRect(p)
+            const hpRectBoard = typeof sim._getPlantCollisionRectBoard === "function"
+              ? sim._getPlantCollisionRectBoard(p)
               : { mX: Math.trunc(200 + p.col * 64), mY: Math.trunc(160 + p.row * 76), mWidth: 64, mHeight: 68 };
             for (const z of sim.zombies) {
               if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.row !== p.row) continue;
-              const zRectBoard = typeof sim._getZombieHitRectBoard === "function" ? sim._getZombieHitRectBoard(z) : null;
-              const hitsPassingZ = (zRectBoard && typeof sim._rectsOverlapBoard === "function")
-                ? sim._rectsOverlapBoard(hpRectBoard, zRectBoard)
+              const zRectBoard = typeof sim._getZombieCollisionRectBoard === "function" ? sim._getZombieCollisionRectBoard(z) : null;
+              const hitsPassingZ = (zRectBoard && typeof sim._rectsOverlapStrictBoard === "function")
+                ? sim._rectsOverlapStrictBoard(hpRectBoard, zRectBoard)
                 : (Math.abs(z.x - hx) <= CELL_W * 0.72);
               if (hitsPassingZ) {
                 sim._damageZombie(z, proxDps * meltDt, true, [], true, { damageFlags: ["fire", "bypass_shield"], noFlash: true });

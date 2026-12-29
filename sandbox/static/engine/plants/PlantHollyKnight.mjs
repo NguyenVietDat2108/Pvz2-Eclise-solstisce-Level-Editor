@@ -391,8 +391,8 @@ export class PlantHollyKnight extends PlantFramework {
           }
           if (z.row !== p.row) continue;
           let inAura = false;
-          if (typeof b._getZombieHitRectBoard === "function") {
-            const zr = b._getZombieHitRectBoard(z);
+          if (typeof b._getZombieCollisionRectBoard === "function") {
+            const zr = b._getZombieCollisionRectBoard(z);
             const pBx = 200.0 + ((footX - lawnX) / cellW) * 64.0;
             const rMin = pBx + Number(rr.mX ?? -32);
             const rMax = rMin + Number(rr.mWidth ?? 64);

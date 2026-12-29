@@ -219,10 +219,18 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     return this.cppEquipIceCrustArmor(12, iceCrustHp, b);
   }
 
-  // ZombieZombossMech_IceAge::vfunc_71 @ 0xb910c4
-  onConditionApplied(_cond = null, board = null) {
-    // 0xb910c4..0xb910e8: base Zomboss condition handler (0xb5ccd0), then sub_b90968(this) to sync zomboss_crust_helm_2 tint & damage layers
-    return this.cppSyncIceCrustHelm2(board);
+  // ZombieZombossMech_IceAge::vfunc_71 @ 0xb910c4: base Zomboss condition handler (0xb5ccd0), then sub_b90968(this)
+  // to sync zomboss_crust_helm_2 tint & damage layers. The class hook below calls it again as (id, board) once the
+  // condition is on: that call only syncs the helm.
+  onConditionApplied(a, b) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    if (!boardFirst && b && typeof b === "object") {
+      this.cppSyncIceCrustHelm2(b);
+      return true;
+    }
+    const kept = super.onConditionApplied(a, b);
+    this.cppSyncIceCrustHelm2(boardFirst ? a : null);
+    return kept;
   }
 
   // ZombieZombossMech_IceAge::vfunc_72 @ 0xb910e8

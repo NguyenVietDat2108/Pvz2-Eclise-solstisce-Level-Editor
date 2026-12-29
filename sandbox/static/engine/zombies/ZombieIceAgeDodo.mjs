@@ -105,7 +105,8 @@ export class ZombieIceAgeDodo extends Zombie {
     if (b) {
       this._dodoLastCollisionRect = this.getCollisionRect(b);
     }
-    if (this.shrunken && !this._dodoImpHiddenOnShrink) {
+    // writers of a shrink set z.shrunk (some z.shrunken as well)
+    if ((this.shrunk || this.shrunken) && !this._dodoImpHiddenOnShrink) {
       this._dodoImpHiddenOnShrink = true;
       this.onConditionApplied(43);
     }
@@ -146,10 +147,10 @@ export class ZombieIceAgeDodo extends Zombie {
     return this.m_damageState;
   }
 
-  // ZombieIceAgeDodo::vfunc_71 @ 0xb8918c
-  onConditionApplied(cond) {
+  // ZombieIceAgeDodo::vfunc_71 @ 0xb8918c. The board passes (board, id), updateObject (id).
+  onConditionApplied(a, b) {
     // If (uint32_t)(cond - 43) <= 1 (shrink / imp-loss condition 43..44), sub_b891b0 hides all 21 rider Imp layers
-    const c = Number(cond) | 0;
+    const c = Number(a && typeof a === "object" ? b : a) | 0;
     if (c === 43 || c === 44) {
       const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : this.m_animRig;
       if (!(this.hiddenLayers instanceof Set)) {

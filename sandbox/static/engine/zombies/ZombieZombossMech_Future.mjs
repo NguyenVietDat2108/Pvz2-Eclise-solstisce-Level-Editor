@@ -4,6 +4,7 @@
 // Bound Solstice Entities: zombossmech_modern1, zombossmech_future, zombossmech_future2, zombossmech_future_battlez, zombossmech_future_rift, zombossmech_modern_future
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import {nativePowerTileClass} from "../zombieActions/NativeZombossRocket.mjs";
 import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
 export class ZombieZombossMech_Future extends ZombieZombossMech {
@@ -94,7 +95,7 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
     }
 
     // sub_9b9c18 (0x9b9c18) -> sub_1337020 (0x1337020) -> sub_127b810 (0x127b810): destroy non-indestructible plants on impacted cell.
-    if (col !== null && row !== null && Array.isArray(board.plants)) {
+    if (col !== null && row !== null && Array.isArray(board.plants) && !targetSpec?.nativeSmashHandled) {
       for (let i = board.plants.length - 1; i >= 0; i--) {
         const p = board.plants[i];
         if (!p || p.col !== col || p.row !== row) continue;
@@ -104,15 +105,15 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
       }
     }
 
-    // sub_110c458 (0x110c458 PowerTileSubsystem) -> sub_aab864 (0xaab864) -> PowerTileSubsystem slot 15: destroy Power Tile on impacted cell.
-    if (col !== null && row !== null && Array.isArray(board.gridItems)) {
-      for (let i = board.gridItems.length - 1; i >= 0; i--) {
-        const gi = board.gridItems[i];
-        if (!gi || gi.col !== col || gi.row !== row) continue;
-        const gid = String(gi.id || gi.type || "").toLowerCase();
-        if (gid.includes("powertile") || gid.includes("power_tile") || gi.isPowerTile) {
-          board.gridItems.splice(i, 1);
-        }
+    // 0xb52f74 -> PowerTileSubsystem v15 0x110f108:
+    // resolve the first exact registered tile at the cell (110e9f4),
+    // remove by object invalidation 8aeb28 and emit v12 removal.
+    if(col!==null&&row!==null){
+      const tile=board.gridItems?.find(g=>g&&g.col===col&&g.row===row&&!g.removed&&!g._dying&&nativePowerTileClass(g));
+      if(tile){
+        tile.onRemovedFromBoardForGameObject?.(board);
+        tile.removed=true;
+        const i=board.gridItems.indexOf(tile);if(i>=0)board.gridItems.splice(i,1);
       }
     }
 

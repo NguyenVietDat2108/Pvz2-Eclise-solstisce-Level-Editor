@@ -1,3 +1,6 @@
+import {nativeElectricBoltPose} from "../projectiles/ElectricPeaProjectile.mjs";
+import { nativeBoardShakeScreenOffset } from "../anim/NativeBoardShake.mjs";
+import {nativeEscapeRootCanSelect} from "../plants/PlantEscapeRoot.mjs";
 import { drawNativeSproutOverlay } from "../levelModules/SproutWaveRuntime.mjs";
 import { nativeSproutScale } from "../plants/PlantSprout.mjs";
 import { getBoardRigClock } from "./BoardOutcome.mjs";
@@ -11,6 +14,7 @@ import {
   zombiePamId,
 } from "../core/UpdateCaches.mjs";
 import { syncMoldVisualState } from "../levelModules/ChallengeSystem.mjs";
+import { drawNativeGridWaveEffectsInRow } from "../gridItems/NativeGridWaveEffect.mjs";
 import { drawPortalsInRow } from "../gridItems/PortalRender.mjs";
 import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
 import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
@@ -20,14 +24,14 @@ import { nativeExtraPlantTideLowering, nativePlantWaterBobBU, nativeLilyPadWater
 import { nativePlantConditionEffectPose, plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
-import { drawFlyingItems, drawLawnItems, drawRewardBag } from "../collectables/CollectableRender.mjs";
+import { drawFlyingItems, drawLawnItems, drawRewardBag,drawPlantfoodPickups } from "../collectables/CollectableRender.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
-import { getWarpInLook,nativeStickybombVisualPose } from "../zombies/ConditionsSystem.mjs";
+import { getWarpInLook,nativeStickybombVisualPose,nativeStickybombPositions } from "../zombies/ConditionsSystem.mjs";
 import { PamClipEvaluator } from "../pam/PamClipEvaluator.mjs";
 import { applyNativeRootBlend } from "../pam/NativeRootBlend.mjs";
 import { nativeRigTimelineClip } from "../anim/NativeRigVariants.mjs";
-import { nativeRigSamplesOwned } from "../anim/NativeRigSamples.mjs";
+import { nativeRigSamplesOwned,nativePamSampleCommandAllowed } from "../anim/NativeRigSamples.mjs";
 import { ensureClipTimelineMeta, resolveClipLoose } from "../pam/PamClipTimeline.mjs";
 import {
   drawPlacedProtectorShield,
@@ -1247,7 +1251,7 @@ export function installBoardRender() {
       if (upTo <= prevF) return;
       for (let i = 0; i < (cMeta.events || []).length; i++) {
         const ev = cMeta.events[i];
-        if (!Array.isArray(ev) || String(ev[2] || "").toLowerCase() !== "playsample" || !ev[3]) continue;
+        if (!Array.isArray(ev) || !nativePamSampleCommandAllowed(entity,ev[2]) || !ev[3]) continue;
         const evF = Number(ev[0] || 0);
         if (evF > prevF && evF <= upTo) {
           this._playSfx(String(ev[3]), panCol);
@@ -2072,6 +2076,8 @@ export function installBoardRender() {
         shakeX = Math.sin((this.animTime || 0) * 62.0) * shAmt;
         shakeY = Math.cos((this.animTime || 0) * 79.0) * shAmt * 0.75;
       }
+      const nativeShake=nativeBoardShakeScreenOffset(this);
+      if(nativeShake){shakeX=nativeShake.x;shakeY=nativeShake.y;}
       this._renderOffsetX = -camX + shakeX;
 
       ctx.setTransform(1, 0, 0, 1, 0, 0); // the design frame's origin (Board installViewOrigin)
@@ -3481,6 +3487,7 @@ export function installBoardRender() {
                   maxHp: 1,
                   heads: sp.heads || 1,
                   costumeTag: sp.costumeTag || 0,
+                _erMorphType:sp._erMorphType,
                 },
                 spPam
               )
@@ -3500,6 +3507,7 @@ export function installBoardRender() {
           }
         }
 
+        drawNativeGridWaveEffectsInRow(this,ctx,rigApi,row,false);
         const rowPlants = [];
         const mainColsInRow = new Set();
         for (const candP of (this.plants || [])) {
@@ -3600,8 +3608,29 @@ export function installBoardRender() {
           if (hostAt >= 0) renderQueue.splice(hostAt + 1, 0, { wrap: item });
         }
 
+        // EffectObject_TargetPlant native render order = target Plant +1
+        // (f209e8, f23724), authored effect's Escaperoot PAM offset (100,115).
+        for(let qi=renderQueue.length-1;qi>=0;qi--){
+          const plant=renderQueue[qi].p;
+          if(plant?._nativeEscapeOverlay&&renderQueue[qi].vinePass!=="back")
+            renderQueue.splice(qi+1,0,{escapeEffect:plant});
+        }
         for (let rqi = 0; rqi < renderQueue.length; rqi++) {
-          const { p, vinePass, wrap } = renderQueue[rqi];
+          const { p, vinePass, wrap, escapeEffect } = renderQueue[rqi];
+          if(escapeEffect){
+            const ov=escapeEffect._nativeEscapeOverlay;
+            const pam=ov&&this._getPam("plant",ov.owner.id);
+            if(pam?.clips?.[ov.clip]){
+              const x=LAWN_X+(escapeEffect.col+.5)*CELL_W;
+              const y=LAWN_Y+(escapeEffect.row+PLANT_CELL_Y)*CELL_H;
+              if(this.mode==="battle"&&this.battlePhase==="playing"&&!this.paused)
+                this._h5_stepPamPlaySampleEvents(ov,pam,ov.clip,ov.t,x);
+              this._h5_drawSplatPam(ctx,{plantPamId:ov.owner.id,clip:ov.clip,elapsed:ov.t,costumeTag:ov.costumeTag,
+                 x,y,pamAnchor:[100,115],scale:1,_isOneShotSplat:true},rigApi);
+            }
+            continue;
+          }
+          if(p?._nativeEscapeHoudini)continue;
           if (wrap) {
             flushDeferredPlantCondTarget(wrap);
             continue;
@@ -4450,20 +4479,21 @@ export function installBoardRender() {
           if (bCloudPam) {
             const bcFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, bCloudPam) : null;
             // Effect_PopAnim::UpdateTransform stage-centered bolt-axis anchor [200, 195] + 4-space anisotropic scale
-            const bcAnc = !bCloudPam.rawAnchor ? [200.0, 195.0] : null;
+            const bcAnc = [190.0,340.0]; // f0cecc..f0cf0c draws at (x-95,y-z-170), PAM units x2.
             const bcScaleMul = (CELL_H / 152.0) / PAM_SCALE;
             const bcScaleXMul = (CELL_W / 64.0) / (CELL_H / 76.0);
             for (let bci = 0; bci < this.blueberryClouds.length; bci++) {
               const bc = this.blueberryClouds[bci];
               if (!bc) continue;
-              const bcClip = bc.phase === "start" ? "start" : bc.phase === "attack" ? "attack" : bc.phase === "death" ? "death" : "idle";
-              const bcLoopOpts = { _noRigBlend: true, _forceLoopClip: bcClip === "idle" || bcClip === "attack" };
+              const bcClip = bc.phase === "start" ? "start" : bc.phase === "attack" ? "attack" : (bc.phase === "death" || bc.phase === "postAttackDeath") ? "death" : "idle";
+              const bcLoopOpts = { _noRigBlend: true, _isOneShotSplat:true };
               this._drawPamRig(ctx, bCloudPam, bcClip, bc.phaseElapsed || 0, bc.x, bc.y, bcScaleMul, 0.98, bcFilter, bcScaleXMul, bcAnc, 0, null, bcLoopOpts);
             }
           }
         }
 
         drawPortalsInRow(this, ctx, row);
+        drawNativeGridWaveEffectsInRow(this,ctx,rigApi,row,true);
 
         for (const dz of (this.dyingZombies || [])) {
           if (dz.row !== row) continue;
@@ -4941,14 +4971,15 @@ export function installBoardRender() {
             const projBlendOpts = {
               _isProjectileClip: true,
               _noRigBlend: true,
-              _forceLoopClip: !Boolean(pr.holdProjectileEnd || (projClipMeta && projClipMeta._projHoldEnd)),
+              _forceLoopClip: !Boolean(pr._nativeInferno?.dissipating||pr._nativeIceweed?.ending||pr._nativeCoconutFuse||pr._nativeCoconutExplosion||pr.holdProjectileEnd || (projClipMeta && projClipMeta._projHoldEnd)),
+              _forceOneShot: Boolean(pr._nativeInferno?.dissipating||pr._nativeIceweed?.ending||pr._nativeCoconutFuse||pr._nativeCoconutExplosion),
               _spinPivotPam: Math.abs(pr.spin || 0) > 0.01 ? (pr.spinPivotPam || null) : null,
             };
             drewProj = this._drawPamRig(
               ctx,
               ppam,
               pr.clipName || "animation",
-              pr.age,
+              pr._nativeInferno?.dissipating?Math.max(0,this.time-pr._nativeInferno.stopStarted):(pr._nativeGuacRush?.time??pr._nativeIceweedClipElapsed??pr.age),
               pr.x,
               drawY,
               projScale,
@@ -4958,7 +4989,7 @@ export function installBoardRender() {
               effAnc,
               rotAngle,
               pr.renderTint || null,
-              projBlendOpts
+              pr._nativeGuacRush?pr:projBlendOpts
             );
           }
         }
@@ -5001,8 +5032,19 @@ export function installBoardRender() {
         }
       }
 
+      // Native ElectricBoltEffect weak-linked actor, not a detached
+      // projectile impact sprite. f4cb3c updates position/scale while
+      // the source projectile and target remain live.
+      for(const pr of this.projectiles||[])for(const slot of pr._nativeElectricBolts||[]){
+        const pose=nativeElectricBoltPose(this,slot);
+        if(!pose)continue;
+        const pam=this._getPam("popanim","POPANIM_EFFECTS_ELECTRIC_PEASHOOTER_ELECTROBALL_EFFECTS");
+        if(pam)this._drawPamRig(ctx,pam,"animation",pose.elapsed,
+          this._boardToScreenX(pose.x),this._boardToScreenY(pose.y),1,1,null,pose.scaleX,null,pose.rotation,null,{_forceLoopClip:true,_noRigBlend:true});
+      }
+
       for (const sp of (this.splats || [])) {
-        if (!sp || sp.ground || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
+        if (!sp || sp.ground || sp._nativeGridWaveEffect || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
         if (sp.bombeSeedArc) {
           const durArc = Math.max(0.06, Number(sp.dur || 0.18));
           const uArc = clamp((sp.elapsed || 0) / durArc, 0, 1);
@@ -5405,70 +5447,7 @@ export function installBoardRender() {
         }
       }
 
-      if (this.pfDrops && this.pfDrops.length) {
-        const pfDropPam = this._getPam("popanim", "POPANIM_EFFECTS_PLANTFOOD_PICKUP");
-        const pfBubbleFallbackImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_PLANTFOOD_PICKUP_PLANTFOOD_PICKUP_146X146.png");
-        const pfTrueLeafImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PLANTFOOD_BUTTON.png");
-        const pfFilter = rigApi && pfDropPam ? rigApi.buildEffectRigLayerFilter(null, pfDropPam) : null;
-        const pfOrbAnchor = [226.4, 226.5];
-        for (const pfd of (this.pfDrops || [])) {
-          let pfAlpha = 1.0;
-          if (!pfd.collecting) {
-            if (pfd.life < 1.0) {
-              pfAlpha = clamp(pfd.life / 1.0, 0, 1);
-            }
-            if (pfd.life < 4.0) {
-              const blink = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((4.0 - pfd.life) * Math.PI * 6.5));
-              pfAlpha *= blink;
-            }
-          }
-          const emDur = Math.max(0.15, Number(pfd.emergeDur || 0.44));
-          const emPop = pfd.collecting ? 1.0 : (pfd.age < emDur ? (0.42 + 0.58 * (1.0 - Math.pow(1.0 - clamp(pfd.age / emDur, 0, 1), 3))) : 1.0);
-          if (shadowImg && !pfd.collecting) {
-            const dynShadowY = clamp(pfd.y + 44.0, LAWN_Y + 24.0, LAWN_Y + ROWS * CELL_H - 4.0);
-            const liftDist = clamp((dynShadowY - pfd.y) / 96.0, 0, 1.0);
-            const shScale = (0.88 - 0.20 * liftDist) * emPop;
-            const shW = 58 * shScale;
-            const shH = 14 * shScale;
-            ctx.save();
-            ctx.globalAlpha = (0.22 - 0.06 * liftDist) * pfAlpha;
-            ctx.drawImage(shadowImg, pfd.x - shW * 0.5, dynShadowY - 2, shW, shH);
-            ctx.restore();
-          }
-          const glowPulse = 1.0 + 0.08 * Math.sin(pfd.age * 4.2 + (pfd.bobPhase || 0));
-          const glowR = 54.0 * emPop * glowPulse;
-          ctx.save();
-          ctx.globalAlpha = 0.58 * pfAlpha;
-          const pfGlow = ctx.createRadialGradient(pfd.x, pfd.y, 4, pfd.x, pfd.y, glowR);
-          pfGlow.addColorStop(0.0, "rgba(187, 247, 208, 0.88)");
-          pfGlow.addColorStop(0.5, "rgba(74, 222, 128, 0.38)");
-          pfGlow.addColorStop(1.0, "rgba(34, 197, 94, 0)");
-          ctx.fillStyle = pfGlow;
-          ctx.beginPath();
-          ctx.arc(pfd.x, pfd.y, glowR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          // POPANIM_EFFECTS_PLANTFOOD_PICKUP:idle natively contains the glowing green leaf inside its translucent bubble
-          // (plantfood_pickup_79x79 on plantfood_nucleus_bubble + 146x146 halo + electric portal arcs).
-          // Note: _drawPamRig already multiplies by PAM_SCALE (0.78), so scaleMul=1.08 renders full authentic PvZ2 orb size!
-          const drewBubble = this._drawPamRig(ctx, pfDropPam, "idle", pfd.age, pfd.x, pfd.y, 1.08 * emPop, pfAlpha * 0.98, pfFilter, 1.0, pfOrbAnchor, 0, null, { _forceLoopClip: true });
-          if (!drewBubble) {
-            if (pfBubbleFallbackImg && pfBubbleFallbackImg.width > 1) {
-              ctx.save();
-              ctx.globalAlpha = 0.82 * pfAlpha;
-              const bw = 94 * emPop;
-              ctx.drawImage(pfBubbleFallbackImg, pfd.x - bw * 0.5, pfd.y - bw * 0.5, bw, bw);
-              ctx.restore();
-            } else if (pfTrueLeafImg && pfTrueLeafImg.width > 1) {
-              ctx.save();
-              ctx.globalAlpha = pfAlpha;
-              const lw = 52 * emPop;
-              ctx.drawImage(pfTrueLeafImg, pfd.x - lw * 0.5, pfd.y - lw * 0.5, lw, lw);
-              ctx.restore();
-            }
-          }
-        }
-      }
+      drawPlantfoodPickups(this,ctx);
 
       // 11b. The reward of a won level
       if (this.endLevelBag && !this.winObjectivesResult) {
@@ -7664,12 +7643,9 @@ export function installBoardRender() {
           const pose=nativeStickybombVisualPose(bomb,stickyPam,this.time);
           if(pose){
             const stickyFilter=rigApi&&stickyPam?rigApi.buildEffectRigLayerFilter(null,stickyPam):null;
-            const stickyAnc=this._h5_resolveCenteredEffectPamAnchor(stickyPam,null,null,false,pose.clip);
-            // The component's local attachment transform is still a
-            // compatibility placement, kept separate from its native
-            // play state/clock. No extra unattached initial splat.
-            this._drawPamRig(ctx,stickyPam,pose.clip,pose.t,z.x,footY-42*bpxYRender*zScale,
-              zScale,.98,stickyFilter,1,stickyAnc,0,null,
+            const {component}=nativeStickybombPositions(this,z);
+            this._drawPamRig(ctx,stickyPam,pose.clip,pose.t,this._boardToScreenX(component.x),this._boardToScreenY(component.y),
+              1,1,stickyFilter,1,[0,0],0,null,
               pose.forceOneShot?{_isOneShotSplat:true,_rigNativeWorkArea:true}:loopHint);
           }
         }
@@ -7790,7 +7766,7 @@ export function installBoardRender() {
     },
 
     _h5_canSwapEscapeRootAtCell(erPlant, dstCol, dstRow) {
-      if (!erPlant || !this.plants.includes(erPlant) || erPlant.hp <= 0 || erPlant.armed === false) return false;
+      if(!this.plants.includes(erPlant)||!nativeEscapeRootCanSelect(this,erPlant))return false;
       if (dstCol < 0 || dstCol >= COLS || dstRow < 0 || dstRow >= ROWS) return false;
       if (dstCol === erPlant.col && dstRow === erPlant.row) return false;
       if ((this.time || 0) < (erPlant.swapCooldownUntil || 0)) return false;
@@ -7802,6 +7778,8 @@ export function installBoardRender() {
       const unswapSpec = erProps.UnswappablePlants || null;
       const target = this.plants.find((tp) => {
         if (!tp || tp === erPlant || tp.col !== dstCol || tp.row !== dstRow || tp.hp <= 0) return false;
+        if(typeof erPlant.m_framework?.cppCanSwapEscapeTarget==="function")
+          return Boolean(erPlant.m_framework.cppCanSwapEscapeTarget(tp,this,erProps));
         if (tp.endangered || tp.isPad || tp.isVine || tp.isArmorPlant || tp.isMint || tp.isInstant || tp.invulnerable) return false;
         if ((tp.frostStage || 0) >= 3 || tp.sheepedBy) return false;
         if (unswapSpec && typeof this._h2_evalListSpec === "function" && this._h2_evalListSpec(unswapSpec, [tp.id], tp.frameworkChain || [])) {
@@ -7857,7 +7835,7 @@ export function installBoardRender() {
           const rFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, rPam) : null;
           const rClip = (rigApi && rigApi.firstExistingClip && rigApi.firstExistingClip(rPam, [clipName || "banana_lock_recticle", "animation", "idle", "loop"])) || clipName || "animation";
           const rAnc = this._h5_resolveCenteredEffectPamAnchor(rPam, null, null, false, rClip);
-          drewPam = this._drawPamRig(ctx, rPam, rClip, elapsedSec || this.animTime, tx, ty, 1.0, 1.0, rFilter, 1.0, rAnc, 0, null, null);
+          drewPam = this._drawPamRig(ctx, rPam, rClip, elapsedSec ?? this.animTime, tx, ty, 1.0, 1.0, rFilter, 1.0, rAnc, 0, null, null);
         }
       }
       if (!drewPam) {
@@ -7932,7 +7910,9 @@ export function installBoardRender() {
             ? (splashTiles * CELL_W)
             : ((splashTiles >= 10 ? splashTiles : Math.sqrt(splashTiles)) * CELL_W);
           const artPropsOd = (artP.obb && artP.obb.props && artP.obb.props.objdata) || {};
-          const tOff = !isBarrier ? (artPropsOd.TargetOffset || { x: 0, y: -20 }) : { x: 0, y: 0 };
+          // dd736c..dd75d0 centers MissileToe's reticle sprite on the
+          // tool position. TargetOffset belongs solely to projectile spawn.
+          const tOff = !isBarrier&&!isFrost ? (artPropsOd.TargetOffset || { x: 0, y: -20 }) : { x: 0, y: 0 };
           let drawX = mx + Number(tOff.x || 0) * ((this.CELL_W || 76) / 64.0);
           let drawY = my + Number(tOff.y ?? 0) * (CELL_H / 76.0);
           if (isBarrier && this.hoverCell && this.hoverCell.valid) {
@@ -7946,7 +7926,7 @@ export function installBoardRender() {
             ctx.strokeRect(drawX - CELL_W * 0.48, drawY - CELL_H * 0.48, CELL_W * 0.96, CELL_H * 0.96);
             ctx.restore();
           }
-          this._drawTacticalReticle(ctx, drawX, drawY, rColor, reticleRadPx, rPam, rClip, this.animTime);
+          this._drawTacticalReticle(ctx, drawX, drawY, rColor, reticleRadPx, rPam, rClip, isFrost?Math.max(0,this.animTime-(artP._mtAimStart??this.animTime)):this.animTime);
           return;
         }
         if (this.swappingEscapeRoot && this.plants.includes(this.swappingEscapeRoot)) {

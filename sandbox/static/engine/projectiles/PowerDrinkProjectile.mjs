@@ -114,7 +114,7 @@ export class PowerDrinkProjectile extends Projectile {
     // Inherited PopAnim rig setup follows Projectile::vfunc_52 (0xca160c) -> libSnowie sub_97930.
     const b = cppResolvePowerDrinkBoard(this, board);
     if (targetEntity && cppIsZombieEntity(targetEntity, b)) {
-      const onZombieTeam = !targetEntity.hypnotized && !targetEntity.isAlliedZomboid;
+      const onZombieTeam = Boolean(Number(targetEntity.cppTeamFlags?.()??targetEntity.m_teamFlags??(targetEntity.hypnotized?1:2))&2);
       if (onZombieTeam) {
         const props = cppResolvePowerDrinkProps(this, projFields);
         const condToApply = String(props.ConditionToApply || "");

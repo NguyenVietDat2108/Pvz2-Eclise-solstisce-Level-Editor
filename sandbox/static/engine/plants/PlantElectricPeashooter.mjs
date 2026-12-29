@@ -6,6 +6,7 @@
  * Bound Solstice Entities: electricpeashooter
  */
 import { installCppCores } from "../core/CppCores.mjs";
+import {initNativeElectricBoltArcs} from "../projectiles/ElectricPeaProjectile.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 function cppResolvePlantEntity(self) {
@@ -155,24 +156,18 @@ function cppRankPlantfoodTargets(board) {
 }
 
 // sub_f4e48c (0xf4e48c) & sub_f4c794 (0xf4c794): initializes ElectricPeaProjectile bolt arc fields and randomized initial timer
-function cppInitElectricPeaBoltArcs(pr, props) {
+function cppInitElectricPeaBoltArcs(pr,props,board) {
   if (!pr || !props) {
     return pr;
   }
   pr.projClassName = "ElectricPeaProjectile";
   // ElectricPeaProjectile::vfunc_35 (0xf4e330): tracks m_targetsAlreadyHit (+416) and pierces through zombies without dying on impact
-  pr.pierce = true;
-  pr.diesOnImpact = false;
-  pr.electricArc = true;
-  pr._terminalBurstDone = true;
-  pr._epBoltCount = props.boltCount;
-  pr._epBoltFrequency = props.boltFrequency;
-  pr._epBoltRange = props.boltRange;
-  pr._epBoltDamage = props.boltDamage;
-  pr._epBoltPam = "POPANIM_EFFECTS_ELECTRIC_PEASHOOTER_ELECTROBALL_EFFECTS";
-  // sub_f4e48c (0xf4e48c) @ 0xf4e524: m_lastBoltTime = m_curTime - sub_14a4210(0.0f, BoltFrequency) (sub_14ceebc)
-  // PLANTPROPERTIES.json ElectricPeashooterDefault BoltFrequency / PLANTLEVELS.json electricpeashooter FloatStats
-  pr.electricArcTimer = Math.random() * props.boltFrequency;
+  // v35 calls base c9f50c -> ca065c: authored DiesOnImpact
+  // really marks removal, even though subclass returns zero.
+  pr.diesOnImpact=pr.projSpecRef?.diesOnImpact!==false;
+  pr.pierce=!pr.diesOnImpact;
+  pr._terminalBurstDone=true;
+  initNativeElectricBoltArcs(board,pr,props.boltCount,props.boltFrequency,props.boltRange,props.boltDamage);
   return pr;
 }
 
@@ -256,6 +251,7 @@ export class PlantElectricPeashooter extends PlantFramework {
         pr._pfSubCount = props.pfSubProjectileSpawnCount;
         pr._pfSubSpeedBu = props.pfSubSpeedBu;
         pr._pfSubDamage = props.pfSubDamage;
+        pr._nativeElectricSubSpec=props.subSpec;pr._nativeElectricSubAlias=props.subSpec?.projAlias??props.subSpec?.id;
 
         if (tgtEntry && tgtEntry.z) {
           // 0xf516dc..0xf51798: 2D angle atan2f(-dy, dx) with 0.001f X-delta guard and [-PI, PI] wrap
@@ -327,7 +323,7 @@ export class PlantElectricPeashooter extends PlantFramework {
     if (!pr) {
       return 0;
     }
-    return cppInitElectricPeaBoltArcs(pr, props);
+    return cppInitElectricPeaBoltArcs(pr,props,b);
   }
 
   // PlantElectricPeashooter::vfunc_40 @ 0xf5116c

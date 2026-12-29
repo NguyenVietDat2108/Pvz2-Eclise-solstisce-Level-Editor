@@ -4,9 +4,7 @@
  * RTTI Inheritance: ZombossEightiesSwapJamActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23eed68 (19 virtual slots)
  */
-import { gridItemOccupiesCell } from "../gridItems/GridItemSystem.mjs";
-import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
-import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
+import {applyNativeEightiesSwapJam} from "./NativeEightiesSwapJam.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { ZombossEightiesSwapJamActionDefinition } from "./ZombossEightiesSwapJamActionDefinition.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
@@ -31,17 +29,7 @@ export class ZombossEightiesSwapJamActionHandler extends ZombieActionHandler {
     const z=zombie??this.cppZombie(),b=board?.zombies?board:z?.m_board;
     if(!z||!b){this.cppFinish();return false;}
     this.m_zombie=z;
-    const idx=Math.max(0,Number(z.i32_488??z.zombossStageIdx??0)|0);
-    z.cppApplyStageJamAndIdleAnim?.(b,idx);
-    for(let row=0;row<5;row++){
-      const col=6;
-      const has=b.gridItems.some(g=>g&&!g.isDead&&!g._dying&&gridItemOccupiesCell(b,g,col,row)&&
-        (g.gridClass==="GridItemSpeaker"||g.classChain?.includes("GridItemSpeaker")||g.gridClass==="GridItemSpeakerZomboss"));
-      if(has)continue;
-      for(const p of [...b.plants])if(p&&p.hp>0&&p.row===row&&p.col===col&&!isGridBackedPlant(p))
-        removePlantDirect(b,p,{flags:1});
-      b.spawnGridItemChecked?.("speaker_zomboss",col,row);
-    }
+    applyNativeEightiesSwapJam(b,z);
     this.cppFinish();return true;
   }
   updateAction(){} // b40cf4 RET

@@ -6,7 +6,11 @@
  * Bound Solstice Entities: AppeasemintProjectileChildDefault
  */
 import { Projectile } from "./Projectile.mjs";
-import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
+export function nativeAppeasemintChildIgnores(pr,target){
+ // f75fdc compares target weak ObjectId to +178; all other actors
+ // go through base v35 c9f50c, including grids.
+ return (pr?.projClassName==="AppeasemintChildProjectile"||pr?.projSpecRef?.className==="AppeasemintChildProjectile")&&pr._nativeAppeaseExcluded===target;
+}
 
 export class AppeasemintChildProjectile extends Projectile {
   static binaryMetadata = Object.freeze({

@@ -141,8 +141,8 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
 
     // sub_9b9c18 (0x9b9c18) -> sub_1337020 (0x1337020) -> sub_127b810 (0x127b810):
     // Check plant group at (col, row), record indestructible flag (x23), and destroy non-indestructible plants at cell.
-    let blockedByIndestructible = false;
-    if (col !== null && row !== null && Array.isArray(board.plants)) {
+    let blockedByIndestructible = Boolean(targetSpec?.nativeIndestructible);
+    if (col !== null && row !== null && Array.isArray(board.plants) && !targetSpec?.nativeSmashHandled) {
       for (let i = board.plants.length - 1; i >= 0; i--) {
         const p = board.plants[i];
         if (!p || p.col !== col || p.row !== row) continue;

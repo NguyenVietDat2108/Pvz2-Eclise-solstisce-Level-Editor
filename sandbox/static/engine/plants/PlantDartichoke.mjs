@@ -5,6 +5,10 @@
 // Bound Solstice Entities: dartichoke
 
 import { installCppCores } from "../core/CppCores.mjs";
+import {fireNativeIndexedPlantAction} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {nativeLinearFloatRange,nativeFloatRange,nativeShuffle} from "../core/NativeRandom.mjs";
+import {rotateNativeLeafLaunch} from "./PlantHeathSeeker.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 const FULL_AMMO_AND_GLOW_LAYERS = Object.freeze([
@@ -204,7 +208,7 @@ function cppFindPriorityBucketIndex(props, z) {
   return buckets.length;
 }
 
-function cppPartitionAndShuffleTargets(props, candidates) {
+function cppPartitionAndShuffleTargets(props, candidates, board) {
   // sub_1109288 (0x1109288) -> sub_1108d50 (0x1108d50) + Fisher-Yates shuffle sub_7c7d94 (0x7c7d94) via sub_5ff2b8 (0x5ff2b8)
   const bucketsSpec = (props && props.MainTargetPriority && Array.isArray(props.MainTargetPriority.Buckets))
     ? props.MainTargetPriority.Buckets
@@ -218,15 +222,7 @@ function cppPartitionAndShuffleTargets(props, candidates) {
   const out = [];
   for (let gi = 0; gi < bucketGroups.length; gi++) {
     const grp = bucketGroups[gi];
-    for (let k = grp.length - 1; k > 0; k--) {
-      // sub_7c7d94 (0x7c7d94) -> sub_5ff2b8 (0x5ff2b8): uniform integer swap within priority bucket [0, k]
-      const swapIdx = Math.floor(Math.random() * (k + 1));
-      if (swapIdx !== k) {
-        const tmp = grp[k];
-        grp[k] = grp[swapIdx];
-        grp[swapIdx] = tmp;
-      }
-    }
+    nativeShuffle(board,grp);
     for (let m = 0; m < grp.length; m++) {
       out.push(grp[m]);
     }
@@ -244,71 +240,14 @@ function cppBindDartichokeLeafTarget(pr, target) {
   return 1;
 }
 
-function cppPromoteToDartichokeLeaf(pr, board) {
-  if (!pr) {
-    return null;
-  }
-  pr.className = "DartichokeLeaf";
-  pr.projectileClass = "DartichokeLeaf";
-  pr.projClassName = "DartichokeLeaf";
-  if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-    window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", board || null);
-  }
-  return pr;
-}
-
 function cppSpawnAngledDartichokeLeaf(self, board, p, actionIdx, slotIndex, props) {
   // sub_fa788c (0xfa788c) -> sub_1276144 (0x1276144) & sub_ca327c (0xca327c):
   // spawns projectile for actionIdx, sets heading f32_d8 = (slotIndex * ThistleUnaimedSlotDegrees) * pi / 180, updates velocity.
-  const { lawnX, lawnY, cellW, cellH, boardToPx, plantCellY, bpxY } = cppGetLayoutMetrics();
-  const act = (Array.isArray(p.actions) && p.actions[actionIdx]) || null;
-  const baseSpec = (act && act.projSpec)
-    || (actionIdx === 1 ? (p.pfProjectileSpec || p.projectileSpec) : p.projectileSpec)
-    || null;
-  if (!baseSpec || typeof board._makeProjectileFromPlant !== "function") {
-    return null;
-  }
-  const slotDeg = Number(props.ThistleUnaimedSlotDegrees ?? 15.0);
-  const headingRad = (Math.trunc(slotIndex) * slotDeg * 3.1415927) / 180.0;
-  const footX = Number(p.worldX ?? (lawnX + (p.col + 0.5) * cellW));
-  const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-  const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8.0 : 0.0);
-  const so = (act && act.SpawnOffset)
-    ? [Number(act.SpawnOffset.x ?? 35), Number(act.SpawnOffset.y ?? -32)]
-    : ((baseSpec && baseSpec.spawnOffset) || [35, -32]);
-  const sx = footX + so[0] * boardToPx;
-  const sy = footY + so[1] * bpxY;
-  const boardSpd = Number((baseSpec && baseSpec.speed) || (actionIdx >= 1 ? 1200 : 300));
-  const spdPx = boardSpd * boardToPx;
-  const vx = Math.cos(headingRad) * spdPx;
-  const vy = -Math.sin(headingRad) * spdPx;
-  const dmg = Number((baseSpec && baseSpec.baseDamage) || (actionIdx >= 1 ? 80 : 40));
-  const useSpec = Object.assign({}, baseSpec, {
-    className: "DartichokeLeaf",
-    projClassName: "DartichokeLeaf",
-    baseDamage: dmg,
-    _isPfShot: actionIdx === 1,
-  });
-  const pr = board._makeProjectileFromPlant(p, sx, sy, p.row, vx, vy, 1.0, useSpec);
-  if (!pr) {
-    return null;
-  }
-  cppPromoteToDartichokeLeaf(pr, board);
-  pr.groundY = footY;
-  pr.zHeight = Math.max(0, footY - sy);
-  pr.zHeightPx = pr.zHeight;
-  pr.dmg = dmg;
-  pr.isHomingLeaf = true;
-  pr.f32_d8 = headingRad;
-  pr.homingAngle = Math.atan2(vy, vx);
-  pr.rot = pr.homingAngle;
-  pr.homingSpeed = spdPx;
-  pr.homingBoardSpeed = boardSpd;
-  pr.maxRotationsPerSec = Number((baseSpec && baseSpec.maxRotationsPerSecond) ?? 0.1);
-  pr.maxLifetime = Number((baseSpec && baseSpec.lifetime) ?? 5.0);
-  pr.m_createTime = Number(board.time || 0);
-  pr.u8_180 = 1;
-  pr.u8_181 = 0;
+  const old=p._nativeActionIndex;
+  const pr=fireNativeIndexedPlantAction(board,p,actionIdx,nativePlantGroundPoint(board,p));
+  if(actionIdx!==1)p._nativeActionIndex=old;
+  if(!pr)return null;
+  if(actionIdx===1)rotateNativeLeafLaunch(pr,Math.trunc(slotIndex)*Math.trunc(Number(props.ThistleUnaimedSlotDegrees??15)));
   return pr;
 }
 
@@ -382,10 +321,7 @@ export class PlantDartichoke extends PlantFramework {
         const slotOff = unaimedStart + this.m_pfTargetIndex;
         this.m_pfTargetIndex += 1;
         const unaimedPr = cppSpawnAngledDartichokeLeaf(this, b, p, 1, slotOff, props);
-        if (unaimedPr && Array.isArray(b.projectiles)) {
-          cppBindDartichokeLeafTarget(unaimedPr, null);
-          b.projectiles.push(unaimedPr);
-        }
+        if(unaimedPr)cppBindDartichokeLeafTarget(unaimedPr,null);
         return unaimedPr;
       }
 
@@ -414,9 +350,9 @@ export class PlantDartichoke extends PlantFramework {
         const yMin = Number(pfOffsets[1].Min ?? -20);
         const yMax = Number(pfOffsets[1].Max ?? 10);
         // sub_14ceebc (0x14ceebc) & PLANTPROPERTIES.json DartichokeDefault PlantfoodStartOffset: uniform {Min, Max} X/Y offset
-        const offXBu = xMin + Math.random() * (xMax - xMin);
+        const offXBu = nativeLinearFloatRange(b,xMin,xMax);
         // sub_14ceebc (0x14ceebc) & PLANTPROPERTIES.json DartichokeDefault PlantfoodStartOffset: uniform {Min, Max} Y offset
-        const offYBu = yMin + Math.random() * (yMax - yMin);
+        const offYBu = nativeLinearFloatRange(b,yMin,yMax);
         pfPr.x += offXBu * boardToPx;
         pfPr.y += offYBu * bpxY;
         pfPr.groundY += offYBu * bpxY;
@@ -426,13 +362,8 @@ export class PlantDartichoke extends PlantFramework {
       const pickIdx = this.m_pfTargetIndex % pfLen;
       this.m_pfTargetIndex = (this.m_pfTargetIndex + 1) % pfLen;
       let chosenPfTarget = this.m_pfTargets[pickIdx] || null;
-      if (!cppIsTargetableDartichokeZombie(b, p, chosenPfTarget, false)) {
-        chosenPfTarget = this.m_pfTargets.find((cand) => cppIsTargetableDartichokeZombie(b, p, cand, false)) || null;
-      }
+      if (!b.zombies.includes(chosenPfTarget)) chosenPfTarget=null;
       cppBindDartichokeLeafTarget(pfPr, chosenPfTarget);
-      if (Array.isArray(b.projectiles)) {
-        b.projectiles.push(pfPr);
-      }
       return pfPr;
     }
 
@@ -447,7 +378,7 @@ export class PlantDartichoke extends PlantFramework {
     // Normal attack path (0xfa7644..0xfa77a8): rolls sub_14a4210(0.0f, 1.0f) < DartichokeNormalBoostChance (+0x1d4 = 0.3)
     const boostChance = Number(props.DartichokeNormalBoostChance ?? 0.3);
     // sub_14a4210 (0x14a4210) @ 0xfa7650 & PLANTPROPERTIES.json DartichokeDefault DartichokeNormalBoostChance
-    const isCritical = Math.random() < boostChance;
+    const isCritical = nativeFloatRange(b,0,1) < boostChance;
     const useActionIdx = (isCritical && Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) ? 2 : 0;
 
     if (this.u8_10 === 0 || !cppIsTargetableDartichokeZombie(b, p, this.m_lockedTarget, true)) {
@@ -466,10 +397,6 @@ export class PlantDartichoke extends PlantFramework {
       return null;
     }
     cppBindDartichokeLeafTarget(normPr, this.m_lockedTarget);
-    if (Array.isArray(b.projectiles)) {
-      b.projectiles.push(normPr);
-    }
-
     this.m_currentAmmo = Math.max(0, Math.trunc(this.m_currentAmmo) - 1);
     this.onPlantPlaced(b, props, prof);
     this.onPlantStateReset();
@@ -594,7 +521,7 @@ export class PlantDartichoke extends PlantFramework {
       ? b.zombies.filter((z) => cppIsTargetableDartichokeZombie(b, p, z, false, minBoardX))
       : [];
 
-    this.m_pfTargets = cppPartitionAndShuffleTargets(props, frontTargets);
+    this.m_pfTargets = cppPartitionAndShuffleTargets(props, frontTargets,b);
     this.m_pfTargetIndex = 0;
     this.m_pfShotIndex = 0;
     this.m_isReloading = false;

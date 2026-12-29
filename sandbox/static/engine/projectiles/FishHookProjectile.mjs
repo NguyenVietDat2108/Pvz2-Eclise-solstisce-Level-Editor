@@ -1,3 +1,4 @@
+import {setNativePlantCollisionPassThrough} from "../plants/NativePlantCollisionByte.mjs";
 /**
  * FishHookProjectile.mjs
  * Pure ES6 implementation of libPVZ2.so FishHookProjectile.
@@ -258,6 +259,7 @@ export class FishHookProjectile extends Projectile {
       if (!p) continue;
       const alive = !p.isDead && !(typeof p.hp === "number" && p.hp <= 0) && (!b || !Array.isArray(b.plants) || b.plants.includes(p));
       if (alive) {
+        setNativePlantCollisionPassThrough(p,false);
         p.m_isHooked = false;
         p._isHookedByFisherman = false;
         res = 1;
@@ -418,6 +420,7 @@ export class FishHookProjectile extends Projectile {
       for (let i = 0; i < this.m_hookedPlants.length; i++) {
         const p = this.m_hookedPlants[i];
         if (p) {
+          setNativePlantCollisionPassThrough(p,true);
           p.m_isHooked = true;
           p._isHookedByFisherman = true;
         }

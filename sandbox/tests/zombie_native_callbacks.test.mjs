@@ -35,7 +35,7 @@ const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
 
 
 
-const { LAWN_X, CELL_W } = globalThis.PvZ2ApkShared;
+const { LAWN_X, CELL_W, CELL_H } = globalThis.PvZ2ApkShared;
 const xAt = col => LAWN_X + (col + 0.5) * CELL_W;
 const ZOMBIES = {
   "native_speed_basic":["ZombieBasic","Zombie","BoardEntity"],
@@ -53,6 +53,9 @@ const ZOMBIES = {
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_beach_boss":["ZombieZombossMech_Beach","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
+  "native_orbital_boss":["ZombieGeneralZmech","ZombieGeneralBase","ZombieWithActions","Zombie","BoardEntity"],
+  "native_egypt_boss":["ZombieZombossMech_Egypt","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
+  "native_future_boss":["ZombieZombossMech_Future","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_dark_boss":["ZombieZombossMech_Dark","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_dino_boss":["ZombieZombossMech_Dino","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_eighties_boss":["ZombieZombossMech_Eighties","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
@@ -980,6 +983,18 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": Eighties SwapJam use
  assert.deepEqual(applied,["jam_rap"]);assert.equal(b.gridItems.length,5);
  assert.ok(b.gridItems.includes(g));assert.ok(b.gridItems.includes(g2));
  assert.equal(b.plants[0].id,"keep");assert.equal(b._nativePlantRemovalEvents.at(-1).flags,1);
+ const smoke=z._nativeEightiesTransformSmoke;assert.equal(smoke.pam,"POPANIM_EFFECTS_ZOMBOSS_TRANSFORM_EFFECT");
+ assert.equal(smoke.clip,"zomboss_transform");assert.equal(smoke.nativeAttachedKey,"smoke");
+ assert.equal(smoke.follow.entity,z);assert.ok(Math.abs(smoke.follow.dx-86*CELL_W/64)<1e-6);
+ assert.ok(Math.abs(smoke.follow.dy+248*CELL_H/76)<1e-6);assert.equal(smoke.dur,49/30);
+ // Unforced intro idle applies no transform smoke. A forced phase swap
+ // replaces the existing keyed attachment and repairs missing speakers.
+ z.onIntroAnimDone(b);assert.equal(z._nativeEightiesTransformSmoke,smoke);
+ const lost=b.gridItems.find(s=>s.row===1);b.gridItems.splice(b.gridItems.indexOf(lost),1);
+ z.zombossStageIdx=4;z.m_zombossState=21;z.selectZombossPhaseAction(21,b);
+ assert.equal(b.gridItems.length,5);assert.ok(!b.splats.includes(smoke));assert.notEqual(z._nativeEightiesTransformSmoke,smoke);
+ assert.equal(applied.at(-1),"jam_punk");assert.equal(b.splats.filter(e=>e.nativeAttachedKey==="smoke").length,1);
+ z.unregisterFromBoardManager(b);assert.equal(b.splats.filter(e=>e.nativeAttachedKey==="smoke").length,0);
 });
 
 for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Zomboss Walk favors occupied adjacent cell, traverses authored curve4 and squashes footprint",()=>{
@@ -1014,4 +1029,149 @@ for(const cpp of [false,true])for(const id of ["native_dark_boss","native_dino_b
  const dur=h.m_walkDuration;
  z.f32_508=10+dur/2;z.cppCall(208);assert.ok(Math.abs(z.visualRow-3)<1e-5);assert.equal(z.cppState(),17);
  z.f32_508=10+dur+.01;z.cppCall(208);assert.equal(z.visualRow,4);assert.equal(z.cppState(),16);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native mutator materializes grid challenge sheets, applies real maps and gates bonus by perk state",()=>{
+ const b=boardFor(cpp);b._nativeLibcRand31=()=>0;
+ const map=(pairs)=>{const a=Array.from({length:5},()=>Array(9).fill(0));for(const [r,c,v] of pairs)a[r][c]=v;return a;};
+ const obj=(alias,objclass,objdata)=>({aliases:[alias],objclass,objdata});
+ const ref=a=>"RTID("+a+"@CurrentLevel)";
+ const ld=obj("level","LevelDefinition",{LevelMutator:ref("mutator"),Modules:[ref("challenge"),ref("perk")]});
+ const mut=obj("mutator","LevelMutatorModuleProperties",{MutatorTables:[ref("tab1"),ref("tab2"),ref("tab3"),ref("tab4")]});
+ const tab=(alias,row)=>obj(alias,"LevelMutatorTableProps",{Tables:[{Level:0,...row}]});
+ const gridItem={Grid:"item-map",Type:"griditems",Subtype:"gravestone"};
+ const state={meta:{name:"native-mutator-case"},seedBank:{mode:"chooser"},lawn:{gridItems:[{id:"occupied",row:0,col:1}],mold:map([[4,8,1]])},challenges:{},waveConfig:{},waves:[],nativeMutatorContext:{level:0,version:0,perkProgress:2,perkLimit:3,boardGridMaps:{"item-map":{Values:map([[0,1,1],[2,3,-1]])},"mold-map":{Values:map([[1,4,1]])}}},source:{objects:[ld,mut,
+   obj("challenge","StarChallengeModuleProperties",{Challenges:[[ref("old")]],ChallengesAlwaysAvailable:false}),obj("perk","PerkHandlerModuleProperties",{}),obj("main","DemoMainChallengeProps",{}),obj("bonus","DemoBonusChallengeProps",{}),
+   tab("tab1",{GridMaps:[gridItem],ModuleType:"mainchallenge",Modules:[ref("main")]}),
+   tab("tab2",{GridMaps:[{Grid:"mold-map",Type:"mold"}]}),
+   tab("tab3",{GridMaps:[{Grid:"missing-map",Type:"mold"}]}),
+   tab("tab4",{ModuleType:"bonuschallenge",Modules:[ref("bonus")]})
+ ]}};
+ const sim=b._h1_buildSimStateView(state),g=sim.nativeMutatorChallenges;
+ assert.equal(g.main.ref,ref("challenge"));assert.equal(g.main.objdata.ChallengesAlwaysAvailable,true);
+ assert.deepEqual(g.main.objdata.Challenges[0],[ref("old"),ref("__NativeMutatorGrid_0"),ref("main"),ref("__NativeMutatorGrid_1"),ref("__NativeMutatorGrid_2")]);
+ assert.equal(g.main.children[0].record.objclass,"GridItemPlacementModuleProps");
+ assert.equal(g.main.children[0].record.objdata.Locations,"RTID(item-map@BoardGridMaps)");
+ assert.equal(g.bonus.objclass,"BonusChallengeModuleProperties");assert.deepEqual(g.bonus.objdata.Challenges[0],[ref("bonus")]);
+ assert.deepEqual(g.diagnostics,[{kind:"missing-board-grid-map",alias:"missing-map"}]);
+ assert.deepEqual(sim.lawn.gridItems.map(x=>[x.id,x.row,x.col]),[["occupied",0,1],["gravestone",2,3]]);
+ assert.equal(sim.lawn.mold[1][4],1);assert.equal(sim.lawn.mold[4][8],1);assert.equal(sim.lawn.hasMoldChallenge,true);
+ assert.equal(state.lawn.gridItems.length,1);assert.equal(state.lawn.mold[1][4],0);
+ state.nativeMutatorContext.perkProgress=3;
+ assert.equal(b._h1_buildSimStateView(state).nativeMutatorChallenges.bonus,null);
+ // The active progression property sheet's last threshold is authoritative,
+ // not the maximum of rewards (RiftSandboxProgressionKey is nonmonotonic).
+ delete state.nativeMutatorContext.perkLimit;
+ state.nativeMutatorContext.perkProgression={objclass:"PerkProgressionProperties",objdata:{PerkProgressionRewards:[{Perk:"early",Level:1,Threshold:99},{Perk:"last",Level:2,Threshold:4}]}};
+ assert.ok(b._h1_buildSimStateView(state).nativeMutatorChallenges.bonus);
+ state.nativeMutatorContext.perkProgress=4;
+ assert.equal(b._h1_buildSimStateView(state).nativeMutatorChallenges.bonus,null);
+ state.nativeMutatorContext.perkProgression=null;
+ assert.equal(b._h1_buildSimStateView(state).nativeMutatorChallenges.bonus,null);
+});
+
+const {pickNativeZombossRocketTargets,advanceNativeBossRocket}=await import("../static/engine/zombieActions/NativeZombossRocket.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Zomboss rocket chooses weighted categories and deflects whole protected PlantGroup after staged launch",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_dino_boss",2,xAt(6));
+ z.m_zombossState=z.m_cppState=21;
+ const mk=count=>({fps:10,start:0,end:count-1,count,events:[]});
+ b._getPam=()=>({fps:10,frames:Array.from({length:20},()=>[]),clips:{rocket_buildup:mk(6),rocket_launch:mk(8)}});
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ const fields={FireMinColumn:1,FireMaxColumn:1,FireRowRange:0,FireTargetPlantWeight:3,FireTargetEmptyWeight:0,FireRocketCount:{Min:2,Max:2},FireRocketHitTime:.75,FireRocketSpeed:500};
+ const def={objclass:"ZombossFireActionDefinition",getField:k=>fields[k]};
+ const p={id:"test",col:1,row:1,hp:10000},q={id:"test",col:2,row:2,hp:10000},pf={id:"test",col:2,row:2,hp:100,pfTimer:10};
+ b.plants=[p,q,pf,{id:"outside",col:3,row:1,hp:10000}];
+ const impacts=[];z.onZombossPhaseTransitionStart=(r)=>impacts.push(r);
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ const h=z._b06ActiveHandler;assert.deepEqual(h.targets,[{col:1,row:1},{col:2,row:2}]);assert.equal(draws,3);
+ assert.equal(b.bossRockets?.length??0,0);
+ b._h3_stepZombieActions(z,h.startDuration/h.rate);assert.equal(h.phase,1);assert.equal(b.bossRockets?.length??0,0);
+ b._h3_stepZombieActions(z,h.launchDuration/h.rate);assert.equal(b.bossRockets.length,2);assert.equal(z._b06ActiveHandler,null);
+ assert.equal(z._nativeBossReticles.length,2);
+ assert.equal(advanceNativeBossRocket(b,b.bossRockets[0],.74),false);assert.equal(impacts.length,0);assert.equal(p.hp,10000);
+ assert.equal(advanceNativeBossRocket(b,b.bossRockets[0],.01),true);assert.ok(p.hp<=0||!b.plants.includes(p));assert.equal(impacts.length,1);
+ assert.equal(advanceNativeBossRocket(b,b.bossRockets[1],.75),true);assert.equal(q.hp,10000);assert.equal(pf.hp,100);assert.equal(impacts.length,1);
+ assert.equal(z._nativeBossReticles.length,0);
+ // Native still advances the pre-count RNG when every category is empty.
+ const before=draws;const none={...fields,FireTargetPlantWeight:0};assert.deepEqual(pickNativeZombossRocketTargets(b,z,none),{category:null,targets:[]});assert.equal(draws,before+1);
+});
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Zomboss rail rocket leaves one safe empty square within contiguous rail",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_dino_boss",2,xAt(6));
+ b.railMask[4]=[true,true,true,true,false];
+ b.gridItems=[{gridClass:"GridItemRailcart",classChain:["GridItemRailcart"],id:"cart",col:4,row:1,hp:100}];
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ const result=pickNativeZombossRocketTargets(b,z,{FireMinColumn:4,FireMaxColumn:0,FireRowRange:3,FireTargetRailsWeight:1});
+ // chosen rail row0; row1 cart always hit, row0 spared by zero RNG.
+ assert.equal(result.category,"rails");assert.deepEqual(result.targets,[{col:4,row:1},{col:4,row:2},{col:4,row:3}]);assert.equal(draws,3);
+});
+
+const {stepSplats}=await import("../static/engine/anim/EffectsSystem.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Egyptian rocket native bone constructor and ignored-mold candidate shuffle",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_egypt_boss",2,xAt(6));
+ const props={BoneProjectileType:"RTID(TestBone@ProjectileTypes)",NumRocketGravestones:2};
+ z.cppProps=()=>props;
+ const spec={projAlias:"TestBone",className:"TombraiserProjectile",baseDamage:0,scaleMin:1,scaleMax:1,collisionRect:{mX:-10,mY:-10,mWidth:20,mHeight:20},collisionFlags:["ground"],damageFlags:["lobbed"],_nativePropertySheet:true};
+ b._h2_buildProjectileSpec=a=>a==="TestBone"?spec:null;
+ b.mold=Array.from({length:5},()=>Array(9).fill(0));b.mold[3][5]=1;
+ let draws=0,shuffle=0;b._nativeRandomUint32=()=>{draws++;return 0;};b._nativeShuffleUint32=()=>{shuffle++;return 0;};
+ z.onZombossPhaseTransitionStart({col:4,row:2,nativeSmashHandled:true},b);
+ assert.equal(b.projectiles.length,2);assert.equal(draws,32);assert.equal(shuffle,7);
+ assert.deepEqual(b.projectiles.map(p=>[p.tombTargetCol,p.tombTargetRow]),[[5,3],[5,2]]);
+ const pr=b.projectiles[0];assert.equal(pr.boardX,488);assert.equal(pr.boardY,374);assert.equal(pr.boardZ,0);
+ assert.equal(pr.projAlias,"TestBone");assert.equal(pr.flightTime,1.5);assert.ok(pr.vzBoard>0);assert.ok(pr.azBoard<0);
+});
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Future linked PF immediately cancels all same group reticles before launch and fades native crosshair",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_future_boss",2,xAt(6));
+ z.m_zombossState=z.m_cppState=21;z.cppProps=()=>({CrosshairPopAnim:"TEST_CROSSHAIR",CrosshairAnimation:"reticle",RocketAnimation:"rocket"});
+ const mk=count=>({fps:10,start:0,end:count-1,count,events:[]});
+ b._getPam=()=>({fps:10,frames:Array.from({length:30},()=>[]),clips:{missile_start:mk(6),rocket_launch:mk(8),reticle:mk(3),rocket:mk(3)}});
+ const tile=(col,row,group)=>({id:"tile",gridClass:"GridItemPowerTile",classChain:["GridItemPowerTile"],tileClass:group,col,row,hp:100});
+ b.gridItems=[tile(1,1,"alpha"),tile(2,2,"alpha"),tile(3,2,"beta")];
+ b._nativeRandomUint32=()=>0;const def={objclass:"ZombossFireActionDefinition",getField:k=>({FireMinColumn:0,FireMaxColumn:5,FireRowRange:3,FireTargetTilesWeight:1,FireRocketCount:{Min:3,Max:3},FireRocketHitTime:1,FireRocketSpeed:500})[k]};
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ const h=z._b06ActiveHandler;assert.equal(z._nativeBossReticles.length,3);
+ const r=z._nativeBossReticles.find(r=>r.col===1),ret=r.reticleEffect,base=ret._nativeCrosshair.baseScale;
+ ret.waitAtlasReady=false;assert.equal(ret.alpha,0);assert.ok(Math.abs(ret.scale/base-1.7)<1e-6);
+ const p={id:"test",col:1,row:1,hp:100};b.plants=[p];
+ b._activateSinglePlantPFNativeBody=q=>{q.pfTimer=2;};
+ b._activateSinglePlantPF(p,false);
+ assert.equal(z._nativeBossReticles.length,1);assert.equal(z._nativeBossReticles[0].col,3);
+ assert.equal(ret._nativeCrosshair.phase,"fade");assert.equal(ret._nativeCrosshair.duration,Math.fround(.618));
+ assert.ok(ret.alpha===1&&ret.scale===base);
+ stepSplats(b,.3);assert.ok(ret.alpha<1&&ret.alpha>0&&ret.scale>base);assert.ok(b.splats.includes(ret));
+ stepSplats(b,.4);assert.ok(!b.splats.includes(ret));
+ b._h3_stepZombieActions(z,h.startDuration/h.rate);b._h3_stepZombieActions(z,h.launchDuration/h.rate);
+ assert.equal(b.bossRockets.length,1);assert.equal(b.bossRockets[0].col,3);
+ // Native Future v15 invalidates just the registered tile, no damage
+ // or substring-based destruction. Removal callback fires once.
+ const first=b.gridItems[0],other=tile(1,1,"gamma"),fake={id:"powertile_fake",col:1,row:1,hp:1};
+ let removed=0;first.onRemovedFromBoardForGameObject=()=>removed++;
+ b.gridItems.push(other,fake);
+ z.onZombossPhaseTransitionStart({col:1,row:1,nativeSmashHandled:true},b);
+ assert.equal(removed,1);assert.ok(!b.gridItems.includes(first));assert.ok(b.gridItems.includes(other)&&b.gridItems.includes(fake));
+});
+
+const {stepNativeOrbitalFlames,nativeOrbitalFlameAt}=await import("../static/engine/zombieActions/NativeZombossRocket.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native OrbitalStrike rejects prior impact targets then launches from single authored clip and blocks planted cell",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_orbital_boss",2,xAt(6));
+ z.isGeneralActor=true;z.actionPhase="Attacking";z.m_cppState=17;
+ z.cppProps=()=>({CraterLifetime:5,CrosshairPopAnim:"test_crosshair",CrosshairAnimation:"reticle",RocketAnimation:"rocket",RocketExplosionAnimation:"impact"});
+ const mk=count=>({fps:10,start:0,end:count-1,count,events:[]});
+ b._getPam=()=>({fps:10,frames:Array.from({length:30},()=>[]),clips:{orbital_strike:mk(11),reticle:mk(3),rocket:mk(3),impact:mk(4),animation2:mk(5),animation3:mk(5)}});
+ const p={id:"test",col:1,row:1,hp:10000},q={id:"test",col:2,row:2,hp:10000};
+ b.plants=[p,q];z._nativeOrbitalImpactHistory=[{col:1,row:1}];
+ b._nativeRandomUint32=()=>0;
+ const def={objclass:"ZombieOrbitalStrikeActionDefinition",getField:k=>({FireMinColumn:0,FireMaxColumn:5,FireRowRange:3,FireTargetPlantWeight:1,FireRocketCount:{Min:1,Max:1},NoRepeatTargets:true,FireRocketHitTime:.75,FireRocketSpeed:500})[k]};
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ const h=z._b06ActiveHandler;assert.deepEqual(h.targets,[{col:2,row:2}]);assert.deepEqual(z._nativeOrbitalImpactHistory,[]);assert.equal(h.startClip,"");assert.equal(h.launchClip,"orbital_strike");
+ b._h3_stepZombieActions(z,h.launchDuration/h.rate/2);assert.equal(b.bossRockets?.length??0,0);
+ b._h3_stepZombieActions(z,h.launchDuration/h.rate/2);assert.equal(b.bossRockets.length,1);assert.equal(b.bossRockets[0].orbital,true);
+ assert.equal(advanceNativeBossRocket(b,b.bossRockets[0],.75),true);assert.ok(q.hp<=0||!b.plants.includes(q));assert.equal(p.hp,10000);
+ assert.deepEqual(z._nativeOrbitalImpactHistory,[{col:2,row:2}]);
+ const flame=nativeOrbitalFlameAt(b,2,2);assert.equal(flame.remaining,5);assert.equal(flame.visual.pam,"POPANIM_EFFECTS_SCORCHED_EARTH_TILE");assert.equal(flame.visual.clip,"animation2");
+ const origGet=b.plantMap.get.bind(b.plantMap);let lookedUp=false;b.plantMap.get=x=>{lookedUp=true;return origGet(x);};
+ assert.equal(b.canPlacePlant("anything",2,2),false);assert.equal(lookedUp,false);
+ const entered={id:"test",col:2,row:2,hp:10000};b.plants.push(entered);
+ stepNativeOrbitalFlames(b,.1);assert.equal(entered.hp,9500);
+ stepNativeOrbitalFlames(b,5);assert.equal(nativeOrbitalFlameAt(b,2,2),null);assert.equal(flame.visual.clip,"animation3");
 });

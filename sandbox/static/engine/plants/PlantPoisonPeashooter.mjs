@@ -7,6 +7,8 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {spawnNativeProjectileFromSheet} from "../projectiles/NativeProjectileSpawn.mjs";
 
 // sub_f6ed44 (0xf6ed44) / sub_6204b8 (0x6204b8): resolve PoisonPeashooterProps from plant property sheet
 function cppResolvePoisonPeashooterContext(fw, board, profArg) {
@@ -62,132 +64,37 @@ function cppFireFallbackPlantWeapon(fw, board, weaponIndex = 0) {
   return 0;
 }
 
-// sub_f6ee8c (0xf6ee8c): spawn PlantPoisonPeashooterProjectile (sub_f6f74c / 0xf6f74c) from Actions[0] (PoisonPeaDefault)
-function cppSpawnPoisonPeaProjectile(fw, board) {
-  const { p, prof, tierProps } = cppResolvePoisonPeashooterContext(fw, board, null);
-  if (!board || !p || typeof board._makeProjectileFromPlant !== "function") return 0;
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-  const lawnX = shared ? Number(shared.LAWN_X || 260) : 260;
-  const lawnY = shared ? Number(shared.LAWN_Y || 118) : 118;
-  const cellW = shared ? Number(shared.CELL_W || 81.92) : 81.92;
-  const cellH = shared ? Number(shared.CELL_H || 97.28) : 97.28;
-  const plantCellY = shared ? Number(shared.PLANT_CELL_Y || 0.78) : 0.78;
-  const boardToPx = shared ? Number(shared.BOARD_TO_PX || (cellW / 64.0)) : (cellW / 64.0);
-  const bpxY = cellH / 76.0;
-
-  const effRowPos = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-  const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-  const footY = lawnY + (effRowPos + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-
-  const act0 = (p.actions && p.actions[0]) || (prof && prof.actions && prof.actions[0]) || {};
-  const baseSpec = act0.projSpec || p.projectileSpec || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("PoisonPeaDefault") : null);
-  // PLANTPROPERTIES.json PoisonPeashooterDefault Actions[0]: SpawnOffset {x: 65, y: -32}, PROJECTILETYPES.json PoisonPeaDefault: BaseDamage 10, InitialVelocity 320, ProjectileLaunchSound "Play_Throw"
-  const so = act0.SpawnOffset
-    ? [Number(act0.SpawnOffset.x ?? 65), Number(act0.SpawnOffset.y ?? -32)]
-    : ((baseSpec && baseSpec.spawnOffset) || [65, -32]);
-  const plantScale = Number(p.baseScale || 1.0);
-  const sx = footX + so[0] * plantScale * boardToPx;
-  const sy = footY + so[1] * plantScale * bpxY;
-
-  // sub_f6ee8c (0xf6efb4..0xf6efdc): Action[0].Damage (+0x2c) / BaseDamage, MaxStacks (+0x1c4), PoisonDPSPerStack (+0x1c8), SpeedPercentDecreasePerStack (+0x1cc), PoisonAndSlowDuration (+0x1d0), VelocityOverride (+0x34)
-  const actDamage = Number(act0.Damage ?? 0);
-  const baseDamage = actDamage > 0 ? actDamage : Number((baseSpec && baseSpec.baseDamage) ?? 10);
-  const velOverride = Number(act0.VelocityOverride ?? 0);
-  const speedBu = velOverride !== 0 ? velOverride : Number((baseSpec && baseSpec.speed) ?? 320);
-  const vx = speedBu * boardToPx;
-
-  const pr = board._makeProjectileFromPlant(p, sx, sy, p.row, vx, 0, 1.0, baseSpec);
-  if (pr) {
-    pr.dmg = baseDamage;
-    pr.projClassName = "PlantPoisonPeashooterProjectile";
-    pr.projObjClass = "PoisonPeashooterProjectileProps";
-    pr.maxPoisonStacks = Number(tierProps.MaxStacks ?? 5);
-    pr.poisonDpsPerStack = Number(tierProps.PoisonDPSPerStack ?? 50);
-    pr.speedPercentDecreasePerStack = Number(tierProps.SpeedPercentDecreasePerStack ?? 10);
-    pr.poisonAndSlowDuration = Number(tierProps.PoisonAndSlowDuration ?? 5);
-    if (Array.isArray(board.projectiles)) {
-      board.projectiles.push(pr);
-    }
-  }
-  const launchSfx = String((baseSpec && baseSpec.launchSound) || act0.ProjectileLaunchSound || "Play_Throw");
-  if (launchSfx && typeof board._playSfx === "function") {
-    board._playSfx(launchSfx);
+// f6ee8c and f6eb2c use framework v27 with explicit scale1, then
+// native BoardSpawn aa e5b4. Normal sets action damage at +ec and copies
+// source MaxStacks/DPS/Slow/Duration; PF copies its own 40-byte vector.
+function cppSpawnPoisonShot(fw,board,profArg,pf){
+  const {p,prof,tierProps}=cppResolvePoisonPeashooterContext(fw,board,profArg);
+  if(!p||!board)return 0;
+  const index=pf?1:0,action=p.actions?.[index]??prof?.actions?.[index];
+  const spec=action?.projSpec;
+  if(!action||!spec){(board._nativeInvalidShotQueries??=new Set()).add("poison-launch:"+index);return 0;}
+  const at=nativePlantGroundPoint(board,p),off=action.SpawnOffset??{};
+  const f=Math.fround, alias=spec.projAlias??spec.id;
+  const amount=Math.trunc(Number(action.Damage??0));
+  const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(at.x+f(Number(off.x??0))),y:f(at.y),z:f(-Number(off.y??0))},p,{
+    spec,amount:!pf&&amount!==0?amount:undefined,velocityMagnitude:action.XVelocityOverride??action.VelocityOverride??0});
+  if(!pr)return 0;
+  pr._nativePoisonPayload=pf?{
+    dps:Number(tierProps.PlantfoodPoisonDPS),slow:Number(tierProps.PlantfoodSpeedPercentDecrease),duration:Number(tierProps.PlantfoodPoisonAndSlowDuration),
+    knockbackDistance:Number(tierProps.PlantfoodKnockBackDistance),knockbackTime:Number(tierProps.PlantfoodKnockBackTime),knockbackHeight:Number(tierProps.PlantfoodKnockBackHeight)
+  }:{max:Number(tierProps.MaxStacks),dps:Number(tierProps.PoisonDPSPerStack),slow:Number(tierProps.SpeedPercentDecreasePerStack),duration:Number(tierProps.PoisonAndSlowDuration)};
+  if(pf){
+    pr.projFields={...(spec.obb?.objdata??{}),ClassName:"PlantPoisonPeashooterPlantFoodProjectile",DiesOnImpact:false,
+      PoisonDPS:pr._nativePoisonPayload.dps,SpeedPercentDecrease:pr._nativePoisonPayload.slow,PoisonAndSlowDuration:pr._nativePoisonPayload.duration,
+      GridItemLifetime:Number(tierProps.GridItemLifetime),GridItemPoisonAndSlowDuration:Number(tierProps.GridItemPoisonAndSlowDuration),
+      GridItemSpeedPercentDebuff:Number(tierProps.GridItemSpeedPercentDebuff),GridItemPoisonDPS:Number(tierProps.GridItemPoisonDPS)};
+    pr._h4Hydrated=true;
+    pr.pierce=true;pr.diesOnImpact=false;
   }
   return 0;
 }
-
-// sub_f6eb2c (0xf6eb2c): spawn PlantPoisonPeashooterPlantFoodProjectile (sub_f70740 / 0xf70740) from Actions[1] (PoisonPeaPlantfoodDefault)
-function cppSpawnPoisonPeaPlantFoodProjectile(fw, board, profArg) {
-  const { p, prof, tierProps } = cppResolvePoisonPeashooterContext(fw, board, profArg);
-  if (!board || !p || typeof board._makeProjectileFromPlant !== "function") return 0;
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-  const lawnX = shared ? Number(shared.LAWN_X || 260) : 260;
-  const lawnY = shared ? Number(shared.LAWN_Y || 118) : 118;
-  const cellW = shared ? Number(shared.CELL_W || 81.92) : 81.92;
-  const cellH = shared ? Number(shared.CELL_H || 97.28) : 97.28;
-  const plantCellY = shared ? Number(shared.PLANT_CELL_Y || 0.78) : 0.78;
-  const boardToPx = shared ? Number(shared.BOARD_TO_PX || (cellW / 64.0)) : (cellW / 64.0);
-  const bpxY = cellH / 76.0;
-
-  const effRowPos = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-  const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-  const footY = lawnY + (effRowPos + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-
-  const act1 = (p.actions && p.actions[1]) || (prof && prof.actions && prof.actions[1]) || {};
-  const pfSpec = act1.projSpec || p.pfProjectileSpec || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("PoisonPeaPlantfoodDefault") : p.projectileSpec);
-  // PLANTPROPERTIES.json PoisonPeashooterDefault Actions[1]: SpawnOffset {x: 80, y: -43}, PROJECTILETYPES.json PoisonPeaPlantfoodDefault: InitialVelocity 320, DiesOnImpact false
-  const so = act1.SpawnOffset
-    ? [Number(act1.SpawnOffset.x ?? 80), Number(act1.SpawnOffset.y ?? -43)]
-    : ((pfSpec && pfSpec.spawnOffset) || [80, -43]);
-  const plantScale = Number(p.baseScale || 1.0);
-  const sx = footX + so[0] * plantScale * boardToPx;
-  const sy = footY + so[1] * plantScale * bpxY;
-
-  const velOverride = Number(act1.VelocityOverride ?? 0);
-  const speedBu = velOverride !== 0 ? velOverride : Number((pfSpec && pfSpec.speed) ?? 320);
-  const vx = speedBu * boardToPx;
-
-  // sub_f6eb2c (0xf6ec7c..0xf6ec88): copies 40 bytes from PoisonPeashooterProps (+468..+507) into PlantPoisonPeashooterPlantFoodProjectile (+376..+415)
-  const pfPoisonDps = Number(tierProps.PlantfoodPoisonDPS ?? 50);
-  const pfSpeedDec = Number(tierProps.PlantfoodSpeedPercentDecrease ?? 20);
-  const pfDuration = Number(tierProps.PlantfoodPoisonAndSlowDuration ?? 5);
-  const pfKbDist = Number(tierProps.PlantfoodKnockBackDistance ?? 20);
-  const pfKbTime = Number(tierProps.PlantfoodKnockBackTime ?? 2);
-  const pfKbHeight = Number(tierProps.PlantfoodKnockBackHeight ?? 50);
-  const gridLifetime = Number(tierProps.GridItemLifetime ?? 10);
-  const gridDuration = Number(tierProps.GridItemPoisonAndSlowDuration ?? 5);
-  const gridSpeedDec = Number(tierProps.GridItemSpeedPercentDebuff ?? 20);
-  const gridPoisonDps = Number(tierProps.GridItemPoisonDPS ?? 50);
-
-  const customPfSpec = pfSpec ? Object.assign({}, pfSpec, { pierces: true, _isPfShot: true }) : null;
-  const pr = board._makeProjectileFromPlant(p, sx, sy, p.row, vx, 0, 1.0, customPfSpec);
-  if (pr) {
-    pr.dmg = Number((pfSpec && pfSpec.baseDamage) ?? 0);
-    pr.pierce = true;
-    pr.diesOnImpact = false;
-    pr.projClassName = "PlantPoisonPeashooterPlantFoodProjectile";
-    pr.projObjClass = "PoisonPeashooterPlantFoodProjectileProps";
-    pr.projFields = Object.assign({}, pr.projFields || {}, {
-      ClassName: "PlantPoisonPeashooterPlantFoodProjectile",
-      DiesOnImpact: false,
-      PoisonDPS: pfPoisonDps,
-      SpeedPercentDecrease: pfSpeedDec,
-      PoisonAndSlowDuration: pfDuration,
-      KnockBackDistance: pfKbDist,
-      KnockBackTime: pfKbTime,
-      KnockBackHeight: pfKbHeight,
-      GridItemLifetime: gridLifetime,
-      GridItemPoisonAndSlowDuration: gridDuration,
-      GridItemSpeedPercentDebuff: gridSpeedDec,
-      GridItemPoisonDPS: gridPoisonDps,
-    });
-    pr._h4Hydrated = true;
-    if (Array.isArray(board.projectiles)) {
-      board.projectiles.push(pr);
-    }
-  }
-  return 0;
-}
+function cppSpawnPoisonPeaProjectile(fw,board){return cppSpawnPoisonShot(fw,board,null,false);}
+function cppSpawnPoisonPeaPlantFoodProjectile(fw,board,profArg){return cppSpawnPoisonShot(fw,board,profArg,true);}
 
 export class PlantPoisonPeashooter extends PlantFramework {
   static binaryMetadata = Object.freeze({

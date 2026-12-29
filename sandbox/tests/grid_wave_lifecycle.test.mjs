@@ -294,3 +294,13 @@ for (const cpp of [false,true]) {
    }
  });
 }
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': stock Whack ignores Snowie carrier field; malformed Snowie loop warns without invented loot',()=>{
+ for(const cls of ['SpawnWhackAZombiesProps','SpawnWhackAZombiesProperties']){
+  const b=createBoard(cpp);b.isWhackAZombie=true;b.spawnGridItem(puddleId,3,1);
+  const warnings=[],saved=console.warn;console.warn=(...a)=>warnings.push(a.join(' '));
+  try{b._executeWaveEvent({objclass:cls,objdata:{Zombies:[{Type:zombieId,Row:1}],GroupSize:1,SunCarrierCount:1}});}finally{console.warn=saved;}
+  assert.equal(b.zombies.length,1);assert.equal(b.zombies[0].dropSun,0);
+  assert.equal(warnings.some(w=>w.includes('nonterminating selection loop')),cls==='SpawnWhackAZombiesProperties');
+ }
+});

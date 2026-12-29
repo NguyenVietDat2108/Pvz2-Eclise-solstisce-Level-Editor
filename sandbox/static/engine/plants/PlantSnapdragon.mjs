@@ -1,3 +1,4 @@
+import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 // PlantSnapdragon.mjs
 // Pure ES6 implementation of libPVZ2.so PlantSnapdragon.
 // RTTI Inheritance: PlantSnapdragon -> PlantFramework -> Sexy::RtObject
@@ -486,6 +487,11 @@ export class PlantSnapdragon extends PlantFramework {
     if (typeof b._playSfx === "function") {
       b._playSfx("Play_SnapDragon_PF", p.col);
     }
+    // Global Plant command handler 1279c40 forwards play_sound.
+    // Own this PF playback in simulation; draw cadence must not drop
+    // the authored sound commands at large speed/delta.
+    p._nativeSnapPfSamples={};
+    advanceNativeRigSamples(b,p,pam,"plantfood",0,p._nativeSnapPfSamples);
 
     const pfLbProps = cppLookupLinearBurstPowerProps(prof, props, isCold, 1);
     cppAssignLinearBurstProps(this.m_breathBurst, pfLbProps, 1, 1);

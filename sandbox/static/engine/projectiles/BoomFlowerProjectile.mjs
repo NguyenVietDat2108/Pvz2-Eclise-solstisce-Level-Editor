@@ -130,6 +130,22 @@ function executeBaseProjectileTargetImpact(self, target = null, board = null) {
   return Number(died) & 1;
 }
 
+// fde250 stores curTime + signed int BalloonLifetime, fde3b8
+// detonates only when curTime is STRICTLY greater than that timestamp.
+export function nativeBoomBalloonDeadline(board,pr,fields){
+ if(pr._nativeBoomDeadline===undefined){
+   const lifetime=Number(fields?.BalloonLifetime??90)|0;
+   pr._nativeBoomDeadline=Math.fround(Math.fround(pr._nativeBoomBornAt??board.time??0)+Math.fround(lifetime));
+ }
+ return pr._nativeBoomDeadline;
+}
+export function nativeBoomBalloonExpired(board,pr,fields){
+ return Math.fround(board.time??0)>nativeBoomBalloonDeadline(board,pr,fields);
+}
+export function nativeBoomBalloonRejectsZombie(z){
+ return isDeadOrInactiveZombieForBoomBalloon(z);
+}
+
 export class BoomFlowerProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -153,8 +169,7 @@ export class BoomFlowerProjectile extends Projectile {
     if (typeof this.m_explodeTime !== "number" || !Number.isFinite(this.m_explodeTime)) {
       this.onPostImpact(null, b);
     }
-    const curTime = readBoomFlowerSimTime(this, b);
-    if (curTime > this.m_explodeTime) {
+    if (nativeBoomBalloonExpired(b,this,resolveBoomFlowerProps(this))) {
       return triggerBoomBalloonGroundOrTargetImpact(this, null, b);
     }
     return this;

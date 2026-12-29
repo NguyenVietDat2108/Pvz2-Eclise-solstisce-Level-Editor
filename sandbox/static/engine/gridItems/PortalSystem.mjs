@@ -6,6 +6,10 @@
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { startPlantRelocation } from "../plants/PlantAbilitiesSystem.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
+import { nativeShuffle } from "../core/NativeRandom.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
+import { nativePlantHeightEnum } from "../plants/NativePlantTargeting.mjs";
+import { spawnNativeGridWaveEffect,removeNativeGridWaveClasses } from "./NativeGridWaveEffect.mjs";
 import { gridItemCellOk } from "./GridItemSystem.mjs";
 
 const PORTAL_TYPE_PREFIX = "zombieportal_"; // SpawnModernPortalsWaveAction::vfunc_16
@@ -30,17 +34,26 @@ export function preloadPortalArt(sim, meta) {
   for (const entry of meta.props.ZombieTypesToSpawn || []) sim._getPam("zombie", entry.ZombieTypeName);
 }
 
-// The wanted cell when it is free, else the same cell with its plants thrown out, else the first free neighbour
-function pickPortalCell(sim, col, row, { randomPlacement, displacePlants }) {
-  if (!randomPlacement) return { col, row };
-  if (gridItemCellOk(sim, col, row, false)) return { col, row };
-  if (displacePlants && gridItemCellOk(sim, col, row, true)) return { col, row };
-  for (let dx = -1; dx <= 1; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      if ((dx || dy) && gridItemCellOk(sim, col + dx, row + dy, displacePlants)) return { col: col + dx, row: row + dy };
+// d028f4 primary = one authored tuple. If no primary candidate survives,
+// d034cc..d03574 asks props slot17 d02974 for +/-1 column,row offsets
+// (constructor d02380), excluding the original, then shuffles candidates.
+function pickPortalCell(sim,col,row,{randomPlacement,displacePlants}) {
+  if(!Number.isInteger(col)||!Number.isInteger(row))return null;
+  const {COLS,ROWS}=syncSharedViewport(),valid=(c,r)=>c>=0&&c<COLS&&r>=0&&r<ROWS;
+  if(!valid(col,row))return null; // invalid forced coordinate is unsafe
+  if(!randomPlacement)return {col,row};
+  let cells=[];
+  if(gridItemCellOk(sim,col,row,false)||(displacePlants&&gridItemCellOk(sim,col,row,true)))cells=[{col,row}];
+  if(!cells.length){
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+      if(!(dx||dy)||!valid(col+dx,row+dy))continue;
+      if(gridItemCellOk(sim,col+dx,row+dy,displacePlants))cells.push({col:col+dx,row:row+dy});
     }
+    nativeShuffle(sim,cells);
   }
-  return null;
+  const cell=cells[0];
+  if(!cell||!gridItemCellOk(sim,cell.col,cell.row,displacePlants,false))return null;
+  return cell;
 }
 
 function canPlantStandAt(sim, plant, col, row) {
@@ -57,8 +70,8 @@ function findPlantLandingCell(sim, plants, col, row) {
     for (let r = 0; r < ROWS; r++) {
       if ((c === col && r === row) || sim.plants.some((p) => p && p.hp > 0 && p.col === c && p.row === r && !isGridBackedPlant(p))) continue;
       if (!plants.some((p) => canPlantStandAt(sim, p, c, r))) continue;
-      const distance = Math.hypot(c - col, r - row);
-      const score = distance * (r === row ? 0.8 : 1.0) * (c <= col ? 0.95 : 1.0);
+      const f=Math.fround,distance=f(Math.sqrt(f(f((c-col)**2)+f((r-row)**2))));
+      const score=f(f(distance*(r===row?f(.8):1))*(c<=col?f(.95):1));
       if (score < bestScore) {
         bestScore = score;
         best = { col: c, row: r, distance };
@@ -77,10 +90,11 @@ export function throwPlantsOut(sim, col, row) {
   const cell = findPlantLandingCell(sim, plants, col, row);
   for (const plant of plants) {
     if (cell) {
-      const apexBu = Math.min(cell.distance * 100.0 * 0.25 + 75.0, 200.0);
+      const f=Math.fround,apexBu=Math.min(f(f(f(cell.distance*100)*.25)+75),200);
       startPlantRelocation(sim, plant, cell.col, cell.row, { forceArc: true, dur: PLANT_THROW_SECONDS, apexBu });
     } else {
-      sim._damagePlantFromEat(null, plant, 999999);
+      // 1336a24 -> 1336b30 -> 1273244: direct group death, not a bite.
+      if(nativePlantHeightEnum(sim,plant)>=0)removePlantDirect(sim,plant,{flags:2**39});
     }
   }
 }
@@ -89,11 +103,19 @@ export function openPortalFromWave(sim, fields) {
   const meta = getPortalMeta(sim, fields.portalType);
   if (!meta) return null;
   preloadPortalArt(sim, meta);
+  removeNativeGridWaveClasses(sim,fields.destroyClasses,fields.effectAnim,fields.effectClip);
   const cell = pickPortalCell(sim, fields.col, fields.row, fields);
-  if (!cell) return null;
-  if (fields.displacePlants) throwPlantsOut(sim, cell.col, cell.row);
-  sim._playSfx("Play_UI_Grave_Spawn", cell.col);
-  return sim.spawnGridItem(meta.id, cell.col, cell.row);
+  let portal=null;
+  if(cell){
+    if(fields.displacePlants)throwPlantsOut(sim,cell.col,cell.row);
+    portal=sim.spawnGridItem(meta.id,cell.col,cell.row);
+    spawnNativeGridWaveEffect(sim,portal,fields.effectAnim,fields.effectClip);
+  }
+  // d03694..d0371c global grave sound after processing nonempty item vector.
+  sim._playSfx?.("Play_UI_Grave_Spawn");
+  if(fields.shakeScreen)sim._shakeBoard?.(5,-6,0);
+  return portal;
+
 }
 
 export function stepPortals(sim) {
@@ -102,5 +124,5 @@ export function stepPortals(sim) {
 
 // sub_119f680: ZombiesDeadWinCon also waits for the grid items that still send zombies (portals and tents)
 export function hasActiveZombieSpawner(sim) {
-  return sim.gridItems.some((g) => g && g.hp > 0 && typeof g.isActiveZombieSpawnerGridItem === "function" && g.isActiveZombieSpawnerGridItem());
+  return sim.gridItems.some((g) => g && !g._removedFromBoard && typeof g.isActiveZombieSpawnerGridItem === "function" && g.isActiveZombieSpawnerGridItem());
 }

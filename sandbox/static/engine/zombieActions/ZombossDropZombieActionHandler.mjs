@@ -47,17 +47,20 @@ function nativeDropQueue(b,z,def) {
     if(cost<=0||cost>budget||weight<=0)continue;
     types.push({id:spec.id,cost,weight,canPf:Boolean(prop("CanSpawnPlantFood",false))});
   }
-  // Native 0x70adb4/0x8d6a0c iterate an ordered type-pointer tree.
-  // Replay may supply the observed actual native pointer ordering; do not
-  // pretend alphabetical IDs or catalog order prove that ordering.
+  // Native 0x70adb4/0x8d6a0c iterate an ordered RtWeakPtr tree.
+  // 0x70af38/0x70af7c compare the encoded unsigned 64-bit handle returned
+  // by 0x14d9170 (type/registration slot/generation, NOT a heap address).
+  // Replay may supply the observed native handle order; alphabetical IDs
+  // or catalog order do not establish the native registration identities.
   const observed=b.hooks?.nativeZombossDropPointerOrder?.(types.map(t=>t.id));
   if(Array.isArray(observed)&&types.every(t=>observed.includes(t.id))){
     const rank=new Map(observed.map((id,i)=>[id,i]));
     types.sort((a,c)=>rank.get(a.id)-rank.get(c.id));
   }
   const picks=[];
-  // Native pointer-tree order cannot be reproduced in JS without the original
-  // resource allocation map; use the same existing catalog-order wave selector.
+  // Native weak-handle tree order cannot be reproduced in JS without the
+  // original registration identities; preserve the catalog-order compatibility
+  // selector when a recorded order is unavailable.
   b._h3_spendEscalationPoints(budget,types,picks,rng);
   return picks;
 }

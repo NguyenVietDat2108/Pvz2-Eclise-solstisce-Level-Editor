@@ -1,3 +1,5 @@
+import {hasNativeScriptPlayback,stepNativeScriptPlayback} from "../anim/NativeScriptPlayback.mjs";
+import {clearNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 import { nativeLibcRandModulo } from "../core/NativeLibcRandom.mjs";
 import {nativeFloatRange} from "../core/NativeRandom.mjs";
 /* APK ZombieAction & Hero/Boss Action State Machine (engine/zombieActions/ZombieAction.mjs) */
@@ -13,6 +15,7 @@ import { ZombossEightiesFireSpeakerRayActionHandler } from "./ZombossEightiesFir
 import { ZombossEightiesDropSpeakerActionHandler } from "./ZombossEightiesDropSpeakerActionHandler.mjs";
 import { ZombossDropZombieActionHandler } from "./ZombossDropZombieActionHandler.mjs";
 import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
+import { NativeZombossFireRunner } from "./NativeZombossRocket.mjs";
 import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
 import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierColumnActionHandler.mjs";
@@ -1145,7 +1148,7 @@ export function installZombieActionRuntime() {
       const oc = def.objclass;
       // Actions with an explicit native active runner below must have a single
       // owner, never start the cached placeholder as well.
-      const explicitRunner=["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc) || oc==="ZombossEightiesSwapJamActionDefinition" || oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
+      const explicitRunner=oc==="ZombossFireActionDefinition" || oc==="ZombieOrbitalStrikeActionDefinition" || ["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc) || oc==="ZombossEightiesSwapJamActionDefinition" || oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
         oc==="ZombossSpawnGlacierColumnActionDefinition" || oc==="ZombossFreezingWindRowActionDefinition" ||
         oc==="ZombossBeachDiveActionDefinition" || oc==="ZombossFanPullActionDefinition" || oc==="ZombossSharkMinionAttackActionDefinition";
       if (!explicitRunner && actState.handler && typeof actState.handler.startAction === "function") {
@@ -1529,55 +1532,10 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombieOrbitalStrikeActionDefinition" || oc === "ZombossFireActionDefinition") {
-        // ZombieOrbitalStrikeActionDefinition::vfunc_15 @ 0x12c0894, vfunc_17 @ 0x12c0b2c, vfunc_18 @ 0x12c0d64
-        // ZombieOrbitalStrikeActionHandler::vfunc_16 @ 0x12c12cc (Play_Zomb_Global_Zomboss_Attack_Reticle_Start_Appear), vfunc_19 @ 0x12c156c
-        if (oc === "ZombieOrbitalStrikeActionDefinition") {
-          if (def && typeof def.selectStrikeTargetTiles === "function") def.selectStrikeTargetTiles(this, z);
-          if (def && typeof def.collectCandidateStrikeTiles === "function") def.collectCandidateStrikeTiles(this, z);
-          if (actState && actState.handler && typeof actState.handler.launchQueuedFireTargets === "function") {
-            actState.handler.launchQueuedFireTargets(this, z);
-          }
-        }
-        // ZombossFireActionHandler::vfunc_16 (0x708960): the reticle sound, then each rocket whistles
-        // (FireRocketDropSound, sub_b5e808) and lands FireRocketHitTime later, where the mech's vfunc_222 posts the
-        // impact (Egypt 0xb25d84, Future 0xb52ed8, Cowboy 0xaf4098, Dino 0xb137f8; Ice Age posts none)
-        if (typeof this._playSfx === "function") {
-          if (oc === "ZombossFireActionDefinition") this._playSfx("Play_Zomb_Global_Zomboss_Attack_Reticle_Start_Appear");
-          const rktSfx = String(def.getField("FireRocketDropSound") || "");
-          if (rktSfx) this._playSfx(rktSfx, (z.x - LAWN_X) / CELL_W);
-        }
-        const minC = clamp(Number(def.getField("FireMinColumn") ?? 0), 0, COLS - 1);
-        const maxC = clamp(Number(def.getField("FireMaxColumn") ?? 6), minC, COLS - 1);
-        const cnt = Math.max(1, Math.round(this._h3_rollValueRange(def.getField("FireRocketCount"), 1)));
-        const hitTime = Math.max(0, Number(def.getField("FireRocketHitTime") ?? 0.75) || 0);
-        const chain = String((z.classChain || [])[0] || "");
-        const world = chain.startsWith("ZombieZombossMech_") ? chain.slice("ZombieZombossMech_".length) : "";
-        const impactSfx = {
-          Egypt: "Play_Zomb_Egypt_Zomboss_Attack_Projectile_Impact",
-          Future: "Play_Zomb_Future_Zomboss_Attack_Projectile_Impact",
-          Cowboy: "Play_Zomb_WildWest_Zomboss_Attack_Projectile_Impact",
-          Dino: "Play_Zomb_Egypt_Zomboss_Attack_Projectile_Impact",
-        }[world] || "";
-        for (let k = 0; k < cnt; k++) {
-          const plantCand = this.plants.filter((p) => p.col >= minC && p.col <= maxC && this._isPlantTargetable(p));
-          let col = null;
-          let row = null;
-          if (plantCand.length) {
-            const tgt = plantCand[Math.floor(Math.random() * plantCand.length)];
-            col = tgt.col;
-            row = tgt.row;
-          } else if (Number(def.getField("FireTargetEmptyWeight") || 0) > 0) {
-            // no plant to aim at: FireTargetEmptyWeight also lets a rocket fall on an empty tile
-            col = minC + Math.floor(Math.random() * (maxC - minC + 1));
-            row = Math.floor(Math.random() * ROWS);
-          }
-          if (col === null) continue;
-          if (!Array.isArray(this.bossRockets)) this.bossRockets = [];
-          this.bossRockets.push({ t: hitTime, col, row, impactSfx, owner: z });
-        }
-        advancePhase();
-        actState.cooldown = 9.0;
+      if(oc==="ZombossFireActionDefinition"||oc==="ZombieOrbitalStrikeActionDefinition"){
+        const h=new NativeZombossFireRunner(def);
+        if(!h.startAction(this,z,actState))return false;
+        z._b06ActiveHandler=h;z._b06HandlerDoneAdvance=advancePhase;
         return true;
       }
 
@@ -2102,17 +2060,34 @@ export function installZombieActionRuntime() {
     _w5c_startSnowiePamPlayback(z, clip, loop, onDone=null, actionHandler=null) {
       clip = snowieClipName(z,clip);
       z._cppAnim = null; // the native caller replaces the rig's active animation/delegate
+      clearNativeRigSamples(z);
       const rig = z.ensureAnimRig?.();
       if (rig?.playAnim) rig.playAnim(clip, loop ? "loop" : "once", 0, true, true);
       z._snowiePamPlayback = { clip, loop, time: 0, fired: new Set(), done: false, onDone, actionHandler };
+      const pam=this._getPam?.("zombie",z.assetId||z.id);
+      if(hasNativeScriptPlayback(pam,clip))this._w5c_stepSnowiePamPlayback(z,pam,0,true);
     },
 
-    _w5c_stepSnowiePamPlayback(z, pam, dt) {
+    _w5c_stepSnowiePamPlayback(z, pam, dt, initialOnly=false) {
       const a = z._snowiePamPlayback;
       const api = window.SolsticeAnimRig;
       if (!a || a.done || !pam || !api?.hasClip?.(pam, a.clip)) return false;
       const clip = api.resolveClip(pam, a.clip);
       if (!clip) return false;
+      if(hasNativeScriptPlayback(pam,a.clip,api)){
+        const speed=Math.max(0,Number(this._getZombieConditionSpeedFactor?.(z)??1));
+        stepNativeScriptPlayback(this,z,a,pam,Math.max(0,Number(dt||0)*speed*Number(a.rate??1)),{
+          initialOnly,current:()=>z._snowiePamPlayback===a&&this.zombies.includes(z),
+          position:t=>{a.time=t;if(z.m_animRig?.m_curClip===a.clip)z.m_animRig.m_curTime=t;},
+          dispatch:(cmd,arg,frame)=>{
+            z.cppCall?.(ZOMBIE_SLOT.onPopAnimEvent,cmd,arg,frame);
+            if(z._snowiePamPlayback!==a||!this.zombies.includes(z))return;
+            if(a.actionHandler&&a.actionHandler!==z.m_cppHandler)a.actionHandler.onActionAnimEvent?.(cmd,arg,frame);
+            if(z._snowiePamPlayback===a&&this.zombies.includes(z))this._w5c_dispatchSnowiePamCommand(z,cmd,arg);
+          },onDone:()=>a.onDone?.()
+        });
+        return !this.zombies.includes(z);
+      }
       const dur = api.getClipDuration(pam, a.clip, 0, { oneShot: !a.loop });
       if (!Number.isFinite(dur) || dur < 0) return false;
       if (a.eventClip !== clip) {

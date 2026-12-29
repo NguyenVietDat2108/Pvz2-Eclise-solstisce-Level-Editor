@@ -122,21 +122,21 @@ export function beginNativeCannonToss(b,z,start,dest,height,duration){
  * instigator family condition resistance. The signed apex is preserved;
  * e.g. Tumbleweed's authored -5 immediately crosses ground downward.
  */
-export function beginNativeProjectileToss(b,z,distance,height,duration,owner=null){
- if(!z||!(duration>0)||!(distance>0))return false;
+export function beginNativeProjectileToss(b,z,distance,height,duration,owner=null,absoluteTarget=null){
+ if(!z||!(duration>0)||(!absoluteTarget&&!(distance>0)))return false;
  const p={x:f(z.posX??b._screenToBoardX(z.x)),y:f(z.posY??222+76*(z.visualRow??z.row)),z:f(z.posZ??z.zHeightBoard??0)};
  // Board+3d8 is LevelDefinition; reflected +78 is
  // FlickPowerupRightEdgeOffset (int32), default zero.
  const def=b.state?.source?.objects?.find(o=>o?.objclass==="LevelDefinition")?.objdata;
  const far=f(776+(Number(def?.FlickPowerupRightEdgeOffset??b.nativeStageBoardOffsetX??0)|0));
- const destX=f(Math.min(f(p.x+f(distance)),far));
- if(!(destX>p.x))return false;
+ const destX=absoluteTarget?f(absoluteTarget.x):f(Math.min(f(p.x+f(distance)),far));
+ if(!absoluteTarget&&!(destX>p.x))return false;
  const tags=owner?.families??[];
  let factor=1;
  for(const r of z.cppMatchingFamilyResistances?.(tags)??[])factor=f(factor*f(Number(r.ConditionResistance??1)));
  factor=f(Math.min(1,Math.max(0,f(factor+f(owner?.masteryResistancePiercing??owner?.props?.MasteryResistancePiercing??(b.plants?.includes(owner)?getPlantTierProps(b,owner)?.MasteryResistancePiercing:undefined)??0)))));
  if(!(factor>0))return false;
- const dest={x:destX,y:p.y,z:0};
+ const dest={x:destX,y:absoluteTarget?f(absoluteTarget.y):p.y,z:0};
  dest.z=nativeTossGround(b,z,dest);
  // 69f9d4..69fa08 scales all displacement axes and signed apex,
  // but does not scale flight duration.

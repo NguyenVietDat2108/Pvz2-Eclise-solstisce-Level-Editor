@@ -1,8 +1,14 @@
+import {nativePlantGroupRegistryOrder} from "./NativePlantGroupRegistry.mjs";
+import {nativeRangedSort} from "../core/NativeRangedSort.mjs";
+import {nativePlantCollisionPassThrough} from "./NativePlantCollisionByte.mjs";
+export {nativePlantCollisionPassThrough} from "./NativePlantCollisionByte.mjs";
 import { plantConditionTracker } from "./PlantConditionTracker.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
 
 function nativePlantRemovedOrRelocating(p) {
- return !p||p.hp<=0||p.removed||p.isDead||p._relocation||p.relocating||p._boulderBouncing;
+ // Plant+28 bit2 after EscapeRoot houdini is rejected in both
+ // 1274910 ranged, 1274a44 projectile, and libSnowie 827d0 melee.
+ return !p||p.hp<=0||p.removed||p.isDead||p._nativeEscapeHoudini||p._relocation||p.relocating||p._boulderBouncing;
 }
 function nativePlantPF(p) {return !!(p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0);}
 /** libSnowie 0x827d0 replaces PVZ2 0x1274888. The Plant+0x1e0
@@ -31,19 +37,11 @@ export function nativePlantIsLilyPad(board,p){
  return String(p?.id??"").toLowerCase()==="lilypad"||chain.includes("PlantLilyPad");
 }
 export function nativeLivePlantAbilityMembers(board,col,row){
- return (board?.plants??[]).filter(p=>p&&p.hp>0&&!p.removed&&p.col===col&&p.row===row&&!nativePlantIsLilyPad(board,p));
+ return (board?.plants??[]).filter(p=>p&&p.hp>0&&!p.removed&&!p._relocation?.flingOffBoard&&p.col===col&&p.row===row&&!nativePlantIsLilyPad(board,p));
 }
 export function nativeCellAbilityEligible(board,col,row){
  const members=nativeLivePlantAbilityMembers(board,col,row);
  return members.length>0&&members.every(q=>nativePlantAbilityEligible(board,q));
-}
-// Plant+0x129 means that group v41 may skip this non-collidable
-// member. Trace producers: Stunion fired 0xe78b1c, GhostPepper fade
-// 0xedc32c/edc51c/edd954/edd9b8, FishHook group latch 0xd5310c
-// ->0x13392c4 and release 0xd53b64.
-export function nativePlantCollisionPassThrough(p){
- return Boolean(p?._nativeProtectedPlantPassThrough||p?.m_isHooked||p?._isHookedByFisherman||
-   p?._stunionFired||((p?.frameworkChain??[]).includes("PlantGhostPepper")&&p.m_framework?.m_state===16));
 }
 // Plant v41 0x1274a44 checks only PF/relocation/dead, frost6/20,
 // pass-through, then framework v60. This is distinct from v61 and v87.
@@ -99,14 +97,18 @@ export function pickNativeRangedPlantTarget(board,z,history=[],offset=null){
   return p.isVine||p.isArmorPlant||layer==="vine"||layer==="armor"?3:p.isPad||layer==="water"||layer==="ground"?1:2;
  };
  for(const p of board.plants){
-  if(!p||p.hp<=0||p.removed||nativePlantIsLilyPad(board,p))continue;
+  if(!p||p.hp<=0||p.removed||p._relocation?.flingOffBoard||nativePlantIsLilyPad(board,p))continue;
   const key=p.col+":"+p.row;
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(p);
  }
- const candidates=[];
- for(const members of groups.values()){
+ const candidates=[],registry=nativePlantGroupRegistryOrder(board);
+ // Bucket47 iteration newest-first, independent of plant render/layer array.
+ const orderedGroups=[...groups.entries()].sort((a,c)=>(registry.get(c[0])??0)-(registry.get(a[0])??0));
+ for(const [,members] of orderedGroups){
   const {col,row}=members[0];
+  // PlantGroup m_isOnBoard +84 from 0x1335e84, checked by 86e35c.
+  if(col<0||col>=9||row<0||row>=5)continue;
   if(forced&&(col!==forced.col||row!==forced.row))continue;
   if(restricted){
    const l=zCol+rect.mX,t=zRow+rect.mY;
@@ -118,7 +120,7 @@ export function pickNativeRangedPlantTarget(board,z,history=[],offset=null){
   if(232+64*col>x&&!(atk&&board._rectsOverlapStrictBoard?.(atk,board._getPlantCollisionRectBoard?.(members.at(-1)))))continue;
   candidates.push(members[0]);
  }
- candidates.sort((a,c)=>Number(rows.has(a.row))-Number(rows.has(c.row))||
-   Math.abs(a.row-zRow)-Math.abs(c.row-zRow)||Math.abs(a.col-zCol)-Math.abs(c.col-zCol));
+ nativeRangedSort(candidates,(a,c)=>(Number(rows.has(a.row))-Number(rows.has(c.row))||
+   Math.abs(a.row-zRow)-Math.abs(c.row-zRow)||Math.abs(a.col-zCol)-Math.abs(c.col-zCol))<0);
  return candidates[0]??null;
 }

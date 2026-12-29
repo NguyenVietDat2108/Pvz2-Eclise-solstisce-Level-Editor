@@ -1,5 +1,5 @@
 import {nativeClipName,nativeRigSlots,nativeRigSlotVa,nativePamWorkArea} from "./NativeRigVariants.mjs";
-import {advanceNativeRigSamples,clearNativeRigSamples} from "./NativeRigSamples.mjs";
+import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlayback,advanceOwnedNativeRigFrame} from "./NativeRigSamples.mjs";
 
 const f=Math.fround;
 const velocityCache=new WeakMap();
@@ -61,7 +61,8 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
     if(z.soundOnWalk&&!z.m_animRig?.m_authoritative)
       sim._playSfx?.(z.soundOnWalk,(z.x-Number(sim.LAWN_X??457))/cellW);
   }
-  const before=st.frame,old=origin(rows,before);
+  const before=st.frame,clockBefore=nativeRigPlayback(z,pam,actual);
+  const old=clockBefore?clockBefore.namedOrigin(track)?.x??null:origin(rows,before);
   const rate=f(f(Number(targetPxPerSec)/buToPx)/f(velocity));
   const df=f(f(f(dt)*rate)*fps);
   if(!Number.isFinite(df)||df<0)return false;
@@ -69,6 +70,22 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
   const stopSet=st.stopSet??(st.stopSet=new Set(pam.stopFrames));
   function once(step){
     const prev=st.frame;
+    let early=false;
+    const restart=()=>{
+      st.frame=f(c.start);st.wrapCount=0;st.token={};
+      advanceNativeRigSamples(sim,z,pam,actual,0,st.token);
+      if(z.soundOnWalk&&!z.m_animRig?.m_authoritative)
+        sim._playSfx?.(z.soundOnWalk,(z.x-Number(sim.LAWN_X??457))/cellW);
+    };
+    const dynamic=advanceOwnedNativeRigFrame(z,pam,actual,st.token,step,()=>{
+      early=true;restart();return false;
+    });
+    if(dynamic){
+      if(early)return;
+      if(dynamic.done)restart();
+      else{st.frame=dynamic.root.frame;st.wrapCount=dynamic.root.cycles;}
+      return;
+    }
     let next=prev,done=stopSet.has(Math.trunc(prev));
     if(!done){
       next=f(prev+step);
@@ -76,9 +93,7 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
       if(stopSet.has(n-1)&&Math.trunc(next)>=end){next=f(end);done=true;}
       else if(!stopSet.has(n-1)&&Math.trunc(next)>end){next=f(next-(wd+1));st.wrapCount++;}
       done ||= stopSet.has(Math.trunc(next));
-      if(Math.trunc(next)!==Math.trunc(prev)){
-        advanceNativeRigSamples(sim,z,pam,actual,playOffset(st,next)/fps,st.token);
-      }
+      advanceNativeRigSamples(sim,z,pam,actual,playOffset(st,next)/fps,st.token,step);
     }
     if(done){
       next=f(c.start);
@@ -96,7 +111,8 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
   const after=st.frame;
   if(old===null)z._cppReach268=0;
   else if(after>=before){
-    const next=origin(rows,after);
+    const clockAfter=nativeRigPlayback(z,pam,actual);
+    const next=clockAfter?clockAfter.namedOrigin(track)?.x??null:origin(rows,after);
     z._cppReach268=next===null?0:f(next-old);
   }
   const face=z.hypnotized||z.walkingRight?1:-1;
@@ -107,5 +123,5 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
 }
 
 export function clearNativeGroundMotion(z){
-  if(z?._nativeGroundCursor){z._nativeGroundCursor=null;clearNativeRigSamples(z);}
+  if(z?._nativeGroundCursor){const old=z._nativeGroundCursor;z._nativeGroundCursor=null;clearNativeRigSamples(z,old.token);}
 }

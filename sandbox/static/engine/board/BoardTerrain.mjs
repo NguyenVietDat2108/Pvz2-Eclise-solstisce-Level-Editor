@@ -77,3 +77,15 @@ export function gridGroundEffectAllowed(sim,col,row) {
   return terrain!==BoardGroundType.NONE && terrain!==BoardGroundType.PIRATE_GAP
     && !isTideRegionAtCell(sim,col,row);
 }
+
+/** Board::sub_ab0740 checks row range and Board+188[row] != 0.
+ * aa99a4 initializes all five flags to 1; native save aa0560 restores
+ * independent flags. Tutorial callbacks 790cc4/7cda18/86aedc/118ea7c
+ * atomically pair row flag 0 with enum2 on every column of that row. */
+export function nativeBoardRowActive(sim,row){
+  const {COLS,ROWS}=syncSharedViewport();
+  if(!Number.isInteger(row)||row<0||row>=Number(sim?.ROWS??ROWS))return false;
+  const saved=sim?.nativeRowFlags?.[row];if(Number.isInteger(saved))return saved!==0;
+  const cols=Number(sim?.COLS??COLS);
+  return !Array.from({length:cols},(_,col)=>boardGroundType(sim,col,row)).every(v=>v===BoardGroundType.TUTORIAL_DISABLED);
+}

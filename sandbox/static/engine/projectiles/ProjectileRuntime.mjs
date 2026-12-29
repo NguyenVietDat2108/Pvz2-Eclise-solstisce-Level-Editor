@@ -130,15 +130,6 @@ export function installProjectileRuntime() {
       },
     });
 
-    Reg.defineVirtualMethods("PennyPerkShockwaveProjectile", "Projectile", {
-      vfunc_35_OnZombieImpact(_board, z) {
-        if (!(z.isStiltwalker && !z.stiltsLost) && !z.isZombossMech) {
-          z.x += 96;
-        }
-        return true;
-      },
-    });
-
     // PlantDraftodilProjectile: instant blow-away on shrunk, airborne, or CanBlowAway zombies
     Reg.defineVirtualMethods("PlantDraftodilProjectile", "Projectile", {
       vfunc_35_OnPreDamageZombie(board, z, ctx) {
@@ -184,7 +175,7 @@ export function installProjectileRuntime() {
       },
     });
 
-    // SporeshroomProjectile::vfunc_35 (0xe40398): registered on RtClassRegistry for plantify_on_death conversion
+    // SporeshroomProjectile::vfunc_35 (0xe402c8): wrapper records eligible weak targets after base hit
     Reg.ensureRegisteredClass("SporeshroomProjectile", "Projectile", null);
   })();
 
@@ -456,6 +447,8 @@ export function installProjectileRuntime() {
         lifetime: resolvedLifetime,
         bounceCount: Number(getField("BouncesUntilSelfDestruct") || 0),
         damagePerChomp: Number(getField("DamagePerChomp") || 0),
+        slowDownPercentage:Number(getField("SlowDownPercentage")??0),
+        slowDownTime:Number(getField("SlowDownTime")??0),
         knockbackChance: Number(getField("KnockbackChance") || 0),
         knockbackDist: Number(getField("KnockbackDistance") ?? getField("KnockBackDistance") ?? 0),
         knockbackTime: Number(getField("KnockbackTime") ?? getField("KnockBackTime") ?? 0),
@@ -752,8 +745,6 @@ export function installProjectileRuntime() {
         clsName === "PokraProjectile" ||
         clsName === "GuacodileProjectile" ||
         clsName === "ParsnipProjectile" ||
-        clsName === "ElectricPeaProjectile" ||
-        clsName === "ElectricPeaPlantfoodProjectile" ||
         clsName === "InfernoProjectile" ||
         clsName === "InfernoPFProjectile" ||
         Boolean(spec && spec.pierces) ||
@@ -905,9 +896,7 @@ export function installProjectileRuntime() {
 
       const dmgFlags = Array.isArray(spec && spec.damageFlags) ? [...spec.damageFlags] : [];
       const isPoisonPea = this._h2_hasItem(fwChain, "PlantPoisonPeashooter") || clsName === "PoisonPeaProjectile" || clsName === "PoisonPeaPlantfoodProjectile";
-      if (isPoisonPea && !this._h2_hasItemCI(dmgFlags, "bypass_shield")) {
-        dmgFlags.push("bypass_shield");
-      }
+      // Native PoisonPea v35 applies its conditions before ordinary shooter damage; flags remain authored.
       const isWindGust = Boolean(
         clsName === "PlantDraftodilProjectile" ||
         (spec && spec.objclass === "DraftodilProjectileProps") ||
@@ -1082,6 +1071,9 @@ export function installProjectileRuntime() {
         zHeightPx: initZHeight,
         _isBallisticArc: isBallisticArc,
         _nativeRawLaunch:rawLaunch,
+        ...(clsName==="DandelionProjectile"?{_nativeDandelionBornAt:Math.fround(this.time??0)}:{}),
+        ...(clsName==="ParsnipProjectile"?{_nativeParsnipBornAt:Math.fround(this.time??0)}:{}),
+        ...(clsName==="BoomFlowerProjectile"?{_nativeBoomBornAt:Math.fround(this.time??0)}:{}),
         dzDt: 0,
         lobEndX,
         lobEndY,
@@ -1215,9 +1207,6 @@ export function installProjectileRuntime() {
         impactSoundThrottle: (spec && spec.impactSoundThrottle) || 0,
         impactSoundForce: Boolean(spec && spec.impactSoundForce),
         impactAtFeet: Boolean(spec && spec.impactAtFeet),
-        _sporeshroomSpawnId: (p && (clsName === "SporeshroomProjectile" || this._h2_hasItemCI(dmgFlags, "death_spawn_sporeshroom"))) ? p.id : "",
-        _sporeshroomSpawnTier: (p && p.tier) ? p.tier : 1,
-        _sporeshroomDuplicatable: (p && p.obb && p.obb.props && p.obb.props.objdata && p.obb.props.objdata.DuplicatableZombies) || null,
         scale: scale * ((customSpec && typeof customSpec._scaleMult === "number") ? customSpec._scaleMult : 1.0),
         rotateToVel,
         age: 0,

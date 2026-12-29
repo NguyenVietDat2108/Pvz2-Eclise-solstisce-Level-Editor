@@ -301,6 +301,7 @@ test("Zombie::vfunc_150 and vfunc_151: the plantify state shrinks the zombie, sh
 test("Zombie::vfunc_151: a zero duration (the unnamed +0x230 field) removes the zombie on its first update", () => {
   const splats = [];
   const { z } = dyingZombie({ splats, _getPam: () => diePam });
+  z.plantifyScaleSeconds = 0; // Explicit zero; native ctor value is 0.5f.
   z.cppSetState(14);
   z.m_cppStateTime = 0;
   z.cppCall(151);

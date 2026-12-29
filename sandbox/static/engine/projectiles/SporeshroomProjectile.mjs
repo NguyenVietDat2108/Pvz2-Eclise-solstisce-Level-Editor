@@ -6,7 +6,6 @@
  * Bound Solstice Entities: SporeshroomDefault, MegaSporeshroomDefault
  */
 import { Projectile } from "./Projectile.mjs";
-import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
 
 export class SporeshroomProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
@@ -23,12 +22,7 @@ export class SporeshroomProjectile extends Projectile {
   }
 
 
-  onImpactZombie(zombie, board) {
-    if ((zombie.isDying || zombie.isDead) && board) {
-      const col = Math.max(0, Math.min(8, Math.round((zombie.boardX - 232) / 64)));
-      if (board.canPlantAt(col, zombie.row, "sporeshroom")) {
-        board.placePlant("sporeshroom", col, zombie.row, 1, { silent: true });
-      }
-    }
-  }
+  // v35 e402c8 dispatches pre-hit eligibility and post-base collision
+  // from ProjectilePipeline. The plant is created by c35754 listener,
+  // never directly from the projectile's collision callback.
 }

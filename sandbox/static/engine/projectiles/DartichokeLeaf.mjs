@@ -6,39 +6,55 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
+import {syncSharedViewport} from "../core/ViewportState.mjs";
+import {BOARD_SPACE,gridToBoardX,gridToBoardY} from "../core/BoardCoordinates.mjs";
 
-function cppGetLeafLayoutMetrics() {
-  const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnY = Number((shared && shared.LAWN_Y) ?? 107.36);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
-  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
-  const rows = Number((shared && shared.ROWS) ?? 5);
-  const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
-  const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? (62.0 / 76.0));
-  const bpxY = cellH / 76.0;
-  return { lawnY, cellW, cellH, rows, boardToPx, plantCellY, bpxY };
+const f=Math.fround,TAU=f(2*Math.PI),PI=f(Math.PI);
+export function dartichokeWeakTargetAlive(board,target){
+ if(!target)return false;
+ const actual=target.gridItem??target;
+ return board.zombies?.includes(actual)||board.gridItems?.includes(actual);
 }
-
-function cppIsLeafTargetAliveAndHostile(board, target) {
-  // 0xfa9f10..0xfa9f78: checks !sub_c3e204 (0xc3e204), team alignment, !sub_c4ce38 (0xc4ce38), !sub_c3e258 (0xc3e258)
-  if (!target || typeof target !== "object") {
-    return false;
-  }
-  if (target.isGridTarget) {
-    return Number(target.hp ?? 1) > 0;
-  }
-  if (board && Array.isArray(board.zombies) && !board.zombies.includes(target)) {
-    return false;
-  }
-  if (Number(target.hp || 0) <= 0 || target.hypnotized || target.isPlantTeam || target._citronTossed || target._thymeWarp || target.isUnderDancerPiano || target.bleedingOut || target.mowedDown) {
-    return false;
-  }
-  if (target.isUntargetable || target.untargetable) {
-    return false;
-  }
-  return true;
+export function nativeLeafZombieValid(board,pr,target){
+ const actual=target.gridItem??target;
+ if(!board.zombies?.includes(actual))return true;
+ const state=Number(actual.cppState?.()??actual.m_cppState??(actual.bleedingOut?3:1));
+ const dead=(state>=3&&state<15&&((0x83f>>>(state-3))&1))||((state|1)===11&&!(actual.hp>0));
+ const team=Number(actual.cppTeamFlags?.()??actual.m_teamFlags??(actual.hypnotized?1:2));
+ const source=Number(pr.m_teamFlags??(pr.enemyShot?2:1));
+ const flags=Number(actual._cppFlags170??0);
+ return !dead&&!!((source&1&&team&2)||(source&2&&team&1))&&!(flags&(0x40000|0x1000));
 }
-
+/** Shared exact native XY angular steering: fa9d58..fa9f14 and
+ * ff78f8..ff7b04 resolve actor XYZ, scale Y by -15 art units,
+ * normalize direction and rotate the existing 3D velocity magnitude.
+ */
+export function steerNativeLeaf(pr,b,target,dt,maxTurn){
+ const {BOARD_TO_PX,CELL_H}=syncSharedViewport(),sy=CELL_H/76;
+ const actual=target.gridItem??target;
+ const px=f(b._screenToBoardX(pr.x)),py=f(b._screenToBoardY(pr.groundY??pr.y)),pz=f((pr.zHeight||0)/sy);
+ const tx=f(Number(actual.posX??actual.boardX??(actual.x!=null?b._screenToBoardX(actual.x):gridToBoardX(actual.col))));
+ const ty=f(Number(actual.posY??actual.boardY??gridToBoardY(actual.row)));
+ const tz=f(Number(actual.posZ??actual.zHeightBoard??0));
+ const dx=f(tx-px),dy=f(f(ty-f(15*BOARD_SPACE.SEXY_ART_SCALE))-py),dz=f(tz-pz);
+ const len=f(Math.sqrt(f(f(f(dx*dx)+f(dy*dy))+f(dz*dz))));
+ const inv=len!==0?f(1/len):1,nx=f(dx*inv),ny=f(dy*inv);
+ const cur=f(Number(pr.f32_d8??-Number(pr.homingAngle??0)));
+ let wanted;
+ if(Math.abs(nx)<f(.001))wanted=ny<0?f(-Math.PI/2):f(Math.PI/2);
+ else{
+   const a=f(Math.atan2(-ny,nx)),c=f(a+(cur<0?-TAU:TAU));
+   wanted=Math.abs(f(cur-a))<Math.abs(f(cur-c))?a:c;
+ }
+ const d=f(wanted-cur);
+ let r=f(cur+Math.sign(d)*Math.min(f(maxTurn),Math.abs(d)));
+ if(Math.abs(r)>PI)r=f(r-Math.sign(r)*TAU);
+ const vx=f((pr.vx||0)/BOARD_TO_PX),vy=f((pr.vy||0)/sy),vz=f((pr.vz||0)/sy);
+ const speed=f(Math.sqrt(f(f(f(vx*vx)+f(vy*vy))+f(vz*vz))));
+ pr.f32_d8=r;pr.homingAngle=-r;pr.rot=-r;
+ pr.vx=f(f(Math.cos(r))*speed)*BOARD_TO_PX;pr.vy=f(-f(Math.sin(r))*speed)*sy;pr.vz=0;
+ pr._homingSnapTo=null;pr._nativeBaseMotion=true;
+}
 function cppClearLeafLockedTarget(self) {
   // sub_fa79fc(this, 0) @ 0xfa79fc: resets RtWeakPtr (+376)
   self.m_lockedTarget = null;
@@ -61,122 +77,28 @@ export class DartichokeLeaf extends Projectile {
     this.f32_d8 = 0.0;
     this.u8_180 = 1;
     this.u8_181 = 0;
-    this.m_createTime = 0.0;
+    this.m_createTime = undefined;
     this.m_lockedTarget = null;
   }
 
   // DartichokeLeaf::vfunc_40 @ 0xfa9c68
   updateAngularRotation(board = null, dt = 0) {
-    // 0xfa9c68: expires projectile via sub_8aeb28 (0x8aeb28) if m_curTime > m_createTime + Lifetime (+0x284 = 5.0s);
-    // steers toward locked target (+376) offset by Board::Scale(-15.0f) (sub_6d0dd4 @ 0x6d0dd4) with initial snap
-    // 18.849556f rad when u8_180 != 0 else MaxRotationsPerSecond * 6.2831855f * dt (+0x280 = 0.1), updates velocity
-    // via sub_ca327c (0xca327c), and clears (+376) if target zombie becomes dead/hypnotized/untargetable.
-    const curTime = Number((board && board.time) ?? 0);
-    if (typeof this.m_createTime !== "number") {
-      this.m_createTime = curTime - Number(this.age || 0);
-    }
-    const maxLife = Number(this.maxLifetime ?? 5.0);
-    if (curTime > this.m_createTime + maxLife) {
-      this._expired = true;
-      return 0;
-    }
-
-    const { lawnY, cellH, rows, boardToPx, plantCellY, bpxY } = cppGetLeafLayoutMetrics();
-    const spdBoard = (typeof this.homingBoardSpeed === "number" && this.homingBoardSpeed > 0)
-      ? this.homingBoardSpeed
-      : ((Number(this.homingSpeed || 0) || Math.hypot(Number(this.vx || 300), Number(this.vy || 0))) / boardToPx);
-    const spdPx = spdBoard * boardToPx;
-
-    let curX = Number(this.x || 0);
-    let curY = Number(this.y || 0);
-    let curZ = typeof this.zHeight === "number"
-      ? this.zHeight
-      : (typeof this.zHeightPx === "number" ? this.zHeightPx : Math.max(0, Number(this.groundY || curY) - curY));
-
-    let curScreenAng = typeof this.homingAngle === "number"
-      ? this.homingAngle
-      : Math.atan2(Number(this.vy || 0), Number(this.vx || spdPx));
-
-    const target = !this.u8_181 ? (this.m_lockedTarget || this.homingTarget || null) : null;
-    if (target) {
-      const tx = Number(target.x || 0);
-      const visRow = target.isGridTarget
-        ? Number(target.row || 0)
-        : (typeof target.visualRow === "number" ? target.visualRow : Number(target.row || 0));
-      const tGroundY = lawnY + (visRow + plantCellY) * cellH;
-      const tHitZ = target.isGridTarget
-        ? (15.0 * bpxY)
-        : ((Number(target.zHeightBoard || 0) + 15.0) * bpxY);
-      const ty = tGroundY - tHitZ;
-      const dxPx = tx - curX;
-      const dyPx = ty - curY;
-      const distPx = Math.hypot(dxPx, dyPx);
-
-      if (this.u8_180 === undefined) {
-        this.u8_180 = 1;
-      }
-      let maxTurnStep;
-      if (this.u8_180 !== 0) {
-        this.u8_180 = 0;
-        maxTurnStep = 18.849556;
-      } else {
-        const maxRotPerSec = Number(this.maxRotationsPerSec ?? 0.1);
-        maxTurnStep = maxRotPerSec * 6.2831855 * Math.max(0, Number(dt || 0));
-      }
-
-      if (distPx <= 0.01) {
-        curX = tx;
-        curY = ty;
-        curZ = tHitZ;
-      } else {
-        const normDx = dxPx / distPx;
-        const wantAng = Math.abs(normDx) < 0.001
-          ? (dyPx < 0.0 ? -Math.PI * 0.5 : Math.PI * 0.5)
-          : Math.atan2(dyPx, dxPx);
-        const dAng = Math.atan2(Math.sin(wantAng - curScreenAng), Math.cos(wantAng - curScreenAng));
-        const clampedStep = Math.max(-maxTurnStep, Math.min(maxTurnStep, dAng));
-        curScreenAng += clampedStep;
-        if (curScreenAng > 3.1415927) {
-          curScreenAng -= 6.2831855;
-        } else if (curScreenAng < -3.1415927) {
-          curScreenAng += 6.2831855;
-        }
-        const stepLenPx = spdPx * Math.max(0, Number(dt || 0));
-        if (Math.abs(dAng) <= maxTurnStep + 1e-4 && stepLenPx >= distPx) {
-          curX = tx;
-          curY = ty;
-          curZ = tHitZ;
-        } else {
-          curX += Math.cos(curScreenAng) * stepLenPx;
-          curY += Math.sin(curScreenAng) * stepLenPx;
-          curZ += (tHitZ - curZ) * Math.max(0.0, Math.min(1.0, stepLenPx / distPx));
-        }
-      }
-      this.f32_d8 = -curScreenAng;
-      this.row = target.row;
-
-      if (!cppIsLeafTargetAliveAndHostile(board, target)) {
-        cppClearLeafLockedTarget(this);
-      }
-    } else {
-      curX += Math.cos(curScreenAng) * spdPx * Math.max(0, Number(dt || 0));
-      curY += Math.sin(curScreenAng) * spdPx * Math.max(0, Number(dt || 0));
-    }
-
-    const nextGroundY = curY + curZ;
-    this.homingAngle = curScreenAng;
-    this.rot = curScreenAng;
-    this.vx = Math.cos(curScreenAng) * spdPx;
-    this.vy = Math.sin(curScreenAng) * spdPx;
-    const activeTarget = this.m_lockedTarget || this.homingTarget || null;
-    const fallbackRow = Math.max(0, Math.min(rows - 1, Math.floor((nextGroundY - lawnY) / cellH)));
-    this._homingSnapTo = {
-      x: curX,
-      y: curY,
-      groundY: nextGroundY,
-      zHeight: curZ,
-      row: activeTarget ? activeTarget.row : fallbackRow,
-    };
+    const b=board||this.m_board;if(!b)return 0;
+    const born=f(this.m_createTime??this._snowieBornTime??(b.time-Number(this.age||0)));
+    this.m_createTime=born;
+    const life=f(Number(this.projSpecRef?.lifetime??this.maxLifetime??5));
+    if(f(b.time)>f(born+life)){this._expired=true;return 0;}
+    this._nativeBaseMotion=true;this._homingSnapTo=null;
+    let target=this.m_lockedTarget??this.homingTarget;
+    if(target&&!dartichokeWeakTargetAlive(b,target)){cppClearLeafLockedTarget(this);target=null;}
+    if(!target)return 1;
+    // 0xfa9e7c: initial 6*pi step, then authored max rotations/sec.
+    const rate=f(Number(this.maxRotationsPerSec??this.projSpecRef?.maxRotRps??this.projSpecRef?.maxRotationsPerSecond??.1));
+    const maxTurn=(this.u8_180??1)?f(6*Math.PI):f(f(rate*TAU)*f(dt));
+    this.u8_180=0;
+    steerNativeLeaf(this,b,target,dt,maxTurn);
+    // fa9f20 validates after base motion; do not re-aim this frame.
+    if(!nativeLeafZombieValid(b,this,target))cppClearLeafLockedTarget(this);
     return 1;
   }
 
@@ -195,7 +117,7 @@ export class DartichokeLeaf extends Projectile {
     // 0xfa9fd4: while locked target (+376) is valid and u8_181 == 0 (not deflected), filters collision candidates
     // to only the locked target or GridItemProtectorShieldSegment (sub_96e034 @ 0x96e034); otherwise delegates to base 0xca2dc8.
     const lockedTarget = this.m_lockedTarget || this.homingTarget || null;
-    if (lockedTarget && !this.m_deflected && !this.u8_181 && cppIsLeafTargetAliveAndHostile(board, lockedTarget)) {
+    if (lockedTarget && !this.m_deflected && !this.u8_181 && dartichokeWeakTargetAlive(board, lockedTarget)) {
       if (isProtectorShield) {
         return 1;
       }

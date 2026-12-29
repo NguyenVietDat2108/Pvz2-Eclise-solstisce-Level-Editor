@@ -1,4 +1,13 @@
-import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
+import { nativePlantActionDamage,plantConditionTracker } from "./PlantConditionTracker.mjs";
+import {fireNativeIndexedPlantAction} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {beginNativeGuacodileRush} from "../projectiles/GuacodileProjectile.mjs";
+import {removePlantDirect} from "./NativePlantRemoval.mjs";
+import {snowieOwnerTeam} from "../core/SnowieActionEventSubsystem.mjs";
+import {beginNativeProjectileToss,nativePlantTossEligible} from "../zombies/NativeCannonToss.mjs";
+import {nativeRigStopSeconds,nativeClipName} from "../anim/NativeRigVariants.mjs";
+import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
+import {adoptNativeRigPlayback,clearNativeRigSamples,nativePamSampleCommandAllowed} from "../anim/NativeRigSamples.mjs";
 // PlantGuacodile.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGuacodile.
 // RTTI Inheritance: PlantGuacodile -> PlantFramework -> Sexy::RtObject
@@ -9,9 +18,9 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 const DEFAULT_PF_PLAY_COUNT = 4;
-const DEFAULT_PF_CLIP_DUR_SEC = 56.0 / 30.0;
+const DEFAULT_PF_CLIP_DUR_SEC = 55.0 / 30.0;
 const DEFAULT_PF_FIRE_EVENT_SEC = 38.0 / 30.0;
-const PF_RUNNER_SPAWN_OFFSET_X_BU = 79.75;
+
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -36,8 +45,10 @@ function cppIsPlantIncapacitatedOrRemoving(p) {
   // sub_1271940 @ 0x1271940 (incapacitated/frozen/sheeped) + (m_plant->flags_0x28 & 4)
   if (!p || p.isDead || p.hp <= 0) return true;
   if (p.rushing || p._guacRushState || p.rushedOnce) return true;
-  if ((p.frostStage || 0) >= 3 || p.sheepedBy || p.isWizardSheep) return true;
-  return false;
+  // 1271940 reads only tracker bytes +6 and +14(hex): icecubed
+  // and groupicecubed. Caller tested actor +28 bit2 separately.
+  const t=plantConditionTracker(p.m_board,p);
+  return Boolean(t?.has(6)||t?.has(20)||(Number(p._plantFlags28||0)&4));
 }
 
 function cppIsPlantFoodActive(self, p) {
@@ -76,89 +87,57 @@ function cppStartGuacodileLaneRush(self, board) {
   if (cppIsPlantIncapacitatedOrRemoving(p) || cppIsPlantFoodActive(self, p)) {
     return 0;
   }
-  if (typeof b._startPlantLaneRush === "function") {
-    self._guacDispatchingRush = true;
-    try {
-      b._startPlantLaneRush(p);
-    } finally {
-      self._guacDispatchingRush = false;
-    }
-    return 1;
-  }
-  return 0;
+  // df8550 selects action 1, immediately allocates the projectile,
+  // subtracts 15 BU from its X, plays special2 and invalidates the plant.
+  const pr=fireNativeIndexedPlantAction(b,p,1,nativePlantGroundPoint(b,p));
+  p._nativeActionIndex=-1;p.m_activeActionIndex=-1;
+  if(!pr)return 0;
+  pr.x-=15*cppGetLayoutConsts().BOARD_TO_PX;
+  beginNativeGuacodileRush(b,pr);
+  p.rushedOnce=true;
+  removePlantDirect(b,p,{countLoss:false,graveyard:false});
+  return 1;
 }
 
-function cppSpawnGuacodileProjectile(self, board, forcePlantFood = false) {
-  // 0xdf8d34 -> sub_1276144 @ 0x1276144:
-  // when Plant Food is active, selects Actions[1] (+0x108 = 1 -> GuacodileProjectile), shifts X forward,
-  // and ORs DAMAGE_PLANTFOOD_EFFECT (0x1000); otherwise spawns Actions[0] (GuacodileDefault avocado pit)
-  const p = cppResolvePlantEntity(self);
-  const b = board || (p && p.m_board) || null;
-  if (!p || !b || typeof b._makeProjectileFromPlant !== "function") return null;
-
-  const L = cppGetLayoutConsts();
-  const bpxY = L.CELL_H / 76.0;
-  const rowVal = Number((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row ?? 0);
-  const footX = typeof p.worldX === "number" ? p.worldX : (L.LAWN_X + (Number(p.col || 0) + 0.5) * L.CELL_W);
-  const footY = L.LAWN_Y + (rowVal + L.PLANT_CELL_Y) * L.CELL_H - (p.cartRef ? 8 : 0);
-  const isPf = Boolean(forcePlantFood || cppIsPlantFoodActive(self, p));
-
-  if (isPf) {
-    const pfAct = (p.actions && p.actions[1]) || null;
-    const pfSpec = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
-    if (!pfSpec) return null;
-    p.m_activeActionIndex = 1;
-    const rushSpdPx = Number((pfSpec && pfSpec.speed) || 200.0) * L.BOARD_TO_PX;
-    const customSpec = Object.assign({}, pfSpec, { pierces: true, _isPfShot: true });
-    const spawnX = footX + PF_RUNNER_SPAWN_OFFSET_X_BU * L.BOARD_TO_PX;
-    const prRun = b._makeProjectileFromPlant(p, spawnX, footY, p.row, rushSpdPx, 0, 1.0, customSpec);
-    p.m_activeActionIndex = -1;
-    if (!prRun) return null;
-    prRun.pierce = true;
-    prRun.lob = false;
-    prRun.plantPamId = "guacodile";
-    prRun.pamId = null;
-    prRun.clipName = "special2_projectile";
-    prRun.groundY = footY;
-    prRun.y = footY;
-    prRun.zHeightPx = 0;
-    prRun.isPfShot = true;
-    const pfChompDmg = Number(
-      (pfSpec && (pfSpec.damagePerChomp || pfSpec.baseDamage)) ||
-      (pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ||
-      (p.pfDamage > 0 ? p.pfDamage : 140)
-    );
-    prRun.chompsPerSec = Number((pfSpec && pfSpec.chompsPerSecond) || 5.0);
-    prRun.chompDamage = pfChompDmg;
-    prRun.dmg = pfChompDmg;
-    prRun.collisionRect = { mX: -20, mY: -15, mWidth: 65, mHeight: 60 };
-    prRun.damageFlags = ["bypass_shield", "hits_submerged", "plantfood"];
-    prRun.collisionFlags = ["griditems", "ground_zombies", "off_ground_zombies"];
-    if (typeof b._getPam === "function") {
-      b._getPam("plant", "guacodile");
-    }
-    b.projectiles.push(prRun);
-    return prRun;
+function cppSpawnGuacodileProjectile(self,board,forcePlantFood=false,actionArg=0){
+  // df8d34 uses ordinary indexed action; PF temporarily forces index1,
+  // adds exactly +60 BU to allocated X and ORs damage flag bit12.
+  const p=cppResolvePlantEntity(self),b=board||p?.m_board;
+  if(!p||!b)return null;
+  const isPf=Boolean(forcePlantFood||cppIsPlantFoodActive(self,p));
+  const index=isPf?1:Math.max(0,Number(actionArg??0)|0);
+  const old=p._nativeActionIndex;
+  const pr=fireNativeIndexedPlantAction(b,p,index,nativePlantGroundPoint(b,p));
+  p._nativeActionIndex=isPf?-1:old;
+  if(!pr)return null;
+  if(isPf){
+    p.m_activeActionIndex=-1;
+    pr.x+=60*cppGetLayoutConsts().BOARD_TO_PX;
+    if(!pr.damageFlags?.includes("plantfood"))(pr.damageFlags??=[]).push("plantfood");
+    pr.isPfShot=true;
   }
-
-  const normAct = (p.actions && p.actions[0]) || null;
-  const normSpec = (normAct && normAct.projSpec) || p.projectileSpec;
-  if (!normSpec) return null;
-  const so = (normAct && normAct.SpawnOffset)
-    ? [Number(normAct.SpawnOffset.x ?? 45), Number(normAct.SpawnOffset.y ?? -43)]
-    : ((normSpec && normSpec.spawnOffset) || [45, -43]);
-  const plantScale = Number(p.baseScale || 1.0);
-  const sx = footX + so[0] * plantScale * L.BOARD_TO_PX;
-  const sy = footY + so[1] * plantScale * bpxY;
-  const pitSpdPx = Number((normSpec && normSpec.speed) || p.projBoardSpeed || 333.0) * L.BOARD_TO_PX;
-  const prPit = b._makeProjectileFromPlant(p, sx, sy, p.row, pitSpdPx, 0, 1.0, normSpec);
-  if (!prPit) return null;
-  if (typeof p.dmg === "number" && p.dmg > 0) {
-    prPit.dmg = p.dmg;
-  }
-  b.projectiles.push(prPit);
-  return prPit;
+  return pr;
 }
+
+function nativeGuacEligible(board,p,z,query,row=-1){
+  if(!z||!(z.hp>0)||z.bleedingOut||z.mowedDown||(row>=0&&z.row!==row))return false;
+  const a=snowieOwnerTeam(p,"plant"),b=snowieOwnerTeam(z,"zombie");
+  if(!((a&1&&b&2)||(a&2&&b&1)))return false;
+  if(z.isEligibleZombieTarget?.(p)===false)return false;
+  const zr=board._getZombieCollisionRectBoard?.(z);
+  return !!(zr&&board._rectsOverlapStrictBoard?.(query,zr));
+}
+
+function playNativeGuacPfClip(self,board,p){
+    const st=p._nativeGuacPf;if(!st)return;
+    st.time=0;
+    st.cursor=new NativeSpritePlayback(st.pam,st.start,(cmd,arg)=>{
+      if(!board.plants?.includes(p))return false;
+      if(cmd==="use_action"){self.onPlantDying(board,0,1);return;}
+      if(nativePamSampleCommandAllowed(p,cmd)&&arg)board._playSfx?.(arg,p.col);
+    },{board});
+    adoptNativeRigPlayback(p,st.pam,st.key,st.cursor,0,st);
+  }
 
 export class PlantGuacodile extends PlantFramework {
   static binaryMetadata = Object.freeze({
@@ -181,7 +160,7 @@ export class PlantGuacodile extends PlantFramework {
   onPlantDying(board = null, _actionArg = 0, isPlantFoodOverride = 0) {
     // 0xdf8d34: weapon projectile spawn hook; spawns Actions[1] GuacodileProjectile during Plant Food
     // or Actions[0] GuacodileDefault pit during normal ranged attack (Tier 3)
-    return cppSpawnGuacodileProjectile(this, board, Boolean(isPlantFoodOverride));
+    return cppSpawnGuacodileProjectile(this, board, Boolean(isPlantFoodOverride),_actionArg);
   }
 
   // PlantGuacodile::vfunc_34 @ 0xdf8318
@@ -200,12 +179,7 @@ export class PlantGuacodile extends PlantFramework {
       return 0;
     }
     const guBodyRectB = b._getPlantCollisionRectBoard(p);
-    const hitZombie = Array.isArray(b.zombies) && b.zombies.some((z) => {
-      if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.isUnderDancerPiano) return false;
-      if (z.ignorePlantCollision || z.launchArc || z.row !== p.row) return false;
-      const zColRect = typeof b._getZombieCollisionRectBoard === "function" ? b._getZombieCollisionRectBoard(z) : null;
-      return Boolean(zColRect && b._rectsOverlapStrictBoard(guBodyRectB, zColRect));
-    });
+    const hitZombie=Array.isArray(b.zombies)&&b.zombies.some(z=>nativeGuacEligible(b,p,z,guBodyRectB,p.row));
     if (hitZombie) {
       return cppStartGuacodileLaneRush(this, b);
     }
@@ -235,47 +209,42 @@ export class PlantGuacodile extends PlantFramework {
     const rigApi = (pfCtx && pfCtx.rigApi) || (typeof window !== "undefined" ? window.SolsticeAnimRig : null);
     const pam = (pfCtx && pfCtx.pam) || (typeof b._getPam === "function" ? b._getPam("plant", p.id) : null);
     const pfAct = (pfCtx && pfCtx.pfActG) || (p.actions && p.actions[1]) || null;
-    const rr = (pfAct && pfAct.RectTriggerRange) || { mX: -40, mY: -50, mWidth: 120, mHeight: 60 };
-    const minGX = cx + Number(rr.mX ?? -40) * L.BOARD_TO_PX;
-    const maxGX = minGX + Number(rr.mWidth ?? 120) * L.BOARD_TO_PX;
-    const tossDmg = nativePlantActionDamage(b,p,(pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : 140));
-
-    if (Array.isArray(b.zombies)) {
-      for (let zi = 0; zi < b.zombies.length; zi++) {
-        const gz = b.zombies[zi];
-        if (!gz || gz.hp <= 0 || gz.hypnotized || gz.isUnderDancerPiano || gz.flying || gz.row !== p.row) continue;
-        if (gz.x >= minGX - 10 && gz.x <= maxGX + 10) {
-          if (!(gz.isStiltwalker && !gz.stiltsLost) && !gz.isZombossMech && !gz.launchArc) {
-            gz.eating = false;
-            gz.launchArc = {
-              startX: gz.x,
-              endX: Math.min(L.LAWN_X + (L.COLS - 0.15) * L.CELL_W, Math.max(gz.x + 110.0 * L.BOARD_TO_PX, cx + 128.0 * L.BOARD_TO_PX)),
-              apexPx: 150.0 * (L.CELL_H / 76.0),
-              parabolic: true,
-              elapsed: 0,
-              dur: 0.62,
-            };
-          }
-          if (tossDmg > 0 && typeof b._damageZombie === "function") {
-            b._damageZombie(gz, tossDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood"] });
-          }
-        }
+    const rr=pfAct?.RectTriggerRange,at=nativePlantGroundPoint(b,p);
+    if(rr){
+      const query={mX:Math.trunc(Math.fround(at.x+Number(rr.mX??0))),mY:Math.trunc(Math.fround(at.y+Number(rr.mY??0))),mWidth:Number(rr.mWidth??0),mHeight:Number(rr.mHeight??0)};
+      const tossDmg=nativePlantActionDamage(b,p,pfAct.Damage??0);
+      for(const gz of b.zombies??[]){
+        if(!nativeGuacEligible(b,p,gz,query,-1))continue;
+        // df8854/df8858 constants (128,0),150; df8878 1 second.
+        if(nativePlantTossEligible(gz,0,false)&&!gz.cppZombieFlag?.(10))
+          beginNativeProjectileToss(b,gz,0,150,1,p,{x:Math.fround(at.x+128),y:at.y,z:at.z});
+        if(tossDmg!==0)b._damageZombie?.(gz,tossDmg,true,[],false,{damageFlags:pfAct.DamageFlags??[],instigator:p});
       }
     }
 
     const playCnt = Math.max(1, Number((tierProps && tierProps.PlantFoodPlayCount) || DEFAULT_PF_PLAY_COUNT));
-    const oneClipDur = (rigApi && pam && typeof rigApi.getClipDuration === "function")
-      ? rigApi.getClipDuration(pam, "plantfood", DEFAULT_PF_CLIP_DUR_SEC)
-      : DEFAULT_PF_CLIP_DUR_SEC;
-    const fireEvtSec = (rigApi && pam && typeof rigApi.getClipEventTime === "function")
-      ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], DEFAULT_PF_FIRE_EVENT_SEC)
-      : DEFAULT_PF_FIRE_EVENT_SEC;
+    const stock=["guacodile","custom_guacodile"].includes(String(p.id).toLowerCase());
+    const oneClipDur=(pam?nativeRigStopSeconds(pam,"plantfood"):null)??(stock?DEFAULT_PF_CLIP_DUR_SEC:null);
+    const fireEvtSec=rigApi?.getClipEventTime?.(pam,"plantfood",["use_action"],stock?DEFAULT_PF_FIRE_EVENT_SEC:null);
+    const key=nativeClipName(pam,"plantfood"),clip=key&&pam.clips[key];
+    const rawPlay=pam?.nativeSpritePlayback?.version===1&&Number.isInteger(clip?.start);
+    if(!(oneClipDur>0)||(!rawPlay&&fireEvtSec==null)){
+      (b._nativeGuacMissingPam??=new Set()).add(String(p.id)+":plantfood");return 1;
+    }
 
     this.m_pfActive = true;
     p._pfClipSeq = [{ clip: "plantfood", dur: playCnt * oneClipDur, loop: true, oneLoopDur: oneClipDur }];
     p.pfTimer = playCnt * oneClipDur;
     p.pfElapsed = 0;
 
+    if(rawPlay){
+      // Native Plant::1277aec drives repeated actual rig Play/STOP.
+      // Deliver the launch from the real use_action command, not a second
+      // detached wall-clock timer. Raw cursor remains simulation-owned.
+      p._nativeGuacPf={pam,key,start:clip.start,remaining:playCnt,oneClipDur,cursor:null,time:0};
+      playNativeGuacPfClip(this,b,p);
+      return 1;
+    }
     if (Array.isArray(b.pendingAmbushActions)) {
       for (let li = 0; li < playCnt; li++) {
         b.pendingAmbushActions.push({
@@ -294,6 +263,35 @@ export class PlantGuacodile extends PlantFramework {
       });
     }
     return 1;
+  }
+
+  cppStepPlantFood(board,dt){
+    const p=cppResolvePlantEntity(this),st=p?._nativeGuacPf;
+    if(!st)return false;
+    if(!board.plants?.includes(p)){
+      clearNativeRigSamples(p,st);delete p._nativeGuacPf;this.m_pfActive=false;return false;
+    }
+    const fps=Number(st.pam.fps||st.pam.mainSpriteFps||30),factor=plantConditionTracker(board,p)?.animationFactor??1;
+    const frames=Math.fround(Math.fround(dt*factor)*fps),whole=Math.floor(frames);
+    const advance=delta=>{
+      st.cursor.advanceStep(delta,()=>false);
+      if(st.cursor.done){
+        if(--st.remaining<=0){
+          clearNativeRigSamples(p,st);delete p._nativeGuacPf;this.m_pfActive=false;p.pfTimer=0;return false;
+        }
+        playNativeGuacPfClip(this,board,p);
+      }
+      return true;
+    };
+    for(let i=0;i<whole;i++)if(!advance(1))return true;
+    const remainder=Math.fround(frames-whole);
+    if(remainder>0&&!advance(remainder))return true;
+    st.time=st.cursor.relativeSeconds;
+    adoptNativeRigPlayback(p,st.pam,st.key,st.cursor,st.time,st);
+    // Keep PF state live when actual condition-driven animation or
+    // built-in PAM delay postpones STOP beyond the nominal duration.
+    p.pfTimer=Math.max(1/(fps*256),st.remaining*st.oneClipDur-st.time);
+    return true;
   }
 
   // PlantGuacodile::vfunc_66 @ 0xdf9110

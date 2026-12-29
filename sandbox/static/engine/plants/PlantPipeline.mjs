@@ -1,3 +1,10 @@
+import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
+import {stepNativeHeathSeeker} from "./PlantHeathSeeker.mjs";
+import {cppSweepRemovedMissileToeListeners} from "./PlantMissileToe.mjs";
+import {setNativePlantCollisionPassThrough} from "./NativePlantCollisionByte.mjs";
+import {nativeCoconutCooldown} from "./PlantCoconutCannon.mjs";
+import { stepNativeJackCoconut } from "./NativeCoconutManual.mjs";
+import {nativeBlueberryHasTrigger} from "./PlantElectricBlueberry.mjs";
 import { syncNativePlantDamagePhase } from "../anim/NativePlantDamagePhase.mjs";
 import { stepNativeGumnutIdle, stepNativeStalliaIdle } from "../anim/NativeWeightedRigIdle.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
@@ -51,7 +58,7 @@ const STOCK_AUTOMATIC_PROJECTILE_TIMER = new Set([
   "PlantWinterMelon","PlantPepperpult","PlantAkee","PlantSapfling","PlantHomingThistle",
   "PlantElectricPeashooter","PlantStarFruit","PlantDartichoke","PlantTurkeypult",
   "PlantBloomingHearts","PlantDandelion","PlantDraftodil","PlantHeathSeeker",
-  "PlantSplitpea","PlantFumeshroom","PlantLaserBean",
+  "PlantSplitpea","PlantFumeshroom","PlantLaserBean","PlantElectricBlueberry",
 ]);
 function sampleStockAutomaticTimer(sim,p,fwChain,pProps){
  const min=Number(p.fireIntervalMin||0),max=Number(p.fireIntervalMax||0);
@@ -92,6 +99,7 @@ export function stepPlants(sim, dt, caches) {
     sim._h2_ensureTickSubsystems();
   }
 
+  cppSweepRemovedMissileToeListeners(sim);
   const rowWide = sim.gridItems.filter((g) => laneWideGridSpan(sim, g)).map((g) => [g, g.worldX]);
   for (let i = sim.plants.length - 1; i >= 0; i--) {
     const p = sim.plants[i];
@@ -100,6 +108,10 @@ export function stepPlants(sim, dt, caches) {
     // HomingThistle ee06a0 clears its transient target lock (not per shot).
     if (p.frameworkChain?.[0]==="PlantHomingThistle") p.m_framework?.onPlantStateReset?.();
     const nativeConditions = tickNativePlantConditions(sim,p);
+    if(p._mtState===10)p.m_framework?.onBoardGridChanged?.(sim);
+    if(p._nativeEscapeSwapOwner&&!sim.plants.includes(p._nativeEscapeSwapOwner))
+      p._nativeEscapeSwapOwner.m_framework?.cppCancelNativeSwap?.(sim);
+    if(p._nativeEscapeSwap&&p.m_framework?.cppStepNativeSwap?.(sim,dt))continue;
     if (rowWide.length) aimAtRowWideBlocks(sim, rowWide, p);
     p.biteFlashTimer = Math.max(0, (p.biteFlashTimer || 0) - dt);
     p.eatFlashTimer = Math.max(0, (p.eatFlashTimer || 0) - dt);
@@ -605,111 +617,6 @@ export function stepPlants(sim, dt, caches) {
       continue;
     }
 
-    if (p._guacRushState) {
-      const stGu = p._guacRushState;
-      const prevElGu = stGu.elapsed || 0;
-      stGu.elapsed = prevElGu + dt;
-      const baseStartXGu = typeof stGu.startX === "number" ? stGu.startX : (LAWN_X + (p.col + 0.5) * CELL_W);
-      const rushVelPxGu = 200.0 * BOARD_TO_PX;
-      const leapVelPxGu = 172.0 * BOARD_TO_PX;
-      const uGuJump = (stGu.elapsed >= 9.0 / 30.0 && stGu.elapsed <= 21.0 / 30.0)
-        ? clamp((stGu.elapsed - 9.0 / 30.0) / (12.0 / 30.0), 0, 1)
-        : 0;
-      p.squashLiftY = uGuJump > 0 ? (-46.0 * Math.sin(Math.PI * uGuJump)) : 0;
-      const actGu1 = (p.actions && p.actions[1]) || {};
-      const chompDmgGu = Number((actGu1.DamagePF ?? actGu1.Damage) || 140);
-      if (stGu.elapsed >= 9.0 / 30.0) {
-        const moveDtGu = prevElGu < 9.0 / 30.0 ? (stGu.elapsed - 9.0 / 30.0) : dt;
-        const curHorizVelGu = stGu.elapsed <= 21.0 / 30.0 ? leapVelPxGu : rushVelPxGu;
-        p.worldX = (typeof p.worldX === "number" ? p.worldX : baseStartXGu) + curHorizVelGu * Math.max(0, moveDtGu);
-        if (!stGu.hitSet) stGu.hitSet = new Set();
-        stGu.chompAcc = (typeof stGu.chompAcc === "number" ? stGu.chompAcc : 0.20) + Math.max(0, moveDtGu);
-        if (stGu.chompAcc >= 0.20) {
-          stGu.chompAcc -= 0.20;
-          stGu.hitSet.clear();
-        }
-        // GuacodileProjectile OBB: CollisionRect {mX:-20, mY:-15, mWidth:65, mHeight:60}, CollisionFlags ["griditems","ground_zombies","off_ground_zombies"]
-        const guBoardX = sim._screenToBoardX(p.worldX ?? baseStartXGu);
-        const guBoardY = 222.0 + p.row * 76.0 - Math.max(0, -(p.squashLiftY || 0)) * (76.0 / CELL_H);
-        const guChompRectB = {
-          mX: Math.trunc(guBoardX - 20.0),
-          mY: Math.trunc(guBoardY - 60.0 - 15.0),
-          mWidth: 65,
-          mHeight: 75,
-        };
-        const minChompX = (p.worldX ?? baseStartXGu) - 20.0 * BOARD_TO_PX;
-        const maxChompX = (p.worldX ?? baseStartXGu) + 45.0 * BOARD_TO_PX;
-        let bitSomethingGu = false;
-        for (const lz of sim.zombies.slice()) {
-          if (!lz || lz.hp <= 0 || lz.hypnotized || lz.isUnderDancerPiano || lz.bleedingOut || lz.mowedDown || lz.row !== p.row) continue;
-          if (stGu.hitSet.has(lz)) continue;
-          const zRectGu = sim._getZombieCollisionRectBoard(lz);
-          if (sim._rectsOverlapStrictBoard(guChompRectB, zRectGu)) {
-            stGu.hitSet.add(lz);
-            bitSomethingGu = true;
-            sim._damageZombie(lz, chompDmgGu, true, [], false, { damageFlags: ["bypass_shield", "hits_submerged"] });
-          }
-        }
-        for (let giGu = sim.gridItems.length - 1; giGu >= 0; giGu--) {
-          const gGu = sim.gridItems[giGu];
-          if (!gGu || !gGu.destructible || gGu.hasDirectHitRect === false || gGu.hp <= 0 || gGu.row !== p.row || stGu.hitSet.has(gGu)) continue;
-          const gxGu = gGu.worldX ?? (LAWN_X + (gGu.col + 0.5) * CELL_W);
-          if (gxGu + 26 >= minChompX && gxGu - 26 <= maxChompX) {
-            stGu.hitSet.add(gGu);
-            bitSomethingGu = true;
-            gGu.hp -= chompDmgGu;
-            if (gGu.hp <= 0) destroyGridItemWithEffects(sim, giGu, false);
-          }
-        }
-        if (bitSomethingGu && typeof sim._playSfx === "function") {
-          sim._playSfx("Play_Plant_Guacodile_JawSnap_Start");
-        }
-      }
-      if (!stGu.landedSfx && stGu.elapsed >= 21.0 / 30.0) {
-        stGu.landedSfx = true;
-        if (typeof sim._playSfx === "function") {
-          sim._playSfx("Play_Plant_Guacodile_Attack_02_Land");
-        }
-        const guColNow = clamp(Math.floor(((p.worldX ?? baseStartXGu) - LAWN_X) / CELL_W), 0, COLS - 1);
-        const guOnWater = guColNow >= sim.tideCol && !sim.plants.some((op) => op !== p && op.col === guColNow && op.row === p.row && op.isPad);
-        if (guOnWater) sinkIntoTideWater(sim, sim._screenToBoardX(p.worldX ?? baseStartXGu), 222.0 + p.row * 76.0);
-      }
-      const spawnAtGu = typeof stGu.spawnAt === "number" ? stGu.spawnAt : (25.0 / 30.0);
-      if (!stGu.firedProj && stGu.elapsed >= spawnAtGu) {
-        stGu.firedProj = true;
-        const specGu = actGu1.projSpec || p.pfProjectileSpec || p.projectileSpec || null;
-        const footXGu = p.worldX ?? baseStartXGu;
-        const footYGu = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-        const prGu = sim._makeProjectileFromPlant(p, footXGu, footYGu, p.row, rushVelPxGu, 0, 1.0, specGu);
-        prGu.pierce = true;
-        prGu.lob = false;
-        prGu.plantPamId = "guacodile";
-        prGu.pamId = null;
-        prGu.clipName = "special2_projectile";
-        prGu.groundY = footYGu;
-        prGu.y = footYGu;
-        prGu.zHeightPx = 0;
-        sim._getPam("plant", "guacodile");
-        prGu.chompsPerSec = 5.0;
-        prGu.chompDamage = chompDmgGu;
-        prGu.dmg = chompDmgGu;
-        prGu._chompAcc = typeof stGu.chompAcc === "number" ? stGu.chompAcc : 0;
-        if (stGu.hitSet && stGu.hitSet.size > 0) {
-          prGu.hitSet = new Set(stGu.hitSet);
-        }
-        prGu.collisionRect = { mX: -20, mY: -15, mWidth: 65, mHeight: 60 };
-        prGu.damageFlags = ["bypass_shield", "hits_submerged"];
-        prGu.collisionFlags = ["griditems", "ground_zombies", "off_ground_zombies"];
-        sim.projectiles.push(prGu);
-        sim.plants.splice(i, 1);
-        continue;
-      }
-      if (stGu.elapsed >= (stGu.dur || (25.0 / 30.0))) {
-        sim.plants.splice(i, 1);
-      }
-      continue;
-    }
-
     // Legacy fallback lane-rushing plants
     if (p.rushing) {
       p.rushElapsed = (p.rushElapsed || 0) + dt;
@@ -1024,6 +931,10 @@ export function stepPlants(sim, dt, caches) {
     if (p.pfTimer > 0) {
       p.pfTimer = Math.max(0, p.pfTimer - dt);
       p.pfElapsed = (p.pfElapsed || 0) + dt;
+      if(p._nativeSnapPfSamples){
+        advanceNativeRigSamples(sim,p,sim._getPam?.("plant",p.id),"plantfood",p.pfElapsed,p._nativeSnapPfSamples);
+        if(p.pfTimer<=0)delete p._nativeSnapPfSamples;
+      }
       if(typeof p.m_framework?.cppStepPlantFood==="function") {
         p.m_framework.cppStepPlantFood(sim,dt);
       } else if (p.m_framework && typeof p.m_framework.updatePlantFood === "function") {
@@ -1123,7 +1034,7 @@ export function stepPlants(sim, dt, caches) {
           if (p.m_framework && Array.isArray(fwChain) && fwChain[0] === "PlantCoconutCannon" && typeof p.m_framework.onPlantFoodEnded === "function") {
             p.m_framework.onPlantFoodEnded(sim);
           } else {
-            p.reloadTimer = Math.max(8.0, p.fireInterval || 15.0);
+            p.reloadTimer = nativeCoconutCooldown(p,pProps);
             p.reloadDuration = p.reloadTimer;
             p.reloadElapsed = 0;
             p.isAiming = false;
@@ -1172,6 +1083,9 @@ export function stepPlants(sim, dt, caches) {
         p._bonkLockedFlipX = null;
       }
     }
+    if(p._nativeJackCoconutManual)
+      stepNativeJackCoconut(sim,p,dt,nativeConditions?.animationFactor??1);
+    if(hasExact(fwChain,"PlantCoconutCannon")||hasExact(fwChain,"PlantMissileToe"))p.m_framework?.updatePlantAbility?.(sim,dt,pProps,nativeConditions?.animationFactor??1);
     if ((p.frostStage || 0) < 3) {
       p.animClock = (typeof p.animClock === "number" ? p.animClock : (p.animOffset || 0)) + dt * (nativeConditions?.animationFactor??1);
     }
@@ -1330,6 +1244,7 @@ export function stepPlants(sim, dt, caches) {
     }
 
     if (stepPlantSnowiePamEvents(sim,p,dt)) continue;
+    if (hasExact(fwChain,"PlantHeathSeeker")) { stepNativeHeathSeeker(sim,p,pProps,dt); continue; }
     if (p.instantFuse > 0) {
       p.instantElapsed = (p.instantElapsed || 0) + dt;
       p.instantFuse -= dt;
@@ -1429,80 +1344,7 @@ export function stepPlants(sim, dt, caches) {
             }
           }
         }
-        if (hasExact(fwChain, "PlantHeathSeeker")) {
-          // PlantHeathSeeker::vfunc_7 (0xff53b4): the enemy zombies (vfunc_20 0x800), shuffled by sub_7c7d94.
-          // vfunc_36 (0xff5894): one dart every DartsDiffTime until DartCount; sub_ff5a68 (0xff5a68) turns dart i's
-          // launch velocity by DartStartOffset + DartSlotDegree * i degrees and sub_ff5cdc gives it target
-          // (list[i % n]), PiercingDamage, FinalDamage and MaxTargets
-          const hsSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
-          const dartCnt = Math.max(1, Math.trunc(Number(pProps.DartCount ?? 5)));
-          const slotDeg = Number(pProps.DartSlotDegree ?? 25);
-          const startDeg = Number(pProps.DartStartOffset ?? 40);
-          const pierceDmg = Number(pProps.PiercingDamage ?? 40);
-          const finalDmg = Number(pProps.FinalDamage ?? 300);
-          const maxTgts = Math.max(1, Math.trunc(Number(pProps.MaxTargets ?? 3)));
-          const dartGap = Math.max(0, Number(pProps.DartsDiffTime ?? 0.2));
-          const cxHs = LAWN_X + (p.col + 0.5) * CELL_W;
-          const groundYHs = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-          const spdHs = ((hsSpec && hsSpec.speed) || 700) * BOARD_TO_PX;
-          const liveTargets = sim.zombies
-            .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS);
-          for (let si = liveTargets.length - 1; si > 0; si--) {
-            const sj = Math.floor(Math.random() * (si + 1));
-            const tmp = liveTargets[si];
-            liveTargets[si] = liveTargets[sj];
-            liveTargets[sj] = tmp;
-          }
-          const fireDart = (dk) => {
-            const deg = startDeg + slotDeg * dk;
-            // turned up and back from straight ahead (screen y grows downward)
-            const ang = -(deg * Math.PI) / 180.0;
-            const dpr = sim._makeProjectileFromPlant(p, cxHs, groundYHs - 24, p.row, Math.cos(ang) * spdHs, Math.sin(ang) * spdHs, 1.0, hsSpec);
-            dpr.dmg = pierceDmg;
-            dpr.finalHitDamage = finalDmg;
-            dpr.maxPierceHits = maxTgts;
-            dpr.pierce = true;
-            dpr.isHomingLeaf = true;
-            dpr.homingAngle = ang;
-            dpr.homingSpeed = spdHs;
-            dpr.homingBoardSpeed = Number((hsSpec && hsSpec.speed) || 700);
-            dpr.groundY = groundYHs;
-            dpr.zHeight = 24;
-            dpr.zHeightPx = 24;
-            const tgt = liveTargets.length ? liveTargets[dk % liveTargets.length] : null;
-            dpr.homingTarget = tgt && tgt.hp > 0 ? tgt : null;
-            sim.projectiles.push(dpr);
-          };
-          if (!Array.isArray(sim.pendingAmbushActions)) sim.pendingAmbushActions = [];
-          for (let dk = 0; dk < dartCnt; dk++) {
-            if (dk === 0 || dartGap <= 0) fireDart(dk);
-            else sim.pendingAmbushActions.push({ rem: dk * dartGap, fn: () => fireDart(dk) });
-          }
-        } else {
-          if (hasExact(fwChain, "PlantAppeasemint") && !(p.m_framework && typeof p.m_framework.triggerEmpowermintWaveAction === "function")) {
-            const appSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
-            const childSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || null;
-            const numP = Math.max(1, Number(pProps.NumberOfProjectiles || 3));
-            const numChild = Math.max(2, Number(pProps.NumberOfChildProjectiles || 6));
-            const cxApp = LAWN_X + (p.col + 0.5) * CELL_W;
-            const footYApp = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-            const spdApp = ((appSpec && appSpec.speed) || 400) * BOARD_TO_PX;
-            for (let ak = 0; ak < numP; ak++) {
-              const launchFn = () => {
-                if (!appSpec) return;
-                const apr = sim._makeProjectileFromPlant(p, cxApp + 24, footYApp - 28, p.row, spdApp, 0, 1.0, appSpec);
-                apr.groundY = footYApp;
-                apr.zHeightPx = 28;
-                apr._appeaseChildSpec = childSpec;
-                apr._appeaseChildCount = numChild;
-                sim.projectiles.push(apr);
-              };
-              if (ak === 0) launchFn();
-              else sim.pendingAmbushActions.push({ rem: ak * Number(pProps.TimeBetweenShots || 0.25), fn: launchFn });
-            }
-          }
-          sim._executeInstantPlant(p);
-        }
+        sim._executeInstantPlant(p);
         sim._activeShrinkMultiplier = 0;
         // Preserve post-use_action .PAM burst/fadeout tail (e.g. Solar Tomato attack 36..54f, Bombegranate attack 12..48f seed fountain)
         const pamTail = p.id ? sim._getPam("plant", p.id) : null;
@@ -2139,6 +1981,7 @@ export function stepPlants(sim, dt, caches) {
           p.hasShadow = false;
         }
         if (!p._stunionFired && p._stunionElapsed >= (p._stunionFireAtElapsed ?? 0.45)) {
+          setNativePlantCollisionPassThrough(p,true);
           p._stunionFired = true;
           const pcatSu = p.plantCat || (sim.plantMap && sim.plantMap.get(String(p.id || "").toLowerCase()));
           const profSu = (pcatSu && typeof sim._h2_resolvePlantTierProfile === "function")
@@ -3933,12 +3776,8 @@ export function stepPlants(sim, dt, caches) {
                 continue;
               }
             } else {
-              const ebPreTgt = sim._pickWeightedBlueberryTarget(p, null, pProps);
-              if (!ebPreTgt) {
-                p.fireTimer = 1.0;
-                continue;
-              }
-              p._lockedBlueberryTarget = ebPreTgt;
+              if(!nativeBlueberryHasTrigger(sim,p)){p.fireTimer=1;continue;}
+              p._lockedBlueberryTarget=null;
             }
           }
           const fMin = Number(p.fireIntervalMin || 0);
@@ -4093,11 +3932,11 @@ export function stepPlants(sim, dt, caches) {
           ) {
             // Begin 4-stage recharge countdown AFTER the full straining/casting 'attack' clip completes
             p._lastFireRechargeDur = Math.max(1.0, p.fireTimer);
-            p.fireTimer += p.attackAnimTimer;
+            if(!hasExact(fwChain,"PlantElectricBlueberry"))p.fireTimer += p.attackAnimTimer;
             if (hasExact(fwChain, "PlantElectricBlueberry") && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function" && Array.isArray(sim.pendingAmbushActions)) {
               // PlantElectricBlueberry::vfunc_96 @ 0xf0adfc: transitions back to recharge idle when "attack" finishes
               sim.pendingAmbushActions.push({
-                rem: Math.max(0.05, Number(p.attackAnimTimer)),
+                rem: Number(p.attackAnimTimer),
                 fn: () => {
                   if (sim._h2_hasItem(sim.plants, p) && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function") {
                     p.m_framework.syncPlantAnimRigClips("attack", sim);

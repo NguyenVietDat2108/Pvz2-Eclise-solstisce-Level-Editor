@@ -1,3 +1,4 @@
+import {noteNativePlantGroupBirth} from "./NativePlantGroupRegistry.mjs";
 // PlantSquash.mjs
 // Pure ES6 implementation of libPVZ2.so PlantSquash.
 // RTTI Inheritance: PlantSquash -> PlantFramework -> Sexy::RtObject
@@ -191,6 +192,8 @@ function cppSnapPlantToGridCell(self, board, p, col, row) {
   const by = cppGridRowToBoardY(row);
   p.col = col;
   p.row = row;
+  // ed01a0 -> 12716ec destination group registration on snap.
+  noteNativePlantGroupBirth(board,p);
   delete p.worldX;
   p.squashLiftY = 0;
   p.squashAlpha = 1.0;

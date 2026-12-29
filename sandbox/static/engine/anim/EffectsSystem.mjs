@@ -1,3 +1,7 @@
+import { stepNativeBoardShake } from "./NativeBoardShake.mjs";
+import { resolveNativeGridWaveEffect } from "../gridItems/NativeGridWaveEffect.mjs";
+import { evalEasingCurve,EASING_CURVE } from "../core/EasingCurves.mjs";
+import {stepNativeBlueberryCloud} from "../boardEntities/NativeBlueberryCloud.mjs";
 /**
  * EffectsSystem.mjs
  * Visual & Weather Effects — Blueberry zap clouds, guaranteed part drops, splat lifetimes, frost winds, and Hurrikale lane gusts.
@@ -9,106 +13,9 @@ import { applyNativeFrostUnits } from "../plants/PlantFrostNative.mjs";
 export { applyNativeFrostUnits };
 import { PlantGroup,isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 
-export function stepBlueberryClouds(sim, dt) {
-  const { CELL_H, CELL_W, LAWN_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
-  if (!Array.isArray(sim.blueberryClouds)) return;
-  for (let ci = sim.blueberryClouds.length - 1; ci >= 0; ci--) {
-    const bc = sim.blueberryClouds[ci];
-    if (!bc) {
-      sim.blueberryClouds.splice(ci, 1);
-      continue;
-    }
-    bc.phaseElapsed = (bc.phaseElapsed || 0) + dt;
-    if (bc.phase === "death") {
-      if (bc.phaseElapsed >= 40.0 / 30.0) {
-        sim.blueberryClouds.splice(ci, 1);
-      }
-      continue;
-    }
-    // BlueberryZapCloud v53 f0c81c gates CloudBase update until
-    // the cloud's starting animation callback enables it.
-    if (bc.phase === "start") {
-      if (bc.phaseElapsed >= 27.0 / 30.0) {
-        bc.phase = "idle";
-        bc.phaseElapsed = 0;
-        bc.zapTimer = 0;
-      }
-      continue;
-    }
-    let tgt = bc.target;
-    const tgtAlive = Boolean(
-      tgt &&
-      tgt.hp > 0 &&
-      !tgt.hypnotized &&
-      !tgt._thymeWarp &&
-      !tgt.bleedingOut &&
-      !tgt.mowedDown &&
-      !tgt.isUnderDancerPiano &&
-      sim.zombies.includes(tgt)
-    );
-    if (!tgtAlive) {
-      // CloudBase sub_a479ac (0xa479ac): a new target is only chosen once the current one is dead or untargetable,
-      // and each choice spends one of the remaining LightningTargets (the cloud dies when none is left)
-      if (bc.targetsRem > 0 && typeof sim._pickWeightedBlueberryTarget === "function") {
-        bc.targetsRem--;
-        tgt = sim._pickWeightedBlueberryTarget(bc.ownerPlant, null, null,null,bc);
-        bc.target = tgt;
-      } else {
-        tgt = null;
-      }
-      if (!tgt) {
-        bc.phase = "death";
-        bc.phaseElapsed = 0;
-        continue;
-      }
-    }
-    const visRowTgt = typeof tgt.visualRow === "number" ? tgt.visualRow : Number(tgt.row || 0);
-    const bpxYCloud = CELL_H / 76.0;
-    const tgtFlyLift = (!tgt.swingState && !tgt.parachutePhase && Number(tgt.zHeightBoard || 0) > 0)
-      ? (Number(tgt.zHeightBoard) * bpxYCloud)
-      : 0;
-    const zFootY = LAWN_Y + (clamp(visRowTgt, 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H - tgtFlyLift;
-    const hoverBuY = Number.isFinite(Number(bc.hoverOffsetBuY)) ? Number(bc.hoverOffsetBuY) : -96.0;
-    const tgtY = zFootY + hoverBuY * bpxYCloud;
-    const bpxXCloud = CELL_W / 64.0;
-    const dxBu = (tgt.x - bc.x) / bpxXCloud;
-    const dyBu = (tgtY - bc.y) / bpxYCloud;
-    const distBu = Math.hypot(dxBu, dyBu);
-    const cloudSpdBu = Number.isFinite(Number(bc.speedBu))
-      ? Number(bc.speedBu)
-      : (Number(bc.speedPx || 770) / bpxXCloud);
-    // CloudBase::vfunc_53 (0xa48308): travels at full OBB PlantFoodCloudSpeed / NormalCloudSpeed (500 BU/s) in 600p Board Space
-    // once AttackCooldown expires, striking within 10.0 BU of the locked target.
-    bc.zapTimer = (typeof bc.zapTimer === "number" ? bc.zapTimer : 0) - dt;
-    if (distBu > 10.0) {
-      if (bc.zapTimer <= 1e-9) {
-        const stepBu = Math.min(distBu, cloudSpdBu * dt);
-        bc.x += (dxBu / distBu) * stepBu * bpxXCloud;
-        bc.y += (dyBu / distBu) * stepBu * bpxYCloud;
-      }
-    } else {
-      bc.x = tgt.x;
-      bc.y = tgtY;
-    }
-    if (distBu <= 10.0 && bc.zapTimer <= 1e-9) {
-      bc.phase = "attack";
-      bc.phaseElapsed = 0;
-      bc.zapTimer = bc.attackCd;
-      sim._zapZombieWithBlueberry(bc.ownerPlant, tgt, bc.boltDmg, bc.resistDmg);
-      sim.splats.push({
-        pam: "POPANIM_EFFECTS_LIGHTNINGREED_HIT",
-        clip: "animation",
-        x: tgt.x,
-        y: zFootY - 44,
-        scale: 0.95,
-        elapsed: 0,
-        dur: 0.24,
-      });
-    } else if (bc.phase === "attack" && bc.phaseElapsed >= 40.0 / 30.0) {
-      bc.phase = "idle";
-      bc.phaseElapsed = 0;
-    }
-  }
+export function stepBlueberryClouds(sim,dt){
+  if(!Array.isArray(sim.blueberryClouds))return;
+  for(let ci=sim.blueberryClouds.length-1;ci>=0;ci--){const c=sim.blueberryClouds[ci];if(!c||!stepNativeBlueberryCloud(sim,c,dt))sim.blueberryClouds.splice(ci,1);}
 }
 
 export function spawnPartDropGuaranteed(sim, z, kind, dirOverride = 0, opts = null) {
@@ -150,6 +57,7 @@ export function spawnPartDropGuaranteed(sim, z, kind, dirOverride = 0, opts = nu
 }
 
 export function stepSplats(sim, dt) {
+  stepNativeBoardShake(sim,dt);
   if ((sim.boardShakeTimer || 0) > 0) {
     sim.boardShakeTimer = Math.max(0, sim.boardShakeTimer - dt);
     if (sim.boardShakeTimer === 0) sim.boardShakeMag = 0; // the next shake picks its own amplitude
@@ -158,6 +66,11 @@ export function stepSplats(sim, dt) {
   for (let i = sim.splats.length - 1; i >= 0; i--) {
     const sp = sim.splats[i];
     if (!sp) continue;
+    if(sp._nativeEscapePfOwner){
+      const owner=sp._nativeEscapePfOwner;
+      if(!sim.plants.includes(owner)||owner.hp<=0||owner._nativeEscapePF?.effect!==sp)sim.splats.splice(i,1);
+      continue; // the source's native animation STOP owns the effect clock
+    }
     if (sp.follow) { // an attached effect (sub_ac4898) keeps its offset from the entity
       const at = sim._entityFootScreen(sp.follow.entity);
       sp.x = at.x + sp.follow.dx;
@@ -165,6 +78,12 @@ export function stepSplats(sim, dt) {
     }
     if (sp.pam) {
       const loadedPam = sim._getPam("popanim", sp.pam);
+      if(sp._nativeGridWaveEffect&&!Number.isFinite(sp.dur)){
+        if(!resolveNativeGridWaveEffect(sp,loadedPam)){
+          const entry=sim._pamCache?.get("popanim:"+String(sp.pam).toUpperCase());
+          if(loadedPam||entry&&!entry.loading){sim.splats.splice(i,1);continue;}
+        }
+      }
       if (loadedPam && !sp._durSyncedFromPam) {
         sp._durSyncedFromPam = true;
         if (!sp._fixedDuration && !Array.isArray(sp.clipSeq) && rigApi && typeof rigApi.getClipDuration === "function") {
@@ -209,6 +128,23 @@ export function stepSplats(sim, dt) {
     if (typeof sp.maxRightX === "number" && sp.x > sp.maxRightX) {
       sim.splats.splice(i, 1);
       continue;
+    }
+    if(sp._nativeCrosshair){
+      const cross=sp._nativeCrosshair;
+      cross.age+=dt;
+      const u=Math.max(0,Math.min(1,cross.age/cross.duration));
+      const alphaFraction=Math.fround(.312);
+      if(cross.phase==="intro"){
+        const ease=evalEasingCurve(EASING_CURVE.EASE_OUT,u);
+        sp.scale=cross.baseScale*(1.7-.7*ease);
+        sp.rot=-2*Math.PI*(1-ease);
+        sp.alpha=evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,Math.min(1,u/alphaFraction));
+      }else{
+        const ease=evalEasingCurve(EASING_CURVE.EASE_IN,u);
+        sp.scale=cross.baseScale*(1+.7*ease);
+        sp.rot=cross.rotation*ease;
+        sp.alpha=u<=alphaFraction?1:1-evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,(u-alphaFraction)/(1-alphaFraction));
+      }
     }
     if (sp.elapsed >= sp.dur) {
       const overflow = Math.max(0, sp.elapsed - sp.dur);

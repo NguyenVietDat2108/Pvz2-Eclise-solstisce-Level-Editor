@@ -353,7 +353,7 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
       else if (Number.isFinite(Number(targetSpec.y)) && cellH > 0) row = Math.floor((Number(targetSpec.y) - lawnY) / cellH);
     }
 
-    if (col !== null && row !== null && Array.isArray(board.plants)) {
+    if (col !== null && row !== null && Array.isArray(board.plants) && !targetSpec?.nativeSmashHandled) {
       for (let i = board.plants.length - 1; i >= 0; i--) {
         const p = board.plants[i];
         if (!p || p.col !== col || p.row !== row) continue;

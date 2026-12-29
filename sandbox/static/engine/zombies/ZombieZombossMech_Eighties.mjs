@@ -4,6 +4,7 @@
 // Bound Solstice Entities: zombossmech_eighties, zombossmech_eighties2, zombossmech_eighties_rift, zombossmech_eighties_battlez, zombossmech_modern_eighties
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import {applyNativeEightiesSwapJam} from "../zombieActions/NativeEightiesSwapJam.mjs";
 
 const DEFAULT_STAGE_JAM_ORDER = Object.freeze([
   "jam_punk",
@@ -89,7 +90,21 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
     return this.m_eightiesClipDur;
   }
 
-  cppApplyStageJamAndIdleAnim(board, stageIndex) {
+  // 0xb3ab24..0xb3ab5c -> 0x7bf03c attaches keyed "smoke" one-shot
+  // transform effect. Initializer 0x567278/290 copies rodata 0x1bcfbd0
+  // to +257b778: (86, -248, 0) board units. The supplied PAM clip spans
+  // frames 0..49 at 30 fps, STOP at frame49.
+  cppStartNativeTransformSmoke(board){
+    if(!board?._spawnEffectPam)return null;
+    const previous=this._nativeEightiesTransformSmoke;
+    if(previous&&board.splats?.includes(previous))board.splats.splice(board.splats.indexOf(previous),1);
+    const effect=board._spawnEffectPam("POPANIM_EFFECTS_ZOMBOSS_TRANSFORM_EFFECT","zomboss_transform",this,86,-248,{follow:true});
+    effect.dur=49/30;effect.nativeAttachedKey="smoke";
+    Object.defineProperty(this,"_nativeEightiesTransformSmoke",{value:effect,writable:true,configurable:true,enumerable:false});
+    return effect;
+  }
+
+  cppApplyStageJamAndIdleAnim(board, stageIndex, transform=false) {
     // 0xb3b7e8 & ZombossEightiesSwapJamActionHandler (0xb3aa34): broadcast StageJamOrder[idx] via sub_8cd8f4 (0x8cd8f4) & select ZombossAnimOrder[idx % N]
     const { board: b, stageJamOrder, animOrder } = this.cppResolveEightiesContext(board);
     const idx = Math.max(0, Number(stageIndex || 0));
@@ -100,6 +115,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
         b._r4_applyMusicalJam(jamName);
       }
     }
+    if(transform)this.cppStartNativeTransformSmoke(b);
     const idleClip = animOrder.length ? String(animOrder[idx % animOrder.length] || "idle_punk") : "idle_punk";
     this.stationaryIdleClip = idleClip;
     this.cppSetAuthoritativeClip(b, idleClip, "loop");
@@ -131,6 +147,9 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
     if (this.m_attachedBandEffects instanceof Map) {
       this.m_attachedBandEffects.clear();
     }
+    const smoke=this._nativeEightiesTransformSmoke;
+    if(smoke&&b?.splats?.includes(smoke))b.splats.splice(b.splats.indexOf(smoke),1);
+    this._nativeEightiesTransformSmoke=null;
     return 0;
   }
 
@@ -419,7 +438,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
       const stageIdx = Math.max(0, Number(this.zombossStageIdx ?? this.m_stageIndex ?? 0));
       this.m_stageIndex = stageIdx;
       this.m_bandStageDamagedHalf = false;
-      this.cppApplyStageJamAndIdleAnim(b, stageIdx);
+      applyNativeEightiesSwapJam(b,this,stageIdx);
       this.m_zombossState = targetState > 0 ? targetState : 21;
       this.m_cppState = this.m_zombossState;
       this.m_zombossStateElapsed = 0;

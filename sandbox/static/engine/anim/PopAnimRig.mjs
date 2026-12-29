@@ -6362,8 +6362,11 @@ export function installPopAnimRig() {
     let lastVal = 0;
     for (let i = 0; i < count; i++) {
       const fCalls = frames[start + i];
-      let frameX = null;
-      if (Array.isArray(fCalls)) {
+      const queryName=typeof trackName==='string'?trackName:trackName?.value??'ground_swatch';
+      const nativeRows=zpam.nativeNamedPose?.origins?.[queryName];
+      const raw=nativeRows?.[start+i];
+      let frameX=raw?raw[1]+raw[3]:null;
+      if (!nativeRows && Array.isArray(fCalls)) {
         for (let k = 0; k < fCalls.length; k++) {
           const dc = fCalls[k];
           const ch = chains[dc[8]];
@@ -6491,44 +6494,72 @@ export function installPopAnimRig() {
     return res;
   }
 
-  const _nativeGroundFrameCache = new WeakMap();
-  // Gameplay named-layer query 0x9df948 reads trunc(current authored frame),
-  // not the renderer's fractional pose. Its result is missing if the named
-  // sprite is not present at that frame; no merged alias or hold-last sample.
-  function _nativeGroundFrames(pam, clipObj, trackName) {
-    if (Array.isArray(clipObj?.groundX)) return clipObj.groundX;
-    if (!pam || !clipObj || !Array.isArray(pam.frames)) return null;
-    let cache=_nativeGroundFrameCache.get(pam);
-    if (!cache) _nativeGroundFrameCache.set(pam,cache=new WeakMap());
-    let byName=cache.get(clipObj);
-    if (!byName) cache.set(clipObj,byName=new Map());
-    const name=typeof trackName==='string'?trackName:trackName?.value??'ground_swatch';
-    if (byName.has(name)) return byName.get(name);
-    const sprites=new Set(_getLayerSpriteMap(pam)?.exact.get(name)||[]);
-    const start=Number(clipObj.start)||0,count=_getClipFrameCount(pam,clipObj);
-    const frames=Array.from({length:count},(_,i)=>{
-      for(const dc of pam.frames[start+i]||[]) {
-        const chain=pam.chains?.[dc[8]];
-        if ((Array.isArray(chain)&&chain.some(s=>sprites.has(s)))||sprites.has(dc[10])) return dc[5];
-      }
-      return null;
-    });
-    byName.set(name,frames);
-    return frames;
+  // Native 0x9df948 reads sprite-local translations (ancestor sum), not
+  // a flattened leaf image matrix. 0x1545b70 blends only a matched root object
+  // with a frozen native PlayBlend snapshot; children keep their authored pose.
+  const f32=Math.fround;
+  function _nativeBlendComponent(old,current,blend) {
+    if(!Number.isFinite(old)||!(blend?.total>0))return f32(current);
+    const t=f32(blend.elapsed/blend.total), inv=f32(1-t);
+    return f32(f32(old*inv)+f32(current*t));
+  }
+  function nativeNamedLayerOriginAt(pam,clip,frame,name,blend=null) {
+    const c=typeof clip==='string'?resolveClip(pam,clip):clip;
+    if(!c)return null;
+    const relative=Math.trunc(frame),absolute=(Number(c.start)||0)+relative;
+    if(relative<0||relative>=_getClipFrameCount(pam,c))return null;
+    const row=pam?.nativeNamedPose?.origins?.[name]?.[absolute];
+    if (row) {
+      const [root,rx,ry,ix,iy]=row, old=blend?.roots?.[root];
+      // Native 9dfb50 reads PopAnim +2c (image/PAM scale) and divides
+      // the app's art scale at 6d0e2c; +28 (rig/ArtScale) is independent.
+      // Source solstice-pam/2 matrices use two coordinates per board unit.
+      return {x:f32(f32(_nativeBlendComponent(old?.[0],rx,blend)*.5)+f32(ix*.5)),
+        y:f32(f32(_nativeBlendComponent(old?.[1],ry,blend)*.5)+f32(iy*.5))};
+    }
+    if (pam?.nativeNamedPose?.origins&&Object.hasOwn(pam.nativeNamedPose.origins,name))return null;
+    // Explicit synthetic ground tracks (unit tests, old callers) are already
+    // named root coordinates, not leaf-image translations.
+    const val=name==='ground_swatch'?c.groundX?.[relative]:null;
+    return Number.isFinite(val)?{x:f32(val*.5),y:0}:null;
+  }
+  function captureNativeNamedSnapshot(pam,clip,frame,blend=null) {
+    const c=typeof clip==='string'?resolveClip(pam,clip):clip;
+    const absolute=(Number(c?.start)||0)+Math.trunc(frame);
+    const roots=pam?.nativeNamedPose?.roots?.[absolute];
+    if(!roots)return null;
+    return Object.fromEntries(Object.entries(roots).map(([key,xy])=>[key,[
+      _nativeBlendComponent(blend?.roots?.[key]?.[0],xy[0],blend),
+      _nativeBlendComponent(blend?.roots?.[key]?.[1],xy[1],blend)]]));
+  }
+  // 9e02a8 resets the world matrix to identity except optional X mirror;
+  // 9dfc3c takes the integer min/max of every transformed image corner.
+  // AABB extrema commute with truncation for a positive scale, so compiler
+  // may save raw extrema. Native art resolution is separate from editor zoom.
+  function nativeNamedLayerBoundsAt(pam,clip,frame,name,flip=false,artResolution=768) {
+    const c=typeof clip==='string'?resolveClip(pam,clip):clip;
+    if(!c)return null;
+    const absolute=(Number(c.start)||0)+Math.trunc(frame);
+    const named=pam?.nativeNamedPose?.bounds;
+    if(!named||!Object.hasOwn(named,name))return null;
+    const box=named[name]?.[absolute];
+    if(!box)return {mX:0,mY:0,mWidth:0,mHeight:0};
+    const artScale=f32(artResolution/600),pamToArt=f32(artScale*.5);
+    const loX=Math.trunc(f32((flip?-box[2]:box[0])*pamToArt));
+    const hiX=Math.trunc(f32((flip?-box[0]:box[2])*pamToArt));
+    const loY=Math.trunc(f32(box[1]*pamToArt)),hiY=Math.trunc(f32(box[3]*pamToArt));
+    return {mX:loX,mY:loY,mWidth:hiX-loX,mHeight:hiY-loY};
   }
 
   function _nativeGroundReach(z,pam,clipObj,trackName,oldFrame,newFrame,changed) {
-    const frames=_nativeGroundFrames(pam,clipObj,trackName);
-    const prev=frames?.[Math.trunc(oldFrame)],next=frames?.[Math.trunc(newFrame)];
-    // Raw 8dd1e0/8dd268: absent before sample clears. Changed animation
-    // label or backwards current absolute frame retains prior cache (8dd26c).
-    if (!Number.isFinite(prev)) { z._cppReach268=0;return; }
-    if (changed||newFrame<oldFrame) return;
-    if (!Number.isFinite(next)) { z._cppReach268=0;return; }
-    // The solstice-pam/2 source matrices are authored in 1200p (2 units/BU).
-    // Native 9dfb50 applies rig scale, 6d0e2c divides art-space scale: no viewport/zoom dependence.
-    const scale=(Number(z.artScale)||1)*(z.shrunk?(z.shrunkenScale??0.5):1)*0.5;
-    z._cppReach268=Math.fround(Math.fround(next*scale)-Math.fround(prev*scale));
+    const name=typeof trackName==='string'?trackName:trackName?.value??'ground_swatch';
+    const prev=nativeNamedLayerOriginAt(pam,clipObj,oldFrame,name);
+    // 8dd1e0/8dd268: missing before sample clears. If a clip changes
+    // during the update or the authored frame goes backwards, leave cache.
+    if(!prev) {z._cppReach268=0;return;}
+    if(changed||newFrame<oldFrame)return;
+    const next=nativeNamedLayerOriginAt(pam,clipObj,newFrame,name);
+    z._cppReach268=next?f32(next.x-prev.x):0;
   }
 
   function _sampleGroundXAt(gx, fps, timeSec, loopFrames) {
@@ -6636,7 +6667,6 @@ export function installPopAnimRig() {
     // wave actors then remain alive too long and prevent WaveManager's remaining-health threshold from firing.
     const animRate = (targetPxPerSec * clipDur) / totalScreenDx;
 
-    const changed=!!z.walkClipName&&z.walkClipName!==picked.clip;
     if (!z._gsActive || z.walkClipName !== picked.clip || typeof z.walkAnimTime !== "number") {
       const firstSpawnSeed = !z._gsSeededOnce;
       z._gsSeededOnce = true;
@@ -6657,7 +6687,11 @@ export function installPopAnimRig() {
     const oldFrame=Math.fround(oldTime*fps-prevSample.cycle*loopFrames);
     const newFrame=Math.fround(z.walkAnimTime*fps-nextSample.cycle*loopFrames);
     const groundName=z.groundTrackName??z.cppProps?.()?.GroundTrackName??'ground_swatch';
-    _nativeGroundReach(z,zpam,clipObj,groundName,oldFrame,newFrame,changed);
+    // Walk v33 8dc580 -> 9dc50c -> 1545378 starts direct Play before
+    // 8dd084 samples the pre-update layer. 1544f40 clears blend fields.
+    // A newly chosen walk label is therefore already active at oldFrame;
+    // only a label switch *during* rig update would retain old reach.
+    _nativeGroundReach(z,zpam,clipObj,groundName,oldFrame,newFrame,false);
     const pamDelta = (nextSample.val - prevSample.val) + cycleDiff * totalPamDx;
     const sign = totalPamDx >= 0 ? 1.0 : -1.0;
     const movePx = Math.max(0, pamDelta * sign * effScale);
@@ -7731,6 +7765,9 @@ export function installPopAnimRig() {
     firstExistingClip,
     getClipDuration,
     getClipLayerX,
+    nativeNamedLayerOriginAt,
+    captureNativeNamedSnapshot,
+    nativeNamedLayerBoundsAt,
     getClipFireDelay,
     getClipCommandEvents,
     getClipEventTime,

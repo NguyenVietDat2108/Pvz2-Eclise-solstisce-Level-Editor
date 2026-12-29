@@ -1,3 +1,4 @@
+import { nativeLegacyModulo } from "./NativeRandom.mjs";
 import { isTideRegionAtPoint } from "../board/BoardTerrain.mjs";
 import { hasNativePlantCondition } from "../plants/PlantConditionTracker.mjs";
 /**
@@ -198,8 +199,8 @@ function conditionGuard(board,owner,kind,rawName) {
 // Chance isn't a percentage. Native 0x3bc74..0x3bcac uses
 // MT19937's 31-bit result (0x1557e50), unsigned remainder (0x1557f98),
 // and clears the guard iff remainder == 0. Zero skips the random draw.
-// A simulator-supplied RNG may provide the native draw; the editor's
-// default random source is converted to the same [0,2^31) domain.
+// Shared native global stream; the headless harness can inject the raw
+// native 31-bit draw when checking specific guard outcomes.
 export function snowieChancePass(board,args) {
   const raw=args.get("Chance");
   if(typeof raw!=="string"||!raw.length)return true;
@@ -207,9 +208,9 @@ export function snowieChancePass(board,args) {
   if(!Number.isFinite(parsed)||parsed>2147483647||parsed< -2147483648)return false;
   const n=parsed|0;
   if (!n) return true;
-  const r = (typeof board._snowieRandom31 === "function" ? board._snowieRandom31() : Math.floor(Math.random()*0x80000000)) & 0x7fffffff;
+  const remainder=nativeLegacyModulo(board,n);
   // s32 return is moved through w1, zero-extending to unsigned x1.
-  return (r % (n >>> 0)) !== 0;
+  return remainder!==0;
 }
 
 // Native set_anim_prefix 0x40fb8 inserts only if no entry exists for

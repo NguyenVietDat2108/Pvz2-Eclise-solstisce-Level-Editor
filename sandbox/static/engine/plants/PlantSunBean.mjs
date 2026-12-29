@@ -347,7 +347,7 @@ export class PlantSunBean extends PlantFramework {
     if (!p || !b || !attackerZombie) {
       return 0;
     }
-    if (Number(p.hp ?? 0) - Number(damageAmount ?? 0) > 0) {
+    if (!(Number(p.hp??0)>=0&&Number(p.hp??0)-Number(damageAmount??0)<0)) {
       return 0;
     }
     return cppExecuteSunBeanFatalBite(this, b, p, attackerZombie);

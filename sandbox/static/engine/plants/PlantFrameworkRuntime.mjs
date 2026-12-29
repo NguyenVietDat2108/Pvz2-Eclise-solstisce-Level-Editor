@@ -1,3 +1,5 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
@@ -368,7 +370,7 @@ export function installPlantFrameworkRuntime() {
       if (v && (typeof v.Min === "number" || typeof v.Max === "number")) {
         const lo = Number(v.Min ?? v.Max ?? fallback);
         const hi = Number(v.Max ?? v.Min ?? fallback);
-        return hi > lo ? lo + Math.random() * (hi - lo) : lo;
+        return nativeFloatRange(this,lo,hi);
       }
       return fallback;
     },
@@ -3138,7 +3140,7 @@ export function installPlantFrameworkRuntime() {
       // range, including native InitialPlantPlacer: 0x63b19c -> 0x9bb46c ->
       // 0x9bb1e0 -> Plant init 0x126f438 -> initial reset 0x126f74c.
       if (!isInstant && !manualTargetAim && !manualTapFire && !isCitronPlant) {
-        const initialCd = sampleInitialProjectileCooldown(selectPlantCooldownAction(prof.actions));
+        const initialCd = sampleInitialProjectileCooldown(selectPlantCooldownAction(prof.actions),this);
         if (initialCd !== null) {
           plant.fireTimer = initialCd;
           plant._lastFireRechargeDur = initialCd;
@@ -12073,13 +12075,7 @@ export function installPlantFrameworkRuntime() {
           : clamp(rawSpawnX, LAWN_X - 28, LAWN_X + COLS * CELL_W - 12);
         const rSpawnY = footY + rSo[1] * bpxYAttack;
         const rVx = (rSpec.speed || 320) * BOARD_TO_PX;
-        const pvineHost = !p.isVine && this.plants.find((vp) => vp.isVine && vp.col === p.col && vp.row === p.row && this._h2_hasItem(vp.frameworkChain || [], "PlantPvine"));
-        let rVineMult = 1.0;
-        if (pvineHost) {
-          const pvCat = this.plantMap.get(String(pvineHost.id || "").toLowerCase());
-          const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-          rVineMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-        }
+        const rVineMult=nativePlantDamageMultiplier(this,p);
         const locSt = Number(p.redStingerLocState ?? p.locZone ?? 0);
         const leftMaxCol = (prof && Array.isArray(prof.locationData) && prof.locationData[0] && prof.locationData[0].RightmostColumn !== undefined)
           ? Number(prof.locationData[0].RightmostColumn)
@@ -12831,14 +12827,7 @@ export function installPlantFrameworkRuntime() {
       }
 
       const baseSpd = (customShotSpec && customShotSpec.speed ? customShotSpec.speed * BOARD_TO_PX : projSpd) || 460;
-      const pvineHost = !p.isVine && this.plants.find((vp) => vp.isVine && vp.col === p.col && vp.row === p.row && this._h2_hasItem(vp.frameworkChain || [], "PlantPvine"));
-      let vineDmgMult = 1.0;
-      if (pvineHost) {
-        const fwMultPv = pvineHost.m_framework && pvineHost.m_framework.m_boostRadiusComponent && pvineHost.m_framework.m_boostRadiusComponent.additionalValue;
-        const pvCat = this.plantMap.get(String(pvineHost.id || "").toLowerCase());
-        const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-        vineDmgMult = Number(fwMultPv || (pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-      }
+      const vineDmgMult=nativePlantDamageMultiplier(this,p);
 
       if (this._h2_hasItem(fwChain,"PlantAkee")) {
         const fw=p.m_framework||new PlantAkee(p);

@@ -1,5 +1,8 @@
+import { nativeIntRange,nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 /** Native Fan pull scan/relocation, libPVZ2 0xad96f8, 0xad9f1c,
  * 0xada658, 0xadb1b4, 0xadaa0c. Coordinates are native BU. */
+import { plantDrawBoardY } from "../core/BoardCoordinates.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { PlantGroup, isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
@@ -60,15 +63,25 @@ function eligiblePlant(board,p,boss) {
   if(typeof fw?.canBeCrushedOrPushed==="function"&&!fw.canBeCrushedOrPushed(boss,board)) return false;
   return true;
 }
-function pulledEffect(board,p) {
-  const asset="POPANIM_EFFECTS_ZOMBOSS_PLANT_PULLED",clip=Math.random()<.5?"animation2":"animation3";
-  const pam=board._getPam?.("popanim",asset),api=globalThis.SolsticeAnimRig;
-  if(!api?.hasClip?.(pam,clip)) return;
-  const dur=api.getClipDuration(pam,clip,0,{oneShot:true});
-  // adad1c .rodata: {-40,+8,+40} world offsets; render order plant-1.
-  const bx=232+p.col*64,by=212+p.row*76;
-  board.splats?.push({pam:asset,clip,x:board._boardToScreenX(bx-40),
-    y:board._boardToScreenY(by+8-40),dur,elapsed:0,scale:1,renderOrder:Number(p.renderOrder||0)-1});
+export function spawnNativeFanPulledEffect(board,p) {
+  // 0xadad70..0xadae54 rolls the native global f32 [0,1]; actual
+  // effect source uses animation2 when <.5, else animation3.
+  const asset="POPANIM_EFFECTS_ZOMBOSS_PLANT_PULLED";
+  const clip=nativeLinearFloatRange(board,0,1)<.5?"animation2":"animation3";
+  board._getPam?.("popanim",asset);
+  // Actual supplied PAM (30fps) root labels 8 and 33, STOP32 and57.
+  // Queue even before async resource load; the native object exists now.
+  const {CELL_H,PAM_SCALE}=syncSharedViewport();
+  const bx=Number(p.posX??p.boardX??(p.worldX!=null?board._screenToBoardX(p.worldX):232+p.col*64));
+  const by=Number(p.posY??p.boardY??plantDrawBoardY(p._relocRowPos??p.cartRef?.rowPos??p.row));
+  const bz=Number(p.posZ??p.boardZ??((p._relocLiftPx||0)/(CELL_H/76)));
+  // 0xadad1c..60: actual owner's XYZ plus (-40,+8,+40), render order minus1.
+  const effect={pam:asset,clip,x:board._boardToScreenX(bx-40),
+    y:board._boardToScreenY(by+8-(bz+40)),dur:24/30,elapsed:0,
+    _fixedDuration:true,scale:(CELL_H/152)/PAM_SCALE,
+    renderOrder:Number(p.getRenderOrder?.()??p.renderOrder??0)-1};
+  board.splats?.push(effect);
+  return effect;
 }
 function relocateGroup(board,plants,col,row,dur,boss) {
   // 1271b1c mode4 uses duration as supplied, height0. 9ba23c updates
@@ -90,7 +103,7 @@ function pullPlantGroup(h,group,col,row) {
   const members=group.livePlants().filter(p=>!isLilyPadPlant(b,p));
   for(const p of members) {
     if(p.col===col+1) {
-      pulledEffect(b,p);
+      spawnNativeFanPulledEffect(b,p);
       // Plant v36 copies amount=current HP and OR bit0; the common v35
       // (including PF/framework gates) still owns the hit.
       new PlantGroup(b,p.col,p.row,[p]).takeSplashDamage({amount:0,flags:CONTACT_FLAGS,attacker:boss});
@@ -130,13 +143,22 @@ export function stripNativeFanSurfboard(board,z) {
   z._isSurfingWater=false;z.cppSyncSurfboardDamageLayers?.();
   // 0xad27d0..0xad2a80 weighted animations animation:9, animation2:10,
   // animation3:5 of POPANIM_EFFECTS_SURF_BOARD_PARTICLES.
-  const pick=Math.random()*24,clip=pick<9?"animation":pick<19?"animation2":"animation3";
-  const asset="POPANIM_EFFECTS_SURF_BOARD_PARTICLES",pam=board._getPam?.("popanim",asset),api=globalThis.SolsticeAnimRig;
-  if(api?.hasClip?.(pam,clip)) {
-    const pos=zombieGroundPoint(board,z);
-    board.splats?.push({pam:asset,clip,x:board._boardToScreenX(pos.x),y:board._boardToScreenY(pos.y-pos.z),elapsed:0,
-      dur:api.getClipDuration(pam,clip,0,{oneShot:true}),scale:1});
-  }
+  const pick=nativeIntRange(board,0,23),clip=pick<9?"animation":pick<19?"animation2":"animation3";
+  const asset="POPANIM_EFFECTS_SURF_BOARD_PARTICLES";
+  board._getPam?.("popanim",asset);
+  // 0xad2978 uses BoardEntity grid cell, then clamps col-1 >=0.
+  // 0xad22a8..0xad22e4 sets (232+64c,222+76r-30,0).
+  // Effect_PopAnim centered flag1 at 0xad220c, shrunken multiplier
+  // from real property sheet +0x22c only when condition44 at 0xad2218.
+  const pos=zombieGroundPoint(board,z),col=Math.max(0,Math.floor((pos.x-200)/64)-1),row=Math.floor((pos.y-160)/76);
+  const {CELL_W,CELL_H,PAM_SCALE}=syncSharedViewport();
+  const shrink=has(board,z,44)?Number(z.shrunkenScale??z.cppProp?.("ShrunkenScale",.5)??.5):1;
+  // Original user-supplied SURF_BOARD_PARTICLES.PAM clips STOP45/45/59
+  // at 30fps. Queue even before async asset load; do not lose the effect.
+  board.splats?.push({pam:asset,clip,x:board._boardToScreenX(232+64*col),
+    y:board._boardToScreenY(222+76*row-30),elapsed:0,
+    dur:(clip==="animation3"?59:45)/30,_fixedDuration:true,
+    scale:(CELL_H/152)/PAM_SCALE*shrink,flipX:(CELL_W/64)/(CELL_H/76)});
   return true;
 }
 function suckZombie(h,z,col,row,dt) {

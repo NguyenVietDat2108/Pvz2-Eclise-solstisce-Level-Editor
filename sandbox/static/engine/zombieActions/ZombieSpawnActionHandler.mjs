@@ -10,6 +10,7 @@
  * A clip without "use_action" (such as Solstice ra's throw_start, which only has PlaySample + spawn_projectile)
  * does not spawn SpawnZombieType.
  */
+import { nativeLegacyModulo } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 
@@ -70,7 +71,7 @@ function executeWeightedZombieSpawn(handler) {
   let count = 0;
   if (total > 0) {
     // sub_1557fc0 @ 0x1557fc0 uniform integer draw [0, total) on engine MT19937 sub_14ceebc @ 0x14ceebc
-    const r = Math.floor(Math.random() * total);
+    const r = nativeLegacyModulo(b,Math.trunc(total));
     let run = 0;
     for (const w of weights) {
       run += Number(w && w.Weight) || 0;

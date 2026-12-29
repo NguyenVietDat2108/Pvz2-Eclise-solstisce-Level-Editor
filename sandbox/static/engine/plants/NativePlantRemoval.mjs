@@ -5,7 +5,8 @@ function runVerifiedDeathHook(board,plant,flags){
   if(!fw)return;
   const has=name=>plant.frameworkChain?.includes(name)||plant.plantFramework===name;
   if(has("PlantSolarSage"))fw.stopPlantLoopingAudio?.(Math.floor(flags/(2**38))%2,board);
-  else if(has("PlantElectricCurrant")||has("PlantGraveBuster")||has("PlantHolonut"))fw.stopPlantLoopingAudio?.(board);
+  // PlantBrambleBush's v31 (0x100ecec) also lets its trapped zombies go
+  else if(has("PlantElectricCurrant")||has("PlantGraveBuster")||has("PlantHolonut")||has("PlantBrambleBush"))fw.stopPlantLoopingAudio?.(board);
 }
 
 /** Native Plant::Die sub_1273244. Logical removal is synchronous: guard

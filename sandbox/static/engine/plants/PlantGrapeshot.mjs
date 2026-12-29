@@ -59,10 +59,9 @@ function cppDetonateGrapeshotExplosion(self, board, p, resolvedProf, cx, footY) 
   if (typeof board._playSfx === "function") {
     board._playSfx("Play_Grapeshot");
   }
-  if (typeof board._triggerScreenShake === "function") {
-    board._triggerScreenShake(0.28, 4.0);
-  } else if (typeof board.shakeTimer === "number") {
-    board.shakeTimer = Math.max(board.shakeTimer || 0, 0.28);
+  // the call at 0xf16a70 passes x 3, y -4, duration 0
+  if (typeof board._shakeBoard === "function") {
+    board._shakeBoard(3, -4, 0);
   }
 
   const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;

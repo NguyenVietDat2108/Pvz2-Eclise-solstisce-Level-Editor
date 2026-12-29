@@ -371,13 +371,14 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
       }
     }
 
-    // sub_beceb4 (0xbeceb4) lines 772-787: spawn DeathExplosionPAM when grounded (!m_isHanging)
+    // sub_beceb4 (0xbeceb4): spawns DeathExplosionPAM centred on the zombie when grounded (!m_isHanging). 0xbed014..
+    // 0xbed024 adds DeathExplosionOffsetX (+0x284) to both x and y - z; +0x288 is not read (both are 0 in the data).
     if (!isHanging && typeof b._spawnEffectPam === "function") {
+      const off = this._helpdeskDeathExplosionOffsetX || 0;
       b._spawnEffectPam(
         this._helpdeskDeathExplosionPAM || "POPANIM_EFFECTS_ZOMBIE_CORPORATE_HELPDESK_LAPTOP_EXPLODE",
-        myX + (this._helpdeskDeathExplosionOffsetX || 0),
-        Number(this.y ?? 0) + (this._helpdeskDeathExplosionOffsetY || 0),
-        this._helpdeskDeathExplosionAnim || "animation"
+        this._helpdeskDeathExplosionAnim || "animation",
+        this, off, off, { centered: true }
       );
     }
 

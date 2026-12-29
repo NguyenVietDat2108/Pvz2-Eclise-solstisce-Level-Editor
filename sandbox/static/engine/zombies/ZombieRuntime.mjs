@@ -4068,6 +4068,26 @@ export function installZombieRuntime() {
       }
     },
 
+    // sub_c420d0 (0xc420d0): drop one condition at once (its active flag and timer)
+    _removeZombieConditionEnum(z, wantEnum) {
+      if (!z) return;
+      const tracker = zombieConditions(this, z);
+      if (tracker) {
+        tracker.remove(wantEnum);
+        return;
+      }
+      const idx = this._h3_ensureZombieEngineIndex();
+      const wanted = (k) => resolveZombieCondition(idx, String(k || "").toLowerCase()) === wantEnum;
+      if (this._h3_isPlainRecord(z.speedCondTimers)) {
+        for (const k of Object.keys(z.speedCondTimers)) if (wanted(k)) delete z.speedCondTimers[k];
+      }
+      if (z.activeConditions instanceof Map) {
+        for (const k of [...z.activeConditions.keys()]) if (wanted(k)) z.activeConditions.delete(k);
+      } else if (this._h3_isPlainRecord(z.activeConditions)) {
+        for (const k of Object.keys(z.activeConditions)) if (wanted(k)) delete z.activeConditions[k];
+      }
+    },
+
     _applyZombieCondition(z, cond, dur, opts = null) {
       if (!z || dur <= 0) return;
       this._h3_syncZombieConditions(z);
@@ -5151,6 +5171,8 @@ export function installZombieRuntime() {
             if (typeof z.onRemovedFromBoardForGameObject === "function") z.onRemovedFromBoardForGameObject(this);
             else this._playSfx("Play_Zomb_Piano_Music_Destroy", zPanCol);
           }
+          // ZombieTigerGrassTiger::vfunc_197 (0xb85dd8): its own die effect (sub_b85ee0), then the base death
+          if (typeof z.cppSpawnTigerPopAnimFx === "function" && !z.zapDeath && !z.ashDeath) z.enterStateDieForZombie(this);
           if (z.isDiscoMech) {
             // ZombieMechDisco::vfunc_185 (0xb4f8d8 -> sub_b4f720 @ 0xb4f720) & ZombieMechDiscoSubsystem::sub_b50158 (0xb50158)
             if (typeof z.onDeathCleanup === "function") z.onDeathCleanup();

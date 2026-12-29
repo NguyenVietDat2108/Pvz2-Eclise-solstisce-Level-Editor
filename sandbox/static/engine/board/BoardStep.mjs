@@ -9,8 +9,13 @@ import { stepDeferredActions } from "./DeferredActions.mjs";
 import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
+<<<<<<< Updated upstream
 import { stepSunBeanSubsystem } from "../plants/PlantSunBean.mjs";
 import { flushNativePlantDamageDeaths } from "../boardEntities/PlantGroup.mjs";
+=======
+import { flushNativePlantDamageDeaths, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
+>>>>>>> Stashed changes
 import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
 import { stepZombies } from "../zombies/ZombiePipeline.mjs";
 import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";
@@ -176,6 +181,9 @@ export function stepBoard(sim, dt) {
       const packMeta = (caches.gridByClass && caches.gridByClass.get("GridItemBackpack") && caches.gridByClass.get("GridItemBackpack")[0]) || null;
       const packId = (packMeta && packMeta.id) || (sim.gridMap && sim.gridMap.has("backpack") ? "backpack" : "");
       if (packId && !sim.gridItems.some((g) => g && g.col === bCol && g.row === bRow && (String(g.id || "").toLowerCase() === packId.toLowerCase() || Boolean(getGridMeta(sim, g)?.isTent) || Boolean(getGridMeta(sim, g)?.isGravestone)))) {
+        // sub_ba5898 (0xba5898) -> sub_1337020: the pack crushes the cell's plant stack like a Gargantuar smash does
+        // (PlantFramework vfunc_81 through sub_12796dc), then the backpack lands
+        smashPlantStack(sim, bCol, bRow, (p) => squishPlant(sim, p, dz, 999999));
         sim.spawnGridItem(packId, bCol, bRow);
       }
     }

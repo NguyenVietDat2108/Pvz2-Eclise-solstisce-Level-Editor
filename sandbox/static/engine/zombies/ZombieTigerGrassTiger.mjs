@@ -209,19 +209,10 @@ export class ZombieTigerGrassTiger extends Zombie {
     return hits;
   }
 
-  // sub_b850e4 (0xb850e4) & sub_b85ee0 (0xb85ee0): preloads and spawns one-shot PopAnim FX ("POPANIM_EFFECTS_TIGER_GRASS_HIT_FX" / "..._DIE")
-  cppSpawnTigerPopAnimFx(pamName, clipName, baseX, baseY, offX, offY) {
-    const b = this.m_board;
-    this._lastTigerFx = { pamName, clipName, x: baseX + offX, y: baseY + offY };
-    if (!b) return;
-    if (typeof b._getPam === "function") {
-      b._getPam("popanim", pamName);
-    }
-    if (typeof b._spawnPopAnimEffect === "function") {
-      b._spawnPopAnimEffect(pamName, baseX + offX, baseY + offY, { clip: clipName });
-    } else if (typeof b._addPopAnimEffect === "function") {
-      b._addPopAnimEffect(pamName, clipName, baseX + offX, baseY + offY);
-    }
+  // sub_b850e4 (0xb850e4) & sub_b85ee0 (0xb85ee0): spawns one-shot PopAnim FX ("POPANIM_EFFECTS_TIGER_GRASS_HIT_FX"
+  // centred on the victim / "..._TIGER_DIE" with its top-left at the tiger) at a board-unit offset from the entity
+  cppSpawnTigerPopAnimFx(pamName, clipName, entity, offX, offY, centered = false) {
+    this.m_board?._spawnEffectPam?.(pamName, clipName, entity, offX, offY, { centered });
   }
 
   // sub_b854f4 (0xb854f4) & sub_b85ae8 (0xb85ae8): fires TigerPounceBack to owner PlantTigerGrass if bound, else kills via 0xb85dd8
@@ -454,9 +445,7 @@ export class ZombieTigerGrassTiger extends Zombie {
       } else {
         t.hp = Math.max(0, Number(t.hp || 0) - dmg);
       }
-      const tx = typeof t.x === "number" ? t.x : (typeof this.x === "number" ? this.x : 0);
-      const ty = typeof t.y === "number" ? t.y : 160 + Number(this.row || 0) * 76 + 62;
-      this.cppSpawnTigerPopAnimFx("POPANIM_EFFECTS_TIGER_GRASS_HIT_FX", "animation", tx, ty, Number(hitOff.x || 0), Number(hitOff.y ?? -20));
+      this.cppSpawnTigerPopAnimFx("POPANIM_EFFECTS_TIGER_GRASS_HIT_FX", "animation", t, Number(hitOff.x || 0), Number(hitOff.y ?? -20), true);
       hitAny = true;
     }
 
@@ -486,9 +475,7 @@ export class ZombieTigerGrassTiger extends Zombie {
     }
     const props = this.cppTigerProps();
     const dieOff = props.TigerDieAnimationOffset || { x: -125, y: -120 }; // ZOMBIEPROPERTIES.json ZombieTigerGrassTigerDefault TigerDieAnimationOffset
-    const bx = typeof this.x === "number" ? this.x : Number(this.boardX || 0);
-    const by = typeof this.y === "number" ? this.y : 160 + Number(this.row || 0) * 76 + 62;
-    this.cppSpawnTigerPopAnimFx("POPANIM_EFFECTS_TIGER_GRASS_TIGER_DIE", "die", bx, by, Number(dieOff.x ?? -125), Number(dieOff.y ?? -120));
+    this.cppSpawnTigerPopAnimFx("POPANIM_EFFECTS_TIGER_GRASS_TIGER_DIE", "die", this, Number(dieOff.x ?? -125), Number(dieOff.y ?? -120));
     return 1;
   }
 

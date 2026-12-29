@@ -109,6 +109,46 @@ export class ZombieMech extends Zombie {
     return true;
   }
 
+  // An EMP recorded only as a condition or timer enters state 16 (ZS_MECH_EMPeachStun) through vfunc_69 (0xb47784)
+  cppSyncEmpStun(board = null) {
+    const conds = this.activeConditions;
+    const rawEmpea = conds instanceof Map ? conds.get("empea") : (conds && conds.empea);
+    const empeaCondSec = typeof rawEmpea === "number"
+      ? rawEmpea
+      : Number((rawEmpea && (rawEmpea.rem ?? rawEmpea.timer ?? rawEmpea.dur)) || 0);
+    const activeEmpSec = Math.max(Number(this.empStunTimer || 0), empeaCondSec);
+    if (activeEmpSec > 0 && this._mechStateId !== STATE_MECH_EMP_STUN && this.hp > 0 && !this.bleedingOut) {
+      this.onHitByEmp(activeEmpSec, 0, board);
+    }
+  }
+
+  // Damage band of ZombieMech::vfunc_29 (0xb47498): NumDamageStates (+0x268) against the current and maximum hitpoints
+  cppSyncMechDamageState(props) {
+    const numDamageStates = Math.max(0, Math.trunc(Number(props.NumDamageStates ?? 0)));
+    if (numDamageStates > 0) {
+      const maxHpInt = Math.max(numDamageStates + 1, Math.trunc(Number(this.maxHp ?? props.Hitpoints ?? 1000)));
+      const bandStep = Math.max(1, Math.trunc(maxHpInt / (numDamageStates + 1)));
+      const curHpInt = Math.max(0, Math.trunc(Number(this.hp ?? maxHpInt)));
+      const rawStage = numDamageStates - Math.trunc(curHpInt / bandStep);
+      const clampedStage = Math.max(0, Math.min(numDamageStates, rawStage));
+      if (clampedStage !== this.m_damageState) {
+        this.m_damageState = clampedStage;
+        this.damageStage = clampedStage;
+      }
+    }
+    return this.m_damageState;
+  }
+
+  // ZombieMech::vfunc_29 @ 0xb47498 as Zombie.cppStep dispatches it. The native slot takes no argument besides `this`
+  // (vfunc_29(this) -> Zombie::vfunc_29 0xc3d7a0); the core passes only its scaled time step, never a board.
+  // updateObject below is the (board, dt, ...) bridge the old runtime already ticks once per frame, so the EMP state
+  // clock is left to it (ConditionsSystem) and must not advance here a second time.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    this.cppSyncEmpStun(this.m_board);
+    return this.cppSyncMechDamageState(this.cppResolveMechProps(this.m_board));
+  }
+
   // ZombieMech::vfunc_29 @ 0xb47498
   updateObject(board = null, dt = 1 / 60, _spdFactor = 1.0, zProps = null) {
     // 0xb47498: runs Zombie::vfunc_29 (0xc3d7a0), resolves ZombieMechProps (sub_b4d748 @ 0xb4d748),
@@ -124,33 +164,14 @@ export class ZombieMech extends Zombie {
       this.onSpawned(b, props);
     }
 
-    const conds = this.activeConditions;
-    const rawEmpea = conds instanceof Map ? conds.get("empea") : (conds && conds.empea);
-    const empeaCondSec = typeof rawEmpea === "number"
-      ? rawEmpea
-      : Number((rawEmpea && (rawEmpea.rem ?? rawEmpea.timer ?? rawEmpea.dur)) || 0);
-    const activeEmpSec = Math.max(Number(this.empStunTimer || 0), empeaCondSec);
-    if (activeEmpSec > 0 && this._mechStateId !== STATE_MECH_EMP_STUN && this.hp > 0 && !this.bleedingOut) {
-      this.onHitByEmp(activeEmpSec, 0, b);
-    }
+    this.cppSyncEmpStun(b);
 
     if (this._mechStateId === STATE_MECH_EMP_STUN) {
       this.onEMPStun();
       this.updateStateMechEMPeachStun(b, dt);
     }
 
-    const numDamageStates = Math.max(0, Math.trunc(Number(props.NumDamageStates ?? 0)));
-    if (numDamageStates > 0) {
-      const maxHpInt = Math.max(numDamageStates + 1, Math.trunc(Number(this.maxHp ?? props.Hitpoints ?? 1000)));
-      const bandStep = Math.max(1, Math.trunc(maxHpInt / (numDamageStates + 1)));
-      const curHpInt = Math.max(0, Math.trunc(Number(this.hp ?? maxHpInt)));
-      const rawStage = numDamageStates - Math.trunc(curHpInt / bandStep);
-      const clampedStage = Math.max(0, Math.min(numDamageStates, rawStage));
-      if (clampedStage !== this.m_damageState) {
-        this.m_damageState = clampedStage;
-        this.damageStage = clampedStage;
-      }
-    }
+    this.cppSyncMechDamageState(props);
 
     if (this.m_stunDamageEffect && b) {
       const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};

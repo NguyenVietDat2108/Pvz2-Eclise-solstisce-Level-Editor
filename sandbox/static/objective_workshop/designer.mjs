@@ -519,7 +519,6 @@ const CARRIES = new Set(["sandstorm", "snowstorm", "ground", "raid", "imprain", 
 /** the level file for a plan at budget scale `scale` (threat points of an ordinary wave) */
 function assemble(ctx, p, scale, boost, catalog) {
   const { o, data, waves, events, pf } = p;
-  const rng = rngOf(p.compSeed);
   const flagRatio = clamp(data.flagRatio || 2.7, 2, 3.2);
   const n = waves.length;
   const curve = data.curve && data.curve.length ? data.curve : [0.2, 0.4, 0.6, 0.8, 1, 1.1, 1.2, 1.25, 1.3, 1.35];

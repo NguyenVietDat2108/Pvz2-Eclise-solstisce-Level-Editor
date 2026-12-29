@@ -326,6 +326,10 @@ export class ZombieBeachFisherman extends Zombie {
     if (this.cppIsFishermanHypnotized()) return false;
     if (plant.isPad || plant.isMint || plant.invulnerable || plant.isUnderground) return false;
     if (b && typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(plant)) return false;
+    // user 2026-12-29: the fisherman must not take a Potato Mine. The cast already skips it (Height "low" below).
+    // For the adjacent toss no filter found in libPVZ2 refuses an armed or arming mine (sub_13388a8 has no height
+    // test; PlantPotatomine::vfunc_87 is true only while it explodes), so this follows the user, not the code read.
+    if (mode === 0 && Array.isArray(plant.frameworkChain) && plant.frameworkChain.includes("PlantPotatomine")) return false;
     if (mode === 1) {
       // sub_aca150 (0xaca150), cast only (mode 1): a stack whose PlantGroup::vfunc_45 height is ground (0) or low (1)
       // can be hooked only when listed in AllowedLowPlants (props +0x268, empty in every OBB fisherman), so the cast

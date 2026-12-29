@@ -5333,6 +5333,7 @@ export function installBoard() {
         // InitialZombiePlacer (0x125a018): x = 232 + 64 * GridX, y = 222 + 76 * GridY, off the lawn too
         const zx = LAWN_X + (iz.col + 0.5) * CELL_W;
         const spawnedZ = this.spawnZombie(iz.id, iz.row, zx, false, { allowOffLawnRow: iz.row < 0 || iz.row >= ROWS });
+        if (spawnedZ && (iz.col < 0 || iz.col >= COLS || iz.row < 0 || iz.row >= ROWS)) spawnedZ._placedOffLawn = true;
         if (spawnedZ && String(iz.condition || "").toLowerCase() === "icecubed" && this._applyZombieCondition) {
           this._applyZombieCondition(spawnedZ, "icecubed", 9999);
         }
@@ -5559,6 +5560,7 @@ export function installBoard() {
         // InitialZombiePlacer (0x125a018): x = 232 + 64 * GridX, y = 222 + 76 * GridY, off the lawn too
         const zx = LAWN_X + (iz.col + 0.5) * CELL_W;
         const spawnedZ = this.spawnZombie(iz.id, iz.row, zx, false, { allowOffLawnRow: iz.row < 0 || iz.row >= ROWS });
+        if (spawnedZ && (iz.col < 0 || iz.col >= COLS || iz.row < 0 || iz.row >= ROWS)) spawnedZ._placedOffLawn = true;
         if (spawnedZ && String(iz.condition || "").toLowerCase() === "icecubed" && this._applyZombieCondition) {
           this._applyZombieCondition(spawnedZ, "icecubed", 9999);
         }

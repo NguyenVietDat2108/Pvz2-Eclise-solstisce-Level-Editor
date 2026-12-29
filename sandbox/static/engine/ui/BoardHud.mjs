@@ -1767,7 +1767,11 @@ export function installBoardHud() {
           if (this.loseZombie) {
             ctx.save();
             ctx.translate(-camX, 0);
+            // the sprite rigs place themselves from _renderOffsetX, not from the canvas translate
+            const prevOffX = this._renderOffsetX;
+            this._renderOffsetX = -camX;
             this._drawZombieEntity(ctx, this.loseZombie, false, false);
+            this._renderOffsetX = prevOffX;
             ctx.restore();
           }
           if (t >= 7.05) {

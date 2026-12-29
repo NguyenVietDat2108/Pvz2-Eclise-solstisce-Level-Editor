@@ -32,9 +32,13 @@ const SURFER_BODY_DAMAGE_LAYERS = Object.freeze([
   "zombie_arm_outer_upper_bone",
 ]);
 
+// The engine rig's m_hasSurfboard (vfunc_59 / vfunc_63) stays set until the board leaves the zombie. A surfer
+// promoted from a plain zombie record has no hasBoard field yet, so it holds the board until droppedSurfboard.
 function hasBeachSurfboard(rig, stateCtx) {
-  if (stateCtx && stateCtx.entity && stateCtx.entity.hasBoard !== undefined) {
-    return Boolean(stateCtx.entity.hasBoard);
+  const entity = stateCtx && stateCtx.entity;
+  if (entity) {
+    if (entity.droppedSurfboard || entity.surfboardLost) return false;
+    return entity.hasBoard !== false;
   }
   return Boolean(rig && rig._hasSurfboard);
 }

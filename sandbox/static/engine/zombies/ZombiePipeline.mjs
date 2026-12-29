@@ -14,7 +14,7 @@ import { evalRestrictionSet, hasCI, hasExact, parseRtidAlias, sampleRangeVal } f
 import { triggerObjectiveFail, zombieAtFlowerLine } from "../levelModules/ChallengeSystem.mjs";
 import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
-import { destroyGridItemWithEffects, shatterSurfboardAt } from "../gridItems/GridItemSystem.mjs";
+import { destroyGridItemWithEffects, placeSurfboard, shatterSurfboardAt, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
 import { isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
@@ -299,6 +299,13 @@ function meleeVictimInReach(sim, z) {
     .filter((p) => p && p.hp > 0 && p.row === z.row && !p.isPad && !p.invulnerable && !p.isMint && sim._isPlantTargetable(p) &&
       sim._rectsOverlapStrictBoard(atk, sim._getPlantCollisionRectBoard(p)))
     .sort((a, b) => b.col - a.col || layer(b) - layer(a))[0] || null;
+}
+
+// sub_ad0bf8 (0xad0bf8): the surfboard goes to the cell of the plant in reach, else one column ahead of the surfer
+function surfboardDropCol(sim, z) {
+  const hit = meleeVictimInReach(sim, z);
+  if (hit) return hit.col;
+  return clamp(Math.floor((sim._screenToBoardX(z.x) - 200) / 64) - 1, 0, (Number(sim.COLS) || 9) - 1);
 }
 
 // ZombieChickenSubsystem (0x697684): release the queued critters of every active stream
@@ -1256,7 +1263,7 @@ export function stepZombies(sim, dt, ch, caches) {
         // ZombieBeachSurfer::vfunc_115 (0xad1078): zero surfboard drop on ash/zap/shrunk/hypnotized/mowed/suppressed death
         _surferBoardDropPending: Boolean(z._surferDropBoardOnDie && !z._suppressDeathSpawns && !isAshDeath && !isZapDeath && !z.shrunk && !z.hypnotized && !z.mowedDown),
         boardDropSec: 0.45,
-        boardDropCol: clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1),
+        boardDropCol: z.isSurfer ? surfboardDropCol(sim, z) : clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1),
         _bugOwner: (z.isBug && (!z._bugDie3 && typeof z.enterStateDie === "function" ? (z.enterStateDie(z.m_cppState || 1), true) : true)) ? z : null,
         _bugSpawnPending: Boolean(z._bugPendingRiderId && !z._suppressDeathSpawns && !z._sporeShrinkSpec),
         bugSpawnSec: 28.0 / 30.0,
@@ -2648,63 +2655,36 @@ export function stepZombies(sim, dt, ch, caches) {
           if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Beach_Surfer_Board_Slam_Impact");
 
           let tCol = clamp(Number(pwa.targetCol ?? Math.floor((z.x - LAWN_X) / CELL_W)), 0, COLS - 1);
-          if (z._blownMidAction) {
-            // sub_ad0bf8: the board lands one cell ahead of where the surfer is now, or on the target's cell
-            const hit = meleeVictimInReach(sim, z);
-            tCol = hit ? hit.col : clamp(Math.floor((sim._screenToBoardX(z.x) - 200) / 64) - 1, 0, COLS - 1);
-          }
+          if (z._blownMidAction) tCol = surfboardDropCol(sim, z);
           const tRow = clamp(Number(pwa.targetRow ?? z.row), 0, ROWS - 1);
-          const inWaterCell = typeof sim.tideCol === "number" && sim.tideCol < COLS && tCol >= sim.tideCol;
-          const hadLilyPad = cellHasLilyPad(sim, tCol, tRow);
 
-          // Top (non-pad) plant takes priority over an underlying Lily Pad; empty Lily Pad is impaled directly
-          const topCandidates = sim.plants
-            .filter((op) => op && op.hp > 0 && !op.isPad && op.col === tCol && op.row === tRow && !op.invulnerable && !op.isMint && sim._isPlantTargetable(op))
-            .sort((a, b) => ((b.isVine || b.isArmorPlant) ? 1 : 0) - ((a.isVine || a.isArmorPlant) ? 1 : 0));
-          const topPlant = (pwa.targetPlant && !pwa.targetPlant.isPad && pwa.targetPlant.hp > 0 && hasExact(sim.plants, pwa.targetPlant) && pwa.targetPlant.col === tCol && pwa.targetPlant.row === tRow)
-            ? pwa.targetPlant
-            : (topCandidates[0] || null);
-          const padPlant = !topPlant
-            ? sim.plants.find((op) => op && op.hp > 0 && op.isPad && op.col === tCol && op.row === tRow && !op.invulnerable)
-            : null;
-
-          let boardShattered = Boolean(inWaterCell || hadLilyPad);
-          const victim = topPlant || padPlant;
-          if (victim) {
-            const vpm = getPlantMeta(sim, victim);
-            const vFw = (vpm && vpm.frameworkChain) || [];
-            const blocksSpec = zProps.BlocksSurfboard || null;
+          // sub_ad1690 (0xad1690): a shrunk surfer (condition 44) or a refused cell (sub_ad1e14) only shatters the
+          // board; otherwise a BreaksSurfboard plant is hit and shatters it, else every plant of the cell
+          // (PlantGroup::vfunc_36) and the lily pad (sub_80cf74) are crushed and GridItemSurfboard is placed.
+          let boardShattered = Boolean(z.shrunk) || !surfboardCellOk(sim, tCol, tRow, Boolean(z.hypnotized), zProps.BlocksSurfboard);
+          if (!boardShattered) {
+            const cellPlants = sim.plants.filter((op) => op && op.hp > 0 && op.col === tCol && op.row === tRow && !op.invulnerable && !op.isMint && sim._isPlantTargetable(op));
             const breaksSpec = zProps.BreaksSurfboard || null;
-            const isBlocked = Boolean(blocksSpec && evalRestrictionSet(sim, blocksSpec, [victim.id, victim.typeName], vFw));
-            const isBreakOnly = Boolean(breaksSpec && evalRestrictionSet(sim, breaksSpec, [victim.id, victim.typeName], vFw));
-            if (isBlocked || isBreakOnly) {
-              boardShattered = true;
-            } else if (hasExact(vFw, "PlantEscapeRoot") && victim.armed) {
-              squishPlant(sim, victim, z, 99999);
-              boardShattered = true;
-            } else {
-              // OBB-verified: BlocksSurfboard=[] & BreaksSurfboard=[], so Surfer slam fatally impales Wall-nut, Tall-nut (PlantPrimalWallnut), Primal Wall-nut, and empty Lily Pad
-              const fatalImpaleDmg = Math.max(999999, Number(victim.hp || 0) + Number(victim.maxHp || 0) + 99999);
-              sim._damagePlantFromEat(z, victim, fatalImpaleDmg);
-            }
-          } else if (hadLilyPad) {
-            const gPadIdx = sim.gridItems.findIndex((g) => g && g.hp > 0 && g.col === tCol && g.row === tRow && (String(g.id || "").toLowerCase() === "lilypad" || getGridMeta(sim, g)?.gridClass === "GridItemLilyPad"));
-            if (gPadIdx !== -1) destroyGridItemWithEffects(sim, gPadIdx, false);
-          }
-
-          // BombegranateSeeds on (tCol, tRow) are ignored; Lily Pad or water shatters the surfboard without spawning GridItemSurfboard
-          if (boardShattered) {
-            shatterSurfboardAt(sim, tCol, tRow);
-          } else {
-            const sbId = caches.surfboardGridId || (sim.gridMap && sim.gridMap.has("surfboard") ? "surfboard" : "");
-            if (sbId && !sim.gridItems.some((g) => g && g.col === tCol && g.row === tRow && String(g.id || "").toLowerCase() === sbId.toLowerCase())) {
-              const sbGi = sim.spawnGridItem(sbId, tCol, tRow);
-              if (sbGi) {
-                sbGi._slammedIntro = true;
-                sbGi.spawnElapsed = 0;
+            const breaker = breaksSpec && cellPlants.find((op) => evalRestrictionSet(sim, breaksSpec, [op.id, op.typeName], getPlantMeta(sim, op)?.frameworkChain || []));
+            boardShattered = Boolean(breaker);
+            for (const victim of breaker ? [breaker] : cellPlants) {
+              const vFw = getPlantMeta(sim, victim)?.frameworkChain || [];
+              if (hasExact(vFw, "PlantEscapeRoot") && victim.armed) {
+                squishPlant(sim, victim, z, 99999);
+                boardShattered = true;
+              } else {
+                // OBB BlocksSurfboard=[] & BreaksSurfboard=[]: the slam kills Wall-nut, Tall-nut, Primal Wall-nut
+                sim._damagePlantFromEat(z, victim, Math.max(999999, Number(victim.hp || 0) + Number(victim.maxHp || 0) + 99999));
               }
             }
+            if (!breaker) {
+              const gPadIdx = sim.gridItems.findIndex((g) => g && g.hp > 0 && g.col === tCol && g.row === tRow && (String(g.id || "").toLowerCase() === "lilypad" || getGridMeta(sim, g)?.gridClass === "GridItemLilyPad"));
+              if (gPadIdx !== -1) destroyGridItemWithEffects(sim, gPadIdx, false);
+            }
           }
+
+          if (boardShattered) shatterSurfboardAt(sim, tCol, tRow);
+          else placeSurfboard(sim, tCol, tRow);
         } else if (pwa.kind === "captain_release_parrot") {
           if (!z._parrotDead && !z._parrotShrunkGone && !z.shrunk && pwa.parrotId && sim.zombieMap.has(String(pwa.parrotId).toLowerCase())) {
             z._parrotAway = true;

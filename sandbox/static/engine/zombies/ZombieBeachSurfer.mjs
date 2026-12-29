@@ -7,6 +7,7 @@
 import { Zombie } from "./Zombie.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { placeSurfboard, shatterSurfboardAt, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
 
 export class ZombieBeachSurfer extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -183,34 +184,24 @@ export class ZombieBeachSurfer extends Zombie {
     }
     this._surferSlamTarget = null;
 
-    // sub_ad1690 (0xad1690): Condition 44 (Shrinking Violet) shatters board into POPANIM_EFFECTS_SURF_BOARD_PARTICLES ("animation5")
-    if (this.shrunk || this.cppHasCondition(44)) {
-      if (typeof b._shatterSurfboardAt === "function") b._shatterSurfboardAt(targetCol, targetRow);
+    const props = this.cppProps() || {};
+    const hypnotized = Boolean(this.hypnotized || this.cppHasCondition(23));
+    // sub_ad1690 (0xad1690): a shrunk surfer (condition 44) or a refused cell (sub_ad1e14) only shatters the board
+    if (this.shrunk || this.cppHasCondition(44) || !surfboardCellOk(b, targetCol, targetRow, hypnotized, props.BlocksSurfboard)) {
+      shatterSurfboardAt(b, targetCol, targetRow);
       return null;
     }
 
-    const props = this.cppProps();
-    const cellPlants = Array.isArray(b.plants)
-      ? b.plants.filter((p) => p && p.hp > 0 && p.col === targetCol && p.row === targetRow)
-      : [];
-
-    // sub_ad1e14 (0xad1e14): BlocksSurfboard (props + 616) prevents crushing and shatters board
-    if (props && props.BlocksSurfboard && Array.isArray(props.BlocksSurfboard.List) && props.BlocksSurfboard.List.length > 0) {
-      for (const p of cellPlants) {
-        if (typeof b._h4_evalRestrictionSet === "function" && b._h4_evalRestrictionSet(props.BlocksSurfboard, [p.id, p.typeName])) {
-          if (typeof b._shatterSurfboardAt === "function") b._shatterSurfboardAt(targetCol, targetRow);
-          return null;
-        }
-      }
-    }
-
     // sub_ad1690 (0xad1690): hypnotized Surfer crushes opposing zombie target if present
-    if ((this.hypnotized || this.cppHasCondition(23)) && slamTarget && Array.isArray(b.zombies) && b.zombies.includes(slamTarget)) {
+    if (hypnotized && slamTarget && Array.isArray(b.zombies) && b.zombies.includes(slamTarget)) {
       if (typeof b._damageZombie === "function") b._damageZombie(slamTarget, 4500, true, ["crush"]);
     } else {
+      const cellPlants = Array.isArray(b.plants)
+        ? b.plants.filter((p) => p && p.hp > 0 && p.col === targetCol && p.row === targetRow)
+        : [];
       // sub_ad1690 (0xad1690): BreaksSurfboard (props + 576) crushes that plant and shatters the surfboard
       let brokeBoard = false;
-      if (props && props.BreaksSurfboard && Array.isArray(props.BreaksSurfboard.List) && props.BreaksSurfboard.List.length > 0) {
+      if (props.BreaksSurfboard && Array.isArray(props.BreaksSurfboard.List) && props.BreaksSurfboard.List.length > 0) {
         for (const p of cellPlants) {
           if (typeof b._h4_evalRestrictionSet === "function" && b._h4_evalRestrictionSet(props.BreaksSurfboard, [p.id, p.typeName])) {
             if (typeof b._squishPlant === "function") b._squishPlant(p, this, 4500);
@@ -220,7 +211,7 @@ export class ZombieBeachSurfer extends Zombie {
         }
       }
       if (brokeBoard) {
-        if (typeof b._shatterSurfboardAt === "function") b._shatterSurfboardAt(targetCol, targetRow);
+        shatterSurfboardAt(b, targetCol, targetRow);
         return null;
       }
 
@@ -248,17 +239,8 @@ export class ZombieBeachSurfer extends Zombie {
       }
     }
 
-    // sub_aa2d10 (0xaa2d10) & sub_aa230c (0xaa230c): spawn "surfboard" GridItem on valid dry-land tile, else shatter
-    const inWaterTile = typeof b.tideCol === "number" && b.tideCol < cols && targetCol >= b.tideCol;
-    const occupiedByShield = Array.isArray(b.gridItems) && b.gridItems.some(
-      (g) => g && g.hp > 0 && g.col === targetCol && g.row === targetRow && (g.id === "holoshield" || g.isHoloShield || g.id === "surfboard")
-    );
-    if (inWaterTile || occupiedByShield || typeof b.spawnGridItem !== "function") {
-      if (typeof b._shatterSurfboardAt === "function") b._shatterSurfboardAt(targetCol, targetRow);
-      return null;
-    }
-
-    const spawnedBoard = b.spawnGridItem("surfboard", targetCol, targetRow);
+    // sub_ad1690 -> sub_aa230c (0xaa230c): place "surfboard" (GridItemsOverride of the item already there)
+    const spawnedBoard = placeSurfboard(b, targetCol, targetRow);
     if (spawnedBoard) {
       // sub_ad0bf8 (0xad0bf8) & sub_ad2534 (0xad2534): preserve remaining surfboard HP and damage stage ("animation" vs "animation2")
       spawnedBoard.maxHp = Math.max(1, maxBoardHp);

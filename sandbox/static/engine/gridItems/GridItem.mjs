@@ -436,7 +436,8 @@ export class GridItem extends BoardEntity {
     const b = resolveGridBoard(this, board);
     const props = resolveGridPropertySheet(this, b);
     const { col, row } = resolveGridCell(this);
-    // sub_8065b4 @ 0x8065b4: base rect {x: col*64 + 200, y: row*76 + 159, w: 64, h: 76} + HitRectOffsetX (+0x2c) / HitRectOffsetWidth (+0x30)
+    // vfunc_20: {x: col*64 + 200, y: row*76 + 159, w: 64, h: 76}, then x += HitRectOffsetX (+0x2c) and w += HitRectOffsetWidth
+    // (+0x30) from the property sheet (sub_8065b4 only resolves that sheet).
     const offX = Math.trunc(Number(props.HitRectOffsetX || 0));
     const offW = Math.trunc(Number(props.HitRectOffsetWidth || 0));
     const rect = {

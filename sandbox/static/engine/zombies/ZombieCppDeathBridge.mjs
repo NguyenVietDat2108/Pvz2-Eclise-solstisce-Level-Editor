@@ -59,6 +59,16 @@ export function cppStepBleedingOut(z, dt, speedFactor) {
   return z.cppState() !== ZOMBIE_STATE.BLEEDING_OUT;
 }
 
+// Zombie::vfunc_12 (0xc40854) when the old runtime takes the zombie off the board, once. sub_8aeb28 (cppDestroy) has run
+// it already for a zombie the core removed. It marks the zombie destroyed, so it must not run while the zombie still
+// bleeds out: the zombie loop drops a destroyed zombie at once.
+export function cppLeaveBoard(z) {
+  if (!globalThis.window?.PvZ2Apk?.cppCoresOn || !z || typeof z.cppCall !== "function") return;
+  if (z._cppLeftBoard || z.m_isBeingDestroyed) return;
+  z._cppLeftBoard = true;
+  z.cppCall(ZOMBIE_SLOT.onRemovedFromBoard);
+}
+
 // The death states a killing blow can select (Zombie::vfunc_74 @ 0xc485ac); each owns its own enter and update.
 const DEATH_STATES = new Set([
   ZOMBIE_STATE.DIE, ZOMBIE_STATE.ELECTROCUTE, ZOMBIE_STATE.ASH, ZOMBIE_STATE.MOWED_DOWN, ZOMBIE_STATE.PLANTIFY,

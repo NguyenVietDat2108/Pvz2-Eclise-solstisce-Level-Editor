@@ -344,6 +344,13 @@ export class ZombieHamsterBall extends Zombie {
     return false;
   }
 
+  // ZombieHamsterBall::vfunc_29 (0xb6c318) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieHamsterBall::vfunc_29 @ 0xb6c318
   updateObject(dt = 0, board = null, zPropsOverride = null) {
     const b = board || this.m_board;
@@ -429,7 +436,15 @@ export class ZombieHamsterBall extends Zombie {
 
   // ZombieHamsterBall::vfunc_74 @ 0xb6dabc
   executeDeath(board = null) {
+    const info = board;
+    board = this.cppBoardArg(board);
     const b = board || this.m_board;
+    // The killing blow goes through vfunc_184 (0xb6d724, Play_BarrelHit) before vfunc_74. The old runtime notices a hit
+    // from the lost hit points in onDeathCleanup, which finds nothing after this method; an ash death stays silent there.
+    if (info && info !== board && Number(this._hbPrevHp) > 0 && Number(this.hp) < this._hbPrevHp && !this.ballBroken &&
+        Number(this.maxHp || 1) > 1 && !this.cppHasDamageFlag(Number(info.flags) || 0, 11)) {
+      this.applyDamage({ amount: Number(info.amount) || 0, flags: Number(info.flags) || 0 }, b);
+    }
     this.enterDefaultClassState(b);
     this._hbActiveState = HB_STATE_DIE;
     this.m_cppState = HB_STATE_DIE;
@@ -553,6 +568,7 @@ export class ZombieHamsterBall extends Zombie {
 
   // ZombieHamsterBall::vfunc_185 @ 0xb6d84c
   onDeathCleanup(board = null, rowOverride = null) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board;
     if (this._hbDeathCleanedUp) return null;
     this._hbDeathCleanedUp = true;

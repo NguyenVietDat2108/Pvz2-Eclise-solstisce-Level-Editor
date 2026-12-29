@@ -193,9 +193,11 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     this._gargSimClock = (this._gargSimClock || 0) + dt;
     if (!this._gargMechInited) {
       this._gargMechInited = true;
-      this.m_cppState = ZOMBIE_STATE.WALK;
-      this.setupFromProps();
-      this.enterStateWalk(0);
+      if (!this._cppInited) { // the cpp core has set the mech up already
+        this.m_cppState = ZOMBIE_STATE.WALK;
+        this.setupFromProps();
+        this.enterStateWalk(0);
+      }
     }
 
     if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless) {
@@ -262,6 +264,18 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     // Toggles m_beamStartRig (+1112) visibility via sub_ac4638(rig, (~hidden) & 1) (0xb4ad28)
     this._beamStartVisible = ((~Number(hidden)) & 1) !== 0;
     return this._beamStartVisible;
+  }
+
+  // ZombieGargantuarMech::vfunc_29 (0xb4b444) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29
+  // (0xc3d7a0), drops the laser of a suspended mech and advances the laser tracker by TimeMgr m_deltaTime.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    if (this.cppIsSuspended()) this.cppAbortEyeLaserTracker();
+    if (this.m_cppState === STATE_GARG_EMP_STUN || this.m_cppState === STATE_GARG_EYE_LASER) {
+      this.eating = false;
+      this._gsActive = false; // the walk starts from a fresh ground cursor afterwards
+    }
+    return this.updateObject(Number(this._cppBoardDt) || dt);
   }
 
   // ZombieGargantuarMech::vfunc_29 @ 0xb4b444
@@ -413,6 +427,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (!this._walkEnteredOnce) {
       this.enterStateWalk(0);
     }
+    if (this.smashTimer > 0) return; // smashing is class state 16 in the engine, not a walk update
     const b = this.m_board;
     const now = this.cppNowTime();
     if (!this.cppIsOnScreen600p(b)) {

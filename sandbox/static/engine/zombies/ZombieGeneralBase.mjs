@@ -10,6 +10,7 @@
  */
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
 import { NATIVE_ACTION_PHASES, nativeActionPhaseId } from "../zombieActions/ZombieActionPicker.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 const FLT_MAX = 3.4028235e38;
@@ -87,28 +88,17 @@ function updateGeneralDamageStateLayers(entity, board) {
   }
 }
 
+// sub_b6f1e8 @ 0xb6f1e8: while canGeneralCrushCollidingEntities (vfunc_215) holds, the target of vfunc_108 is handled by
+// ZombieGeneralProps CollidePlants (+0x258, default "crush"): crush smashes its whole PlantGroup (sub_1337020), ignore
+// leaves it. Hypnotized zombies (+0x25c) are met by the old runtime's zombie contact code.
+// UNVERIFIED: "burn" for plants (sub_1336b30); no object of the mod uses it.
 function checkGeneralCollisionCrush(entity, board) {
-  if (!entity || typeof entity.canGeneralCrushCollidingEntities !== "function") return 0;
+  if (!entity || !board || typeof entity.canGeneralCrushCollidingEntities !== "function") return 0;
   if (!entity.canGeneralCrushCollidingEntities()) return 0;
-  // sub_b6f1e8 @ 0xb6f1e8: crushes colliding plants/grid items while in phase 1, 2, or 4
-  let crushed = 0;
-  if (board && Array.isArray(board.plants)) {
-    const ex = Number(entity.x || 0);
-    const er = Math.round(entity.visualRow ?? entity.row ?? 0);
-    const crushHalfW = 48;
-    for (const p of board.plants) {
-      if (!p || p.hp <= 0 || p.dead) continue;
-      if (Math.round(p.row ?? -1) !== er) continue;
-      if (Math.abs(Number(p.x || 0) - ex) <= crushHalfW) {
-        if (typeof board._damagePlant === "function") {
-          board._damagePlant(p, 999999, { crush: true, source: entity });
-        } else {
-          p.hp = 0;
-        }
-        crushed++;
-      }
-    }
-  }
+  if (String(readPropsObjdata(entity).CollidePlants ?? "crush").toLowerCase() !== "crush") return 0;
+  const target = typeof entity.findEatTargetAhead === "function" ? entity.findEatTargetAhead() : null;
+  if (!target || typeof board._squishPlant !== "function") return 0;
+  const crushed = smashPlantStack(board, target.col, target.row, (p) => board._squishPlant(p, entity, 999999));
   entity._lastCrushCheckCount = crushed;
   return crushed;
 }
@@ -160,12 +150,15 @@ export class ZombieGeneralBase extends ZombieWithActions {
     this._activeConditions = new Set();
   }
 
-  // ZombieGeneralBase::vfunc_29 @ 0xb6f1c4
-  updateObject(board, dt) {
-    checkGeneralCollisionCrush(this, board);
-    if (super.updateObject) {
-      return super.updateObject(board, dt);
-    }
+  // ZombieGeneralBase::vfunc_29 @ 0xb6f1c4: the crush check (sub_b6f1e8), then Zombie::vfunc_29 (0xc3d7a0)
+  vfunc_29(dt) {
+    checkGeneralCollisionCrush(this, this.m_board);
+    return super.updateEntity(dt);
+  }
+
+  // The crush check alone, for ZombieCakeTank::vfunc_29 (0xb7afc0)
+  updateObject() {
+    checkGeneralCollisionCrush(this, this.m_board);
     return this;
   }
 
@@ -218,6 +211,7 @@ export class ZombieGeneralBase extends ZombieWithActions {
     }
     if (cid === 71) {
       // Mirrors libSnowie sub_9d9b0 @ 0x9d9b0 wrapping sub_c4987c
+      this._attachedEffects = this._attachedEffects || {}; // the live zombie is promoted, not built by the constructor
       this._attachedEffects.zombie_sun_effect = {
         pam: "POPANIM_EFFECTS_ZOMBIE_SUN_EFFECT",
         clip: "animation",
@@ -231,6 +225,7 @@ export class ZombieGeneralBase extends ZombieWithActions {
 
   // ZombieGeneralBase::vfunc_74 @ 0xb6f780
   executeDeath(board) {
+    board = this.cppBoardArg(board);
     setGeneralPhase(this, 6, board);
     updateGeneralDamageStateLayers(this, board);
     applyGeneralFatalCleanup(this, board);
@@ -330,6 +325,7 @@ export class ZombieGeneralBase extends ZombieWithActions {
 
   // ZombieGeneralBase::vfunc_184 @ 0xb6f930
   onFatalDeath(board) {
+    board = this.cppBoardArg(board);
     updateGeneralDamageStateLayers(this, board);
     return this;
   }

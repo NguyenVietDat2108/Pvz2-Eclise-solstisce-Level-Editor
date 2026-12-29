@@ -88,6 +88,7 @@ export class ZombieCarnieImpTwins extends ZombieImp {
 
   // ZombieCarnieImpTwins::vfunc_185 @ 0xbf2904
   onDeathCleanup(board = null, damageFlags = 0) {
+    board = this.cppBoardArg(board);
     // 0xbf2904: checks sub_c4c920 (0xc4c920: u8_173 bit 2 = shrunk/suppressed) and (damageFlags & 258) == 0
     // (bit 1 = fire/ash, bit 8 = electrocute); spawns 2 SpawnImpType imps via sub_bf29f0 on max(0, row - 1) and min(rows - 1, row + 1)
     const b = (board && typeof board === "object") ? board : (this.m_board || null);

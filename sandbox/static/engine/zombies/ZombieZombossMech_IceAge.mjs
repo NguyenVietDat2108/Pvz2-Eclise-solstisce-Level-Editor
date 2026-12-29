@@ -274,12 +274,14 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
 
   // ZombieZombossMech_IceAge::vfunc_186 @ 0xb90e90
   getArmorImpactSound(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb90e90..0xb90e94: tail-call sub_b90968(this) to refresh damage_01..damage_06 crack layers on zomboss_crust_helm_2
     return this.cppSyncIceCrustHelm2(board);
   }
 
   // ZombieZombossMech_IceAge::vfunc_187 @ 0xb90b58
   spawnDroppedArmorParticle(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb90b58..0xb90d04: on Ice Crust shatter, play "animation3" on zomboss_crust_helm_2, zero i32_450, clear active missiles (sub_b5ee28),
     // queue RevealAction (+760 ZombossIceAgeReveal -> ZombossHelmLostActionHandler @ 0xb90d04, IceCrustRevealMinTime = 6), enter state 16,
     // set rig m_isCovered (+0x298) = 0 (idle -> "stun" @ 0xb9238c), clear bit 0x1000000 (sub_c4c844), and spawn fogging (sub_b90a30)

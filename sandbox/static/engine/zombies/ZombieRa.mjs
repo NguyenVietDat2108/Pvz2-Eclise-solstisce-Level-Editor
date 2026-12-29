@@ -329,6 +329,7 @@ export class ZombieRa extends Zombie {
 
   // ZombieRa::vfunc_185 @ 0xb202a8
   onDeathCleanup(board = null) {
+    board = this.cppBoardArg(board);
     if (this._raDeathCleanedUp) return 0;
     this._raDeathCleanedUp = true;
     const b = board || this.m_board;

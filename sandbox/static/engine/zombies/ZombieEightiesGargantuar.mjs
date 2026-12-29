@@ -31,6 +31,13 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
     this.m_arbitrarySmashTime = 0; // +0x454 (0xb30664, 0xb3089c, 0xb31228)
   }
 
+  // ZombieEightiesGargantuar::vfunc_29 (0xb31228) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieEightiesGargantuar::vfunc_29 @ 0xb31228
   updateObject(_dt = 0) {
     // 0xb31228: Zombie::vfunc_29 (0xc3d7a0), then if !sub_c3e204(this) (0xc3e204: not dead/dying),

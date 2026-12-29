@@ -93,6 +93,7 @@ export class ZombieZoybeanPodGargantuar extends ZombieGargantuar {
 
   // ZombieZoybeanPodGargantuar::vfunc_185 @ 0xc096c0
   onDeathCleanup(board = null) {
+    board = this.cppBoardArg(board);
     // 0xc096c0..0xc09760: increments listener lock depth (+0x50), dispatches Gargantuar death event (0xb5383c)
     // to registered delegates, decrements depth, and flushes deferred removals via sub_96c98c.
     this.m_deathCleanupDispatched = true;

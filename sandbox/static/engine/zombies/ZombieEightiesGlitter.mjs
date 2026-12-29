@@ -372,6 +372,12 @@ export class ZombieEightiesGlitter extends Zombie {
     this.m_rainbowEffectPhase = "none";
   }
 
+  // ZombieEightiesGlitter::vfunc_29 (0xb33198) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0);
+  // the class part below is already run once per frame by the old runtime, on both engines.
+  vfunc_29(dt) {
+    return super.updateEntity(dt);
+  }
+
   // ZombieEightiesGlitter::vfunc_29 @ 0xb33198
   updateObject(_dt = 0) {
     const b = this.m_board;

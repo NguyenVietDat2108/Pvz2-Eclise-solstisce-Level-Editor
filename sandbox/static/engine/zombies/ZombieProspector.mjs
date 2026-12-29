@@ -82,6 +82,12 @@ export class ZombieProspector extends Zombie {
     };
   }
 
+  // ZombieProspector::vfunc_29 (0xaf0974) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0);
+  // the class part below is already run once per frame by the old runtime, on both engines.
+  vfunc_29(dt) {
+    return super.updateEntity(dt);
+  }
+
   // ZombieProspector::vfunc_29 @ 0xaf0974
   updateObject(board = null, dt = 1 / 60, spdFactor = 1.0, zProps = null) {
     // 0xaf0974: runs Zombie::vfunc_29 (0xc3d7a0), starts fuse + "Play_Prospector_Sizzle" when entering lawn
@@ -330,6 +336,7 @@ export class ZombieProspector extends Zombie {
 
   // ZombieProspector::vfunc_204 @ 0xaf0e94
   enterStateProspectorBlastoff(board = null, _zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xaf0e94: plays "blastoff" one-shot with "onBlastoffEnd" delegate (sub_af1064 @ 0xaf1064),
     // sets airborne untargetable flag sub_c4bbb4(this, 1) (0xc4bbb4), and plays "Play_Prospector_TakeOff" (0x10b0608).
     const b = board || this.m_board || null;
@@ -356,6 +363,7 @@ export class ZombieProspector extends Zombie {
 
   // ZombieProspector::vfunc_207 @ 0xaf128c
   enterStateProspectorFlying(board = null, _zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xaf128c: loops "fly" (sub_9dbedc @ 0x9dbedc), launches ZombieTosserSubSystem arc (sub_69f640 @ 0x69f640)
     // to target (227.0f, row * 76 + 222) with Apex (+0x23c) over TimeToTravel (+0x238) and "onFlyingEnd"
     // callback (sub_a32f4c @ 0xa32f4c), and records f32_458 = posX, f32_45c = posY - posZ.
@@ -452,6 +460,7 @@ export class ZombieProspector extends Zombie {
 
   // ZombieProspector::vfunc_210 @ 0xaf1abc
   enterStateProspectorLanding(board = null, _zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xaf1abc: sets facing = 1 (sub_c41290 @ 0xc41290 -> walks right), plays "land" one-shot with "onLandingEnd"
     // callback (sub_af1e64 @ 0xaf1e64), spawns POPANIM_EFFECTS_ZOMBIE_PROSPECTOR_BLAST_OFF "animation2" at
     // (x - 5, y - 10) with mOrigin (0.5, 0.5) (sub_12325f8 @ 0x12325f8), clears u8_450 = 0 and sub_c4bbb4(this, 0),
@@ -512,6 +521,7 @@ export class ZombieProspector extends Zombie {
 
   // ZombieProspector::vfunc_213 @ 0xaf2228
   enterStateProspectorStunned(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xaf2228: sets f32_44c = props->StunTime (+0x240; 2.5s on prospector, 0.0s on iz_prospector)
     // and plays "idle" on ZombieAnimRig (rig->vfunc_32).
     const b = board || this.m_board || null;

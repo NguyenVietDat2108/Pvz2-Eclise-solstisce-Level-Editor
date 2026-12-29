@@ -23,6 +23,7 @@ export class ZombieCarnieDove extends ZombiePirateParrot {
 
   // ZombieCarnieDove::vfunc_185 @ 0xbf8db8
   onDeathCleanup(board = null) {
+    board = this.cppBoardArg(board);
     // 0xbf8db8: forwards directly to ZombieCarnieDove::vfunc_222(1) @ 0xbf8dc8
     return this.burstParrotIntoFeathers(true, board);
   }

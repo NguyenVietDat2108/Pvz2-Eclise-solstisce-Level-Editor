@@ -134,6 +134,13 @@ export class ZombieZcorpRacer extends Zombie {
     return super.cppOwnsFrame();
   }
 
+  // ZombieZcorpRacer::vfunc_29 (0xbefc68) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieZcorpRacer::vfunc_29 @ 0xbefc68
   updateObject(_dt = 0, board = null) {
     if (board && !this.m_board) {

@@ -245,6 +245,7 @@ export class ZombieModernNewspaper extends Zombie {
 
   // ZombieModernNewspaper::vfunc_204 @ 0xbbe5b4
   enterStateDiscardNewspaper(board = null, burnedByFire = false) {
+    board = this.cppBoardArg(board);
     // C++ 0xbbe5b4 -> sub_bbe720 (0xbbe720): sets rig->u8_298 (m_hasNewspaper) = 0 and plays one-shot "newspaper_defeat"
     // (42f @ 30fps = 1.400s) with completion delegate "onDiscardNewspaperComplete" (0xbbe90c).
     if (this.isHelpdesk || this.enraged || this._newspaperEnraging) return 0;

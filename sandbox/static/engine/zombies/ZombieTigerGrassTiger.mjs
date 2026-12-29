@@ -463,6 +463,7 @@ export class ZombieTigerGrassTiger extends Zombie {
 
   // ZombieTigerGrassTiger::vfunc_197 @ 0xb85dd8
   enterStateDieForZombie(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb85dd8..0xb85ee0: notifies owner PlantTigerGrass (sub_ffb690), spawns POPANIM_EFFECTS_TIGER_GRASS_TIGER_DIE ("die", sub_b85ee0)
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });

@@ -107,6 +107,7 @@ export class ZombieZCorpImp extends ZombieImp {
 
   // ZombieZCorpImp::vfunc_227 @ 0xbe94e0
   enterStateZCorpImpSmashing(board = null, targetPlant = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // C++ slot 227 (0xbe94e0): plays one-shot "eat" (91 frames = 3.0333s @ 30fps) via rig->vfunc_38("eat", 0, cb)
     // and stores handle in this->i32_458 (m_watchAnimHandle).
     const b = board || this.m_board || null;

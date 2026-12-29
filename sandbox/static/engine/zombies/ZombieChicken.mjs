@@ -135,6 +135,7 @@ export class ZombieChicken extends Zombie {
 
   // ZombieChicken::vfunc_185 @ 0xae7994
   onDeathCleanup(board) {
+    board = this.cppBoardArg(board);
     // If not in state 5 ZS_Electrocute (!sub_c3e43c(this, 5)), call this->vfunc_204(0)
     const b = board || this.m_board;
     if (!this.zapDeath) {

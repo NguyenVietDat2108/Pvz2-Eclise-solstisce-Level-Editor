@@ -140,6 +140,13 @@ export class ZombieDarkJuggler extends Zombie {
     });
   }
 
+  // ZombieDarkJuggler::vfunc_29 (0xaf703c) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieDarkJuggler::vfunc_29 @ 0xaf703c
   updateObject(sdt) {
     if (!Array.isArray(this.m_cppJuggled)) this.setupFromProps();

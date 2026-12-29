@@ -313,6 +313,7 @@ export class ZombieDinoBullyVeteran extends ZombieDinoBully {
 
   // ZombieDinoBullyVeteran::vfunc_212 @ 0xb0c5d8
   enterStateZombieDinoBullySmashing(maybeBoard) {
+    maybeBoard = this.cppBoardArg(maybeBoard);
     const b = resolveBoard(this, maybeBoard);
     this.m_smashAnimHandle = ((this.m_smashAnimHandle || 0) + 1) | 0;
     this._dinoSmashState = ZS_ZOMBIE_DINO_BULLY_SMASHING;

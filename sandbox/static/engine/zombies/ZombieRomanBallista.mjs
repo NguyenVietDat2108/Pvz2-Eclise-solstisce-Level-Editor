@@ -175,6 +175,12 @@ export class ZombieRomanBallista extends Zombie {
     return Boolean(this._ballistaExplodeRemoved);
   }
 
+  // ZombieRomanBallista::vfunc_29 (0xbe664c) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0);
+  // the class part below is already run once per frame by the old runtime, on both engines.
+  vfunc_29(dt) {
+    return super.updateEntity(dt);
+  }
+
   // ZombieRomanBallista::vfunc_29 @ 0xbe664c
   updateObject(_dt = 0, board = null) {
     const b = board || this.m_board;

@@ -253,6 +253,18 @@ export class ZombieTreasureYeti extends Zombie {
     return this;
   }
 
+  // State 16 (walk backward) has an empty update (0xb69138): the zombie walks on its ground track, which the old runtime
+  // steps on both engines, so the core does not take the frame.
+  cppOwnsFrame() {
+    return this.cppState() !== STATE_RUN_AWAY && super.cppOwnsFrame();
+  }
+
+  // ZombieTreasureYeti::vfunc_29 (0xb6896c) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0);
+  // the class part below is already run once per frame by the old runtime, on both engines.
+  vfunc_29(dt) {
+    return super.updateEntity(dt);
+  }
+
   // ZombieTreasureYeti::vfunc_29 @ 0xb6896c
   updateObject(dt = 0, spdFactor = 1, board = null, zProps = null) {
     const activeBoard = _resolveYetiBoard(this, board);
@@ -439,6 +451,7 @@ export class ZombieTreasureYeti extends Zombie {
 
   // ZombieTreasureYeti::vfunc_184 @ 0xb69148
   onFatalDeath(board = null, _deathCtx = null) {
+    board = this.cppBoardArg(board);
     // 0xb69148: compute 4-stage damage index (0..3) at 0.25f * m_maxHitpoints intervals and update rig via sub_b691c4
     const maxHp = Math.max(1, Number(this.maxHp ?? 910));
     const curHp = Math.max(0, Number(this.hp ?? maxHp));

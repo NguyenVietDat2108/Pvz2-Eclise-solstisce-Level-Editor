@@ -214,6 +214,13 @@ export class ZombiePirateBarrel extends Zombie {
     }
   }
 
+  // ZombiePirateBarrel::vfunc_29 (0xbc1fa8) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombiePirateBarrel::vfunc_29 @ 0xbc1fa8
   updateObject(_dt, board) {
     const b = board || this.m_board;

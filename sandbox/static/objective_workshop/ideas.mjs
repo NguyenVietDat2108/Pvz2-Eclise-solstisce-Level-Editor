@@ -3,6 +3,7 @@
 import { KIND, newDraft } from "./kinds.js";
 import { addObjective, clone, levelStats, listObjectives, low, supplyFor } from "./level.js";
 import { L, P } from "./lang.js";
+import { familyOf } from "./threat.mjs";
 
 const sum = xs => xs.reduce((a,b)=>a+b,0);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
@@ -28,7 +29,7 @@ const byType = c => [...c.stats.byType].map(([id,count])=>({z:c.idx.byType.get(i
   !/gargantuar.*imp|zombie.*(solar.*sage|hypno)/i.test(z.zombieClass||"") &&
   z.obb?.props?.objdata?.CanTriggerZombieWin!==false &&
   !(c.exclude||[]).some(id=>low(id)===low(z.id)));
-const preGraves = c => [...c.stats.grid].filter(([id,n])=>n>0 && /gravestone|tombstone/.test(id) && c.idx.grids.has(id));
+const preObjects = c => [...c.stats.grid].filter(([id,n])=>{const g=c.idx.grids.get(id);return n>0&&g&&/gravestone|tombstone|zombiepotion|GridItemVase/i.test(id+" "+(g.gridClass||""));});
 const stageLabel = stage => low(stage).replace(/stage.*$/,"").replace(/night$|day$/,"");
 const initialPlants = c=>c.state?.lawn?.plants?.length||0;
 
@@ -38,7 +39,8 @@ function hunt(c, source=null) {
     const wanted = new Set(source.targets.map(low));
     candidates=candidates.filter(({z})=>wanted.has(low(z.typeName||z.id)));
   }
-  candidates.sort((a,b)=>Number(!/armor|garg|imp|basic/i.test(b.z.id))-Number(!/armor|garg|imp|basic/i.test(a.z.id)) || b.count-a.count);
+  const special=z=>!["basic","armor","trigger"].includes(familyOf(z.id,z.zombieClass,z.isGarg,0));
+  candidates.sort((a,b)=>Number(special(b.z))-Number(special(a.z)) || b.count-a.count);
   if(!candidates.length)return null;
   const {z,count}=candidates[0], name=c.zName(z.id)||z.id, target=z.typeName||z.id;
   // Leave room for kills by mowers, allies or self-destruction; count supply, not a guarantee.
@@ -52,10 +54,12 @@ function adapt(c, d) {
   switch(d.kind) {
     case "defeat": return hunt(c,d);
     case "destroy": {
-      const match=preGraves(c).filter(([id])=>!d.targets?.length||id.includes(low(d.targets[0])));
+      const match=preObjects(c).filter(([id])=>!d.targets?.length||id.includes(low(d.targets[0])));
       const g=match.sort((a,b)=>b[1]-a[1])[0];if(!g)return null;
-      const n=Math.max(1,Math.floor(g[1]*(0.6+0.3*f)));
-      return draft("destroy",{targets:[g[0]],count:n,text:`Destroy {GRID_ITEMS} ${c.gName(g[0]) || g[0]}!`});
+      const target=d.targets?.[0]||g[0];
+      const supply=sum(match.filter(([id])=>id.includes(low(target))).map(([,n])=>n));
+      const n=Math.max(1,Math.floor(supply*(0.6+0.3*f)));
+      return draft("destroy",{targets:[target],count:n,text:`Destroy {GRID_ITEMS} ${c.gName(target) || target}!`});
     }
     case "combo": {
       if(c.stats.maxWave<5 || c.stats.loose.size)return null;
@@ -90,7 +94,7 @@ const existingKinds=c=>new Set(listObjectives(c.state).map(o=>o.kind));
 export function objectiveEvidence(c,d) {
   c=conservative(c);
   if(d.kind==="defeat"||d.kind==="destroy"){
-    const supply=d.kind==="destroy" ? sum(preGraves(c).filter(([id])=>id.includes(low(d.targets[0]))).map(([,n])=>n)) : supplyFor(c.stats,d);
+    const supply=d.kind==="destroy" ? sum(preObjects(c).filter(([id])=>id.includes(low(d.targets[0]))).map(([,n])=>n)) : supplyFor(c.stats,d);
     return L(`Có ${supply} đối tượng đã khai báo; cần ${d.count}; dư ${supply-d.count}. Không phải số được đảm bảo tính điểm.`, `${supply} declared targets; need ${d.count}; ${supply-d.count} spare. Not a guaranteed counter total.`);
   }
   if(d.kind==="combo")return L(`Đợt đông nhất có ${c.stats.maxWave} con. Cần tự gom đợt để hạ trong cùng ${d.seconds}s; cần chơi thử.`,`Largest wave: ${c.stats.maxWave}. Group the kills into one ${d.seconds}s window; playtest needed.`);
@@ -119,6 +123,8 @@ export function ideasFor(c, samples=[], offset=0) {
   }
   const get=id=>adapt(c,{kind:id});
   const h=get("defeat"),g=get("destroy"),co=get("combo"),loss=get("plantsLost"),cap=get("simultaneous"),m=get("saveMowers"),no=get("noPF"),flowers=get("flowers");
+  const objects=preObjects(c);
+  if(objects.length>1) { const id=objects[(offset+1)%objects.length][0];const target=adapt(c,{kind:"destroy",targets:[id]});if(target)append([target,...(m?[m]:[])]) }
   if(h) append([h,...(m?[m]:loss?[loss]:[])]);
   if(g) append([g,...(cap?[cap]:[])]);
   if(co) append([co]);
@@ -145,7 +151,7 @@ export function validateIdea(c,it) {
     if(used.has(d.kind)||!adapt(c,d))return false;
     if(!KIND[d.kind].flag && (!Number.isFinite(d.count)|| (d.kind!=="flowers"&&!Number.isInteger(d.count))))return false;
     if(d.kind==="defeat") return d.count>0&&d.count<supplyFor(c.stats,d);
-    if(d.kind==="destroy") return d.count>0&&d.count<=sum(preGraves(c).filter(([id])=>id.includes(low(d.targets[0]))).map(([,n])=>n));
+    if(d.kind==="destroy") return d.count>0&&d.count<=sum(preObjects(c).filter(([id])=>id.includes(low(d.targets[0]))).map(([,n])=>n));
     if(d.kind==="combo")return d.count>0&&d.count<=c.stats.maxWave&&d.seconds>=5;
     if(d.kind==="simultaneous")return d.count>=initialPlants(c)+5&&d.count<=40;
     if(d.kind==="flowers")return d.count>=1&&d.count<=4.5;

@@ -245,3 +245,13 @@ test("all ten campaign-world synthetic rosters keep complete wave schedules at e
   }
  }
 });
+
+test("explicit potion target uses installed initial grid objects, never invents extra supply or a timer",()=>{
+ const cat={...catalog,gridItems:[{id:"zombiepotion_speed",gridClass:"GridItemZombiePotion"},{id:"zombiepotion_1",gridClass:"GridItemZombiePotion"}]};
+ const st={meta:{stage:"FutureStage",mowers:"FutureMowers"},lawn:{gridItems:[{id:"zombiepotion_speed"},{id:"zombiepotion_1"},{id:"zombiepotion_1"}]},challenges:{},waves:[{actions:[{objclass:"SpawnZombiesJitteredWaveActionProps",zombies:[{id:"future",count:10}]}]}]};
+ const idx=makeIndex(st,cat),ctx={idx,state:st,stats:levelStats(st,cat,idx),zName:x=>x,gName:x=>x};
+ const mod={name:"potion challenge",drafts:[{kind:"destroy",targets:["zombiepotion"],count:500}]};
+ const ideas=ideasFor(ctx,[mod]);assert.equal(ideas[0].origin,mod.name);
+ const d=ideas[0].drafts[0];assert.equal(d.targets[0],"zombiepotion");assert.ok(d.count>=1&&d.count<=3);
+ applyIdea(ctx,ideas[0]);assert.equal(st.lawn.gridItems.length,3);assert.equal(st.waves.length,1);
+});

@@ -49,20 +49,13 @@ function setClassStateLocomotionBit(z, enabled) {
   z._cppFlags170 = enabled ? (cur | 1) : (cur & ~1);
 }
 
-// sub_c3e204 (0xc3e204): true when zombie is immobilized (frozen, stunned, buttered, time-stopped, etc.)
-function isZombieImmobilized(z) {
-  const b = z.m_board;
-  if (b && typeof b._isZombieImmobilized === "function") {
-    return Boolean(b._isZombieImmobilized(z));
-  }
-  return Boolean(
-    (z.freezeTimer || 0) > 0 ||
-    (z.stunTimer || 0) > 0 ||
-    (z.butterTimer || 0) > 0 ||
-    (z.gumTimer || 0) > 0 ||
-    (z.iceTrapTimer || 0) > 0 ||
-    (z.plantfoodStunTimer || 0) > 0
-  );
+// sub_c3e204 (0xc3e204): the zombie is dying: state 3-8 or 14 (mask 2111 over state - 3), or state 10 / 11 with no
+// m_hitpoints (+0x178) left. A suspended zombie (sub_c419d4) does not step its state either, so it is held here too.
+function isDyingOrSuspended(z) {
+  const state = z.cppState();
+  if ((state >= 3 && state <= 8) || state === 14) return true;
+  if ((state === 10 || state === 11) && !((z.hp || 0) > 0)) return true;
+  return z.cppIsSuspended();
 }
 
 // sub_c3fd1c (0xc3fd1c) & sub_c3fea4 (0xc3fea4): sum of HP across non-ignored armors in [this+0x218..0x220)
@@ -203,8 +196,8 @@ export class ZombieModernBalloon extends Zombie {
 
   // ZombieModernBalloon::vfunc_124 @ 0xbbbb4c
   updateStateWalk() {
-    // ZombieModernBalloon::vfunc_124 (0xbbbb4c): skip when immobilized (sub_c3e204)
-    if (!isCppEngineActive() || isZombieImmobilized(this)) return false;
+    // ZombieModernBalloon::vfunc_124 (0xbbbb4c): skip while dying (sub_c3e204)
+    if (!isCppEngineActive() || isDyingOrSuspended(this)) return false;
     const target = findBalloonAttackTarget(this);
     if (!target) return false;
     const board = this.m_board;
@@ -296,8 +289,8 @@ export class ZombieModernBalloon extends Zombie {
 
   // ZombieModernBalloon::vfunc_208 @ 0xbbc300
   updateStateFlyingOver() {
-    // ZombieModernBalloon::vfunc_208 (0xbbc300): while non-immobilized, remain in state 17 only if a non-tall target is under AttackRect
-    if (!isCppEngineActive() || isZombieImmobilized(this)) return false;
+    // ZombieModernBalloon::vfunc_208 (0xbbc300): while not dying, remain in state 17 only if a non-tall target is under AttackRect
+    if (!isCppEngineActive() || isDyingOrSuspended(this)) return false;
     stepFlyingOverMotion(this);
     const target = findBalloonAttackTarget(this);
     if (target && !isTallTargetEntity(target, this.m_board)) {

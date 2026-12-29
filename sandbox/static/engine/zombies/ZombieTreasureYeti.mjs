@@ -380,8 +380,8 @@ export class ZombieTreasureYeti extends Zombie {
     if (condEnum === CONDITION_LOOT_GLOW) {
       if (!this.canDropLootOnDeath()) {
         const board = _resolveYetiBoard(this, typeof arg1 === "object" ? arg1 : null);
-        if (board && typeof board._r4_clearZombieConditionEnum === "function") {
-          board._r4_clearZombieConditionEnum(this, CONDITION_LOOT_GLOW);
+        if (board && typeof board._removeZombieConditionEnum === "function") {
+          board._removeZombieConditionEnum(this, CONDITION_LOOT_GLOW);
         }
         if (this.conditions && typeof this.conditions.clearCondition === "function") {
           this.conditions.clearCondition(CONDITION_LOOT_GLOW);

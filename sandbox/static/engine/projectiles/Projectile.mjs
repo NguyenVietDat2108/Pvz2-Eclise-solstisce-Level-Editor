@@ -18,7 +18,7 @@ function sampleRange(rangeSpec, fallback = 0) {
   if (rangeSpec && typeof rangeSpec === "object") {
     const lo = Number(rangeSpec.Min ?? rangeSpec.min ?? fallback);
     const hi = Number(rangeSpec.Max ?? rangeSpec.max ?? lo);
-    if (hi <= lo) return lo;
+    // sub_c9daf8 (0xc9daf8): unsorted, negative ranges are authored as {Min: -200, Max: -300}
     return lo + Math.random() * (hi - lo);
   }
   return fallback;

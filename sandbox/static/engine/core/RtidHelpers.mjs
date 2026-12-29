@@ -37,7 +37,8 @@ export function sampleRangeVal(v, fallback = 0) {
     const lo = Number(v.Min ?? v.min ?? v.mX ?? v.x ?? fallback);
     const hi = Number(v.Max ?? v.max ?? lo);
     if (Number.isFinite(lo) && Number.isFinite(hi)) {
-      return hi > lo ? lo + Math.random() * (hi - lo) : lo;
+      // sub_c9daf8 (0xc9daf8): min + (max - min) * u, unsorted: negative ranges are authored as {Min: -200, Max: -300}
+      return lo + Math.random() * (hi - lo);
     }
   }
   return fallback;

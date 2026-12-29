@@ -300,8 +300,8 @@ function waveEditor(choices) {
     el("label", {}, L("Sửa trực tiếp đợt: ", "Edit wave: "), el("select", { "data-id": "m-wave", onchange: (e) => { m.wave = Number(e.target.value); k.render(); } },
       m.plan.map((w, i) => el("option", { value: i, selected: i === wi }, String(i + 1) + (w.flag ? " ⚑" : ""))))),
     el("p",{}, L("Vai trò thiết kế: ","Intended role: ")+(m.design.plan[wi]?.purpose||m.design.plan[wi]?.role||"—")),
-    el("p", {}, L("Số zombie đi bộ (0 để bỏ); giữ số tự chỉnh khi xếp lại.", "Walking zombies (0 removes); your edits survive a shuffle.")),
-    el("div", { class: "obw-wave-counts" }, choices.map((z) => el("label", {}, k.zName(z.id), " ", numBox(z.id, info.counts[z.id] || 0)))),
+    el("p", {}, L("Số zombie đi bộ (0 để bỏ); giữ số tự chỉnh khi xếp lại. Trong ngoặc là điểm của mỗi con.", "Walking zombies (0 removes); your edits survive a shuffle. In brackets: points for each one.")),
+    el("div", { class: "obw-wave-counts" }, choices.map((z) => el("label", {}, `${k.zName(z.id)} (${+z.points.toFixed(1)})`, " ", numBox(z.id, info.counts[z.id] || 0)))),
     info.ranged ? el("label", {}, L("Điểm rơi phục kích: ", "Ambush landing: "), el("select", { "data-id": "m-land", onchange: (e) => {
       const n = Number(e.target.value); if (n < 0) delete edit().column; else edit().column = n; change();
     } }, [-1,0,1,2,3,4,5,6,7,8].map((c) => el("option", { value: c, selected: (m.edits[wi]?.column ?? -1) === c }, c < 0 ? L("Vùng mặc định", "Generated range") : L(`Cột ${c+1}`, `Column ${c+1}`))))) : null,
@@ -332,9 +332,9 @@ function chart() {
   const { el } = k;
   const top = Math.max(1, ...m.plan.map((w) => w.power));
   return el("div", { class: "obw-chart", role: "img", "aria-label": L("Độ nguy hiểm từng đợt", "Threat of each wave") }, m.plan.map((w, i) => el("div", { class: `obw-bar1 ${w.flag ? "flag" : ""}`, title: `${L("Đợt", "Wave")} ${i + 1} (${w.power.toFixed(1)}): ${w.zombies.map((z) => `${z.count} ${k.zName(z.id)}`).join(", ")}` },
-    el("span", {}, w.flag ? gameIcon("flag") : null), el("i", { style: `height:${Math.max(4, Math.round((w.power / top) * 78))}px` }), el("em", {}, w.count))));
+    el("span", {}, w.flag ? gameIcon("flag") : null), el("i", { style: `height:${Math.max(4, Math.round((w.power / top) * 78))}px` }), el("em", {}, Math.round(w.power)), el("small", {}, `×${w.count}`))));
 }
-const measured = (report = m.draft?.report) => report ? L(`Mục tiêu ${m.percentile}% · Ước tính theo mốc chiến dịch: ${report.percentile}% (${report.tier[0]}).`, `Target ${m.percentile}% · Estimated against campaign benchmarks: ${report.percentile}% (${report.tier[1]}).`) : "";
+const measured = (report = m.draft?.report) => report ? L(`Đang đặt ${m.percentile}% · Zombie nặng hơn ${report.percentile}% số màn của mod (${report.tier[0]}). Từ 85% trở lên màn được đẩy quá mức của mod.`, `Set to ${m.percentile}% · The zombies are heavier than ${report.percentile}% of the mod's levels (${report.tier[1]}). Past 85% levels are pushed beyond the mod's own.`) : "";
 function zombiePage() {
   const { el, btn } = k;
   const w = m.world, c = context();
@@ -395,7 +395,7 @@ function zombiePage() {
       el("div", { class: "obw-dim" }, L("Bấm một con để không cho nó ra trong màn.", "Press one to keep it out of the level."))),
     row(L("Các đợt", "Waves"),
       m.error ? el("div", { class: "obw-have warn" }, L(`Chưa sinh được: ${m.error}`, `Could not build the waves: ${m.error}`)) : chart(),
-      el("div", { class: "obw-dim" }, L(`${m.plan.length} đợt, ${total} zombie. Cột càng cao càng nguy hiểm, để chuột lên cột để xem có con nào.`, `${m.plan.length} waves, ${total} zombies. Taller is more dangerous, hover a bar to see who comes.`), " ",
+      el("div", { class: "obw-dim" }, L(`${m.plan.length} đợt, ${total} zombie. Dưới mỗi cột: điểm đe dọa của đợt, rồi ×số zombie. Để chuột lên cột để xem có con nào.`, `${m.plan.length} waves, ${total} zombies. Under each bar: the threat points of the wave, then ×the number of zombies. Hover a bar to see who comes.`), " ",
         btn(L("Xếp lại", "Shuffle"), () => { m.seed += 1; redo(); }, "sm", { "data-id": "m-shuffle" })),
       m.draft ? waveEditor(all.filter((z) => !out(z.id))) : null,
       m.draft ? specialSchedule():null,

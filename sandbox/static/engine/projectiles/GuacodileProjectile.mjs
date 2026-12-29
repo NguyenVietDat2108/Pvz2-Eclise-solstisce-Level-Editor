@@ -13,6 +13,28 @@ import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
 import {adoptNativeRigPlayback} from "../anim/NativeRigSamples.mjs";
 
 const f=Math.fround;
+// special2's own "start_motion" command (POPANIM_PLANT_GUACODILE frame 9): the projectile gets its sheet velocity
+function startMotion(board,pr){
+  const v=nativeProjectileMotionSample(board,pr.projSpecRef??{});
+  const L=syncSharedViewport(),sy=L.CELL_H/76;
+  Object.assign(pr,{vx:v.vx*L.BOARD_TO_PX,vy:v.vy*sy,vz:v.vz*sy,ax:v.ax*L.BOARD_TO_PX,ay:v.ay*sy,az:v.az*sy,
+    velScaleX:v.sx,velScaleY:v.sy,velScaleZ:v.sz,baseRot:v.baseRotation,_nativeBaseRotation:v.baseRotation,rot:v.rotation,spin:v.spin});
+  pr._nativeGuacRush.started=true;
+}
+const playSample=(board,pr,arg)=>{const L=syncSharedViewport();board._playSfx?.(arg,(pr.x-L.LAWN_X)/L.CELL_W);};
+// A PAM compiled without nativeSpritePlayback (an asset server started before that data existed, or a rig it cannot
+// express) still carries the clip's commands and stop frame.  They drive the rush, or it would stand on the lawn forever.
+function stepFlatRush(board,pr,c,dt){
+  const st=pr._nativeGuacRush,fps=Number(c.fps)||30,end=(Number(c.stopFrame??c.end)-c.start+1)/fps,from=st.time;
+  st.time=from+Math.max(0,dt);
+  for(const [,t,cmd,arg] of c.events??[]){
+    if(!(t>=from&&t<st.time))continue;
+    if(String(cmd).toLowerCase()==="playsample")playSample(board,pr,arg);
+    if(cmd==="start_motion")startMotion(board,pr);
+  }
+  if(st.clip!=="special2")st.time%=end;
+  else if(st.time>=end){pr.i32_178=1;if(!st.started)startMotion(board,pr);nativeGuacPlay(board,pr,"special2_projectile");}
+}
 function nativeGuacPlay(board,pr,clip){
   const st=pr._nativeGuacRush;
   st.clip=clip;st.time=0;st.cursor=null;pr.clipName=clip;
@@ -23,14 +45,8 @@ function nativeGuacPlay(board,pr,clip){
     (board._nativeGuacMissingPam??=new Set()).add(String(pr.pamId)+":"+clip);return;
   }
   st.cursor=new NativeSpritePlayback(pam,c.start,(cmd,arg)=>{
-    if(String(cmd).toLowerCase()==="playsample")board._playSfx?.(arg,(pr.x-syncSharedViewport().LAWN_X)/syncSharedViewport().CELL_W);
-    if(cmd==="start_motion"){
-      const v=nativeProjectileMotionSample(board,pr.projSpecRef??{});
-      const L=syncSharedViewport(),sy=L.CELL_H/76;
-      Object.assign(pr,{vx:v.vx*L.BOARD_TO_PX,vy:v.vy*sy,vz:v.vz*sy,ax:v.ax*L.BOARD_TO_PX,ay:v.ay*sy,az:v.az*sy,
-        velScaleX:v.sx,velScaleY:v.sy,velScaleZ:v.sz,baseRot:v.baseRotation,_nativeBaseRotation:v.baseRotation,rot:v.rotation,spin:v.spin});
-      st.started=true;
-    }
+    if(String(cmd).toLowerCase()==="playsample")playSample(board,pr,arg);
+    if(cmd==="start_motion")startMotion(board,pr);
   },{board});
   adoptNativeRigPlayback(pr,pam,clip,st.cursor,0,st);
 }
@@ -43,7 +59,11 @@ export function beginNativeGuacodileRush(board,pr){
 export function stepNativeGuacodileRush(board,pr,dt){
   const st=pr._nativeGuacRush;if(!st)return;
   const pam=board._getPam?.("popanim",pr.pamId);
-  if(!st.cursor){nativeGuacPlay(board,pr,st.clip);if(!st.cursor)return;}
+  if(!st.cursor){
+    const c=pam?.clips?.[st.clip];
+    if(c&&(pam.nativeSpritePlayback?.version!==1||!Number.isInteger(c.start))){stepFlatRush(board,pr,c,dt);return;}
+    nativeGuacPlay(board,pr,st.clip);if(!st.cursor)return;
+  }
   if(st.cursor.done){
     // df9c68..df9d00 tests previous entry completion, then Play loop.
     pr.i32_178=1;nativeGuacPlay(board,pr,"special2_projectile");

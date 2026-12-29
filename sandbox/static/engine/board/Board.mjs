@@ -114,6 +114,8 @@ export function installBoard() {
 
   // Same query as app.js `assetVerQuery`, so art the start-up screen already fetched is the art the board asks for.
   const ASSET_VER = "288";
+  // obb_assets.py PAM_COMPILER_REV this engine was written against; a lower one means the server is still running old code
+  const PAM_REV = 7;
   const PAM_SCALE = 0.78;
   let _pamUidCounter = 0;
 
@@ -3711,6 +3713,7 @@ export function installBoard() {
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
             if (data && Array.isArray(data.images) && data.clips && Object.keys(data.clips).length > 0) {
+              if (Number(data.pamCompilerRev || 0) < PAM_REV && Number.isFinite(data.pamCompilerRev)) window.dispatchEvent(new Event("solstice-old-server"));
               this._h1_normalizePam(data);
               if(entry.wantAtlases){
                 for (const im of data.images) {

@@ -7435,6 +7435,9 @@
       }
     });
 
+    // The page is newer than the running server (its animation data lacks what the engine needs): only a restart helps
+    window.addEventListener("solstice-old-server", () => { if ($("serverOldBanner")) $("serverOldBanner").classList.remove("hidden"); }, { once: true });
+
     // 6. Server :8766 offline / auto-reconnect watchdog (prevents blank cached tab confusion in Brave/Edge). Pings the
     // tiny GET /api/health (HEAD on /api/catalog answered 501 and showed the banner while the server was fine); only a
     // network failure or a 4 s timeout counts, and only twice in a row, so a quick server restart does not flash it.

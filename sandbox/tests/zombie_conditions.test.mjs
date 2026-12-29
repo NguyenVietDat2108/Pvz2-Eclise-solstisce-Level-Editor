@@ -75,14 +75,16 @@ test("immunity and duration scaling apply before storing a condition", () => {
   assert.equal(has(1), false);
 });
 
-test("ChillInsteadOfFreeze converts both ordinary and block freezes before immunity", () => {
-  const { z, apply, has } = battle();
-  z.chillInsteadOfFreeze = true;
-  z.conditionImmunities = [{ Condition: "chill", Percent: 0.5 }];
-  for (const name of ["freeze", "icecubed", "iceblocked"]) apply(name, 4);
-  assert.equal(z.chillTimer, 2);
-  assert.equal(has(0), true);
-  for (const id of [1, 31, 57]) assert.equal(has(id), false);
+test("ChillInsteadOfFreeze turns freeze into chill after the immunity check and refuses the ice block (sub_c43614)", () => {
+  for (const cpp of [false, true]) {
+    const { z, apply, has } = battle(cpp);
+    z.chillInsteadOfFreeze = true;
+    z.conditionImmunities = [{ Condition: "freeze", Percent: 0.5 }, { Condition: "chill", Percent: 0.25 }];
+    for (const name of ["freeze", "iceblocked"]) apply(name, 4);
+    assert.equal(z.chillTimer, 2, `cpp ${cpp}`);
+    assert.equal(has(0), true);
+    for (const id of [1, 57]) assert.equal(has(id), false);
+  }
 });
 
 test("overlapping stun types retain distinct IDs while movement uses their longest timer", () => {
@@ -220,4 +222,23 @@ test("a Bot Swarm imp hypnotized while it lands keeps its impact / Idle_Ball / t
   z._pendingWindupAction = { kind: "garg_imp_throw" };
   sim._hypnotizeZombie(z);
   assert.equal(z.smashTimer, 0, "other windups still stop");
+});
+
+test("the default build keeps a zombie placed frozen in its ice cube until the cube breaks", () => {
+  for (const cpp of [false, true]) {
+    const { sim, z, apply, has, tick } = battle(cpp);
+    z.chillInsteadOfFreeze = true; // every Frostbite Caves zombie
+    sim.gridItems = [];
+    sim.spawnGridItem = (id, col, row) => sim.gridItems.push({ id, col, row, hp: 1200 });
+    apply("icecubed", 3.4028234663852886e38);
+    assert.equal(has(31), true, `cpp ${cpp}`);
+    assert.deepEqual(sim.gridItems.map((g) => [g.id, g.row]), [["zombietarget_iceblock", 1]]);
+    tick(600);
+    assert.equal(sim._getZombieConditionSpeedFactor(z), 0, "the cube does not melt by itself");
+    sim.gridItems[0].hp = 0;
+    tick(0.1);
+    assert.equal(has(31), false);
+    assert.equal(z._cppFlags170 & 0x1000, 0);
+    assert.ok(sim._getZombieConditionSpeedFactor(z) > 0);
+  }
 });

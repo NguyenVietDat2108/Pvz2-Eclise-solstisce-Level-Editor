@@ -19,7 +19,7 @@ import { hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs
 import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
 import { nativePlantIsLilyPad } from "../plants/NativePlantTargeting.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
-import { resolveZombieCondition, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
+import { resolveZombieCondition, spawnConditionTarget, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
 import { cppLeaveBoard } from "./ZombieCppDeathBridge.mjs";
 import { DamageFlags, DamageInfo, damageFlagNames, parseDamageFlags } from "../core/CombatTypes.mjs";
@@ -3315,7 +3315,7 @@ export function installZombieRuntime() {
         if (ignoreGum && (ev === 58 || k === "gummed")) {
           return false;
         }
-        if (!tracker && (ev === 1 || ev === 2 || ev === 3 || ev === 29 || ev === 31 || ev === 56 || ev === 57 || ev === 58 || ev === 61 || ev === 67 || ev === 68)) {
+        if (!tracker && (ev === 1 || ev === 2 || ev === 3 || ev === 29 || ev === 31 || ev === 34 || ev === 60 || ev === 56 || ev === 57 || ev === 58 || ev === 61 || ev === 67 || ev === 68)) {
           return true;
         }
         active.add(k);
@@ -4089,8 +4089,12 @@ export function installZombieRuntime() {
       // ChillInsteadOfFreeze, exclusions, event 0xc3575c); it replaces the sandbox's own checks below
       const checkedByCore = Boolean(tracker && typeof z.cppCheckCondition === "function");
       let checkedData;
-      // sub_c43614 (0xc4397c): ChillInsteadOfFreeze converts freeze (1) and iceblock freeze (31, 57) into chill (0)
-      if (!checkedByCore && (condEnumVal === 1 || condEnumVal === 31 || condEnumVal === 57) && z.chillInsteadOfFreeze) {
+      // sub_c43614: ChillInsteadOfFreeze turns freeze (1) into chill (0) (0xc4397c) and refuses the iceblock (57)
+      // (0xc439a0); the ice cube of a zombie placed frozen (31) is not looked at, so Frostbite zombies stay in it
+      if (!checkedByCore && condEnumVal === 57 && z.chillInsteadOfFreeze) return;
+      // The immunity list is read before that, with the condition the hit asked for (0xc43720).
+      const askedName = cLow, askedCond = condEnumVal;
+      if (!checkedByCore && condEnumVal === 1 && z.chillInsteadOfFreeze) {
         condEnumVal = 0;
         cLow = idx.condValueToName.get(0) || "chill";
       }
@@ -4129,7 +4133,7 @@ export function installZombieRuntime() {
         dur = check.duration;
         checkedData = check.data;
       } else {
-        const durScale = this._h3_getConditionDurationScale(z, cLow, condEnumVal);
+        const durScale = this._h3_getConditionDurationScale(z, askedName, askedCond);
         if (durScale <= 0) {
           return;
         }
@@ -4190,7 +4194,11 @@ export function installZombieRuntime() {
       if (condEnumVal === 0) {
         z.chillTimer = Math.max(z.chillTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, "chilled", z.chillTimer);
+      } else if (condEnumVal === 34 || condEnumVal === 60) {
+        this._h3_writeActiveCondValue(ac, cLow, dur);
+        if (!tracker) spawnConditionTarget(this, z, condEnumVal);
       } else if (condEnumVal === 1 || condEnumVal === 31 || condEnumVal === 57) {
+        if (condEnumVal === 31 && !tracker) spawnConditionTarget(this, z, 31);
         z.freezeTimer = Math.max(z.freezeTimer || 0, dur);
         if (condEnumVal === 1) this._h3_writeActiveCondValue(ac, "freeze", Math.max(this._h3_readActiveCondValue(ac,"freeze"),dur));
         if (condEnumVal === 31 || condEnumVal === 57) {

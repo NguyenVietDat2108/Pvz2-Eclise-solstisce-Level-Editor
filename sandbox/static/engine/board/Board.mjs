@@ -5419,8 +5419,9 @@ export function installBoard() {
         const zx = LAWN_X + (iz.col + 0.5) * CELL_W;
         const spawnedZ = this.spawnZombie(iz.id, iz.row, zx, false, { allowOffLawnRow: iz.row < 0 || iz.row >= ROWS });
         if (spawnedZ && (iz.col < 0 || iz.col >= COLS || iz.row < 0 || iz.row >= ROWS)) spawnedZ._placedOffLawn = true;
-        if (spawnedZ && String(iz.condition || "").toLowerCase() === "icecubed" && this._applyZombieCondition) {
-          this._applyZombieCondition(spawnedZ, "icecubed", 9999);
+        // sub_125a018 (0x125a018): any condition but -1 goes through sub_c40cc0 with a duration of FLT_MAX
+        if (spawnedZ && iz.condition && this._applyZombieCondition) {
+          this._applyZombieCondition(spawnedZ, String(iz.condition).toLowerCase(), 3.4028234663852886e38);
         }
       }
       this._initialEndangeredCount = Math.max(
@@ -5647,8 +5648,9 @@ export function installBoard() {
         const zx = LAWN_X + (iz.col + 0.5) * CELL_W;
         const spawnedZ = this.spawnZombie(iz.id, iz.row, zx, false, { allowOffLawnRow: iz.row < 0 || iz.row >= ROWS });
         if (spawnedZ && (iz.col < 0 || iz.col >= COLS || iz.row < 0 || iz.row >= ROWS)) spawnedZ._placedOffLawn = true;
-        if (spawnedZ && String(iz.condition || "").toLowerCase() === "icecubed" && this._applyZombieCondition) {
-          this._applyZombieCondition(spawnedZ, "icecubed", 9999);
+        // sub_125a018 (0x125a018): any condition but -1 goes through sub_c40cc0 with a duration of FLT_MAX
+        if (spawnedZ && iz.condition && this._applyZombieCondition) {
+          this._applyZombieCondition(spawnedZ, String(iz.condition).toLowerCase(), 3.4028234663852886e38);
         }
       }
       this._buildSeedPacketsFromState(st);

@@ -160,6 +160,49 @@ export function zombieConditions(sim, z) {
   return tracker;
 }
 
+function conditionTargetAlive(sim, target) {
+  return Boolean(target && Array.isArray(sim.gridItems) && sim.gridItems.includes(target) && !(Number(target.hp) <= 0));
+}
+
+// sub_c4987c cases 31 / 34 / 60: flag 0x1000 on the zombie and the block that holds it, unless it is held already.
+export function spawnConditionTarget(sim, z, id) {
+  if (!CONDITION_TARGETS[id]) return;
+  const [key, type] = CONDITION_TARGETS[id];
+  const targets = z._cppConditionTargets || (z._cppConditionTargets = {});
+  if (conditionTargetAlive(sim, targets[key])) return;
+  z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
+  if (typeof sim.spawnGridItem !== "function" || !Array.isArray(sim.gridItems)) return;
+  const shared = globalThis.window?.PvZ2ApkShared || {};
+  const lawnX = Number(shared.LAWN_X ?? 200);
+  const cellW = Number(shared.CELL_W ?? 64);
+  const col = Math.floor(((Number(z.x) || 0) - lawnX) / cellW);
+  const row = Math.round(Number(z.row) || 0);
+  const before = new Set(sim.gridItems);
+  sim.spawnGridItem(type, col, row);
+  const target = sim.gridItems.find((g) => !before.has(g));
+  if (!target) return;
+  target.conditionId = id;
+  target.capturedEntity = z;
+  targets[key] = target;
+}
+
+// The default build has no tracker on the zombie: when the block is broken, sub_c420d0 -> sub_c4bc48 ends the condition.
+export function releaseLegacyConditionTargets(sim, z) {
+  const targets = z._cppConditionTargets;
+  if (!targets) return;
+  for (const [cid, [key]] of Object.entries(CONDITION_TARGETS)) {
+    if (!targets[key] || conditionTargetAlive(sim, targets[key])) continue;
+    delete targets[key];
+    z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0x1000;
+    sim._h3_writeActiveCondValue(z.activeConditions, sim._h3_ensureZombieEngineIndex().condValueToName.get(Number(cid)) ?? key, 0);
+    if (cid === "31") {
+      z.iceBlockTimer = z.freezeTimer = 0;
+      z.iceBlockCondId = 0;
+      sim._h3_snapshotCondSync(z);
+    }
+  }
+}
+
 class BoardConditions extends ZombieConditionTracker {
   constructor(sim, zombie) {
     super(sim.time || 0);
@@ -328,29 +371,11 @@ class BoardConditions extends ZombieConditionTracker {
   }
 
   spawnConditionTarget(id) {
-    const z = this.zombie;
-    const sim = this.sim;
-    const [key, type] = CONDITION_TARGETS[id];
-    const targets = z._cppConditionTargets || (z._cppConditionTargets = {});
-    if (this.targetAlive(targets[key])) return;
-    z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
-    if (typeof sim.spawnGridItem !== "function" || !Array.isArray(sim.gridItems)) return;
-    const shared = globalThis.window?.PvZ2ApkShared || {};
-    const lawnX = Number(shared.LAWN_X ?? 200);
-    const cellW = Number(shared.CELL_W ?? 64);
-    const col = Math.floor(((Number(z.x) || 0) - lawnX) / cellW);
-    const row = Math.round(Number(z.row) || 0);
-    const before = new Set(sim.gridItems);
-    sim.spawnGridItem(type, col, row);
-    const target = sim.gridItems.find((g) => !before.has(g));
-    if (!target) return;
-    target.conditionId = id;
-    target.capturedEntity = z;
-    targets[key] = target;
+    spawnConditionTarget(this.sim, this.zombie, id);
   }
 
   targetAlive(target) {
-    return Boolean(target && Array.isArray(this.sim.gridItems) && this.sim.gridItems.includes(target) && !(Number(target.hp) <= 0));
+    return conditionTargetAlive(this.sim, target);
   }
 
   // A broken or removed target ends its condition (GridItemZombieConditionTarget::vfunc_63 -> sub_c420d0).

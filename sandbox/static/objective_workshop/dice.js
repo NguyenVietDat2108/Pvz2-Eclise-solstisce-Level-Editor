@@ -31,11 +31,12 @@ const TWISTS = [
 ];
 
 function zombieFor(c, rnd) {
+  const legal = (z) => z && !NOT_ALONE.test(low(z.id)) && !(c.exclude || []).includes(z.id) && (!c.makerGroup || c.zGroup(z.id) === c.makerGroup);
   // a kind the level already sends feels at home; otherwise one of its world
-  const here = [...c.stats.byType.keys()].map((t) => c.idx.byType.get(t)).filter((z) => z && !NOT_ALONE.test(low(z.id)));
+  const here = [...c.stats.byType.keys()].map((t) => c.idx.byType.get(t)).filter(legal);
   if (here.length && rnd() < 0.7) return pick(here, rnd).id;
   const groups = new Set(here.map((z) => c.zGroup(z.id)).filter(Boolean));
-  const all = [...c.idx.zombies.values()].filter((z) => c.zGroup(z.id) && c.zGroup(z.id) !== "Boss Fights" && !NOT_ALONE.test(low(z.id)));
+  const all = [...c.idx.zombies.values()].filter((z) => c.zGroup(z.id) && c.zGroup(z.id) !== "Boss Fights" && legal(z));
   const near = all.filter((z) => groups.has(c.zGroup(z.id)));
   const from = near.length > 3 ? near : all;
   return from.length ? pick(from, rnd).id : null;
@@ -49,7 +50,7 @@ export function roll(ctx, rnd = Math.random, avoid = new Set()) {
   const recipe = RECIPES.find((r) => r.id === main.id);
   const values = recipeDefaults(recipe, ctx);
   main.vary(values, ctx, rnd);
-  const twist = pick(TWISTS.filter((t) => !(t.not || []).includes(main.id) && !recipe.uses.includes(t.kind) && !(ctx.noSun && /^sun/.test(t.kind))), rnd);
+  const twist = pick(TWISTS.filter((t) => !(t.not || []).includes(main.id) && !recipe.uses.includes(t.kind) && !(ctx.noSun && /^sun/.test(t.kind)) && !(t.kind === "saveMowers" && ctx.state?.meta?.mowers == null)), rnd);
   const d = newDraft(twist.kind);
   twist.vary(d, rnd);
   return { main: main.id, recipe, values, twists: [d], title: L(`${P(main.name)}, ${P(twist.name)}`, `${P(main.name)}, ${P(twist.name)}`) };

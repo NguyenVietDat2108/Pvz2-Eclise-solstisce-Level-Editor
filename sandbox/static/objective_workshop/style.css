@@ -256,3 +256,8 @@ button.obw-bar1:hover, button.obw-bar1.on { background: #40424f; }
 .obw-borrow .obw-bitems { margin-top: 8px; }
 .obw-slider { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; }
 .obw-slider input { flex: 1; max-width: 420px; }
+
+.obw-wave-author { padding: .7em; margin-top: .6em; border: 1px solid currentColor; border-radius: .5em }
+.obw-wave-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .35em; margin: .5em 0; max-height: 12em; overflow: auto }
+.obw-wave-counts label { display: flex; justify-content: space-between; align-items: center; gap: .25em }
+.obw-wave-counts input { width: 4em }

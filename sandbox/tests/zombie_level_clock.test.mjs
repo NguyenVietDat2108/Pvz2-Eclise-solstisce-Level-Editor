@@ -201,6 +201,7 @@ test("an expired cannon walk keeps its last position and fires from the barrel",
   const shots = [], children = [];
   cannon.m_board = {
     _screenToBoardX: x => x, _h4_boardToScreenX: x => x,
+    _nativeRandomUint32: () => 0x80000000,
     // Board.spawnZombie returns the allocated entity. The Cannon initializes its
     // launch arc after constructor RNG, so the fixture must return it too.
     spawnZombie: (id, row, x, pf, spec) => {
@@ -223,7 +224,13 @@ test("an expired cannon walk keeps its last position and fires from the barrel",
   cannon.enterStatePCannonFiring();
   assert.deepEqual(shots, [["pirate_imp", 0, 167]]);
   assert.equal(children[0].zHeightBoard,37);
-  assert.equal(children[0].launchArc,null);
+  // The native cannon solver now creates the real arc without the old
+  // board-specific presentation helper. Preserve the original barrel-position assertion.
+  const arc=children[0].launchArc;
+  assert.equal(arc.nativeCannonToss,true);
+  assert.deepEqual(arc.p,{x:167,y:223,z:37});
+  assert.deepEqual(arc.target,{x:504,y:222,z:0});
+  assert.ok(arc.v.vx>0 && arc.v.az<0);
 });
 
 test("changing levels rebuilds the action cache even with a shared catalog", async () => {

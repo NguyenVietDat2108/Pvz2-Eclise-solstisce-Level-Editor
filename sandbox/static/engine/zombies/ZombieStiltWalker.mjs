@@ -176,11 +176,11 @@ export class ZombieStiltWalker extends Zombie {
   }
 
   // ZombieStiltWalker::vfunc_97 @ 0xbfc9e8
-  canBePlantTossed(isStrong = false) {
-    // 0xbfc9e8..0xbfca2c: returns 0 while rig +0x298 != 0, else delegates to Zombie::vfunc_97 (0xc4d2ec)
+  canBePlantTossed(tossKind = 0) {
+    // 0xbfc9e8..0xbfca2c: while rig +0x298 set return 0, otherwise
+    // tail-call base v97 with the unchanged integer kind (0 strong, 1 weak).
     if (this.cppHasStilts()) return false;
-    if (this.hp <= 0 || this.bleedingOut || this.mowedDown || this.isBoss) return false;
-    return isStrong ? (this.canBePlantTossedStrong !== false) : (this.canBePlantTossedWeak !== false);
+    return super.canBePlantTossed(tossKind);
   }
 
   // ZombieStiltWalker::vfunc_98 @ 0xbfc9a4

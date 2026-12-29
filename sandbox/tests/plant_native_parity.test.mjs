@@ -56,6 +56,11 @@ const plantRecords = [
   ] },
   { id: "test_pea", framework: "PlantPeashooter", props: {}, actions: [rectangularAction] },
   { id:"test_snowpea",framework:"PlantSnowPea",props:{PlantFoodDurationSeconds:1,PlantFoodProjectileCount:3,PercentChanceOfFreezingPea:100},actions:[{Type:"projectile"},{Type:"special",ChillDuration:7},{Type:"projectile",SecondaryAction:true},{Type:"projectile",SecondaryAction:true}] },
+  { id:"test_splitpea",framework:"PlantSplitpea",props:{PlantFoodDurationSeconds:2,PlantFoodForwardProjectileCount:4,PlantFoodBackwardProjectileCount:2},actions:[] },
+  { id:"test_puffshroom",framework:"PlantPuffshroom",props:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:4,ExpirationDuration:100},actions:[] },
+  { id:"test_pvine",framework:"PlantPvine",props:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:4},actions:[] },
+  { id:"test_xshot",framework:"PlantXShot",props:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:2,PlantFoodAngleVarianceInDegrees:5,FireHeight:32},actions:[] },
+  { id:"test_kernel",framework:"PlantKernelpult",props:{ProjectileLobHeight:500,ProjectileTimeOfFlight:1.2,ButterDuration:4,AdditionalButterStormMissiles:5,ButterStormDuration:3,ButterStormDelay:1},actions:[] },
   { id:"test_default_cd",framework:"PlantPeashooter",props:{},actions:[{Type:"projectile",TriggerType:"row"}] },
   { id:"test_primal_cd",framework:"PlantPrimalPeashooter",props:{},actions:[{Type:"projectile",TriggerType:"row",CooldownTimeMin:3.5,CooldownTimeMax:4}] },
   { id:"test_chili_dup",framework:"PlantChilibean",props:{},actions:[] },
@@ -78,7 +83,7 @@ const plantRecords = [
   { id:"test_strawburst",framework:"PlantStrawburst",props:{NormalLaunchProps:{LobHeight:400,LobHeightVariance:.1,TimeOfFlight:1.2,TimeOfFlightVariance:.1}},actions:[] },
   { id:"test_explodenut",framework:"PlantExplodeONut",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
-  { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
+  { id: "test_cabbage", framework: "PlantCabbagepult", props: {PlantFoodShineTime:1.25}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id:"test_blueberry",framework:"PlantElectricBlueberry",props:{},actions:[{Type:"projectile",TriggerType:"board",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
   { id:"test_cauli",framework:"PlantCaulipower",props:{},actions:[{Type:"projectile",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
   { id: "test_laser", framework: "PlantLaserBean", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
@@ -197,7 +202,8 @@ for (const cpp of [false,true]) {
     const first=b.projectiles[0],vp=globalThis.PvZ2ApkShared,sy=vp.CELL_H/76;
     assert.equal(first.dmg,53);assert.equal(first.splash,9);
     assert.ok(first.damageFlags.includes("plantfood_effect"));
-    assert.ok(Math.abs(first.vx/vp.BOARD_TO_PX-405)<1e-3);
+    assert.ok(Math.abs(first.vx/vp.BOARD_TO_PX-300)<1e-3);
+    assert.ok(Math.abs(first.velScaleX-1.35)<1e-5);
     assert.ok(Math.abs(first.zHeight/sy-32)<1e-4);
     b.time=.9;p.m_framework.cppStepPlantFood(b,0);assert.equal(b.projectiles.length,2);
     const second=b.projectiles[1],s=Math.fround(Math.sin(10));
@@ -224,6 +230,63 @@ for (const cpp of [false,true]) {
     const late=spawnZombie(sb,700,2);
     for(let i=0;i<145;i++)stepBoard(sb,1/60);
     assert.equal(fired.length,3);assert.equal(late.chillTimer||0,0);
+  });
+  test(mode+": native SplitPea/Puffshroom/Pvine use exact indexed PF streams and absolute clock",()=>{
+    const v=n=>({Min:n,Max:n}), spec={projAlias:"TestPea",className:"Projectile",baseDamage:12,speed:300,initVelSpec:[v(300),v(0),v(0)],initAccSpec:[v(0),v(0),v(0)],scale:1,_nativePropertySheet:true};
+    const action=(damage,x=10)=>({Type:"projectile",Damage:damage,SpawnOffset:{x,y:-32},projSpec:spec});
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_splitpea",3,2),fw=p.m_framework;
+    p.actions=[action(1),action(2),action(99,-25),action(33),action(44,-35)];
+    b.time=10;b._nativeRandomUint32=()=>0x80000000;
+    fw.activatePlantFood(b,{p,tierProps:{PlantFoodDurationSeconds:2,PlantFoodForwardProjectileCount:4,PlantFoodBackwardProjectileCount:2}});
+    b.time=10.49;fw.updatePlantFood(b,.49);assert.equal(b.projectiles.length,0);
+    b.time=11;fw.updatePlantFood(b,.51);
+    assert.deepEqual(b.projectiles.map(pr=>pr.dmg),[33,33,44]);assert.ok(b.projectiles[2].velScaleX<0);assert.ok(b.projectiles[2].vx>0);
+    b.time=12;fw.updatePlantFood(b,1);assert.deepEqual(b.projectiles.map(pr=>pr.dmg),[33,33,44,33,33,44]);
+    fw.onPlantAnimEvent(b,"use_action2");
+    const giant=b.projectiles.at(-1);assert.equal(giant.dmg,12);assert.ok(giant.velScaleX<0);assert.equal(b.projectiles.length,7);
+    const pb=makeBoard(cpp),puff=spawnPlant(pb,"test_puffshroom",2,2);
+    puff.actions=[action(9),action(27)];pb.time=20;
+    puff.m_framework.activatePlantFood(pb,{p:puff,tierProps:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:4,ExpirationDuration:100}});
+    pb.time=20.49;puff.m_framework.fireAttack(pb);assert.equal(pb.projectiles.length,0);
+    pb.time=20.5;puff.m_framework.fireAttack(pb);assert.equal(pb.projectiles.length,1);assert.equal(pb.projectiles[0].dmg,27);
+    pb.time=22;puff.m_framework.fireAttack(pb);assert.equal(pb.projectiles.length,4);
+    const vb=makeBoard(cpp),vine=spawnPlant(vb,"test_pvine",2,2);vine.actions=[action(9),action(37)];vb.time=30;
+    vine.m_framework.activatePlantFood(vb,null,{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:4});
+    vb.time=30.6;vine.m_framework.cppStepPlantFood(vb,.6);assert.equal(vb.projectiles.length,0);
+    vb.time=30.65;vine.m_framework.cppStepPlantFood(vb,.05);assert.equal(vb.projectiles.length,1);assert.equal(vb.projectiles[0].dmg,37);
+  });
+  test(mode+": XShot PF uses activation clock, quadrant offsets and all independent velocity scales",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_xshot",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestGiant",className:"Projectile",baseDamage:80,speed:300,initVelSpec:[v(300),v(0),v(0)],initVelScaleSpec:[v(2),v(3),v(4)],scale:1,_nativePropertySheet:true};
+    // Retain reflected raw init fields for non-unit XYZ scale values.
+    spec.nativeInitFields={InitialVelocity:spec.initVelSpec,InitialVelocityScale:spec.initVelScaleSpec};
+    p.actions=[{SpawnOffset:{x:15,y:-3}},{SpawnOffset:{x:15,y:27}},{SpawnOffset:{x:-15,y:27}},{SpawnOffset:{x:-15,y:-3}},{SpawnOffset:{x:0,y:-10},Damage:53,projSpec:spec}];
+    b.time=10;b._nativeRandomUint32=()=>0x80000000;
+    fw.activatePlantFood(b,null,{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:2,PlantFoodAngleVarianceInDegrees:5,FireHeight:32});
+    b.time=10.99;fw.cppStepPlantFood(b,.99);assert.equal(b.projectiles.length,0);
+    b.time=11;fw.onPlantAnimEvent("use_special",b);fw.cppStepPlantFood(b,.01);
+    assert.equal(b.projectiles.length,4);assert.ok(b.projectiles[0].x>b.projectiles[2].x);
+    assert.ok(b.projectiles[1].groundY>b.projectiles[0].groundY);
+    const pr=b.projectiles[0];
+    assert.equal(pr.dmg,53);assert.ok(Math.abs(pr.velScaleX-2.7)<1e-5);assert.ok(Math.abs(pr.velScaleY-4.05)<1e-5);assert.ok(Math.abs(pr.velScaleZ-5.4)<1e-5);
+    b.time=12;fw.cppStepPlantFood(b,1);assert.equal(b.projectiles.length,8);
+  });
+  test(mode+": Kernelpult native PF allocates one authored lob per current target at PAM event",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_kernel",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"ButterTest",className:"Projectile",baseDamage:55,speed:300,initVelSpec:[v(300),v(0),v(0)],scale:1,_nativePropertySheet:true,
+      conditionSpecs:[{cond:"butter",min:1,max:1,dur:1}]};
+    p.actions=[{},{},{projSpec:spec}];
+    const z=spawnZombie(b,400,1),outside=spawnZombie(b,500,1);
+    z.getPointAhead=()=>({x:390,y:298,z:0});outside.getPointAhead=()=>({x:480,y:298,z:0});
+    const g=b.spawnGridItem("test_sun_grave",3,2);
+    b._nativeRandomUint32=()=>0x80000000;
+    const props={ProjectileLobHeight:500,ProjectileTimeOfFlight:1.2,ButterDuration:4,AdditionalButterStormMissiles:5};
+    assert.equal(fw.setupPlantAnimRig(b,{p,tierProps:props}),2);assert.equal(b.projectiles.length,2);
+    const shot=b.projectiles.find(pr=>pr.lobTargetZ===z);
+    assert.ok(shot&&shot._true3DLob);assert.equal(shot.boardZ,40);assert.ok(Math.abs(shot.flightTime-1.2)<1e-5);
+    assert.ok(Math.abs(shot.peakH/(globalThis.PvZ2ApkShared.CELL_H/76)-750)<1e-3);
+    assert.equal(shot.condSpecs[0].dur,4);assert.ok(shot.damageFlags.includes("plantfood_effect"));
+    assert.ok(b.projectiles.some(pr=>pr.lobTargetZ===g));
   });
   test(mode+": ShadowShroom native poison source, PF remaining condition45 and zero burst flags",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_shadowshroom",1,1),z=spawnZombie(b,440,1);
@@ -711,6 +774,31 @@ for (const cpp of [false,true]) {
       const explicit=normalize({CanSink:true,CanBob:false,CountsToPlantLoss:true});
       assert.equal(explicit.CanSink,true);assert.equal(explicit.CanBob,false);assert.equal(explicit.CountsToPlantLoss,true);
     }
+  });
+  test(mode + ": extra CanSink lowers into tide by collision height and skips Lily Pad",async()=>{
+    const {nativeExtraPlantTideLowering}=await import("../static/engine/plants/NativePlantWater.mjs");
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_wallnut");
+    p.extraProps={CanSink:true,SinkDistance:.2};b._tideSeaEdgeX=100;
+    b.catalog.propertySheets.find(x=>x.id==="DefaultBoardProps").obb.objdata.MaxTideDropoffDistance=40;
+    const h=b._getPlantCollisionRectBoard(p).mHeight;
+    assert.equal(nativeExtraPlantTideLowering(b,p,120,1),Math.fround(.5*Math.fround(Math.fround(.2)*h)));
+    assert.equal(nativeExtraPlantTideLowering(b,p,140,1),Math.fround(Math.fround(.2)*h));
+    b.gridItems.push({id:"lilypad",col:p.col,row:p.row,hp:100});
+    assert.equal(nativeExtraPlantTideLowering(b,p,140,1),0);
+    b.gridItems.pop();p.extraProps.CanSink=false;
+    assert.equal(nativeExtraPlantTideLowering(b,p,140,1),0);
+  });
+  test(mode + ": native PF end re-arms the initial projectile pair and writes sheet shine",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_cabbage");
+    p.extraProps={ConditionImmunities:[{Condition:4,Percent:0}]};
+    b._activateSinglePlantPF(p);
+    const t=plantConditionTracker(b,p);
+    assert.ok(t.has(4));assert.equal(t.records[4].endTime,Math.fround(b.time+.75));
+    p.pfTimer=.001;p.fireTimer=100;b.time=10;
+    let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x80000000;};
+    stepBoard(b,1/60);
+    assert.equal(p.pfTimer,0);assert.equal(p.fireTimer,2);assert.equal(draws,1);
+    assert.equal(t.records[4].endTime,Math.fround(Math.fround(b.time)+1.25));
   });
   test(mode + ": stock projectile re-arms native cooldown before no-target query",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_cabbage");

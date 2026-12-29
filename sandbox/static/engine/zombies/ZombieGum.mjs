@@ -5,6 +5,7 @@
 
 import { Zombie } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { clearNativeGumCondition } from "./NativeGum.mjs";
 
 // ZombieGum states registered by sub_b7eab8 (0xb7eab8):
 //   16 -> ZS_GUM_GumIntro (enter: 204 @ 0xb7f844, update: 205 @ 0xb7f93c, exit: 206 @ 0xb7f940)
@@ -57,8 +58,7 @@ export class ZombieGum extends Zombie {
       owner._gumEntity = null;
     }
     if (owner && owner.hp > 0 && !owner.bleedingOut && !owner.dyingHeadless) {
-      owner.gumHp = 0;
-      owner.gumTimer = 0;
+      clearNativeGumCondition(b,owner);
       owner._gumSmashActive = false;
       owner.eating = false;
       owner._wasEating = false;
@@ -97,9 +97,11 @@ export class ZombieGum extends Zombie {
     }
     const hasOwner = this.cppHasValidOwner(b);
     if (hasOwner && this.m_owner) {
-      this.x = this.m_owner.x;
-      if (typeof this.m_owner.row === "number") this.row = this.m_owner.row;
-      if (typeof this.m_owner.visualRow === "number") this.visualRow = this.m_owner.visualRow;
+      if(!this._nativeGumPosition) {
+        this.x = this.m_owner.x;
+        if (typeof this.m_owner.row === "number") this.row = this.m_owner.row;
+        if (typeof this.m_owner.visualRow === "number") this.visualRow = this.m_owner.visualRow;
+      }
       // sub_b7f1dc (0xb7f1dc): if condition 58 (gummed) was cleared from live m_owner, enter ZS_GUM_GumDeath (17)
       if (!((this.m_owner.gumHp || 0) > 0) && !this.m_isGumDying && this.cppGumState() !== ZS_GUM_DEATH) {
         this.cppOnOwnerConditionRemoved(this.m_owner, 58);
@@ -248,20 +250,30 @@ export class ZombieGum extends Zombie {
   }
 
   // sub_b7f418 @ 0xb7f418: bind m_owner (+1096), team 1 (sub_10b013c @ 0x10b013c), maxHp (0xc42100) & curHp (0xc4c880)
-  cppAttachToOwner(ownerZombie, gumHp, board = null) {
+  cppAttachToOwner(ownerZombie, gumHp, board = null, nativePoint = null) {
     const b = board || this.m_board;
     if (b && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: b, writable: true, enumerable: false, configurable: true });
     }
-    const nextHp = Math.max(1, Number(gumHp || this.hp || 190));
+    const nextHp=nativePoint?Math.fround(gumHp):Math.max(1, Number(gumHp || this.hp || 190));
     this.m_owner = ownerZombie || null;
     this.hp = nextHp;
-    this.maxHp = Math.max(nextHp, Number(this.maxHp || nextHp));
+    this.maxHp = nativePoint?nextHp:Math.max(nextHp, Number(this.maxHp || nextHp));
+    this.m_teamFlags=1;
     if (ownerZombie) {
       ownerZombie._gumEntity = this;
-      this.x = ownerZombie.x;
-      if (typeof ownerZombie.row === "number") this.row = ownerZombie.row;
-      if (typeof ownerZombie.visualRow === "number") this.visualRow = ownerZombie.visualRow;
+      if(nativePoint){
+        this._nativeGumPosition={...nativePoint};
+        this.x=b._boardToScreenX(nativePoint.x);
+        this.row=Math.floor((nativePoint.y-160)/76);
+        this.visualRow=(nativePoint.y-222)/76;
+        this.boardX=nativePoint.x;this.boardY=nativePoint.y;
+        this.zHeightBoard=nativePoint.z;
+      }else{
+        this.x = ownerZombie.x;
+        if (typeof ownerZombie.row === "number") this.row = ownerZombie.row;
+        if (typeof ownerZombie.visualRow === "number") this.visualRow = ownerZombie.visualRow;
+      }
     }
     if (!this.m_isGumDying) {
       this.cppUpdateGumDamagePhase();

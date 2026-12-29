@@ -24,7 +24,9 @@ function battle(cpp){
   propsClass:"ZombiePropertySheet",hp:200,speed:.1,obb:{type:{objdata:{TypeName:"test_z",ZombieClass:"ZombieBasic",AnimRigClass:"ZombieAnimRig_Tutorial"}},
   props:{objdata:{Hitpoints:200,Speed:.1,SpeedVariance:0,HitRect:{mX:5,mY:10,mWidth:40,mHeight:95}}}}},
   {id:"test_tomb",typeName:"test_tomb",zombieClass:"ZombieTombRaiser",classChain:["ZombieTombRaiser","Zombie"],propsClass:"ZombieTombRaiserProps",hp:200,speed:.1,
-    obb:{type:{objdata:{TypeName:"test_tomb",ZombieClass:"ZombieTombRaiser",AnimRigClass:"ZombieAnimRig_TombRaiser"}},props:{objdata:{Hitpoints:200,Speed:.1,ArtCenter:{x:70,y:100}}}}}],
+    obb:{type:{objdata:{TypeName:"test_tomb",ZombieClass:"ZombieTombRaiser",AnimRigClass:"ZombieAnimRig_TombRaiser"}},props:{objdata:{Hitpoints:200,Speed:.1,ArtCenter:{x:70,y:100}}}}},
+    {id:"test_gum",typeName:"test_gum",zombieClass:"ZombieGum",classChain:["ZombieGum","Zombie"],propsClass:"ZombieGumProps",hp:10,speed:0,
+    obb:{type:{objdata:{TypeName:"test_gum",ZombieClass:"ZombieGum",AnimRigClass:"ZombieAnimRig_Gum"}},props:{objdata:{Hitpoints:10,Speed:0}}}}],
   classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:true}},gridItems:[{id:"test_g",name:"test_g",gridClass:"GridItemGravestone",
    classChain:["GridItemGravestone","GridItemAnimation","GridItem"],propsClass:"GridItemGravestoneProps",hp:200,
    obb:{type:{objdata:{GridItemClass:"GridItemGravestone",TypeName:"test_g"}},props:{objdata:{Hitpoints:200}}}}]});
@@ -364,15 +366,29 @@ for(const cpp of [false,true]){
  });
  test(mode+": Gumnut native v41 rejects ground/disabled actor and accepts actually struck eligible target",()=>{
   const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(430),false);
-  const p={gumHpVal:600,targetZombieGum:z};
+  const payload={type:"test_gum",baseHealth:120,healthPercent:50,sourceTags:[],resistancePiercing:0};
+  const p={nativeGumPayload:payload};
   assert.equal(applyGumnutProjectileImpact(b,p,null),false);
   b._applyZombieCondition(z,1,3);assert.equal(canGumnutProjectileHit(b,z),false);
-  b._applyZombieCondition=()=>{throw Error("ineligible target applied gum")};
   assert.equal(applyGumnutProjectileImpact(b,p,z),false);
   const b2=battle(cpp),hit=b2.spawnZombie("test_z",2,b2._boardToScreenX(440),false);
-  const hits=[];b2._applyZombieCondition=(...a)=>hits.push(a);
-  assert.equal(applyGumnutProjectileImpact(b2,{gumHpVal:700,targetZombieGum:hit},hit),true);
-  assert.deepEqual(hits[0].slice(0,3),[hit,58,700]);
+  hit.maxHp=200;hit.hp=35;
+  hit.armors=[{maxHp:120,hp:5,helm:true},{maxHp:80,hp:1,invincible:true},{maxHp:60,hp:1,passdamage:true},{maxHp:10,hp:0,broken:true}];
+  hit.cppMatchingFamilyResistances=()=>[{DamageResistance:.5,ConditionResistance:.2}];
+  const nativeGumPayload={...payload,sourceTags:["test"],resistancePiercing:.75};
+  assert.equal(applyGumnutProjectileImpact(b2,{nativeGumPayload},hit),true);
+  // (120+(200+120+80+60)*.5)*(.5+.75) = 437.5; NOT
+  // multiplied by ConditionResistance or clamped at 1, original target not relevant.
+  assert.equal(hit.gumHp,437.5);
+  assert.equal(hit._gumEntity.id,"test_gum");
+  assert.equal(hit._gumEntity.hp,437.5);assert.equal(hit._gumEntity.maxHp,437.5);
+  assert.equal(hit._gumEntity.m_teamFlags,1);
+  assert.ok(Math.abs(b2._screenToBoardX(hit._gumEntity.x)-425)<1e-8);
+  assert.equal(hit.cppHasCondition(58),true);
+  const gum=hit._gumEntity;
+  b2._damageZombie(gum,437.5,true,[],false);
+  assert.equal(hit.gumHp,0);assert.equal(hit.cppHasCondition(58),false);
+  assert.equal(hit._gumEntity,null);
  });
  test(mode+": Turkey payload respects stored type/level, actual XYZ and dead owner, exactly once",()=>{
   const b=battle(cpp),calls=[];
@@ -439,5 +455,58 @@ for(const cpp of [false,true]){
   assert.equal(p.m_zombiesKilledCount,10);
   assert.equal(p._bullyForYouAchievementReported,true);
   assert.equal(p.m_hitsUntilAward,19);
+ });
+}
+
+const {nativeGumPlantPayload,nativeGumHealth,applyNativeGum,nativeGumInTide}=await import("../static/engine/zombies/NativeGum.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native Gum stores authored payload before flight; tide/immunity gate actor creation, sub-10 HP remains exact",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(440),false);
+  const plant={families:["TestFamily"],masteryResistancePiercing:.25};
+  const props={GumZombieType:"test_gum",BaseGumHealth:2,ZombieGumHealthPercent:0};
+  const payload=nativeGumPlantPayload(b,plant,props);
+  plant.masteryResistancePiercing=0;plant.families.push("changed");props.BaseGumHealth=500;
+  const seenTags=[];
+  z.cppMatchingFamilyResistances=tags=>{
+    seenTags.push([...tags]);
+    return [{DamageResistance:1,ConditionResistance:.1}];
+  };
+  assert.equal(nativeGumHealth(z,payload),2.5);
+  assert.deepEqual(seenTags[0],["TestFamily"]);
+  b.tideCol=3;assert.equal(nativeGumInTide(b,z),true);
+  assert.equal(applyNativeGum(b,z,payload),false);assert.equal(z.gumHp,0);
+  b.tideCol=99;
+  // Native c42a74 resolves the stored weak type before sending condition.
+  assert.equal(applyNativeGum(b,z,{...payload,type:"missing"}),false);
+  assert.equal(z.cppHasCondition(58),false);
+  z.conditionImmunities=new Set(["gummed"]);
+  z.cppProp=(key,def)=>key==="ConditionImmunities"?["gummed"]:def;
+  assert.equal(applyNativeGum(b,z,payload),false);assert.equal(z.cppHasCondition(58),false);
+  z.conditionImmunities=new Set();z.cppProp=(_key,def)=>def;
+  assert.equal(applyNativeGum(b,z,payload),true);
+  assert.equal(z.gumHp,2.5);assert.equal(z._gumEntity.hp,2.5);assert.equal(z._gumEntity.maxHp,2.5);
+  assert.equal(applyNativeGum(b,z,payload),false);
+ });
+}
+
+const {beginNativeProjectileToss,advanceNativeCannonToss}=await import("../static/engine/zombies/NativeCannonToss.mjs");
+const {stepZombies}=await import("../static/engine/zombies/ZombiePipeline.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native Tumbleweed signed height toss scales distance/apex by condition resistance; no zero-duration teleport",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(440),false);
+  z.cppMatchingFamilyResistances=()=>[{ConditionResistance:.25}];
+  const owner={families:["custom"],masteryResistancePiercing:.25};
+  assert.equal(beginNativeProjectileToss(b,z,80,-5,0,owner),false);
+  assert.equal(z.posX,440);
+  assert.equal(beginNativeProjectileToss(b,z,80,-5,.2,owner),true);
+  const arc=z.launchArc;
+  assert.equal(arc.target.x,480);assert.ok(arc.v.vz<0);assert.ok(arc.v.az>0);
+  assert.equal(z.cppHasCondition(11),true);assert.equal(z.cppHasCondition(2),true);
+  stepZombies(b,1/60,{},ensureUpdateCaches(b));
+  assert.equal(z.posX,480);
+  assert.equal(z.launchArc,null);
+  assert.equal(z.cppHasCondition(11),false);assert.equal(z.cppHasCondition(2),false);
  });
 }

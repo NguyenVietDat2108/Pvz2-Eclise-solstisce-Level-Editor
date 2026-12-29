@@ -1,3 +1,4 @@
+import { nativeGumPlantPayload,nativeGumHealth } from "../zombies/NativeGum.mjs";
 /**
  * PlantAbilitiesSystem.mjs
  * Plant Abilities & Interactions — Warming checks, Thyme Warp, Potato Mine swell, Stallia, Stunion, Gumnut, Spring Bean, multi-directional 2D firing, Torchwood death lane fire, plant squishing, and plant relocation.
@@ -10,6 +11,7 @@ import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../
 import { rayHitsGroundPlane2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasExact } from "../core/RtidHelpers.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
 export function isWarmPlantEntity(sim, p) {
   if (!p) return false;
@@ -109,14 +111,7 @@ export function triggerStunionAttack(sim, p) {
 }
 
 export function computeGumnutBarrierHp(sim, p, targetZ, pProps = null, prof = null) {
-  const props = pProps || getPlantTierProps(sim, p) || {};
-  const suf = (prof && prof.suffixStats) || {};
-  const baseGum = Number(suf.BaseGumHealth ?? props.BaseGumHealth ?? 0);
-  const pctGum = Number(suf.ZombieGumHealthPercent ?? props.ZombieGumHealthPercent ?? 100);
-  const zTotalMaxHp = targetZ
-    ? Math.max(190, Number(targetZ.maxHp || 190) + Number(targetZ.maxArmorHp || 0) + Number(targetZ.maxHelmHp || 0))
-    : 190;
-  return Math.max(100, Math.round(baseGum + zTotalMaxHp * (pctGum / 100.0)));
+  return targetZ?nativeGumHealth(targetZ,nativeGumPlantPayload(sim,p,pProps,prof)):0;
 }
 
 export function rankGumnutCandidates(sim, p, list, pProps = null) {
@@ -412,6 +407,22 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
   const fwChain = (pm && pm.frameworkChain) || p.frameworkChain || (p.plantFramework ? [p.plantFramework] : []);
   const pProps = getPlantTierProps(sim, p);
 
+  // Plant::sub_12796dc calls the framework's v81 directly. Springbean owns
+  // slot81 at 0xeb3830 and unconditionally dies with flag0x1000000000.
+  // Its slot87 at 0xeb360c only protects it from ordinary bites/standard
+  // damage in states12..13. A toss-immune Garg can still hit the poised bean.
+  if (hasExact(fwChain, "PlantSpringbean")) {
+    const fw = p.m_framework;
+    const destroyed = fw && typeof fw.isPlantIncapacitated === "function"
+      ? Boolean(fw.isPlantIncapacitated(sim))
+      : removePlantDirect(sim, p, { flags: 0x1000000000 });
+    if (destroyed) {
+      removeLilyPadsAt(sim, p.col, p.row);
+      if (attackerZ?.eating) attackerZ.eating = false;
+    }
+    return destroyed;
+  }
+
   if (
     p.invulnerable ||
     p.isMint ||
@@ -448,17 +459,6 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
       return Boolean(p.m_framework.canBeDamagedByZombies(sim));
     }
     return false;
-  }
-  if (hasExact(fwChain, "PlantSpringbean")) {
-    if (Array.isArray(fwChain) && fwChain[0] === "PlantSpringbean" && p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function") {
-      if (p.m_framework.isPlantUntargetableLow()) return false;
-      if (typeof p.m_framework.canFireWeaponAction === "function" && p.m_framework.canFireWeaponAction() && typeof p.m_framework.isPlantIncapacitated === "function") {
-        p.m_framework.isPlantIncapacitated(sim);
-        return true;
-      }
-    } else if (p._sbState === 13 && (p._sbPhaseElapsed || 0) <= (p._sbInvulnSec || 0.35)) {
-      return false;
-    }
   }
   if (hasExact(fwChain, "PlantStallia")) {
     // PlantStallia::vfunc_85 @ 0xe85820 -> PlantStallia::vfunc_81 @ 0xe856d0

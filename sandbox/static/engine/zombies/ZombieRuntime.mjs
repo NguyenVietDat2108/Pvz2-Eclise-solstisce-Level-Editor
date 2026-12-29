@@ -1,3 +1,4 @@
+import { NATIVE_GUM_FOREVER } from "./NativeGum.mjs";
 import { startNativeCritterStream } from "./NativeCritterStreams.mjs";
 import { nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
@@ -3606,21 +3607,13 @@ export function installZombieRuntime() {
         return;
       }
       if (pFwChain.includes("PlantSpringbean")) {
-        if (Array.isArray(pFwChain) && pFwChain[0] === "PlantSpringbean" && targetPlant.m_framework) {
-          if (typeof targetPlant.m_framework.isPlantUntargetableLow === "function" && targetPlant.m_framework.isPlantUntargetableLow()) {
-            if (targetPlant._sbState === 13) return;
-            if (z && typeof targetPlant.m_framework.canTriggerAbilityNow === "function" && targetPlant.m_framework.canTriggerAbilityNow(z, this, false)) {
-              return;
-            }
-          }
-        } else {
-          if (targetPlant._sbState === 13 && (targetPlant._sbPhaseElapsed || 0) <= (targetPlant._sbInvulnSec || 0.35)) {
-            return;
-          }
-          if (targetPlant._sbState === 12 && z && typeof this._h4_isValidSpringbeanTarget === "function" && this._h4_isValidSpringbeanTarget(targetPlant, z, true)) {
-            return;
-          }
-        }
+        // 0x1274910 -> Springbean v87 (0xeb360c): neither state12 nor
+        // state13 can be bitten. This does not gate the distinct v81 stomp.
+        const fw = targetPlant.m_framework;
+        const low = typeof fw?.isPlantUntargetableLow === "function"
+          ? fw.isPlantUntargetableLow()
+          : ((Number(targetPlant._sbState) | 1) === 13);
+        if (low) return;
       }
       if (pFwChain.includes("PlantStallia")) {
         // PlantStallia::vfunc_77 @ 0xe86764 -> sub_e855cc @ 0xe855cc
@@ -4097,6 +4090,13 @@ export function installZombieRuntime() {
 
     _applyZombieCondition(z, cond, dur, opts = null) {
       if (!z || dur <= 0) return;
+      // libSnowie 0x9cd14..9cdb0: source Plant+0x128 PF byte and
+      // framework RTTI libPVZ2 0xe7c570 (PlantRedStinger) rewrite id=38.
+      // Duration, additional data, source and resistance checks unchanged.
+      const sourcePlant=opts?.attacker;
+      if(sourcePlant && this.plants?.includes(sourcePlant) &&
+         (sourcePlant.isInPlantFoodState||sourcePlant.pfActive||Number(sourcePlant.pfTimer||0)>0) &&
+         (sourcePlant.frameworkChain?.includes("PlantRedStinger")||sourcePlant.plantFramework==="PlantRedStinger"||sourcePlant.m_framework?.className==="PlantRedStinger"))cond=38;
       this._h3_syncZombieConditions(z);
       const idx = this._h3_ensureZombieEngineIndex();
       const tracker = zombieConditions(this, z);
@@ -4170,7 +4170,7 @@ export function installZombieRuntime() {
         if (durScale <= 0) {
           return;
         }
-        dur *= durScale;
+        if(dur!==NATIVE_GUM_FOREVER)dur *= durScale;
         // The legacy timer still owns the effect, but receives the same native
         // family-resistance calculation as sub_c43614. Do not rerun the core
         // immunity/check callbacks (those belong to the tracker branch).
@@ -4351,16 +4351,23 @@ export function installZombieRuntime() {
         this._h3_writeActiveCondValue(ac, "sapped", 0);
         this._h3_writeActiveCondValue(ac, "stalled", 0);
       } else if (condEnumVal === 58 || cLow === "gummed") {
-        const nextGumHp = Math.max(z.gumHp || 0, dur >= 10 ? dur : 3000);
+        const nativeGum=opts?.nativeGumPayload;
+        const nextGumHp=nativeGum?Number(nativeGum.hp):Math.max(z.gumHp || 0, dur >= 10 ? dur : 3000);
+        if(nativeGum)z._nativeGumPending=true;
+        if(nativeGum&&!tracker){
+          this._h3_writeActiveCondValue(ac,"gummed",NATIVE_GUM_FOREVER);
+          z._cppFlags170=(Number(z._cppFlags170)||0)|0x400;
+          z.isSuspendedInParachute?.();
+        }
         z.gumHp = nextGumHp;
-        z.maxGumHp = Math.max(z.maxGumHp || 0, nextGumHp);
+        z.maxGumHp = nativeGum?nextGumHp:Math.max(z.maxGumHp || 0, nextGumHp);
         z.gumTimer = 999;
         if (!z.isGumObstacle && !z.bleedingOut && !z.dyingHeadless && !z.isGarg) {
           z.eating = true;
           if (typeof z.eatAnimTime !== "number") z.eatAnimTime = 0;
         }
         // sub_c42a74 (0xc42a74) -> sub_b7f418 (0xb7f418): spawn & attach real ZombieGum ("gum") entity to gummed m_owner
-        if (!z.isGumObstacle && this.mode === "battle" && this.zombieMap && this.zombieMap.has("gum")) {
+        if (!nativeGum && !z.isGumObstacle && this.mode === "battle" && this.zombieMap && this.zombieMap.has("gum")) {
           const liveGum = z._gumEntity && Array.isArray(this.zombies) && this.zombies.includes(z._gumEntity) && !z._gumEntity.m_isGumDying
             ? z._gumEntity
             : null;
@@ -4678,7 +4685,7 @@ export function installZombieRuntime() {
           const mn = cs.min != null ? Number(cs.min) : Number(cs.dur || 3.0);
           const mx = cs.max != null ? Number(cs.max) : mn;
           const rollDur = mx > mn ? (mn + Math.random() * (mx - mn)) : mn;
-          if (this._applyZombieCondition(z, cs.cond, rollDur, { ...source, additionalDataValue: cs.additionalDataValue ?? cs.value }) === true && cVal === 3) return;
+          if (this._applyZombieCondition(z, cs.cond, rollDur, { ...source, additionalDataValue: cs.additionalDataValue ?? cs.value, nativeGumPayload:cVal===58?opts?.nativeGumPayload:undefined }) === true && cVal === 3) return;
           if (cVal === 0 || cVal === 1) {
             appliedCold = true;
           }

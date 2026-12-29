@@ -538,3 +538,165 @@ contract); the original barrel-coordinate assertion is retained and the
 fixture now checks the launch initialization as well. This is the single
 integrated candidate against the latest master tree. Only code, synthetic
 regression fixtures and this evidence report are in the proposed change.
+
+## MEGA residual closure (follow-up to #29)
+
+The merged PR #29 tree is the base. This is another single integrated change;
+branches below are traced to the ARM64 engine or explicitly marked as a
+presentation compatibility choice. Original private PACKAGES and PAM
+archives were inspected, not included in the diff.
+
+### Spring Bean versus toss-immune Future Gargantuar
+
+The supplied ZOMBIETYPES/PROPERTIES identify `future_gargantuar` as
+ZombieGargantuarMech, whose authored property sheet sets
+CanBePlantTossedStrong=false and CanBePlantTossedWeak=false. Springbean
+v110 0xeb2e1c first calls Zombie v76 and then v97(0), i.e. the strong toss
+predicate. Its v87 0xeb360c returns true in states12/13, preventing ordinary
+bites (Plant::sub_1274910) and ordinary damage; this is NOT the squash
+callback. Plant::sub_12796dc unconditionally dispatches framework slot81;
+the Springbean override 0xeb3830 tail-calls Plant::Die(0x1000000000,0)
+even in the poised state. The previous shared squash dispatcher mistakenly
+returned early on v87 and v76, and a separate HP-setter threshold guessed
+smash from damage amount. These approximations are removed. Actual squash
+uses the native direct-removal event ledger, including exactly one loss
+count, while ordinary bites retain the v87 gate and eligible zombies still
+bounce before their melee update. All four default/CPP × real Garg event/shared
+smash fixtures reproduced HP=300 instead of death before the change.
+
+ZombieStiltWalker 0xbfc9e8..0xbfca28, Swashbuckler 0xbd3b44..0xbd3b5c
+and Parrot 0xbce9a8..0xbce9f8 return false during their specific protected
+states and otherwise tail-call Zombie::v97 0xc4d2ec with the unchanged
+integer kind. No reversed bool weak/strong mapping, substitute CanBeFlicked
+property, or skipped base condition gate. Parrot flickability comes from
+the distinct native v96 0xc56908.
+
+### Remaining verified Plant Food and condition/water paths
+
+- Split Pea 0xe01068/0xe01100 action3/4 streams to 0x7d7d1c; native giant
+  action2 at its authored event. Puff-shroom 0xe0d978/0xe0da30 derives the
+  rate from full authored PF duration and no fabricated initial delay;
+  0xe0eda0 uses action1. Pea Vine 0xfdfe6c/0xfe00d8 uses the actual intro
+  delay and action1. XShot 0xe7a7f0/0xe7b544 uses activation time and
+  `use_special` only gates the stream (does not reset its clock); floor
+  due count without +1, quadrant offsets, FireHeight, action4 and native
+  all-axis velocity scales. The shared 0x7d7d1c path changes velocityScaleX,
+  not raw vx (projectile +0x90 versus +0xa8), preserving acceleration.
+  Actual supplied packages confirm Split Pea action3/4 PeaDefault, Puff
+  160/12s, Pea Vine 60/2s, XShot action4 Giant. Kernel-pult 0xeaa76c
+  immediately constructs one action2 raw lob per eligible native target
+  after native shuffle: mask0x205, source Z+40, v89 prediction, native
+  H+U(0,H) and T+U(0,.15T)-.075T, target Z40 and authored butter range,
+  not synthesized delayed projectiles.
+- PF begin 0x12777908 sets intrinsic condition4 for fixed .75 sec. The
+  end path 0x7c8cc4 -> 0x1278634 clears PF+0x128 then 0x1278800 uses
+  authored PlantFoodShineTime; 0x1278904 resamples the native initial cooldown
+  range. Ordinary verified projectile and sun-producing classes get that
+  deadline without consuming a same-frame dt; Bowling Bulb override
+  0xdf613c consumes the base draw but zeroes its own deadline. This corrects
+  the previous activation/end confusion. Stock reflection 0x76477c and
+  Snowie 0x9217c..0x922c0 register only the known added condition values
+  26..29. Snowie HasConditions converter 0x46680 returns 26 for chilled
+  and unknown labels; the grid parser is separate.
+- libSnowie 0x82890 -> 0x127b7f0 v18 CanSink delegates Guacodile
+  0xdf9110 (no pad), 0x877e8 -> 0x7c9694 reads the ExtraPlantProps
+  SinkDistance, RealObject v19 0x10b0540/v32 0x10b0454, tide ease5
+  0x80d9a8 and exact collision height give the render sink and water
+  clip at base Y+5 board units. Actual Tall-nut has CanLiveOnWaves=true,
+  CanSink=true, SinkDistance=.2; this does not change the tide death logic.
+
+### Gumnut and native toss/reflect follow-up
+
+- 0xfac8a0 -> 0xc4074c/0xc46274/0xc42a74: Gumnut projectile snapshots
+  reflected gum type, base HP, percentage, family and resistance piercing
+  at construction. Native max body + max helm + active armor vector sum is
+  scaled by the authored percentage and unclamped DamageResistance+mastery,
+  not condition-duration resistance. DamageInfo has zero damage and condition58
+  FLT_MAX. Only an accepted condition spawns the actual stored gum actor, team1,
+  position from v198 (base x-15), exact current/max health and linked removal
+  callback. 0xc4f7a0 -> 0x10b0428 -> 0xaade34 gates grounded tide-region
+  targets, not every airborne target. Normal framework v110 0xfab9a4 uses the
+  same predicate as projectile 0xfac528. Actual data: GumnutDefault base0,
+  percentage100, type gum; ZombieGumDefault HP190 is overridden by the
+  calculated HP. Tests cover fractional HP, condition immunity, missing type,
+  tide, source snapshot and linked actor removal.
+- Tumbleweed 0xca0438 -> 0x69f640 -> 0x69f8b4 applies native condition
+  resistance to XYZ and signed height, rejects time<=0, starts condition11
+  and 2 FLT_MAX. 0x6a056c/0x6a0578 land on strict below-ground + descending
+  and clear the two conditions (0x6a05a4/0x6a05b0). Actual normal/fire/mini
+  projectile sheets have KnockbackTime=.2, Height=-5 and TossChance[0].
+- Juggler v48 specializations traced 0xe26d1c/0xee191c/0xfa9c38/0xff77e0/
+  0x1155168 preserve actual owner position/XYZ and original projectile
+  lifetime. Cannon v206 0xb564c8 start offsets +1Y/+37 or +69Z, native
+  terrain Z 0x10b03c4, 0x69f8b4 solver and f32 incremental 0x6a0480 with
+  strict descending/ground landing, initial condition11/state16.
+- Mech Garg laser source attachment 0xb11934 stores owner-relative point;
+  0xb11514 re-resolves live owner XYZ, 0x86f770 native row footprint
+  and two-stage collision ordering zombies, grids then PlantGroup.
+  Red Stinger libSnowie 0x9cd14 checks direct source Plant PF byte+0x128
+  and exact RTTI 0xe7c570 (PlantRedStinger), rewrites condition32 to
+  speeddown3 (38), forwards the original other arguments.
+- Superfan native 0xbc0108 calls libc rand via PLT 0x5319c0, not board MT.
+  APK seed 0x1670b84/0x1670bd8 is gettimeofday milliseconds. The separate
+  Android bionic/NetBSD TYPE_3 random stream matches the reference sequence,
+  accepts explicit seed/raw31 injection, and uses the modulo draw even
+  for span1. Global order of all libc-call sites is not asserted.
+
+### Grid warming, Wisp and Portal
+
+ComponentWarmingRadius v13 0x77c79c / ComponentRadiusBurst v14 0x1124f08,
+v20 0x1125828/v23 0x11258b0: actual initial deadline, >= propagation
+check, query frosted allied PlantGroup or hostile eligible warmable grid
+then schedule application at old propagation deadline plus propagation delay
+and animation at the actual effect deadline; repeat max(n-1,0), re-arm
+even on empty check. v22 0x77cd20 checks existence and v21 0x77c808
+re-queries at apply, grid before PlantGroup, true circle versus actual
+entity rect, native DamageProps. Shared plant and Lava component live
+scheduler replaces instantaneous radius approximation.
+Wisp uses native birth and idle variant ranges [0,2]/[0,1], actual PAM STOP
+and native sound. Portal first interval 0x7e2de8..0x7e2edc uses two draws
+(sample configured range then [0,interval]); 0x7e4e20..0x7e4f10 subsequent
+deadline rolls forward one float draw. Weighted selection 0x7e4088 ->
+0x5c8bd0 uses inclusive native global integer and strict cumulative
+threshold; shuffle 0x7e4520 uses independent libc++ stream.
+
+### Authored PAM frame presentation
+
+Raw Sexy::PopAnim 0x154704c..0x1547074 selects the integer current frame;
+CalcObjectPos 0x1545b70..0x1545bd8 copies that object's matrix/color, and
+only its explicit root PlayBlend branch interpolates. Compiled PAMs having
+the authored object-column marker now draw exactly the current frame by
+default, not a synthetic halfway polar transform or an appearing next-frame
+replacement. This includes the loss actor's actual clip. Existing unmarked
+cache/fixtures retain compatibility, and `PAM_SMOOTH_VISUALS=true` restores
+optional visual smoothing. Native root-only cross-clip blending of flattened
+leaf poses is still a separate unresolved approximation; the change does
+not claim to solve it or alter all authored label-duration rules.
+
+### Explicit remaining evidence gaps
+
+Still not verified: all class-specific PF overrides outside the traced
+ordinary/sun/AOE streams; CanBob hook 0x854ec has a Game+0x120 phase offset
+not yet identified (actual packages no WaterProps and all three explicit
+CanBob=false records); custom mint effective sheets absent from supplied
+data; all other libc RNG call-site ordering and actual device seed; nonstock
+Cannon children, full native submerged toss water-plane and stage offset,
+Turkeypult target selection/flight; custom projectile v35/v40 behavior;
+weighted WaveManager Escalation has its own seeded MT (0x8d2900/0x8d2f48/
+0x8d6588), whose seed provenance is not verified, so it is not incorrectly
+replaced by global MT; SacrificialPlantList placement consumer remains
+untraced. There is no claim of full APK executable replay or complete
+parity for every class.
+
+### Integrated follow-up verification
+
+Rebased the complete residual pass on master
+`8e9bdaee9d843826516d458a58e50e96bf0eee97`, preserving the three
+upstream commits after #29 (all 14 upstream file hashes were verified).
+The full suite was run again on the combined tree: **674/674 JavaScript
+tests passed** (40 more than #29), **1/1** synthetic Python PAM compiler
+test passed, and both default and CPP headless smoke checks returned
+clean. The earlier Cannon test now checks the actual native solver
+object, barrel start XYZ and deterministic dry-shot target XYZ, rather
+than expecting a null legacy launch helper. All game data stayed outside
+the proposed code/test/documentation changes.

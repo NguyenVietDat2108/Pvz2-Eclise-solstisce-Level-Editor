@@ -1,3 +1,4 @@
+import { nativeLibcRandModulo } from "../core/NativeLibcRandom.mjs";
 // ZombieModernSuperfanImp.mjs
 // Pure ES6 implementation of libPVZ2.so ZombieModernSuperfanImp (230 virtual slots).
 // RTTI Inheritance: ZombieModernSuperfanImp -> ZombieImp -> ZombieBasic -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
@@ -27,16 +28,16 @@ export class ZombieModernSuperfanImp extends ZombieImp {
   }
 
   // ZombieModernSuperfanImp::vfunc_49 @ 0xbc00d4
-  onSpawned() {
+  onSpawned(board=null) {
     // 0xbc00d4: calls Zombie::vfunc_49 (0xc3d1f0), resolves ZombieModernSuperfanImpProps via sub_bc013c (0xbc013c),
-    // picks uniform integer m_triggerColumn (+0x458) in [MinTriggerColumn (+0x234), MaxTriggerColumn (+0x238)] (MT19937 uniform),
+    // picks uniform integer m_triggerColumn (+0x458) in [MinTriggerColumn (+0x234), MaxTriggerColumn (+0x238)] (libc rand()%span, bc0108..11c),
     // and clears animRig->u8_2a8 = 0 (m_useExplosiveLand = false)
     if (typeof super.onSpawned === "function") super.onSpawned();
     const props = this.cppResolveSuperfanProps();
     const minCol = Math.trunc(Number(props.MinTriggerColumn ?? 0));
     const maxCol = Math.max(minCol, Math.trunc(Number(props.MaxTriggerColumn ?? minCol)));
     const span = (maxCol + 1) - minCol;
-    this.m_triggerColumn = minCol + Math.floor(Math.random() * span);
+    this.m_triggerColumn = minCol + nativeLibcRandModulo(board||this.m_board,span);
     this.m_useExplosiveLand = false;
     if (this.m_animRig) this.m_animRig.m_useExplosiveLand = false;
     if (typeof this.speed === "number" && this.speed > 0) {

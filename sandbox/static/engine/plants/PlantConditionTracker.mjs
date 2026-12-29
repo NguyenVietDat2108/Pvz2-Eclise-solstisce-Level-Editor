@@ -19,12 +19,21 @@ export function nativePlantConditionId(id) {
  if(typeof id==='number'&&Number.isInteger(id)&&id>=0&&id<46)return id;
  return -1;
 }
+// Stock 0x76477c + Snowie reflection extension 0x9217c..0x922c0
+// register only these IDs as named enums. Separator from the special
+// GridItemPlantConditionTarget parser (0xc94fb8..0xc95204), whose
+// group/sauce spellings are not in the reflected PlantConditions enum.
+export function nativeReflectedPlantConditionId(id){
+ const n=nativePlantConditionId(id);
+ if(typeof id==="string"&&[16,20,21,22,24].includes(n))return -1;
+ return n;
+}
 // Snowie 0x9cc54..0x9cd10: first matching ExtraPlantProps.ConditionImmunities
 // entry (float Percent, enum Condition) scales duration, not eventDelay.
 export function nativePlantConditionDurationFactor(owner,id){
  const list=owner?.extraProps?.ConditionImmunities??owner?.extraProps?.conditionImmunities;
  if(Array.isArray(list))for(const e of list){
-  if(nativePlantConditionId(e?.Condition??e?.condition)===id)return f(Number(e.Percent??e.percent??0));
+  if(nativeReflectedPlantConditionId(e?.Condition??e?.condition)===id)return f(Number(e.Percent??e.percent??0));
  }
  return 1;
 }
@@ -157,6 +166,25 @@ export function nativePlantLaunchInterval(board,p,seconds){return f(f(seconds)/(
 export function nativePlantResampleLaunch(board,p,secondsMin,secondsMax,frameworkFactor=1){
  return f(nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,secondsMin,secondsMax))*f(frameworkFactor));
 }
+// PlantFramework::PF end 0x7c8cc4 -> 0x1278634 clears Plant+0x128,
+// dispatches the PF end callbacks, sets builtin shine condition4 from
+// PlantPropertySheet+0x5c (0x1278800), and unconditionally re-arms initial
+// action time (0x1278904 -> 0x12714fc). The shine is NOT on PF activation.
+export function finishNativePlantFood(board,p,tierProps,action){
+ const t=plantConditionTracker(board,p);
+ t.applyBuiltin(4,Number(tierProps?.PlantFoodShineTime??.75));
+ if(!action||!["projectile","sun"].includes(action.Type))return null;
+ let lo=Number(action.InitialMinCooldownTime??0),hi=Number(action.CooldownTimeMax??1);
+ // Sunflower v9 writes the initial pair at Plant+0x88/8c.
+ if(action.Type==="sun"&&Number.isFinite(p.initialSunCooldownMin)&&Number.isFinite(p.initialSunCooldownMax)){
+  lo=p.initialSunCooldownMin;hi=p.initialSunCooldownMax;
+ }
+ const chain=p.frameworkChain??[];
+ const fw=p.m_framework;
+ const factor=chain.includes("PlantPeanut")||chain.includes("PlantBowlingBulb")?
+  Number(fw?.getPlantReloadProgress?.(tierProps,board)??1):1;
+ return nativePlantResampleLaunch(board,p,lo,hi,factor);
+}
 // Plant::sub_1272260 at 0x12722c4..0x12722d4 constructs a
 // direct DamageInfo amount from signed integer Action.Damage * +0x1cc.
 // This is distinct from projectile +0x1d8.
@@ -194,7 +222,7 @@ export function applySnowieProjectilePlantConditions(board,projectile,groupMembe
  const t=plantConditionTracker(board,first);
  let applied=0;
  for(const c of entries){
-  const id=nativePlantConditionId(c?.Condition);
+  const id=nativeReflectedPlantConditionId(c?.Condition);
   if(id<0)continue;
   const range=c.Duration;
   const lo=f(typeof range==="number"?range:Number(range?.Min??0));
@@ -252,7 +280,7 @@ export function stepNativePlantBoostRadius(board,owner,props,random) {
  // 8af9cc loops group then entries; 8afd88 samples once per group entry
  // and uses ComponentFamilyConditionRadius v25 0x1195764 to filter each member.
  for(const group of groups.values())for(const c of entries){
-  const id=nativePlantConditionId(c?.Condition);
+  const id=nativeReflectedPlantConditionId(c?.Condition);
   if(id<0)continue;
   const range=c.Duration;
   const lo=f(typeof range==="number"?range:Number(range?.Min??0));

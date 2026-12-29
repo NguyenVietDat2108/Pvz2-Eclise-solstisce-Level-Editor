@@ -12,7 +12,7 @@ export function nativePeaShotsDue(now,start,delay,rate,count,fired){
   if(elapsed<f(delay))return 0;
   return Math.max(0,Math.min(count-fired,Math.trunc(f(f(elapsed-f(delay))*f(rate)))-fired));
 }
-export function spawnNativePeaPlantfoodShot(board,p,index,k,fireLeft=false,angle=0){
+export function spawnNativePeaPlantfoodProjectile(board,p,index){
   const a=p.actions?.[index];
   const alias=a?._projAlias??board._h2_parseRtidAlias?.(String(a?.Projectile??""));
   const spec=a?.projSpec??(alias&&board._h2_buildProjectileSpec?.(alias));
@@ -23,6 +23,13 @@ export function spawnNativePeaPlantfoodShot(board,p,index,k,fireLeft=false,angle
   const pz={x:f(x+f(Number(so.x??0)*scale)),y:f(y),z:f(-Number(so.y??0)*scale)};
   const shot=spawnNativeProjectileFromSheet(board,alias??spec.projAlias??"",pz,p,{spec:{...spec,_isPfShot:true}});
   if(!shot)return null;
+  shot.damageFlags??=[];if(!shot.damageFlags.includes("plantfood_effect"))shot.damageFlags.push("plantfood_effect");
+  shot.isPfShot=true;
+  return shot;
+}
+export function spawnNativePeaPlantfoodShot(board,p,index,k,fireLeft=false,angle=0){
+  const a=p.actions?.[index];
+  const shot=spawnNativePeaPlantfoodProjectile(board,p,index);if(!shot)return null;
   const {BOARD_TO_PX,CELL_H}=syncSharedViewport(),sy=CELL_H/76;
   const sine=f(Math.sin(f(f(k)*10))),depth=f(sine*5),heightDelta=f(sine*-10);
   const active=Math.abs(angle)>=.001;
@@ -37,10 +44,13 @@ export function spawnNativePeaPlantfoodShot(board,p,index,k,fireLeft=false,angle
   const dmg=Math.trunc(f(nativePlantDamageMultiplier(board,p)*f(Number(a.Damage??0))));
   if(dmg!==0)shot.dmg=dmg;
   const splash=Math.trunc(Number(a.SplashDamage??0));if(splash!==0)shot.splash=splash;
-  shot.damageFlags??=[];if(!shot.damageFlags.includes("plantfood_effect"))shot.damageFlags.push("plantfood_effect");
   const mul=f(1+nativeLinearFloatRange(board,0,.7));
-  const vx=f(f(shot.vx/BOARD_TO_PX)*mul)*(fireLeft?-1:1);
-  shot.vx=vx*BOARD_TO_PX;
+  // 7d8130 stores Projectile+0xa8 (velocityScaleX), not +0x90
+  // (velocityX). Keep acceleration and the independently sampled base
+  // velocity intact; native projectile motion consumes both.
+  const scaleX=f(f(shot.velScaleX??1)*mul);
+  if(fireLeft)shot.mirrored=scaleX>0;
+  shot.velScaleX=f(scaleX*(fireLeft?-1:1));
   // Native angle rotates the spawn jitter vector. Velocity X is the
   // sampled field times the stream multiplier; Y is the sheet's value.
   shot.isPfShot=true;

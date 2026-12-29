@@ -201,7 +201,7 @@ export class PlantSunflower extends PlantFramework {
 
     if (!p._pendingSunEmit && (p.growAnimTimer || 0) <= 0 && (p.pfTimer || 0) <= 0 && (p.m_plantState === undefined || p.m_plantState === 4)) {
       const curTimer = typeof p.sunTimer === "number" ? p.sunTimer : cppSampleNextSunCooldown(board, p, 0.125 * maxCd, 0.5 * maxCd);
-      p.sunTimer = curTimer - dt;
+      p.sunTimer = curTimer - (p._nativeSunTimerResetAt===board.time?0:dt);
       if (p.sunTimer < 0) {
         p.sunTimer = cppSampleNextSunCooldown(board, p, minCd, maxCd);
         if (typeof board._triggerPlantAttackAnim === "function") {

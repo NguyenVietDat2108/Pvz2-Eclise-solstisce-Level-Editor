@@ -1,4 +1,5 @@
 /* APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs) */
+import { RomanBallistaProjectile } from "./RomanBallistaProjectile.mjs";
 import { HelpdeskLaptopProjectile } from "./HelpdeskLaptopProjectile.mjs";
 import { ShockWaveProjectile } from "./ShockWaveProjectile.mjs";
 import { findSquidPlant, wrapPlantWithSquid } from "./SquidProjectile.mjs";
@@ -82,40 +83,9 @@ export function installProjectileRuntime() {
       },
     });
 
-    // RomanBallistaProjectile::vfunc_41 (0xbe7fb4): 1750 BaseDamage + POPANIM_VASEBREAKER_VASE_BROWN "break2" + weighted Roman zombie
-    Reg.defineVirtualMethods("RomanBallistaProjectile", "Projectile", {
-      vfunc_41_OnGroundImpact(board, prRow) {
-        if (this.age < (this.flightTime || 1.0)) return false;
-        const landColV = typeof this.targetCol === "number" ? clamp(this.targetCol, 0, COLS - 1) : clamp(Math.floor((this.x - LAWN_X) / CELL_W), 0, COLS - 1);
-        const landXScreen = LAWN_X + (landColV + 0.5) * CELL_W;
-        const landYScreen = LAWN_Y + (prRow + ZOMBIE_CELL_Y) * CELL_H;
-        const vDmg = Math.max(100, Number(this.dmg ?? 1750));
-        for (let pi = board.plants.length - 1; pi >= 0; pi--) {
-          const vp = board.plants[pi];
-          if (!vp || vp.hp <= 0 || vp.row !== prRow || vp.col !== landColV || vp.invulnerable || vp.isMint) continue;
-          board._damagePlantFromEat(this.ownerZombie || null, vp, vDmg);
-        }
-        const brkPam = this.impactPam || "POPANIM_VASEBREAKER_VASE_BROWN";
-        board._getPam("popanim", brkPam);
-        board.splats.push({
-          pam: brkPam,
-          clip: this.impactClip || "break2",
-          x: landXScreen,
-          y: landYScreen,
-          scale: 0.95,
-          elapsed: 0,
-          dur: 0.95,
-        });
-        const spawnZId = String(this.vaseSpawnZombieId || "");
-        if (spawnZId && board.zombieMap && board.zombieMap.has(spawnZId.toLowerCase())) {
-          const szV = board.spawnZombie(spawnZId, prRow, landXScreen, false);
-          if (szV && !szV.flying && board._checkZombieWaterDropDrown(szV)) {
-            board._dropZombieLootAndScoreOnce(szV);
-            const rIdxV = board.zombies.indexOf(szV);
-            if (rIdxV !== -1) board.zombies.splice(rIdxV, 1);
-          }
-        }
-        return true;
+    Reg.defineVirtualMethods("RomanBallistaProjectile","Projectile",{
+      vfunc_41_OnGroundImpact(board) {
+        return RomanBallistaProjectile.prototype.onGroundOrTargetImpact.call(this,board,null);
       },
     });
 

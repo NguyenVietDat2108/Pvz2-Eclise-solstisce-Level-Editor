@@ -250,6 +250,7 @@ function cppInstallBlockoliShieldHpHook(fw, p, board) {
   if (!p || p._blockoliHpHooked) return;
   p._blockoliHpHooked = true;
   let hpVal = Number(p.hp ?? p.maxHp ?? 6000);
+  fw._nativeWriteBodyHp=value=>{hpVal=Number(value);};
   Object.defineProperty(p, "hp", {
     configurable: true,
     enumerable: true,

@@ -7,6 +7,7 @@
  * libSnowie OVERRIDES: helper sub_9dbedc -> libSnowie sub_9d540 @ 0x9d540; helper sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268;
  * inherited vfunc_11 @ 0x6bce5c -> libSnowie sub_90d38.
  */
+import { damageSpeakerAdjacentPlants } from "./GridSpeakerRuntime.mjs";
 import { GridItemBreakableTarget } from "./GridItemBreakableTarget.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
@@ -187,6 +188,11 @@ export class GridItemSpeaker extends GridItemBreakableTarget {
       case 4:
         this._currentSpeakerClip = "blast";
         this._speakerOnAnimEnded = endEvt;
+        if(b) {
+          damageSpeakerAdjacentPlants(b,this,this.props);
+          this._speakerBlastTimer=6/30;
+          b._playSfx?.("Play_Zomb_Zomboss_Eighties_SpeakerCabinet_Kick",this.col);
+        }
         break;
       default:
         break;

@@ -223,6 +223,7 @@ function cppSyncSquashRuntimeFlags(self, board, p) {
 function cppBindSquashHooks(self, board, p) {
   if (!p || p._cppSquashHooksBound) return;
   let hpVal = Math.max(1, Number(p.hp ?? p.maxHp ?? 600));
+  self._nativeWriteBodyHp=value=>{hpVal=Number(value);};
   let invulnOverride = Boolean(p.invulnerable);
   p.maxInstantCrushDamage = 1;
   Object.defineProperty(p, "_cppSquashHooksBound", {

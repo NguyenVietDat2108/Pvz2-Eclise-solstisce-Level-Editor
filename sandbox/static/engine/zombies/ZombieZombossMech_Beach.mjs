@@ -155,7 +155,10 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
     // Same verified active handlers in the cpp class state machine.
     // Native retreat supplies a target cell; ordinary Dive selects one.
     const def=a.def?.nativeDef;
-    if(!def) {this.m_currentAction=null;this.cppEnterState(this.m_queuedPostActionState||STATE_IDLE);return;}
+    if(!def||def.objclass==="ZombossRiftBeachDiveActionDefinition") {
+      if(def?.objclass) (this.m_board._unsupportedNativeZombieActions||=new Set()).add(def.objclass);
+      this.m_currentAction=null;this.cppEnterState(STATE_IDLE);return;
+    }
     const h=new Handler(def);
     if(!h.startAction(this.m_board,this,a)) {
       this.m_currentAction=null;
@@ -327,16 +330,15 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
   // ZombieZombossMech_Beach::vfunc_253 @ 0xadf504
   enterStateZombossBeachTangleKelpStun() {
     this.cppEnsureBeachFields();
-    const p = this.props || (this.catalogRecord && this.catalogRecord.props) || {};
+    const p = this.obb?.props?.objdata || this.catalogRecord?.obb?.props?.objdata || this.props || {};
     const st = this.cppGetCurrentStage();
     const rawTk = p.TangleKelpStunDuration;
-    const parsedTk = (rawTk && typeof rawTk === "object")
-      ? Number(rawTk.Min ?? rawTk.Max ?? 2.5)
-      : Number(rawTk);
+    // Native Beach props +2f8 is one float; ctor default is zero.
+    const parsedTk = Number(rawTk??0);
     this.m_playingTangleKelpStunStart = true;
     this.m_playingTangleKelpStunEnd = false;
     this.m_tangleKelpLoopTimer = 0;
-    this.m_tangleKelpStunDuration = (Number.isFinite(parsedTk) && parsedTk > 0) ? parsedTk : 2.5;
+    this.m_tangleKelpStunDuration = Number.isFinite(parsedTk)?parsedTk:0;
     this.m_isWindEffectEnabled = false;
     this.m_conditions.add(29);
     this.m_damageMultiplier = Number(st.stunDamageMultiplier || 1.25);

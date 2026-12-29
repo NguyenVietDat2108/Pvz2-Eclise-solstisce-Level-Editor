@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8"><title>Build Level entry point smoke</title>
+<button id="btnNewLevel">New</button><input id="saveFilename"><output id="result">pending</output>
+<script type="module">
+let maker=()=>null;
+const result = document.querySelector("#result");
+let stage="mount";
+const fail = (e) => {result.textContent = "FAIL ("+stage+"): "+(e?.message || e);};
+addEventListener("error", e=>fail(e.error)); addEventListener("unhandledrejection", e=>fail(e.reason));
+const q=s=>{const e=document.querySelector(s);if(!e)throw Error("No "+s);return e;};
+const change=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}));};
+const wait=async(pred)=>{for(let i=0;i<400;i++){if(pred())return;await new Promise(r=>setTimeout(r,25));}throw Error(maker()?.reviewError || "view timed out");};
+try {
+ stage="import workshop"; result.textContent="progress: "+stage;
+ const {mount}=await import("/objective_workshop/index.js");
+ ({maker}=await import("/objective_workshop/maker_ui.js"));
+ stage="load fixture"; result.textContent="progress: "+stage;
+ const catalog=await(await fetch("/fixture/catalog")).json();
+ const state=await(await fetch("/fixture/state")).json();
+ let changes=0;
+ mount({getCatalog:()=>catalog,getState:()=>state,getSim:()=>null,getModZombieEntry:id=>({group:"Far Future",label:id}),afterChange:()=>changes++});
+ stage="open toolbar"; result.textContent="progress: "+stage;
+ q("#btnLevelMaker").click();
+ q('[data-world="FutureStage"]').click();
+ await wait(()=>maker().draft);result.textContent="progress: draft ready";
+ q('[data-theme="future_jetpack"]').click();
+ change('[data-id="m-debut"]',2);
+ q('[data-support-limit="0"]').click();
+ if(maker().design.theme.id!=="future_jetpack"||maker().design.themeIntro!==2||maker().design.supports.length)throw Error("special controls did not reach designer");
+ if(!document.querySelector(".obw-spec-table"))throw Error("special schedule missing");
+ stage="special/landing"; result.textContent="progress: "+stage;
+ const finale=maker().plan.length-1;
+ change('[data-id="m-wave"]',finale);
+ change('[data-walk-count="future"]',7);
+ change('[data-id="m-land"]',0);
+ const near=maker().plan[finale];
+ change('[data-id="m-land"]',5);
+ const far=maker().plan[finale];
+ if(!(near.power>far.power && near.count===far.count))throw Error("position did not affect threat independently of count");
+ stage="goal review"; result.textContent="progress: "+stage;
+ q('[data-id="m-next"]').click();
+ await wait(()=>maker().review);
+ if(!document.querySelector('[data-id="m-name"]'))throw Error("final preview missing");
+ const goal=q('[data-goal="0"]'); goal.click();
+ await wait(()=>maker().review);
+ q('[data-goal="-1"]').click(); await wait(()=>maker().review);
+ if(maker().review.plan[finale].power!==far.power)throw Error("compiled preview changed the authored wave");
+ const n=q('[data-id="m-name"]');n.value="Smoke";n.dispatchEvent(new Event("input"));
+ q('[data-id="m-build"]').click();
+ await wait(()=>changes===1);
+ if(state.meta.name!=="Smoke" || state.waves.length!==finale+1 || q("#saveFilename").value!=="Smoke_2.json")throw Error("wrong editor state or filename");
+ stage="give me ideas"; result.textContent="progress: "+stage;
+ q('[data-tab="now"]').click();
+ q('[data-id="go-dice"]').click();
+ await wait(()=>document.querySelector('[data-apply-idea="0"]'));
+ // Wait for genuine mod example lookup, then inspect and apply without changing a wave.
+ await wait(()=>!document.querySelector(".obw-ideas").textContent.includes("Checking mod examples"));
+ const originalWaves=JSON.stringify(state.waves);
+ q('[data-adjust-idea="0"]').click();
+ const thresholds=document.querySelector('[data-idea-amount="0"]');
+ if(!thresholds && !document.querySelector('[data-idea="0"]').textContent.includes("mower")) throw Error("idea detail missing");
+ q('[data-apply-idea="0"]').click();
+ await wait(()=>changes===2);
+ if(JSON.stringify(state.waves)!==originalWaves)throw Error("ideas mutated wave schedule");
+ result.textContent="PASS";
+} catch(e) {fail(e);}
+</script>

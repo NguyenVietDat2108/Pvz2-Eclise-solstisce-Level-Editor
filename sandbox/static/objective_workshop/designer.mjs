@@ -9,7 +9,7 @@
  *    agrees.
  * All of this is a design choice, not engine behaviour.  Pure data: no DOM, no fetch. */
 import { DATA } from "./difficulty_data.mjs";
-import { analyzeModel, rawAt, GENERIC } from "./difficulty.mjs";
+import { analyzeModel, rawAt, GENERIC, waveTable, metricsOf, modifiersOf, factorOf, baseOf } from "./difficulty.mjs";
 import { low, readLevel, zombieInfo } from "./threat.mjs";
 import { NOT_ALONE, skeleton } from "./maker.js";
 
@@ -590,13 +590,18 @@ function fit(ctx, p, target, catalog) {
     for (let it = 0; it < 14; it++) {
       const scale = Math.sqrt(lo * hi);
       const made = assemble(ctx, p, scale, boost, catalog);
-      const report = analyzeModel(readLevel(ctx, made.level));
-      const gap = Math.abs(Math.log(Math.max(0.01, report.raw) / Math.max(0.01, target)));
-      if (!best || gap < best.gap) best = { ...made, report, gap, scale };
-      if (report.raw < target) lo = scale;
+      // Searching only needs the raw score. Don't build advice, counter tips or sort
+      // comparable campaign levels for every throw-away candidate on the UI thread.
+      const model = readLevel(ctx, made.level);
+      const metrics = metricsOf(waveTable(model), model);
+      const raw = baseOf(metrics, DATA.medians) * factorOf(modifiersOf(model, metrics, DATA));
+      const gap = Math.abs(Math.log(Math.max(0.01, raw) / Math.max(0.01, target)));
+      if (!best || gap < best.gap) best = { ...made, model, gap, scale };
+      if (raw < target) lo = scale;
       else hi = scale;
     }
-    return best;
+    const { model, ...result } = best;
+    return { ...result, report: analyzeModel(model) };
   };
   // the signature must stay the heart of the level: give it more room when the basics drowned it
   let best = null;

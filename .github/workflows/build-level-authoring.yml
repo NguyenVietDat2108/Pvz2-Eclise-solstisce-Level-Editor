@@ -18,5 +18,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             sandbox
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Exercise authoring controls with the real Python import/compile codec
-        run: node --experimental-default-type=module --test sandbox/tests/build_level_authoring.test.mjs
+        run: node --test sandbox/tests/build_level_authoring.test.mjs

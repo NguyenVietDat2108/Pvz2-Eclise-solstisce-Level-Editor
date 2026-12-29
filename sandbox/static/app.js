@@ -6583,6 +6583,9 @@
 
     $("chkChSaveMowers").checked = !!ch.saveMowersChallenge;
     $("chkChNoPF").checked = !!ch.noPlantfood;
+    // retired goals (objective_workshop/kinds.js): shown only in a level that already has them, so they can be removed
+    $("rowChSaveMowers").classList.toggle("hidden", !ch.saveMowersChallenge);
+    $("rowChNoPF").classList.toggle("hidden", !ch.noPlantfood);
     $("inpChSunProd").value = ch.sunProduced ?? "";
     $("inpChSunUsed").value = ch.maxSunUsed ?? "";
     $("inpChSunHold").value = ch.sunHoldoutSeconds ?? "";

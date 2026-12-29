@@ -113,12 +113,12 @@ export const KINDS = [
     counts: [["Zombie đi qua vạch là thua", "A zombie crossing the line loses the level"]], ignores: [],
   },
   {
-    id: "saveMowers", type: "limit", cls: "StarChallengeSaveMowersProps", icon: "saveMowers", flag: true,
+    id: "saveMowers", type: "limit", cls: "StarChallengeSaveMowersProps", icon: "saveMowers", flag: true, retired: true,
     name: ["Không mất xe cắt cỏ nào", "Don't lose any lawn mower"], short: ["Xe chạy một lần là thua.", "One mower going off loses the level."],
     dflt: {}, fixed: () => "Don't lose any lawn mowers", counts: [["Xe cắt cỏ tự chạy", "A mower being triggered"]], ignores: [],
   },
   {
-    id: "noPF", type: "limit", cls: "StarChallengePlantFoodNonuseProps", icon: "noPF", flag: true,
+    id: "noPF", type: "limit", cls: "StarChallengePlantFoodNonuseProps", icon: "noPF", flag: true, retired: true,
     name: ["Không dùng Plant Food", "Don't use Plant Food"], short: ["Dùng một lần là thua.", "Using it once loses the level."],
     dflt: {}, fixed: () => "Don't use any Plant Food", counts: [["Plant Food cho cây ăn", "Plant Food given to a plant"]], ignores: [],
   },
@@ -130,6 +130,10 @@ export const KINDS = [
   },
 ];
 
+/* retired = read and kept in a level that has it, never offered. "Keep the mowers" and "no Plant Food" ask nothing a good
+ * defence does not already do (user, 2026-12-29), and no ECLISE level uses them: of the mod's 1513 level files none has
+ * StarChallengePlantFoodNonuseProps and only MODERN16, a leftover vanilla level, refers to SaveMowers@LevelModules. */
+export const OFFERED = KINDS.filter((k) => !k.retired);
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 export const KIND_BY_CLASS = Object.fromEntries(KINDS.map((k) => [k.cls, k]));
 

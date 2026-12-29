@@ -1,7 +1,7 @@
 /* Objective workshop ("Xưởng mục tiêu"): build level objectives by picture, from ready-made recipes, with a live card,
  * a checker that repairs impossible goals, and a guide.  Mounted by app.js; everything it needs comes in through `h`. */
 import { L, P, lang } from "./lang.js";
-import { KINDS, KIND, newDraft } from "./kinds.js";
+import { OFFERED, KIND, newDraft } from "./kinds.js";
 import {
   addObjective, addZombiesToWaves, clone, ensureScoring, levelStats, listObjectives, low, makeIndex, moldCells, num, removeObjective, supplyFor, updateObjective, writeMold, writeProtected,
 } from "./level.js";
@@ -513,7 +513,7 @@ function stepKind() {
   const box = el("div", {});
   const group = (type, title, sub) => {
     box.append(el("div", { class: "obw-sub" }, el("b", {}, title), " ", sub),
-      el("div", { class: "obw-kinds" }, KINDS.filter((k) => k.type === type).map((k) => el("button", {
+      el("div", { class: "obw-kinds" }, OFFERED.filter((k) => k.type === type).map((k) => el("button", {
         type: "button", class: `obw-kind ${ui.draft && ui.draft.kind === k.id ? "on" : ""}`, "data-kind": k.id,
         onclick: () => {
           if (!ui.draft || ui.draft.kind !== k.id) ui.draft = newDraft(k.id);
@@ -1008,8 +1008,8 @@ function viewHelp() {
   return el("div", { class: "obw-help" },
     el("div", { class: "obw-actions" }, btn([gameIcon("tour"), L("Dẫn tôi đi một vòng", "Show me around")], runTour, "go")),
     GUIDE.map((g) => el("section", {}, el("h3", { class: "obw-h3" }, P(g.title)), g.steps ? el("ol", {}, g.steps.map((s) => el("li", {}, P(s)))) : el("ul", {}, g.points.map((s) => el("li", {}, P(s)))))),
-    el("section", {}, el("h3", { class: "obw-h3" }, L("17 loại mục tiêu đếm được", "The 17 kinds that count")),
-      el("table", { class: "obw-table" }, KINDS.map((k) => el("tr", {}, el("td", {}, gameIcon(k.icon)), el("td", {}, el("b", {}, P(k.name)), k.exp ? el("span", { class: "obw-exp" }, L("thử nghiệm", "experimental")) : null, el("div", { class: "obw-dim" }, P(k.short))), el("td", {}, k.textField ? L("tự viết lời", "own text") : L("lời của game", "game's text")), el("td", { class: "obw-code" }, k.cls))))));
+    el("section", {}, el("h3", { class: "obw-h3" }, L(`${OFFERED.filter((k) => k.type !== "note").length} loại mục tiêu đếm được`, `The ${OFFERED.filter((k) => k.type !== "note").length} kinds that count`)),
+      el("table", { class: "obw-table" }, OFFERED.map((k) => el("tr", {}, el("td", {}, gameIcon(k.icon)), el("td", {}, el("b", {}, P(k.name)), k.exp ? el("span", { class: "obw-exp" }, L("thử nghiệm", "experimental")) : null, el("div", { class: "obw-dim" }, P(k.short))), el("td", {}, k.textField ? L("tự viết lời", "own text") : L("lời của game", "game's text")), el("td", { class: "obw-code" }, k.cls))))));
 }
 
 const VIEWS = { rules: () => rulesView(), custom: () => customView(), make: () => makerView(), tune: () => tuneView(), now: viewNow, recipes: viewRecipes, new: viewNew, check: viewCheck, mine: viewMine, help: viewHelp };

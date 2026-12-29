@@ -1,3 +1,7 @@
+import {initializeNativeBloomerang} from "../projectiles/BloomerangProjectile.mjs";
+import {fireNativeIndexedPlantAction} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {nativeLinearFloatRange} from "../core/NativeRandom.mjs";
 // PlantBloomerang.mjs
 // Pure ES6 implementation of libPVZ2.so PlantBloomerang.
 // RTTI Inheritance: PlantBloomerang -> PlantFramework -> Sexy::RtObject
@@ -61,61 +65,29 @@ function cppSampleInitialSpeedBu(spec, fallbackBu = 400.0) {
 function cppSpawnPlantFoodVolley(self, board, p, props) {
   // sub_e27f9c (0xe27f9c): spawns 4 cardinal BloomerangProjectile shots with sin(10*k) positional jitter,
   // unlimited pierce (BoomerangHitCount = -1), Plant Food damage flag, and MT19937 U(0.7, 1.3) speed multiplier.
-  const { lawnX, lawnY, cellW, cellH, plantCellY, boardToPx, bpxY } = cppGetLayoutMetrics();
-  const bSpec = (p && p.projectileSpec) || null;
-  const slowRadPx = Number(props.BoomerangSlowdownRadius ?? 75.0) * boardToPx;
-  const pauseDur = Number(props.BoomerangPauseDuration ?? 0.25);
-  const minSpdPct = Number(props.BoomerangMinSpeedPercentage ?? 0.1);
-  const rowPos = Number(((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) || 0);
-  const footX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-  const footY = lawnY + (rowPos + plantCellY) * cellH;
-
-  const pfSpecBase = Object.assign({}, bSpec || {}, {
-    _isW6bPfBoomerang: true,
-    _pfSlowRadPx: slowRadPx,
-    _pfPauseDur: pauseDur,
-    _pfMinSpdPct: minSpdPct,
-    _pfOriginX: footX,
-    _pfOriginY: footY,
-    _pfActivationTag: self._pfActivationTag,
-  });
-
-  if (!Array.isArray(p.pendingBurstQueue)) {
-    p.pendingBurstQueue = [];
+  const f=Math.fround,{boardToPx,bpxY}=cppGetLayoutMetrics(),at=nativePlantGroundPoint(board,p);
+  const viewport=globalThis.PvZ2ApkShared,cols=Number(viewport?.COLS??9),rows=Number(viewport?.ROWS??5);
+  let count=0;
+  const prev=p._nativeActionIndex;
+  for(const [dx,dy,ox,oy] of CARDINAL_PF_DIRS){
+    const shot=fireNativeIndexedPlantAction(board,p,0,at);if(!shot)continue;
+    const magnitude=f(Math.sqrt(f(f(f((shot.vx/boardToPx)**2)+f((shot.vy/bpxY)**2))+f((Number(shot.vz??0)/bpxY)**2))));
+    const k=Number(board._bloomerangPfShotCounter??0)|0;board._bloomerangPfShotCounter=k+1;
+    const sin=f(Math.sin(f(k*10))),offsetX=f(f(sin*15)*dy),offsetY=f(f(sin*10)*dx),offsetZ=f(f(sin*15)*dx);
+    const x=f(f(at.x+offsetX)+ox),y=f(f(at.y+offsetY)+oy),z=f(f(Number(shot.zHeight??0)/bpxY)+offsetZ);
+    shot.x=board._boardToScreenX(x);shot.groundY=board._boardToScreenY(y);shot.zHeight=z*bpxY;shot.zHeightPx=shot.zHeight;shot.y=shot.groundY-shot.zHeight;shot.row=Math.floor((y-160)/76);
+    const scale=f(f(.7)+nativeLinearFloatRange(board,0,.6)),speed=f(magnitude*scale);
+    const endpoint={x:dx>0?200+cols*64:dx<0?200:at.x,y:dy>0?160+rows*76:dy<0?160:at.y};
+    // e28060 sets chosen point immediately; PF bypasses outbound lookahead.
+    initializeNativeBloomerang(board,shot,at,{x:0,y:0},{x:f(dx*speed),y:f(dy*speed),z:0},props,endpoint,-1);
+    shot._w6bPfBoomerang=true;shot.isPfShot=true;shot.multiRowDiag=true;
+    shot.damageFlags=[...(shot.damageFlags??[]),"plantfood_effect"];
+    shot._pfActivationTag=self._pfActivationTag;
+    self._trackedPfSet?.add(shot);self.m_plantfoodBoomerangs?.push(shot);
+    count++;
   }
-  if (typeof board._bloomerangPfShotCounter !== "number") {
-    board._bloomerangPfShotCounter = 0;
-  }
-
-  for (let di = 0; di < CARDINAL_PF_DIRS.length; di++) {
-    const [dxSign, dySign, baseOffX, baseOffY] = CARDINAL_PF_DIRS[di];
-    const baseBu = cppSampleInitialSpeedBu(bSpec, 400.0);
-    const baseSpdPx = Math.max(240.0, baseBu * boardToPx);
-    // sub_e27f9c (0xe27f9c) -> sub_14ceebc (0x14ceebc): MT19937 uniform [0.7, 1.3] velocity scale
-    const spdScale = 0.7 + Math.random() * 0.6;
-    const shotSpd = baseSpdPx * spdScale;
-    const k = board._bloomerangPfShotCounter;
-    board._bloomerangPfShotCounter = k + 1;
-    // sub_e27f9c (0xe27f9c) -> sub_ca1d38 (0xca1d38): sinusoidal depth/lift/lateral jitter from global shot counter
-    const sJit = Math.sin(k * 10.0);
-    const depthBu = 10.0 * sJit * dxSign;
-    const liftBu = 32.0 + 15.0 * sJit * dxSign;
-    const sideBu = 15.0 * sJit * dySign;
-
-    p.pendingBurstQueue.push({
-      delay: 0,
-      dx: (baseOffX + sideBu) * boardToPx,
-      dy: (-liftBu + baseOffY + depthBu) * bpxY,
-      groundDy: (baseOffY + depthBu) * bpxY,
-      zHeightPx: liftBu * bpxY,
-      row: p.row,
-      vx: dxSign * shotSpd,
-      vy: dySign * shotSpd,
-      customSpec: pfSpecBase,
-      multiRowDiag: true,
-    });
-  }
-  return CARDINAL_PF_DIRS.length;
+  p._nativeActionIndex=prev;
+  return count;
 }
 
 function cppSyncTrackedPfBoomerangs(self, board, p) {
@@ -208,12 +180,8 @@ export class PlantBloomerang extends PlantFramework {
     }
 
     const { lawnX, lawnY, cellW, cellH, plantCellY, boardToPx } = cppGetLayoutMetrics();
-    const spec = proj.projSpecRef || (p && p.projectileSpec) || null;
-    const sampledBu = cppSampleInitialSpeedBu(spec, 400.0);
-    if (sampledBu > 0 && !(proj._w6bPfBoomerang)) {
-      const signX = Number(proj.vx) < 0 ? -1.0 : 1.0;
-      proj.vx = signX * sampledBu * boardToPx;
-    }
+    // Native 0xe27f9c snapshots the already-created actor's velocity;
+    // never sample InitialVelocity again in the framework callback.
     const speedPx = Math.hypot(Number(proj.vx || 0), Number(proj.vy || 0), Number(proj.vz || 0));
 
     if (p) {
@@ -236,6 +204,12 @@ export class PlantBloomerang extends PlantFramework {
     proj.bloomPauseDuration = Number(props.BoomerangPauseDuration ?? 0.25);
     proj.bloomSlowdownRadPx = Number(props.BoomerangSlowdownRadius ?? 75.0) * boardToPx;
     proj.bloomMinSpeedPct = Number(props.BoomerangMinSpeedPercentage ?? 0.1);
+    if(p&&board){
+      const at=nativePlantGroundPoint(board,p),sy=cellH/76,f=Math.fround;
+      const speed=f(Math.sqrt(f(f(f((Number(proj.vx??0)/boardToPx)**2)+f((Number(proj.vy??0)/sy)**2))+f((Number(proj.vz??0)/sy)**2))));
+      initializeNativeBloomerang(board,proj,at,{x:800,y:at.y},{x:speed,y:0,z:0},props);
+    }
+
     return proj;
   }
 

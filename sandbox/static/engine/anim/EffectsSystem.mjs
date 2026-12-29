@@ -66,6 +66,11 @@ export function stepSplats(sim, dt) {
   for (let i = sim.splats.length - 1; i >= 0; i--) {
     const sp = sim.splats[i];
     if (!sp) continue;
+    if(sp._nativeEscapePfOwner){
+      const owner=sp._nativeEscapePfOwner;
+      if(!sim.plants.includes(owner)||owner.hp<=0||owner._nativeEscapePF?.effect!==sp)sim.splats.splice(i,1);
+      continue; // the source's native animation STOP owns the effect clock
+    }
     if (sp.follow) { // an attached effect (sub_ac4898) keeps its offset from the entity
       const at = sim._entityFootScreen(sp.follow.entity);
       sp.x = at.x + sp.follow.dx;

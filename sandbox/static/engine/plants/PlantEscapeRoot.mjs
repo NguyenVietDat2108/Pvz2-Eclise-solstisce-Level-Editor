@@ -6,8 +6,10 @@ import {noteNativePlantGroupBirth} from "./NativePlantGroupRegistry.mjs";
 // Bound Solstice Entities: escaperoot, escaperoot_sos
 
 import { installCppCores } from "../core/CppCores.mjs";
-import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { nativeIntRange, nativeShuffle } from "../core/NativeRandom.mjs";
 import { plantConditionTracker, PLANT_CONDITION_MAX_TIME } from "./PlantConditionTracker.mjs";
+import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
+import { circleIntersectsRectBoard } from "../core/Collision2D.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 function cppResolveEscapeRootEntity(self) {
@@ -72,6 +74,43 @@ export function nativeEscapeRootCanSelect(board,p){
 }
 // EffectObject_TargetPlant f2ae04 is a COSTUME layer mirror, not
 // a clone of the target Plant art. 14a148c checks LoDCostumes;
+// f210c8: radius query kind6, maximum survivors, column inner / row outer,
+// tie vector shuffled by b043cc only for >=2, zero count returns source.
+export function selectNativeEscapeRootPfCell(board,p,radius,phase=0){
+  const cells=[];let best=0;
+  for(let row=0;row<5;row++)for(let col=0;col<9;col++){
+    if(!board.canPlacePlant?.(p.id,col,row,p.tier??1))continue;
+    const cx=232+64*col,cy=198+76*row;
+    const intersects=rect=>rect&&circleIntersectsRectBoard(cx,cy,radius*64,rect.mX,rect.mY,rect.mWidth,rect.mHeight);
+    let n=0;
+    for(const z of board.zombies??[]){
+      if(!(z?.hp>0)||z.hypnotized||z.bleedingOut||z.mowedDown||
+        (Number(z._cppFlags170??0)&0x40000)||z._untargetableByPlants||
+        [31,34,60].some(c=>z.cppHasCondition?.(c)))continue;
+      if(!phase&&Math.floor((Number(z.posY??(222+76*z.row))-160)/76)!==row)continue;
+      if(intersects(board._getZombieCollisionRectBoard?.(z)))n++;
+    }
+    for(const g of board.gridItems??[]){
+      if(!g||g.removed||g._removed||((g.teamFlags??2)&1)||
+        !(g.isCrushableOrActiveObstacle?.()??(g.destructible&&g.hp>0)))continue;
+      if(!phase&&(g.col!==col||g.row!==row))continue;
+      if(intersects(g.getCollisionRect?.(board)??g.vfunc_20_GetCollisionRect?.(board)))n++;
+    }
+    if(n>best){best=n;cells.length=0;}
+    if(n===best&&n>0)cells.push({col,row});
+  }
+  if(!best)return {col:p.col,row:p.row};
+  if(cells.length>1)nativeShuffle(board,cells);
+  return cells[0];
+}
+
+function nativeEscapeRootDamageSpec(board,p){
+ const cat=board.plantMap?.get(String(p.id).toLowerCase());
+ const tier=cat?.tiers?.find(e=>Number(e?.tier)===Number(p.tier??1));
+ return tier?.powerStats?.EscapeRoot_PotatoMineDamage?.obb?.objdata?.DamageRadius??
+   board._h2_resolvePlantTierProfile?.(cat,p.tier??1)?.dmgRadiusNormal;
+}
+
 // 14a10ac resolves the equipped canonical "escaperoot" costume.
 // Owner rig +400 customizable entries expose the matching group
 // layer-name set to 9db8d0. Actual CostumeProps IDs 218/219 and
@@ -293,6 +332,11 @@ export class PlantEscapeRoot extends PlantFramework {
     const p = cppResolveEscapeRootEntity(this);
     if (!board || !p) return 0;
     if ((p.pfTimer || 0) > 0) return 0;
+    if(p._nativeEscapePfRecovery){
+      const rec=p._nativeEscapePfRecovery;rec.elapsed+=dt;
+      if(rec.elapsed+1e-7>=rec.duration){delete p._nativeEscapePfRecovery;this.syncPlantAnimRigClips("recover",board);}
+      return 0;
+    }
     const props = cppResolveEscapeRootProps(board, p, null, tierProps);
 
     p._erSortOffset = this.getRenderSortOffset();
@@ -506,83 +550,79 @@ export class PlantEscapeRoot extends PlantFramework {
 
   // PlantEscapeRoot::vfunc_86 @ 0xf20630
   onPlantAnimEvent(eventName = "", board = null, tierProps = null) {
-    // 0xf20630: handles "start_wrap" — during PF spawns up to PlantfoodAttackCount (4) exploding clones on open plantable tiles under live zombies (sub_f210c8, sub_9bbb04, libSnowie sub_85e2c, sub_f21864)
     if (String(eventName || "") !== "start_wrap") return 0;
-    const p = cppResolveEscapeRootEntity(this);
-    if (!board || !p) return 0;
-    const props = cppResolveEscapeRootProps(board, p, null, tierProps);
-    const { lawnX, lawnY, cellW, cellH, cols, rows, plantCellY } = cppGetEscapeRootLayout();
-    const cx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
-    const maxClonesEr = Math.max(1, Number(props.PlantfoodAttackCount || 4));
-    this.m_pfSpawnedCount += 1;
-
-    if (!Array.isArray(board.plants) || !board.plants.includes(p)) return 1;
-    const usedErCells = new Set([`${p.col},${p.row}`]);
-    for (let pi = 0; pi < board.plants.length; pi++) {
-      const op = board.plants[pi];
-      if (op && Number(op.hp || 0) > 0 && !op.isPad && !op.isVine && !op.isArmorPlant) {
-        usedErCells.add(`${op.col},${op.row}`);
-      }
-    }
-
-    const liveErZ = (board.zombies || [])
-      .filter(
-        (z) =>
-          z &&
-          Number(z.hp || 0) > 0 &&
-          !z.hypnotized &&
-          !z.bleedingOut &&
-          !z.mowedDown &&
-          !z.isUnderDancerPiano &&
-          !z.flying &&
-          z.row >= 0 &&
-          z.row < rows
-      )
-      .sort((a, b) => Math.hypot(a.x - cx, (a.row - p.row) * cellH) - Math.hypot(b.x - cx, (b.row - p.row) * cellH));
-
-    let spawnedEr = 0;
-    for (let zi = 0; zi < liveErZ.length && spawnedEr < maxClonesEr; zi++) {
-      const ez = liveErZ[zi];
-      const ec = Math.max(0, Math.min(cols - 1, Math.floor((ez.x - lawnX) / cellW)));
-      const er = Math.max(0, Math.min(rows - 1, ez.row));
-      const eKey = `${ec},${er}`;
-      if (usedErCells.has(eKey)) continue;
-      usedErCells.add(eKey);
-      spawnedEr++;
-      const exClone = lawnX + (ec + 0.5) * cellW;
-      const eyClone = lawnY + (er + plantCellY) * cellH;
-      const emergeDurEr = 11.0 / 30.0;
-      const holdArmedEr = 4.0 / 30.0;
-      const morphName = nativeEscapeRootMorph(board,props);
-      if (Array.isArray(board.splats)) {
-        board.splats.push({
-          plantPamId: morphName,
-          _allowPfSprites: true,
-          clip: "plantfood2",
-          clipSeq: [
-            { clip: "plantfood2", dur: emergeDurEr },
-            { clip: "idle", dur: holdArmedEr, loop: true },
-          ],
-          x: exClone,
-          y: eyClone,
-          scale: 1.0,
-          elapsed: 0,
-          dur: emergeDurEr + holdArmedEr,
-          _fixedDuration: true,
-        });
-      }
-      if (Array.isArray(board.pendingAmbushActions)) {
-        board.pendingAmbushActions.push({
-          rem: emergeDurEr + holdArmedEr * 0.8,
-          fn: () => {
-            if (typeof board._detonatePotatoMine === "function") {
-              board._detonatePotatoMine({ ...p, _erMorphType: morphName, col: ec, row: er }, -1);
-            }
-          },
-        });
-      }
-    }
+    const p=cppResolveEscapeRootEntity(this);
+    if(!p?._nativeEscapePF||!board?.plants?.includes(p))return 0;
+    this.cppNativeEscapePfNext(board,p);
     return 1;
+  }
+
+  // f20630 -> f21694 / f21864 -> recover STOP -> unwrap STOP
+  // -> f22008 -> f223f8. One target per completed cycle, never a batch.
+  cppBeginNativeEscapePf(board,props,entry){
+    const p=cppResolveEscapeRootEntity(this),pam=board._getPam?.("plant",p.id),
+      rig=globalThis.SolsticeAnimRig;
+    const spec=nativeEscapeRootDamageSpec(board,p);
+    if(!spec||!Number.isFinite(Number(spec.RadiusInGridSquareWidths)))return false;
+    const count=Math.max(1,Math.trunc(Number(props.PlantfoodAttackCount??4)));
+    const mark=rig?.getClipEventTime?.(pam,entry,["start_wrap"],entry==="pf_burrow"?1/30:2/30)??(entry==="pf_burrow"?1/30:2/30);
+    const stop=(clip,frames)=>nativeRigStopSeconds(pam,clip)??frames/30;
+    const recover=stop("recover",34),unwrap=stop("unwrap",0);
+    this.m_pfSpawnedCount=0;
+    p._nativeEscapePF={phase:"entry",remaining:mark,recover,unwrap,count,spec,props,cell:null,elapsed:0};
+    p.pfAnimClip=entry;p.pfAnimTime=0;p.pfElapsed=0;p._pfClipSeq=null;
+    p.pfTimer=mark+(recover+unwrap)*count;
+    return true;
+  }
+
+  cppNativeEscapePfNext(board,p){
+    const st=p._nativeEscapePF;
+    this.m_pfSpawnedCount++;
+    st.cell=selectNativeEscapeRootPfCell(board,p,Number(st.spec.RadiusInGridSquareWidths),0);
+    st.own=st.cell.col===p.col&&st.cell.row===p.row;
+    st.remaining=st.recover;st.phase="recover";st.elapsed=0;
+    p.pfAnimClip=st.own?"recover":"burrow_idle";p.pfAnimTime=0;
+    if(!st.own&&Array.isArray(board.splats)){
+      const {lawnX,lawnY,cellW,cellH,plantCellY}=cppGetEscapeRootLayout();
+      st.effect={plantPamId:p.id,clip:"recover",costumeTag:nativeEscapeEffectCostume(board),
+        x:lawnX+(st.cell.col+.5)*cellW,y:lawnY+(st.cell.row+plantCellY)*cellH,pamAnchor:[100,115],
+        scale:1,elapsed:0,dur:st.recover,_fixedDuration:true,_isOneShotSplat:true,_nativeEscapePfOwner:p};
+      board.splats.push(st.effect);
+    }
+  }
+
+  cppStepPlantFood(board,dt){
+    const p=cppResolveEscapeRootEntity(this),st=p?._nativeEscapePF;
+    if(!st||!board.plants.includes(p)||!(p.hp>0))return;
+    let left=Math.max(0,dt);
+    // Zero-duration unwrap has the authored STOP on its first frame.
+    for(let i=0;i<2*st.count+4;i++){
+      const used=Math.min(left,st.remaining);st.remaining-=used;left-=used;st.elapsed+=used;
+      p.pfAnimTime=st.own||st.phase==="entry"||st.phase==="final"?st.elapsed:(p.pfAnimTime??0)+used;
+      if(st.effect)st.effect.elapsed=st.elapsed;
+      if(st.remaining>1e-7)return;
+      if(st.phase==="entry"){this.onPlantAnimEvent("start_wrap",board,st.props);}
+      else if(st.phase==="recover"){
+        st.phase="unwrap";st.remaining=st.unwrap;st.elapsed=0;
+        if(st.own){p._erMorphType="potatomine";p.pfAnimClip="unwrap";p.pfAnimTime=0;}
+        else if(st.effect){st.effect.clip="unwrap";st.effect.elapsed=0;st.effect.dur=st.unwrap;st.effect._erMorphType="potatomine";}
+      }else if(st.phase==="unwrap"){
+        board._detonatePotatoMine?.({...p,col:st.cell.col,row:st.cell.row,_nativeEscapePfBlastSpec:st.spec},-1);
+        if(st.effect){const i=board.splats.indexOf(st.effect);if(i>=0)board.splats.splice(i,1);}
+        st.effect=null;delete p._erMorphType;
+        if(this.m_pfSpawnedCount<st.count)this.cppNativeEscapePfNext(board,p);
+        else{
+          delete p._nativeEscapePF;this.m_pfSpawnedCount=0;p.pfTimer=0;
+          this.onPlantFoodEnded(board);
+          p.m_state=10;p._nativeEscapePfRecovery={elapsed:Math.min(left,st.recover),duration:st.recover};
+          return;
+        }
+      }else{
+        delete p._nativeEscapePF;this.m_pfSpawnedCount=0;p.pfTimer=0;
+        this.onPlantFoodEnded(board);return;
+      }
+      if(left<=0&&st.remaining>0)return;
+    }
   }
 
   // PlantEscapeRoot::vfunc_87 @ 0xf1f6bc

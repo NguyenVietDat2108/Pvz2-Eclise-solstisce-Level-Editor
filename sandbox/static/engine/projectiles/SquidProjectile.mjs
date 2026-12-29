@@ -84,7 +84,7 @@ export function stepSquidCollision(board, pr, caches) {
   if (hits.length) {
     hits.sort((a, b) => b.mX - a.mX);
     const { p } = hits[0];
-    const gridId = (pr.pamId && caches.squidByPopAnim.get(String(pr.pamId).toUpperCase())) || caches.defaultSquidGridId;
+    const gridId = pr.projClassName==="SauceProjectile" ? "planttarget_sauce" : pr.projClassName==="SquidProjectile" ? "planttarget_squid" : (pr.pamId && caches.squidByPopAnim.get(String(pr.pamId).toUpperCase())) || caches.defaultSquidGridId;
     wrapPlantWithSquid(board, p, gridId);
     return true;
   }

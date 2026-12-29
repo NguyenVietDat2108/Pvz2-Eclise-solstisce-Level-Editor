@@ -4,7 +4,9 @@
 // Binary VTable: 0x245d878 (121 virtual slots)
 // Bound Solstice Entities: threepeater, custom_threepeater
 
-import { installCppCores } from "../core/CppCores.mjs";
+import {fireNativeIndexedPlantAction} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {installCppCores} from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 function cppResolvePlantEntity(self, ctx = null) {
@@ -186,134 +188,42 @@ export class PlantThreepeater extends PlantFramework {
     const b = board || (ctx && ctx.board) || (p && p.m_board) || null;
     if (!b || !p) return 0;
 
-    const props = cppResolveThreepeaterProps(b, p, (ctx && (ctx.tierProps || ctx.props)) || null);
-    const origin = cppResolveActionProjectileOrigin(b, p, props, ctx || {});
-    const {
-      lawnY,
-      cellH,
-      rows,
-      plantCellY,
-      boardToPx,
-      bpxY,
-      baseSpec,
-      rtAct,
-      rawAct,
-      soY,
-      footY,
-      px,
-      py,
-      vxPx,
-    } = origin;
-
-    if (cppIsInPlantFood(this, p)) {
-      const curCounter = Math.trunc(Number(this.m_plantFoodShotAngle || 0));
-      const nextCounter = curCounter + (curCounter > 154 ? -155 : 5);
-      const angleDeg = nextCounter > 80 ? (160 - nextCounter) : nextCounter;
-      this.m_plantFoodShotAngle = nextCounter;
-
-      const rad = (angleDeg * 3.1415927) / 180.0;
-      const cosA = Math.cos(rad);
-      const sinA = Math.sin(rad);
-      const sweepVxPx = cosA * 333.0 * boardToPx;
-      const sweepVyPx = sinA * 333.0 * bpxY;
-      const zLiftPx = Math.max(0.0, -soY * bpxY);
-      const pfSpec = baseSpec
-        ? Object.assign({}, baseSpec, { _isPfShot: true, _noAutoScatter: true })
-        : { _isPfShot: true, _noAutoScatter: true };
-
-      cppEmitLaunchSoundOncePerVolley(b, p, rtAct, rawAct);
-
-      // 1) Upward sweep pea: ThreepeaterProjectile::u8_171 = 1, velocity = (cos*333, -sin*333, 0), damage flag |= 0x1000
-      const upPea = cppSpawnThreepeaterProjectile(b, p, px, py, p.row, sweepVxPx, -sweepVyPx, pfSpec);
-      if (upPea) {
-        upPea.u8_171 = 1;
-        upPea._threepeaterDecel = 0;
-        upPea.groundY = footY;
-        upPea.zHeight = zLiftPx;
-        upPea.zHeightPx = zLiftPx;
-        upPea.multiRowDiag = true;
-        upPea.rotateToVel = true;
-        upPea.rot = Math.atan2(-sweepVyPx, sweepVxPx);
+    const f=Math.fround,at=nativePlantGroundPoint(b,p);
+    const {rows,boardToPx,bpxY}=cppGetLayoutMetrics(b);
+    const prev=p._nativeActionIndex;
+    const spawn=()=>fireNativeIndexedPlantAction(b,p,0,at);
+    let last=null;
+    if(cppIsInPlantFood(this,p)){
+      const counter=Math.trunc(Number(this.m_plantFoodShotAngle||0));
+      this.m_plantFoodShotAngle=counter+(counter>154?-155:5);
+      const angle=this.m_plantFoodShotAngle>80?160-this.m_plantFoodShotAngle:this.m_plantFoodShotAngle;
+      const rad=f(f(angle*f(Math.PI))/180),vx=f(f(Math.cos(rad))*333),vy=f(f(Math.sin(rad))*333);
+      let first=null;
+      for(const dir of [-1,1,0]){
+        const shot=spawn();if(!shot)continue;
+        shot.u8_171=1;
+        if(dir){
+          if(first){Object.assign(shot,{x:first.x,y:first.y,groundY:first.groundY,zHeight:first.zHeight,zHeightPx:first.zHeightPx});}else first=shot;
+          shot.vx=vx*boardToPx;shot.vy=f(dir*vy)*bpxY;shot.vz=0;shot.multiRowDiag=true;
+        }
+        if(!shot.damageFlags?.includes("plantfood_effect"))shot.damageFlags=[...(shot.damageFlags??[]),"plantfood_effect"];
+        last=shot;
       }
-
-      // 2) Downward sweep pea: ThreepeaterProjectile::u8_171 = 1, velocity = (cos*333, +sin*333, 0), damage flag |= 0x1000
-      const downPea = cppSpawnThreepeaterProjectile(b, p, px, py, p.row, sweepVxPx, sweepVyPx, pfSpec);
-      if (downPea) {
-        downPea.u8_171 = 1;
-        downPea._threepeaterDecel = 0;
-        downPea.groundY = footY;
-        downPea.zHeight = zLiftPx;
-        downPea.zHeightPx = zLiftPx;
-        downPea.multiRowDiag = true;
-        downPea.rotateToVel = true;
-        downPea.rot = Math.atan2(sweepVyPx, sweepVxPx);
-      }
-
-      // 3) Center horizontal pea: ThreepeaterProjectile::u8_171 = 1, default ThreepeaterPeaDefault InitialVelocity (320 BU/s), flag |= 0x1000
-      const centerPea = cppSpawnThreepeaterProjectile(b, p, px, py, p.row, vxPx, 0.0, pfSpec);
-      if (centerPea) {
-        centerPea.u8_171 = 1;
-        centerPea._threepeaterDecel = 0;
-        centerPea.groundY = footY;
-        centerPea.zHeight = zLiftPx;
-        centerPea.zHeightPx = zLiftPx;
-        centerPea.multiRowDiag = false;
-        centerPea.rotateToVel = true;
-        centerPea.rot = 0.0;
-      }
-      return centerPea || downPea || upPea || 1;
-    }
-
-    // Normal 3-lane volley (0xeb9c60..0xeb9d50)
-    const plantRow = Math.trunc(Number(p.row || 0));
-    const curveDur = 350.0 / 850.0;
-    const initOffBoard = 25.0;
-
-    // 1) Bottom neighbor lane (plantRow + 1 < rows): +25.0f BU offset, ThreepeaterProjectile::u8_171 = 0 (-850 BU/s^2 decel over 350/850 s)
-    if (plantRow + 1 < rows) {
-      const bottomRow = plantRow + 1;
-      const initOffY = initOffBoard * bpxY;
-      const remDy = (76.0 - initOffBoard) * bpxY;
-      const curveVy = (2.0 * remDy) / curveDur;
-      const targetLaneY = lawnY + (bottomRow + plantCellY) * cellH + soY * bpxY;
-      const bottomPea = cppSpawnThreepeaterProjectile(b, p, px, py + initOffY, bottomRow, vxPx, curveVy, null);
-      if (bottomPea) {
-        bottomPea.u8_171 = 0;
-        bottomPea.groundY = footY + initOffY;
-        bottomPea.zHeightPx = Math.max(0.0, bottomPea.groundY - bottomPea.y);
-        bottomPea._threepeaterDecel = -curveVy / curveDur;
-        bottomPea.targetLaneY = targetLaneY;
-        bottomPea.rotateToVel = true;
-        bottomPea.rot = Math.atan2(curveVy, vxPx);
+    }else{
+      for(const dir of [1,-1,0]){
+        if(p.row+dir<0||p.row+dir>=rows)continue;
+        const shot=spawn();if(!shot)continue;
+        shot.u8_171=0;
+        if(dir){
+          const gy=f(b._screenToBoardY(shot.groundY)+dir*25);
+          shot.groundY=b._boardToScreenY(gy);shot.y=shot.groundY-(shot.zHeight??0);shot.vy=dir*350*bpxY;
+          shot.multiRowDiag=true;
+        }
+        last=shot;
       }
     }
-
-    // 2) Top neighbor lane (plantRow >= 1): -25.0f BU offset, ThreepeaterProjectile::u8_171 = 0 (+850 BU/s^2 decel over 350/850 s)
-    if (plantRow >= 1) {
-      const topRow = plantRow - 1;
-      const initOffY = -initOffBoard * bpxY;
-      const remDy = -(76.0 - initOffBoard) * bpxY;
-      const curveVy = (2.0 * remDy) / curveDur;
-      const targetLaneY = lawnY + (topRow + plantCellY) * cellH + soY * bpxY;
-      const topPea = cppSpawnThreepeaterProjectile(b, p, px, py + initOffY, topRow, vxPx, curveVy, null);
-      if (topPea) {
-        topPea.u8_171 = 0;
-        topPea.groundY = footY + initOffY;
-        topPea.zHeightPx = Math.max(0.0, topPea.groundY - topPea.y);
-        topPea._threepeaterDecel = -curveVy / curveDur;
-        topPea.targetLaneY = targetLaneY;
-        topPea.rotateToVel = true;
-        topPea.rot = Math.atan2(curveVy, vxPx);
-      }
-    }
-
-    // 3) Center lane (always spawned): straight horizontal flight along plantRow
-    const centerLaneY = lawnY + (plantRow + plantCellY) * cellH + soY * bpxY;
-    const centerNormalPea = cppSpawnThreepeaterProjectile(b, p, px, centerLaneY, plantRow, vxPx, 0.0, null);
-    if (centerNormalPea) {
-      centerNormalPea.u8_171 = 0;
-    }
-    return centerNormalPea || 1;
+    p._nativeActionIndex=prev;
+    return last||0;
   }
 
   // PlantThreepeater::vfunc_36 @ 0xeb997c

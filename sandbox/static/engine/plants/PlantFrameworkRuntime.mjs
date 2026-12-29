@@ -8262,38 +8262,10 @@ export function installPlantFrameworkRuntime() {
         p.armTimer = 0;
         p._erArmState = null;
         const entryClipEr = wasSubmergedEr ? "plant_active_burrow" : "pf_burrow";
-        const entryDurEr = (rigApi && pam && pam.clips && pam.clips[entryClipEr] && rigApi.getClipDuration)
-          ? rigApi.getClipDuration(pam, entryClipEr, wasSubmergedEr ? (17.0 / 30.0) : (2.0 / 30.0))
-          : (wasSubmergedEr ? (17.0 / 30.0) : (2.0 / 30.0));
-        const waitUnderDurEr = 0.52;
-        const recDurEr = (rigApi && pam && pam.clips && pam.clips.recover && rigApi.getClipDuration)
-          ? rigApi.getClipDuration(pam, "recover", 35.0 / 30.0)
-          : (35.0 / 30.0);
-        p._pfClipSeq = [
-          { clip: entryClipEr, dur: entryDurEr, loop: false },
-          { clip: "burrow_idle", dur: waitUnderDurEr, loop: true, oneLoopDur: 2.0 / 30.0 },
-          { clip: "recover", dur: recDurEr, loop: false },
-        ];
-        p.pfTimer = entryDurEr + waitUnderDurEr + recDurEr;
-        p.pfElapsed = 0;
-        this._getPam("plant", "potatomine");
+        if(!p.m_framework?.cppBeginNativeEscapePf?.(this,tierProps,entryClipEr)){
+          p.pfTimer=0;return false;
+        }
         this._getPam("popanim", "POPANIM_EFFECTS_ESCAPEROOT_EXPLOSION_POTATOMINE");
-        this.pendingAmbushActions.push({
-          rem: entryDurEr,
-          fn: () => {
-            if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
-              p.m_framework.onPlantAnimEvent("start_wrap", this, tierProps);
-            }
-          },
-        });
-        this.pendingAmbushActions.push({
-          rem: Math.max(0.1, p.pfTimer),
-          fn: () => {
-            if (p.m_framework && typeof p.m_framework.onPlantFoodEnded === "function") {
-              p.m_framework.onPlantFoodEnded(this);
-            }
-          },
-        });
       } else if (this._h2_hasItem(fwChain, "PlantPrimalPeashooter")) {
         // PlantPrimalPeashooter::vfunc_40 (0x1013738): Plant Food eligibility gate
         if (Array.isArray(fwChain) && fwChain[0] === "PlantPrimalPeashooter" && p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant(this)) {
@@ -10224,7 +10196,7 @@ export function installPlantFrameworkRuntime() {
       const erPwrDr = erTierEntry && erTierEntry.powerStats && erTierEntry.powerStats.EscapeRoot_PotatoMineDamage &&
         erTierEntry.powerStats.EscapeRoot_PotatoMineDamage.obb && erTierEntry.powerStats.EscapeRoot_PotatoMineDamage.obb.objdata &&
         erTierEntry.powerStats.EscapeRoot_PotatoMineDamage.obb.objdata.DamageRadius;
-      const drSpec = (prof && prof.dmgRadiusNormal) || erPwrDr || null;
+      const drSpec = p._nativeEscapePfBlastSpec || (prof && prof.dmgRadiusNormal) || erPwrDr || null;
 
       const cx = LAWN_X + (p.col + 0.5) * CELL_W;
       const cy = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
@@ -10308,7 +10280,7 @@ export function installPlantFrameworkRuntime() {
 
       // PlantPotatomine's ComponentDamageRadius (0x1124bb4): a circle of RadiusInGridSquareWidths * 64 around the cell
       // centre (sub_9b1544) that has to touch the zombie's hit rect (0x86fd90); "not_in_row" keeps it in the lane
-      const mineCircle = Boolean(drSpec) && !isEscapeRoot && !isTeleportato && this._h2_hasItem(fwChain, "PlantPotatomine");
+      const mineCircle = Boolean(drSpec) && (Boolean(p._nativeEscapePfBlastSpec)||(!isEscapeRoot && !isTeleportato && this._h2_hasItem(fwChain, "PlantPotatomine")));
       const blastX = 232.0 + p.col * 64.0;
       const blastY = 198.0 + p.row * 76.0;
       const blastR = rawRad * 64.0;
@@ -10362,6 +10334,15 @@ export function installPlantFrameworkRuntime() {
             const curIdx = this.zombies.indexOf(z);
             if (curIdx !== -1) this.zombies.splice(curIdx, 1);
           }
+        }
+      }
+      if(p._nativeEscapePfBlastSpec){
+        for(const g of [...this.gridItems]){
+          if(!g?.isCrushableOrActiveObstacle?.()||(rowRestricted&&g.row!==p.row))continue;
+          const r=g.getCollisionRect?.(this);if(!r)continue;
+          const dx=Math.max(r.mX-blastX,0,blastX-(r.mX+r.mWidth));
+          const dy=Math.max(r.mY-blastY,0,blastY-(r.mY+r.mHeight));
+          if(dx*dx+dy*dy<=blastR*blastR)this._damageGridItem(g,expDmg,{source:p,damageFlags:mineFlags});
         }
       }
       if (pIdx !== -1) removePlantDirect(this,p,{flags:2**35});
@@ -15423,10 +15404,10 @@ export function installPlantFrameworkRuntime() {
         for (let pi = this.projectiles.length - 1; pi >= 0; pi--) {
           const pr = this.projectiles[pi];
           if (!pr) continue;
-          if (!pr.lob && typeof pr.groundY === "number" && pr.vy) {
+          if (!pr.lob && typeof pr.groundY === "number" && pr.vy && !pr._nativeBloom && pr.projClassName!=="ThreepeaterProjectile") {
             pr.groundY += pr.vy * dt;
           }
-          if (pr._w6bPfBoomerang) {
+          if (pr._w6bPfBoomerang && !pr._nativeBloom) {
             const slowRad = Math.max(20, Number(pr._pfSlowRadPx || 75 * BOARD_TO_PX));
             const minPct = clamp(Number(pr._pfMinSpdPct || 0.1), 0.05, 1.0);
             const pfOrigX = (pr.projSpecRef && typeof pr.projSpecRef._pfOriginX === "number")

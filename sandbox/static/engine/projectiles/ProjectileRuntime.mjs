@@ -130,15 +130,6 @@ export function installProjectileRuntime() {
       },
     });
 
-    Reg.defineVirtualMethods("PennyPerkShockwaveProjectile", "Projectile", {
-      vfunc_35_OnZombieImpact(_board, z) {
-        if (!(z.isStiltwalker && !z.stiltsLost) && !z.isZombossMech) {
-          z.x += 96;
-        }
-        return true;
-      },
-    });
-
     // PlantDraftodilProjectile: instant blow-away on shrunk, airborne, or CanBlowAway zombies
     Reg.defineVirtualMethods("PlantDraftodilProjectile", "Projectile", {
       vfunc_35_OnPreDamageZombie(board, z, ctx) {
@@ -184,7 +175,7 @@ export function installProjectileRuntime() {
       },
     });
 
-    // SporeshroomProjectile::vfunc_35 (0xe40398): registered on RtClassRegistry for plantify_on_death conversion
+    // SporeshroomProjectile::vfunc_35 (0xe402c8): wrapper records eligible weak targets after base hit
     Reg.ensureRegisteredClass("SporeshroomProjectile", "Projectile", null);
   })();
 
@@ -1216,9 +1207,6 @@ export function installProjectileRuntime() {
         impactSoundThrottle: (spec && spec.impactSoundThrottle) || 0,
         impactSoundForce: Boolean(spec && spec.impactSoundForce),
         impactAtFeet: Boolean(spec && spec.impactAtFeet),
-        _sporeshroomSpawnId: (p && (clsName === "SporeshroomProjectile" || this._h2_hasItemCI(dmgFlags, "death_spawn_sporeshroom"))) ? p.id : "",
-        _sporeshroomSpawnTier: (p && p.tier) ? p.tier : 1,
-        _sporeshroomDuplicatable: (p && p.obb && p.obb.props && p.obb.props.objdata && p.obb.props.objdata.DuplicatableZombies) || null,
         scale: scale * ((customSpec && typeof customSpec._scaleMult === "number") ? customSpec._scaleMult : 1.0),
         rotateToVel,
         age: 0,

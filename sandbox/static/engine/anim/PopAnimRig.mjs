@@ -4994,9 +4994,13 @@ export function installPopAnimRig() {
   }
 
   function _selectPlantClipAndTimeInner(sim, p, pam, modeStr, idleT) {
+    const recovery=p?._nativeEscapePfRecovery;
+    if(recovery&&pam?.clips?.recover)return {clip:"recover",t:recovery.elapsed,forceOneShot:true,forceLoop:false,nativeWorkArea:true};
     const escapeSwap=p?._nativeEscapeSwap;
     if(escapeSwap&&pam?.clips?.[escapeSwap.clip])
       return {clip:escapeSwap.clip,t:escapeSwap.clipElapsed??escapeSwap.elapsed,forceOneShot:true,forceLoop:false};
+    const guacPf=p?._nativeGuacPf;
+    if(guacPf&&guacPf.pam===pam)return {clip:guacPf.key,t:guacPf.time,forceLoop:false,forceOneShot:true,nativeWorkArea:true};
     const script=p?._snowiePlantPamPlayback;
     if(script&&pam?.clips?.[script.clip]){
       const native=!!nativeRigPlayback(p,pam,script.clip);

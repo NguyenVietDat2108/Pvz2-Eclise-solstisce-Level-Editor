@@ -62,6 +62,25 @@ try {
  q('[data-apply-idea="0"]').click();
  await wait(()=>changes===2);
  if(JSON.stringify(state.waves)!==originalWaves)throw Error("ideas mutated wave schedule");
+ stage="custom price";result.textContent="progress: "+stage;
+ q('[data-tab="custom"]').click();q('[data-id="c-new-z"]').click();q('[data-z="future"]').click();
+ const nick=q('[data-id="c-alias"]').value;
+ const points=Number(q('[data-id="c-price-base"]').textContent),costInput=q('[data-key="WavePointCost"]');
+ const hp=q('[data-key="Hitpoints"]');hp.value=1900;hp.dispatchEvent(new Event("input",{bubbles:true}));
+ if(Number(q('[data-id="c-price-base"]').textContent)<=points)throw Error("health did not raise base price");
+ if(Number(costInput.value)!==100)throw Error("suggestion silently edited price");
+ q('[data-id="c-price-base-use"]').click(); const selected=Number(q('[data-key="WavePointCost"]').value);
+ if(selected<=points)throw Error("use base price did not update the input");
+ let prior=changes;
+ q('[data-id="c-save"]').click();await wait(()=>changes>prior&&document.querySelector('[data-custom="'+nick+'"]'));
+ const saved=state.source.objects.find(o=>o.objclass==="ZombieType"&&o.aliases.includes(nick));
+ if(!saved)throw Error("custom definition missing after codec roundtrip");
+ const alias=saved.objdata.Properties.match(/RTID\(([^@]+)/)[1];
+ const props=state.source.objects.find(o=>o.aliases?.includes(alias));
+ if(props?.objdata.WavePointCost!==selected)throw Error("custom cost did not survive codec roundtrip");
+ if(!document.querySelector('[data-id="c-add"]'))q('[data-custom="'+nick+'"] [data-id="c-place"]').click();
+ q('[data-id="c-add"]').click();q('[data-custom="'+nick+'"] [data-id="c-edit"]').click();
+ if(!q('[data-id="c-actual-group"]').textContent.includes(nick))throw Error("actual group omitted the custom alias");
  result.textContent="PASS";
 } catch(e) {fail(e);}
 </script>

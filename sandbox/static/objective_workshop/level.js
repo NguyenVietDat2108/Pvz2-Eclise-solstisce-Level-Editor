@@ -145,7 +145,7 @@ export const typeNameOf = (idx, id) => {
 };
 
 // ------------------------------------------------------------------ what the level sends out
-const RAIN = { ParachuteRainZombieSpawnerProps: "lostcity_lostpilot", SpiderRainZombieSpawnerProps: "future_imp" };
+const RAIN = { ParachuteRainZombieSpawnerProps: "future_imp", SpiderRainZombieSpawnerProps: "future_imp", BassRainZombieSpawnerProps: null, ZombieRainSpawnerProps: "future_imp" };
 
 /** zombies and objects per wave.  `loose` = kinds of spawning whose number the level file does not fix */
 export function levelStats(state, catalog, idx = makeIndex(state, catalog)) {
@@ -155,17 +155,19 @@ export function levelStats(state, catalog, idx = makeIndex(state, catalog)) {
     byType.set(low(t), (byType.get(low(t)) || 0) + n);
     wave.count += n;
     wave.types.set(low(t), (wave.types.get(low(t)) || 0) + n);
+    const alias=low(rtidAlias(id));
+    wave.aliases.set(alias,(wave.aliases.get(alias)||0)+n);
   };
   const addG = (map, id, n) => map.set(low(rtidAlias(id)), (map.get(low(rtidAlias(id))) || 0) + n);
   for (const w of (state && state.waves) || []) {
-    const wave = { count: 0, types: new Map() };
+    const wave = { count: 0, types: new Map(), aliases: new Map() };
     waves.push(wave);
     for (const a of (w && w.actions) || []) {
       if (!a) continue;
       const cls = String(a.objclass || "");
       const f = a.fields || {};
-      if (cls !== "SpawnGravestonesWaveActionProps" && !RAIN[cls]) for (const z of a.zombies || []) if (z && z.id) addZ(wave, z.id, Math.max(1, num(z.count, 1)));
-      if (/RainZombieSpawnerProps$/.test(cls)) addZ(wave, f.SpiderZombieName || f.ZombieName || RAIN[cls] || "future_imp", Math.max(0, num(f.SpiderCount ?? f.ZombieCount, 1)));
+      if (cls !== "SpawnGravestonesWaveActionProps" && !/RainZombieSpawnerProps$/.test(cls)) for (const z of a.zombies || []) if (z && z.id) addZ(wave, z.id, Math.max(1, num(z.count, 1)));
+      if (/RainZombieSpawnerProps$/.test(cls)) { const id=f.SpiderZombieName||f.ZombieName||RAIN[cls]; if(id)addZ(wave,id,Math.max(0,num(f.SpiderCount??f.ZombieCount,1)));else loose.add("rain"); }
       else if (cls === "RaidingPartyZombieSpawnerProps") addZ(wave, "swashbuckler", Math.max(0, num(f.SwashbucklerCount, 0)));
       else if (cls === "BeachStageEventZombieSpawnerProps") addZ(wave, f.ZombieName || "beach", Math.max(0, num(f.ZombieCount, 1)));
       else if (cls === "SpawnGravestonesWaveActionProps" || cls === "SpawnGridItemsWaveActionProps") {

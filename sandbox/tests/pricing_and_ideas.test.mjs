@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { groupCost, levelFacts, rolesOf, suggestCost } from "../static/objective_workshop/pricing.mjs";
+import { groupCost, levelFacts, rolesOf, suggestCost, waveGroups } from "../static/objective_workshop/pricing.mjs";
 import { applyIdea, ideasFor, linesOf, validateIdea } from "../static/objective_workshop/ideas.mjs";
 import { CHALLENGES, guardedPlants, herdDinos, playable } from "../static/objective_workshop/challenges.mjs";
 import { design } from "../static/objective_workshop/designer.mjs";
@@ -38,7 +38,8 @@ test("the level changes the price only for the zombies its rules help", () => {
   assert.ok(suggestCost(octo, sheet(octo), {}, facts).cost > 800);
   assert.equal(suggestCost(basic, sheet(basic), {}, facts).cost, 100);
   const st = { meta: { mowers: "" }, seedBank: { mode: "conveyor" }, lawn: { gridItems: [{ id: "gravestone_egypt", col: 5, row: 1 }, { id: "gravestone_egypt", col: -4, row: 1 }] } };
-  assert.deepEqual(levelFacts(st, makeIndex(st, {})), { belt: true, mowers: false, blocked: 1 });
+  const f=levelFacts(st,makeIndex(st,{}));
+  assert.equal(f.belt,true);assert.equal(f.mowers,false);assert.equal(f.blocked,1);
 });
 test("a group is worth more than its parts only when its zombies help each other", () => {
   const plain = groupCost([{ z: basic, count: 5 }, { z: garg, count: 1 }]);
@@ -147,4 +148,51 @@ test("applying an idea leaves the waves alone and is refused twice; no sun goals
   assert.equal(validateIdea(c, ideas[0]), false);
   const belt = level([...Array(8).fill({ mummy: 2 }), { mummy_armor2: 30 }], { mode: "conveyor" });
   assert.ok(!kindsOf(belt).some((k) => /^sun/.test(k)));
+});
+
+
+test("separate stock anchor and context; do not price every zombie up just because a goal exists",()=>{
+  const st={meta:{mowers:"M",noSunDropper:true},seedBank:{mode:"preset"},
+    challenges:{zombieDistance:4,protectPlants:[{id:"wallnut"}],maxSunUsed:500,noPlantfood:true}};
+  const f=levelFacts(st,makeIndex(st,{})),r=suggestCost(octo,sheet(octo),{},f);
+  assert.equal(r.baseCost,octo.wavePointCost);
+  assert.ok(r.cost>r.baseCost && r.contextFactor<=1.65);
+  assert.equal(suggestCost(basic,sheet(basic),{},f).cost,100);
+  assert.equal(suggestCost(octo,sheet(octo,{WavePointCost:r.cost}),{},f).cost,r.cost,"stock anchor does not compound a selected price");
+});
+const walk=(...zombies)=>({objclass:"SpawnZombiesJitteredWaveActionProps",zombies});
+const zi=(id,row,count=1)=>({id,row,count});
+const stageOf=(...actions)=>({waves:[{actions}]});
+const fakeIdx={zombies:new Map([basic,healer,garg,imp].map(z=>[z.id,z]))};
+test("different rows / unknown rows / distinct arrival phase do not get an automatic pair premium",()=>{
+  const same=waveGroups(stageOf(walk(zi(healer.id,"2"),zi(garg.id,"prev"))),fakeIdx)[0];
+  assert.equal(same.sum,2000);assert.equal(same.cost,2500);
+  const separate=waveGroups(stageOf(walk(zi(healer.id,"2"),zi(garg.id,"4"))),fakeIdx)[0];
+  const unknown=waveGroups(stageOf(walk(zi(healer.id,null),zi(garg.id,"prev"))),fakeIdx)[0];
+  const actions=waveGroups(stageOf(walk(zi(healer.id,"2")),walk(zi(garg.id,"2"))),fakeIdx)[0];
+  for(const g of [separate,unknown,actions])assert.equal(g.cost,g.sum);
+  const storm=(gap)=>({objclass:"StormZombieSpawnerProps",fields:{ColumnStart:3,ColumnEnd:3,GroupSize:1,TimeBetweenGroups:gap},zombies:[zi(healer.id,"2"),zi(garg.id,"2")]});
+  const together=waveGroups(stageOf(storm(0)),fakeIdx)[0],later=waveGroups(stageOf(storm(10)),fakeIdx)[0];
+  assert.equal(later.factor,1);assert.ok(together.factor>1);
+  assert.equal(together.arrivalSum,later.arrivalSum);
+});
+test("landing column changes the situational score, not counted bodies or declared spend",()=>{
+  const w=(start)=>waveGroups(stageOf({objclass:"SpiderRainZombieSpawnerProps",fields:{SpiderZombieName:imp.id,SpiderCount:4,ColumnStart:start,ColumnEnd:start+1}}),fakeIdx)[0];
+  assert.equal(w(0).sum,400);assert.equal(w(5).sum,400);
+  assert.ok(w(0).cost>w(5).cost);assert.equal(w(0).members[0].count,4);
+});
+test("different aliases sharing one native TypeName keep their own cost and objective counting semantics",()=>{
+  const custom={...garg,id:"custom_cheap",typeName:garg.id,custom:true,wavePointCost:275,obb:{props:{objdata:sheet(garg,{WavePointCost:275})}}};
+  const idx={...fakeIdx,byType:new Map([[garg.id,garg]]),grids:new Map(),zombies:new Map([...fakeIdx.zombies,[custom.id,custom]])};
+  const st=stageOf(walk(zi(garg.id,"1"),zi(custom.id,"2",2)),{objclass:"SpawnModernPortalsWaveActionProps",fields:{}});
+  const g=waveGroups(st,idx)[0], stats=levelStats(st,{},idx);
+  assert.equal(g.sum,2050);assert.equal(g.members.length,2);
+  assert.ok(g.omitted.includes("SpawnModernPortalsWaveActionProps"));
+  assert.equal(stats.byType.get(garg.id),3);assert.equal(stats.waves[0].aliases.get(custom.id),2);
+});
+test("tiny helper cannot price a whole unrelated army or large stack as if all were a matched pair",()=>{
+  const one=groupCost([{z:healer,count:1},{z:garg,count:1}]);
+  const ten=groupCost([{z:healer,count:1},{z:garg,count:10}]);
+  assert.equal(ten.cost-ten.sum,one.cost-one.sum);
+  assert.ok(ten.factor<one.factor);
 });

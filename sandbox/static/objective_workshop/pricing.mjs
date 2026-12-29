@@ -8,7 +8,7 @@
  * Everything else (speed, bite, lawn and group factors) is a design estimate and the UI says so.
  * Pure data: no DOM, no fetch. */
 import { KEYWORDS } from "./difficulty_data.mjs";
-import { low, num, rtid } from "./threat.mjs";
+import { depthFactor, landingProfile, low, num, rtid } from "./threat.mjs";
 
 const TOUGHNESS = 0.72, SPEED = 0.6, BITE = 0.2;
 const BASIC = { hp: 190, speed: 0.18, bite: 100 };
@@ -56,7 +56,7 @@ export function statsOf(z, props = null, { armorMap = {}, localArmor = () => nul
     hp: num(p.Hitpoints, num(z && z.hp, BASIC.hp)) + armor,
     speed: num(p.Speed, num(z && z.speed, BASIC.speed)),
     bite: num(p.EatDPS, num(z && z.eatDps, BASIC.bite)),
-    immune: listOf(p.ConditionImmunities).length,
+    immune: new Set(listOf(p.ConditionImmunities).map(c=>low(c?.Condition??c)).filter(Boolean)).size,
     actions: listOf(p.Actions).map((r) => actionClass(rtid(r).alias)).filter(Boolean),
   };
 }
@@ -109,22 +109,40 @@ export function suggestCost(base, props, tools = {}, facts = null) {
   cost *= add(actionFactor(now) / actionFactor(was), "Đổi chiêu đặc biệt", "Changed special actions");
   cost *= add(1.05 ** (now.immune - was.immune), `Miễn nhiễm: ${was.immune} → ${now.immune} trạng thái`, `Immune to: ${was.immune} → ${now.immune} effects`);
   const roles = rolesOf(base, now);
-  for (const f of lawnFactors(roles, facts)) cost *= add(f.value, ...f.text);
+  const baseCost = roundCost(cost);
+  let contextual = 1;
+  for (const f of lawnFactors(roles, facts)) contextual *= add(f.value, ...f.text);
+  cost *= Math.min(1.65, contextual);
+  if (contextual > 1.65) lines.push({ text: ["Giới hạn phụ phí cơ chế màn", "Cap on combined level adjustment"], effect: "+65%" });
   // without a trusted anchor the range is wider
   const spread = trusted ? 0.15 : 0.3;
   const price = roundCost(cost);
-  return { cost: price, low: Math.min(Math.max(25, price - 25), roundCost(cost * (1 - spread))), high: Math.max(price + 25, roundCost(cost * (1 + spread))), from: roundCost(from), lines, roles, unsure: !trusted, stats: now };
+  return { cost: price, baseCost, contextFactor: Math.min(1.65, contextual), low: Math.min(Math.max(25, price - 25), roundCost(cost * (1 - spread))), high: Math.max(price + 25, roundCost(cost * (1 + spread))), from: roundCost(from), lines, roles, unsure: !trusted, stats: now };
 }
 
 /** what this level does to the player, read from the editor state */
 export function levelFacts(state, idx) {
   const lawn = (state && state.lawn) || {}, meta = (state && state.meta) || {};
-  let blocked = 0;
+  const blockedCells = new Set();
   for (const g of listOf(lawn.gridItems)) {
     const rec = g && idx && idx.grids.get(low(g.id));
-    if (g && num(g.col, -1) >= 0 && num(g.col) <= 8 && /grave|tomb|crater|iceblock/i.test(`${g.id} ${(rec && rec.gridClass) || ""}`)) blocked++;
+    if (g && num(g.col, -1) >= 0 && num(g.col) <= 8 && num(g.row, -1) >= 0 && num(g.row) <= 4 &&
+        /grave|tomb|crater|iceblock/i.test(g.id+" "+((rec && rec.gridClass)||""))) blockedCells.add(g.col+","+g.row);
   }
-  return { belt: ((state && state.seedBank) || {}).mode === "conveyor", mowers: !state || Boolean(meta.mowers), blocked };
+  const ch = (state && state.challenges) || {}, bank = (state && state.seedBank) || {};
+  for (const [row, line] of listOf(lawn.mold).entries()) {
+    for (const [col, cell] of listOf(line).entries()) if (row < 5 && col < 9 && num(cell) > 0) blockedCells.add(col + "," + row);
+  }
+  const present = (v) => v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v));
+  return {
+    belt: bank.mode === "conveyor", mowers: !state || Boolean(meta.mowers), blocked: blockedCells.size,
+    preset: bank.mode === "preset", noSkySun: meta.noSunDropper === true,
+    protect: listOf(ch.protectPlants).length, line: present(ch.zombieDistance) ? Number(ch.zombieDistance) : null,
+    plantLoss: present(ch.maxPlantsLost) ? Number(ch.maxPlantsLost) : null,
+    sunCap: present(ch.maxSunUsed) ? Number(ch.maxSunUsed) : null,
+    plantCap: present(ch.maxSimultaneousPlants) ? Number(ch.maxSimultaneousPlants) : null,
+    noPF: ch.noPlantfood === true
+  };
 }
 export function lawnFactors(roles, facts) {
   const out = [];
@@ -133,6 +151,13 @@ export function lawnFactors(roles, facts) {
   if (facts.belt && has("disable", "flying", "sneaky")) out.push({ value: 1.15, text: ["Màn băng chuyền: người chơi không tự mang cây khắc chế", "Conveyor level: no bringing the counter"] });
   if (!facts.mowers && has("fast", "flying", "sneaky")) out.push({ value: 1.15, text: ["Không có xe cắt cỏ: lọt một con là thua", "No mowers: one leak loses"] });
   if (facts.blocked >= 6 && has("disable", "pusher")) out.push({ value: 1.1, text: [`${facts.blocked} ô bị chiếm: ít cây nên mất cây nào đau cây đó`, `${facts.blocked} cells taken: every lost plant hurts more`] });
+  if (facts.preset && has("disable", "flying", "sneaky")) out.push({ value: 1.1, text: ["Bộ cây cố định: khó đổi phương án khắc chế", "Preset deck: counter choices are constrained"] });
+  if (!facts.belt && facts.noSkySun && has("spawner", "tank", "pusher")) out.push({ value: 1.08, text: ["Không có sun từ trời: lực ép dài hoặc mất cây có thể tốn kinh tế", "No sky sun: sustained pressure or replacement plants may strain economy"] });
+  if (facts.protect > 0 && has("disable", "pusher", "ranged", "sneaky")) out.push({ value: 1.12, text: ["Có cây bắt buộc bảo vệ: loại đánh xuyên thế trận đáng lưu ý", "Required plants: attacks that disrupt the defence matter"] });
+  if (facts.line != null && has("fast", "flying", "sneaky", "pusher")) out.push({ value: 1.15, text: ["Có vạch cấm zombie vượt: mất vị trí có thể thua trước khi tới nhà", "Zombie distance limit: losing ground can fail before the house"] });
+  if ((facts.plantLoss != null || facts.sunCap != null) && has("disable", "pusher", "spawner", "ranged")) out.push({ value: 1.12, text: ["Giới hạn mất cây / chi sun: thay cây có thể bị phạt", "Plant loss / sun spending limit: replacing plants can be penalized"] });
+  if (facts.plantCap != null && has("tank", "swarm", "spawner")) out.push({ value: 1.08, text: ["Giới hạn số cây: khó tăng thêm hỏa lực", "Plant cap: adding damage sources is constrained"] });
+  if (facts.noPF && has("tank", "swarm")) out.push({ value: 1.05, text: ["Cấm dùng Plant Food: khó giải đợt dồn", "No Plant Food: fewer emergency clearing options"] });
   return out;
 }
 
@@ -154,39 +179,111 @@ export const PAIRS = [
   ["flying", "tank", 1.1, ["phải chia sức cho cả trên không lẫn dưới đất", "defence splits between air and ground"]],
 ];
 const GROUP_CAP = 1.6;
-/** members: [{z, count, cost?}] -> {sum, cost, factor, notes: [{a, b, value, why}]} */
+// Conservative placement test, not a claim that native cooldowns / facing / alive intervals
+// overlap. Random rows and different phases have no automatic synergy premium. Manual
+// what-if groups can omit place and explicitly assume co-location.
+function overlap(a, b) {
+  if (!a.place && !b.place) return true;
+  const A = a.place, B = b.place;
+  if (!A || !B || A.row == null || B.row == null || A.row !== B.row) return false;
+  if (A.phase == null || B.phase == null || A.phase !== B.phase) return false;
+  if (!A.columns?.length || !B.columns?.length) return false;
+  return A.columns.every(x => B.columns.every(y => Math.abs(x-y) <= 2));
+}
+const validCost = (v) => Number.isFinite(v) && v >= 1;
+const declared = (z) => num(propsOf(z).WavePointCost, num(z.wavePointCost));
+/** members: [{z, count, cost?, place?, depth?}]. Native budget and situational pressure are separate. */
 export function groupCost(members) {
   const list = members.filter((m) => m && m.z && m.count > 0).map((m) => {
     const stats = m.stats || statsOf(m.z);
-    const wp = m.cost ?? num(m.z.wavePointCost);
-    return { ...m, roles: m.roles || rolesOf(m.z, stats), cost: wp >= 1 && wp < 20000 ? wp : roundCost(plainPrice(stats)) };
+    const wp = m.cost ?? declared(m.z);
+    const cost = validCost(wp) ? wp : roundCost(plainPrice(stats));
+    return { ...m, roles: m.roles || rolesOf(m.z, stats), cost, pressure: cost * m.count * (m.depth ?? 1), estimatedCost: !validCost(wp) };
   });
-  const sum = list.reduce((a, m) => a + m.cost * m.count, 0);
-  const found = [];
-  for (const [ra, rb, value, why] of PAIRS) {
-    let best = null;
-    for (const a of list) for (const b of list) {
-      if (a === b || !a.roles.has(ra) || !b.roles.has(rb)) continue;
-      // one tiny helper in a huge wave changes little: the pair is as strong as the share of the wave it makes up
-      const share = sum ? Math.min(1, (a.cost * a.count + b.cost * b.count) / sum) : 0;
-      const v = 1 + (value - 1) * share;
-      if (!best || v > best.value) best = { a: a.z, b: b.z, value: v, why };
-    }
-    if (best) found.push(best);
+  const sum = list.reduce((a, m) => a + m.cost * m.count, 0), arrival = list.reduce((a,m)=>a+m.pressure,0);
+  // Allocate an eligible pair once: a single healer cannot add a full-wave premium to unrelated groups.
+  const candidates = [];
+  for (let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++) {
+    const a=list[i], b=list[j];
+    if (low(a.z.id) === low(b.z.id) || !overlap(a,b)) continue;
+    const rule = PAIRS.filter(([ra,rb])=>a.roles.has(ra)&&b.roles.has(rb)||b.roles.has(ra)&&a.roles.has(rb)).sort((x,y)=>y[2]-x[2])[0];
+    if (rule) candidates.push({ i,j,a:a.z,b:b.z,place:a.place,rate:rule[2]-1,why:rule[3] });
   }
-  // the same two zombies often match several pairs: only their strongest one counts
-  const seen = new Set(), notes = [];
-  for (const n of found.sort((x, y) => y.value - x.value)) {
-    const key = [n.a.id, n.b.id].sort().join("|");
-    if (seen.has(key) || n.value < 1.02) continue;
-    seen.add(key);
-    notes.push(n);
+  const notes=[], used=new Set();
+  let bonus=0;
+  for(const n of candidates.sort((x,y)=>y.rate*(list[y.i].pressure+list[y.j].pressure)-x.rate*(list[x.i].pressure+list[x.j].pressure))) {
+    if(used.has(n.i)||used.has(n.j))continue;
+    used.add(n.i);used.add(n.j);
+    const a=list[n.i],b=list[n.j],paired=Math.min(a.count,b.count);
+    const extra=n.rate*paired*(a.pressure/a.count+b.pressure/b.count);
+    if (!extra) continue;
+    bonus+=extra; notes.push({...n,value:1+extra/Math.max(1,arrival),bonus:Math.round(extra)});
   }
-  const factor = Math.min(GROUP_CAP, notes.reduce((a, n) => a * n.value, 1));
-  return { sum: Math.round(sum), cost: notes.length ? roundCost(sum * factor) : Math.round(sum), factor, notes, members: list };
+  const factor=1+Math.min(GROUP_CAP-1,bonus/Math.max(1,arrival));
+  return { sum: Math.round(sum), arrivalSum: Math.round(arrival), cost: Math.round(arrival*factor), factor, notes, members: list };
 }
-/** every wave of a level as a group, the ones worth more than their parts first */
-export function strongWaves(stats, idx) {
-  return stats.waves.map((w, i) => ({ wave: i, ...groupCost([...w.types].map(([id, count]) => ({ z: idx.byType.get(id), count }))) }))
-    .filter((g) => g.notes.length).sort((a, b) => b.factor - a.factor || b.cost - a.cost);
+const rowOf = (raw, prev) => {
+  if (low(raw) === "prev") return prev;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+};
+const RAIN = /RainZombieSpawnerProps$/;
+const eventKind = (cls) => cls === "SpawnZombiesJitteredWaveActionProps" ? "walk" :
+  cls === "SpawnZombiesFromGroundSpawnerProps" ? "ground" : /^(Storm|Hamster)ZombieSpawnerProps$/.test(cls) ? "storm" :
+  RAIN.test(cls) ? "rain" : cls === "BeachStageEventZombieSpawnerProps" ? "beach" : cls === "RaidingPartyZombieSpawnerProps" ? "raid" : null;
+const isScriptBody = (z) => {
+  const p=propsOf(z), a=p.ArtCenter||{};
+  return p.CanTriggerZombieWin===false && (p.CanSurrender===true || num(a.x)>=5000 || num(a.y)>=5000);
+};
+/** Fixed-count authored arrivals, retaining aliases (goal counters use TypeName, custom
+ * actors sharing one TypeName may have different prices). Uncertain actions are reported. */
+export function waveGroups(state, idx, tools = {}) {
+  return ((state && state.waves) || []).map((wave, wi) => {
+    const by = new Map(), omitted = new Set();
+    const add = (id,count,place,depth) => {
+      const alias = rtid(id).alias, z = idx.zombies.get(low(alias));
+      if(!z){omitted.add(alias || "unknown zombie");return;}
+      if(isScriptBody(z))return;
+      const key = JSON.stringify([low(alias), place, depth]);
+      const old=by.get(key);
+      if(old){old.count+=count;return;}
+      const stats=statsOf(z, z.custom ? propsOf(z) : null,tools);
+      by.set(key,{ z,count,place,depth,stats,roles:rolesOf(z,stats) });
+    };
+    let prev=1;
+    for(const [ai,a] of ((wave && wave.actions)||[]).entries()) {
+      if(!a)continue;
+      const cls=String(a.objclass||""), f=a.fields||{}, via=eventKind(cls);
+      if(!via) {
+        if((a.zombies||[]).length || /Spawner|Portal|Escalation/.test(cls)) omitted.add(cls||"unresolved action");
+        continue;
+      }
+      const land=via==="walk" ? {columns:[8],factor:1} : via==="raid" ? {columns:[],factor:depthFactor(5)} : landingProfile(via,f);
+      if(via!=="walk" && !land.columns.length) omitted.add(cls+" (landing uncertainty)");
+      const grouped=via==="storm"||via==="rain"||via==="beach"||via==="raid";
+      const size=Math.max(1,Math.floor(num(f.GroupSize,1))), gap=Math.max(0,num(f.TimeBetweenGroups,1));
+      const full=f.TimeBeforeFullSpawn==null?Infinity:Math.max(0,num(f.TimeBeforeFullSpawn));
+      const phase=(i)=>grouped? ai+":"+Math.min(Math.floor(i/size)*gap,full) : ai+":0";
+      if(via==="walk"||via==="ground"||via==="storm") {
+        let i=0;
+        for(const z of a.zombies||[]) {
+          if(!z?.id)continue;
+          const row=rowOf(z.row,prev);prev=row;
+          const count=Math.max(0,Math.floor(num(z.count,1)));
+          for(let k=0;k<count;k++,i++) add(z.id,1,{row,columns:land.columns,phase:phase(i),via},land.factor);
+        }
+      } else {
+        const n=Math.max(0,Math.floor(num(via==="raid"?f.SwashbucklerCount:f.SpiderCount??f.ZombieCount,via==="raid"?0:1)));
+        const id=via==="raid"?"swashbuckler":f.SpiderZombieName||f.ZombieName||(via==="beach"?"beach":cls==="BassRainZombieSpawnerProps"?null:"future_imp");
+        if (!id){if(n)omitted.add(cls+" (unknown default)");continue;}
+        if(n)add(id,n,{row:null,columns:land.columns,phase:null,via},land.factor);
+      }
+      if (f.DynamicZombies != null) omitted.add(cls+" dynamic");
+    }
+    if(state.waveConfig?.escalation?.enabled)omitted.add("escalation");
+    return {wave:wi,...groupCost([...by.values()]),omitted:[...omitted]};
+  });
+}
+export function strongWaves(state, idx, tools) {
+  return waveGroups(state, idx, tools).filter((g) => g.notes.length).sort((a,b)=>b.factor-a.factor||b.cost-a.cost);
 }

@@ -7,6 +7,8 @@
  */
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { ZombossSpawnGlacierColumnActionDefinition } from "./ZombossSpawnGlacierColumnActionDefinition.mjs";
 
 export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler {
@@ -37,8 +39,18 @@ export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler 
   onActionAnimEvent(eventName) {
     if(eventName !== "submerged" || this.m_remainingRows<0) return false;
     const row=this.m_remainingRows--;
-    if(this.type && this.m_column>=0 && !this.hasGlacier(this.m_column,row))
-      this.board.spawnGridItem(this.type.id,this.m_column,row,{keepExisting:true});
+    if(this.type && this.m_column>=0 && !this.hasGlacier(this.m_column,row)) {
+      // 0x10cf9b4 looks up PlantGroup at the target cell, then
+      // 0x1336b30(group,1,0) enumerates every member with native v45
+      // height>=0 and invokes Plant::Die(0x1273244,flags=1,source=null).
+      // This is direct removal, not a DamageInfo hit (PF does not veto).
+      for(const p of [...this.board.plants]) {
+        if(!p||p.hp<=0||p.col!==this.m_column||p.row!==row||isLilyPadPlant(this.board,p))continue;
+        removePlantDirect(this.board,p,{flags:1});
+      }
+      // Native 0x10cfa08 writes new GlacierBlock +0x24=2 (zombie team).
+      this.board.spawnGridItem(this.type.id,this.m_column,row,{keepExisting:true,teamFlags:2});
+    }
     return true;
   }
 

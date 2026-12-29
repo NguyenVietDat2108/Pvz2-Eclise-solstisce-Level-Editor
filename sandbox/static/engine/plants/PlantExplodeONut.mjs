@@ -37,6 +37,7 @@ function cppFindSmashingGargantuarOnRow(board, row) {
 function cppBindExplodeONutCrushHooks(self, board, p) {
   if (!p || p._cppExplodeONutHpBound) return;
   let hpVal = Number(p.hp ?? p.maxHp ?? 3000);
+  self._nativeWriteBodyHp=value=>{hpVal=Number(value);};
   let pfArmorVal = Number(p.pfArmorHp ?? 0);
   Object.defineProperty(p, "_cppExplodeONutHpBound", {
     value: true,

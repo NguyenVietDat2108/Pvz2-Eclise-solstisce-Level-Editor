@@ -13,7 +13,7 @@
  */
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { spendSun } from "../levelModules/ChallengeSystem.mjs";
-import { nativeProjectileGroundContact, nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
+import { nativeProjectileCull, nativeProjectileGroundContact, nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
 import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { resolveGridItemClass } from "../gridItems/GridItemRegistry.mjs";
@@ -212,7 +212,8 @@ export function stepOffLawnObjective(sim, dt) {
     shot.vz += shot.az * dt;
     const box = shot.def.getField("CollisionRect");
     const swept = nativeSweptProjectileRect(previous, {x:shot.x, y:shot.y-shot.z}, box);
-    const flags = (shot.def.getField("CollisionFlags") || []).map(low);
+    const rawFlags=shot.def.getField("CollisionFlags");
+    const flags = (rawFlags || []).map(low);
     const rowOf = y => Math.max(0, Math.min(syncSharedViewport().ROWS-1, Math.floor((y-ROW0)/CELL_Y)));
     if (swept && flags.includes("griditems")) {
       const first = Math.min(rowOf(previous.groundY),rowOf(shot.y)), last = Math.max(rowOf(previous.groundY),rowOf(shot.y));
@@ -226,9 +227,14 @@ export function stepOffLawnObjective(sim, dt) {
         continue;
       }
     }
-    if (!nativeProjectileGroundContact(shot.z, shot.vz, shot.def.getField("CollisionRect"))) {
-      // Ascending with no downward acceleration cannot contact the ground.
-      if (shot.vz >= 0 && shot.az >= 0) shots.splice(i, 1);
+    const groundEnabled=!Array.isArray(rawFlags)||flags.includes("ground")||flags.includes("everything");
+    if (!groundEnabled || !nativeProjectileGroundContact(shot.z, shot.vz, box)) {
+      // Native c9e850 checks the actual swept bounds only for nonzero
+      // collision masks, after target/ground callbacks. Hidden origin
+      // alone is not an exemption; the real package uses signed offsets.
+      if (box && flags.length && !flags.includes("none") &&
+          nativeProjectileCull(previous,{x:shot.x,y:shot.y-shot.z,groundY:shot.y},box)) shots.splice(i,1);
+      else if (!Array.isArray(rawFlags) && shot.vz>=0 && shot.az>=0) shots.splice(i,1);
       continue;
     }
     shots.splice(i, 1);

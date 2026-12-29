@@ -6,6 +6,8 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { akeeRetargetTrajectory } from "../projectiles/AkeeProjectile.mjs";
+import { plantDrawBoardY,gridToBoardY } from "../core/BoardCoordinates.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -65,26 +67,83 @@ function cppPromoteAndInitAkeeProjectile(board, pr, projSpec, row, bounceCount) 
   return pr;
 }
 
-function cppFindLanePfTarget(board, row) {
-  // sub_e81010 (0xe81010) & sub_e81134 (0xe81134): finds closest valid zombie (type 2) or destructible GridItem (type 4) in row
-  const { lawnX, cellW } = cppGetLayoutMetrics();
-  if (!board) return null;
-  const laneZ = (board.zombies || [])
-    .filter((z) => z && Number(z.hp || 0) > 0 && !z._thymeWarp && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isGumObstacle && z.row === row && z.x >= lawnX)
-    .sort((a, b) => a.x - b.x)[0];
-  if (laneZ) return laneZ;
-  const laneG = (board.gridItems || [])
-    .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && Number(g.hp || 0) > 0 && g.row === row)
-    .map((g) => ({
-      isGridTarget: true,
-      gridRef: g,
-      x: g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW),
-      row,
-      speed: 0,
-      eating: true,
-    }))
-    .sort((a, b) => a.x - b.x)[0];
-  return laneG || null;
+function actorPosition(board,target) {
+  const entity=target?.gridRef ?? target?.gridItem ?? target;
+  return {x:Number(entity?.posX ?? entity?.boardX ?? (Number.isFinite(entity?.x)?board._screenToBoardX(entity.x):232+Number(entity?.col)*64)),
+    y:Number(entity?.posY ?? entity?.boardY ?? gridToBoardY(entity?.visualRow??entity?.row)),
+    z:Number(entity?.posZ ?? entity?.zHeightBoard ?? entity?.boardZ ?? 0)};
+}
+
+// PlantAkee normal v18 @ e80920 chooses Zombie v90 c4d6e0 or
+// GridItem v58 807004; the latter ignores the forecast argument.
+export function nativeAkeeInitialAim(board, plant, target, baseTime, isPf=false) {
+  const origin={x:board._screenToBoardX(plant.worldX ?? (cppGetLayoutMetrics().lawnX+(plant.col+.5)*cppGetLayoutMetrics().cellW)),
+    y:plantDrawBoardY(plant.cartRef?.rowPos??plant.row),z:0};
+  if(!target)return {x:origin.x+600,y:origin.y,z:0}; // e80b50, rodata 1b8daf8
+  const entity=target.gridRef??target.gridItem??target;
+  const pos=actorPosition(board,entity);
+  if(isPf)return pos; // e81420 copies target's actual d0/XYZ
+  const grid=target.isGridTarget||board.gridItems?.includes(entity);
+  const r=grid?entity.getCollisionRect?.(board):board._getZombieCollisionRectBoard(entity);
+  if(!r)return null;
+  let left=r.mX,top=r.mY;
+  if(!grid && baseTime!==0) {
+    const ahead=entity.getPointAhead?.(baseTime);
+    if(ahead) {
+      left=Math.trunc(left+ahead.x-pos.x);
+      top=Math.trunc(top+ahead.y-pos.y);
+    }
+  }
+  let x=left+Math.trunc(r.mWidth/2);
+  if(!grid && x<origin.x)x=origin.x+32; // e80b34..48; grid path exits before this guard
+  const third=Math.fround(.33333298563957214);
+  const z=Math.fround(pos.y-Math.fround(top+Math.fround(r.mHeight*third)));
+  return {x,y:pos.y,z};
+}
+
+// Native random interval is [0,+span] (not symmetric) in both launch callbacks.
+// e80ddc/e80edc normal +10%; e815fc PF height +100%, e81700 time +15%.
+export function nativeAkeeLaunchParameters(height,time,isPf=false,random=Math.random) {
+  return {height:height*(1+(isPf?1:.1)*random()),time:time*(1+(isPf?.15:.1)*random())};
+}
+
+function setAkeeInitialTrajectory(board,pr,origin,target,height,time,pfLock=null) {
+  if(!target||!Number.isFinite(time)||time<=0||time===4)return false;
+  const {boardToPx,bpxY,lawnX,lawnY}=cppGetLayoutMetrics();
+  const v=akeeRetargetTrajectory(origin,target,height,time);
+  const gy=lawnY+(origin.y-160)*bpxY;
+  Object.assign(pr,{_true3DLob:true,lob:true,boardX:origin.x,boardY:origin.y,boardZ:origin.z,
+    x:lawnX+(origin.x-200)*boardToPx,y:gy,groundY:gy,startY:gy,zHeight:origin.z*bpxY,zHeightPx:origin.z*bpxY,
+    vxBoard:v.vx,vyBoard:v.vy,vzBoard:v.vz,azBoard:v.az,flightTime:time,vx:v.vx*boardToPx,vy:v.vy*bpxY,dzDt:v.vz*bpxY,
+    lobEndX:lawnX+(target.x-200)*boardToPx,lobEndY:lawnY+(target.y-160)*bpxY,
+    m_initialLobHeightThisBounce:height,m_initialTimeOfFlightThisBounce:time,_akeeNativeTarget:pfLock});
+  return true;
+}
+
+function cppFindLanePfTarget(board,row,plant) {
+  // e81134 mask2 before mask4, real team bits, nominal row extent,
+  // native target permission v93, smallest actor position X (not rectangle).
+  const team=Number(plant?.m_teamFlags??plant?.teamFlags??1);
+  const pick=(list,kind)=>{
+    let best=null,bestX=1000000;
+    for(const t of list||[]) {
+      if(!t||!(t.hp>0))continue;
+      const bits=Number(t.cppTeamFlags?.()??t.m_teamFlags??t.teamFlags??(t.hypnotized?1:2));
+      if(!((team&1&&bits&2)||(team&2&&bits&1)))continue;
+      const pos=actorPosition(board,t),col=Math.floor((pos.x-200)/64),r=Math.floor((pos.y-160)/76);
+      const ext=t.getGridExtents?.()??t.gridExtents??{mY:1};
+      if(col<0||col>8||r<row||r+1-Math.max(1,Number(ext.mY||1))>row)continue;
+      if(kind==="zombie"&&(t.bleedingOut||t.mowedDown||t._thymeWarp||t.hypnotized||
+        (board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(t,plant))))continue;
+      if(kind==="grid"&&!((bits&1&&(t.isPlantTeamBreakableGridItem?.()??t.destructible))||
+         (bits&2&&(t.isCrushableOrActiveObstacle?.()??t.destructible))))continue;
+      if(pos.x<bestX){best=t;bestX=pos.x;}
+    }
+    return best;
+  };
+  const z=pick(board.zombies,"zombie");if(z)return z;
+  const g=pick(board.gridItems,"grid");if(!g)return null;
+  return {isGridTarget:true,gridRef:g,x:board._boardToScreenX(actorPosition(board,g).x),row:g.row};
 }
 
 export class PlantAkee extends PlantFramework {
@@ -120,58 +179,49 @@ export class PlantAkee extends PlantFramework {
     const pfSo = (pfAct && pfAct.SpawnOffset)
       ? [Number(pfAct.SpawnOffset.x ?? 0), Number(pfAct.SpawnOffset.y ?? -40)]
       : ((pfSpec && pfSpec.spawnOffset) || [0, -40]);
-    const startZ = Math.max(0, -pfSo[1]) * bpxY;
+    const plantScale=Number(p.baseScale??1);
+    const startZ=-pfSo[1]*plantScale*bpxY;
+    const startX=cx+pfSo[0]*plantScale*boardToPx;
+    const origin={x:board._screenToBoardX(startX),y:plantDrawBoardY(effRow),z:startZ/bpxY};
     const pfBounces = Math.max(
-      1,
+      0,
       Math.round(Number(
         (resolvedProf && resolvedProf.suffixStats && (resolvedProf.suffixStats.Akee_PFProjectileBounceCount ?? resolvedProf.suffixStats.PFProjectileBounceCount)) ??
         props.PFProjectileBounceCount ??
-        3
+        8
       ))
     );
-    const pfBaseDmg = Number((pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ?? (pfSpec && pfSpec.baseDamage) ?? 400);
-    const pfSplashDmg = Number((pfAct && (pfAct.SplashDamagePF ?? pfAct.SplashDamage)) ?? (pfSpec && pfSpec.splashDamage) ?? 200);
-    const baseLobH = Number(props.ProjectileLobHeight ?? 500);
-    const baseToF = Math.max(0.35, Number(props.ProjectileTimeOfFlight ?? 1.2));
+    const pfBaseDmg = Number((pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ?? (pfSpec && pfSpec.baseDamage) ?? 0);
+    const pfSplashDmg = Number((pfAct && (pfAct.SplashDamagePF ?? pfAct.SplashDamage)) ?? (pfSpec && pfSpec.splashDamage) ?? 0);
+    const baseLobH = Number(props.ProjectileLobHeight ?? 350);
+    const baseToF = Number(props.ProjectileTimeOfFlight ?? 1.2);
 
     let launchedCount = 0;
     for (let rr = 0; rr < rows; rr++) {
-      const rowTgt = cppFindLanePfTarget(board, rr);
+      const rowTgt = cppFindLanePfTarget(board, rr,p);
       if (!rowTgt) continue;
-      // sub_e814ec (0xe814ec): applies ±15% lob-height jitter (0.15f * ProjectileLobHeight) on Plant Food shots
-      const jitterLobH = baseLobH * (1.0 + (Math.random() * 2.0 - 1.0) * 0.15);
+      const launch=nativeAkeeLaunchParameters(baseLobH,baseToF,true);
+      const aim=nativeAkeeInitialAim(board,p,rowTgt,baseToF,true);
       const shotSpec = Object.assign({}, pfSpec, {
         baseDamage: pfBaseDmg,
         splashDamage: pfSplashDmg,
         _bounces: pfBounces,
         _zHeight: startZ,
         _launchProps: Object.assign({}, p.pfLaunchProps || {}, {
-          lobHeight: jitterLobH,
-          timeOfFlight: baseToF,
+          lobHeight: launch.height,
+          timeOfFlight: launch.time,
           fireOnlyForward: false,
         }),
         _isPfShot: true,
       });
-      const prA = board._makeProjectileFromPlant(p, cx + pfSo[0] * boardToPx, aFootY, rr, 300, 0, 1.0, shotSpec, rowTgt);
-      cppPromoteAndInitAkeeProjectile(board, prA, shotSpec, rr, pfBounces);
+      const prA = board._makeProjectileFromPlant(p,startX,aFootY,rr,300,0,1,shotSpec,rowTgt);
+      cppPromoteAndInitAkeeProjectile(board,prA,shotSpec,rr,pfBounces);
+      if(!setAkeeInitialTrajectory(board,prA,origin,aim,launch.height,launch.time,rowTgt.gridRef??rowTgt))continue;
       board.projectiles.push(prA);
       launchedCount += 1;
     }
 
-    if (launchedCount === 0) {
-      const fbTgt = { isGridTarget: true, x: lawnX + 5.5 * cellW, row: p.row, speed: 0, eating: true };
-      const shotSpec = Object.assign({}, pfSpec, {
-        baseDamage: pfBaseDmg,
-        splashDamage: pfSplashDmg,
-        _bounces: pfBounces,
-        _zHeight: startZ,
-        _isPfShot: true,
-      });
-      const prA = board._makeProjectileFromPlant(p, cx + pfSo[0] * boardToPx, aFootY, p.row, 300, 0, 1.0, shotSpec, fbTgt);
-      cppPromoteAndInitAkeeProjectile(board, prA, shotSpec, p.row, pfBounces);
-      board.projectiles.push(prA);
-      launchedCount = 1;
-    }
+    // e813c4 skips empty rows; no fabricated fallback shot.
     return launchedCount;
   }
 
@@ -200,31 +250,31 @@ export class PlantAkee extends PlantFramework {
     if (!baseSpec) return 0;
 
     const normBounces = Math.max(
-      1,
+      0,
       Math.round(Number(
         (resolvedProf && resolvedProf.suffixStats && (resolvedProf.suffixStats.Akee_NormalProjectileBounceCount ?? resolvedProf.suffixStats.NormalProjectileBounceCount)) ??
         props.NormalProjectileBounceCount ??
         p.bounces ??
-        6
+        4
       ))
     );
-    const baseLobH = Number(props.ProjectileLobHeight ?? 500);
-    const baseToF = Math.max(0.35, Number(props.ProjectileTimeOfFlight ?? 1.2));
-    // sub_e80d7c (0xe80d7c): applies ±10% jitter (0.1f) to ProjectileTimeOfFlight and ProjectileLobHeight
-    const lobH = baseLobH * (1.0 + (Math.random() * 2.0 - 1.0) * 0.1);
-    const tof = Math.max(0.25, baseToF * (1.0 + (Math.random() * 2.0 - 1.0) * 0.1));
-    const soY = Number((normAct && normAct.SpawnOffset && normAct.SpawnOffset.y) ?? -65);
-    const startZ = Math.max(0, -soY) * bpxY;
+    const baseLobH = Number(props.ProjectileLobHeight ?? 350);
+    const baseToF = Number(props.ProjectileTimeOfFlight ?? 1.2);
+    const launch=nativeAkeeLaunchParameters(baseLobH,baseToF,false);
+    const soY=Number(normAct?.SpawnOffset?.y??-65),scale=Number(p.baseScale??1);
+    const startZ=-soY*scale*bpxY;
+    const origin={x:board._screenToBoardX(footX),y:plantDrawBoardY(effRow),z:startZ/bpxY};
     const vineMult = Number((shotCtx && shotCtx.vineDmgMult) ?? 1.0);
     const baseSpd = Number((shotCtx && shotCtx.baseSpd) ?? 360);
 
-    const tgt = targetOverride || cppFindLanePfTarget(board, p.row);
+    const tgt = targetOverride || cppFindLanePfTarget(board,p.row,p);
+    const aim=nativeAkeeInitialAim(board,p,tgt,baseToF,false);
     const shotSpec = Object.assign({}, baseSpec, {
       _bounces: normBounces,
       _zHeight: startZ,
       _launchProps: {
-        lobHeight: lobH,
-        timeOfFlight: tof,
+        lobHeight: launch.height,
+        timeOfFlight: launch.time,
         fireOnlyForward: true,
       },
     });
@@ -232,7 +282,8 @@ export class PlantAkee extends PlantFramework {
     if (shotSpec.baseDamage > 0) {
       pr.dmg = shotSpec.baseDamage * vineMult;
     }
-    cppPromoteAndInitAkeeProjectile(board, pr, shotSpec, p.row, normBounces);
+    cppPromoteAndInitAkeeProjectile(board,pr,shotSpec,p.row,normBounces);
+    if(!setAkeeInitialTrajectory(board,pr,origin,aim,launch.height,launch.time))return 0;
     board.projectiles.push(pr);
     return 1;
   }

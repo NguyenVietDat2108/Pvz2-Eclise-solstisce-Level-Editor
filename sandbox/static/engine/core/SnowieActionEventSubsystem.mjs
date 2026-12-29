@@ -1,10 +1,11 @@
+import { isTideRegionAtPoint } from "../board/BoardTerrain.mjs";
 /**
  * libSnowie ActionEventSubSystem, registered by sub_3dbd8; state storage
  * and command guards from sub_3b878 (0x3bf6c..0x3c238).
  * Not the stock ZombieConditionTracker: the native containers store strings.
  */
 function subsystem(board) {
-  return board._snowieActionEventSubsystem ??= { entities: new WeakMap(), global: new Set() };
+  return board._snowieActionEventSubsystem ??= { entities: new WeakMap(), global: new Set(), prefixes: new WeakMap() };
 }
 
 export function snowieActionStatePass(board, entity, args) {
@@ -48,12 +49,14 @@ export function applySnowieActionState(board, entity, command, type) {
  *  Grid conversions in the spawn dispatcher 0x3cda4..0x3cddc truncate AFTER addition.
  */
 export function snowieActionPosition(at, args) {
-  const mx = Number(args.get("mX") || 0), my = Number(args.get("mY") || 0), mz = Number(args.get("mZ") || 0);
+  const f = Math.fround;
+  const read = key => f(parseFloat(String(args.get(key) ?? "")) || 0);
+  const mx = read("mX"), my = read("mY"), mz = read("mZ");
   const set = snowieFlag(args,"SetPosition");
   const gx = Math.floor((at.x - 200) / 64), gy = Math.floor((at.y - 160) / 76);
   return {
-    x: (set ? 0 : at.x) + mx, y: (set ? 0 : at.y) + my, z: (set ? 0 : at.z || 0) + mz,
-    col: Math.trunc((set ? 0 : gx) + mx) || 0, row: Math.trunc((set ? 0 : gy) + my) || 0,
+    x: f(f(set ? 0 : at.x) + mx), y: f(f(set ? 0 : at.y) + my), z: f(f(set ? 0 : at.z || 0) + mz),
+    col: Math.trunc(f((set ? 0 : gx) + mx)) || 0, row: Math.trunc(f((set ? 0 : gy) + my)) || 0,
   };
 }
 
@@ -132,8 +135,109 @@ function zombieNativeDead(z) {
     Boolean(z.bleedingOut || z.dyingHeadless || z.mowedDown || z.ashDeath || z.zapDeath || z.dead || z.isDead);
 }
 
+// Native converters 0x461d8 and 0x467bc compare exact bytes, not the
+// reflection name table. They deliberately have separate plant/zombie enums.
+const PLANT_CONDITION_NAMES = Object.freeze({
+  rapidfire:0,squidified:1,sheeped:2,damageflash:3,plantfoodflash:4,highlighted:5,
+  icecubed:6,froststage1:7,froststage2:8,notfiring:9,stunnedbyzombielove:10,
+  shadowboosted:11,supershadowboosted:12,swapping:13,lifted_off:14,
+  pvineboosted1:17,pvineboosted2:18,pvineboosted3:19,
+});
+const ZOMBIE_CONDITION_NAMES = [
+  "chill","freeze","stun","butter","bleeding","lightning","rush",
+  "speedup1","speedup2","speedup3","speedup4","tossed","blownoff","warpingIn",
+  "potionspeed1","potionspeed2","potionspeed3","potiontoughness1","potiontoughness2","potiontoughness3",
+  "potionsuper1","potionsuper2","potionsuper3","hypnotized","sunbeaned","morphedtogargantuar","knighted",
+  "hasplantfood","damageflash","zombossstun","haunted","icecubed","sapped","unsuspendable","present_boxed",
+  "stalled","speeddown1","speeddown2","speeddown3","speeddown4","invincible","warpingOut","terrified",
+  "shrinking","shrunken","poisoned","contagiouspoison","decayposion","bloomingheartdebuff","hotdateattraction",
+  "solarflared","suiciding","stackableslow","suncarrier250","suncarrier50","suncarrier100","dazeystunned",
+  "iceblocked","gummed","hungered","stoneblocked","stickybombed","petrified","invisibleslow",
+];
+export function snowieConditionId(kind,name) {
+  if (kind === "plant") return Object.hasOwn(PLANT_CONDITION_NAMES,name) ? PLANT_CONDITION_NAMES[name] : 26;
+  if (kind === "zombie") return ZOMBIE_CONDITION_NAMES.indexOf(name);
+  return -1;
+}
+
+function conditionPresent(board,owner,kind,id,name) {
+  const tracker = owner.m_conditionTracker || owner.conditions;
+  if (tracker?.flags && id >= 0 && id < tracker.flags.length) return !!tracker.flags[id];
+  if (kind === "zombie" && board._r4_hasZombieConditionEnum) {
+    if (id === 27 && owner.hasPf) return true;
+    return board._r4_hasZombieConditionEnum(owner,id);
+  }
+  if (typeof tracker?.has === "function") return tracker.has(id);
+  if (typeof tracker?.hasCondition === "function") return tracker.hasCondition(name);
+  // Live Plant actors do not yet all own a numeric condition tracker. These
+  // existing state fields are the explicit mirrors of their native conditions.
+  if (kind === "plant") {
+    if (id === 1) return !!owner.squidTarget;
+    if (id === 2) return !!owner.sheepedBy || !!owner.isWizardSheep;
+    if (id === 6) return Number(owner.frostStage) === 3;
+    if (id === 7) return Number(owner.frostStage) === 1;
+    if (id === 8) return Number(owner.frostStage) === 2;
+  }
+  return false;
+}
+function conditionGuard(board,owner,kind,rawName) {
+  const name = String(rawName);
+  const neg = name.startsWith("!");
+  const stripped = neg ? name.slice(1) : name;
+  const id = snowieConditionId(kind,stripped);
+  // 0x3f3d0..0x3f450/0x3fca0..0x3fd20 perform BOTH checks
+  // for a negated entry: stripped absence and then full-string presence.
+  // The second converter returns sentinel 26 / -1, and native indexes the
+  // condition byte array without a bound check. Never invent a valid
+  // logical NOT result for this unsafe native access.
+  if (neg || id < 0 || (kind === "plant" && id === 26)) {
+    (board._snowieInvalidConditionQueries ??= new Set()).add(kind+":"+name);
+    return false;
+  }
+  return conditionPresent(board,owner,kind,id,stripped);
+}
+
+// Chance isn't a percentage. Native 0x3bc74..0x3bcac uses
+// MT19937's 31-bit result (0x1557e50), unsigned remainder (0x1557f98),
+// and clears the guard iff remainder == 0. Zero skips the random draw.
+// A simulator-supplied RNG may provide the native draw; the editor's
+// default random source is converted to the same [0,2^31) domain.
+export function snowieChancePass(board,args) {
+  const n = parseInt(String(args.get("Chance") ?? "0"),10) | 0;
+  if (!n) return true;
+  const r = (typeof board._snowieRandom31 === "function" ? board._snowieRandom31() : Math.floor(Math.random()*0x80000000)) & 0x7fffffff;
+  // s32 return is moved through w1, zero-extending to unsigned x1.
+  return (r % (n >>> 0)) !== 0;
+}
+
+// Native set_anim_prefix 0x40fb8 inserts only if no entry exists for
+// this live rig; remove_anim_prefix 0x41204 erases by owner weak handle.
+// Animation hooks 0x9d268/0x9d540/0x9d714 call 0x9d43c, which simply
+// concatenates prefix + requested label (no separator or fallback).
+export function snowieClipName(owner,clip) {
+  return owner?._snowieAnimPrefix === undefined ? clip : owner._snowieAnimPrefix + clip;
+}
+export function applySnowieAnimPrefix(board,owner,kind,command,type) {
+  if (command !== "set_anim_prefix" && command !== "remove_anim_prefix") return false;
+  if (!owner || (kind !== "plant" && kind !== "zombie")) return true;
+  const records = subsystem(board).prefixes ??= new WeakMap();
+  if (command === "set_anim_prefix") {
+    if (!records.has(owner)) {
+      const prefix = String(type ?? "");
+      records.set(owner,prefix);
+      owner._snowieAnimPrefix = prefix;
+    }
+  } else {
+    records.delete(owner);
+    delete owner._snowieAnimPrefix;
+  }
+  return true;
+}
 export function snowieActionGuards(board,owner,kind,args,at) {
-  if (!owner || !snowieActionStatePass(board,owner,args)) return false;
+  if (!owner) return false;
+  // Native evaluates Chance even if an earlier guard already failed.
+  const chancePass = snowieChancePass(board,args);
+  if (!chancePass || !snowieActionStatePass(board,owner,args)) return false;
   const gx = Math.floor((at.x - 200)/64), gy = Math.floor((at.y - 160)/76);
   const lt = (a,b)=>a<b, gt=(a,b)=>a>b, eq=(a,b)=>a===b;
   for (const [key,val,cmp,int] of [["PastXLocation",gx,lt,true],["BeforeXLocation",gx,gt,true],
@@ -145,6 +249,7 @@ export function snowieActionGuards(board,owner,kind,args,at) {
   // 0x3bcb0 reads the board's current sky-type STRING (+0x3c0), not
   // any present collectable entity; 0x403fc compares exact bytes.
   if (args.has("SkyCollectable") && args.get("SkyCollectable") !== (board.skyCollectableType ?? "sun")) return false;
+  if (args.has("OnWater") && snowieFlag(args,"OnWater") !== isTideRegionAtPoint(board,at.x,at.y,at.z)) return false;
   const disabled = Boolean(board._snowieSundropperDisabled);
   // Preserve the observed inverted comparison operands of 0x3bd70 / 0x3bdd0.
   // These are not English-label guesses. The disable command itself writes 1.
@@ -162,20 +267,12 @@ export function snowieActionGuards(board,owner,kind,args,at) {
     if (Array.isArray(exclude) && exclude.includes(id)) return false;
     if (!numericGuard(args,"HpBelow",Number(owner.hp||0),gt) || !numericGuard(args,"HpAbove",Number(owner.hp||0),lt)) return false;
     if (kind === "zombie") {
-      if (snowieFlag(args,"IfAlive") && zombieNativeDead(owner)) return false;
-      if (snowieFlag(args,"IfDead") && !zombieNativeDead(owner)) return false;
+      if (snowieFlag(args,"IfAlive")) {
+        if (zombieNativeDead(owner)) return false;
+      } else if (snowieFlag(args,"IfDead") && !zombieNativeDead(owner)) return false;
     }
     for (const c of Array.isArray(args.get("HasConditions")) ? args.get("HasConditions") : []) {
-      const neg = c.startsWith("!"), name = neg ? c.slice(1) : c;
-      let id = null;
-      for (let i=0; i<64; i++) if (board._h2_condName?.(i) === name) { id=i; break; }
-      // Only known tracker condition names can be evaluated; no fabricated
-      // always-true state for unresolved enum strings or absent trackers.
-      const tracker = owner.m_conditionTracker || (typeof owner.conditions?.hasCondition === "function" ? owner.conditions : null);
-      if (id === null && !tracker) return false;
-      const found = kind === "zombie" && id !== null && board._r4_hasZombieConditionEnum
-        ? board._r4_hasZombieConditionEnum(owner,id) : Boolean(tracker?.hasCondition?.(name) || (id !== null && tracker?.has?.(id)));
-      if (found === neg) return false;
+      if (!conditionGuard(board,owner,kind,c)) return false;
     }
   }
   return true;

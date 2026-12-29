@@ -301,8 +301,9 @@ export class PlantSapfling extends PlantFramework {
     if(targetZ) {
       const rect=b._getZombieCollisionRectBoard(targetZ);
       const ahead=targetZ.getPointAhead?.(normTof);
-      const deltaX=Number.isFinite(ahead?.x)&&Number.isFinite(targetZ.boardX)?ahead.x-targetZ.boardX:0;
-      const deltaY=Number.isFinite(ahead?.y)&&Number.isFinite(targetZ.boardY)?ahead.y-targetZ.boardY:0;
+      const originX=targetZ.posX??targetZ.boardX,originY=targetZ.posY??targetZ.boardY;
+      const deltaX=Number.isFinite(ahead?.x)&&Number.isFinite(originX)?ahead.x-originX:0;
+      const deltaY=Number.isFinite(ahead?.y)&&Number.isFinite(originY)?ahead.y-originY:0;
       targetBoardX=Math.trunc(rect.mX+deltaX)+Math.trunc(rect.mWidth/2)-aimLeftBu;
       if(targetBoardX<plantBoardX)targetBoardX=plantBoardX+32;
       targetBoardY=gridToBoardY(targetZ.visualRow??targetZ.row);

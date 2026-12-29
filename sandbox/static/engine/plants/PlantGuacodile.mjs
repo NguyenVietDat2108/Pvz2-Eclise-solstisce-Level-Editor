@@ -75,7 +75,6 @@ function cppStartGuacodileLaneRush(self, board) {
   if (cppIsPlantIncapacitatedOrRemoving(p) || cppIsPlantFoodActive(self, p)) {
     return 0;
   }
-  p.hp = Math.max(Number(p.hp || 300), 9999);
   if (typeof b._startPlantLaneRush === "function") {
     self._guacDispatchingRush = true;
     try {
@@ -319,7 +318,7 @@ export class PlantGuacodile extends PlantFramework {
     const p = cppResolvePlantEntity(this);
     const b = board || (p && p.m_board) || null;
     if (!p || !b) return 0;
-    if ((Number(damageFlags || 0) & 1) === 0 && !cppIsPlantIncapacitatedOrRemoving(p) && !cppIsPlantFoodActive(this, p)) {
+    if ((Number(damageFlags || 0) & (1<<8)) === 0 && !(Number(p._plantFlags28||0)&4) && !cppIsPlantIncapacitatedOrRemoving(p) && !cppIsPlantFoodActive(this, p)) {
       return cppStartGuacodileLaneRush(this, b);
     }
     return 0;

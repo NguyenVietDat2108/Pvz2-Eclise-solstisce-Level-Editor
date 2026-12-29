@@ -10,7 +10,7 @@ import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
 import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierColumnActionHandler.mjs";
 import { ZombossFreezingWindRowActionHandler } from "./ZombossFreezingWindRowActionHandler.mjs";
 import { decodePamEvent, ZOMBIE_SLOT } from "../core/CppCores.mjs";
-import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam } from "../core/SnowieActionEventSubsystem.mjs";
+import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, snowieClipName, applySnowieAnimPrefix } from "../core/SnowieActionEventSubsystem.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { spawnActionGridItem } from "../projectiles/ProjectilePipeline.mjs";
 const SNOWIE_PAM_COMMANDS = new Set([
@@ -18,6 +18,7 @@ const SNOWIE_PAM_COMMANDS = new Set([
   "spawn_collectable", "spawn_grid", "spawn_griditem", "add_state", "remove_state",
   "add_global_state", "remove_global_state", "set_invisible", "set_visible",
   "set_render_layer", "destroy", "die", "set_sky_collectable", "disable_sundropper", "enable_sundropper", "spawn_plant",
+  "apply_armor", "set_plantfood", "set_anim_prefix", "remove_anim_prefix", "spawn_creature",
 ]);
 let _installZombieActionRuntime_done = false;
 export function installZombieActionRuntime() {
@@ -1783,22 +1784,21 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombossEightiesFireSpeakerRayActionDefinition") {
-        // GridItemSpeakerZomboss::vfunc_72 (0xd9c228) -> vfunc_29 (0xd9c550) -> sub_d9cb10 (0xd9cb10):
-        // start 101f (3.3667s) "flash" telegraph on each live speaker before GridItem.js fires the 7f "blast" sonic wave
-        const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
-        this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE");
-        this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-        if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Zomboss_Eighties_SpeakerCabinet_Kick");
-        for (let gi = 0; gi < this.gridItems.length; gi++) {
-          const g = this.gridItems[gi];
-          const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
-          if (gm && gm.isSpeaker && (g._speakerFlashTimer || 0) <= 0 && (g._speakerBlastTimer || 0) <= 0) {
-            g._speakerFlashTimer = 101.0 / 30.0;
-            g._speakerFlashElapsed = 0;
-            g._speakerOwnerZombie = z;
-          }
+        // 0xd9c228: native Zomboss speaker only, enters state5 flash.
+        // Actual 101-frame PAM reaches STOP at frame100; sounds are authored
+        // on flash95 / blast0, never fired prematurely here.
+        const gridIdx=typeof this._h2_ensureGridIndex==="function"?this._h2_ensureGridIndex():null;
+        this._getPam("popanim","POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE");
+        this._getPam("popanim","POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
+        for(const g of this.gridItems) {
+          const gm=gridIdx?.byId.get(String(g.id||"").toLowerCase());
+          if(!(g.hp>0) || !(gm?.classChain?.includes("GridItemSpeakerZomboss")||gm?.gridClass==="GridItemSpeakerZomboss") ||
+            (g._speakerFlashTimer||0)>0 || (g._speakerBlastTimer||0)>0)continue;
+          g._speakerFlashTimer=100/30;g._speakerFlashElapsed=0;
+          g._speakerOwnerZombie=z;
+          g.playSpeakerStateAnimation?.(5,this);
         }
-        actState.cooldown = 8.5;
+        actState.cooldown=8.5;
         return true;
       }
 
@@ -1851,10 +1851,10 @@ export function installZombieActionRuntime() {
         return true;
       }
       if (oc === "ZombossRiftBeachDiveActionDefinition") {
-        z.row = Math.floor(Math.random() * ROWS);
-        z.visualRow = z.row;
-        actState.cooldown = 8.0;
-        return true;
+        // Package-only class: no reflected class/RTTI in either supplied
+        // native binary. Do not substitute a random instant row relocation.
+        (this._unsupportedNativeZombieActions ||= new Set()).add(oc);
+        return false;
       }
 
       if (actState.projDef) {
@@ -2113,9 +2113,10 @@ export function installZombieActionRuntime() {
     // play the label in the existing rig (one-shot or loop), without inventing
     // a smash state or adding an arbitrary tail to the authored stop frame.
     _w5c_startSnowiePamPlayback(z, clip, loop, onDone=null, actionHandler=null) {
+      clip = snowieClipName(z,clip);
       z._cppAnim = null; // the native caller replaces the rig's active animation/delegate
       const rig = z.ensureAnimRig?.();
-      if (rig?.playAnim) rig.playAnim(clip, loop ? "loop" : "once", 0, true);
+      if (rig?.playAnim) rig.playAnim(clip, loop ? "loop" : "once", 0, true, true);
       z._snowiePamPlayback = { clip, loop, time: 0, fired: new Set(), done: false, onDone, actionHandler };
     },
 
@@ -2227,6 +2228,51 @@ export function installZombieActionRuntime() {
       return false;
     },
 
+    // libSnowie 0x40f08 -> PVZ2 c3ee98 creates a new Armor from
+    // the reflected Type alias and appends its weak handle (+0x218),
+    // not a replacement of all existing armors.
+    _w5c_applySnowieArmor(z, type) {
+      if (!z || !type) return null;
+      const idx = this._h3_ensureZombieEngineIndex();
+      const source = this.catalog?.armorMap?.[type] || idx.localObjectsByAlias.get(type);
+      if (!source) return null;
+      const spec = this._h3_resolveZombieSpec(z.id);
+      if (!spec) return null;
+      const ar = this._h3_buildRuntimeArmors([type],spec).find(a => a.id === type);
+      if (!ar) return null;
+      (z.armors ??= []).push(ar);
+      z.armorLayers = [...new Set([...(z.armorLayers || []),...(ar.layers || [])])];
+      z.armorHp = z.armors.reduce((sum,a)=>sum+(!a.invincible&&!a.passdamage&&!a.broken?Math.max(0,a.hp):0),0);
+      z.maxArmorHp = z.armors.reduce((sum,a)=>sum+(!a.invincible&&!a.passdamage?Math.max(0,a.maxHp):0),0);
+      z.armorType = z.armors[0]?.type || "";
+      z.armorFlags = z.armors[0]?.flags || [];
+      return ar;
+    },
+
+    // 0x40f2c -> c4c35c(zombie,1); Value is not an enable/disable
+    // argument. The game's feature-5 gate is the PF unlock. Do not
+    // award a bean yet: the death/loot handler consumes condition27.
+    _w5c_setSnowiePlantFood(z) {
+      if (!z || !this._plantFoodUnlocked() || z.hasPf) return false;
+      z.hasPf = true;
+      const tracker = zombieConditions(this,z);
+      if (tracker) tracker.syncLegacyWrites();
+      else this._h3_writeActiveCondValue(z.activeConditions ??= {},this._h2_condName(27)||"hasplantfood",3.4028234663852886e38);
+      return true;
+    },
+
+    _w5c_spawnSnowieCreature(type, pos, offsetByGrid, team) {
+      // 0xaec4c/aaf94c creates from exact CreatureType; aed08 then
+      // writes world XYZ (aede4 replaces with grid position if requested).
+      const rec = (this.catalog?.creatureTypes || []).find(c => (c.obb?.objdata?.TypeName ?? c.id) === type);
+      if (!rec || !String(rec.obb?.objdata?.CreatureClass || rec.creatureClass || "").startsWith("Dinosaur")) return null;
+      const row = offsetByGrid ? pos.row : Math.floor((pos.y-160)/76);
+      const sx = LAWN_X+((offsetByGrid ? 232+pos.col*64 : pos.x)-200)*BOARD_TO_PX;
+      const d = this.spawnDino(type,row,{snowieSpawn:true,snowiePoint:{x:sx,y:offsetByGrid?222+pos.row*76:pos.y,z:offsetByGrid?0:pos.z}});
+      if (d) applySnowieSpawnTeam(d,team,"creature");
+      return d;
+    },
+
     _w5c_execEntityArmorActions(z, ar, triggerKind, curHpPct = 0) {
       if (!z || !ar || !Array.isArray(ar.entitiesToSpawn) || !ar.entitiesToSpawn.length) return;
       const wantLow = String(triggerKind || "").toLowerCase();
@@ -2255,7 +2301,7 @@ export function installZombieActionRuntime() {
         const pos = snowieActionPosition(at,argsMap);
         const parsedType = String(argsMap.get("Type") ?? "");
         const team = snowieSpawnTeam(z,"zombie",argsMap);
-        if (applySnowieActionState(this, z, aType, parsedType)) continue;
+        if (applySnowieActionState(this, z, aType, parsedType) || applySnowieAnimPrefix(this,z,"zombie",aType,parsedType)) continue;
         if (aType === "transform") {
           const tArgs = argsMap.get("TransformArgs");
           const destId = tArgs?.[0] === "Zombie" ? tArgs[1] : "";
@@ -2270,6 +2316,11 @@ export function installZombieActionRuntime() {
               nz.animClock = 0; nz.animOffset = -(this.animTime || 0);
               // 0x42798 copies both old max and current HP, even at zero.
               if (tArgs.includes("KeepHP")) { nz.hp=Number(z.hp); nz.maxHp=Number(z.maxHp); }
+              // 0x427a8..0x42898 constructs fresh armor entities from
+              // each old armor's property sheet; old damage is NOT copied.
+              if (tArgs.includes("KeepArmor")) for (const ar of z.armors || []) {
+                if (!ar.broken) this._w5c_applySnowieArmor(nz,ar.id);
+              }
               if (tArgs.includes("KeepConditions")) {
                 const tracker = zombieConditions(this,z);
                 if (tracker) {
@@ -2302,7 +2353,7 @@ export function installZombieActionRuntime() {
                   const pair=newPam.labels.filter(([i])=>i<=f).sort((a,b)=>b[0]-a[0])[0];
                   if(pair) {
                     const rig=nz.ensureAnimRig?.();
-                    rig?.playAnim?.(pair[1],"once",0,true);
+                    rig?.playAnim?.(pair[1],"once",0,true,true);
                     if(rig)rig.m_curTime=(f-pair[0])/Number(newPam.fps||30);
                   }
                 }
@@ -2344,6 +2395,12 @@ export function installZombieActionRuntime() {
             if(!npr.pamId&&!npr.renderImg)npr.noPeaFallback=true;
             this.projectiles.push(npr);
           }
+        } else if (aType === "spawn_creature" && parsedType) {
+          this._w5c_spawnSnowieCreature(parsedType,pos,offsetByGrid,team);
+        } else if (aType === "apply_armor") {
+          this._w5c_applySnowieArmor(z,parsedType);
+        } else if (aType === "set_plantfood") {
+          this._w5c_setSnowiePlantFood(z);
         } else if (aType === "spawn_collectable" && parsedType) {
           const q=offsetByGrid?{x:232+pos.col*64,y:222+pos.row*76,z:0}:pos;
           spawnLawnCollectable(this,parsedType,q);
@@ -2354,8 +2411,8 @@ export function installZombieActionRuntime() {
           this._damageZombie(z, z.hp, false, [], false, { damageFlags: ["fatal"] });
         } else if (aType === "set_render_layer") {
           // libSnowie sub_40c18: render-layer write after common guards.
-          const lv = parseInt(argsMap.get("Value"), 10);
-          if (!Number.isNaN(lv)) z._pamRenderLayer = lv;
+          const lv = parseInt(argsMap.get("Value"), 10) | 0;
+          z._pamRenderLayer = lv;
         } else if (aType === "set_invisible") {
           // libSnowie sub_40c18 (0x40c18) "set_invisible" -> sub_c4c80c (0xc4c80c)(zombie, 0): sets flag 0x40000 at +0x170,
           // the entity stops being a plant target; its PopAnim keeps drawing (1-0-1_changelog.txt: Pharaoh tornadoes are no

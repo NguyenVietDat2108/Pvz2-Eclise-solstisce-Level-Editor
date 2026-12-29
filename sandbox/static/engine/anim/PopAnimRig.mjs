@@ -4937,6 +4937,21 @@ export function installPopAnimRig() {
     return null;
   }
 
+  // Legacy animation selection uses a logical clip/clock instead of
+  // calling playAnim. Remap at the logical transition, not when merely
+  // setting/removing a prefix while an existing animation plays.
+  function observeSnowiePrefix(owner,pam,sel) {
+    if(!owner||!sel?.clip)return sel;
+    const prev=owner._snowieObservedPlayback;
+    if(!prev||prev.logical!==sel.clip||(!sel.forceLoop&&sel.t<prev.t)) {
+      const clip=owner._snowieAnimPrefix===undefined?sel.clip:owner._snowieAnimPrefix+sel.clip;
+      owner._snowieObservedPlayback={logical:sel.clip,clip,t:sel.t};
+      return {...sel,clip};
+    }
+    prev.t=sel.t;
+    return prev.clip===sel.clip?sel:{...sel,clip:prev.clip};
+  }
+
   function selectPlantClipAndTime(sim, p, pam) {
     if (!pam || !pam.clips) return { clip: "idle", t: 0 };
     const modeStr = (sim && sim.mode) || "battle";
@@ -4946,7 +4961,8 @@ export function installPopAnimRig() {
     const rawIdleClock = modeStr === "setup"
       ? (animTimeVal + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0))
       : (typeof p.animClock === "number" ? p.animClock : (animTimeVal * chillRate + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0)));
-    const sel = _selectPlantClipAndTimeInner(sim, p, pam, modeStr, rawIdleClock);
+    const rawSel = _selectPlantClipAndTimeInner(sim, p, pam, modeStr, rawIdleClock);
+    const sel = p?._snowiePlantPamPlayback ? rawSel : observeSnowiePrefix(p,pam,rawSel);
     if (modeStr === "battle" && p && (p.frostStage || 0) < 3) {
       const st = _getOrCreateEntityRigState(p);
       if (st) {
@@ -4982,6 +4998,8 @@ export function installPopAnimRig() {
   }
 
   function _selectPlantClipAndTimeInner(sim, p, pam, modeStr, idleT) {
+    const script=p?._snowiePlantPamPlayback;
+    if(script&&pam?.clips?.[script.clip])return{clip:script.clip,t:script.time,forceLoop:script.loop,forceOneShot:!script.loop};
     const rigInfo = getRigClassInfo(p, pam, "PlantAnimRig");
     const stateCtx = _buildPlantStateCtx(p, undefined, sim);
 
@@ -6528,6 +6546,7 @@ export function installPopAnimRig() {
     const walkDir = (z.hypnotized || z.walkingRight) ? 1.0 : -1.0;
     const isFlying = !!(z.flying || z.isSpawnedFlying);
     if (!zpam || !zpam.clips || isFlying) {
+      z._cppReach268 = 0;
       z._gsActive = false;
       z.x += walkDir * targetPxPerSec * dt;
       return;
@@ -6550,6 +6569,7 @@ export function installPopAnimRig() {
     const effScale = (pamScale || 0.78) * zScale;
 
     if (!gx || gx.length < 2) {
+      z._cppReach268 = 0;
       z._gsActive = false;
       z.x += walkDir * targetPxPerSec * dt;
       return;
@@ -6575,6 +6595,7 @@ export function installPopAnimRig() {
     const animRate = (targetPxPerSec * clipDur) / totalScreenDx;
 
     if (!z._gsActive || z.walkClipName !== picked.clip || typeof z.walkAnimTime !== "number") {
+      z._cppReach268 = 0;
       const firstSpawnSeed = !z._gsSeededOnce;
       z._gsSeededOnce = true;
       z._gsActive = true;
@@ -6590,6 +6611,13 @@ export function installPopAnimRig() {
     const nextSample = _sampleGroundXAt(gx, fps, z.walkAnimTime, loopFrames);
 
     const cycleDiff = nextSample.cycle - prevSample.cycle;
+    // Native rig callbacks 8dd258 / 1345a80 store the current-minus-
+    // prior named ground-swatch X, when the same animation advances without
+    // wrapping. v89 multiplies that cached board-space delta by -64.
+    if (cycleDiff===0) {
+      const viewportBoardToPx=(window.PvZ2ApkShared?.BOARD_TO_PX ?? cellW/64);
+      z._cppReach268=Math.fround((nextSample.val-prevSample.val)*effScale/viewportBoardToPx);
+    }
     const pamDelta = (nextSample.val - prevSample.val) + cycleDiff * totalPamDx;
     const sign = totalPamDx >= 0 ? 1.0 : -1.0;
     const movePx = Math.max(0, pamDelta * sign * effScale);
@@ -6677,7 +6705,7 @@ export function installPopAnimRig() {
       z._rigPlayOneShot = !isLoopAuth;
       return { clip: authClip, t: tAuth, forceLoop: isLoopAuth, forceOneShot: !isLoopAuth };
     }
-    const res = _selectZombieClipAndTimeInner(sim, z, zpam);
+    const res = observeSnowiePrefix(z,zpam,_selectZombieClipAndTimeInner(sim, z, zpam));
     if (z && res) {
       const isLoop = Boolean(res.forceLoop);
       const isOnce = Boolean(res.forceOneShot);

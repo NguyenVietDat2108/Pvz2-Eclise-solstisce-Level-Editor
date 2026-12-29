@@ -403,7 +403,9 @@ export class PlantExplodeOVine extends PlantWallnut {
     const p = cppResolveExplodeOVinePlant(this);
     const rawDmg = Math.max(0, Number(incomingDamage || 0));
     if (!board || !p || rawDmg <= 0) {
-      return { remainingDamage: 0, handledFatal: false };
+      // Native fbc76c -> fbc8d0 plays the shield-off clip and copies the
+      // adjusted DamageInfo back at fbc940, including any overflow.
+      return { remainingDamage: Math.max(0,rawDmg-curShield), handledFatal: false };
     }
     if (!this.canBeDamagedByZombies(board)) {
       p.hp = Math.max(1, Number(p.hp || 1));

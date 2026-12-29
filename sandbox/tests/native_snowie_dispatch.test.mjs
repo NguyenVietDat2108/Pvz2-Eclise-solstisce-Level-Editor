@@ -30,8 +30,8 @@ const { stepZombies } = await import("../static/engine/zombies/ZombiePipeline.mj
 const { ensureUpdateCaches } = await import("../static/engine/core/UpdateCaches.mjs");
 const { ZOMBIE_STATE } = await import("../static/engine/core/CppCores.mjs");
 const { LAWN_X,CELL_W } = globalThis.PvZ2ApkShared;
-const { parseSnowieActionArgs,snowieActionGuards } = await import("../static/engine/core/SnowieActionEventSubsystem.mjs");
-const { execSnowieProjectileActions } = await import("../static/engine/projectiles/ProjectilePipeline.mjs");
+const { parseSnowieActionArgs,snowieActionGuards,snowieConditionId } = await import("../static/engine/core/SnowieActionEventSubsystem.mjs");
+const { execSnowieProjectileActions,execSnowieActorAction } = await import("../static/engine/projectiles/ProjectilePipeline.mjs");
 const { PlantGroup,snowiePlantGroupMembers,applyPlantDamageInfo,flushNativePlantDamageDeaths } = await import("../static/engine/boardEntities/PlantGroup.mjs");
 const { stepSunAndCollectables } = await import("../static/engine/levelModules/EconomySystem.mjs");
 const { DamageFlags } = await import("../static/engine/core/CombatTypes.mjs");
@@ -93,5 +93,74 @@ for(const cpp of [false,true]){
    const group=PlantGroup.atCell(b,1,2);group.takeDamage({amount:12.5,flags:DamageFlags.MECH});assert.equal(armor.hp,87.5);assert.equal(main.hp,200);
    group.takeSplashDamage({amount:0,flags:DamageFlags.INSTANTLY_FATAL});assert.equal(armor.hp,0);assert.equal(main.hp,0);assert.equal(pf.hp,300);
    assert.equal(armor.lastDamageFlags,3);assert.equal(main.lastDamageFlags,3);flushNativePlantDamageDeaths(b);assert.deepEqual([...b.plants],[pf]);assert.equal(b._nativePlantRemovalEvents.length,2);
+ });
+}
+
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native Chance guard rejects exact modulo zero and does not consume a zero-divisor draw",()=>{
+   const b=board(cpp),z=b.spawnZombie("test_a",2,LAWN_X+CELL_W),at={x:264,y:374,z:0};
+   let calls=0,roll=12;b._snowieRandom31=()=>{calls++;return roll;};
+   const pass=s=>snowieActionGuards(b,z,"zombie",parseSnowieActionArgs(s),at);
+   assert.equal(pass("Chance:0"),true);assert.equal(calls,0);
+   assert.equal(pass("Chance:4"),false);assert.equal(calls,1);
+   roll=13;assert.equal(pass("Chance:4"),true);assert.equal(calls,2);
+   assert.equal(pass("Chance:4,Include[unrelated]"),false);assert.equal(calls,3);
+   assert.equal(pass("Chance:1"),false);
+ });
+ test(mode+": Snowie exact condition converters and point-water guard",()=>{
+   const b=board(cpp),z=b.spawnZombie("test_a",2,LAWN_X+CELL_W),at={x:264,y:374,z:0};
+   assert.equal(snowieConditionId("plant","squidified"),1);
+   assert.equal(snowieConditionId("zombie","freeze"),1);
+   assert.equal(snowieConditionId("plant","freeze"),26);
+   assert.equal(snowieConditionId("zombie","Freeze"),-1);
+   b._applyZombieCondition(z,1,3);
+   const pass=s=>snowieActionGuards(b,z,"zombie",parseSnowieActionArgs(s),at);
+   assert.equal(pass("HasConditions[freeze]"),true);
+   assert.equal(pass("HasConditions[Freeze]"),false);
+   assert.equal(pass("HasConditions[!freeze]"),false);
+   assert.ok(b._snowieInvalidConditionQueries.has("zombie:!freeze"));
+   const plant={...p("ice","main"),frostStage:2};
+   assert.equal(snowieActionGuards(b,plant,"plant",parseSnowieActionArgs("HasConditions[froststage2]"),at),true);
+   b.tideCol=1;assert.equal(pass("OnWater"),true);assert.equal(pass("!OnWater"),false);
+   b.tideCol=1.1;assert.equal(pass("OnWater"),false);assert.equal(pass("!OnWater"),true);
+ });
+ test(mode+": native armor command appends new armor and KeepArmor clones property sheets, not old damage",()=>{
+   const b=board(cpp),z=b.spawnZombie("test_a",2,LAWN_X+CELL_W);
+   b.catalog.armorMap={ArmorA:{id:"ArmorA",type:"Cone",objclass:"ArmorPropertySheet",flags:["helm","damageable"],hp:80,layers:["cone"]}};
+   b._w5c_dispatchSnowiePamCommand(z,"apply_armor","Type:ArmorA");
+   assert.equal(z.armors.length,1);assert.equal(z.armorHp,80);
+   z.armors[0].hp=10;z.armorHp=10;
+   b._w5c_dispatchSnowiePamCommand(z,"transform","TransformArgs[Zombie,test_b,KeepArmor]");
+   const zz=b.zombies.at(-1);assert.equal(zz.armors.length,1);
+   assert.equal(zz.armors[0].hp,80);assert.equal(zz.armorHp,80);
+   assert.notEqual(z.armors[0],zz.armors[0]);
+ });
+ test(mode+": set_plantfood ignores Value and obeys unlock, prefix is insert-once and remaps only a play request",()=>{
+   const b=board(cpp),z=b.spawnZombie("test_a",1,LAWN_X+CELL_W);
+   b._plantFoodUnlocked=()=>false;
+   b._w5c_dispatchSnowiePamCommand(z,"set_plantfood","Value:1");assert.equal(z.hasPf,false);
+   b._plantFoodUnlocked=()=>true;
+   b._w5c_dispatchSnowiePamCommand(z,"set_plantfood","Value:0");assert.equal(z.hasPf,true);
+   assert.ok(b._r4_hasZombieConditionEnum(z,27));
+   b._w5c_dispatchSnowiePamCommand(z,"set_anim_prefix","Type:first_");
+   b._w5c_dispatchSnowiePamCommand(z,"set_anim_prefix","Type:second_");
+   b._w5c_dispatchSnowiePamCommand(z,"play_anim","Type:walk");
+   assert.equal(z._snowiePamPlayback.clip,"first_walk");
+   b._w5c_dispatchSnowiePamCommand(z,"remove_anim_prefix","");
+   assert.equal(z._snowiePamPlayback.clip,"first_walk");
+   b._w5c_dispatchSnowiePamCommand(z,"loop_anim","Type:idle");
+   assert.equal(z._snowiePamPlayback.clip,"idle");
+ });
+ test(mode+": Plant transform copies only current HP with KeepHP and invalidates without a death/loss",()=>{
+   const b=board(cpp),plant={...p("spark","main",16),plantFramework:"PlantTumbleweed"};
+   b.plants=[plant];plant.hp=4;
+   assert.equal(execSnowieActorAction(b,plant,"plant","transform","TransformArgs[Zombie,test_b,KeepHP],Team:Zombie,Include[spark]"),true);
+   assert.equal(b.plants.length,0);const z=b.zombies.at(-1);assert.equal(z.hp,4);assert.equal(z.maxHp,4);
+   assert.equal(z.m_teamFlags,2);assert.equal(b._nativePlantRemovalEvents[0].countLoss,false);assert.equal(b._nativePlantRemovalEvents[0].graveyard,false);
+   const other={...p("plain","main"),plantFramework:"PlantTumbleweed"};b.plants=[other];
+   execSnowieActorAction(b,other,"plant","spawn_zombie","Type:test_a,Team:Zombie");
+   execSnowieActorAction(b,other,"plant","destroy","");
+   assert.equal(b.plants.length,0);assert.equal(b.zombies.at(-1).id,"test_a");assert.equal(b._nativePlantRemovalEvents.at(-1).countLoss,false);
  });
 }

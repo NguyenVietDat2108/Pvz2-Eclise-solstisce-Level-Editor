@@ -5,6 +5,7 @@
  * Binary VTable: 0x23bc640 (79 virtual slots)
  * Bound Solstice Entities: eightiesarcadecabinet, arcadecabinet_1, arcadecabinet_2, arcadecabinet_3, arcadecabinet_4, arcadecabinet_5
  */
+import { stepNativeArcadeCabinet,setNativeCabinetJam } from "./GridArcadeRuntime.mjs";
 import { GridItemJammable } from "./GridItemJammable.mjs";
 
 // libSnowie sub_9d540 (0x9d540) / sub_81b04 (0x81b04):
@@ -59,9 +60,7 @@ export class GridItemEightiesArcadeCabinet extends GridItemJammable {
     // 0x9cff10: calls GridItemBoardEntityConditionTarget::vfunc_29 (0x133e6f4) then sub_9cf7f8(this).
     // libSnowie sub_81b04 (0x81b04): zombie spawn replacement check.
     this.m_spawnType = resolveCabinetSpawnType(this, "eighties_8bit");
-    if (board && typeof board._r4_updateArcadeCabinet === "function") {
-      board._r4_updateArcadeCabinet(this);
-    }
+    if(board)stepNativeArcadeCabinet(board,this,this.props||{});
     return this.m_cabinetState;
   }
 
@@ -93,9 +92,7 @@ export class GridItemEightiesArcadeCabinet extends GridItemJammable {
   enableGridItemJamEffect(jam, board) {
     // 0x9cff34: calls GridItemJammable::vfunc_75 (0x1092bbc), transitions state 1/4 -> active jam state 2.
     super.enableGridItemJamEffect(jam, board);
-    if (this.m_cabinetState === 1 || this.m_cabinetState === 4) {
-      this.m_cabinetState = 2;
-    }
+    setNativeCabinetJam(this,true);
     return this.m_cabinetState;
   }
 
@@ -103,9 +100,7 @@ export class GridItemEightiesArcadeCabinet extends GridItemJammable {
   disableGridItemJamEffect(board) {
     // 0x9cff7c: calls GridItemJammable::vfunc_76 (0x1092bc8), if state in {2,3} transitions to state 4.
     super.disableGridItemJamEffect(board);
-    if ((this.m_cabinetState & ~1) === 2) {
-      this.m_cabinetState = 4;
-    }
+    setNativeCabinetJam(this,false);
     return this.m_cabinetState;
   }
 

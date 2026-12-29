@@ -6,6 +6,9 @@ import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { boardGroundType, BoardGroundType } from "../board/BoardTerrain.mjs";
+import { stepNativeArcadeCabinet } from "./GridArcadeRuntime.mjs";
+import { stepNativeTentSpawner } from "./GridItemTent.mjs";
+import { stepZombossSpeakerFlash } from "./GridSpeakerRuntime.mjs";
 import { startSliderTileAnimation, stepSliderTileAnimation, nativeSliderTargets, nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
@@ -1217,6 +1220,8 @@ export function installGridItemRuntime() {
       }
       if (gm.isOctoTarget || gm.isSauceTarget) this._installPlantTarget(item);
       this.gridItems.push(item);
+      if (gm.isArcadeCabinet && this.mode==="battle") stepNativeArcadeCabinet(this,item,mergedItemProps,0);
+
 
       if (gm.isGoldTile && Number(mergedItemProps.SunGrantedOnFirstPlant || 0) > 0) {
         const alreadyHasPlant = this.plants && this.plants.some((p) => p && p.col === col && p.row === row && p.instantFuse <= 0);
@@ -1932,48 +1937,12 @@ export function installGridItemRuntime() {
             g._speakerBlastTimer = Math.max(0, g._speakerBlastTimer - dt);
           }
         }
-        // GridItemSpeakerZomboss::vfunc_72 (0xd9c228) & vfunc_71 (0xd9cb10): 101f (3.367s) "flash" telegraph -> "blast" (7f) + sonic ray
-        if ((g._speakerFlashTimer || 0) > 0) {
-          g._speakerFlashElapsed = (g._speakerFlashElapsed || 0) + dt;
-          g._speakerFlashTimer = Math.max(0, g._speakerFlashTimer - dt);
-          if (g._speakerFlashTimer <= 0 && g.hp > 0) {
-            g._speakerBlastTimer = 7.0 / 30.0;
-            const sonicDmg = Math.max(400, Number(gProps.SonicDamageAmount || 25) * 40);
-            const sxSpk = LAWN_X + (g.col + 0.25) * CELL_W;
-            const sySpk = LAWN_Y + (g.row + (62.0 - 20.0) / 76.0) * CELL_H;
-            this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE");
-            this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-            this.projectiles.push({
-              x: sxSpk, startX: sxSpk, y: sySpk, startY: sySpk, zHeight: 0, dzDt: 0,
-              row: g.row,
-              vx: -450.0 * BOARD_TO_PX,
-              vy: 0,
-              dmg: sonicDmg,
-              splash: 0,
-              bounces: 0,
-              pierce: true,
-              lob: false,
-              enemyShot: true,
-              eightiesSonicWave: true,
-              speakerRay: true,
-              authoredLeft: true,
-              pamAnchor: [201.0, 194.0],
-              pamAnchorInPamUnits: true,
-              ownerZombie: g._speakerOwnerZombie || null,
-              noPeaFallback: true,
-              conds: [],
-              pamId: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE",
-              clipName: "animation",
-              renderImg: "",
-              impactPam: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT",
-              impactClip: "animation",
-              scale: 1.0,
-              age: 0,
-              rot: 0,
-              spin: 0,
-              hitSet: new Set(),
-            });
-          }
+        // Native speaker slot29 state lifecycle, flash command and exact
+        // delegate STOP callback. Blast state4 independently scans two cells.
+        if(gm?.isSpeaker&&g.hp>0) {
+          g.updateObject?.(this,dt);
+          if((g._speakerFlashTimer||0)>0)stepZombossSpeakerFlash(this,g,gProps,dt);
+          if(g.m_speakerState===4&&(g._speakerBlastTimer||0)<=0)g.playSpeakerStateAnimation?.(2,this);
         }
         if (g._noPushTimer > 0) {
           g._noPushTimer = Math.max(0, g._noPushTimer - dt);
@@ -1998,86 +1967,12 @@ export function installGridItemRuntime() {
           stepSliderTileAnimation(this,g);
         }
 
-        // 3. GridItemEightiesArcadeCabinet zombie spawning + post-spawn push lock
-        if (gm && gm.isArcadeCabinet && !g.sliding) {
-          // GridItemEightiesArcadeCabinet::vfunc_61 (0x9ced3c): cabinet spawns only while matching jam is active or an Arcade pusher is alive
-          const reqJam = String(gProps.JamStyle || "");
-          const curJam = String(this.activeJam || "");
-          const hasActiveJam = Boolean(curJam && curJam !== "none" && curJam !== "jam_none");
-          const jamAllows = (!reqJam && hasActiveJam) || (hasActiveJam
-            ? (curJam === reqJam || curJam === "jam_all")
-            : (Array.isArray(this.zombies) && this.zombies.some((z) => z && z.hp > 0 && z.isArcade)));
-          g._arcadeActive = Boolean(jamAllows);
-          // GridItemEightiesArcadeCabinet::vfunc_78 (0x9cffc0): returns 0 while the GridItem column (+0x120, x = col*64 + 200)
-          // is > 8, so a cabinet still off the right lawn edge (vfunc_49 spawn cols 10+) does not spawn zombies yet
-          const cabinetOnLawn = Number(g.col) <= 8;
-          if (jamAllows && cabinetOnLawn) {
-            if (typeof g._cabinetSpawnRem !== "number") {
-              g._cabinetSpawnRem = this._r4_sampleGridRange(gProps.InitialPause, 3.5);
-            }
-            g._cabinetSpawnRem -= dt;
-            if (g._cabinetSpawnRem <= 0) {
-              g._cabinetSpawnRem = Math.max(1.5, this._r4_sampleGridRange(gProps.TimeBetweenSpawns, 5.5));
-              const zName = this._r4_pickWeightedGridZombie(gProps.ZombieTypesToSpawn);
-              if (zName && this.zombieMap && this.zombieMap.has(zName.toLowerCase())) {
-                const offPx = Number(gProps.ZombieSpawnPointOffset ?? -50) * BOARD_TO_PX;
-                const sx = clamp(cx + offPx, LAWN_X + 18, LAWN_X + COLS * CELL_W + 24);
-                const sz = this.spawnZombie(zName, g.row, sx, false);
-                if (sz) sz.riseTimer = 0.35;
-                this._playSfx("Play_Zomb_Eighties_8Bit_Spawn"); // sub_9cfaf8 (0x9cfaf8)
-                g._noPushTimer = Math.max(0, Number(gProps.TimeAfterZombieCreationWhereCabinetDoesNotMove ?? 2.0));
-                // GRIDITEMPROPS.json GridItemEightiesArcadeCabinet TimeAfterZombieCreationWhereCabinetDoesNotMove: the cabinet
-                // stays where it is; its pusher waits behind it instead of walking through
-                g._spawnLockTimer = g._noPushTimer;
-              }
-            }
-          }
-        }
+        // Native GridItemEightiesArcadeCabinet state machine sub_9cf7f8.
+        if(gm?.isArcadeCabinet) stepNativeArcadeCabinet(this,g,gProps);
 
-        // 4. GridItemTent / GridItemImpPorterTentProps periodic tent zombie spawns & spawner protection
-        if (gm && (gm.isTent || this._h2_gridHasExact(gm.classChain || [], "GridItemTent") || gm.propsClass === "GridItemImpPorterTentProps")) {
-          if (typeof g._tentSpawnRem !== "number") {
-            g._tentSpawnRem = this._r4_sampleGridRange(gProps.TimeBetweenSpawns, 9.5);
-          }
-          g._tentSpawnRem -= dt;
-          const maxTentSpawns = Number(gProps.ZombiesToSpawn || gProps.MaxSpawnedZombies || 0);
-          if (g._tentSpawnRem <= 0 && (maxTentSpawns <= 0 || (g._tentSpawnedCount || 0) < maxTentSpawns)) {
-            g._tentSpawnRem = Math.max(3.0, this._r4_sampleGridRange(gProps.TimeBetweenSpawns, 9.5));
-            let zName = this._r4_pickWeightedGridZombie(gProps.ZombieTypesToSpawn);
-            if (!zName && typeof this._h3_pickZombieByCppClass === "function") {
-              zName = this._h3_pickZombieByCppClass("ZombieLostCityBasic");
-            }
-            if (zName && this.zombieMap && this.zombieMap.has(zName.toLowerCase())) {
-              const offPx = Number(gProps.ZombieSpawnPointOffset ?? -80) * BOARD_TO_PX;
-              const sz = this.spawnZombie(zName, g.row, clamp(cx + offPx, LAWN_X + 18, LAWN_X + COLS * CELL_W - 10), false);
-              if (sz) {
-                // GridItemTent (0xba7c00 -> sub_b97010): ZombieLostCityBasic enters ZS_LCB_Tent (sub_b9711c)
-                // for the full 41-frame (41/30 s = 1.367 s) "tent" clip until onTentPlayed (0xb97368).
-                const szPam = this._getPam("zombie", sz.id);
-                if (typeof sz.cppEnterTentSpawn === "function" && (!szPam || (szPam.clips && szPam.clips.tent))) {
-                  sz.cppEnterTentSpawn(this, szPam);
-                  if (!Array.isArray(g._activeTentSpawns)) g._activeTentSpawns = [];
-                  g._activeTentSpawns.push(sz);
-                } else if (szPam && szPam.clips && szPam.clips.tent) {
-                  const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-                  sz._tentExitTimer =
-                    api && typeof api.getClipDuration === "function"
-                      ? api.getClipDuration(szPam, "tent", 41.0 / 30.0)
-                      : 41.0 / 30.0;
-                  sz._tentExitElapsed = 0;
-                } else {
-                  sz.riseTimer = 0.25;
-                }
-                g._tentSpawnedCount = (g._tentSpawnedCount || 0) + 1;
-              }
-            }
-          }
-          if (Array.isArray(g._activeTentSpawns) && g._activeTentSpawns.length > 0) {
-            g._activeTentSpawns = g._activeTentSpawns.filter(
-              (tz) => tz && typeof tz.cppStepTentSpawn === "function" && tz.cppStepTentSpawn(this)
-            );
-          }
-        }
+        // Native Tent slot29 uses an absolute deadline advanced from its
+        // previous value; its first delay is randomized over [0, sampled interval].
+        if(gm?.isTent) stepNativeTentSpawner(g,this,gProps);
 
         // 5. GridItemProjectileTrap
         if (gm && gm.isProjectileTrap) this._r4_stepProjectileTrap(g, gm, gProps, dt);

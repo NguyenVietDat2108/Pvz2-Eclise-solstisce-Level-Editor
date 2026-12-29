@@ -6,6 +6,9 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { nativePamStopSpan } from "../gridItems/GridTriggerTileRuntime.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
 function cppResolveSproutPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -32,88 +35,72 @@ function cppResolveSproutProps(board, p, prof = null, tierProps = null) {
 }
 
 function cppLoadSproutPlantWeights(self, tierProps) {
-  // sub_e68afc (0xe68afc): copies SproutProps::PlantWeights (+456) column weight buckets into m_plantWeights (ptr_20..ptr_28)
-  const raw = tierProps && Array.isArray(tierProps.PlantWeights) ? tierProps.PlantWeights : [];
-  self.m_plantWeights = raw.map((colBucket) => {
-    if (Array.isArray(colBucket)) {
-      return colBucket.map((entry) => ({
-        PlantTypeName: entry && entry.PlantTypeName ? String(entry.PlantTypeName) : "",
-        Weight: Math.max(0, Number((entry && entry.Weight) ?? 0)),
-      }));
-    }
-    if (colBucket && typeof colBucket === "object" && colBucket.PlantTypeName) {
-      return [{
-        PlantTypeName: String(colBucket.PlantTypeName),
-        Weight: Math.max(1, Number(colBucket.Weight ?? 1)),
-      }];
-    }
-    return [];
-  });
+  // e68afc and e68db0 own nested vectors; keep signed int weights unchanged.
+  const raw=Array.isArray(self.m_plant?._nativeSproutWeights)?self.m_plant._nativeSproutWeights:tierProps?.PlantWeights;
+  self.m_plantWeights=Array.isArray(raw)?structuredClone(raw):[];
   return self.m_plantWeights;
 }
-
-function cppPickWeightedSproutPlant(self, p, tierProps) {
-  // 0xe69470 -> sub_68a56c: selects target PlantTypeName from column-indexed weighted list
-  const weights = (Array.isArray(self.m_plantWeights) && self.m_plantWeights.length)
-    ? self.m_plantWeights
-    : cppLoadSproutPlantWeights(self, tierProps);
-  if (!weights.length) return "";
-  const colIdx = Math.min(Math.max(0, Math.round(Number((p && p.col) ?? 0))), weights.length - 1);
-  const bucket = weights[colIdx];
-  if (!Array.isArray(bucket) || !bucket.length) return "";
-
-  let totalWeight = 0.0;
-  for (let i = 0; i < bucket.length; i++) {
-    const w = Number(bucket[i] && bucket[i].Weight);
-    if (w > 0) totalWeight += w;
-  }
-  if (totalWeight <= 0) {
-    return (bucket[0] && bucket[0].PlantTypeName) ? String(bucket[0].PlantTypeName) : "";
-  }
-  // MT19937 uniform [0, totalWeight) weighted germination roll in sub_68a56c / 0xe69470 ({Min: 0, Max: totalWeight})
-  let roll = Math.random() * totalWeight;
-  for (let i = 0; i < bucket.length; i++) {
-    const entry = bucket[i];
-    const w = Number(entry && entry.Weight);
-    if (w <= 0) continue;
-    roll -= w;
-    if (roll <= 0) {
-      return entry.PlantTypeName ? String(entry.PlantTypeName) : "";
-    }
-  }
-  const last = bucket[bucket.length - 1];
-  return (last && last.PlantTypeName) ? String(last.PlantTypeName) : "";
+// Plant draw 1275488..1275564: normalize f32 elapsed from stored end
+// minus duration, clamp and curve enum2 -> 7ca658 (u*u).
+export function nativeSproutScale(board,p) {
+  const f=Math.fround,end=p._nativeSproutScalingEndTime,dur=p._nativeSproutScalingDuration;
+  if(!Number.isFinite(end)||!Number.isFinite(dur)||dur<=0)return 1;
+  const now=f(board.time??0),u=f(f(now-f(end-dur))/dur);
+  if(now>=end){delete p._nativeSproutScalingEndTime;return 1;}
+  return u<=0?0:u>=1?1:f(u*u);
 }
 
-function cppGetSproutTransitionDuration(board, p) {
-  const pam = board && p && typeof board._getPam === "function" ? board._getPam("plant", p.id) : null;
-  const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-  if (pam && pam.clips && pam.clips.transition) {
-    if (rig && typeof rig.getClipDuration === "function") {
-      return rig.getClipDuration(pam, "transition", 17.0 / 30.0);
-    }
-    return 17.0 / 30.0;
+export function setNativeSproutWeights(p,weights) {
+  p._nativeSproutWeights=structuredClone(Array.isArray(weights)?weights:[]);
+  if(p.m_framework) p.m_framework.m_plantWeights=structuredClone(p._nativeSproutWeights);
+}
+export function pickNativeSproutType(board,p,weights) {
+  // e68f78 indexes exactly plant+bc column; e69050 inserts strings/weights
+  // into 5c8888 (merges duplicate keys), e690a8 uses 5c8bd0 global int RNG.
+  const bucket=weights?.[p.col];
+  if(!Array.isArray(bucket))return "";
+  const entries=new Map();
+  for(const e of bucket) {
+    const name=String(e?.PlantTypeName??"");
+    entries.set(name,((entries.get(name)??0)+(Number(e?.Weight??0)|0))|0);
   }
-  return 0.0;
+  const total=[...entries.values()].reduce((sum,w)=>(sum+w)|0,0);
+  if(total<=0)return ""; // invalid/empty native distribution
+  const roll=nativeIntRange(board,0,total-1);let sum=0;
+  for(const [name,w] of entries)if(roll<(sum=(sum+w)|0))return name;
+  return "";
+}
+function cppGetSproutTransitionDuration(board,p){
+  const pam=board?._getPam?.("plant",p.id);
+  const start=pam?.labels?.find(([,name])=>name==="transition")?.[0];
+  // 0xe693f8 requests authored clip/finish callback. Never substitute a
+  // made-up duration when a custom asset or metadata is unavailable.
+  if(Number.isInteger(start)&&pam?.stopFrames?.some(f=>f>=start))return nativePamStopSpan(pam,"transition");
+  // Actual supplied stock PlantTypes sprout uses this PAM; verified
+  // main fps30, label transition110, STOP126 (16 frame intervals).
+  const popAnim=board?.plantMap?.get(String(p.id).toLowerCase())?.obb?.type?.objdata?.PopAnim;
+  if(String(popAnim??"").toUpperCase()==="POPANIM_ZEN_GARDEN_PLANT_ANIMATIONS_SPROUT")return 16/30;
+  return null;
 }
 
 function cppCompleteSproutGermination(self, board, p, tierProps) {
   // 0xe69470: transition completion callback — spawns weighted target plant (sub_9bb46c) and removes sprout
   if (!board || !p || !Array.isArray(board.plants)) return 0;
-  const spawnType = p._sproutSpawnType || cppPickWeightedSproutPlant(self, p, tierProps);
+  const spawnType = pickNativeSproutType(board,p,self.m_plantWeights);
   const sCol = p.col;
   const sRow = p.row;
   const sTier = p.tier || 1;
-  const pIdx = board.plants.indexOf(p);
-  p._notALoss = true; // germinates
-  if (pIdx !== -1) {
-    board.plants.splice(pIdx, 1);
-  }
+  removePlantDirect(board,p,{countLoss:false,graveyard:false});
   if (spawnType && board.plantMap && board.plantMap.has(String(spawnType).toLowerCase()) && typeof board.spawnPlant === "function") {
     const prevSup = board._suppressNextPlantingFx;
     board._suppressNextPlantingFx = true;
     try {
-      board.spawnPlant(spawnType, sCol, sRow, sTier, false, false, false, false, false);
+      const before=new Set(board.plants);
+      if(board.spawnPlant(spawnType,sCol,sRow,sTier,false,false,false,false,false)) {
+        const next=board.plants.find(q=>!before.has(q)&&q.col===sCol&&q.row===sRow);
+        // e696d8 calls 1271aa4(.5): actor scaling duration and end time.
+        if(next){next._nativeSproutScalingDuration=.5;next._nativeSproutScalingEndTime=Math.fround(Math.fround(board.time)+.5);}
+      }
     } finally {
       board._suppressNextPlantingFx = prevSup;
     }
@@ -200,45 +187,26 @@ export class PlantSprout extends PlantFramework {
     this._lastStepBoardTime = curT;
 
     const { tierProps } = cppResolveSproutProps(board, p, null, pProps);
-    const hpVal = Number(tierProps.Hitpoints ?? p.maxHp ?? p.hp ?? 1);
-    const germSec = Number(tierProps.TimeToGerminate ?? 0.0);
-    if (germSec <= 0 || hpVal >= 100000) {
-      return 0;
+    const germSec = Math.fround(Number(tierProps.TimeToGerminate??0));
+    if(this.i32_18===10) {
+      const deadline=Math.fround(Math.fround(this.f32_10)+germSec);
+      p.sproutGermTimer=Math.max(0,deadline-Math.fround(curT));
+      if(Math.fround(curT)>deadline) {this.i32_18=11;p.sproutGermTimer=0;}
+      return 1; // e69320 exits; starts state11 on the following update
     }
-
-    const stepDt = Math.max(0.0, Number(dt || 0));
-    if (this.i32_18 === 10) {
-      this.m_germinateElapsed += stepDt;
-      p.sproutGermTimer = Math.max(0.0, germSec - this.m_germinateElapsed);
-      if (curT > this.f32_10 + germSec || this.m_germinateElapsed >= germSec) {
-        p.sproutGermTimer = 0.0;
-        this.i32_18 = 11;
-      }
-    }
-
-    if (this.i32_18 === 11) {
-      if (this.u8_14 === 0) {
-        this.u8_14 = 1;
-        p._sproutSpawnType = cppPickWeightedSproutPlant(this, p, tierProps);
-        const transDur = cppGetSproutTransitionDuration(board, p);
-        if (transDur > 0) {
-          this.m_transitionDur = transDur;
-          p._sproutTransitionElapsed = 0.0;
-          p._ccSkipBlendOnce = true;
-          p.invulnerable = true;
-          return 1;
-        }
-        cppCompleteSproutGermination(this, board, p, tierProps);
+    if(this.i32_18===11) {
+      if(!this.u8_14) {
+        this.u8_14=1;p._sproutTransitionElapsed=0;p._ccSkipBlendOnce=true;
+        this.m_transitionDur=cppGetSproutTransitionDuration(board,p);
+        this._sproutClipStartTime=curT;
         return 1;
       }
-      if (typeof p._sproutTransitionElapsed === "number") {
-        p._sproutTransitionElapsed += stepDt;
-        const targetDur = this.m_transitionDur > 0 ? this.m_transitionDur : cppGetSproutTransitionDuration(board, p);
-        if (p._sproutTransitionElapsed + 1e-6 >= Math.max(15.0 / 30.0, targetDur)) {
-          cppCompleteSproutGermination(this, board, p, tierProps);
-        }
+      if(this.m_transitionDur===null)this.m_transitionDur=cppGetSproutTransitionDuration(board,p);
+      p._sproutTransitionElapsed=Math.max(0,curT-this._sproutClipStartTime);
+      if(this.m_transitionDur!==null&&p._sproutTransitionElapsed>=this.m_transitionDur) {
+        cppCompleteSproutGermination(this,board,p,tierProps);
+        this.i32_18=12;
       }
-      return 1;
     }
     return 1;
   }

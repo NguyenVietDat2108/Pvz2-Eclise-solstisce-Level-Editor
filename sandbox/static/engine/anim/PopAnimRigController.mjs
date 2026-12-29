@@ -1,3 +1,4 @@
+import { selectNativeZombieDeathVariant } from "./NativeRigVariants.mjs";
 /**
  * PopAnimRigController.mjs
  * Authentic ES6 implementation of libPVZ2.so PopAnimRig, PlantAnimRig, ZombieAnimRig,
@@ -251,6 +252,8 @@ export function selectPlantClipAndTime(plant, pamDoc) {
 
 export function selectZombieDeathClip(zombie, pamDoc) {
   if (!pamDoc || !pamDoc.clips) return null;
+  const nativeDie=selectNativeZombieDeathVariant(zombie?.m_board,zombie,pamDoc);
+  if(nativeDie)return nativeDie.clip;
   const rigClass = zombie && (zombie.animRigClass || (zombie.catalogRecord && zombie.catalogRecord.animRigClass));
   const slot63 = rigClass ? collectRigSlotLiterals(ZOMBIE_ANIM_RIG_DESCRIPTORS, rigClass, 63) : [];
   const slot37 = rigClass ? collectRigSlotLiterals(ZOMBIE_ANIM_RIG_DESCRIPTORS, rigClass, 37) : [];

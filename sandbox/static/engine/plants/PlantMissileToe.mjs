@@ -9,6 +9,7 @@ import { PlantFramework } from "./PlantFramework.mjs";
 import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { boardToColumn,boardToRow,gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
 import { Zombie } from "../zombies/Zombie.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 
 const MISSILETOE_STATE_ARMED = 1;
 const MISSILETOE_STATE_AIMING = 10;
@@ -16,6 +17,27 @@ const MISSILETOE_STATE_FIRING = 11;
 const MISSILETOE_STATE_PLANTFOOD = 12;
 const MISSILETOE_STATE_RELOADING = 13;
 const MISSILETOE_STATE_RELOAD_END = 14;
+
+/** MissileToeLauncherSubSystem f3ba9c..f3bcd8. The queued action
+ * owns the property reference; launch does not depend on plant survival.
+ * f3bc90 spawns the reflected sheet at exact cell center+offset and
+ * f3bca4 sets Plant team 1. f3bd40 replaces existing condition durations
+ * (0 chill, 1 freeze), never adds a new condition. */
+export function spawnNativeMissileToeStrike(board,p,col,row,props,action=p?.actions?.[0],spec=action?.projSpec??p?.projectileSpec){
+  if(!action||!spec)return null;
+  const f=Math.fround,t=props.TargetOffset??{},so=action.SpawnOffset??{};
+  const alias=action._projAlias??board._h2_parseRtidAlias?.(String(action.Projectile??""))??spec.projAlias;
+  const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(f(gridToBoardX(col)+Number(so.x??0))+Number(t.x??0)),y:f(gridToBoardY(row)+Number(t.y??0)),z:f(-Number(so.y??0))},p,{
+    spec,team:1,amount:Number(action.Damage||0)!==0?Math.trunc(Number(action.Damage)):undefined,splash:Number(action.SplashDamage||0)!==0?Math.trunc(Number(action.SplashDamage)):undefined,
+  });
+  if(!pr)return null;
+  const chill=board._h2_condName?.(0)||"chill",freeze=board._h2_condName?.(1)||"freeze";
+  for(const cs of pr.condSpecs||[]){
+    const token=String(cs.cond??""),dur=token===chill?Number(props.ChillDuration??10):token===freeze?Number(props.FreezeDuration??0):null;
+    if(dur!==null)Object.assign(cs,{min:dur,max:dur,minDur:dur,maxDur:dur,dur});
+  }
+  return pr;
+}
 
 function cppGetMissileToePlant(self) {
   return (self && (self.m_plant || self.plant)) || null;

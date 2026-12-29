@@ -572,7 +572,7 @@ if (typeof queueMicrotask === "function") {
     if (typeof bp._h3_stepZombieActions === "function") {
       const origActions = bp._h3_stepZombieActions;
       bp._h3_stepZombieActions = function (z, ...rest) {
-        if (isEightiesMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21) {
+        if (isEightiesMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21 && !z._b06ActiveHandler) {
           return false;
         }
         return origActions.call(this, z, ...rest);

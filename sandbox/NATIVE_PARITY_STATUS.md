@@ -845,3 +845,200 @@ headless smoke returned clean, and `git diff --check` was clean. The
 root blend test exercises the live Board renderer with a synthetic
 replacement leaf. No original game archive, binary or extracted asset
 is included in the change.
+
+## Super-mega native pass after PR #31
+
+Base master `059bf7153a154f86eba25b569ae87c4f63b20922` is the exact merge
+of PR #31 head `0ecb3283b59c22637185d96121e98fb3e8f30d91`; GitHub compare
+showed one merge commit and no differing files. All previous user setup
+fixes are retained. This pass closes multiple large outstanding branches,
+not a series of isolated PRs.
+
+### Wave actions, Sprout and spawn lanes
+
+- SproutPlantingWaveAction v13 0x1324100 initializes remaining count, start
+  FLT_MAX and done=false; v7 0x13233c4 subscribes input/advice; manual
+  pointer handler 0x1323588 translates click to board cell, supports
+  shovel refund of recorded planted cell, creates literal sprout at
+  0x1323afc and copies reflected nested PlantWeights via 0x68a56c ->
+  0xe68db0. First accepted placement records stamp at 0x1323aa4 and
+  resumes Board state 2->3 (0xaabff4/0xaa4824); prior to it no combat/wave
+  progression. v14 0x13241d8 uses strict > first stamp+WaveDuration,
+  regardless of unused count, and ends shovel availability. No automatic
+  random planting or fake timeout before the first click.
+- PlantSprout germination v36 strictly exceeds authored germinate
+  deadline, starts transition, then weighted global integer
+  0xe69470->0xe68f28->0x5c8bd0 at actual STOP chooses nested column
+  weights (duplicates merged); new plant draw scale 0xe696d8->0x1271aa4,
+  0x1275488, curve2 0x7ca658 uses u² during .5s. Actual supplied
+  SproutDefault HP1, germinate3s, nine columns; actual 30fps PAM
+  transition frame110->STOP126 (16/30s), idle/water STOP49/109,
+  no commands. Custom missing clip metadata waits rather than using
+  invented duration. Zero scale remains zero.
+- Jittered base 0x5dfd5c..0x5dfee0 gives PF to first eligible
+  CanSpawnPlantFood in authored spawn order, not shuffled candidates.
+  DynamicPlantfood at 0x5e0dc8 uses actual feature-difficulty index,
+  explicit zero overrides fixed value, disabled fallback999.
+  0x5e0e70 passes same runtime MT to Board 0xaaf0a8->0x14a3ed8: native
+  lane selection uses f32 reciprocity/age weights, legacy float with
+  provided stream or global native float; explicit/previous row no draw,
+  all-zero comparisons fall through last row.
+
+### Specialized plants and projectiles
+
+- HomingThistle normal indexed projectile allocation before weak target
+  re-resolution; expired target passes NULL instead of skipping authored
+  event; shared 0x12738f0->0x1273d28 v34 per-frame reset. PF v40 path
+  from #31 remains intact.
+- MissileToe launcher 0xf3bc90 uses actual indexed sheet, native team1,
+  SpawnOffset/TargetOffset, integer action damage/radius overrides (not
+  extra condition scale), 0xf3bd40 replaces existing chill/freeze depths.
+  Native ground collision replaces fake skyStrike curve.
+- AppleMortar PF 0xf31524->0x7c7224 query0x285, current actor XYZ,
+  grid col>=plant.col, indexed launch then native H+U(0,H), T+U(0,.15T)
+  and flag12. Normal 0xf30d58 v90/v58 predicted target and forward clamp
+  only if forecast behind source; normal H/T .1 variance. Projectile
+  v41 0xf2fb90 and v49 0xf2fcc8 apply condition2 from indexed sheet on
+  direct AND splash, but exclude ZombieZombossMech RTTI 0xadcdfc.
+- StickybombRice 0xfcee70/0xfcf214/0xfcf4c0 indexed allocation,
+  native H/T variances in correct order; PF H1/T.15, current actor XYZ,
+  v20(2,0) includes targetable grids without a col gate. 0xfcf484/
+  0xfcf65c snapshot four bomb props into projectile; later source PF/mint
+  state cannot change existing shot. StickybombBomb 0xfccfe4 only
+  Zombie impact creates bomb, ground/grid do not. 0xfcbb78 one actor per
+  zombie, maximum three stacks; later adds damage but preserves first
+  deadline, radius and propagation multiplier. 0xfcd448 condition61
+  FLT_MAX, removed 0xfcc300 on detonation. 0xfcc048 strict now>deadline
+  (mech immediate deadline); 0xfcc4b8 native circle sqrt(raw radius)*64,
+  no row gate, ash_death 0x800, base + base*chainStage*propagation.
+  0xfcc898 native U(.18,.22) shortens chained bomb deadline, propagation
+  up to stage5; no immediate recursive explosion. Deferred runner
+  supports this absolute native deadline, not arbitrary frame delay.
+
+### Native targeting, condition masks, toss and water
+
+- Plant v41 0x1274a44 denies PF+128, relocation+148, dead+28bit2,
+  condition6/20, +129 pass-through then framework v60. PlantGroup
+  0x1337b04->0x1337b78 outer-first weak traversal: at first ineligible
+  member stop unless that member +129 is set; no arbitrary any-member
+  scan. Known flag producers FishHook 0xd5310c->0x13392c4,
+  Stunion actual fire 0xe78b1c and GhostPepper fade state16.
+  Separate v61 Snowie0x827d0 uses suspended condition cache rather than
+  generic invulnerable/PF predicate; height table 0x1279690 v80 maps
+  enum0..3 to 16/32/64/128 (ground/low/normal/tall). Squid/sauce and
+  Hunter target group 0x1338ae8 incl max height, condition6/20; native base
+  ranged 0xc41584/0xc41904 and SpawnAction0x1491bc0.
+- Boombox pulses 0xb2b664->0x1271688 / 0xb2b8bc condition10,
+  f32 .5 and 1/6 periodic steps, native immunity and strict condition
+  expiry; removed duplicate geometry pulse and generic stun cancellation.
+  RomanImp 0xbe04b0->0x13399f8/0x1279f10 uses v104 for all members,
+  primary condition15/group23 via 0x133753c. Native tracker owns expiry
+  rather than guessed independent timers.
+- Snorkel v32 0xacea94 uses quadratic mode3 ease 2u-u² signed rig offset
+  through 0x10b0454 then condition tracker +90 visual scale 0x67a3dc,
+  not speed. Reflected LevelDefinition+0x78
+  FlickPowerupRightEdgeOffset participates in native toss edge 0x6a0ba4
+  (not guessed stage geometry). Toss crossing cleanup0x6a05a4/0x6a05b0
+  removes condition2 and 11 + native flags; non-Imp fallback not assigned
+  an invented Imp landing animation. Superfan v206 source-position
+  gate, condition14/44 visual scaling verified.
+- PrimalPeashooterProjectile v41/49 0xe1c608/0xe1c6fc uses one native
+  RNG draw before zombie RTTI (including non-Zombie impact), controlled
+  bit10, v97 capability, exact owner resistance and native trajectory;
+  stun applies independently, not fake coupled chance. Native v49
+  splash path dispatches the same specialized behavior.
+
+### Zomboss action state machines
+
+- Lost City DropZombie: stage HP-loss linear budget 0xbb47f0..bb4854
+  interpolates SpawnZombieWavePointRange, spends on eligible reflected
+  types using native local MT seeded epoch seconds (0xaa3184(1)->
+  0x1557d34), region/cell libc rand 0xbb41ac/0xbb41c0, row retry
+  0xbb5798. Pop back actual budget queue at 0xbb54e0, X=216+64col,
+  Y=222+76row. Independent child fall native 0xbb5174..bb518c:
+  height trunc((child.y-child.z)-(146+76*floor(owner.y row))),
+  duration=height/DropSpeed, Z curve2; first spawn deadline starts at
+  action state entry, one completion/update by authored cooldown.
+  0xbb5940 selects zombie_drop->loop->end by queue emptiness;
+  PF wave ordinal/threshold 0xbb4508/0xbb5200/0xbb530c/0xbb58a4
+  and CanSpawnPlantFood respected.
+- Eighties DropSpeaker 0xb3d9dc weighted category then cell pick via
+  0xb3e570/0xb3e6d4/0xb3e838, terrain1, delayed normal speaker creation
+  0xb3f230->0xaa230c. Actual 80S_SPEAKER PAM sound f5, hit_ground f8,
+  STOP f21; native 0xd9b928->0x1336b30 hit_ground removes target
+  PlantGroup flags2^36, not arbitrary shake.
+- Eighties FireSpeakerRay 0xb3fe40 global native int[0,4] fixed col6,
+  resolves exact GridItemSpeakerZomboss or removes PlantGroup flags1
+  then checked-spawns speaker_zomboss. 0xd9c21c queues its flag, not all
+  speakers; start0xb3ff50 marks action done. State0->2 at 1s,
+  queued flash next step; real projectile0xd9cd38..d9cd6c owner=NULL,
+  XYZ authored offsets, team3, native base 16 draws.
+
+### PopAnim native variant modes, weighted idles and actual transitions
+
+- 0x9e13b8 counts base, name2, name3... up to first missing numeric
+  suffix, not name1 or arbitrary aliases. 0x9dc0d8 initial mode table,
+  0x9de50c repeat table: 0=same, 1=sequence, 2=uniform int random,
+  3=uniform excluding previous (singleton/no unnecessary draw),
+  4=0x9e1d24/0x9e2024 discrete distribution with two tempered words
+  canonical double (low then high, *2^-64) and strict upper_bound.
+  Actual verified ZombieAnimRig base v32/v35 mode3 idle/eat transitions
+  in simulation rather than canvas calls.
+- Base PlantAnimRig v33 0x5c5b08->0x5c5c48 uses weighted reflected
+  IdleAnimationWeights (0x5c86b4 in-order std::map, 0x5c8bd0) or
+  contiguous suffix mode3 when empty. Removed renderer forced rare
+  clip and fake weight sorting. Native class tables:
+  Bonkchoy 0xe2e25c 10/5/20 excl prior; Chomper 0xedb2f8 49/47/3/1;
+  Citron 0xe4b69c 10; EMPea 0xe4ce20 10/2; Imitater 0xec4dfc 10/1;
+  MagnifyingGrass 0xe55804 15/3/5; Toadstool 0xefe9d0 65/35;
+  WasabiWhip 0xf2e1a0 vector35/35/1 via 0x5fabd4/0x5fb0a4.
+  Spring Bean 0xeb2a24..ab4 sets rig state1, v33 0xeb41ec uses
+  10/5 excluding previous via 0xe2e5bc (two names alternate with no
+  extra draw). Gumnut base reflected weights; Stallia 0xe87284 plays
+  initial idle direct, 0xe87484 sets first-idle flag then mode3.
+  Actual STOP callback schedules next selection; no fixed two-second
+  timer or forced idle rare variant. Explicit native label plays extend
+  through intervening labels to the actual STOP frame and events.
+- ElectricBlueberry 0xf0b2e8 stage pools [2,4,3,3] all weight1 and
+  Caulipower 0xf491a4 exact idleN_1 use PlantAnimRig+250 completed
+  animation count, incremented at 0x5c7744 on STOP, via v45 0x5c6aac.
+  No invented stage progression based on cooldown percentage.
+- ZombieAnimRig base v37 0x8dcd1c calls v66 then native PlayBlend .5s,
+  delay0 and mode2; actual v66 base true 0x5dba20, ImpPorter false
+  0xc0c788 direct mode3. TutorialBirthday v63 0x12e4424 has actual
+  f32 5% die_fart selection before suffix draw (replaces deterministic
+  pseudo-seed from screen X). The chosen death is shared by default/CPP
+  and stored once. Base walk/eat/idle direct Play slots (0x8dc460,
+  0x8dca58, 0x8dc27c) no fabricated crossfade. Death blend freezes
+  sim-tracked authored root source (walk/rest clock) and advances by
+  time since terminal entry, avoiding stale previous render at 8x.
+  Other untraced specialized transition durations still use compatibility
+  path, and source observation without tracked clock/PAM is not asserted
+  exact. Real compiled death duration selects actual STOP.
+
+### Remaining evidence gaps after this pass
+
+Non-jitter Storm/Hamster/Beach PF and full native feature difficulty
+service mapping; Sprout advice HUD count/bar (gameplay ported);
+normal AppleMortar/Stickybomb target scoring edge filters; MissileToe
+reload/reticle timing, nonnative bomb fallback visuals and weak lifecycle;
+other Snorkel/class v32 overrides and nonstock Cannon class-specific
+v206 landing, only traced compatibility on those cases; unknown +129
+flag producers, ranged query exact entity ordering and unported v104
+overrides, Boombox/Roman animation timing. LostCity reward stack
++548->child m_loot+428 initialization and native pointer ordering;
+LevelMutator 0x60c4b4 list/category selection (caller0xc626bc) and seed
+chooser 0x642614 still unported. Remaining custom rig PlayBlend arguments,
+untracked animation callbacks, missing custom PAM, and exact global
+PRNG ordering across asynchronous asset initialization are not claimed
+faithful. No fabricated mechanics to fill these gaps.
+
+### Super-mega integration verification
+
+Full combined run: **754/754 JavaScript tests passed**, 49 additional
+regressions vs 705 at #31; **2/2 Python compiler tests passed**, both default
+and CPP headless smoke returned clean. `git diff --check` clean after
+removal of two trailing blank lines. All actor and wave test data are
+synthetic harnesses; original game packages/PAMs were used privately only
+to verify authored properties and labels. No archive, game asset or
+native binary included.

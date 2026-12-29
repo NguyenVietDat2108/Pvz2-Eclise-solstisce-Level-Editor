@@ -1,3 +1,4 @@
+import { stepNativeGumnutIdle, stepNativeStalliaIdle } from "../anim/NativeWeightedRigIdle.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 import { tickNativePlantConditions, nativePlantLaunchInterval, nativePlantResampleLaunch, finishNativePlantFood, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 import { selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
@@ -94,15 +95,14 @@ export function stepPlants(sim, dt, caches) {
   for (let i = sim.plants.length - 1; i >= 0; i--) {
     const p = sim.plants[i];
     if (!p) continue;
+    // Plant update 12738f0 -> 1273d28 dispatches v34 once per frame;
+    // HomingThistle ee06a0 clears its transient target lock (not per shot).
+    if (p.frameworkChain?.[0]==="PlantHomingThistle") p.m_framework?.onPlantStateReset?.();
     const nativeConditions = tickNativePlantConditions(sim,p);
     if (rowWide.length) aimAtRowWideBlocks(sim, rowWide, p);
     p.biteFlashTimer = Math.max(0, (p.biteFlashTimer || 0) - dt);
     p.eatFlashTimer = Math.max(0, (p.eatFlashTimer || 0) - dt);
     p.flashCooldown = Math.max(0, (p.flashCooldown || 0) - dt);
-    if ((p._romanNetRem || 0) > 0) {
-      p._romanNetRem = Math.max(0, p._romanNetRem - dt);
-      p._romanNetElapsed = (p._romanNetElapsed || 0) + dt;
-    }
     // Plant::UpdateRelocation (0x1271da8 & 0x1272ca8): interpolate worldX, sin(t*PI) Z-arc, and 4*PI off-board spin; suppress plant firing (sub_127897c @ 0x127897c) until landing
     if (p._relocation) {
       const rel = p._relocation;
@@ -160,16 +160,6 @@ export function stepPlants(sim, dt, caches) {
       p._meleeFlipHoldTimer = Math.max(0, p._meleeFlipHoldTimer - dt);
       if (p._meleeFlipHoldTimer <= 0 && (p.attackAnimTimer || 0) <= 0 && (p.pendingShotTimer == null || p.pendingShotTimer < 0)) {
         p._meleeFlipX = 1;
-      }
-    }
-    if (p._boomboxStunTimer && p._boomboxStunTimer > 0) {
-      if (p._boomboxOwner && (p._boomboxOwner.hp <= 0 || !sim.zombies.includes(p._boomboxOwner))) {
-        p.stunTimer = Math.max(0, (p.stunTimer || 0) - p._boomboxStunTimer);
-        p._boomboxStunTimer = 0;
-        p._boomboxOwner = null;
-      } else {
-        p._boomboxStunTimer = Math.max(0, p._boomboxStunTimer - dt);
-        if (p._boomboxStunTimer <= 0) p._boomboxOwner = null;
       }
     }
     if (p.stunTimer && p.stunTimer > 0) {
@@ -2098,18 +2088,7 @@ export function stepPlants(sim, dt, caches) {
         }
         continue;
       } else {
-        if (!p._stalliaIdleClip) {
-          const stIdles = ["idle", "idle2", "idle3", "idle4"];
-          p._stalliaIdleClip = stIdles[Math.floor(Math.random() * stIdles.length)];
-          p._stalliaIdleElapsed = 0;
-        } else {
-          p._stalliaIdleElapsed = (p._stalliaIdleElapsed || 0) + dt * chillRate;
-          if (p._stalliaIdleElapsed >= 2.0) {
-            p._stalliaIdleElapsed -= 2.0;
-            const stIdles = ["idle", "idle2", "idle3", "idle4"];
-            p._stalliaIdleClip = stIdles[Math.floor(Math.random() * stIdles.length)];
-          }
-        }
+        stepNativeStalliaIdle(sim,p,sim._getPam?.("plant",p.id),dt*chillRate);
         const posXSt = p.worldX != null ? sim._screenToBoardX(p.worldX) : (232.0 + Number(p.col || 0) * 64.0);
         const posYSt = 222.0 + Number(p.row || 0) * 76.0;
         const actSt = (p.actions && p.actions[0]) || {};
@@ -2235,18 +2214,6 @@ export function stepPlants(sim, dt, caches) {
         mWidth: Number(rGm.mWidth ?? 110) | 0,
         mHeight: Number(rGm.mHeight ?? 60) | 0,
       };
-      const pickWeightedGumIdle = () => {
-        const wObj = pProps.IdleAnimationWeights || { idle: 10, idle2: 9, idle3: 1 };
-        const entries = Object.entries(wObj).filter(([, w]) => Number(w) > 0);
-        if (!entries.length) return "idle";
-        const tot = entries.reduce((acc, [, w]) => acc + Number(w), 0);
-        let roll = Math.random() * tot;
-        for (let ei = 0; ei < entries.length; ei++) {
-          roll -= Number(entries[ei][1]);
-          if (roll <= 0) return entries[ei][0];
-        }
-        return entries[0][0];
-      };
       if (p._gumnutTriggered) {
         p._gumnutElapsed = (p._gumnutElapsed || 0) + stepDtGm;
         p._gumnutRem -= stepDtGm;
@@ -2293,19 +2260,7 @@ export function stepPlants(sim, dt, caches) {
         }
         continue;
       } else {
-        if (!p._gumnutIdleClip) {
-          p._gumnutIdleClip = pickWeightedGumIdle();
-          p._gumnutIdleElapsed = 0;
-        } else {
-          const idleDurGm = (rigGm && pamGm && rigGm.getClipDuration)
-            ? rigGm.getClipDuration(pamGm, p._gumnutIdleClip, 1.3333)
-            : 1.3333;
-          p._gumnutIdleElapsed = (p._gumnutIdleElapsed || 0) + stepDtGm;
-          if (p._gumnutIdleElapsed >= idleDurGm) {
-            p._gumnutIdleElapsed -= idleDurGm;
-            p._gumnutIdleClip = pickWeightedGumIdle();
-          }
-        }
+        stepNativeGumnutIdle(sim,p,pamGm,pProps,stepDtGm);
         const candsNow = sim.zombies.filter((z) => {
           if (!z || z.hp <= 0 || z.hypnotized || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown) return false;
           if (z.flying || z.isSpawnedFlying || z.isGumObstacle || z.isStatueObstacle || (z.gumHp || 0) > 0 || z.row !== p.row) return false;

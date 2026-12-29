@@ -1,3 +1,4 @@
+import { awaitingNativeSproutPlacement, stepNativeSproutWaves } from "../levelModules/SproutWaveRuntime.mjs";
 /**
  * stepBoard.mjs
  * Board Frame Orchestrator — Deterministic per-frame board tick orchestrating all 12 subsystems in exact libPVZ2 frame order.
@@ -10,6 +11,7 @@ import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
 import { stepNativeWeightedIdleRigs } from "../anim/NativeWeightedRigIdle.mjs";
+import { stepNativeZombieRestVariants } from "../anim/NativeRigVariants.mjs";
 import { stepSunBeanSubsystem } from "../plants/PlantSunBean.mjs";
 import { flushNativePlantDamageDeaths, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
@@ -33,9 +35,15 @@ import { stepLevelScoring } from "../levelModules/LevelScoring.mjs";
 
 export function stepBoard(sim, dt) {
   if (sim.outcome) return;
+  if(awaitingNativeSproutPlacement(sim)) {
+    // Board state0/2 waits for first accepted sprout before starting combat.
+    if(sim.bannerTimer>0)sim.bannerTimer=Math.max(0,sim.bannerTimer-dt);
+    return;
+  }
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
   const caches = ensureUpdateCaches(sim);
   sim.time += dt;
+  stepNativeSproutWaves(sim);
   if (sim.autoFillPf && sim._plantFoodUnlocked()) sim.plantFood = Math.max(sim.plantFood || 0, sim.maxPlantFood || 0);
   if (Array.isArray(sim.projectiles)) {
     for (let pi = 0; pi < sim.projectiles.length; pi++) {
@@ -123,7 +131,7 @@ export function stepBoard(sim, dt) {
   if (sim.outcome) return;
 
   // 4. Wave progression & end-of-level victory bag
-  if (stepWaveProgression(sim, dt, caches) || sim.outcome) {
+  if (stepWaveProgression(sim, dt, caches) || sim.outcome || awaitingNativeSproutPlacement(sim)) {
     return;
   }
 
@@ -312,6 +320,7 @@ export function stepBoard(sim, dt) {
   if (sim.outcome) return;
   stepZombies(sim, dt, ch, caches);
   if (sim.outcome) return;
+  stepNativeZombieRestVariants(sim);
   stepSunBeanSubsystem(sim, dt);
   if (sim.outcome) return;
   stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ);

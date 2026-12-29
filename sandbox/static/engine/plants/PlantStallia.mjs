@@ -1,3 +1,4 @@
+import { stepNativeStalliaIdle } from "../anim/NativeWeightedRigIdle.mjs";
 // PlantStallia.mjs
 // Pure ES6 implementation of libPVZ2.so PlantStallia.
 // RTTI Inheritance: PlantStallia -> PlantFramework -> Sexy::RtObject
@@ -43,12 +44,6 @@ function cppResolveStalliaProfileAndProps(board, p, tierProps) {
     props = prof.tierProps;
   }
   return { prof, props: props || {} };
-}
-
-function cppPickRandomStalliaIdleClip() {
-  // Per PlantAnimRig_Stallia slot 33 (0xe87284) -> sub_9dbce4 (0x9dbce4): weighted random idle..idle4 variant selection
-  const idx = Math.floor(Math.random() * STALLIA_IDLE_CLIPS.length);
-  return STALLIA_IDLE_CLIPS[idx] || "idle";
 }
 
 function cppIsZombieInstance(entity) {
@@ -229,7 +224,7 @@ export class PlantStallia extends PlantFramework {
       p._stalliaFired = false;
       p.renderSortOffset = this.getRenderSortOffset();
       if (!p._stalliaIdleClip) {
-        p._stalliaIdleClip = cppPickRandomStalliaIdleClip();
+        p._stalliaIdleClip = "idle";
         p._stalliaIdleElapsed = 0;
       }
     }
@@ -275,16 +270,7 @@ export class PlantStallia extends PlantFramework {
     }
 
     if (p.m_state === 4) {
-      if (!p._stalliaIdleClip) {
-        p._stalliaIdleClip = cppPickRandomStalliaIdleClip();
-        p._stalliaIdleElapsed = 0;
-      } else {
-        p._stalliaIdleElapsed = (p._stalliaIdleElapsed || 0) + stepDt;
-        if (p._stalliaIdleElapsed >= 2.0) {
-          p._stalliaIdleElapsed -= 2.0;
-          p._stalliaIdleClip = cppPickRandomStalliaIdleClip();
-        }
-      }
+      stepNativeStalliaIdle(board,p,board._getPam?.("plant",p.id),stepDt);
 
       if ((p.frostStage || 0) >= 3) {
         return true;

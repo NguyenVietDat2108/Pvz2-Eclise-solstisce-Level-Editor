@@ -1,3 +1,4 @@
+import { nativeSproutScale } from "../plants/PlantSprout.mjs";
 import { getBoardRigClock } from "./BoardOutcome.mjs";
 import { nativeSharkRenderTime } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
@@ -24,6 +25,7 @@ import { isOnRewardBag } from "../collectables/RewardBag.mjs";
 import { getWarpInLook } from "../zombies/ConditionsSystem.mjs";
 import { PamClipEvaluator } from "../pam/PamClipEvaluator.mjs";
 import { applyNativeRootBlend } from "../pam/NativeRootBlend.mjs";
+import { nativeRigTimelineClip } from "../anim/NativeRigVariants.mjs";
 import { ensureClipTimelineMeta, resolveClipLoose } from "../pam/PamClipTimeline.mjs";
 import {
   drawPlacedProtectorShield,
@@ -1185,7 +1187,7 @@ export function installBoardRender() {
       if (!entity || !pam || !pam.clips || typeof this._playSfx !== "function") return;
       const rigApi = window.SolsticeAnimRig;
       const actualKey = (rigApi && rigApi._findActualClipKey ? rigApi._findActualClipKey(pam, clipName) : null) || clipName;
-      const cMeta = pam.clips[actualKey];
+      const cMeta = entity._rigNativeWorkArea?nativeRigTimelineClip(pam,pam.clips[actualKey]):pam.clips[actualKey];
       const cycleSfx = Boolean(entity.soundOnIdle || entity.soundOnWalk);
       if (!cMeta || (!cycleSfx && !(Array.isArray(cMeta.events) && cMeta.events.length))) return;
       const fps = Math.max(1, Number(cMeta.fps || pam.fps || 30));
@@ -1302,7 +1304,7 @@ export function installBoardRender() {
       let matchedFrom = null;
       let blendW = 1.0;
       let sourceRoots = null;
-      if (blendState && blendState.weight < 0.999) {
+      if (blendState && blendState.weight < (targetPoses.nativeRoots ? 1 : 0.999)) {
         // Sexy::PopAnim::PlayBlend (0x15454e4): use the exact frozen last-rendered pose snapshot
         // directly (falls back to evaluating fromClip only if no prior frame was rendered).
         const fromPoses = (Array.isArray(blendState.blendSrcPoses) && (blendState.blendSrcPoses.length > 0 || blendState.blendSrcPoses.nativeRoots))
@@ -1355,6 +1357,9 @@ export function installBoardRender() {
       const ancX = resolvedAnc[0];
       const ancY = resolvedAnc[1];
       // squashY scales the height only, about the anchor; the parts are placed with setTransform, so an outer ctx.scale is lost
+      // Native sprout scale begins exactly at zero, unlike the generic
+      // unspecified-scale fallback below. Render no geometry for that tick.
+      if(scaleMul===0&&_blendEntity?._nativeSproutScalingEndTime!=null)return true;
       const syFull = PAM_SCALE * (scaleMul || 1.0);
       const sx = syFull * (scaleXMul || 1.0);
       const sy = syFull * squashY;
@@ -3232,7 +3237,7 @@ export function installBoardRender() {
                                           ? Math.max(0, Number(g._spawnerOpeningElapsed || 0))
                                           : (wrapLoopT !== null ? wrapLoopT : (this.animTime + ((typeof g.animOffset === "number" && Number.isFinite(g.animOffset)) ? g.animOffset : 0))))))))));
             const gRowBlend = (dyingGrid || nativeGridPose?.oneShot || lilyIdle || (!nativeGridPose&&isIntroClip) || isActionPulseClip || isStaticOneShotGrave)
-              ? { _isOneShotSplat: true, _noRigBlend: true }
+              ? { _isOneShotSplat: true, _noRigBlend: true, _rigNativeWorkArea:Boolean(lilyIdle) }
               : { _forceLoopClip: true };
             const isOctoGrid = Boolean(meta && meta.isOctoTarget);
             const isSauceGrid = Boolean(meta && meta.isSauceTarget);
@@ -3972,6 +3977,7 @@ export function installBoardRender() {
             ctx.clip();
           }
           let pDrawScale = (isGbPlant ? 1.18 : 1.0) * ((nativeConditions?.has(28)||nativeConditions?.has(29)) ? nativeConditions.scaleFactor : Number(p.baseScale||1.0));
+          pDrawScale *= nativeSproutScale(this,p);
           if ((p._emergeScaleDur || 0) > 0 && (p._emergeScaleElapsed || 0) < p._emergeScaleDur) {
             const uEm = clamp((p._emergeScaleElapsed || 0) / p._emergeScaleDur, 0, 1);
             // Smooth overshoot pop-in (0.20 -> 1.12 -> 1.00) for newly spawned cross Lily Pads
@@ -4038,13 +4044,15 @@ export function installBoardRender() {
             }
             this._drawPamRig(ctx, shPamEarly, "animation", deferredSheepSmokeElapsed, shPivotXEarly, shPivotYEarly, (CELL_H / 152.0) / PAM_SCALE, 1.0, shFilterEarly, (CELL_W / 64.0) / (CELL_H / 76.0), shCenterAncEarly, 0, null, { _isOneShotSplat: true, _noRigBlend: true });
           }
-          if (!isBackVineOnly && !p.hideArtOffscreen && (p._romanNetRem || 0) > 0) {
+          const netTracker=plantConditionTracker(this,p);
+          if (!isBackVineOnly && !p.hideArtOffscreen && netTracker?.has(15)) {
             const netPam = this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
             if (netPam) {
               const netFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, netPam) : null;
-              const netEl = Number(p._romanNetElapsed || 0);
-              const netClip = netEl < 0.30 ? "start" : ((p._romanNetRem || 0) < 0.30 ? "end" : "idle");
-              const netT = netClip === "start" ? netEl : (netClip === "end" ? Math.max(0, 0.30 - (p._romanNetRem || 0)) : Math.max(0, netEl - 0.30));
+              const record=netTracker.records[15];
+              const netEl=Math.max(0,netTracker.now-record.startTime),netRem=Math.max(0,record.endTime-netTracker.now);
+              const netClip = netEl < 0.30 ? "start" : (netRem < 0.30 ? "end" : "idle");
+              const netT = netClip === "start" ? netEl : (netClip === "end" ? Math.max(0, 0.30 - netRem) : Math.max(0, netEl - 0.30));
               this._drawPamRig(ctx, netPam, netClip, netT, footX, drawPlantY + 6, 0.96, drawPlantAlpha, netFilter, 1.0, null, 0, null, { _forceLoopClip: netClip === "idle", _noRigBlend: true });
             }
           }
@@ -4305,7 +4313,7 @@ export function installBoardRender() {
             }
           }
 
-          if (this.mode === "battle" && !isBackVineOnly && (p._boomboxStunTimer || 0) > 0 && (p.stunTimer || 0) > 0) {
+          if (this.mode === "battle" && !isBackVineOnly && plantConditionTracker(this,p)?.has(10)) {
             const lovePam = this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_BOOMBOX_POWER_OF_LOVE");
             if (lovePam) {
               const loveFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, lovePam) : null;

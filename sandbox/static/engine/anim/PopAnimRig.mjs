@@ -1,4 +1,5 @@
-import { nativeLilyPadPose, nativeCoconutPose } from "./NativeWeightedRigIdle.mjs";
+import { nativeLilyPadPose, nativeCoconutPose, nativeConfiguredPlantIdlePose, nativeCyclingPlantIdlePose } from "./NativeWeightedRigIdle.mjs";
+import { selectNativeZombieDeathVariant, nativeRigTransition, nativeZombieRestVariantPose, nativeRigStopSeconds } from "./NativeRigVariants.mjs";
 /* ============================================================================
  * PopAnimRig Runtime Support (solstice-engine-data/1 + solstice-pam/2)
  * Consumes window.APK_COMPILED_RIGS (rigs.classes, slotRoles, commandDispatch)
@@ -4761,6 +4762,16 @@ export function installPopAnimRig() {
     }
     const slot = _getOrCreatePamBlendSlot(entity, pam);
     if (!slot) return null;
+    const exactDeath=entity._nativeDeathVariant;
+    if(entity._isDyingZombie&&exactDeath?.pam===pam&&exactDeath.clip===clipName&&exactDeath.blend>0&&exactDeath.sourceRoots){
+      const t=Math.max(0,Number(entity.elapsed)||0);
+      if(t<exactDeath.blend){
+        const snapshot=[]; snapshot.nativeRoots=exactDeath.sourceRoots;
+        return {blendSrcPoses:snapshot,fromClip:exactDeath.sourceClip,fromElapsed:exactDeath.sourceElapsed,
+          fromPlayLoop:true,fromPlayOneShot:false,weight:Math.fround(t/exactDeath.blend)};
+      }
+      return null;
+    }
 
     if (entity._ccSkipBlendOnce) {
       entity._ccSkipBlendOnce = false;
@@ -4874,7 +4885,8 @@ export function installPopAnimRig() {
             (isImpRecoverOut && isImpRecoverNext && (outSpanF <= 1 || outElapsed * outFps >= outSpanF - 1.5))
           )
         );
-        if (isContigFlashCut || isDirectImpTosserPlayCut) {
+        const nativePolicy=nativeRigTransition(entity,pam,curClip);
+        if (nativePolicy ? nativePolicy.duration===0 : (isContigFlashCut || isDirectImpTosserPlayCut)) {
           slot.fromClip = "";
           slot.blendSrcPoses = null;
           slot.mBlendTicksTotal = 0;
@@ -4897,7 +4909,7 @@ export function installPopAnimRig() {
             entity._isDyingZombie ||
             /(?:^|[_\s])(?:die\d*|death\d*|chair_crash)(?:$|[_\s])/.test(curLow)
           );
-          const blendTotal = isStaticFlyToLandSquash
+          const blendTotal = nativePolicy ? nativePolicy.duration : isStaticFlyToLandSquash
             ? 0.05
             : (isDieTarget
                 ? Math.min(0.16, Math.max(0.10, curDur * 0.22))
@@ -4905,14 +4917,15 @@ export function installPopAnimRig() {
           slot.mBlendTicksTotal = blendTotal;
           slot.mBlendDelay = 0.0;
           // Advance first tick immediately like Sexy::PopAnim::UpdateF (0x7491d0)
-          slot.mBlendTicksCur = Math.min(blendTotal, stepDt);
+          slot.mBlendTicksCur = Math.min(blendTotal, nativePolicy&&entity._isDyingZombie?Math.max(0,Number(entity.elapsed)||0):stepDt);
         }
       } else if (slot.mBlendTicksTotal > 0) {
         // Sexy::PopAnim::UpdateF (0x7491d0): decrement mBlendDelay (+0x78) then increment mBlendTicksCur (+0x74)
         if (slot.mBlendDelay > 0) {
           slot.mBlendDelay = Math.max(0.0, slot.mBlendDelay - stepDt);
         } else {
-          slot.mBlendTicksCur = Math.min(slot.mBlendTicksTotal, slot.mBlendTicksCur + stepDt);
+          const explicit=nativeRigTransition(entity,pam,curClip);
+          slot.mBlendTicksCur = Math.min(slot.mBlendTicksTotal, explicit?.duration>0&&entity._isDyingZombie?Math.max(0,Number(entity.elapsed)||0):slot.mBlendTicksCur + stepDt);
         }
       }
       slot.lastClip = curClip;
@@ -4973,6 +4986,10 @@ export function installPopAnimRig() {
       : (typeof p.animClock === "number" ? p.animClock : (animTimeVal * chillRate + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0)));
     const rawSel = _selectPlantClipAndTimeInner(sim, p, pam, modeStr, rawIdleClock);
     const sel = p?._snowiePlantPamPlayback ? rawSel : observeSnowiePrefix(p,pam,rawSel);
+    if(p){
+      if(sel.nativeWorkArea){p._rigNativeWorkArea=true;p._rigPlayOneShot=true;p._rigPlayLoop=false;}
+      else if(p._rigNativeWorkArea){p._rigNativeWorkArea=false;p._rigPlayOneShot=false;p._rigPlayLoop=false;}
+    }
     if (modeStr === "battle" && p && (p.frostStage || 0) < 3) {
       const st = _getOrCreateEntityRigState(p);
       if (st) {
@@ -4989,7 +5006,7 @@ export function installPopAnimRig() {
             st.idleAnchorClock = rawIdleClock;
             st.wasInAction = false;
           }
-          if (st.idleAnchorClock > 0 && sel.t === rawIdleClock) {
+          if (!sel.nativeWorkArea && st.idleAnchorClock > 0 && sel.t === rawIdleClock) {
             const outSel = { clip: sel.clip, t: Math.max(0, rawIdleClock - st.idleAnchorClock) };
             if (p && p.m_animRig && typeof p.m_animRig.syncObservedSelection === "function") {
               p.m_animRig.syncObservedSelection(outSel.clip, outSel.t, true, false, pam, { getClipDuration });
@@ -5000,9 +5017,9 @@ export function installPopAnimRig() {
       }
     }
     if (p && sel && p.m_animRig && typeof p.m_animRig.syncObservedSelection === "function") {
-      const pLoop = Boolean(sel.forceLoop || _isRestingIdleClipName(sel.clip));
       const pOnce = Boolean(sel.forceOneShot);
-      p.m_animRig.syncObservedSelection(sel.clip, sel.t, pLoop, pOnce, pam, { getClipDuration });
+      const pLoop = !pOnce&&Boolean(sel.forceLoop || _isRestingIdleClipName(sel.clip));
+      p.m_animRig.syncObservedSelection(sel.clip, sel.t, pLoop, pOnce, pam, { getClipDuration:sel.nativeWorkArea?(a,b,c,d)=>nativeRigStopSeconds(a,b)??getClipDuration(a,b,c,d):getClipDuration });
     }
     return sel;
   }
@@ -5241,7 +5258,7 @@ export function installPopAnimRig() {
         if (c15) return { clip: c15, t: p._sbPhaseElapsed || 0 };
       } else {
         const c10 = firstExistingClip(pam, [p._sbIdleClip || "idle", "idle", "idle2"]);
-        if (c10) return { clip: c10, t: typeof p._sbIdleElapsed === "number" ? p._sbIdleElapsed : idleT };
+        if (c10) return { clip: c10, t: typeof p._sbIdleElapsed === "number" ? p._sbIdleElapsed : idleT,forceOneShot:true,nativeWorkArea:true };
       }
     }
 
@@ -5251,7 +5268,7 @@ export function installPopAnimRig() {
         if (stAtk) return { clip: stAtk, t: p._stalliaElapsed || 0 };
       } else {
         const stIdle = firstExistingClip(pam, [p._stalliaIdleClip || "idle", "idle", "idle2", "idle3", "idle4"]);
-        if (stIdle) return { clip: stIdle, t: typeof p._stalliaIdleElapsed === "number" ? p._stalliaIdleElapsed : idleT };
+        if (stIdle) return { clip: stIdle, t: typeof p._stalliaIdleElapsed === "number" ? p._stalliaIdleElapsed : idleT,forceOneShot:true,nativeWorkArea:true };
       }
     }
 
@@ -5266,7 +5283,7 @@ export function installPopAnimRig() {
         if (gmAtk) return { clip: gmAtk, t: p._gumnutElapsed || 0 };
       } else {
         const gmIdle = firstExistingClip(pam, [p._gumnutIdleClip || "idle", "idle", "idle2", "idle3"]);
-        if (gmIdle) return { clip: gmIdle, t: p._gumnutIdleElapsed || 0 };
+        if (gmIdle) return { clip: gmIdle, t: p._gumnutIdleElapsed || 0,forceOneShot:true,nativeWorkArea:true };
       }
     }
 
@@ -5903,160 +5920,17 @@ export function installPopAnimRig() {
       if (dmgHit) return { clip: dmgHit, t: idleT };
     }
 
-    // 4-stage recharge progression (PlantAnimRig_Caulipower @ 0xf491a4 & PlantAnimRig_ElectricBlueberry @ 0xf0b5f0, slot 67)
-    const isCaulipowerRig = Boolean(rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_Caulipower"));
-    const isElectricBlueberryRig = Boolean(rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_ElectricBlueberry"));
-    if (isCaulipowerRig || isElectricBlueberryRig) {
-      const remCd = Math.max(0, typeof p.fireTimer === "number" ? p.fireTimer : 0);
-      const maxCd = Math.max(1.0, Number(p._lastFireRechargeDur || p.fireInterval || (isCaulipowerRig ? 9.0 : 12.0)));
-      const isReadyStage = remCd <= 0.05 || (typeof p.pendingShotTimer === "number" && p.pendingShotTimer >= 0);
-      const chargeProg = Math.max(0, Math.min(0.9999, 1.0 - remCd / maxCd));
-      const stageIdx = isReadyStage
-        ? 3
-        : Math.max(0, Math.min(3, Math.floor(chargeProg * 4.0)));
-      if (isCaulipowerRig) {
-        const cpStageClip = firstExistingClip(pam, [`idle${stageIdx + 1}_1`, "idle4_1", "idle1_1"]);
-        if (cpStageClip) return { clip: cpStageClip, t: idleT };
-      } else {
-        const ebPools = [
-          ["idle1_1", "idle1_2"],
-          ["idle2_1", "idle2_2", "idle2_3", "idle2_4"],
-          ["idle3_1", "idle3_2", "idle3_3"],
-          ["idle4_1", "idle4_2", "idle4_3"],
-        ];
-        const pool = (ebPools[stageIdx] || ebPools[3]).map((k) => _findActualClipKey(pam, k)).filter(Boolean);
-        if (pool.length > 0) {
-          if (p._ebStageIdx !== stageIdx || !p._ebActiveClip || !pool.includes(p._ebActiveClip)) {
-            p._ebStageIdx = stageIdx;
-            p._ebVariantCounter = (p._ebVariantCounter || 0) + 1;
-            p._ebActiveClip = pool[p._ebVariantCounter % pool.length];
-            p._ebClipStartT = idleT;
-          } else {
-            const curDur = Math.max(0.25, getClipDuration(pam, p._ebActiveClip, 1.5));
-            if (idleT - (p._ebClipStartT || 0) >= curDur) {
-              p._ebVariantCounter = (p._ebVariantCounter || 0) + 1;
-              p._ebActiveClip = pool[p._ebVariantCounter % pool.length];
-              p._ebClipStartT = idleT;
-            }
-          }
-          return { clip: p._ebActiveClip, t: Math.max(0, idleT - (p._ebClipStartT || 0)) };
-        }
-      }
+    // Actual v67 cycling stage is completed STOP count, not a fraction of
+    // cooldown. Weighted/resting variants advance in BoardStep, never draw.
+    const cyclicNative=nativeCyclingPlantIdlePose(p,pam,idleT);
+    if(cyclicNative)return cyclicNative;
+    if(String(p.id||"").toLowerCase()==="lilypad"&&hasClip(pam,"idle2")&&hasClip(pam,"idle3")){
+      return selectLilyPadIdle(p,idleT,pam);
     }
-
-    // Coconut Cannon armed state (PlantAnimRig_CoconutCannon slot 33 @ 0xeb86ec):
-    // Weighted random armed clips: idle (weight 10), idle2 (weight 5), idle3 bounce (weight 1) ONLY while armed (reloadTimer <= 0).
-    if (String(p.id || "").toLowerCase() === "lilypad" && hasClip(pam, "idle2") && hasClip(pam, "idle3")) {
-      return selectLilyPadIdle(p, idleT, pam);
-    }
-
-    const isCoconutRig = Boolean(rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_CoconutCannon"));
-    if (isCoconutRig && (p.reloadTimer || 0) <= 0) {
-      return nativeCoconutPose(p,pam,idleT);
-    }
-
-    // Tangle Kelp ocean idle variations: strictly idle (52f), idle2 (52f), idle3 (52f) - NEVER Zen Garden fishbowl "water" or "zen_idle"!
-    if (rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_TangleKelp")) {
-      const tkPool = ["idle", "idle2", "idle3"].map((k) => _findActualClipKey(pam, k)).filter(Boolean);
-      if (tkPool.length > 0) {
-        if (!p._tkIdleClip || !tkPool.includes(p._tkIdleClip) || typeof p._tkIdleStartT !== "number" || idleT < p._tkIdleStartT) {
-          p._tkIdleIdx = 0;
-          p._tkIdleClip = tkPool[0];
-          p._tkIdleStartT = idleT;
-        } else {
-          const tkDur = Math.max(0.5, getClipDuration(pam, p._tkIdleClip, 52.0 / 30.0));
-          if (idleT - p._tkIdleStartT >= tkDur) {
-            p._tkIdleIdx = ((p._tkIdleIdx || 0) + 1) % tkPool.length;
-            p._tkIdleClip = tkPool[p._tkIdleIdx];
-            p._tkIdleStartT = idleT;
-          }
-        }
-        return { clip: p._tkIdleClip, t: Math.max(0, idleT - p._tkIdleStartT) };
-      }
-    }
-
-    // Garlimite (POPANIM_PLANT_GARLIMITE / ailmint): OBB IdleAnimationWeights locks healthy idle strictly to "idle" (80f),
-    // while Chili Bean (sharing plantfood3/plantfood4 clip names) continues to OBB IdleAnimationWeights {idle:50, idle2:49, idle3:1}.
-    if (String((p && p.id) || "").toLowerCase() !== "chilibean" && hasClip(pam, "plantfood4") && hasClip(pam, "plantfood3") && hasClip(pam, "idle")) {
-      return { clip: _findActualClipKey(pam, "idle") || "idle", t: idleT };
-    }
-
-    // Chomper periodic lick/scratch idle variations (idle 60f, idle2 60f, idle3 71f lick, idle4 92f scratch)
-    if (rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_Chomper")) {
-      const chPool = ["idle", "idle2", "idle", "idle3", "idle2", "idle4"].map((k) => _findActualClipKey(pam, k)).filter(Boolean);
-      if (chPool.length > 1) {
-        if (!p._chIdleClip || typeof p._chIdleStartT !== "number" || idleT < p._chIdleStartT) {
-          p._chIdleIdx = 0;
-          p._chIdleClip = chPool[0];
-          p._chIdleStartT = idleT;
-        } else {
-          const chDur = Math.max(0.8, getClipDuration(pam, p._chIdleClip, 2.0));
-          if (idleT - p._chIdleStartT >= chDur) {
-            p._chIdleIdx = ((p._chIdleIdx || 0) + 1) % chPool.length;
-            p._chIdleClip = chPool[p._chIdleIdx];
-            p._chIdleStartT = idleT;
-          }
-        }
-        return { clip: p._chIdleClip, t: Math.max(0, idleT - p._chIdleStartT) };
-      }
-    }
-
-    // OBB IdleAnimationWeights support (e.g. Shrinking Violet {"idle":70, "idle2":15, "idle3":15} periodic peek)
-    if (!p._isPreviewGhost && p.armed !== false && Number(p.hp ?? 1) >= Number(p.maxHp ?? 1) * 0.66) {
-      const rawWeightsObj = (p && p.idleAnimationWeights && typeof p.idleAnimationWeights === "object")
-        ? p.idleAnimationWeights
-        : (p && p.obb && p.obb.props && p.obb.props.objdata && p.obb.props.objdata.IdleAnimationWeights)
-        || (p && p.plantCat && p.plantCat.obb && p.plantCat.obb.props && p.plantCat.obb.props.objdata && p.plantCat.obb.props.objdata.IdleAnimationWeights)
-        || null;
-      if (rawWeightsObj && typeof rawWeightsObj === "object") {
-        const wEntries = [];
-        let totalW = 0;
-        for (const [rawClipKey, rawW] of Object.entries(rawWeightsObj)) {
-          const wNum = Number(rawW);
-          if (!Number.isFinite(wNum) || wNum <= 0) continue;
-          if (/plantfood|^zen_|_zen$|^water$/i.test(rawClipKey)) continue;
-          const actualKey = _findActualClipKey(pam, rawClipKey);
-          if (!actualKey) continue;
-          wEntries.push({ clip: actualKey, weight: wNum });
-          totalW += wNum;
-        }
-        if (wEntries.length > 1 && totalW > 0) {
-          wEntries.sort((a, b) => b.weight - a.weight);
-          const primaryClipW = wEntries[0].clip;
-          const secondaryEntries = wEntries.slice(1);
-          const secondaryTotalW = secondaryEntries.reduce((acc, e) => acc + e.weight, 0);
-          const pickWeightedIdle = (forceSecondary) => {
-            const pool = forceSecondary && secondaryEntries.length > 0 ? secondaryEntries : wEntries;
-            const poolTotal = forceSecondary && secondaryEntries.length > 0 ? secondaryTotalW : totalW;
-            let r = Math.random() * poolTotal;
-            for (let wi = 0; wi < pool.length; wi++) {
-              r -= pool[wi].weight;
-              if (r <= 0) return pool[wi].clip;
-            }
-            return pool[pool.length - 1].clip;
-          };
-          if (!p._iwState || typeof p._iwState.startT !== "number" || idleT < p._iwState.startT) {
-            p._iwState = {
-              clip: primaryClipW,
-              startT: idleT,
-              primaryRun: 1,
-            };
-          } else {
-            const curIwDur = Math.max(0.5, getClipDuration(pam, p._iwState.clip, 1.6667));
-            if (idleT - p._iwState.startT >= curIwDur) {
-              const forcePeek = p._iwState.clip === primaryClipW && (p._iwState.primaryRun || 0) >= 3;
-              const nextClipW = pickWeightedIdle(forcePeek);
-              p._iwState.primaryRun = nextClipW === primaryClipW ? ((p._iwState.primaryRun || 0) + 1) : 0;
-              p._iwState.clip = nextClipW;
-              p._iwState.startT = idleT;
-              p._ccSkipBlendOnce = true;
-            }
-          }
-          return { clip: p._iwState.clip, t: Math.max(0, idleT - p._iwState.startT) };
-        }
-      }
-    }
-
+    const isCoconutRig=Boolean(rigInfo&&rigInfo.chainSet&&rigInfo.chainSet.has("PlantAnimRig_CoconutCannon"));
+    if(isCoconutRig&&(p.reloadTimer||0)<=0)return nativeCoconutPose(p,pam,idleT);
+    const configuredIdle=nativeConfiguredPlantIdlePose(p,pam,idleT);
+    if(configuredIdle)return configuredIdle;
     const armedAboveCands = (p.armed === true && hasClip(pam, "plant_idle"))
       ? ["idle_above", "active_loop", "plant_active_loop"]
       : [];
@@ -6760,6 +6634,7 @@ export function installPopAnimRig() {
           ? { clip: recovery.clip, t: Math.min(recovery.stop, recovery.start + Math.max(0, Number(sim.loseElapsed) || 0)), forceOneShot: true }
           : null;
       if (scene) {
+        z._rigNativeWorkArea=false;
         z._rigPlayLoop = Boolean(scene.forceLoop);
         z._rigPlayOneShot = Boolean(scene.forceOneShot);
         return scene;
@@ -6774,20 +6649,23 @@ export function installPopAnimRig() {
       if (durAuth > 0) {
         tAuth = isLoopAuth ? (((tAuth % durAuth) + durAuth) % durAuth) : Math.min(tAuth, durAuth);
       }
+      z._rigNativeWorkArea=false;
       z._rigPlayLoop = isLoopAuth;
       z._rigPlayOneShot = !isLoopAuth;
       return { clip: authClip, t: tAuth, forceLoop: isLoopAuth, forceOneShot: !isLoopAuth };
     }
-    const res = observeSnowiePrefix(z,zpam,_selectZombieClipAndTimeInner(sim, z, zpam));
+    const raw=_selectZombieClipAndTimeInner(sim,z,zpam);
+    const res = observeSnowiePrefix(z,zpam,nativeZombieRestVariantPose(z,zpam,raw?.clip)||raw);
     if (z && res) {
       const isLoop = Boolean(res.forceLoop);
       const isOnce = Boolean(res.forceOneShot);
+      z._rigNativeWorkArea=Boolean(res.nativeWorkArea);
       z._rigPlayLoop = isLoop;
       z._rigPlayOneShot = isOnce;
       // Sync C++ m_animRig & wrap loop time modulo clipDuration exactly like Sexy::PopAnim::Update
       if (zpam && res.clip) {
         if (z.m_animRig && typeof z.m_animRig.syncObservedSelection === "function") {
-          res.t = z.m_animRig.syncObservedSelection(res.clip, res.t, isLoop, isOnce, zpam, { getClipDuration });
+          res.t = z.m_animRig.syncObservedSelection(res.clip, res.t, isLoop, isOnce, zpam, { getClipDuration:res.nativeWorkArea?(a,b,c,d)=>nativeRigStopSeconds(a,b)??getClipDuration(a,b,c,d):getClipDuration });
         } else if (isLoop) {
           const cDur = getClipDuration(zpam, res.clip, 0);
           if (cDur > 0 && res.t >= cDur) {
@@ -7293,6 +7171,8 @@ export function installPopAnimRig() {
       if (z && z.isZcorpChair) return "chair_crash";
       return "die";
     }
+    const nativeDie=selectNativeZombieDeathVariant(sim,z,zpam);
+    if(nativeDie)return nativeDie.clip;
     const rigInfo = getRigClassInfo(z, zpam, "ZombieAnimRig_Basic");
     const stateCtx = _buildZombieStateCtx(z || {});
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
@@ -7421,13 +7301,6 @@ export function installPopAnimRig() {
       // ZombieZcorpRacer::vfunc_204 (0xbf0540): allow chair_crash when racerSlammed is true
       if (z && !z._chiliGasDeath && lowSc === "die_fart") continue;
       cands.push(sc);
-    }
-
-    // Birthday / multi-die variation support (e.g. ZombieAnimRig_TutorialBirthday: die, die2, die3)
-    if (hasClip(zpam, "die") && hasClip(zpam, "die2") && hasClip(zpam, "die3")) {
-      const seedIdx = Math.abs(Math.round(((z && z.animOffset) || 0) * 97 + ((z && z.x) || 0))) % 3;
-      const varKey = seedIdx === 0 ? "die" : (seedIdx === 1 ? "die2" : "die3");
-      cands.unshift(varKey);
     }
 
     cands.push("die", "zombie die", "bull die", "monkey_die", "death", "die2", "die_bug_zombie", "die_bug");

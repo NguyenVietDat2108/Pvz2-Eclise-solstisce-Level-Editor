@@ -598,3 +598,64 @@ for(const cpp of [false,true]){
   assert.equal(arc.target.z,-25);assert.equal(z.posX,530);assert.equal(z.zHeightBoard,-25);
  });
 }
+
+const {nativeSnorkelDepthOffset}=await import("../static/engine/zombies/NativeSnorkelDepthOffset.mjs");
+const {nativeZombieVisualScale}=await import("../static/engine/zombies/NativeZombieVisualScale.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native Snorkel v32 samples signed interpolated rig depth and condition visual scale",()=>{
+  const b=battle(cpp),row=2,y=222+76*row,z=b.spawnZombie("test_z",row,b._boardToScreenX(496),false);
+  z.zombieClass="ZombieBeachSnorkel";b.tideCol=4;
+  b._getZombieCollisionRectBoard=()=>({mX:430,mY:300,mWidth:30,mHeight:100});
+  z.cppProps=()=>({MaxTideLoweredPercent:.4});
+  z._snorkelStartingOffset=0;z._snorkelTargetOffset=-33;z._snorkelOffsetChangeTime=0;
+  b.time=.25;
+  assert.equal(nativeSnorkelDepthOffset(z,b),-24.75);
+  assert.equal(nativeTossGround(b,z,{x:496,y}),-64.75);
+  b._applyZombieCondition(z,44,20);
+  assert.equal(nativeZombieVisualScale(b,z),.5);
+  assert.equal(nativeTossGround(b,z,{x:496,y}),-32.375);
+  b._applyZombieCondition(z,14,20);b.time=.55;
+  // Native potion count=1: ease3(.5)=.75, then triangle(.75)=.5.
+  assert.ok(Math.abs(nativeZombieVisualScale(b,z)-.5625)<1e-6);
+  b.time=1;assert.ok(Math.abs(nativeZombieVisualScale(b,z)-.55)<1e-6);
+
+ });
+ test(mode+": native toss clamps against signed level FlickPowerupRightEdgeOffset",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(760),false);
+  b.state={source:{objects:[{objclass:"LevelDefinition",objdata:{FlickPowerupRightEdgeOffset:40}}]}};
+  assert.equal(beginNativeProjectileToss(b,z,80,-5,.2),true);
+  assert.equal(z.launchArc.target.x,816);
+ });
+}
+
+const {beginNativeCannonToss}=await import("../static/engine/zombies/NativeCannonToss.mjs");
+const {applyNativePrimalImpact}=await import("../static/engine/projectiles/PrimalPeashooterProjectile.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": non-Imp cannon toss clears both conditions and controlled bit at contact",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(440),false);
+  b._applyZombieCondition(z,2,30);
+  assert.equal(beginNativeCannonToss(b,z,{x:440,y:z.posY,z:0},{x:500,y:z.posY,z:0},-5,.2),true);
+  assert.ok(z.cppZombieFlag(10));assert.ok(z.cppHasCondition(11));
+  stepZombies(b,1/60,{},ensureUpdateCaches(b));
+  assert.equal(z.launchArc,null);assert.equal(z.posX,500);
+  assert.equal(z.cppHasCondition(11),false);assert.equal(z.cppHasCondition(2),false);
+  assert.equal(z.cppZombieFlag(10),false);assert.equal(z.cppZombieFlag(6),false);
+ });
+ test(mode+": native Primal pea direct consumes one MT word and uses authored signed toss, v49 can independently stun",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+  const pFields={KnockbackChance:1,KnockbackDistance:50,KnockbackHeight:-5,KnockbackTime:.2,StunDuration:2};
+  const shot={_h4Hydrated:true,projClassName:"PrimalPeashooterProjectile",projFields:pFields,
+    x:b._boardToScreenX(400),y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,
+    vx:3000,vy:0,dmg:10,collisionFlags:["ground_zombies"],collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},hitSet:new Set()};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  b.projectiles.push(shot);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(draws,1);assert.equal(z.hp,190);
+  assert.equal(z.launchArc?.target.x,490);assert.ok(z.launchArc.v.vz<0);
+  const z2=b.spawnZombie("test_z",row,b._boardToScreenX(550),false);
+  z2._cppFlags170|=0x400;draws=1;
+  applyNativePrimalImpact(shot,b,z2,{pFields});
+  assert.equal(draws,2);assert.ok(!z2.launchArc);assert.equal(z2.cppHasCondition(2),true);
+ });
+}

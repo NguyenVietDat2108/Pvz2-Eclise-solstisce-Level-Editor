@@ -1,3 +1,4 @@
+import { recordNativeVisualCondition } from "./NativeZombieVisualScale.mjs";
 import { NATIVE_GUM_FOREVER } from "./NativeGum.mjs";
 import { startNativeCritterStream } from "./NativeCritterStreams.mjs";
 import { nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
@@ -4022,14 +4023,6 @@ export function installZombieRuntime() {
         if (typeof this._r4_popBoomboxJamOverride === "function") {
           this._r4_popBoomboxJamOverride();
         }
-        if (!(this._boomboxOverrideDepth > 0) && Array.isArray(this.plants)) {
-          for (const bp of this.plants) {
-            if (bp && (bp._boomboxStunTimer || 0) > 0) {
-              if ((bp.stunTimer || 0) <= bp._boomboxStunTimer + 0.1) bp.stunTimer = 0;
-              bp._boomboxStunTimer = 0;
-            }
-          }
-        }
       }
     },
 
@@ -4184,6 +4177,7 @@ export function installZombieRuntime() {
       } else if (filter && !filter()) {
         return;
       }
+      if(!tracker)recordNativeVisualCondition(this,z,condEnumVal,dur,opts?.additionalDataValue??opts?.poisonDps);
       const ac = tracker ? null : z.activeConditions;
       const bKey = idx.condValueToName.get(3) || "butter";
       if (z.isProspector) {
@@ -5105,14 +5099,6 @@ export function installZombieRuntime() {
           z._pendingWalkAction = null;
           if (typeof this._r4_popBoomboxJamOverride === "function") {
             this._r4_popBoomboxJamOverride();
-          }
-          if (!(this._boomboxOverrideDepth > 0) && Array.isArray(this.plants)) {
-            for (const bp of this.plants) {
-              if (bp && (bp._boomboxStunTimer || 0) > 0) {
-                if ((bp.stunTimer || 0) <= bp._boomboxStunTimer + 0.1) bp.stunTimer = 0;
-                bp._boomboxStunTimer = 0;
-              }
-            }
           }
         }
         // ZombieMech::vfunc_12 (0xb47bcc): destroy attached m_stunDamageEffect (POPANIM_EFFECTS_EMPEACH_DAMAGE at this + 1104) on death/removal

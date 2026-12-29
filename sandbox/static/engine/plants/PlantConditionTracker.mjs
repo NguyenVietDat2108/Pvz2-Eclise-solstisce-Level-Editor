@@ -154,7 +154,6 @@ export function plantConditionTracker(board,p) {
  const activeTrap=alias=>!!board?.gridItems?.some(g=>g?._wrappedPlant===p&&String(g.id).toLowerCase()===alias&&g.hp>0);
  t.mirror(1,!!p.squidTarget || activeTrap("planttarget_squid"));
  t.mirror(16,activeTrap("planttarget_sauce"));
- t.mirror(10,Number(p._boomboxStunTimer)>0,f(t.now+Number(p._boomboxStunTimer||0)));
  return t;
 }
 export function nativePlantShadowPowered(board,p){const t=plantConditionTracker(board,p);return !!(t?.has(11)||t?.has(12));}
@@ -203,6 +202,14 @@ export function finishNativePlantFood(board,p,tierProps,action){
 // This is distinct from projectile +0x1d8.
 export function nativePlantActionDamage(board,p,amount){return f(f(Math.trunc(Number(amount)))*(plantConditionTracker(board,p)?.attackFactor??1));}
 export function nativePlantDamageMultiplier(board,p){return plantConditionTracker(board,p)?.damageFactor??1;}
+// Boombox 0xb2b8bc calls Plant::1271688 for condition10, not a
+// generic stun timer. Gate 0x1271eac checks PF and framework v87.
+export function applyNativeBoomboxStun(board,p,duration){
+ if(!p||p.hp<=0||p.isDead||p.isInPlantFoodState||p.pfActive||p.pfTimer>0)return false;
+ const fw=p.m_framework??p.framework;
+ if(fw?.isPlantUntargetableLow?.(board))return false;
+ return plantConditionTracker(board,p).apply(10,duration);
+}
 export function tickNativePlantConditions(board,p){
  const t=plantConditionTracker(board,p);if(!t)return null;
  // Snowie Plant update hook 0x80a7c clears chill while Plant Food is active.

@@ -7,6 +7,8 @@
  */
 import { Zombie } from "./Zombie.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
+import { applyNativeBoomboxStun } from "../plants/PlantConditionTracker.mjs";
+import { nativePlantIsLilyPad } from "../plants/NativePlantTargeting.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 
 // State IDs registered by sub_b2a03c (0xb2a03c):
@@ -262,7 +264,7 @@ export class ZombieEightiesBoombox extends Zombie {
       : (typeof this.boardX === "number" ? this.boardX : 200.0 + (((this.x || 0) - lawnX) / cellW) * 64.0);
     const zBoardY = 160.0 + Number(this.row || 0) * 76.0 + 62.0 - Number(this.z || this.boardZ || 0);
     for (const p of b.plants) {
-      if (!p || !(p.hp > 0)) continue;
+      if (!p || !(p.hp > 0) || nativePlantIsLilyPad(b,p)) continue;
       const pScreenX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
       const pBoardX = typeof b._screenToBoardX === "function"
         ? b._screenToBoardX(pScreenX)
@@ -281,7 +283,7 @@ export class ZombieEightiesBoombox extends Zombie {
   cppPulseBoomboxPlantStun() {
     const now = this.cppTime();
     // 0xb2b6e0: s8 = fminf(m_boomTimeEnd - m_curTime, 0.5f)
-    const pulseDur = Math.min((this.m_boomTimeEnd || 0) - now, 0.5);
+    const pulseDur = Math.min(Math.fround(Math.fround(this.m_boomTimeEnd || 0)-Math.fround(now)), 0.5);
     const b = this.m_board;
     if (pulseDur > 0) {
       this._cppBoomboxPulseDur = pulseDur;
@@ -293,16 +295,13 @@ export class ZombieEightiesBoombox extends Zombie {
       for (const p of this.m_plantsToBoom || []) {
         if (!p || !(p.hp > 0) || p.isDead) continue;
         // sub_1271eac (0x1271eac): skip plants currently in uninterruptible Plant Food / immune state
-        if (p.pfActive || (p.pfTimer || 0) > 0 || p.invincible) continue;
         if (!this.cppIsPlantAllowedByBoomRestrictionSet(exclSet, p.id)) continue;
         // sub_1271688 (0x1271688) -> sub_1279328 (0x1279328): apply plant condition 10 (boombox stun) for pulseDur
-        p.stunTimer = Math.max(Number(p.stunTimer || 0), pulseDur);
-        p._boomboxStunTimer = Math.max(Number(p._boomboxStunTimer || 0), pulseDur);
-        p._boomboxStunBy = this;
+        applyNativeBoomboxStun(b,p,pulseDur);
       }
     }
     // 0xb2b664: this->m_nextBoomTime = m_curTime + 0.16666667f (1/6 s)
-    this.m_nextBoomTime = now + (1.0 / 6.0);
+    this.m_nextBoomTime = Math.fround(Math.fround(now) + Math.fround(1/6));
     return pulseDur;
   }
 

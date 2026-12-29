@@ -94,4 +94,15 @@ test("live Board renderer uses root blend for a replacement leaf instead of matc
     assert.equal(b._drawPamRig(ctx,pam,"attack",0,0,0,1,1,null,1,[0,0],0,null,entity),true);
     assert.ok(transforms.some(x=>Math.abs(x[0]-.5*PAM_SCALE)<1e-7&&Math.abs(x[4]-49.5*PAM_SCALE)<1e-7));
   }finally{rig._resolveBlendState=resolve;rig.getTintedSubSprite=tint;}
+  // Actual native death blend uses time since terminal gameplay entry,
+  // not wall time of previous render; 8x jumping a frame cannot consume
+  // the duration before the animation starts.
+  const d={clip:"attack",blend:.5,sourceClip:"walk",sourceElapsed:0,sourceRoots:src.nativeRoots};
+  Object.defineProperty(d,"pam",{value:pam,enumerable:false});
+  const dying={_isDyingZombie:true,_nativeDeathVariant:d,elapsed:.05};
+  const blend=rig._resolveBlendState(dying,pam,"attack",.05,99,1);
+  assert.ok(Math.abs(blend.weight-.1)<1e-7);
+  assert.equal(blend.blendSrcPoses.nativeRoots[0].matrix[4],10);
+  dying.elapsed=.5;
+  assert.equal(rig._resolveBlendState(dying,pam,"attack",.5,100,2),null);
 });

@@ -459,6 +459,12 @@ export function playProjectileImpactSound(sim, pr, hitX, target = null) {
 export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = null, silent=false) {
   const { BOARD_TO_PX, CELL_H, LAWN_Y, ZOMBIE_CELL_Y } = syncSharedViewport();
   if (!pr) return;
+  // ZombieZombossMech_LostCity (0xbb1324) hears its own sandbag land, once per bag
+  const sandbagBoss = pr._lostCityZombossOwner;
+  if (sandbagBoss && typeof sandbagBoss.onZombossPhaseTransitionStart === "function") {
+    pr._lostCityZombossOwner = null;
+    sandbagBoss.onZombossPhaseTransitionStart({ col: pr.targetCol, row: pr.targetRow, x: hitX, y: hitY }, sim);
+  }
   if(!silent)playProjectileImpactSound(sim, pr, hitX, targetZombie);
   const nativeBloom=pr.projClassName==="BloomerangProjectile"||pr.bloomerang;
   const impPamName = pr.impactPam || (nativeBloom ? "POPANIM_EFFECTS_T_BLOOMERANG_PROJECTILE_HIT" : "");

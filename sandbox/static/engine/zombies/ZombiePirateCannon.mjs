@@ -384,7 +384,8 @@ export class ZombiePirateCannon extends Zombie {
     if (!this.m_outOfAmmoDeath) {
       this.cppStopAnim();
     }
-    if (b && typeof b._playSfx === "function" && !this.ashDeath && !this.zapDeath) {
+    // vfunc_74 (0xbc89b4) sends every killing blow to state 4, so an ash or lightning death sounds the same
+    if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_Zomb_Pirate_Imp_Mvmt_Cannon_Death");
     }
     return true;

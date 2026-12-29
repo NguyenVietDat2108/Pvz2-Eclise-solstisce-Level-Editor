@@ -164,3 +164,39 @@ test("Disco boss: the drop action spawns once at TimeBeforeSpawn and finishes", 
   assert.equal(finished, true);
   assert.deepEqual(board.sounds, ["Play_Zombie_Roman_Healer_Powerup"]);
 });
+
+test("executeDeath: the unused ExtraProps flags do not refuse the ash and lightning deaths", () => {
+  const stateFor = (flags) => {
+    const { z } = basic();
+    let state = null;
+    z.extraProps = { CanBeAshed: false, CanBeShocked: false };
+    z.cppSetState = (id) => { state = id; };
+    z.cppCall(74, { flags });
+    return state;
+  };
+  assert.equal(stateFor(1 << 6), 5);
+  assert.equal(stateFor(1 << 11), 6);
+});
+
+test("a cannon sounds the same whatever kills it (0xbc73f8)", () => {
+  for (const flag of ["none", "ashDeath", "zapDeath"]) {
+    const { z, board } = make("ZombiePirateCannon", ["ZombiePirateCannon", "Zombie"]);
+    z[flag] = true;
+    z.enterStateDieForZombie(board);
+    assert.deepEqual(board.sounds, ["Play_Zomb_Pirate_Imp_Mvmt_Cannon_Death"], flag);
+  }
+});
+
+test("a rolling barrel moves its speed in board units per update (0xb6d468)", () => {
+  const { z, board } = make("ZombieHamsterBall", ["ZombieHamsterBall", "Zombie"]);
+  const perUpdate = z.cppRollPixelsPerSecond(board, 1.05) / 60;
+  assert.ok(Math.abs(perUpdate / (CELL_W / 64) + 1.05) < 1e-9);
+  z.hypnotized = true;
+  assert.ok(z.cppRollPixelsPerSecond(board, 1.05) > 0);
+});
+
+test("the board step runs the zombie loop through _h4_stepZombies, which the bosses wrap", async () => {
+  const { Board, stepBoard } = await import("./_live_boot.mjs");
+  assert.match(String(stepBoard), /sim\._h4_stepZombies\(dt, ch, caches\)/);
+  assert.match(String(Board.prototype._h4_stepZombies), /cppStep/);
+});

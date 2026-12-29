@@ -330,7 +330,10 @@ export function stepBoard(sim, dt) {
   const bgCellsBeforeZ = sim.isBeghouled ? snapshotBeghouledPlantCells(sim) : null;
   stepProtectorShields(sim);
   if (sim.outcome) return;
-  stepZombies(sim, dt, ch, caches);
+  // The Zomboss classes and the zoybean gargantuar run their own state machine after the zombie loop: they wrap
+  // Board.prototype._h4_stepZombies (installed in ZombieRuntime.mjs and the class files), so the step goes through it.
+  if (typeof sim._h4_stepZombies === "function") sim._h4_stepZombies(dt, ch, caches);
+  else stepZombies(sim, dt, ch, caches);
   if (sim.outcome) return;
   stepNativeZombieRestVariants(sim);
   stepSunBeanSubsystem(sim, dt);

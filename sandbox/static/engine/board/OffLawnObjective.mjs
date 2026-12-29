@@ -16,6 +16,8 @@ import { spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { nativeProjectileCull, nativeProjectileGroundContact, nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
 import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { applyGridTargetingOwnTeam, entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
+import { applyNativeGridCondition,tickNativeGridConditions } from "../gridItems/GridItem.mjs";
 import { resolveGridItemClass } from "../gridItems/GridItemRegistry.mjs";
 import { beginGridOverrideFade, gridItemOccupiesCell, gridOverrideAllows } from "../gridItems/GridItemSystem.mjs";
 import { activateGridTriggerTileExternal, gridTriggerFootprintOverlaps, nativeSliderTargets, stepSliderTileAnimation, sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
@@ -105,15 +107,18 @@ function adopt(sim, source) {
   if (!meta) return;
   const item = {
     id: meta.id, gridClass: meta.gridClass, classChain: meta.classChain, propsClass: meta.propsClass, obb: meta.obb,
-    props: meta.props || {}, popAnim: meta.popAnim || "", popAnimIdleAnim: meta.popAnimIdleAnim || "",
+    props: { ...(meta.props||{}), ...(source.props||{}) }, popAnim: meta.popAnim || "", popAnimIdleAnim: meta.popAnimIdleAnim || "",
     col: num(source.GridX ?? source.col), row: num(source.GridY ?? source.row), hp: meta.hp, maxHp: meta.hp,
-    damagePhases: meta.damagePhases, spawnElapsed: 10, animOffset: 0,
+    damagePhases: meta.damagePhases, destructible:meta.destructible,
+    timer:0,_hazardCreatedAt:Number(sim.time||0),spawnElapsed:10, animOffset:0,
   };
   const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
   item.gridExtents = ctor.prototype.getGridExtents?.call(item) ?? item.props.GridExtents ?? { mX: 1, mY: 1 };
   // Read native slot20 geometry without creating a second actor / listeners.
   if (typeof ctor.prototype.getCollisionRect === "function")
     Object.defineProperty(item,"getCollisionRect",{value:b=>ctor.prototype.getCollisionRect.call(item,b),enumerable:false});
+  if (typeof ctor.prototype.hasHitpoints==="function")Object.defineProperty(item,"hasHitpoints",{value:()=>ctor.prototype.hasHitpoints.call(item),enumerable:false});
+  if (meta.isHealerStaff||meta.isEntityTargeting)applyGridTargetingOwnTeam(item);
   if (item.popAnim) sim._getPam("popanim", item.popAnim);
   const entry = { source, meta, item };
   if (meta.isTriggerTrap) sim.offLawnTraps.push(entry);
@@ -174,7 +179,13 @@ export function stepOffLawnObjective(sim, dt) {
     // v57 fading is replacement/removal, not a damage event. At completion
     // remove all references so an old trap or necromancy target cannot persist.
     for (const entry of [...(sim.offLawnItems || [])]) {
-      if (entry.item._gridOverrideFadeAt !== undefined && Number(sim.time || 0) >= entry.item._gridOverrideFadeAt) removeOffLawnEntry(sim, entry);
+      if (entry.item._gridOverrideFadeAt !== undefined && Number(sim.time || 0) >= entry.item._gridOverrideFadeAt) {removeOffLawnEntry(sim, entry);continue;}
+      const {item,meta}=entry;
+      item.timer=Number(item.timer||0)+dt;
+      tickNativeGridConditions(sim,item);
+      // Native object-manager slots 29 and 74 are not lawn-clipped,
+      // including the actual off-lawn protectionrune/EntityTargeting actors.
+      if((meta.isEntityTargeting||meta.isHealerStaff)&&item.hp>0)sim._stepGridEntityTargeting?.(item,meta,item.props,dt);
     }
     // the same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime)
     for (const {item,meta} of sim.offLawnTraps || []) {
@@ -367,8 +378,9 @@ function land(sim, shot, primary = null) {
   }, at.x, at.y);
 }
 
-export function damageOffLawnGridEntry(sim, entry, amount) {
+export function damageOffLawnGridEntry(sim, entry, amount,opts={}) {
   const { source, meta, item } = entry;
+  for(const c of opts.conditions||[])applyNativeGridCondition(sim,item,c);
   if (!(amount > 0)) return;
   item.hp -= amount;
   if (item.hp > 0) return;
@@ -426,15 +438,17 @@ function drawHiddenItem(sim, ctx, meta, item) {
   const closingClip = item._sapClosing ? "animation3" : item._lavaClosing ? "end" : item._oilClosing ? (item._oil2x ? "animation6" : "animation3") : null;
   const fading = item._gridOverrideFadeStart !== undefined && closingClip && pam.clips?.[closingClip];
   const sliderPose=meta.isSlider?sliderTilePose(item,Number(sim.time||0),pam):null;
+  const targetingPose=(meta.isEntityTargeting||meta.isHealerStaff)?entityTargetingPose(item):null;
+  const actorPose=sliderPose||targetingPose;
   const plateClip=meta.isAoeTrap&&item.props.TileBaseAnimation
     ? `${item.props.TileBaseAnimation}_${item._aoeTrapState?"down":"up"}`:null;
-  const clip=fading?closingClip:sliderPose?.clip||(plateClip&&pam.clips?.[plateClip]?plateClip:rig.selectGridItemClip(item,pam,false));
-  const elapsed=fading?Math.max(0,Number(sim.time||0)-item._gridOverrideFadeStart):sliderPose?.time??sim.animTime??0;
+  const clip=fading?closingClip:actorPose?.clip||(plateClip&&pam.clips?.[plateClip]?plateClip:rig.selectGridItemClip(item,pam,false));
+  const elapsed=fading?Math.max(0,Number(sim.time||0)-item._gridOverrideFadeStart):actorPose?.time??sim.animTime??0;
   sim._drawPamRig(
     ctx, pam, clip, elapsed,
     LAWN_X + (item.col + 0.5) * CELL_W, LAWN_Y + (item.row + 62 / 76) * CELL_H,
     ((CELL_H / 152) / PAM_SCALE) * sy, 1.0, rig.buildGridItemLayerFilter(item, pam),
     ((CELL_W / 64) / (CELL_H / 76)) * (sx / sy), [num(offset.x) * 2, num(offset.y) * 2],
-    0, null, { _forceLoopClip: !fading&&!sliderPose?.oneShot, _isOneShotSplat: Boolean(sliderPose?.oneShot) }
+    0, null, { _forceLoopClip: !fading&&!actorPose?.oneShot, _isOneShotSplat: Boolean(actorPose?.oneShot) }
   );
 }

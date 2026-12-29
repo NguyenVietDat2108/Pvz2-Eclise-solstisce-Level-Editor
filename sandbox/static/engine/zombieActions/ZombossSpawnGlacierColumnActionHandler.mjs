@@ -5,6 +5,7 @@
  * Binary VTable: 0x2403838 (19 virtual slots)
  * Bound Solstice Entities: (base / dynamic class)
  */
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
@@ -13,12 +14,12 @@ import { ZombossSpawnGlacierColumnActionDefinition } from "./ZombossSpawnGlacier
 
 // 0x10cfc34 -> 0xbe828c -> 0x5fb0a4 uses column-indexed
 // ProbabilityTypeContainer::Entries. Empty names participate in weighting.
-export function pickNativeGlacierZombie(moduleProps,col,rng=Math.random) {
+export function pickNativeGlacierZombie(moduleProps,col,rng=null,board=null) {
   const entries=moduleProps?.ZombieSpawnData?.[col]?.Entries;
   if(!Array.isArray(entries))return "";
   const total=entries.reduce((sum,e)=>sum+Math.trunc(Number(e?.Weight)||0),0);
   if(total<=0)return "";
-  const roll=Math.floor(rng()*total);
+  const roll=nativeIntRange(board,0,total-1,rng);
   let cursor=0;
   for(const e of entries) {
     cursor+=Math.trunc(Number(e?.Weight)||0);
@@ -69,7 +70,7 @@ export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler 
       // rise-from-ground=false at +58. Grid destruction consumes this weak
       // attached payload once; no reroll or zombie spawned at creation.
       if(block) {
-        const zombieType=pickNativeGlacierZombie(this.moduleProps,this.m_column);
+        const zombieType=pickNativeGlacierZombie(this.moduleProps,this.m_column,null,this.board);
         if(zombieType){block.zombieType=zombieType;block._nativeGlacierSpawnRiseFromGround=false;}
       }
     }

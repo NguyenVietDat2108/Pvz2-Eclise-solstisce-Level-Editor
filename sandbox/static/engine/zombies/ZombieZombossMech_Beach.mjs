@@ -8,7 +8,7 @@
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
 import { ZombossBeachDiveActionHandler } from "../zombieActions/ZombossBeachDiveActionHandler.mjs";
 import { ZombossFanPullActionHandler } from "../zombieActions/ZombossFanPullActionHandler.mjs";
-import { ZombossSharkMinionAttackActionHandler } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
+import { ZombossSharkMinionAttackActionHandler,initNativeSharkIntroPose } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
 import { pickNativeZombossJumpTarget, stageRetreatJumpDefinition } from "../zombieActions/ZombossJumpMotion.mjs";
 import { gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
@@ -75,8 +75,9 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
     };
   }
 
-  cppInitSharkMinions() {
+  cppInitSharkMinions(board=this.m_board) {
     this.cppEnsureBeachFields();
+    if(this.m_sharkMinions.length)return;
     const p = this.obb?.props?.objdata || this.props || (this.catalogRecord && this.catalogRecord.props) || {};
     const params = {
       AppearanceMaxRandomDelay:0,AppearanceMotionDuration:0,DelayFromSubmergeToAttack:0,
@@ -85,12 +86,9 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
     };
     this.m_sharkMinions = [];
     for (let row = 0; row < 5; row++) {
-      this.m_sharkMinions.push({
-        row,
-        state: "SHARKMINION_IntroPan",
-        hidden: true,autoSpawnApproved:false,clock:0,
-        params,
-      });
+      this.m_sharkMinions.push(initNativeSharkIntroPose(board,{
+        row,state:"SHARKMINION_IntroPan",autoSpawnApproved:false,params,
+      }));
     }
   }
 

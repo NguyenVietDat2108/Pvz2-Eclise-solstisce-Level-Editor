@@ -1,4 +1,5 @@
-import { tickNativePlantConditions } from "./PlantConditionTracker.mjs";
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { tickNativePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius } from "./PlantConditionTracker.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /**
  * PlantPipeline.mjs
@@ -50,6 +51,7 @@ export function stepPlants(sim, dt, caches) {
     const sm = getPlantMeta(sim, sp);
     const sChain = (sm && sm.frameworkChain) || sp.frameworkChain || [];
     const sProps = getPlantTierProps(sim, sp);
+    stepNativePlantBoostRadius(sim,sp,sProps);
     sp.isShadowAuraSource = Boolean(
       sp.isShadowSource === true ||
       (sm && (
@@ -179,14 +181,14 @@ export function stepPlants(sim, dt, caches) {
       }
     }
 
-    p.shadowPowered = Boolean(pm && pm.hasShadowProps) && shadowSources.some((ms) => {
+    p.shadowPowered = Boolean(pm && pm.hasShadowProps) && (nativeConditions?.has(11)||nativeConditions?.has(12)||shadowSources.some((ms) => {
       const msm = getPlantMeta(sim, ms);
       if (msm && msm.hasConcealmintProps) return true;
       if (msm && msm.isGloomVineShadow) {
         return ms.col === p.col && ms.row === p.row;
       }
       return Math.abs(ms.col - p.col) <= 1 && Math.abs(ms.row - p.row) <= 1;
-    });
+    }));
     p.powered = p.shadowPowered;
 
     if (hasExact(fwChain, "PlantPowerVine")) {
@@ -1160,14 +1162,14 @@ export function stepPlants(sim, dt, caches) {
     }
 
     if (p.attackAnimTimer > 0) {
-      p.attackAnimTimer = Math.max(0, p.attackAnimTimer - dt * pChillRate);
-      p.attackAnimElapsed = (p.attackAnimElapsed || 0) + dt * pChillRate;
+      p.attackAnimTimer = Math.max(0, p.attackAnimTimer - dt * (nativeConditions?.animationFactor??1));
+      p.attackAnimElapsed = (p.attackAnimElapsed || 0) + dt * (nativeConditions?.animationFactor??1);
       if (p.attackAnimTimer <= 0 && (p.pendingShotTimer == null || p.pendingShotTimer < 0)) {
         p._bonkLockedFlipX = null;
       }
     }
     if ((p.frostStage || 0) < 3) {
-      p.animClock = (typeof p.animClock === "number" ? p.animClock : (p.animOffset || 0)) + dt * pChillRate;
+      p.animClock = (typeof p.animClock === "number" ? p.animClock : (p.animOffset || 0)) + dt * (nativeConditions?.animationFactor??1);
     }
     if (typeof p._imitaterFadeInElapsed === "number") {
       p._imitaterFadeInElapsed += dt;
@@ -4039,10 +4041,10 @@ export function stepPlants(sim, dt, caches) {
           }
           const fMin = Number(p.fireIntervalMin || 0);
           const fMax = Number(p.fireIntervalMax || 0);
-          const sampledInterval = (fMax > fMin && fMin > 0)
-            ? (fMin + Math.random() * (fMax - fMin))
+          const sampledInterval = (fMax >= fMin && fMin > 0)
+            ? nativeLinearFloatRange(sim,fMin,fMax)
             : Number(p.fireInterval || 1.5);
-          p.fireTimer = Math.max(0.15, sampledInterval);
+          p.fireTimer = nativePlantLaunchInterval(sim,p,Math.max(0.15, sampledInterval));
           if (hasExact(fwChain, "PlantPhatBeet")) {
             const pbAtkDur = 27.0 / 30.0;
             p.fireTimer = pbAtkDur + Math.max(0.05, Number(p.fireInterval || 0.1));

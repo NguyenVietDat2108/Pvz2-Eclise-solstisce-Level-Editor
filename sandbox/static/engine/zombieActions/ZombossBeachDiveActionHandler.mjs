@@ -9,9 +9,10 @@ import { ZombossBeachDiveActionDefinition } from "./ZombossBeachDiveActionDefini
 import { installCppCores } from "../core/CppCores.mjs";
 import { canZombieUseLane } from "../board/SpawnLanes.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
-import { currentNativeZombossStage,nativeZombossFootprintPlants } from "./ZombossJumpMotion.mjs";
+import { nativeIntRange,nativeFloatRange } from "../core/NativeRandom.mjs";
+import { currentNativeZombossStage,nativeZombossFootprintPlants,squashNativeZombossFootprint } from "./ZombossJumpMotion.mjs";
 
-export function pickNativeBeachDiveTarget(board,z,def,rng=Math.random) {
+export function pickNativeBeachDiveTarget(board,z,def,rng) {
   const pt=zombieGroundPoint(board,z);
   const col=Math.floor((pt.x-200)/64),row=Math.floor((pt.y-160)/76);
   const stage=currentNativeZombossStage(z);
@@ -20,11 +21,11 @@ export function pickNativeBeachDiveTarget(board,z,def,rng=Math.random) {
   let cells=[{col,row:row-1},{col,row:row+1}].filter(c=>
     c.col>=Number(stage.MinColumn??6) && c.col<=Number(stage.MaxColumn??7) &&
     c.col<(board.COLS??globalThis.PvZ2ApkShared.COLS) && canZombieUseLane(board,c.row,z.id));
-  if(rng()<Number(readActionField(def,"PreferSquashChance",1))) {
+  if(nativeFloatRange(board,0,1,rng)<Number(readActionField(def,"PreferSquashChance",1))) {
     const occupied=cells.filter(c=>nativeZombossFootprintPlants(board,z,c).length);
     if(occupied.length) cells=occupied;
   }
-  return cells.length?cells[Math.floor(rng()*cells.length)]:null;
+  return cells.length?cells[nativeIntRange(board,0,cells.length-1,rng)]:null;
 }
 
 function readActionField(defObj, name, fallback = undefined) {
@@ -109,7 +110,7 @@ export class ZombossBeachDiveActionHandler extends ZombieActionHandler {
     b._w5c_startSnowiePamPlayback(z,"emerge",false,()=>this.cppFinish(),this);
     // 0xad7b24 -> 0x12796dc calls the plant framework crush virtual.
     // No invented fixed damage; the existing crush route owns per-plant caps.
-    for(const plant of nativeZombossFootprintPlants(b,z)) b._squishPlant?.(plant,z,Infinity);
+    squashNativeZombossFootprint(b,z);
   }
 
   endAction() {

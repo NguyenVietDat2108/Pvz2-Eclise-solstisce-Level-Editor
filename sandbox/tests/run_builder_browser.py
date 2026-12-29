@@ -7,6 +7,10 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
+import urllib.request
+import urllib.error
+import socket
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 TESTS = Path(__file__).resolve().parent
@@ -43,7 +47,12 @@ class Fixture(SimpleHTTPRequestHandler):
         elif self.path == "/fixture/state":
             self.reply(default_editor_state())
         elif self.path == "/api/levels/list":
-            self.reply({"workspace": ["Smoke.json"]})
+            self.reply({"workspace": ["Smoke.json"], "obb":[{"path":"future_fixture.json"}]})
+        elif self.path.startswith("/api/levels/load?"):
+            state=default_editor_state()
+            state["meta"]["stage"]="FutureStage"
+            state["challenges"]["saveMowersChallenge"]=True
+            self.reply({"state":state})
         elif self.path.startswith("/api/asset/"):
             self.send_response(204)
             self.end_headers()
@@ -63,17 +72,55 @@ class Fixture(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+def webdriver_test(chrome, driver, page):
+    # Chrome's virtual-time budget can expire during a real asynchronous codec request.
+    # Poll the actual page under WebDriver in wall time instead.
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0))
+        port=sock.getsockname()[1]
+    proc=subprocess.Popen([driver,"--port="+str(port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    root="http://127.0.0.1:"+str(port)
+    def request(method,path,payload=None):
+        data=None if payload is None else json.dumps(payload).encode()
+        req=urllib.request.Request(root+path,data=data,method=method,headers={"Content-Type":"application/json"})
+        with urllib.request.urlopen(req,timeout=10) as r:
+            return json.load(r)["value"]
+    session=None
+    try:
+        for _ in range(100):
+            try:
+                request("GET","/status"); break
+            except OSError:
+                if proc.poll() is not None: raise RuntimeError("ChromeDriver exited")
+                time.sleep(.1)
+        session=request("POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":{
+            "binary":chrome,"args":["--headless","--disable-gpu","--disable-dev-shm-usage","--no-sandbox"]}}}})["sessionId"]
+        prefix="/session/"+session
+        request("POST",prefix+"/url",{"url":page})
+        until=time.monotonic()+30
+        status="pending"
+        while time.monotonic()<until:
+            status=request("POST",prefix+"/execute/sync",{"script":"return document.querySelector('#result')?.textContent || 'loading'","args":[]})
+            if status=="PASS": return
+            if status.startswith("FAIL"): raise RuntimeError(status)
+            time.sleep(.1)
+        raise RuntimeError("Timed out: "+status)
+    finally:
+        if session:
+            try: request("DELETE","/session/"+session)
+            except OSError: pass
+        proc.terminate()
+        proc.wait(timeout=5)
+
 if __name__ == "__main__":
     chrome = os.getenv("CHROME_BIN") or shutil.which("google-chrome") or shutil.which("chromium")
-    if not chrome:
-        sys.exit("Install Chrome or Chromium, or set CHROME_BIN")
-    with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server, tempfile.TemporaryDirectory() as profile:
+    driver = os.getenv("CHROMEDRIVER_BIN") or shutil.which("chromedriver")
+    if not chrome or not driver:
+        sys.exit("Install matching Chrome/ChromeDriver or set CHROME_BIN and CHROMEDRIVER_BIN")
+    with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        run = subprocess.run([chrome, "--headless", "--disable-gpu", "--disable-dev-shm-usage",
-                              "--user-data-dir="+profile, "--dump-dom", "--virtual-time-budget=30000",
-                              "http://127.0.0.1:%d/" % server.server_port], text=True, capture_output=True, timeout=60)
-        server.shutdown()
-        if run.returncode or '<output id="result">PASS</output>' not in run.stdout:
-            where = run.stdout.find('<output id="result">')
-            sys.exit((run.stdout[where:where+500] if where >= 0 else "") + "\n" + run.stderr[-1800:])
-        print("PASS: Build a level toolbar → authored Imp landing → goal review → compiled level")
+        try:
+            webdriver_test(chrome,driver,"http://127.0.0.1:%d/" % server.server_port)
+        finally:
+            server.shutdown()
+        print("PASS: Build a level toolbar → special controls → authored Imp landing → goal review → compiled level → Give me ideas without wave changes")

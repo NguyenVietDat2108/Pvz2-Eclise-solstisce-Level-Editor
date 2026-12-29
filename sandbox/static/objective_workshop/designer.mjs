@@ -10,7 +10,7 @@
  * All of this is a design choice, not engine behaviour.  Pure data: no DOM, no fetch. */
 import { DATA } from "./difficulty_data.mjs";
 import { analyzeModel, rawAt, GENERIC, waveTable, metricsOf, modifiersOf, factorOf, baseOf } from "./difficulty.mjs";
-import { low, readLevel, zombieInfo } from "./threat.mjs";
+import { depthFactor, landingProfile, low, readLevel, zombieInfo } from "./threat.mjs";
 import { NOT_ALONE, skeleton } from "./maker.js";
 
 /* group of solstice_codenames.json -> world of the calibration.  Front lawn and holiday worlds borrow modern day. */
@@ -83,18 +83,14 @@ export function castOf(ctx, group, pool = null, exclude = null) {
     if (anchor) basics.push(anchor);
   }
   const heavy = [...basicsAll].sort((a, b) => a.points - b.points || b.levels - a.levels);
-  const garg = all.filter((z) => z.family === "gargantuar").sort((a, b) => b.levels - a.levels || a.points - b.points)[0] || null;
+  const giants = all.filter((z)=>z.family==="gargantuar").sort((a,b)=>b.levels-a.levels||a.points-b.points);
+  const garg=giants[0]||null;
   const specials = all.filter((z) => !basics.includes(z) && !GENERIC.has(z.family) && z.family !== "gargantuar").sort((a, b) => b.levels - a.levels || a.points - b.points);
-  // themes: the kinds the campaign built whole levels around come first
-  const themes = [];
-  const taken = new Set();
-  const add = (z, n) => { if (z && !taken.has(z.family)) { taken.add(z.family); themes.push({ ...z, signature: n }); } };
-  for (const [family, n] of DATA.worlds[key] ? data.signatures || [] : []) {
-    add(family === "gargantuar" ? garg : specials.filter((z) => z.family === family).sort((a, b) => b.levels - a.levels)[0], n);
-  }
-  for (const z of specials) add(z, 0);
-  add(garg, 0);
-  return { key, basics, heavy, specials, garg, themes };
+  // Distinct installed aliases stay distinct. Campaign family frequency is a prior, not a filter.
+  const history = new Map(DATA.worlds[key] ? data.signatures || [] : []);
+  const themes = [...specials,...giants].map(z=>({...z,signature:history.get(z.family)||0}))
+    .sort((a,b)=>b.signature-a.signature||b.levels-a.levels||a.points-b.points||a.id.localeCompare(b.id));
+  return { key, basics, heavy, specials, giants, garg, themes, all };
 }
 
 /* ------------------------------------------------------------------ the rhythm between two flags */
@@ -247,7 +243,7 @@ function lawnFor(ctx, key, rng, hard, theme, cast) {
     }
     note.push([`${items.length} gạch trượt đổi hàng`, `${items.length} sliders that change lanes`]);
     if (hard >= 0.45) {
-      const resident = theme && theme.points <= 6 ? theme : cast.basics.find((z) => low(z.id) === "iceage_armor1") || cast.basics[0];
+      const resident = cast.basics.find((z) => low(z.id) === "iceage_armor1") || cast.basics[0];
       const frozen = mirrored(rng, [6, 7], hard >= 0.75 ? 4 : 2).map(([c, r]) => ({ GridX: c, GridY: r, Condition: "icecubed", TypeName: resident.id }));
       modules.push({ alias: "Frozen", objclass: "InitialZombieProperties", objdata: { InitialZombiePlacements: frozen } });
       note.push([`${frozen.length} zombie đóng băng sẵn trên sân`, `${frozen.length} frozen zombies already on the lawn`]);
@@ -279,10 +275,10 @@ function prepare(ctx, o) {
   const hard = clamp(o.percentile / 100, 0.05, 0.98);
   if (!cast.basics.length) throw new Error("no basic zombie for this world");
   let theme = o.theme ? cast.themes.find((z) => low(z.id) === low(o.theme)) : null;
-  if (!theme && o.theme) {
+  if (!theme && o.theme && o.theme !== "none") {
     throw new Error("Unavailable signature zombie: " + o.theme);
   }
-  if (!theme) theme = pickWeighted(rng, cast.themes, (z) => themeWeight(z, hard)) || null;
+  if (!theme && o.theme !== "none") theme = pickWeighted(rng, cast.themes, z => themeWeight(z,hard)/cast.themes.filter(t=>t.family===z.family).length) || null;
   const waves = rhythm(rng, o.waves, o.flag);
   const segments = waves[waves.length - 1].seg + 1;
   // the signature walks in alone on an early calm wave; an expensive one waits for the first big wave
@@ -291,22 +287,26 @@ function prepare(ctx, o) {
   if (theme) {
     if (theme.family === "gargantuar" || theme.points > 8) themeIntro = waves.findIndex((w, i) => i > 1 && (w.role === "big" || w.role === "flag"));
     else themeIntro = calm(2, waves.length);
-    if (themeIntro < 0) themeIntro = Math.min(2, waves.length - 1);
+    if (themeIntro < 0 || themeIntro >= waves.length-2) themeIntro = Math.min(2,waves.length-3);
+    if (Number.isInteger(o.debut) && o.debut>=1 && o.debut<=waves.length-3) themeIntro=o.debut;
   }
-  const supportPool = cast.themes.filter((z) => theme && z.family !== theme.family && z.family !== "gargantuar" && z.points <= Math.max(6, theme.points));
+  const supportPool = cast.themes.filter(z=>(!theme||z.family!==theme.family)&&z.family!=="gargantuar"&&((o.supports||[]).includes(z.id)||z.points<=Math.max(6,theme?.points||6)));
   const supports = [];
-  const wanted = hard < 0.3 ? 1 : hard < 0.75 ? 2 : 3;
+  const wanted = Number.isInteger(o.supportLimit)?clamp(o.supportLimit,0,3):hard < 0.3 ? 1 : hard < 0.75 ? 2 : 3;
   const left = [...supportPool];
   while (supports.length < wanted && left.length) {
-    const s = pickWeighted(rng, left, (z) => (z.levels || 1) + (z.signature || 0));
-    left.splice(left.indexOf(s), 1);
+    const requested=(o.supports||[]).find(id=>left.some(z=>z.id===id));
+    const s=requested?left.find(z=>z.id===requested):pickWeighted(rng,left,z=>(z.levels||1)+(z.signature||0));
+    if(!s)break;
+    for(let j=left.length-1;j>=0;j--)if(left[j].family===s.family)left.splice(j,1);
     supports.push(s);
   }
   // each kind gets its own first showing, at least two waves apart
   const supportIntro = [];
+  const showcase = theme ? waves.findLastIndex((w,i)=>i>themeIntro && i<waves.length-1 && (w.role==="big"||w.role==="flag"||w.role==="build")) : -1;
   // Leave a wave between introductions and never fake a debut on a rest or a flag.
   // A short level should have a smaller cast, not several introductions piled onto its last two waves.
-  const spaces = waves.map((w, i) => w.role === "build" && i >= themeIntro + 2 && i < waves.length - 1 ? i : -1).filter((i) => i >= 0);
+  const spaces = waves.map((w, i) => w.role === "build" && i !== showcase && i >= themeIntro + 2 && i < waves.length - 1 ? i : -1).filter((i) => i >= 0);
   for (let k = 0; k < supports.length; k++) {
     const ideal = Math.max(themeIntro + 2, Math.round((k + 1) * waves.length / (supports.length + 1)));
     const eligible = spaces.filter((i) => !supportIntro.length || i >= supportIntro.at(-1) + 2);
@@ -314,6 +314,9 @@ function prepare(ctx, o) {
     supportIntro.push(eligible.reduce((best, i) => Math.abs(i - ideal) < Math.abs(best - ideal) ? i : best));
   }
   supports.length = supportIntro.length;
+  if (theme && themeIntro>=0) waves[themeIntro].purpose="debut";
+  supportIntro.forEach(i=>waves[i].purpose="support-debut");
+  if(showcase>=0)waves[showcase].purpose="return";
 
   // events: the world's own, on a build or big wave of each stretch, never on the first showing of the signature
   const events = new Map();
@@ -346,6 +349,12 @@ function prepare(ctx, o) {
     if (cast.key === "eighties") waves.forEach((w, i) => { if (i === 0 || w.seg !== waves[i - 1].seg || i === themeIntro) put(i, "jam"); });
   }
 
+  // No special can arrive via a fixed carrier or portal before its announced walking debut.
+  for(const [i,kinds] of events){
+    const notYet=[...(theme&&i<=themeIntro?[theme.id]:[]),...supports.filter((_,k)=>i<=supportIntro[k]).map(z=>z.id)];
+    events.set(i,kinds.filter(kind=>!notYet.includes(fixed[kind]) && !(kind==="portal"&&notYet.length) && !(["debut","support-debut"].includes(waves[i].purpose) && kind!=="jam")));
+  }
+
   // Plant Food: one before every flag, the rest spread by rhythm
   const flagsAt = waves.map((w, i) => (w.role === "flag" || w.role === "finale" ? i : -1)).filter((i) => i >= 0);
   const usual = (DATA.pfPer10 || 2) * (o.style === "support" ? 1.35 : 1) * (1.3 - 0.6 * hard);
@@ -360,14 +369,15 @@ function prepare(ctx, o) {
   for (let i = 3; i < waves.length && pf.size < total; i += 4) give(i);
 
   const lawn = o.lawn === false ? { modules: [], graves: [], note: [] } : lawnFor(ctx, cast.key, rng, hard, theme, cast);
-  return { o, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
+  return { o, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, showcase, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
 }
 
 /** share of a wave's budget the signature takes, by role */
 const SHARE = { build: 0.3, big: 0.35, flag: 0.35, finale: 0.45 };
+const oThemeShare=v=>v==="featured"?1.25:v==="accent"?0.65:1;
 
 /** zombies of one wave (+ the ones an event brings), for a budget in threat points */
-function compose(p, i, budget, rng, boost) {
+function compose(p, i, budget, rng, boost, previousTheme=0) {
   const { cast, theme, supports, supportIntro, themeIntro, waves, hard } = p;
   const w = waves[i];
   const tough = clamp((hard - 0.6) / 0.35, 0, 1);
@@ -378,20 +388,25 @@ function compose(p, i, budget, rng, boost) {
   const special = w.role !== "open" && w.role !== "rest";
 
   if (i === themeIntro && theme) {
-    add(theme, theme.points <= 2 ? 2 : 1);
+    add(theme, 1);
+    return picks;
   } else if (theme && i > themeIntro && themeIntro >= 0 && special) {
     const heavy = theme.family === "gargantuar" || theme.points > 8;
-    if (!heavy || w.role !== "build") {
-      const want = budget * (SHARE[w.role] || 0.3) * boost;
+    if (!heavy || w.role !== "build" || i===p.showcase) {
+      const strength = oThemeShare(p.o.themeShare);
+      const want = budget * (SHARE[w.role] || 0.3) * boost * strength;
       let n = Math.floor(want / theme.points);
       if (n === 0 && (w.role !== "build" && theme.points <= budget * 0.9)) n = 1;
       if (n === 0 && theme.points <= budget * 0.6 && rng() < 0.5) n = 1;
-      if (w.role === "finale") n = Math.max(heavy ? 1 : 2, n);
+      if (i===p.showcase) n=Math.max(1,n);
+      if (w.role === "finale") n = Math.max(heavy ? 1 : 2, n,previousTheme);
       const room = theme.points <= 2 ? 0.45 : theme.points <= 6 ? 0.3 : 0.15;
       const most = Math.max(w.role === "finale" ? 3 : 1, Math.round(room * cap * Math.min(1.8, boost)));
-      add(theme, Math.min(n, most));
+      add(theme, Math.min(n, w.role==="finale"?Math.max(most,previousTheme):most));
     }
   }
+  const introIndex=supportIntro.indexOf(i);
+  if(introIndex>=0){ add(supports[introIndex],1); if(budget-spent>=cast.basics[0].points*2)add(cast.basics[0],1); return picks; }
   let shown = 0;
   supports.forEach((s, k) => {
     const at = supportIntro[k];
@@ -446,11 +461,11 @@ function eventAction(ctx, p, kind, i, budget, rng) {
   const w = waves[i];
   const cheap = cast.basics.slice(0, 3);
   const pointsOf = (id) => zombieInfo(ctx, blankModel(), id).points || 1;
-  const troop = () => {
+  const troop = (factor=1) => {
     const picks = [];
-    let room = budget;
+    let room = budget/factor;
     // now and then the signature itself rides the event: that is what makes it this level's event
-    if (theme && theme.family !== "gargantuar" && i > p.themeIntro && theme.points <= budget * 0.6 && rng() < 0.4) {
+    if (theme && theme.family !== "gargantuar" && i > p.themeIntro && theme.points <= room * 0.6 && rng() < 0.4) {
       picks.push({ Type: rtidOf(theme.id, "ZombieTypes") });
       room -= theme.points;
     }
@@ -462,18 +477,18 @@ function eventAction(ctx, p, kind, i, budget, rng) {
     }
     return picks;
   };
-  const count = (id, lo, hi) => clamp(Math.round(budget / pointsOf(id)), lo, hi);
+  const count = (id, lo, hi, factor=1) => clamp(Math.round(budget / (pointsOf(id)*factor)), lo, hi);
   const rows = () => shuffled(rng, [0, 1, 2, 3, 4]);
   switch (kind) {
     case "sandstorm":
-    case "snowstorm": return { objclass: "StormZombieSpawnerProps", objdata: { Type: kind, ColumnStart: hard < 0.5 ? 6 : 5, ColumnEnd: hard < 0.5 ? 7 : 6, GroupSize: 1, TimeBetweenGroups: 1, Zombies: troop() } };
-    case "ground": return { objclass: "SpawnZombiesFromGroundSpawnerProps", objdata: { ColumnStart: hard < 0.5 ? 7 : 6, ColumnEnd: 9, Zombies: troop() } };
-    case "raid": return { objclass: "RaidingPartyZombieSpawnerProps", objdata: { SwashbucklerCount: count("swashbuckler", 2, 8), GroupSize: 1, TimeBetweenGroups: 1 } };
-    case "imprain": return { objclass: "SpiderRainZombieSpawnerProps", objdata: { SpiderZombieName: "future_imp", SpiderCount: count("future_imp", 3, 12), ColumnStart: 5, ColumnEnd: 7, GroupSize: 2, TimeBetweenGroups: 1, ZombieFallTime: 1.5, TimeBeforeFullSpawn: 1, WaveStartMessage: "[WARNING_SPIDERRAIN]" } };
-    case "parachute": return { objclass: "ParachuteRainZombieSpawnerProps", objdata: { SpiderZombieName: "lostcity_lostpilot", SpiderCount: count("lostcity_lostpilot", 2, 8), ColumnStart: 4, ColumnEnd: 7, GroupSize: 1, TimeBetweenGroups: 1, ZombieFallTime: 1.5, TimeBeforeFullSpawn: 1, WaveStartMessage: "[WARNING_PARACHUTERAIN]" } };
+    case "snowstorm": return { objclass: "StormZombieSpawnerProps", objdata: { Type: kind, ColumnStart: hard < 0.5 ? 6 : 5, ColumnEnd: hard < 0.5 ? 7 : 6, GroupSize: 1, TimeBetweenGroups: 1, Zombies: troop(landingProfile("storm",{ColumnStart:hard<0.5?6:5,ColumnEnd:hard<0.5?7:6}).factor) } };
+    case "ground": return { objclass: "SpawnZombiesFromGroundSpawnerProps", objdata: { ColumnStart: hard < 0.5 ? 7 : 6, ColumnEnd: 9, Zombies: troop(landingProfile("ground",{ColumnStart:hard<0.5?7:6,ColumnEnd:9}).factor) } };
+    case "raid": return { objclass: "RaidingPartyZombieSpawnerProps", objdata: { SwashbucklerCount: count("swashbuckler", 1, 8,depthFactor(5)), GroupSize: 1, TimeBetweenGroups: 1 } };
+    case "imprain": return { objclass: "SpiderRainZombieSpawnerProps", objdata: { SpiderZombieName: "future_imp", SpiderCount: count("future_imp", 1, 12,landingProfile("rain",{ColumnStart:5,ColumnEnd:7}).factor), ColumnStart: 5, ColumnEnd: 7, GroupSize: 2, TimeBetweenGroups: 1, ZombieFallTime: 1.5, TimeBeforeFullSpawn: 1, WaveStartMessage: "[WARNING_SPIDERRAIN]" } };
+    case "parachute": return { objclass: "ParachuteRainZombieSpawnerProps", objdata: { SpiderZombieName: "lostcity_lostpilot", SpiderCount: count("lostcity_lostpilot", 1, 8,landingProfile("rain",{ColumnStart:4,ColumnEnd:7}).factor), ColumnStart: 4, ColumnEnd: 7, GroupSize: 1, TimeBetweenGroups: 1, ZombieFallTime: 1.5, TimeBeforeFullSpawn: 1, WaveStartMessage: "[WARNING_PARACHUTERAIN]" } };
     case "lowtide": {
       const id = theme && theme.points <= 4 && theme.family !== "gargantuar" && i > p.themeIntro ? theme.id : cheap[Math.min(1, cheap.length - 1)].id;
-      return { objclass: "BeachStageEventZombieSpawnerProps", objdata: { ColumnStart: 4, ColumnEnd: 6, GroupSize: count(id, 2, 5), ZombieCount: count(id, 2, 5), ZombieName: id, TimeBeforeFullSpawn: "0.5", TimeBetweenGroups: "0.25", WaveStartMessage: "[WARNING_LOW_TIDE]" } };
+      return { objclass: "BeachStageEventZombieSpawnerProps", objdata: { ColumnStart: 4, ColumnEnd: 6, GroupSize: count(id, 1, 5,landingProfile("beach",{ColumnStart:4,ColumnEnd:6}).factor), ZombieCount: count(id, 1, 5,landingProfile("beach",{ColumnStart:4,ColumnEnd:6}).factor), ZombieName: id, TimeBeforeFullSpawn: "0.5", TimeBetweenGroups: "0.25", WaveStartMessage: "[WARNING_LOW_TIDE]" } };
     }
     case "portal": {
       const types = p.portals;
@@ -504,7 +519,6 @@ const CARRIES = new Set(["sandstorm", "snowstorm", "ground", "raid", "imprain", 
 /** the level file for a plan at budget scale `scale` (threat points of an ordinary wave) */
 function assemble(ctx, p, scale, boost, catalog) {
   const { o, data, waves, events, pf } = p;
-  const rng = rngOf(p.compSeed);
   const flagRatio = clamp(data.flagRatio || 2.7, 2, 3.2);
   const n = waves.length;
   const curve = data.curve && data.curve.length ? data.curve : [0.2, 0.4, 0.6, 0.8, 1, 1.1, 1.2, 1.25, 1.3, 1.35];
@@ -513,7 +527,9 @@ function assemble(ctx, p, scale, boost, catalog) {
   const objects = [];
   const list = [];
   const plan = [];
+  let themePeak=0;
   waves.forEach((w, i) => {
+    const waveRng=rngOf(p.compSeed+104729*i);
     const end = flagAt.has(w.seg) ? flagAt.get(w.seg) : n - 1;
     const envelope = Math.max(0.6, curve[Math.round((end / Math.max(1, n - 1)) * (curve.length - 1))]);
     let budget = scale * envelope * flagRatio * w.v * (w.role === "finale" ? 1.15 : 1);
@@ -525,7 +541,8 @@ function assemble(ctx, p, scale, boost, catalog) {
     const kinds = events.get(i) || [];
     const carried = kinds.filter((k) => CARRIES.has(k));
     const share = carried.length ? Math.min(0.45, 0.35 * carried.length) : 0;
-    const picks = compose(p, i, budget * (1 - share), rng, boost);
+    const picks = compose(p, i, budget * (1 - share), waveRng, boost,themePeak);
+    themePeak=Math.max(themePeak,[...picks].filter(([z])=>z.id===p.theme?.id).reduce((n,[,qty])=>n+qty,0));
     const refs = [];
     const spawn = { aliases: [`Wave${i + 1}`], objclass: "SpawnZombiesJitteredWaveActionProps", objdata: { Zombies: zombieRefs(picks) } };
     if (pf.get(i)) spawn.objdata.AdditionalPlantfood = pf.get(i);
@@ -533,7 +550,7 @@ function assemble(ctx, p, scale, boost, catalog) {
     refs.push(rtidOf(`Wave${i + 1}`, "CurrentLevel"));
     const made = [];
     kinds.forEach((kind, k) => {
-      const a = eventAction(ctx, p, kind, i, carried.length ? (budget * share) / carried.length : 0, rng);
+      const a = eventAction(ctx, p, kind, i, carried.length ? (budget * share) / carried.length : 0, waveRng);
       if (!a) return;
       const alias = `Wave${i + 1}Event${k + 1}`;
       objects.push({ aliases: [alias], ...a });
@@ -541,7 +558,7 @@ function assemble(ctx, p, scale, boost, catalog) {
       made.push(kind);
     });
     list.push(refs);
-    plan.push({ role: w.role, seg: w.seg, pf: pf.get(i) || 0, events: made, zombies: [...picks].map(([z, c]) => ({ id: z.id, name: z.name, count: c })) });
+    plan.push({ role: w.role, purpose:w.purpose||null, seg: w.seg, pf: pf.get(i) || 0, events: made, zombies: [...picks].map(([z, c]) => ({ id: z.id, name: z.name, count: c })) });
   });
 
   const last = o.percentile >= 85 ? "insane" : o.percentile >= 62 ? "hard" : o.percentile >= 35 ? "mid" : "easy";
@@ -580,7 +597,7 @@ export function design(ctx, o, catalog) {
     if (!best || made.gap < best.gap) { best = made; p = plan; }
     if (Math.abs(made.report.percentile - opts.percentile) <= 4) break;
   }
-  return { ...best, theme: p.theme, supports: p.supports, themeIntro: p.themeIntro, percentile: best.report.percentile, notes: notesOf(p, best), seed: opts.seed, options: opts };
+  return { ...best, theme: p.theme, supports: p.supports, supportIntro:p.supportIntro, themeIntro: p.themeIntro, percentile: best.report.percentile, notes: notesOf(p, best), seed: opts.seed, options: opts };
 }
 
 /** the budget scale whose level lands on the target score */
@@ -621,7 +638,11 @@ function notesOf(p, best) {
   const out = [];
   const name = (z) => z.name || z.id;
   const last = p.waves.length;
-  if (p.theme) out.push([`Điểm nhấn: ${name(p.theme)}. Ra mắt riêng ở đợt ${p.themeIntro + 1}, chốt ở đợt ${last}.`, `Signature: ${name(p.theme)}. Debuts on its own on wave ${p.themeIntro + 1}, climaxes on wave ${last}.`]);
+  if (p.theme) {
+    const hits=best.report.model.waves.map((w,i)=>({i,count:w.spawns.filter(s=>s.info.id===p.theme.id).reduce((n,s)=>n+s.count,0)})).filter(w=>w.count);
+    const peak=hits.reduce((a,b)=>b.count>=a.count?b:a,{i:-1,count:0});
+    out.push([`Điểm nhấn: ${name(p.theme)}. Ra mắt đợt ${(hits[0]?.i??-1)+1}; đông nhất đợt ${peak.i+1} (${peak.count} con); đợt cuối ${hits.find(w=>w.i===last-1)?.count||0} con.`,`Signature: ${name(p.theme)}. First in wave ${(hits[0]?.i??-1)+1}; peak count ${peak.count} in wave ${peak.i+1}; finale ${hits.find(w=>w.i===last-1)?.count||0}.`]);
+  }
   if (p.supports.length) out.push([`Phụ hoạ: ${p.supports.map((z, k) => `${name(z)} (từ đợt ${p.supportIntro[k] + 1})`).join(", ")}.`, `Support: ${p.supports.map((z, k) => `${name(z)} (from wave ${p.supportIntro[k] + 1})`).join(", ")}.`]);
   const rests = p.waves.map((w, i) => (w.role === "rest" ? i + 1 : 0)).filter(Boolean);
   out.push([`Nhịp: ${p.segments} chặng, nghỉ ở đợt ${rests.join(", ") || "đầu mỗi chặng"}.`, `Rhythm: ${p.segments} stretches, breathers on wave ${rests.join(", ") || "at each start"}.`]);

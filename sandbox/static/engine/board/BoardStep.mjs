@@ -27,7 +27,7 @@ import { completeSporeshroomZombieConversion } from "../zombies/ConditionsSystem
 import { stepDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSeedBankOrConveyor, stepSunAndCollectables, stepNativeSunWaves } from "../levelModules/EconomySystem.mjs";
 import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "../anim/EffectsSystem.mjs";
-import { dropRomanHealerStaffAt, placeSurfboard, shatterSurfboardAt, stepMinecartsAndGridItems, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
+import { dropRomanHealerStaffAt, landSurfboard, stepMinecartsAndGridItems } from "../gridItems/GridItemSystem.mjs";
 import { stepMowers } from "../boardEntities/MowerSystem.mjs";
 import { stepPortals } from "../gridItems/PortalSystem.mjs";
 import { stepTide } from "../levelModules/TideRuntime.mjs";
@@ -211,8 +211,8 @@ export function stepBoard(sim, dt) {
       const sCol = clamp(Number(dz.boardDropCol ?? Math.floor((dz.x - LAWN_X) / CELL_W)), 0, COLS - 1);
       const sRow = clamp(Math.round(dz.row ?? 0), 0, ROWS - 1);
       // sub_ad0bf8 (0xad0bf8) -> sub_ad1690: the dropped board passes the same cell test as the slam
-      if (surfboardCellOk(sim, sCol, sRow)) placeSurfboard(sim, sCol, sRow);
-      else shatterSurfboardAt(sim, sCol, sRow);
+      // and crushes the plants there before the board lands
+      landSurfboard(sim, dz, sCol, sRow, { hp: dz.boardDropHp, props: dz.boardDropProps });
     }
     // ZombieLostCityBug::vfunc_170 (0xb9abf4) -> sub_b9a998 (0xb9a998):
     // on "spawn_basic" (f28), spawn dropped basic rider at exact rodata 0x1bcfb20 = {-11.0f, -4.0f} BU,

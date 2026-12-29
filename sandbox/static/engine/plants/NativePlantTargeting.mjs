@@ -42,7 +42,7 @@ export function nativeCellAbilityEligible(board,col,row){
 // 0xedc32c/edc51c/edd954/edd9b8, FishHook group latch 0xd5310c
 // ->0x13392c4 and release 0xd53b64.
 export function nativePlantCollisionPassThrough(p){
- return Boolean(p?._nativeProtectedPlantPassThrough||p?.m_isHooked||p?._isHookedByFisherman||
+ return Boolean(p?._nativeJoustLocked||p?._nativeProtectedPlantPassThrough||p?.m_isHooked||p?._isHookedByFisherman||
    p?._stunionFired||((p?.frameworkChain??[]).includes("PlantGhostPepper")&&p.m_framework?.m_state===16));
 }
 // Plant v41 0x1274a44 checks only PF/relocation/dead, frost6/20,

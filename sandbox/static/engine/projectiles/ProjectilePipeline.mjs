@@ -1,3 +1,11 @@
+import {nativeGuacodilePulseDue,nativeGuacodilePulseAmount} from "./GuacodileProjectile.mjs";
+import {stepPlantSnowiePamEvents} from "../plants/PlantSnowiePamEvents.mjs";
+import {hasNativeScriptPlayback} from "../anim/NativeScriptPlayback.mjs";
+import {clearNativeRigSamples} from "../anim/NativeRigSamples.mjs";
+import {isNativeGrapeshot,prepareNativeGrapeImpact,stepNativeGrapeBoundary} from "./GrapeshotProjectile.mjs";
+import {nativeLinearFloatRange} from "../core/NativeRandom.mjs";
+import {isTideRegionAtPoint} from "../board/BoardTerrain.mjs";
+import {nativeRigStopSeconds,nativeClipName} from "../anim/NativeRigVariants.mjs";
 import {HollyKnightLeaf,nativeHollyKnockback} from "./HollyKnightLeaf.mjs";
 import {isNativeLinearSnowPea,applyNativeSnowPeaLine,sampleNativeProjectileDamageConditions} from "./NativeSnowPeaImpact.mjs";
 import { applyNativePrimalImpact } from "./PrimalPeashooterProjectile.mjs";
@@ -463,6 +471,7 @@ export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = n
   if (pr.ownerPlant && typeof sim._setPlantLevelSwitch === "function") sim._setPlantLevelSwitch(pr.tier);
   const impPamObj = sim._getPam("popanim", impPamName);
   const rigApi = globalThis.SolsticeAnimRig;
+  const nativeImpact=Boolean(impPamObj&&(pr.projSpecRef?._nativePropertySheet||pr._nativeRawLaunch)&&!pr._tempImpactClip&&!pr.bloomerang);
   // Projectile::SpawnImpactPAM (sub_ca0760 @ 0xca0a50): index ImpactPAMAnimationToPlay by plant tier (0..size-1).
   // BloomerangProjectile::vfunc_35 (0xe26d28): outbound -> animation/animation2, returning -> animation3/animation4.
   let clip = pr._tempImpactClip || pr.impactClip || "animation";
@@ -478,11 +487,19 @@ export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = n
   if (rigApi && impPamObj && rigApi.firstExistingClip) {
     clip = rigApi.firstExistingClip(impPamObj, [clip, "animation", "hit", "hit2", "hit3", "splat", "idle"]) || clip;
   }
-  const dur = (rigApi && impPamObj && rigApi.getClipDuration)
+  const stopDur=nativeImpact?nativeRigStopSeconds(impPamObj,nativeClipName(impPamObj,clip)):null;
+  const dur = stopDur??((rigApi && impPamObj && rigApi.getClipDuration)
     ? rigApi.getClipDuration(impPamObj, clip, 0.38)
-    : 0.38;
+    : 0.38);
   const bpxY = CELL_H / 76.0;
   const evalOffAxis = (v) => {
+    if(nativeImpact){
+      // c9f158 samples both axes unconditionally, preserving range
+      // endpoint order even when min=max.
+      const lo=Number(typeof v==="number"?v:v?.Min??v?.min??v?.Max??v?.max??0);
+      const hi=Number(typeof v==="number"?v:v?.Max??v?.max??lo);
+      return nativeLinearFloatRange(sim,lo,hi);
+    }
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
     if (v && typeof v === "object") {
       const lo = Number(v.Min ?? v.min ?? v.Max ?? v.max ?? 0);
@@ -501,7 +518,19 @@ export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = n
   const offBoardY = evalOffAxis(rawOff[1]);
   let sx = hitX + offBoardX * BOARD_TO_PX;
   let sy = hitY + offBoardY * bpxY;
-  if (pr.impactAtFeet && targetZombie) {
+  if(nativeImpact){
+    let point=nativeProjectilePosition(sim,pr);
+    if(targetZombie&&pr.impactAtFeet){
+      const z=targetZombie,x=Number(z.posX??sim._screenToBoardX(z.x)),y=Number(z.posY??z.boardY),height=Number(z.posZ??z.zHeightBoard??0);
+      // ca0868 skips target-foot placement on the native tide region
+      // only when grounded; otherwise use the zombie's projected XYZ.
+      if(Number.isFinite(y)&&!(height<=0&&!z.cppZombieFlag?.(6)&&isTideRegionAtPoint(sim,x,y)))point={x,y:y-height};
+    }
+    if(point){
+      sx=sim._boardToScreenX(Math.fround(Math.fround(point.x)+Math.fround(offBoardX)));
+      sy=sim._boardToScreenY(Math.fround(Math.fround(point.y)+Math.fround(offBoardY)));
+    }
+  }else if (pr.impactAtFeet && targetZombie) {
     const zVisR = typeof targetZombie.visualRow === "number" ? targetZombie.visualRow : targetZombie.row;
     sx = targetZombie.x + offBoardX * BOARD_TO_PX;
     sy = LAWN_Y + (zVisR + ZOMBIE_CELL_Y) * CELL_H + offBoardY * bpxY;
@@ -519,7 +548,8 @@ export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = n
     scale: splatScale,
     tint: pr.impactTint || null,
     elapsed: 0,
-    dur: Math.max(0.22, dur),
+    dur: stopDur>0?stopDur:Math.max(0.22,dur),
+    ...(stopDur>0?{_fixedDuration:true}:{}),
   });
 }
 
@@ -702,8 +732,11 @@ export function execSnowieActorAction(sim, owner, kind, command, rawArgs, preche
     }
   } else if(kind==="plant"&&(command==="play_anim"||command==="loop_anim")&&type){
     const clip=snowieClipName(owner,type), loop=command==="loop_anim";
+    clearNativeRigSamples(owner);
     owner._snowiePlantPamPlayback={clip,loop,time:0,fired:new Set()};
     owner.m_animRig?.playAnim?.(clip,loop?"loop":"once",0,true,true);
+    const pam=sim._getPam?.("plant",owner.id);
+    if(hasNativeScriptPlayback(pam,clip))stepPlantSnowiePamEvents(sim,owner,0,true);
   } else if(kind==="zombie"&&(command==="play_anim"||command==="loop_anim")&&type){
     sim._w5c_startSnowiePamPlayback?.(owner,type,command==="loop_anim");
   } else if(kind==="zombie"&&command==="set_render_layer") {
@@ -731,6 +764,7 @@ export function stepProjectiles(sim, dt, caches) {
     if(pr._snowieDestroyed){sim.projectiles.splice(i,1);continue;}
     hydrateProjectileRuntime(sim, pr, caches);
     const pFields = pr.projFields || {};
+    const nativeGrape=isNativeGrapeshot(pr);
     const nativeRolling=isNativeRollingProjectile(pr);
     const nativeBowling=pr.projClassName==="BowlingBulbProjectile"||pr.projObjClass==="BowlingBulbProjectileProps";
     if(nativeBowling&&!pr._bbProjInited)BowlingBulbProjectile.prototype.onPostImpact.call(pr,pFields);
@@ -1452,23 +1486,8 @@ export function stepProjectiles(sim, dt, caches) {
         pr.rot = Math.atan2((pr.vy || 0) - (pr.vz || 0), pr.vx || 0);
       }
 
-      if (pr.grapeRicochet) {
-        if (pr.bounces === undefined && typeof pFields.BouncesUntilSelfDestruct === "number") {
-          pr.bounces = Number(pFields.BouncesUntilSelfDestruct);
-        }
-        if (typeof pr.updateAngularRotation !== "function" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {
-          pr.projClassName = "GrapeshotProjectile";
-          globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", sim);
-        }
-        if (typeof pr.getShadowGroundY === "function") {
-          pr.getShadowGroundY();
-        }
-        if (typeof pr.updateAngularRotation === "function") {
-          if (pr.updateAngularRotation(sim, pFields)) {
-            sim.projectiles.splice(i, 1);
-            continue;
-          }
-        }
+      if(nativeGrape){
+        if(stepNativeGrapeBoundary(sim,pr,pFields)){sim.projectiles.splice(i,1);continue;}
       } else if (nativeRolling) {
         stepNativeRollingBoundary(pr,LAWN_Y,CELL_H);
       }
@@ -1673,6 +1692,7 @@ export function stepProjectiles(sim, dt, caches) {
         const point=nativeProjectilePosition(sim,pr);
         const col=Math.floor((point.x-200)/64),row=Math.floor((point.groundY-160)/76);
         HollyKnightLeaf.prototype.onFlightComplete.call(pr,sim,col,row);
+        spawnProjectileImpactSplat(sim,pr,pr.x,pr.groundY??pr.y,null);
         execSnowieProjectileActions(sim,pr,"Collision",null,"ground");
         sim.projectiles.splice(i,1);
       }else if(nativeProjectileCull(nativePrev,nativeProjectilePosition(sim,pr),groundRect))sim.projectiles.splice(i,1);
@@ -1802,6 +1822,69 @@ export function stepProjectiles(sim, dt, caches) {
         if(done||nativeProjectileCull(nativePrev,now,groundRect))sim.projectiles.splice(i,1);
         continue;
       }
+    }
+    if(pr.projClassName==="GuacodileProjectile"||pr.projObjClass==="GuacodileProjectileProps"){
+      // v35 dfa028 rejects normal projectile impact (no damage, no
+      // consumption). Separate v29 df9b9c -> df9da4 owns the whole pulse:
+      // construct ONE v50 DamageInfo even for an empty vector, query v51
+      // sorted swept targets, test target v21 and v43, then target v35.
+      const now=nativeProjectilePosition(sim,pr),sweep=nativeSweptProjectileRect(nativePrev,now,groundRect);
+      if(nativeGuacodilePulseDue(sim,pr,pFields)){
+        const amount=nativeGuacodilePulseAmount(pr,pFields);
+        const condSpecs=sampleNativeProjectileDamageConditions(sim,pr);
+        const flags=pr.damageFlags??[];
+        const source=projectileDamageSource(sim,pr);
+        if(sweep){
+          const rowOf=y=>clamp(Math.floor((y-160)/76),0,ROWS-1);
+          const first=Math.min(rowOf(nativePrev.groundY),rowOf(now.groundY));
+          const last=Math.max(rowOf(nativePrev.groundY),rowOf(now.groundY));
+          const candidates=[];
+          for(const z of sim.zombies){
+            if(!z||z.hp<=0||z._thymeWarp||z.mowedDown||z._cppEncased||z.bleedingOut&&!cMask.allowDyingZ)continue;
+            if(!targetTeamMatches(pr,z))continue;
+            const fly=Boolean(z.flying||z.isSpawnedFlying);
+            if(fly?!cMask.allowFlyingZ:!cMask.allowGroundZ)continue;
+            const height=Math.max(1,Number(z.getGridExtents?.()?.mY??z.zombossRowSpan??1));
+            candidates.push({entity:z,kind:"zombie",rect:sim._getZombieCollisionRectBoard(z),row:z.isZombossMech?z.row+height-1:z.row,height});
+          }
+          if(cMask.allowGrid)for(const g of sim.gridItems){
+            if(!g?.destructible||g.hp<=0||g.hasDirectHitRect===false||!targetTeamMatches(pr,g))continue;
+            if(typeof sim._canDirectHitGridItem==="function"&&!sim._canDirectHitGridItem(g))continue;
+            candidates.push({entity:g,kind:"grid",rect:g.getCollisionRect?.(sim),row:g.row,height:gridHeight(g)});
+          }
+          if(cMask.allowNormalPlants||cMask.allowLowPlants||cMask.allowTallPlants||cMask.allowGroundPlants){
+            const seen=new Set();
+            for(const p of sim.plants){
+              if(!p||p.hp<=0||!targetTeamMatches(pr,{m_teamFlags:p.m_teamFlags??p.teamFlags??(p.hypnotized?2:1)}))continue;
+              const key=p.col+":"+p.row;if(seen.has(key))continue;seen.add(key);
+              const group=PlantGroup.atCell(sim,p.col,p.row),members=group?.plantsSortedByLayer()||[];
+              if(!members.length||!group.canBeHitByProjectile(pr,cMask))continue;
+              const lastPlant=members[members.length-1];
+              candidates.push({entity:group,kind:"plant",rect:sim._getPlantCollisionRectBoard(lastPlant),row:p.row,height:lastPlant.gridHeight??1});
+            }
+          }
+          const dir=pr.m_collideLeftToRight??pr.collideLeftToRight??true;
+          candidates.sort((a,b)=>dir?(a.rect?.mX??0)-(b.rect?.mX??0):(b.rect?.mX??0)-(a.rect?.mX??0));
+          for(const c of candidates){
+            const e=c.entity;
+            if(!nativeSweptRectMatches(sweep,c.rect,first,last,c.row,c.height))continue;
+            if(c.kind==="zombie"){
+              const meta=getZombieMeta(sim,e),chain=meta?.classChain??[],props=meta?.props??{};
+              if(e.vfunc_43_CanBeHitByProjectile?.(sim,pr,flags,props)==="skip")continue;
+              const juggler=(e.isJester||hasExact(chain,"ZombieDarkJuggler"))&&typeof e.canBeHitByProjectile==="function";
+              if(juggler?e.canBeHitByProjectile(pr,sim):(cppOn&&typeof e.vfunc_43==="function"&&e.cppHasCore?.()&&e.vfunc_43(pr,sim)))continue;
+              sim._damageZombie(e,amount,hasCI(flags,"bypass_shield")||hasCI(flags,"bypass_armor"),pr.conds??[],pr.fire,{...source,damageFlags:flags,condSpecs});
+            }else if(c.kind==="grid"){
+              damageGridItem(sim,e,amount,{source:source.attacker??pr.ownerZombie,damageFlags:flags});
+            }else e.takeDamage({amount,flags,attacker:source.attacker});
+          }
+        }
+      }
+      if(splashIntoDeepWater(sim,sim._screenToBoardX(pr.x),prRow*76+222)||
+         (!cMask.collideNone&&sweep&&nativeProjectileCull(nativePrev,now,groundRect))){
+        pr.onRemovingFromBoard?.(sim);sim.projectiles.splice(i,1);
+      }
+      continue;
     }
     // Dual-team plant collision (BoulderProjectile, SpeakerProjectile, etc.)
     if (pr.dualTeamShot && !pr.enemyShot && (cMask.allowNormalPlants || cMask.allowTallPlants || cMask.allowLowPlants)) {
@@ -2278,7 +2361,7 @@ export function stepProjectiles(sim, dt, caches) {
         const gi = sim.gridItems.indexOf(g);
         if (hidden ? !sim.offLawnItems.includes(hidden) : gi < 0) continue;
         if (!g || !(hidden ? hidden.meta.destructible : g.destructible) || g.hasDirectHitRect === false ||
-          (!hidden && typeof sim._canDirectHitGridItem === "function" && !sim._canDirectHitGridItem(g)) || g.hp <= 0 || pr.hitSet.has(g)) continue;
+          (!hidden && typeof sim._canDirectHitGridItem === "function" && !sim._canDirectHitGridItem(g)) || g.hp <= 0 || (!nativeGrape&&pr.hitSet.has(g))) continue;
         // Homing shots locked on a zombie still hit force field segments (GridItemProtectorShieldSegment check 0x96e034)
         const isShieldSegment = Boolean(g.m_parentShield);
         if (!nativeLeafAllows(g, isShieldSegment) || (homingBypassGrid && !isShieldSegment)) continue;
@@ -2331,6 +2414,8 @@ export function stepProjectiles(sim, dt, caches) {
           Math.abs(z.x - pr.x) >= 30
         ));
         if (hitGrid && lobLowEnoughForGrid && noUnhitZombieAtGrid) {
+          const grapeGrid=nativeGrape?prepareNativeGrapeImpact(sim,pr,g,pFields):null;
+          if(grapeGrid&&!grapeGrid.accepted)continue;
           if(nativeRolling&&!prepareNativeRollingImpact(sim,pr,g,pFields))continue;
           const cactusPierces=nativeCactus?prepareCactusImpact(sim,pr,pFields):false;
           pr.hitSet.add(g);
@@ -2373,6 +2458,8 @@ export function stepProjectiles(sim, dt, caches) {
           if (pr.projClassName === "StickybombRiceProjectile") {
             armStickybombEffect(sim, pr, null, gx, g.row);
           }
+          if(grapeGrid?.expired||nativeGrape&&Boolean(pFields.DiesOnImpact??pr.diesOnImpact??false)){consumedByGrid=true;break;}
+          if(nativeGrape)continue;
           if(nativeTurkey){spawnTurkeyProjectilePayload(sim,pr);consumedByGrid=true;break;}
           if (pr.akeeBounce) {
             if (!(pr.bounces > 0)) { consumedByGrid=true; break; }
@@ -2400,7 +2487,7 @@ export function stepProjectiles(sim, dt, caches) {
         const z = candidate.entity;
         if (akeeLock && z !== akeeLock) continue;
         if (!sim.zombies.includes(z)) continue;
-        if (!z || z._thymeWarp || z._citronTossed || z.isUnderDancerPiano || z.mowedDown || z.hp <= 0 || z.row < 0 || z.row >= ROWS || pr.hitSet.has(z)) continue;
+        if (!z || z._thymeWarp || z._citronTossed || z.isUnderDancerPiano || z.mowedDown || z.hp <= 0 || z.row < 0 || z.row >= ROWS || (!nativeGrape&&pr.hitSet.has(z))) continue;
         if (nativeRolling && nativeRollingTargetRow(sim,z) === pr._bbLastRow) continue;
         // ZombiePirateParrot::vfunc_208 (0xbcdc14): untargetable while climbing off-screen with stolen plant and returning
         if ((z._parrotUntargetable || z._untargetableByPlants || z.warpInTimer > 0) && !pr.enemyShot) continue; // sub_c4c80c (0xc4c80c) flag 0x40000
@@ -2617,6 +2704,8 @@ export function stepProjectiles(sim, dt, caches) {
             if(applyGumnutProjectileImpact(sim,pr,z)){consumed=true;break;}
             continue;
           }
+          const grapeZombie=nativeGrape?prepareNativeGrapeImpact(sim,pr,z,pFields):null;
+          if(grapeZombie&&!grapeZombie.accepted)continue;
           if(nativeRolling&&!prepareNativeRollingImpact(sim,pr,z,pFields))continue;
           const cactusPierces=nativeCactus?prepareCactusImpact(sim,pr,pFields):false;
           pr.hitSet.add(z);
@@ -3120,14 +3209,8 @@ export function stepProjectiles(sim, dt, caches) {
             pr.spawnPlantOnLand = "";
           }
 
-          if (pr.grapeRicochet) {
-            if (typeof pr.onTargetImpact !== "function" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {
-              pr.projClassName = "GrapeshotProjectile";
-              globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", sim);
-            }
-            if (typeof pr.onTargetImpact === "function" && pr.onTargetImpact(sim, z, pFields)) {
-              consumed = true;
-            }
+          if(nativeGrape){
+            if(grapeZombie?.expired||Boolean(pFields.DiesOnImpact??pr.diesOnImpact??false))consumed=true;
           } else if (nativeTurkey) {
             consumed=true;
           } else if(nativeCactus) {

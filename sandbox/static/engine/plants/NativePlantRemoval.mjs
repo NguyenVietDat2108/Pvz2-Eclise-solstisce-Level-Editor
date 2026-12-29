@@ -18,6 +18,8 @@ function runVerifiedDeathHook(board,plant,flags){
  */
 export function removePlantDirect(board,plant,{flags=0,countLoss=true,graveyard=true,onDeath=null}={}) {
   if(!board||!plant||plant._nativePlantRemoval||!board.plants.includes(plant))return false;
+  if(plant._nativeEscapeSwap)plant.m_framework?.cppCancelNativeSwap?.(board);
+  if(plant._nativeEscapeSwapOwner)plant._nativeEscapeSwapOwner.m_framework?.cppCancelNativeSwap?.(board);
   const rec={plant,flags:Number(flags)||0,countLoss:Boolean(countLoss),graveyard:Boolean(graveyard)};
   plant._nativePlantRemoval={flags:rec.flags,countLoss:rec.countLoss,graveyard:rec.graveyard};
   writeNativePlantBodyHp(plant,0);plant.isDead=true;

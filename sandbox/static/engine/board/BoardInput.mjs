@@ -1,3 +1,4 @@
+import { endNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
 import { activeNativeSproutWave, awaitingNativeSproutPlacement, tapNativeSproutCell, nativeSproutShovelPermission, refundNativeSproutShovel } from "../levelModules/SproutWaveRuntime.mjs";
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
 import { HUD_SHIFT_LEFT, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
@@ -136,7 +137,7 @@ export function installBoardInput() {
         if (!p || p.col !== col || p.row !== row || p.hp <= 0) continue;
         const isEr = p.role === "PlantEscapeRoot" || (Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantEscapeRoot"));
         if (!isEr) continue;
-        if (!p.armed || (p.frostStage || 0) >= 3 || p.sheepedBy) continue;
+        if (!p.armed || (p.frostStage || 0) >= 3 || p.sheepedBy||p._nativeEscapeSwap||p._nativeEscapeSwapOwner) continue;
         if (typeof p.swapCooldownUntil === "number" && (this.time || 0) < p.swapCooldownUntil) continue;
         return p;
       }
@@ -177,46 +178,8 @@ export function installBoardInput() {
       if (dstInWater) return false;
       if (srcInWater && !target.canLiveOnWaves) return false;
 
-      const srcCart = erPlant.cartRef || (typeof this._getCartAt === "function" ? this._getCartAt(srcCol, srcRow) : null);
-      const dstCart = target.cartRef || (typeof this._getCartAt === "function" ? this._getCartAt(dstCol, dstRow) : null);
-
-      erPlant.col = dstCol;
-      erPlant.row = dstRow;
-      delete erPlant.worldX;
-      erPlant.cartRef = dstCart || null;
-      const swapCd = Math.max(0, Number(erProps.SwapCooldownTime ?? 0));
-      erPlant.swapCooldownUntil = (this.time || 0) + swapCd;
-
-      delete target.worldX;
-
-      target.col = srcCol;
-      target.row = srcRow;
-      target.cartRef = srcCart || null;
-
-      erPlant._erRecoverTimer = 35.0 / 30.0;
-      erPlant._erRecoverElapsed = 0;
-      erPlant._erSelectElapsed = undefined;
-      this._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
-      this.splats.push({
-        pam: "POPANIM_EFFECTS_PLANT_PLANTED",
-        clip: "animation",
-        x: LAWN_X + (dstCol + 0.5) * CELL_W,
-        y: LAWN_Y + (dstRow + ((window.PvZ2ApkShared && window.PvZ2ApkShared.PLANT_CELL_Y) || 0.78)) * CELL_H,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 0.65,
-      });
-      this.splats.push({
-        pam: "POPANIM_EFFECTS_PLANT_PLANTED",
-        clip: "animation",
-        x: LAWN_X + (srcCol + 0.5) * CELL_W,
-        y: LAWN_Y + (srcRow + ((window.PvZ2ApkShared && window.PvZ2ApkShared.PLANT_CELL_Y) || 0.78)) * CELL_H,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 0.65,
-      });
-      this._playSfx("Play_Plant_EscapeRoot_Recover");
-      return true;
+      // Native starts the lock, not an immediate grid exchange.
+      return Boolean(erPlant.m_framework?.cppBeginNativeSwap?.(this,target,erProps));
     },
 
     _isDraggingSeedPacket() {
@@ -850,6 +813,7 @@ export function installBoardInput() {
               pkt.cooldownRem = pkt.startingCooldown;
             }
           }
+          endNativeJoustPlantLocks(this);
           this.battlePhase = "ready";
           this.readyDuration = 1.82;
           this.readyTimer = 1.82;

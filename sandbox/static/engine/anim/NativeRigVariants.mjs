@@ -1,6 +1,6 @@
 import { nativeIntRange, nativeRandom32 } from "../core/NativeRandom.mjs";
 import { nativeRootFrame } from "../pam/NativeRootBlend.mjs";
-import {advanceNativeRigSamples,clearNativeRigSamples} from "./NativeRigSamples.mjs";
+import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlaybackStopped} from "./NativeRigSamples.mjs";
 
 // 154772c/14cf18c normalizes the label lookup; 9e13b8 counts the base
 // and then name2, name3 ... stopping at the FIRST missing suffix.
@@ -327,8 +327,8 @@ export function nativeRigTransition(entity,pam,clip){
 
 // Base ZombieAnimRig v32/v35 calls 9dbfb0/9dbedc with variation mode3.
 // Advance only actors with those actual inherited slots, and only when
-// the native contiguous variant count exceeds one. Single-label rigs
-// continue through the existing animation owner.
+// the actual contiguous variant set exists. Single-label mode3
+// repeats via STOP with no unnecessary RNG draw.
 export function stepNativeZombieRestVariants(board){
   if(board?.mode!=="battle"||(board.battlePhase||"playing")!=="playing")return;
   for(const z of board.zombies||[]){
@@ -337,7 +337,7 @@ export function stepNativeZombieRestVariants(board){
       if(st)st.active=false;
       if(!z?._gsActive||!z._nativeGroundCursor)clearNativeRigSamples(z);continue;
     }
-    const role=z.eating?"eat":(z.cppState?.()===0||z.isStationaryActor&&!z.stationaryIdleClip?"idle":null);
+    const role=z.eating?"eat":(!z._gsActive&&(z.cppState?.()===0||z.isStationaryActor&&!z.stationaryIdleClip)?"idle":null);
     if(!role||z.riseTimer>0||z.stormKind||z.swingState||z.parachutePhase||z.flying||z._nativeFanPullOwner){
       if(st)st.active=false;
       if(!z._gsActive||!z._nativeGroundCursor)clearNativeRigSamples(z);continue;
@@ -347,13 +347,13 @@ export function stepNativeZombieRestVariants(board){
       nativeRigSlotVa(slots,32)==="0x8dc27c"&&nativeRigSlotVa(slots,58)==="0x8ddea8";
     if(!actual){if(st)st.active=false;clearNativeRigSamples(z);continue;}
     const pam=board._getPam?.("zombie",z.assetId||z.id);
-    if(nativeVariantNames(pam,role).length<2){if(st)st.active=false;clearNativeRigSamples(z);continue;}
+    if(nativeVariantNames(pam,role).length<1){if(st)st.active=false;clearNativeRigSamples(z);continue;}
     if(z.freezeTimer>0||z.stunTimer>0||z.butterTimer>0)continue;
     const clock=role==="eat"?Number(z.eatAnimTime||0):Number(z.animClock||0);
     const same=st?.active&&st.role===role&&clock>=st.start;
     const dur=same?nativeRigStopSeconds(pam,st.clip):null;
     if(same)advanceNativeRigSamples(board,z,pam,st.clip,clock-st.start,st);
-    if(!same||(dur!==null&&clock-st.start+1e-7>=dur)){
+    if(!same||nativeRigPlaybackStopped(z,pam,st.clip,clock-st.start,dur)){
       const next=selectNativeRigVariant(board,pam,role,3,same?st.index:null);
       if(next?.clip){
         z._nativeRestVariant={active:true,role,clip:next.clip,index:next.index,start:!same&&role==="eat"?0:clock};

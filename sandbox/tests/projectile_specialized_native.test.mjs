@@ -841,3 +841,103 @@ for(const cpp of [false,true]){
   assert.equal(pr.dmg,45);assert.equal(pr._akeeNativeTarget,next);
  });
 }
+
+const {spawnProjectileImpactSplat}=await import("../static/engine/projectiles/ProjectilePipeline.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": script-created Holly leaf with unset native payload keeps spawned plant props and no fabricated splash",()=>{
+  const b=battle(cpp),p={id:"synthetic_shield",col:3,row:2,hp:135,maxHp:135,dmg:9};
+  b.plantMap.set(p.id,{id:p.id});
+  b.canPlacePlant=()=>true;b.spawnPlant=()=>{b.plants.push(p);return p;};
+  const pr={projAlias:"script_leaf",x:b._boardToScreenX(424),groundY:b._boardToScreenY(374),
+    projFields:{ShieldType:p.id,IsFromPlantFood:false,SplashDamage:0,ImpactPAM:""}};
+  const z=b.spawnZombie("test_z",2,b._boardToScreenX(430),false),hp=z.hp;
+  HollyKnightLeaf.prototype.onFlightComplete.call(pr,b,3,2);
+  assert.equal(p.hp,135);assert.equal(p.maxHp,135);assert.equal(p.dmg,9);assert.equal(z.hp,hp);
+  assert.ok(b._nativeInvalidShotQueries.has("HollyKnightLeaf:uninitializedPayload:script_leaf"));
+ });
+ test(mode+": native impact Offset c9f158 consumes two fixed/variable draws and uses projected position",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  b._getPam=()=>({clips:{animation:{start:10,end:40,fps:30}},mainSpriteFps:30});
+  const pr={projSpecRef:{_nativePropertySheet:true},impactPam:"synthetic",impactClips:["animation"],
+    impactOffsetSpec:[{Min:4,Max:4},{Min:-8,Max:8}],_true3DLob:true,lob:true,boardX:440,boardY:by,boardZ:25,
+    x:b._boardToScreenX(440),y:b._boardToScreenY(by-25),groundY:b._boardToScreenY(by),row};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x80000000};
+  spawnProjectileImpactSplat(b,pr,b._boardToScreenX(700),b._boardToScreenY(500),null);
+  assert.equal(draws,2);
+  const sp=b.splats.at(-1);assert.ok(Math.abs(b._screenToBoardX(sp.x)-444)<1e-6);
+  assert.ok(Math.abs(b._screenToBoardY(sp.y)-(by-25))<1e-6);
+  assert.equal(sp.dur,1);assert.equal(sp._fixedDuration,true);
+ });
+}
+
+const {prepareNativeGrapeImpact,stepNativeGrapeBoundary}=await import("../static/engine/projectiles/GrapeshotProjectile.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native Grapeshot v35 rejects same row before damage, draws only horizontal deflection, final bounce still hits",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false),same=b.spawnZombie("test_z",row,b._boardToScreenX(450),false);
+  const fields={BounceAngleInRadians:Math.PI/4,BounceOutwardTendency:.75,BouncesUntilSelfDestruct:1,DiesOnImpact:false,EndingPAM:""};
+  const shot={_h4Hydrated:true,projClassName:"GrapeshotProjectile",grapeRicochet:true,projFields:fields,
+    x:b._screenToBoardX?b._boardToScreenX(400):400,y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,
+    vx:3000,vy:0,dmg:10,pierce:true,collisionFlags:["ground_zombies"],collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},hitSet:new Set(),m_lastRowHit:row};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  b.projectiles.push(shot);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(z.hp,200);assert.equal(same.hp,200);assert.equal(draws,0);
+  shot.x=b._boardToScreenX(400);shot.m_lastRowHit=-100;stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(z.hp+same.hp,390);assert.equal(draws,1);assert.equal(shot.m_numberOfTimesBounced,1);assert.ok(!b.projectiles.includes(shot));
+ });
+ test(mode+": native Grapeshot v40 top/bottom priority, negative X only, no clamp even inward velocity",()=>{
+  const b=battle(cpp),fields={BouncesUntilSelfDestruct:5,EndingPAM:""},s=window.PvZ2ApkShared;
+  const p={x:b._boardToScreenX(190),groundY:b._boardToScreenY(159),y:b._boardToScreenY(159),vx:-100*s.BOARD_TO_PX,vy:10*s.CELL_H/76,m_lastRowHit:1,hitSet:new Set(),projFields:fields};
+  const x=p.x,y=p.groundY;
+  assert.equal(stepNativeGrapeBoundary(b,p,fields),false);
+  assert.equal(p.x,x);assert.equal(p.groundY,y);assert.equal(p.m_numberOfTimesBounced,1);
+  assert.ok(p.vx<0);assert.ok(p.vy>0);assert.equal(p.m_lastRowHit,-100);
+  p.groundY=b._boardToScreenY(222);p.y=p.groundY;
+  assert.equal(stepNativeGrapeBoundary(b,p,fields),false);assert.ok(p.vx>0);assert.equal(p.m_numberOfTimesBounced,2);
+  p.x=b._boardToScreenX(780);assert.equal(stepNativeGrapeBoundary(b,p,fields),false);assert.equal(p.m_numberOfTimesBounced,2);
+ });
+}
+
+const {spawnNativeGrapeshotScatter}=await import("../static/engine/plants/PlantGrapeshot.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Grapeshot launcher samples eight independent action sheets then rotates full XY velocity",()=>{
+  const b=battle(cpp),row=2,p={id:"grape",row,col:2,worldX:b._boardToScreenX(360),baseScale:1,families:[],frameworkChain:["PlantGrapeshot"],_nativeActionIndex:3};
+  b.plants.push(p);p.actions=[{_projAlias:"GrapeSpec",SpawnOffset:{x:8,y:-30},Damage:20,SplashDamage:10}];
+  const range=n=>({Min:n,Max:n});
+  b._h2_buildProjectileSpec=alias=>{assert.equal(alias,"GrapeSpec");return {projAlias:alias,className:"GrapeshotProjectile",baseDamage:1,collisionFlags:["ground_zombies"],
+   collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},nativeInitFields:{InitialVelocity:[range(100),range(20),range(30)]}};};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  assert.equal(spawnNativeGrapeshotScatter(b,p),8);assert.equal(draws,128);assert.equal(p._nativeActionIndex,3);
+  for(let k=0;k<8;k++){
+   const pr=b.projectiles[k],angle=Math.fround(k*Math.fround(Math.PI/4)),c=Math.fround(Math.cos(angle)),sn=Math.fround(Math.sin(angle));
+   assert.ok(Math.abs(pr.vx/window.PvZ2ApkShared.BOARD_TO_PX-Math.fround(Math.fround(100*c)-Math.fround(20*sn)))<1e-5);
+   assert.ok(Math.abs(pr.vy/(window.PvZ2ApkShared.CELL_H/76)-Math.fround(Math.fround(100*sn)+Math.fround(20*c)))<1e-5);
+   assert.ok(Math.abs(pr.vz/(window.PvZ2ApkShared.CELL_H/76)-30)<1e-6);
+   assert.ok(Math.abs(b._screenToBoardX(pr.x)-368)<1e-6);assert.equal(pr.dmg,20);assert.equal(pr.splash,10);
+  }
+ });
+}
+
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Guacodile native v29 shares a single pulse payload and uses absolute deadline/override, no ordinary v35 damage",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false),z2=b.spawnZombie("test_z",row,b._boardToScreenX(445),false);
+  const shot={_h4Hydrated:true,_nativeRawLaunch:true,projClassName:"GuacodileProjectile",
+    projFields:{ChompsPerSecond:2,DamagePerChomp:17},x:b._boardToScreenX(440),y:b._boardToScreenY(by-32),
+    groundY:b._boardToScreenY(by),row,vx:0,vy:0,dmg:140,collisionFlags:["ground_zombies"],
+    collisionRect:{mX:-35,mY:-25,mWidth:90,mHeight:50},hitSet:new Set(),damageFlags:[],condSpecs:[{cond:"chill",min:1,max:2}]};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  const hits=[];b._damageZombie=(z,amount,_bypass,_conds,_fire,opts)=>hits.push({z,amount,condSpecs:opts.condSpecs});
+  b.projectiles=[shot];b.time=1;
+  stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.deepEqual(hits.map(h=>h.amount),[17,17]);assert.equal(draws,1);
+  assert.equal(hits[0].condSpecs,hits[1].condSpecs);assert.equal(shot._nativeGuacNextPulse,1.5);
+  b.time=1.49;stepProjectiles(b,1/60,ensureUpdateCaches(b));assert.equal(hits.length,2);assert.equal(draws,1);
+  shot._nativeDamageOverride=41;b.time=4;
+  stepProjectiles(b,1/60,ensureUpdateCaches(b));assert.deepEqual(hits.map(h=>h.amount),[17,17,41,41]);
+  assert.equal(draws,2);assert.equal(shot._nativeGuacNextPulse,4.5);assert.ok(b.projectiles.includes(shot));
+ });
+}

@@ -5,6 +5,8 @@
 // Bound Solstice Entities: escaperoot, escaperoot_sos
 
 import { installCppCores } from "../core/CppCores.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { plantConditionTracker, PLANT_CONDITION_MAX_TIME } from "./PlantConditionTracker.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 function cppResolveEscapeRootEntity(self) {
@@ -37,30 +39,25 @@ function cppResolveEscapeRootProps(board, p, prof, tierProps) {
   return {};
 }
 
-function cppRollExplodingPlantMorph(props) {
-  // sub_f1eec4 (0xf1eec4) & sub_f21d44 (0xf21d44): weighted roll over EscapeRootProps.ExplodingPlantWeights
-  const weights = Array.isArray(props && props.ExplodingPlantWeights)
-    ? props.ExplodingPlantWeights
-    : [{ PlantTypeName: "potatomine", Weight: 1 }];
-  let totalWeight = 0;
-  for (let i = 0; i < weights.length; i++) {
-    const w = Math.max(0, Number(weights[i] && weights[i].Weight) || 0);
-    totalWeight += w;
-  }
-  if (totalWeight <= 0 || weights.length <= 1) {
-    return String((weights[0] && weights[0].PlantTypeName) || "potatomine").toLowerCase();
-  }
-  // MT19937 weighted morph draw in sub_f21d44 (0xf21d44) over EscapeRootDefault ExplodingPlantWeights
-  let pick = Math.random() * totalWeight;
-  for (let i = 0; i < weights.length; i++) {
-    const entry = weights[i];
-    const w = Math.max(0, Number(entry && entry.Weight) || 0);
-    if (pick < w) {
-      return String((entry && entry.PlantTypeName) || "potatomine").toLowerCase();
-    }
-    pick -= w;
-  }
-  return String((weights[0] && weights[0].PlantTypeName) || "potatomine").toLowerCase();
+// f1eec4 constructs a weighted string table with 5c8888 (duplicate
+// keys REPLACE the earlier signed i32 weight, preserving position).
+// 5c8bd0 selects a native inclusive integer [0,total-1] via 5ccfd0
+// and compares strict cumulative upper bounds; a 1-cell bucket draws none.
+export function nativeEscapeRootMorph(board,props) {
+ const table=new Map();
+ for(const entry of props?.ExplodingPlantWeights??[])
+  table.set(String(entry?.PlantTypeName??""),Number(entry?.Weight??0)|0);
+ let total=0;
+ for(const weight of table.values())total=(total+weight)|0;
+ // Native empty result maps visual enum0 (potatomine) in f21d44.
+ if(total<=0)return "potatomine";
+ const draw=nativeIntRange(board,0,total-1);
+ let cumulative=0;
+ for(const [name,weight] of table){
+  cumulative=(cumulative+weight)|0;
+  if(draw<cumulative)return name.toLowerCase()||"potatomine";
+ }
+ return "potatomine";
 }
 
 export class PlantEscapeRoot extends PlantFramework {
@@ -143,14 +140,82 @@ export class PlantEscapeRoot extends PlantFramework {
     return 1;
   }
 
-  // PlantEscapeRoot::vfunc_30 @ 0xf1e048
-  onPlantConditionChanged(_board = null) {
-    // 0xf1e048 -> sub_ce4d8c & sub_1279e44(target, 13): releases pending swap target if immobilized
-    if (this.m_swapTarget) {
-      const target = this.m_swapTarget;
-      this.m_swapTarget = null;
-      target._erSwapping = false;
-      return 1;
+  // f1fb8c/f1fcfc: condition13 locks both actors indefinitely; f1fe80
+  // plays burrow, start_wrap f20630 queues unwrap_quick. User-supplied
+  // original PAM: burrow296 marker297; plant_active_burrow87 marker89;
+  // unwrap_quick301 STOP302; recover106 STOP140.
+  cppBeginNativeSwap(board,target,props={}) {
+    const p=cppResolveEscapeRootEntity(this),f=Math.fround;
+    if(!p||!target||p===target||this.m_swapTarget||p._nativeEscapeSwap||
+      plantConditionTracker(board,p).has(13)||plantConditionTracker(board,target).has(13))return false;
+    if([1,2,14,15,16,20,21,22,23,24].some(id=>plantConditionTracker(board,target).has(id))||
+      p._relocation||target._relocation)return false;
+    const pam=board._getPam?.("plant",p.id),api=globalThis.SolsticeAnimRig;
+    const known=["escaperoot","escaperoot_sos"].includes(String(p.id).toLowerCase())||
+      String(p.popAnim??p.obb?.type?.objdata?.PopAnim??"").toUpperCase()==="POPANIM_PLANT_ESCAPEROOT";
+    const burrow=(p.isBurrowed||p.m_animRig?._isBurrowed)?"plant_active_burrow":"burrow";
+    const fallback=known?(burrow==="burrow"?1:2)/30:NaN;
+    const marker=api?.getClipEventTime?.(pam,burrow,["start_wrap"],fallback)??fallback;
+    const stop=(clip,frames)=>api?.getClipDuration?.(pam,clip,known?frames/30:NaN,{oneShot:true})??(known?frames/30:NaN);
+    const unwrapSec=stop("unwrap_quick",1),recoverSec=stop("recover",34);
+    if(![marker,unwrapSec,recoverSec].every(x=>Number.isFinite(x)&&x>=0))return false;
+    plantConditionTracker(board,p).apply(13,PLANT_CONDITION_MAX_TIME);
+    plantConditionTracker(board,target).apply(13,PLANT_CONDITION_MAX_TIME);
+    this.m_swapTarget=target;target._nativeEscapeSwapOwner=p;
+    p.swapCooldownUntil=f(f(board.time??0)+f(Number(props.SwapCooldownTime??0)));
+    p._nativeEscapeSwap={phase:"burrow",clip:burrow,elapsed:0,duration:f(marker),
+      unwrapSec:f(unwrapSec),recoverSec:f(recoverSec),target};
+    delete p._erSelectElapsed;return true;
+  }
+
+  cppCancelNativeSwap(board) {
+    const p=cppResolveEscapeRootEntity(this),target=this.m_swapTarget??p?._nativeEscapeSwap?.target;
+    if(target){
+      plantConditionTracker(board,target).clear(13);
+      if(target._nativeEscapeSwapOwner===p)delete target._nativeEscapeSwapOwner;
+    }
+    this.m_swapTarget=null;
+    if(p){
+      plantConditionTracker(board,p).clear(13);delete p._nativeEscapeSwap;
+      if(p.hp>0)p.m_state=11;
+    }
+  }
+
+  // f225c0 unwrap_quick STOP -> f23128 swaps grid cells, clears
+  // target condition13, starts root recover (state10). f22958 clears
+  // the root flag on its recover STOP.
+  cppStepNativeSwap(board,dt) {
+    const p=cppResolveEscapeRootEntity(this),swap=p?._nativeEscapeSwap,f=Math.fround;
+    if(!swap)return false;
+    if(!board.plants.includes(p)||p.hp<=0){this.cppCancelNativeSwap(board);return false;}
+    let remaining=f(dt);
+    for(let i=0;i<3;i++){
+      swap.elapsed=f(swap.elapsed+remaining);
+      if(swap.elapsed<swap.duration)return true;
+      remaining=f(Math.max(0,swap.elapsed-swap.duration));
+      if(swap.phase==="burrow"){
+        if(!board.plants.includes(swap.target)||swap.target.hp<=0){this.cppCancelNativeSwap(board);return true;}
+        swap.phase="unwrap";swap.clip="unwrap_quick";swap.elapsed=0;swap.duration=swap.unwrapSec;
+      }else if(swap.phase==="unwrap"){
+        const target=swap.target,t=plantConditionTracker(board,target);
+        if(!board.plants.includes(target)||target.hp<=0||p._relocation||target._relocation||
+          [1,2,16,20,21,22,24].some(id=>t.has(id))){this.cppCancelNativeSwap(board);return true;}
+        const src={col:p.col,row:p.row,cart:p.cartRef??board._getCartAt?.(p.col,p.row)??null};
+        const dst={col:target.col,row:target.row,cart:target.cartRef??board._getCartAt?.(target.col,target.row)??null};
+        Object.assign(p,{col:dst.col,row:dst.row,cartRef:dst.cart,m_state:10});
+        Object.assign(target,{col:src.col,row:src.row,cartRef:src.cart});
+        delete p.worldX;delete target.worldX;
+        t.clear(13);delete target._nativeEscapeSwapOwner;this.m_swapTarget=null;swap.target=null;
+        swap.phase="recover";swap.clip="recover";swap.elapsed=0;swap.duration=swap.recoverSec;
+      }else {this.cppCancelNativeSwap(board);return true;}
+    }
+    return true;
+  }
+
+  // PlantEscapeRoot::vfunc_30 @ 0xf1e048 clears pending target flag13.
+  onPlantConditionChanged(board = null) {
+    if(this.m_swapTarget||cppResolveEscapeRootEntity(this)?._nativeEscapeSwap){
+      this.cppCancelNativeSwap(board);return 1;
     }
     return 0;
   }
@@ -234,7 +299,7 @@ export class PlantEscapeRoot extends PlantFramework {
         return false;
       });
       if (hitShieldOrShakeGrid) {
-        this.m_morphTypeName = cppRollExplodingPlantMorph(props);
+        this.m_morphTypeName = nativeEscapeRootMorph(board,props);
         p._erMorphType = this.m_morphTypeName;
         p._detonatedOnSmash = true;
         p.m_state = 12;
@@ -274,7 +339,7 @@ export class PlantEscapeRoot extends PlantFramework {
           board._rectsOverlapStrictBoard(erRectB, board._getZombieCollisionRectBoard(z))
       );
       if (hitErZ && typeof board._detonatePotatoMine === "function") {
-        this.m_morphTypeName = cppRollExplodingPlantMorph(props);
+        this.m_morphTypeName = nativeEscapeRootMorph(board,props);
         p._erMorphType = this.m_morphTypeName;
         p.m_state = 12;
         this.onAttackCycleComplete(board);
@@ -353,7 +418,7 @@ export class PlantEscapeRoot extends PlantFramework {
       const props = cppResolveEscapeRootProps(board, p, null, null);
       this._inWeaponProjSmash = true;
       try {
-        this.m_morphTypeName = cppRollExplodingPlantMorph(props);
+        this.m_morphTypeName = nativeEscapeRootMorph(board,props);
         p._erMorphType = this.m_morphTypeName;
         p._detonatedOnSmash = true;
         p.m_state = 12;
@@ -421,7 +486,7 @@ export class PlantEscapeRoot extends PlantFramework {
       const eyClone = lawnY + (er + plantCellY) * cellH;
       const emergeDurEr = 11.0 / 30.0;
       const holdArmedEr = 4.0 / 30.0;
-      const morphName = cppRollExplodingPlantMorph(props);
+      const morphName = nativeEscapeRootMorph(board,props);
       if (Array.isArray(board.splats)) {
         board.splats.push({
           plantPamId: morphName,
@@ -486,7 +551,8 @@ export class PlantEscapeRoot extends PlantFramework {
   canPlantSwapWithTarget(targetPlant = null, board = null, tierProps = null) {
     // 0xf23cc8 -> sub_1279f70: returns 1 when Escape Root is not mid-swap/exploding and target plant is swappable
     const p = cppResolveEscapeRootEntity(this);
-    if (!p || p.m_state === 12 || (p.pfTimer || 0) > 0 || this.m_swapTarget) return 0;
+    if (!p || p.m_state === 12 || (p.pfTimer || 0) > 0 || this.m_swapTarget||p._nativeEscapeSwap||
+      plantConditionTracker(board,p).has(13)) return 0;
     if (board && Number(board.time || 0) < Number(p.swapCooldownUntil || 0)) return 0;
     if (targetPlant) {
       if (

@@ -6,6 +6,9 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {plantTargetingXThreshold} from "./PlantCombatQueries.mjs";
+import {nativeBoardRowActive} from "../board/BoardTerrain.mjs";
+import {boardToRow,gridToBoardY} from "../core/BoardCoordinates.mjs";
 
 const CONDITION_TARGET_GRID_TYPES = Object.freeze([
   "zombietarget_iceblock",
@@ -67,50 +70,34 @@ function cppIsZombieGeneralTarget(z) {
   return chain.includes("ZombieGeneralBase") || chain.includes("ZombieZombossMech");
 }
 
-function cppFindEncasedConditionTargetZombie(self, board, p) {
-  // sub_f0a6e0 (0xf0a6e0): queries GridItem entities across {0, 0, 800, 600} (rodata 0x1ba9340 via sub_86f180 @ 0x86f180),
-  // filters GridItemZombieConditionTarget (sub_1160a10 @ 0x1160a10) matching "zombietarget_iceblock" or "zombietarget_birthday_present".
-  if (!board || !Array.isArray(board.gridItems)) {
-    return null;
-  }
-  for (let i = 0; i < board.gridItems.length; i++) {
-    const gi = board.gridItems[i];
-    if (!gi || (gi.hp !== undefined && gi.hp <= 0)) continue;
-    const gid = String(gi.typeName || gi.id || "").toLowerCase();
-    const gChain = Array.isArray(gi.classChain) ? gi.classChain : [];
-    const isCondTarget = gChain.includes("GridItemZombieConditionTarget") || CONDITION_TARGET_GRID_TYPES.includes(gid);
-    if (!isCondTarget || !CONDITION_TARGET_GRID_TYPES.includes(gid)) continue;
-    const linkedZ = gi.targetZombie || gi.ownerZombie || gi.linkedZombie || null;
-    if (linkedZ && linkedZ.hp > 0 && !linkedZ.hypnotized && self.canTriggerAbilityNow(linkedZ)) {
-      if (!p || typeof board._h2_isZombieAllowedForPlant !== "function" || board._h2_isZombieAllowedForPlant(linkedZ, p)) {
-        return linkedZ;
-      }
-    }
-  }
-  return null;
+function cppFindEncasedConditionTargetZombie(_self,board,_p){
+  // f0a6e0 kind4 grid query {0,0,800,600}, class/name matches
+  // iceblock or birthday_present. It does not dereference the weak
+  // owner, require health, or check enemy team at this trigger stage.
+  return (board.gridItems||[]).find(g=>{
+    if(!g?.classChain?.includes("GridItemZombieConditionTarget")||!CONDITION_TARGET_GRID_TYPES.includes(String(g.typeName??g.id??"").toLowerCase()))return false;
+    const ext=g.getGridExtents?.()??{mX:1,mY:1},w=Number(ext.mX??1),h=Number(ext.mY??1);
+    return board._rectsOverlapStrictBoard({mX:0,mY:0,mWidth:800,mHeight:600},{mX:g.col,mY:g.row+1-h,mWidth:w,mHeight:h});
+  })??null;
+}
+function cppIsValidBlueberryZombie(_self,board,p,z){
+  // Actual ElectricBlueberryDefault action TriggerType board. v33
+  // base 7c71e0->1272590 v113=2 (zombies), v112={1,5}; 7c8268
+  // mask2a85 + flag173 bit1, row active and hit rect overlap.
+  if(!z||cppIsZombieGeneralTarget(z))return false;
+  const t=Number(p.m_teamFlags??p.teamFlags??1),zt=Number(z.cppTeamFlags?.()??(z.hypnotized?1:2));
+  if(!((t&1&&zt&2)||(t&2&&zt&1)))return false;
+  const st=Number(z.cppState?.()??z.m_cppState??(z.bleedingOut?3:1));
+  if(st>=3&&st<15&&((0x83f>>>(st-3))&1)||((st|1)===11&&!(z.hp>0))||z.cppFlagByte?.(0x173,1))return false;
+  if(board._screenToBoardX(z.x)>plantTargetingXThreshold(board)||(typeof z.canBeHitAtHeight==="function"&&!z.canBeHitAtHeight(15))||board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(z,p))return false;
+  if(z.cppZombieFlag?.(19)||[31,34,60].some(c=>z.cppHasCondition?.(c))||(st>=0&&st<=12&&((1<<st)&0x1600)))return false;
+  const row=boardToRow(Number(z.posY??gridToBoardY(z.visualRow??z.row))),h=Number(z.getGridExtents?.()?.mY??1);
+  let open=false;for(let r=row+1-h;r<=row;r++)if(nativeBoardRowActive(board,r)){open=true;break;}
+  return open&&board._rectsOverlapStrictBoard({mX:0,mY:0,mWidth:800,mHeight:600},board._getZombieCollisionRectBoard(z));
 }
 
-function cppIsValidBlueberryZombie(self, board, p, z) {
-  if (!z || z.hp <= 0 || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) {
-    return false;
-  }
-  if (z.isGumObstacle || z.isPetActor) {
-    return false;
-  }
-  if (!self.canTriggerAbilityNow(z)) {
-    return false;
-  }
-  const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
-  const rows = Number((shared && shared.ROWS) ?? 5);
-  if (z.row < 0 || z.row >= rows || z.x > lawnX + 8.75 * cellW) {
-    return false;
-  }
-  if (board && p && typeof board._h2_isZombieAllowedForPlant === "function" && !board._h2_isZombieAllowedForPlant(z, p)) {
-    return false;
-  }
-  return true;
+export function nativeBlueberryHasTrigger(board,p){
+  return (board.zombies||[]).some(z=>cppIsValidBlueberryZombie(null,board,p,z))||!!cppFindEncasedConditionTargetZombie(null,board,p);
 }
 
 export class PlantElectricBlueberry extends PlantFramework {
@@ -201,7 +188,7 @@ export class PlantElectricBlueberry extends PlantFramework {
     }
     // Native v33 asks whether an action trigger finds anything, not a
     // weighted random target. Cloud acquisition owns the MT draws later.
-    const targetZ=(b.zombies||[]).find(z=>cppIsValidBlueberryZombie(this,b,p,z))||cppFindEncasedConditionTargetZombie(this,b,p);
+    const targetZ=nativeBlueberryHasTrigger(b,p);
     if (targetZ) {
       p._lockedBlueberryTarget = null;
       return 1;

@@ -1279,3 +1279,210 @@ Final combined run: **835/835 JavaScript tests passed** (81 additional
 regressions beyond the previous 754), **2/2 Python compiler tests**,
 default and CPP headless smoke both clean. `git diff --check` and
 staged diff checks are clean.
+
+## Consolidated follow-up after PR #32
+
+This pass supersedes the specific remaining limitations listed above where
+new binary evidence now supports the full gameplay path. It does not relax
+the explicit boundary on unobserved native data or claim an original-device
+integration run.
+
+### Plants, projectiles, conditions and group interactions
+
+- Electric Blueberry cloud: launcher 0xf0aadc, CloudBase 0xa48308 and
+  concrete callbacks 0xf0c82c/0xf0ca3c give the actual XYZ, normalized
+  3D movement, speed, squared distance <=100, float deadlines,
+  acquisition attempt count (+bc, -1 unlimited), and motion disable /
+  resume. The actual cloud PAM uses frame 0->26 start, 27->66 and
+  67->106 idle, 107->146 attack, 147->186 death, at 30fps. Attack
+  STOP controls restart; death STOP owns final removal. Weighted
+  bucket queries include eligible ice/present/stone linked actors
+  (v51); 0xc46588 resistance filtering uses the original mask. v52
+  evaluates LightningCloud InstantKill resistance but the result does
+  not branch in the supplied binary: it uses base damage, original
+  source family and flags 0x1040. No invented damage, motion height,
+  extra attack, or artificial cloud lifetime.
+- Apple Mortar: raw query 0x7c9038/0x7c8e60 covers alternate TriggerType
+  and multi-cell PlantGroup occupancy; raw active-row flags are modeled,
+  including paired tutorial/save producers. No assumption that every
+  row is active regardless of the native state.
+- Stickybomb: parent attachment 0x6613d8 adds board vector (-10,0,20)
+  without parent mirror or scale; 0x661eec/0xac4898 supplies projected
+  component offset (20,-10,0). Effect 0x1231ed0 default anchor0,
+  identity rotation/scale; explosion visual 0xfcc1ec adds actor
+  (-80,-100,0), while damage center still follows the target's true
+  board XY. 0xfcd0a4 uses the exact resistance event and rejects partial
+  mastery before attachment. Existing stack/STOP and weak owner
+  semantics retained. Native pointer-vector order on an otherwise
+  identical tie is not fabricated.
+- Coconut manual attack and actual Jack resource binding: 0xeb6924/
+  0xeb69bc reads only Action0 CooldownTimeMax, no draw and no
+  minimum8; state10 waits attack STOP, state11 writes absolute
+  deadline with strict greater-than, state12 waits recover2 STOP before
+  rearming. v116 only shortens excessive remaining cooldown.
+  Actual Coconut/Jack/Goldleaf PAM durations inspected; Goldleaf
+  lacks recover2. The supplied Jack PlantType is **PlantCoconutCannon**,
+  not the unrelated unbound Stock Jack stream class. Its 30fps
+  attack100->STOP164/use_action120 and PF165->STOP276/use_action192
+  launch the authored normal Guacodile and PF Coconut projectiles
+  through native indexed allocation, including authored collision/Z.
+- Grapeshot 0xf16ae8 creates eight independent action0 projectiles
+  through 0x1276144 (128 MT words), native double loop and float rotation,
+  preserved sampled Z/payload. v35 0xf17904 rejects same-row before
+  base damage, tests raw +/-0.5 vertical threshold/MT direction and
+  preserves final base hit. v40 0xf17f60 selects row out-of-bounds
+  then left-column boundary, no clamp or invented right wall; authored
+  bounce maximum and EndingPAM offset/scale. Removes fabricated 4.2s
+  lifetime and generic minimum speed.
+- Guacodile chomps 0xdf9da4: one sampled v50 DamageInfo shared across
+  the v51 ordered rectangle/mask candidates; actual +ec damage override
+  or DamagePerChomp, per-entity native target gate and direct v35.
+  Float32 absolute deadline, no invented catch-up or swept duplicate
+  hits. Unmapped custom v21/v43 gates remain compatibility.
+- GoldLeaf glowing projectile actual raw factory 0xf55f94/0xc9ca4c
+  leaves fields +174/+178/+17c uninitialized unless caller 0xf52eb0.
+  No invented 64/600/5/1200 defaults: use authored payload where known
+  and expose unresolved state where native heap contents are not
+  defined. 0xc9f158 generic impact samples XY twice even for
+  degenerate ranges, projects actual actor/tide position and holds
+  through actual STOP when effect metadata exists.
+- EscapeRoot 0xf1fb8c/0xf1fcfc: weak captured target and condition13 on
+  both members; real burrow/plant_active_burrow event/start_wrap/
+  unwrap_quick and recover STOP, then coordinate swap/removal/target
+  release. Actual supplied 30fps asset markers at frames 87/89,
+  296/297, 301/302 and recover106->140. Cancels invalid captured
+  target safely; no immediate editor-only relocation in battle.
+- Joust native 0xa64988/0xa6499c/0xa64994 lifecycle: wait for LastStand
+  state3, publisher 0x968258 locks +129 once using the exact 5x9
+  mask1 rectangle; battle state9 0x9673b8 clears the lock. Explicit
+  adapter tests the proven lifecycle; supplied package does not
+  instantiate an authored Joust mode/scoring module.
+
+### Economy, portals, worlds and boss mechanisms
+
+- Collectable sky motion 0x64f590/0xab5bdc..c30 and
+  0x65097c/0x651014/0x65171c: initial Z=groundY+integer
+  Dimensions.y, native falling speed67 BU/s, ground clamp. Native
+  ordinary Sky Sun deadlines 0x77e8f8/0x77e9f4/0x77ea54 are strict
+  absolute comparisons with base cap before signed jitter sample;
+  always draw even zero jitter. No invented falling time.
+- Plant Food native 0x650e24 and 0x651948..0x651ed0: angle/turn
+  and speed100 BU/s, turn50 degrees/s, inclusive native sign
+  draws, reflection at original app rect margins and speed250
+  return-center. The actual device-specific dynamic app rect is
+  represented by an explicit nativeCollectableViewportRect adapter;
+  its editor canonical 800x600 default is not represented as an
+  original device's safe-area rectangle.
+- Portal 0xd028f4/0xd03278/0xd035e8: authored exact destination
+  cell, native STOP lifetime, no nearest-cell search, clipping
+  fallback or invented default spawn sound.
+- Stock Whack properties do not have SunCarrierCount or Snowie-only
+  speed. Snowie 0xb6dc8..0xb6ed8 positive SunCarrierCount repeatedly
+  uses unchanged min(count,old vector length) and unchanged modulus
+  even as it removes selected elements: a native invalid/OOB loop,
+  not bounded uniform selection. No authored use in the 1,805 supplied
+  JSON files scanned in the archive; editor reports the unsafe native
+  case rather than hanging or emitting fabricated LootID 13 awards.
+- LevelMutator actual GridMaps category/subtype materialization:
+  preserve ordered interleaving, instantiate the real
+  MoldColonyChallengeProps/GridItemPlacementModuleProps, Base/Star
+  first difficulty vector + ChallengesAlwaysAvailable. Bonus only
+  with an existing PerkHandler and explicit progress<limit. Native
+  nonzero checked row-major grid cell placement. The required **43
+  Rift aliases are absent** from the supplied BOARDGRIDMAPS (only
+  Floes aliases present), so the runtime requires an actual map
+  provider and records missing ones rather than inventing a layout.
+- Eighties SwapJam smoke initializer 0x567278 raw offset (86,-248,0),
+  0xb3ab5c keyed attachment replacement/removal, actual 30fps
+  PAM 0..49 STOP. No fabricated intro smoke; forced stage also repairs
+  speakers through the existing exact native path.
+- Zomboss fire 0x706a98/0x707e94 native weighted category pools
+  (empty, plant, rail, power tile), column-major collection and existing
+  reticle exclusions; draw count even empty; weighted integer selection
+  without replacement. 0x7078d4 rail branch retains one safe empty
+  square among contiguous rail carts. 0x708960/0x708be8/0x708d70
+  authored launch callbacks; 0x66ccb4 height=speed*hitTime and curve2.
+  0xa4dd70/0x1338440 Plant Food member protects the **whole** group,
+  otherwise class v222 and actual PlantGroup smash; not invented
+  2500 damage. Existing secondary boss-specific side effects still
+  need separate traces, not blanket exactness.
+
+### Native independent PAM SpriteInst playback
+
+- Compiler rev6 preserves raw frame snapshots, object/resource identity,
+  instance names, raw local poses and exact STOP/command lists for
+  each of the 33,570 privately inspected sprite definitions. Interns
+  all structural descendant paths, including ones absent from legacy
+  changing-age flattened samples. Data are regenerated locally from
+  the user's asset source; no source or generated game asset committed.
+- Native 0x1544de4 reset, 0x15452b0 synchronous initial commands,
+  0x1546b60 advance children of the *previous* parent frame,
+  0x1546d98 actual parent absolute frame/loop continuity. Children
+  advance independently, wrap their own frame array, reset only
+  after a gap, and stop on their own STOP. Main work area uses raw
+  clamp/wrap including 0x1546c70 zero-duration and actual terminal
+  callback order (before final frame command vs interior STOP after
+  commands). 0x7491d0 full/fraction step; no next-label artificial
+  terminal, no unconditional child reset at each parent loop.
+- Simulation-owned idle/rest variants, ground named origins, CPP
+  Zombie explicit animations, generic PlantAnimRig stepRig and
+  Snowie explicit play_anim/loop_anim (0xaf8f8 ->
+  0x9dbce4/0x9dbedc -> 0x9dc50c) now consume this same cursor for
+  gameplay commands and nested PlaySample. Original callback first,
+  custom script command second; a replaced play drops old remaining
+  commands. Render reads the owned cursor and cannot duplicate
+  audio or events on accelerated ticks. Dynamic root blend preserves
+  true descendant poses and old root snapshot. Old metadata remains
+  explicitly compatibility when the raw data or exact label is absent.
+- Raw stock archive scan found no sourceRect/reused resource indices,
+  preload, non-unit timeScale, explicit sprite-frame override or delay
+  commands; the compiler reports unsupported custom timing directives
+  rather than assigning them stock behavior. Exact current integer
+  draw path (0x154704c), not fabricated interpolation.
+
+### Remaining data/trace boundaries
+
+The following require input beyond the available authored sheets and
+functions, or represent explicitly unsupported/custom/secondary paths.
+They are not silently declared closed:
+
+- Original native PlayerInfo/account feature/store entitlement/product
+  state, PerkHandler progress, and the missing 43 Rift board-map
+  aliases; supply actual BOARDGRIDMAPS for that Rift version and
+  profile state to resolve those branches. Arbitrary nested optional
+  mutator modules require their own authored module/runtime type.
+- Original native object-manager pointer iteration order for equal-key
+  target/loot/attachment traversal and global MT order around actors
+  assembled before their asynchronously missing asset. Need a
+  seeded original-device tick trace with entity registration order,
+  query order, RNG call sites/words and PAM availability. Browser
+  asset gating reduces a known source of divergence, not proof of
+  original process order.
+- Device app safe-area rect, PF collection HUD/glide and decorations,
+  original reward/account context and exact custom nonstock
+  Cannon v206 classes. GoldLeaf uninitialized native fields and
+  positive Snowie Whack invalid loop cannot be assigned a stable
+  deterministic original behavior from disassembly alone.
+- EscapeRoot secondary visual clone/unwrap_quick2 and buried-click
+  policy, full Joust scoring/mixed lock-source semantics, secondary
+  Egypt gravestone/Future linked power-tile rocket effects, Orbital
+  Strike and PF ricochet visuals, uncommon specialized projectile
+  callbacks, unbound stock Jack FireSquare class and nonstandard
+  Coconut resource variants. Additional original entity/action traces
+  and actual authored PAM/property sheets are needed.
+- Editor manual per-entry delay/PF settings have no matching single
+  native AdditionalPF representation and remain editor compatibility.
+  Arbitrary custom PlayBlend setup, untracked custom command
+  listeners, missing PAMs or unsupported preload/timescale/frame
+  override/delay must be provided/observed explicitly. Legacy visual
+  selectors are not all simulation-owned. No assertion that all
+  future custom data or every APK game loop is ported.
+
+### Verification of this follow-up
+
+**900/900 JavaScript regressions passed** (65 additional over PR #32),
+**3/3 Python native compiler tests passed**, default and CPP headless
+smoke both clean with no boot errors. Tests ran from the repository
+root against the same source tree that is submitted for review.
+No assets, archives, binaries, extracted frame data or private
+device traces are submitted.

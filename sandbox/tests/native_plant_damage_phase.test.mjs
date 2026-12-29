@@ -26,3 +26,20 @@ test("ProtectPlants actual module sets Plant+129 independently of endangered fla
  p._nativeProtectedPlantPassThrough=true;assert.equal(nativePlantCollisionPassThrough(p),true);
  assert.equal(nativePlantProjectileEligible(null,p),false);
 });
+
+
+test("Joust raw LastStand setup locks only current lawn Plant actors, one-shot and unlock",async()=>{
+ const {beginNativeJoustPlantLocks,endNativeJoustPlantLocks,resetNativeJoustPlantLocks}=await import("../static/engine/levelModules/NativeJoustPlantLocks.mjs");
+ const p={id:"pea",hp:100,col:0,row:0},pad={id:"lilypad",hp:100,col:1,row:0},
+ off={id:"pea",hp:100,col:9,row:0},late={id:"pea",hp:100,col:2,row:0};
+ const board={state:{runtimeModules:[]},plants:[p,pad,off]};
+ assert.equal(beginNativeJoustPlantLocks(board),null);assert.equal(nativePlantCollisionPassThrough(p),false);
+ board.state.runtimeModules=[{objclass:"JoustGameModuleProperties"}];
+ const state=beginNativeJoustPlantLocks(board);
+ assert.ok(state.m_waitingForLastStand&&state.lockedOnce);assert.deepEqual(state.m_lockedPlants,[p]);
+ assert.equal(nativePlantCollisionPassThrough(p),true);assert.equal(nativePlantCollisionPassThrough(pad),false);
+ board.plants.push(late);beginNativeJoustPlantLocks(board);assert.equal(nativePlantCollisionPassThrough(late),false);
+ endNativeJoustPlantLocks(board);assert.ok(!state.m_waitingForLastStand);assert.equal(nativePlantCollisionPassThrough(p),false);
+ beginNativeJoustPlantLocks(board);assert.equal(nativePlantCollisionPassThrough(late),false);
+ resetNativeJoustPlantLocks(board);beginNativeJoustPlantLocks(board);assert.ok(nativePlantCollisionPassThrough(late));
+});

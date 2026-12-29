@@ -1,3 +1,6 @@
+import {nativeCoconutCooldown} from "./PlantCoconutCannon.mjs";
+import { stepNativeJackCoconut } from "./NativeCoconutManual.mjs";
+import {nativeBlueberryHasTrigger} from "./PlantElectricBlueberry.mjs";
 import { syncNativePlantDamagePhase } from "../anim/NativePlantDamagePhase.mjs";
 import { stepNativeGumnutIdle, stepNativeStalliaIdle } from "../anim/NativeWeightedRigIdle.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
@@ -51,7 +54,7 @@ const STOCK_AUTOMATIC_PROJECTILE_TIMER = new Set([
   "PlantWinterMelon","PlantPepperpult","PlantAkee","PlantSapfling","PlantHomingThistle",
   "PlantElectricPeashooter","PlantStarFruit","PlantDartichoke","PlantTurkeypult",
   "PlantBloomingHearts","PlantDandelion","PlantDraftodil","PlantHeathSeeker",
-  "PlantSplitpea","PlantFumeshroom","PlantLaserBean",
+  "PlantSplitpea","PlantFumeshroom","PlantLaserBean","PlantElectricBlueberry",
 ]);
 function sampleStockAutomaticTimer(sim,p,fwChain,pProps){
  const min=Number(p.fireIntervalMin||0),max=Number(p.fireIntervalMax||0);
@@ -100,6 +103,9 @@ export function stepPlants(sim, dt, caches) {
     // HomingThistle ee06a0 clears its transient target lock (not per shot).
     if (p.frameworkChain?.[0]==="PlantHomingThistle") p.m_framework?.onPlantStateReset?.();
     const nativeConditions = tickNativePlantConditions(sim,p);
+    if(p._nativeEscapeSwapOwner&&!sim.plants.includes(p._nativeEscapeSwapOwner))
+      p._nativeEscapeSwapOwner.m_framework?.cppCancelNativeSwap?.(sim);
+    if(p._nativeEscapeSwap&&p.m_framework?.cppStepNativeSwap?.(sim,dt))continue;
     if (rowWide.length) aimAtRowWideBlocks(sim, rowWide, p);
     p.biteFlashTimer = Math.max(0, (p.biteFlashTimer || 0) - dt);
     p.eatFlashTimer = Math.max(0, (p.eatFlashTimer || 0) - dt);
@@ -1123,7 +1129,7 @@ export function stepPlants(sim, dt, caches) {
           if (p.m_framework && Array.isArray(fwChain) && fwChain[0] === "PlantCoconutCannon" && typeof p.m_framework.onPlantFoodEnded === "function") {
             p.m_framework.onPlantFoodEnded(sim);
           } else {
-            p.reloadTimer = Math.max(8.0, p.fireInterval || 15.0);
+            p.reloadTimer = nativeCoconutCooldown(p,pProps);
             p.reloadDuration = p.reloadTimer;
             p.reloadElapsed = 0;
             p.isAiming = false;
@@ -1172,6 +1178,9 @@ export function stepPlants(sim, dt, caches) {
         p._bonkLockedFlipX = null;
       }
     }
+    if(p._nativeJackCoconutManual)
+      stepNativeJackCoconut(sim,p,dt,nativeConditions?.animationFactor??1);
+    if(hasExact(fwChain,"PlantCoconutCannon"))p.m_framework?.updatePlantAbility?.(sim,dt,pProps,nativeConditions?.animationFactor??1);
     if ((p.frostStage || 0) < 3) {
       p.animClock = (typeof p.animClock === "number" ? p.animClock : (p.animOffset || 0)) + dt * (nativeConditions?.animationFactor??1);
     }
@@ -3933,12 +3942,8 @@ export function stepPlants(sim, dt, caches) {
                 continue;
               }
             } else {
-              const ebPreTgt = sim._pickWeightedBlueberryTarget(p, null, pProps);
-              if (!ebPreTgt) {
-                p.fireTimer = 1.0;
-                continue;
-              }
-              p._lockedBlueberryTarget = ebPreTgt;
+              if(!nativeBlueberryHasTrigger(sim,p)){p.fireTimer=1;continue;}
+              p._lockedBlueberryTarget=null;
             }
           }
           const fMin = Number(p.fireIntervalMin || 0);
@@ -4093,11 +4098,11 @@ export function stepPlants(sim, dt, caches) {
           ) {
             // Begin 4-stage recharge countdown AFTER the full straining/casting 'attack' clip completes
             p._lastFireRechargeDur = Math.max(1.0, p.fireTimer);
-            p.fireTimer += p.attackAnimTimer;
+            if(!hasExact(fwChain,"PlantElectricBlueberry"))p.fireTimer += p.attackAnimTimer;
             if (hasExact(fwChain, "PlantElectricBlueberry") && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function" && Array.isArray(sim.pendingAmbushActions)) {
               // PlantElectricBlueberry::vfunc_96 @ 0xf0adfc: transitions back to recharge idle when "attack" finishes
               sim.pendingAmbushActions.push({
-                rem: Math.max(0.05, Number(p.attackAnimTimer)),
+                rem: Number(p.attackAnimTimer),
                 fn: () => {
                   if (sim._h2_hasItem(sim.plants, p) && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function") {
                     p.m_framework.syncPlantAnimRigClips("attack", sim);

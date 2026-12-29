@@ -1,4 +1,4 @@
-import {advanceNativeRigSamples,clearNativeRigSamples} from "./NativeRigSamples.mjs";
+import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlaybackStopped} from "./NativeRigSamples.mjs";
 import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { nativePlantDamagePhase } from "./NativePlantDamagePhase.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
@@ -49,7 +49,7 @@ export function stepNativeLilyIdle(board,g,pam,now,occupied,onWater){
     st.occupied=occupied;st.onWater=onWater;
     const dur=authoredStop(pam,st.clip);
     advanceNativeRigSamples(board,g,pam,st.clip,now-st.start,st);
-    if(dur!==null&&now-st.start+1e-7>=dur){
+    if(nativeRigPlaybackStopped(g,pam,st.clip,now-st.start,dur)){
       st=started(board,g,pickNativeWeightedRigClip(board,lilyPadIdleWeights(occupied,onWater)),now,occupied,onWater);
       g._ccSkipBlendOnce=true;
     }
@@ -63,12 +63,13 @@ export function nativeLilyPadPose(g,pam,now){
 }
 
 export function stepNativeCoconutIdle(board,p,pam,now,armed){
+  armed=armed&&(p._nativeCoconutState??1)===1;
   const st=p._nativeCoconutIdle;
   if(!armed){if(st)st.active=false;clearNativeRigSamples(p);return;}
   if(!pam?.clips)return;
   const duration=st&&authoredStop(pam,st.clip);
   if(st?.active)advanceNativeRigSamples(board,p,pam,st.clip,now-st.start,st);
-  if(!st||!st.active||now<st.start||(duration!==null&&now-st.start+1e-7>=duration)){
+  if(!st||!st.active||now<st.start||nativeRigPlaybackStopped(p,pam,st.clip,now-st.start,duration)){
     const clip=pickNativeWeightedRigClip(board,COCONUT_WEIGHTS,st?.clip??null);
     p._nativeCoconutIdle={clip,start:now,active:true};
     p._ccSkipBlendOnce=true; // eb8870 direct play, not PlayBlend
@@ -117,41 +118,52 @@ export function chooseNativeSpringBeanIdle(board,previous=null){
 export function stepNativeGumnutIdle(board,p,pam,props,dt){
   if(!p._gumnutIdleClip){
     p._gumnutIdleClip=chooseNativeAuthoredIdle(board,pam,props);
-    p._gumnutIdleElapsed=0;
+    p._gumnutIdleElapsed=0;p._nativeGumnutIdleToken={};
+    advanceNativeRigSamples(board,p,pam,p._gumnutIdleClip,0,p._nativeGumnutIdleToken);
     return;
   }
   p._gumnutIdleElapsed=Number(p._gumnutIdleElapsed||0)+Number(dt||0);
   const stop=authoredStop(pam,p._gumnutIdleClip);
-  if(stop!==null&&p._gumnutIdleElapsed+1e-7>=stop){
+  p._nativeGumnutIdleToken??={};
+  advanceNativeRigSamples(board,p,pam,p._gumnutIdleClip,p._gumnutIdleElapsed,p._nativeGumnutIdleToken);
+  if(nativeRigPlaybackStopped(p,pam,p._gumnutIdleClip,p._gumnutIdleElapsed,stop)){
     p._gumnutIdleElapsed=0;
     p._gumnutIdleClip=chooseNativeAuthoredIdle(board,pam,props,p._gumnutIdleClip);
+    p._nativeGumnutIdleToken={};
     p._ccSkipBlendOnce=true;
+    advanceNativeRigSamples(board,p,pam,p._gumnutIdleClip,0,p._nativeGumnutIdleToken);
   }
 }
 // Stallia v33 e87284: damage index branch; otherwise initial direct idle
 // (e873d8) callback e87484 sets flag424. Then mode3 initial random and
 // nonrepeating variants on later STOP callbacks.
 export function stepNativeStalliaIdle(board,p,pam,dt){
-  const damage=Number(p.damageStage||0);
+  const damage=Number(p._nativeDamageStage??p.damageStage??0);
   if(damage>0){
     const name=damage===1?"damage":"damage"+damage;
-    if(p._stalliaIdleClip!==name){p._stalliaIdleClip=name;p._stalliaIdleElapsed=0;}
+    if(p._stalliaIdleClip!==name){p._stalliaIdleClip=name;p._stalliaIdleElapsed=0;p._nativeStalliaIdleToken={};}
     p._stalliaIdleElapsed+=Number(dt||0);
+    p._nativeStalliaIdleToken??={};
+    advanceNativeRigSamples(board,p,pam,name,p._stalliaIdleElapsed,p._nativeStalliaIdleToken);
     return;
   }
   if(!p._stalliaIdleClip||/^damage/i.test(p._stalliaIdleClip)){
     p._stalliaIdleClip="idle";
-    p._stalliaIdleElapsed=0;
+    p._stalliaIdleElapsed=0;p._nativeStalliaIdleToken={};
+    advanceNativeRigSamples(board,p,pam,p._stalliaIdleClip,0,p._nativeStalliaIdleToken);
     return;
   }
   p._stalliaIdleElapsed=Number(p._stalliaIdleElapsed||0)+Number(dt||0);
   const stop=authoredStop(pam,p._stalliaIdleClip);
-  if(stop!==null&&p._stalliaIdleElapsed+1e-7>=stop){
+  p._nativeStalliaIdleToken??={};
+  advanceNativeRigSamples(board,p,pam,p._stalliaIdleClip,p._stalliaIdleElapsed,p._nativeStalliaIdleToken);
+  if(nativeRigPlaybackStopped(p,pam,p._stalliaIdleClip,p._stalliaIdleElapsed,stop)){
     const next=selectNativeRigVariant(board,pam,"idle",3,p._stalliaHasFirstIdleStop?p._stalliaIdleClip:null);
     p._stalliaHasFirstIdleStop=true;
     p._stalliaIdleClip=next?.clip||"idle";
-    p._stalliaIdleElapsed=0;
+    p._stalliaIdleElapsed=0;p._nativeStalliaIdleToken={};
     p._ccSkipBlendOnce=true;
+    advanceNativeRigSamples(board,p,pam,p._stalliaIdleClip,0,p._nativeStalliaIdleToken);
   }
 }
 // Raw RedStinger e7e7f0 (20/10, or zone2 one damage label),
@@ -198,7 +210,7 @@ export function stepNativeConfiguredPlantIdle(board,p,pam,now,active,config){
   if(!pam?.clips||!config)return;
   const dur=st&&authoredStop(pam,st.clip);
   if(st?.active)advanceNativeRigSamples(board,p,pam,st.clip,now-st.start,st);
-  if(!st||!st.active||now<st.start||st.configKey!==config.key||(dur!==null&&now-st.start+1e-7>=dur)){
+  if(!st||!st.active||now<st.start||st.configKey!==config.key||nativeRigPlaybackStopped(p,pam,st.clip,now-st.start,dur)){
     const clip=selectConfigured(board,pam,config,st?.active?st.clip:(config.exclude?st?.clip:null));
     if(!clip)return;
     p._nativeConfiguredIdle={clip,start:now,active:true,configKey:config.key};
@@ -240,7 +252,7 @@ export function stepNativeCyclingPlantIdle(board,p,pam,now,active,electric){
   if(!pam?.clips)return;
   const dur=st&&authoredStop(pam,st.clip);
   if(st?.active)advanceNativeRigSamples(board,p,pam,st.clip,now-st.start,st);
-  if(!st||!st.active||now<st.start||(dur!==null&&now-st.start+1e-7>=dur)){
+  if(!st||!st.active||now<st.start||nativeRigPlaybackStopped(p,pam,st.clip,now-st.start,dur)){
     const completed=st?.active&&now>=st.start?st.completed+1:0;
     const stage=Math.min(completed,3)+1;
     const count=[2,4,3,3][stage-1];

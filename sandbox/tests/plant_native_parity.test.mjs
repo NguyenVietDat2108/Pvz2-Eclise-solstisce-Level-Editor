@@ -27,6 +27,7 @@ globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({})
 await import("../static/engine/SolsticeBootstrap.mjs");
 const {beginNativeMissileToeFiring}=await import("../static/engine/plants/PlantMissileToe.mjs");
 const {stepBlueberryClouds}=await import("../static/engine/anim/EffectsSystem.mjs");
+const {nativeAppleMortarTriggerRect}=await import("../static/engine/plants/PlantAppleMortar.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
 const { stepDeferredActions }=await import("../static/engine/board/DeferredActions.mjs");
 const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
@@ -88,11 +89,14 @@ const plantRecords = [
   { id:"test_guac",framework:"PlantGuacodile",props:{},actions:[] },
   { id:"test_parsnip",framework:"PlantParsnip",props:{},actions:[] },
   { id:"test_strawburst",framework:"PlantStrawburst",props:{NormalLaunchProps:{LobHeight:400,LobHeightVariance:.1,TimeOfFlight:1.2,TimeOfFlightVariance:.1}},actions:[] },
+  { id:"escaperoot",framework:"PlantEscapeRoot",type:{PopAnim:"POPANIM_PLANT_ESCAPEROOT"},props:{SwapCooldownTime:4,TimeUntilArmed:.1},actions:[] },
   { id:"test_explodenut",framework:"PlantExplodeONut",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id:"test_powerlily",framework:"PlantPowerLily",props:{},actions:[{Type:"sun",CooldownTimeMin:0,CooldownTimeMax:0},{Type:"special"}]},
   { id:"test_goldbloom",framework:"PlantGoldbloom",props:{IsInstant:true},actions:[{Type:"sun",CooldownTimeMin:0,CooldownTimeMax:0}]},
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {PlantFoodShineTime:1.25}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
+  { id:"jackolantern",framework:"PlantCoconutCannon",type:{PopAnim:"POPANIM_PLANT_JACKOLANTERN"},props:{},actions:[{Type:"projectile",TriggerType:"manual",CooldownTimeMax:15}] },
+  { id:"coconutcannon",framework:"PlantCoconutCannon",props:{},actions:[{Type:"projectile",TriggerType:"manual",CooldownTimeMin:1,CooldownTimeMax:2.5}] },
   { id:"test_blueberry",framework:"PlantElectricBlueberry",props:{},actions:[{Type:"projectile",TriggerType:"board",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
   { id:"test_cauli",framework:"PlantCaulipower",props:{},actions:[{Type:"projectile",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
   { id: "test_laser", framework: "PlantLaserBean", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
@@ -306,6 +310,45 @@ for (const cpp of [false,true]) {
     const wt=plantConditionTracker(b,w);wt.apply(15,2);assert.equal(w.m_framework.u8_18,0);
     wt.clear(15);assert.equal(w.m_framework.u8_18,1);
   });
+  test(mode+": Escape Root weighted morph uses native integer draws and replaces duplicate weights",async()=>{
+    const {nativeEscapeRootMorph}=await import("../static/engine/plants/PlantEscapeRoot.mjs");
+    const b=makeBoard(cpp);let count=0;b._nativeRandomUint32=()=>{count++;return 3;};
+    assert.equal(nativeEscapeRootMorph(b,{ExplodingPlantWeights:[{PlantTypeName:"potatomine",Weight:1}]}),"potatomine");
+    assert.equal(count,0);
+    assert.equal(nativeEscapeRootMorph(b,{ExplodingPlantWeights:[{PlantTypeName:"potatomine",Weight:100},
+      {PlantTypeName:"grapeshot",Weight:2},{PlantTypeName:"potatomine",Weight:2}]}),"grapeshot");
+    assert.equal(count,1);
+  });
+  test(mode+": Escape Root native condition13 locks both through burrow/unwrap then root recovery",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
+    p.armed=true;p.m_state=11;b.time=10;
+    assert.ok(b._trySwapEscapeRootWith(p,3,1));
+    const a=plantConditionTracker(b,p),c=plantConditionTracker(b,q);
+    assert.ok(a.has(13)&&c.has(13));assert.equal(p.swapCooldownUntil,14);
+    assert.deepEqual([p.col,p.row,q.col,q.row],[1,0,3,1]);
+    p.m_framework.cppStepNativeSwap(b,1/30);
+    assert.equal(p._nativeEscapeSwap.phase,"unwrap");assert.ok(c.has(13));
+    assert.deepEqual([p.col,p.row,q.col,q.row],[1,0,3,1]);
+    p.m_framework.cppStepNativeSwap(b,1/30);
+    assert.deepEqual([p.col,p.row,q.col,q.row],[3,1,1,0]);
+    assert.ok(a.has(13)&&!c.has(13));assert.equal(p.m_state,10);
+    p.m_framework.cppStepNativeSwap(b,33/30);assert.ok(a.has(13));
+    p.m_framework.cppStepNativeSwap(b,1/30);assert.ok(!a.has(13));assert.equal(p.m_state,11);
+  });
+  test(mode+": Escape Root swap target deletion and native encasement veto clear condition13",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
+    p.armed=true;p.m_state=11;b.time=10;
+    assert.ok(b._trySwapEscapeRootWith(p,3,1));
+    p.m_framework.cppStepNativeSwap(b,1/30);
+    plantConditionTracker(b,q).apply(2,10);
+    p.m_framework.cppStepNativeSwap(b,1/30);
+    assert.deepEqual([p.col,p.row,q.col,q.row],[1,0,3,1]);
+    assert.ok(!plantConditionTracker(b,p).has(13)&&!plantConditionTracker(b,q).has(13));
+    plantConditionTracker(b,q).clear(2);b.time=15;
+    assert.ok(b._trySwapEscapeRootWith(p,3,1));
+    removePlantDirect(b,q);
+    assert.ok(!plantConditionTracker(b,p).has(13)&&!p._nativeEscapeSwap);
+  });
   test(mode+": nonbite native v77 shields and downed body transforms do not double-absorb",()=>{
     const b=makeBoard(cpp),w=spawnPlant(b,"test_wallnut",1,1),e=spawnPlant(b,"test_endurian",2,1),h=spawnPlant(b,"test_holonut",3,1);
     w.pfArmorHp=100;w.pfArmor=true;
@@ -484,6 +527,28 @@ for (const cpp of [false,true]) {
     z.bleedingOut=true;pr.updateAngularRotation(b,1/60);assert.equal(pr.m_overrideTarget,null);
     pr.updateAngularRotation(b,1/60);assert.equal(calls,0);
   });
+  test(mode+": Coconut native manual attack waits STOP then uses cooldown max and strict recover2",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"coconutcannon",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestCoconut",className:"Projectile",baseDamage:50,speed:300,scale:1,initVelSpec:[v(300),v(0),v(0)],_nativePropertySheet:true};
+    p.actions=[{Type:"projectile",TriggerType:"manual",CooldownTimeMin:1,CooldownTimeMax:2.5,projSpec:spec}];p.projectileSpec=spec;
+    let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+    b._fireCoconutCannon(p,false);assert.equal(p._nativeCoconutState,10);assert.equal(p.reloadTimer,0);assert.equal(p.attackAnimTimer,39/30);
+    b.time=10;fw.updatePlantAbility(b,0);assert.equal(p._nativeCoconutState,10);
+    p.attackAnimTimer=0;fw.updatePlantAbility(b,0);assert.equal(p._nativeCoconutState,11);assert.equal(p.reloadTimer,2.5);assert.equal(fw.m_reloadEndTime,12.5);assert.equal(draws,0);
+    b.time=12.5;fw.updatePlantAbility(b,0);assert.equal(p._nativeCoconutState,11);
+    b._fireCoconutCannon(p,false);assert.equal(p._nativeCoconutState,11);
+    b.time=12.51;fw.updatePlantAbility(b,0);assert.equal(p._nativeCoconutState,12);assert.equal(p.reloadTimer,29/30);
+    fw.updatePlantAbility(b,.5);assert.equal(p._nativeCoconutState,12);
+    fw.updatePlantAbility(b,.5);assert.equal(p._nativeCoconutState,1);
+    b.time=14;fw.activatePlantFood(b);fw.onPlantFoodEnded(b);assert.equal(fw.m_reloadEndTime,16.5);
+    p.actions[0].CooldownTimeMax=1.25;fw.resetAttackAndReloadState(b);assert.equal(fw.m_reloadEndTime,15.25);assert.equal(draws,0);
+  });
+  test(mode+": Coconut native state transition runs on the actual board tick",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"coconutcannon",2,2);b._fireCoconutCannon(p,false);
+    b.pendingAmbushActions.length=0;p.attackAnimTimer=.01;
+    stepBoard(b,.02);assert.equal(p._nativeCoconutState,11);assert.equal(p.reloadTimer,2.5);
+    assert.equal(p.m_framework.m_reloadEndTime,Math.fround(Math.fround(b.time)+2.5));
+  });
   test(mode+": Blueberry native fire allocates independently of target, cloud owns target RNG",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_blueberry",2,2),fw=p.m_framework;
     let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
@@ -492,8 +557,46 @@ for (const cpp of [false,true]) {
     const z=spawnZombie(b,400,2);draws=0;
     assert.equal(fw.updatePlantExpiration(b,{}),1);assert.equal(draws,0);
     stepBlueberryClouds(b,.4);assert.equal(cloud.target,null);assert.equal(draws,0);
-    stepBlueberryClouds(b,.6);assert.equal(cloud.target,null);assert.equal(cloud.phase,"idle");
-    stepBlueberryClouds(b,.02);assert.equal(cloud.target,z);assert.equal(cloud.targetsRem,0);
+    stepBlueberryClouds(b,.6);assert.equal(cloud.target,z);assert.equal(cloud.phase,"idle");assert.equal(cloud.targetsRem,0);
+  });
+  test(mode+": Blueberry stock timer re-arms before trigger; cloud fire clip does not add cooldown",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_blueberry",2,2),fw=p.m_framework;
+    b._nativeRandomUint32=()=>0x80000000;
+    p.fireTimer=0;stepBoard(b,.02);assert.equal(p.fireTimer,1);
+    const g=b.spawnGridItem("test_sun_grave",4,2);g.classChain=["GridItemZombieConditionTarget","GridItem"];g.id="zombietarget_iceblock";g.typeName="zombietarget_iceblock";
+    assert.equal(fw.updatePlantExpiration(b,{}),1); // raw trigger does not need weak target
+    b.gridItems.length=0;spawnZombie(b,400,2);p.fireTimer=0;stepBoard(b,.02);
+    assert.equal(p.fireTimer,12);assert.ok(p.attackAnimTimer>1);
+  });
+  test(mode+": Blueberry physical native XYZ, attack stop and active post-attack death",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_blueberry",2,2),fw=p.m_framework;
+    p.posZ=6;p.actions=[{SpawnOffset:{x:300,y:-400}}];
+    fw.onPlantDying(b,null,false);const c=b.blueberryClouds[0];
+    assert.deepEqual([c.boardX,c.boardY,c.boardZ],[Math.fround(p.posX),Math.fround(p.posY),6]);
+    const z=spawnZombie(b,400,3);z.posZ=26;b._nativeRandomUint32=()=>0;
+    b.time=1;stepBlueberryClouds(b,.9);assert.equal(c.target,z);assert.equal(c.active,true);
+    const before=[c.boardX,c.boardY,c.boardZ],t=[z.posX,z.posY,z.posZ];const dist=Math.hypot(...t.map((q,i)=>q-before[i]));
+    b.time=1.02;c.speedBu=50;stepBlueberryClouds(b,.02);
+    for(const [i,q] of [c.boardX,c.boardY,c.boardZ].entries())assert.ok(Math.abs(q-(before[i]+(t[i]-before[i])/dist))<1e-4);
+    Object.assign(c,{boardX:t[0]-6,boardY:t[1]-8,boardZ:t[2],attackCd:5,nextAttackTime:2});
+    const strikes=[];b._damageZombie=(...args)=>strikes.push(args);z.lightningResistant=true;
+    b.time=1.99;stepBlueberryClouds(b,.02);assert.equal(strikes.length,0);
+    b.time=2;stepBlueberryClouds(b,.02);assert.equal(strikes.length,1);assert.equal(strikes[0][1],c.boltDmg);assert.equal(strikes[0][5].attacker,c);assert.deepEqual(strikes[0][5].damageFlags,["lightning","plantfood_effect"]);
+    assert.equal(c.boardX,t[0]-6);assert.equal(c.boardY,t[1]-8);assert.equal(c.active,false);assert.equal(c.phase,"attack");assert.equal(c.nextAttackTime,7);
+    b.time=3;stepBlueberryClouds(b,1);assert.equal(c.phase,"attack");assert.equal(c.active,false);
+    b.time=3.31;stepBlueberryClouds(b,.31);assert.equal(c.phase,"postAttackDeath");assert.equal(c.active,true);assert.equal(strikes.length,1);
+    b.time=4.7;stepBlueberryClouds(b,1.31);assert.ok(!b.blueberryClouds.includes(c));
+  });
+  test(mode+": Blueberry encased target vector and unlimited target budget",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_blueberry",2,2),z=spawnZombie(b,400,2),fw=p.m_framework;
+    fw.onPlantDying(b,null,false);const c=b.blueberryClouds[0];c.targetsRem=-1;
+    const g=b.spawnGridItem("test_sun_grave",4,2);g.id="zombietarget_iceblock";g.typeName="zombietarget_iceblock";g.classChain=["GridItemZombieConditionTarget","GridItem"];g.capturedEntity=z;
+    const orig=z.cppHasCondition.bind(z);z.cppHasCondition=id=>id===31||orig(id);
+    b._nativeRandomUint32=()=>0;b.time=1;stepBlueberryClouds(b,.9);
+    assert.equal(c.target,z);assert.equal(c.targetsRem,-1);assert.ok(z._cppFlags170&0x2000000);
+    c.boardX=z.posX;c.boardY=z.posY;c.boardZ=z.posZ;
+    const removed=[];b._removeZombieConditionEnum=(_z,id)=>removed.push(id);b._damageZombie=()=>{};
+    b.time=2;stepBlueberryClouds(b,.02);assert.deepEqual(removed,[31,34,60]);
   });
   test(mode+": MissileToe PF predicts cells and randomizes untargeted shots at launch",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_missiletoe",2,2),fw=p.m_framework;
@@ -620,6 +723,28 @@ for (const cpp of [false,true]) {
     const g=b.spawnGridItem("test_sun_grave",2,3);b._nativeRandomUint32=()=>0x80000000;
     assert.equal(fw.onPlantDying(b,0),1);
     assert.ok(b.projectiles.some(q=>q.lobTargetZ===two));assert.ok(!b.projectiles.some(q=>q.lobTargetZ===one));assert.ok(b.projectiles.some(q=>q.lobTargetZ===g));
+  });
+  test(mode+": AppleMortar native rows and multi-cell occupancy discriminate physical actor lanes",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_apple",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestApple",className:"AppleMortarProjectile",baseDamage:80,speed:300,scale:1,initVelSpec:[v(300),v(0),v(500)],_nativePropertySheet:true};
+    p.actions=[{projSpec:spec,SpawnOffset:{x:15,y:-95}}];
+    const z=spawnZombie(b,400,4);z.getGridExtents=()=>({mX:1,mY:3});b._getZombieCollisionRectBoard=()=>({mX:380,mY:330,mWidth:100,mHeight:180});
+    b.nativeRowFlags=[0,0,1,0,0];b._nativeRandomUint32=()=>0x80000000;
+    assert.equal(fw.onPlantDying(b,0),1);assert.equal(b.projectiles.length,1);assert.equal(b.projectiles[0].lobTargetZ,z);
+    b.projectiles.length=0;b.nativeRowFlags[2]=0;assert.equal(fw.onPlantDying(b,0),0);
+    delete b.nativeRowFlags;b.nativeGroundTypes=Array.from({length:9},()=>[1,2,2,2,1]);
+    assert.equal(fw.onPlantDying(b,0),0);
+  });
+  test(mode+": AppleMortar alternate authored trigger rects follow raw grid and board switch tables",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_apple",2,2),fw=p.m_framework;
+    const v=n=>({Min:n,Max:n}),spec={projAlias:"TestApple",className:"AppleMortarProjectile",baseDamage:80,speed:300,scale:1,initVelSpec:[v(300),v(0),v(500)],_nativePropertySheet:true};
+    p.actions=[{projSpec:spec,TriggerType:"rect_grid",RectTriggerRange:{mX:1,mY:0,mWidth:1,mHeight:1},SpawnOffset:{x:15,y:-95}}];
+    assert.deepEqual(nativeAppleMortarTriggerRect(b,p),{mX:424,mY:234,mWidth:64,mHeight:228});
+    const g=b.spawnGridItem("test_sun_grave",3,3);g.getGridExtents=()=>({mX:1,mY:2});b._nativeRandomUint32=()=>0x80000000;
+    fw.onPlantDying(b,0);assert.ok(b.projectiles.some(q=>q.lobTargetZ===g));
+    p.actions[0].TriggerType="row";assert.deepEqual(nativeAppleMortarTriggerRect(b,p),{mX:0,mY:28348,mWidth:800,mHeight:228});
+    p.actions[0].TriggerType="rect";p.actions[0].RectTriggerRange={mX:7,mY:-20,mWidth:31,mHeight:12};
+    assert.deepEqual(nativeAppleMortarTriggerRect(b,p),{mX:367,mY:278,mWidth:31,mHeight:228});
   });
   test(mode+": AppleMortar native PF raw indexed lobs at current actor XYZ and normal forecasts",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_apple",2,2),fw=p.m_framework;
@@ -1300,4 +1425,80 @@ test("Stickybomb named component has its own native initial and stack-replacemen
   assert.deepEqual(nativeStickybombVisualPose(b,p,9),{clip:"animation3",t:.25,forceLoop:true});
   b.stacks=3;b.visualChangedAt=9;
   assert.deepEqual(nativeStickybombVisualPose(b,p,9),{clip:"animation4",t:0,forceLoop:true});
+});
+
+const {nativeStickybombPositions,nativeStickybombResisted}=await import("../static/engine/zombies/ConditionsSystem.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Stickybomb native resistance event rejects partial resistance and exact attachment follows XYZ without zombie scale",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_rice",2,2),z=spawnZombie(b,400,2),near=spawnZombie(b,450,2);
+  z.zHeightBoard=30;z.hypnotized=true;z.artScale=3;z.shrunk=true;
+  const raw=nativeStickybombPositions(b,z);
+  assert.deepEqual(raw,{owner:{x:400,y:z.posY,z:30},actor:{x:390,y:z.posY,z:50},component:{x:410,y:z.posY-60},explosion:{x:310,y:z.posY-150}});
+  z.hypnotized=false;
+  z.cppMatchingFamilyResistances=tags=>tags.includes("rice")?[{DamageResistance:.75,ConditionResistance:.8}]:[];
+  const pr={ownerPlant:p,sourceTags:["rice"],resistancePiercing:.1,nativeStickybombPayload:{timer:1,radius:1,damage:10,propagation:0}};
+  assert.ok(nativeStickybombResisted(b,z,pr.sourceTags,.1));
+  armStickybombEffect(b,pr,z,z.x,z.row);assert.ok(!z._stickyBombs?.length);
+  pr.resistancePiercing=.25;armStickybombEffect(b,pr,z,z.x,z.row);
+  const bomb=z._stickyBombs[0];assert.equal(bomb.nativeAttachmentKey,"stickybomb");assert.equal(bomb.nativeComponentName,"bomb");
+  // fcc548 circle center follows the weak zombie's raw XY, not
+  // the displaced visible component or explosion sprite origin.
+  b._getZombieCollisionRectBoard=o=>({mX:o.posX,mY:o.posY-10,mWidth:10,mHeight:20});
+  b._getPam=()=>({clips:{animation5:{start:20,end:48,fps:30}},mainSpriteFps:30});
+  const hits=[];b._damageZombie=(o,n,_a,_b,_c,opts)=>hits.push({o,n,opts});
+  z.x=b._boardToScreenX(405); // live owner moved before deadline
+  b.time=bomb.pendingObj.nativeDeadline+.01;stepDeferredActions(b,.01);
+  assert.ok(hits.some(e=>e.o===near));
+  assert.ok(hits.every(e=>e.n===10&&e.opts.attacker===null&&e.opts.explosion===true));
+  assert.ok(!z._stickyBombs.length);
+  const splat=b.splats.at(-1);
+  assert.equal(splat.pam,"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
+  assert.ok(Math.abs(b._screenToBoardX(splat.x)-315)<1e-6);
+  assert.ok(Math.abs(b._screenToBoardY(splat.y)-(z.posY-150))<1e-6);
+  assert.deepEqual(splat.pamAnchor,[0,0]);assert.equal(splat.dur,28/30);
+ });
+}
+
+const {stepNativeJackCoconut}=await import("../static/engine/plants/NativeCoconutManual.mjs");
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": actual Jack Coconut uses native PAM marker and native indexed normal/PF projectiles",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"jackolantern",2,2);
+  const v=n=>({Min:n,Max:n}),normal={projAlias:"JackNormal",className:"GuacodileProjectile",baseDamage:140,speed:105,initVelSpec:[v(105),v(0),v(0)],scale:1.4,_nativePropertySheet:true};
+  const pf={projAlias:"JackPF",className:"CoconutCannonProjectile",baseDamage:900,splashDamage:900,splashRadius:14,initVelSpec:[v(.001),v(0),v(-4.5)],scale:2.5,_nativePropertySheet:true};
+  b._nativeRandomUint32=()=>0;
+  b._h2_buildProjectileSpec=alias=>alias==="JackNormal"?normal:pf;
+  p.actions=[{Type:"projectile",_projAlias:"JackNormal",SpawnOffset:{x:0,y:-35},CooldownTimeMax:15},{Type:"projectile",_projAlias:"JackPF",SpawnOffset:{x:0,y:-35}}];
+  b._fireCoconutCannon(p,false);
+  assert.equal(p._nativeCoconutState,10);assert.equal(b.projectiles.length,0);
+  stepNativeJackCoconut(b,p,.6);assert.equal(b.projectiles.length,0);
+  stepNativeJackCoconut(b,p,.08);assert.equal(b.projectiles.length,1);
+  const q=b.projectiles[0],vp=globalThis.PvZ2ApkShared;
+  assert.equal(q.dmg,140);assert.ok(Math.abs(q.vx/vp.BOARD_TO_PX-105)<1e-3);
+  assert.ok(Math.abs(q.zHeight/(vp.CELL_H/76)-35)<1e-4);
+  stepNativeJackCoconut(b,p,2);assert.equal(b.projectiles.length,1);assert.equal(p._nativeJackCoconutShot,undefined);
+  b._fireCoconutCannon(p,true);assert.equal(b.projectiles.length,1);
+  stepNativeJackCoconut(b,p,.85);assert.equal(b.projectiles.length,1);
+  stepNativeJackCoconut(b,p,.06);assert.equal(b.projectiles.length,2);
+  assert.equal(b.projectiles[1].dmg,900);assert.equal(b.projectiles[1].splash,900);
+ });
+}
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Snowie explicit plant Play dispatches initial and nested commands and exact STOP",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_pea",3,2);
+  const pam={fps:10,main:{frameCount:5,workArea:[0,4]},stopFrames:[4],frames:[[],[],[],[],[]],clips:{
+    script:{fps:10,start:0,end:1,frameCount:2},other:{fps:10,start:2,end:4,frameCount:3}
+  },nativeRootBlend:{poses:[[1,0,0,1,0,0,255,255,255,255]],imageMatrices:[],roots:[]},nativeSpritePlayback:{
+    version:1,root:1,snapshots:[[],[[9,0,1,0,null,0,0]]],
+    defs:[{frames:[0,0,0],stops:[],workArea:[0,2],commands:{"1":[["add_state","Type:nested"]]}},
+      {frames:[1,1,1,1,1],stops:[4],workArea:[0,4],commands:{"0":[["add_state","Type:ready"]],"2":[["remove_state","Type:ready"]],"4":[["remove_state","Type:nested"]]}}]
+  }};
+  b._getPam=()=>pam;
+  const has=name=>b._snowieActionEventSubsystem.entities.get(p)?.has(name)||false;
+  execSnowieActorAction(b,p,"plant","play_anim","Type:script");
+  assert.equal(has("ready"),true,"initial script command occurs in Play");
+  stepPlantSnowiePamEvents(b,p,.2);assert.equal(has("ready"),false);assert.equal(has("nested"),true);
+  stepPlantSnowiePamEvents(b,p,.2);assert.equal(has("nested"),false);assert.equal(p._snowiePlantPamPlayback.done,true);
+  const sel=globalThis.SolsticeAnimRig.selectPlantClipAndTime(b,p,pam);
+  assert.equal(sel.t,.4);assert.equal(sel.nativeWorkArea,true);
 });

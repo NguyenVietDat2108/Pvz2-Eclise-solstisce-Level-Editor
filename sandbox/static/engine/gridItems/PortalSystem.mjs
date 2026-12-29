@@ -30,17 +30,17 @@ export function preloadPortalArt(sim, meta) {
   for (const entry of meta.props.ZombieTypesToSpawn || []) sim._getPam("zombie", entry.ZombieTypeName);
 }
 
-// The wanted cell when it is free, else the same cell with its plants thrown out, else the first free neighbour
-function pickPortalCell(sim, col, row, { randomPlacement, displacePlants }) {
-  if (!randomPlacement) return { col, row };
-  if (gridItemCellOk(sim, col, row, false)) return { col, row };
-  if (displacePlants && gridItemCellOk(sim, col, row, true)) return { col, row };
-  for (let dx = -1; dx <= 1; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      if ((dx || dy) && gridItemCellOk(sim, col + dx, row + dy, displacePlants)) return { col: col + dx, row: row + dy };
-    }
-  }
-  return null;
+// Portal props v17 d028f4 builds exactly one tuple (Column,Row).
+// Base d03278 filters that same candidate, first no plants, then optional
+// displacement; d035e8 rechecks, but never searches neighboring cells.
+function pickPortalCell(sim,col,row,{randomPlacement,displacePlants}) {
+  if(!Number.isInteger(col)||!Number.isInteger(row))return null;
+  const {COLS,ROWS}=syncSharedViewport();
+  if(col<0||col>=COLS||row<0||row>=ROWS)return null;
+  if(!randomPlacement)return {col,row};
+  const accepted=gridItemCellOk(sim,col,row,false)||(displacePlants&&gridItemCellOk(sim,col,row,true));
+  if(!accepted||!gridItemCellOk(sim,col,row,displacePlants,false))return null;
+  return {col,row};
 }
 
 function canPlantStandAt(sim, plant, col, row) {
@@ -92,7 +92,7 @@ export function openPortalFromWave(sim, fields) {
   const cell = pickPortalCell(sim, fields.col, fields.row, fields);
   if (!cell) return null;
   if (fields.displacePlants) throwPlantsOut(sim, cell.col, cell.row);
-  sim._playSfx("Play_UI_Grave_Spawn", cell.col);
+  if(fields.spawnSound)sim._playSfx(fields.spawnSound,cell.col);
   return sim.spawnGridItem(meta.id, cell.col, cell.row);
 }
 
@@ -102,5 +102,5 @@ export function stepPortals(sim) {
 
 // sub_119f680: ZombiesDeadWinCon also waits for the grid items that still send zombies (portals and tents)
 export function hasActiveZombieSpawner(sim) {
-  return sim.gridItems.some((g) => g && g.hp > 0 && typeof g.isActiveZombieSpawnerGridItem === "function" && g.isActiveZombieSpawnerGridItem());
+  return sim.gridItems.some((g) => g && !g._removedFromBoard && typeof g.isActiveZombieSpawnerGridItem === "function" && g.isActiveZombieSpawnerGridItem());
 }

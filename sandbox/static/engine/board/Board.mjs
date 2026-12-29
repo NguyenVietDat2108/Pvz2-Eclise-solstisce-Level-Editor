@@ -1,5 +1,7 @@
+import { beginNativeJoustPlantLocks, resetNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import {nativeRigAssetsReady} from "../anim/NativeRigAssetGate.mjs";
-import { nativeResolvedLevelMutators,lookupNativeMutatorRecord } from "../levelModules/NativeLevelMutator.mjs";
+import { nativeResolvedLevelMutators,lookupNativeMutatorRecord,materializeNativeMutatorChallenges,applyNativeMutatorGridMaps } from "../levelModules/NativeLevelMutator.mjs";
 /* ============================================================================
  * APK Board & Core Engine (engine/boardAndCore/Board.mjs)
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
@@ -2918,10 +2920,10 @@ export function installBoard() {
         }
       }
       const nativeMutators=nativeResolvedLevelMutators(this,rawState,levelDefObj,localByAlias);
-      // Native normal module list append 0x60c9f4. Main/bonus challenge
-      // replacement and dynamic grid-generation descriptors stay explicit
-      // until their own native state adapters are available.
+      // 0x60c9f4 appends normal modules, while main/bonus nested
+      // Challenge property sheets are materialized separately.
       simState.nativeMutatorSelection=nativeMutators;
+      simState.nativeMutatorChallenges=materializeNativeMutatorChallenges(this,rawState,levelDefObj,localByAlias,nativeMutators);
       const modRefs = [...((levelDefObj && levelDefObj.objdata && Array.isArray(levelDefObj.objdata.Modules))
         ? levelDefObj.objdata.Modules : []),...(nativeMutators?.normalModules??[])];
       for (let i = 0; i < modRefs.length; i++) {
@@ -3251,11 +3253,6 @@ export function installBoard() {
       if (sb.sideBelt) sb.sideBelt.plants = withTiers(sb.sideBelt.plants);
 
       // 4. Lawn mold (nullable in solstice-level-state/2), power tiles, grid items, plants + challenges.protectPlants
-      lawn.hasMoldChallenge = Array.isArray(lawn.mold) && lawn.mold.some((r) => Array.isArray(r) && r.some((v) => Number(v) > 0));
-      if (!Array.isArray(lawn.mold)) {
-        lawn.mold = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-      }
-
       // Level modules the level only references (RTID(Name@LevelModules), e.g. SECRET6 TimerAttackModule) may place
       // grid items of their own (InitialGridItemProperties at LevelModules level). A state built before the codec
       // imported them lacks those, so they are taken from the catalog's copy of the module here.
@@ -3281,6 +3278,11 @@ export function installBoard() {
           }
         }
       } catch (_e) { /* the level's own list stays as the state built it */ }
+      // The checked native placement sees ordinary existing grid items.
+      lawn.gridItems=gridItems;
+      applyNativeMutatorGridMaps(lawn,simState.nativeMutatorChallenges);
+      lawn.hasMoldChallenge=Array.isArray(lawn.mold)&&lawn.mold.some(r=>Array.isArray(r)&&r.some(v=>Number(v)!==0));
+      if(!Array.isArray(lawn.mold))lawn.mold=Array.from({length:ROWS},()=>Array(COLS).fill(0));
       const onLawnGridItems = [];
       const offLawnSimGrids = Array.isArray(lawn.offLawnSimGrids) ? [...lawn.offLawnSimGrids] : [];
       for (let i = 0; i < gridItems.length; i++) {
@@ -4107,6 +4109,7 @@ export function installBoard() {
     }
 
     _w6c_initSpecialLevelState(st) {
+      resetNativeJoustPlantLocks(this);
       this._w6c_seedRngFromState(st);
       this.playState = "playing";
       this.isBeghouled = false;
@@ -5354,6 +5357,7 @@ export function installBoard() {
         };
       }
       this.skySunDropCount = 0;
+      this._nativeSkySunDeadline=null;
       this.skySunBaseInterval = typeof sd.baseInterval === "number" ? sd.baseInterval : 4.25;
       this.skySunRange = Number(sd.countdownRange || 0);
       this.skySunIncPerSun = sd.increasePerSun ?? 0.1;
@@ -5362,7 +5366,7 @@ export function installBoard() {
       this.skySunFirstDelay = firstSunDelay;
       this.skySunTimer = firstSunDelay >= 0
         ? firstSunDelay
-        : (this.skySunBaseInterval + (this.skySunRange > 0 ? Math.random() * this.skySunRange : 0));
+        : Math.fround(Math.min(Math.fround(this.skySunBaseInterval),Math.fround(this.skySunMaxInterval))+nativeFloatRange(this,0,this.skySunRange));
       this.skySunInterval = this.skySunBaseInterval;
 
       this.mold = this.state.lawn.mold || Array.from({ length: ROWS }, () => Array(COLS).fill(0));
@@ -6005,6 +6009,7 @@ export function installBoard() {
                   this.seedBankSlide = 1;
                   this.hudSlide = 1;
                   this.battlePhase = "last_stand_setup";
+                  beginNativeJoustPlantLocks(this);
                   this.streetPreviewZombies = [];
                   this.streetPreviewDinos = [];
                   this._startLawnMowerEntry();
@@ -6056,6 +6061,7 @@ export function installBoard() {
                   this.seedBankSlide = 1;
                   this.hudSlide = 1;
                   this.battlePhase = "last_stand_setup";
+                  beginNativeJoustPlantLocks(this);
                   this.streetPreviewZombies = [];
                   this.streetPreviewDinos = [];
                   for (const pkt of this.seedPackets) pkt.cooldownRem = 0;

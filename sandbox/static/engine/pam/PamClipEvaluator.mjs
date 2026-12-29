@@ -1,3 +1,4 @@
+import {nativeRigPlayback} from "../anim/NativeRigSamples.mjs";
 /**
  * PamClipEvaluator.mjs
  * Port ES6 của lõi đánh giá clip PAM trong BoardRender.mjs (legacy installBoardRender):
@@ -928,7 +929,8 @@ export class PamClipEvaluator {
     const loopSpan = (!shouldHold && clip._loopClosesOnF0 && nFrames >= 4) ? (nFrames - 1) : nFrames;
     const prefix=nativePlan?nativePlan.end-nativePlan.start+1:0;
     const fi = nativePlan? (shouldHold?Math.min(rawIdx,stopIdx):rawIdx<prefix?rawIdx:prefix+(rawIdx-prefix)%(nFrames-prefix)) : shouldHold ? (rawIdx > stopIdx ? stopIdx : rawIdx) : (rawIdx % loopSpan);
-    const calls = this._h5_resolvePamClipFrameCalls(pam, clip, fi);
+    const nativeClock=nativeFrameOnly?nativeRigPlayback(_blendEntity,pam,clipName,elapsedSec):null;
+    const calls = nativeClock?nativeClock.drawCalls():this._h5_resolvePamClipFrameCalls(pam, clip, fi);
     if (!calls) return null;
     if (!calls.length && !(nativeFrameOnly && pam?.nativeRootBlend)) return null;
 
@@ -945,7 +947,7 @@ export class PamClipEvaluator {
     if (!this._pamInterpScratch) this._pamInterpScratch = new Float64Array(8);
     const scratch = this._pamInterpScratch;
     const poses = [];
-    const nativeRoots = nativeFrameOnly ? nativeRootFrame(pam, clip._nativeFrameIndices?.[fi]??((Number(clip.start)||0)+fi)) : null;
+    const nativeRoots = nativeFrameOnly ? nativeRootFrame(pam, nativeClock?.absoluteFrame??clip._nativeFrameIndices?.[fi]??((Number(clip.start)||0)+fi)) : null;
     if (nativeRoots) poses.nativeRoots = nativeRoots;
 
     for (let i = 0; i < calls.length; i++) {
@@ -961,7 +963,7 @@ export class PamClipEvaluator {
       // between phases and at the drown frame, which was the flicker while the kelp grabs.
       const nc = matchedNext ? matchedNext[i] : null;
       let aBase = c[7];
-      if (aBase <= 0.001 && (!nc || nc[7] <= 0.001) && !(nativeRoots && c[13]>=0)) {
+      if (aBase <= 0.001 && (!nc || nc[7] <= 0.001) && !(nativeRoots && (Array.isArray(c[13])||c[13]>=0))) {
         continue;
       }
       const im = pam.images[c[0]];

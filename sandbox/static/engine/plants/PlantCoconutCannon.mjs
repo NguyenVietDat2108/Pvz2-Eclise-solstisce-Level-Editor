@@ -7,43 +7,30 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
 
-function cppResolveCoconutCooldown(fw, board, fallbackProps = null) {
-  // sub_eb6924 (0xeb6924): reads Actions[0].CooldownTimeMin / CooldownTimeMax (15.0s for CoconutCannonDefault & JackOLanternDefault)
-  const p = fw.plant || fw.m_plant;
-  if (!p) return 15.0;
-  const act0 = (Array.isArray(p.actions) && p.actions[0]) || null;
-  const cMin = Number(
-    (act0 && act0.CooldownTimeMin) ??
-    (fallbackProps && fallbackProps.CooldownTimeMin) ??
-    p.fireIntervalMin ??
-    p.fireInterval ??
-    15.0
-  );
-  const cMax = Math.max(cMin, Number((act0 && act0.CooldownTimeMax) ?? p.fireIntervalMax ?? cMin));
-  return Math.max(8.0, (cMin + cMax) * 0.5);
+export function nativeCoconutCooldown(p,fallbackProps=null){
+  // eb6924..eb69bc dereferences Actions[0] and reads float +28 only.
+  // PlantAction constructor 622c54 defaults that float to 1, not RNG.
+  return Math.fround(Number(p?.actions?.[0]?.CooldownTimeMax??fallbackProps?.Actions?.[0]?.CooldownTimeMax??1));
+}
+const CC_PAM_STOP={coconutcannon:{attack:39,plantfood:49,recover:50,recover2:29},jackolantern:{attack:64,plantfood:111,recover:39,recover2:49},goldleaf:{attack:59}};
+export function nativeCoconutClipDuration(board,p,clip){
+  const pam=board?._getPam?.("plant",p.id);
+  if(pam?.clips)return nativeRigStopSeconds(pam,clip)??0;
+  const frames=CC_PAM_STOP[String(p.id).toLowerCase()]?.[clip];return Number.isFinite(frames)?frames/30:0;
+}
+export function beginNativeCoconutFiring(p){
+  if(p?.m_framework)p.m_framework.m_state=10;
+  if(p){p._nativeCoconutState=10;p.reloadTimer=0;p.reloadElapsed=0;}
 }
 
-function cppResolveRecover2Duration(board, p) {
-  const pam = (board && typeof board._getPam === "function" && p) ? board._getPam("plant", p.id) : null;
-  const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-  if (rigApi && pam && typeof rigApi.getClipDuration === "function") {
-    return Math.max(0.4, Number(rigApi.getClipDuration(pam, "recover2", 0.65) || 0.65));
-  }
-  return 0.65;
-}
-
-function cppComputeCoconutReloadPulseByte(remSec, totalSec) {
-  // PlantCoconutCannon::vfunc_36 (0xeb6540..0xeb67d0): u = 1.0 - rem / total;
-  // wave = 0.5 * (cosf(2 * pi * 20 * u^4 + pi) + 1.0); maps [0, 1] -> [102, 255] via ((sub_7ca638 * 0.6) + 0.4) * 255.0
-  if (!(totalSec > 0) || remSec <= 0) return 255;
-  const u = Math.max(0.0, Math.min(1.0, 1.0 - remSec / totalSec));
-  const u2 = u * u;
-  const u4 = u2 * u2;
-  const s0 = (Math.cos(2.0 * Math.PI * 20.0 * u4 + Math.PI) + 1.0) * 0.5;
-  if (s0 <= 0.0) return 102;
-  if (s0 >= 1.0) return 255;
-  return Math.max(102, Math.min(255, Math.trunc(((s0 * 0.6) + 0.4) * 255.0)));
+function cppComputeCoconutReloadPulseByte(remSec,totalSec){
+  // eb6730..eb67bc: raw float arithmetic; curve1 is linear.
+  const f=Math.fround,u=f(1-f(f(remSec)/f(totalSec))),u2=f(u*u),u3=f(u*u2),u4=f(u*u3),pi=f(Math.PI);
+  const phase=f(f(f(f(u4+u4)*pi)*20)+pi),wave=f(f(f(Math.cos(phase))+1)*.5);
+  if(wave<=0)return 102;if(wave>=1)return 255;
+  return Math.trunc(f(f(f(wave*f(.6))+f(.4))*255));
 }
 
 function cppPollCoconutRemovals(board) {
@@ -65,8 +52,9 @@ function cppEnterCoconutState(fw, nextState, board = null, fallbackProps = null)
   // sub_eb5aa8 (0xeb5aa8): transitions Plant::m_state (+0x9c) between 1 (armed idle), 10 (attack), 11 (recover cooldown), 12 (recover2 wake-up)
   const p = fw.plant || fw.m_plant;
   if (!p) return 0;
-  if (fw.m_state === nextState && nextState !== 11) return nextState;
+  if (fw.m_state === nextState) return nextState;
   fw.m_state = nextState;
+  p._nativeCoconutState=nextState;
 
   if (nextState === 1) {
     // 0xeb5be4: PlantAnimRig::vfunc_33 + clear shader override color (sub_9e06dc -> 255)
@@ -78,8 +66,8 @@ function cppEnterCoconutState(fw, nextState, board = null, fallbackProps = null)
 
   if (nextState === 11) {
     // 0xeb5b00: plays "recover" (sub_9dbedc) and arms reload cooldown timer from sub_eb6924
-    const cd = cppResolveCoconutCooldown(fw, board, fallbackProps);
-    const now = Number((board && board.time) || 0);
+    const cd = nativeCoconutCooldown(p,fallbackProps);
+    const now = Math.fround((board && board.time)||0);
     p.reloadTimer = cd;
     p.reloadDuration = cd;
     p.reloadElapsed = 0;
@@ -87,13 +75,17 @@ function cppEnterCoconutState(fw, nextState, board = null, fallbackProps = null)
     p._ccArmedClip = null;
     p._ccSkipBlendOnce = true;
     p._cppCoconutShaderByte = 102;
-    fw.m_reloadEndTime = now + cd;
+    fw.m_reloadEndTime = Math.fround(now+cd);
     return 11;
   }
 
   if (nextState === 12) {
     // 0xeb5b78: plays "recover2" wake-up animation (sub_eb6b08) before returning to armed state 1
     p._ccSkipBlendOnce = true;
+    p._nativeCoconutRecover2Elapsed=0;
+    p._nativeCoconutRecover2Duration=nativeCoconutClipDuration(board,p,"recover2");
+    p.reloadTimer=p._nativeCoconutRecover2Duration;p.reloadElapsed=0;
+    p._cppCoconutShaderByte=255;
     return 12;
   }
 
@@ -128,6 +120,7 @@ export class PlantCoconutCannon extends PlantFramework {
       p._cppCoconutShaderByte = 255;
     }
     this.m_state = 1;
+    if(p)p._nativeCoconutState=1;
     this.u8_11 = 1;
     this.cleanupPlantEffects(board);
     this.onAttackCycleStart(board);
@@ -152,41 +145,24 @@ export class PlantCoconutCannon extends PlantFramework {
     const p = this.plant || this.m_plant;
     if (!p) return false;
 
-    if ((p.pfTimer || 0) > 0) {
-      this.m_state = 5;
-      return false;
+    const state=this.m_state,now=Math.fround(board?.time??0),f=Math.fround;
+    if(state===10){
+      // eb665c: only animation STOP changes attack->reload.
+      if((p.attackAnimTimer||0)<=0)cppEnterCoconutState(this,11,board,pProps);
+    }else if(state===11){
+      // eb65c4: strict now>absolute deadline, then recover2 (not
+      // start recover2 before the reload deadline).
+      const rem=f(this.m_reloadEndTime-now),total=nativeCoconutCooldown(p,pProps);
+      p.reloadTimer=Math.max(0,rem);p.reloadDuration=total;p.reloadElapsed=Math.max(0,f(total-rem));
+      if(now>this.m_reloadEndTime)cppEnterCoconutState(this,12,board,pProps);
+      else if(total!==0)p._cppCoconutShaderByte=cppComputeCoconutReloadPulseByte(rem,total);
+    }else if(state===12){
+      // eb6600 polls recover2 animation until it is not playing.
+      p._nativeCoconutRecover2Elapsed=f(f(p._nativeCoconutRecover2Elapsed??0)+f(f(_dt)*f(_chillRate)));
+      p.reloadElapsed=p._nativeCoconutRecover2Elapsed;p.reloadTimer=Math.max(0,f(p._nativeCoconutRecover2Duration-p.reloadElapsed));
+      if(p.reloadElapsed>=f(p._nativeCoconutRecover2Duration))cppEnterCoconutState(this,1,board,pProps);
     }
 
-    if ((p.attackAnimTimer || 0) > 0) {
-      this.m_state = 10;
-      return false;
-    }
-
-    const rem = Number(p.reloadTimer || 0);
-    if (rem > 0) {
-      if (this.m_state !== 11 && this.m_state !== 12) {
-        this.m_state = 11;
-      }
-      if (this.m_state === 11) {
-        this.resetAttackAndReloadState(board, pProps);
-      }
-      const totalDur = Math.max(rem, Number(p.reloadDuration || p.fireInterval || 15.0));
-      p._cppCoconutShaderByte = cppComputeCoconutReloadPulseByte(rem, totalDur);
-      const wakeDur = cppResolveRecover2Duration(board, p);
-      if (this.m_state === 11 && rem <= wakeDur) {
-        cppEnterCoconutState(this, 12, board, pProps);
-      }
-      return false;
-    }
-
-    if (this.m_state === 10) {
-      cppEnterCoconutState(this, 11, board, pProps);
-      return false;
-    }
-
-    if (this.m_state !== 1) {
-      cppEnterCoconutState(this, 1, board, pProps);
-    }
     return false;
   }
 
@@ -201,7 +177,7 @@ export class PlantCoconutCannon extends PlantFramework {
     // 0xeb6f44: calls base PF start (0x7c8834), plays "Play_CoconutCannon_PF_Fire" via sub_10b0608 (or stream SFX for Jack O' Lantern), and sets state = 5
     const p = this.plant || this.m_plant;
     if (!p || !board) return 0;
-    this.m_state = 5;
+    this.m_state = 5;p._nativeCoconutState=5;
     p.reloadTimer = 0;
     p.reloadElapsed = 0;
     p._cppCoconutShaderByte = 255;
@@ -262,13 +238,10 @@ export class PlantCoconutCannon extends PlantFramework {
     // 0xeb684c: while in state 11, clamps remaining reload time (m_reloadEndTime - curTime) to sub_eb6924 cooldown
     const p = this.plant || this.m_plant;
     if (!p || this.m_state !== 11) return 0;
-    const maxCd = cppResolveCoconutCooldown(this, board, fallbackProps);
-    if (Number(p.reloadTimer || 0) > maxCd) {
-      p.reloadTimer = maxCd;
-      p.reloadDuration = maxCd;
-    }
-    const now = Number((board && board.time) || 0);
-    this.m_reloadEndTime = now + Number(p.reloadTimer || 0);
+    const maxCd=nativeCoconutCooldown(p,fallbackProps),now=Math.fround(board?.time??0);
+    if(Math.fround(this.m_reloadEndTime-now)>maxCd)this.m_reloadEndTime=Math.fround(now+maxCd);
+    p.reloadTimer=Math.max(0,Math.fround(this.m_reloadEndTime-now));p.reloadDuration=maxCd;
+
     return maxCd;
   }
 }

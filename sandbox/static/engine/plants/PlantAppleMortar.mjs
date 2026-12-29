@@ -8,9 +8,10 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 import { configureNativeLob,nativeZombieLobPoint } from "../projectiles/NativeLobLaunch.mjs";
-import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { gridToBoardX,gridToBoardY,boardToColumn,boardToRow } from "../core/BoardCoordinates.mjs";
 import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
+import {nativeBoardRowActive} from "../board/BoardTerrain.mjs";
 
 function cppResolveAppleMortarPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -62,39 +63,87 @@ function cppIsAppleMortarZombieValid(board,p,z){
   if(st>=3&&st<15&&(0x83f>>>(st-3)&1)||((st|1)===11&&!(z.hp>0)))return false;
   if(board._screenToBoardX(z.x)>plantTargetingXThreshold(board))return false;
   if(board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(z,p))return false;
+  // c56b90 bit13 calls Zombie v21 with framework v57 (base constant 15).
+  if(typeof z.canBeHitAtHeight==="function"&&!z.canBeHitAtHeight(15))return false;
+  if(z.cppZombieFlag?.(19)||[31,34,60].some(c=>z.cppHasCondition?.(c))||(st>=0&&st<=12&&((1<<st)&0x1600)))return false;
   return true;
 }
 
+const nativeAppleTriggerEnums={none:-1,instant:0,column:1,row:2,rect:3,rect_grid:4,manual:5,board:6,allfront:7};
+function nativeAppleTriggerType(a){const t=a?.TriggerType;return typeof t==="number"?t:(nativeAppleTriggerEnums[String(t??"none").toLowerCase()]??-1);}
+function nativeAppleGridRect(p,a){
+  // Framework v74 7c8e60 switch table 1ba9350 (grid-space query).
+  const row=Number(p.row),col=Number(p.col),rr=a?.RectTriggerRange??{};
+  switch(nativeAppleTriggerType(a)){
+    case 2:return {mX:0,mY:row,mWidth:9,mHeight:1};
+    case 4:return {mX:col+Number(rr.mX??0),mY:row+Number(rr.mY??0),mWidth:Number(rr.mWidth??0),mHeight:Number(rr.mHeight??0)};
+    case 6:return {mX:0,mY:0,mWidth:9,mHeight:5};
+    case 7:return {mX:col+1,mY:0,mWidth:10-col,mHeight:5};
+    default:return {mX:col,mY:row,mWidth:9-col,mHeight:1};
+  }
+}
+export function nativeAppleMortarTriggerRect(board,p,index=0){
+  const a=p.actions?.[index],tr=nativeAppleTriggerType(a),rr=a?.RectTriggerRange??{},f=Math.fround;
+  const px=f(Number(p.posX??(p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col)))),py=f(Number(p.posY??gridToBoardY(p.cartRef?.rowPos??p.row)));
+  const x=Math.trunc(px),y=Math.trunc(f(py-64)),col0=boardToColumn(px),col=col0>=0&&col0<9?col0:-1;
+  // Framework v75 7c9038. Return literal raw outputs, including the
+  // native column/row arithmetic (not a replacement tile-sized heuristic).
+  let r;
+  switch(tr){
+    case 0:r={mX:x,mY:y,mWidth:1,mHeight:1};break;
+    case 1:r={mX:col*64,mY:76,mWidth:0,mHeight:380};break;
+    case 2:r={mX:0,mY:Math.trunc(Number(p.row))*5776+16872,mWidth:800,mHeight:76};break;
+    case 3:r={mX:Math.trunc(f(px+f(Number(rr.mX??0)))),mY:Math.trunc(f(py+f(Number(rr.mY??0)))),mWidth:Number(rr.mWidth??0),mHeight:Number(rr.mHeight??0)};break;
+    case 4:r={mX:x+64*Number(rr.mX??0),mY:y+76*Number(rr.mY??0),mWidth:64*Number(rr.mWidth??0),mHeight:64+76*Number(rr.mHeight??0)};break;
+    case 6:r={mX:0,mY:0,mWidth:800,mHeight:600};break;
+    case 7:{const rx=col*64+64;r={mX:rx,mY:0,mWidth:800-rx,mHeight:600};break;}
+    default:r={mX:x,mY:y,mWidth:800,mHeight:64};break;
+  }
+  // Apple f30a78 always expands action0 vertically by one row and
+  // assigns height228, even for non-default authored trigger types.
+  if(Number(index)===0){r.mY-=76;r.mHeight=228;}return r;
+}
+function nativeAppleActorGridRect(board,a,isGrid=false){
+  const ext=a.getGridExtents?.()??a.gridExtents??{mX:1,mY:1};
+  const w=Number(ext.mX??ext.x??1),h=Number(ext.mY??ext.y??1);
+  const col=isGrid?Number(a.col):boardToColumn(Number(a.posX??board._screenToBoardX(a.x)));
+  const row=isGrid?Number(a.row):boardToRow(Number(a.posY??gridToBoardY(a.visualRow??a.row)));
+  // BoardEntity sub_628308 anchor is bottom left, extends upwards.
+  return {mX:col,mY:row+1-h,mWidth:w,mHeight:h};
+}
 function cppFindAppleMortarLaneTarget(board,p,dr){
   if(!board||!p)return null;
-  const row=Math.round(p.cartRef?.rowPos??p.row)+Number(dr||0);
-  if(row<0||row>=5)return null;
-  const posX=p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col),posY=gridToBoardY(p.cartRef?.rowPos??p.row);
-  // Actual AppleMortarDefault Actions[0] omits TriggerType => ctor
-  // sets enum -1 (622c44), v75 7c9174 leaves {x, y-64, 800,64};
-  // Apple override f30a78 subtracts one row and sets height 228.
-  const query={mX:Math.trunc(posX),mY:Math.trunc(posY-64)-76,mWidth:800,mHeight:228};
+  const gridRect=nativeAppleGridRect(p,p.actions?.[0]);
+  if(dr){gridRect.mY+=dr;if(gridRect.mY<0||gridRect.mY>=5)return null;}
+  const query=nativeAppleMortarTriggerRect(board,p,0);
   let best=null,bestScore=-Infinity;
-  for(const z of board.zombies||[]){
-    if(!cppIsAppleMortarZombieValid(board,p,z)||Math.round(z.visualRow??z.row)!==row)continue;
-    const hit=board._getZombieCollisionRectBoard(z);
-    if(!board._rectsOverlapStrictBoard(query,hit))continue;
-    // v119 7c84b0: target score is negative integer hit rect X
-    // (not the actor center); first candidate retained on a tie.
-    const score=-Math.trunc(hit.mX);
-    if(!best||score>bestScore){best=z;bestScore=score;}
+  // v21 7c8100 loops queried rows; v23 ab0740 skips inactive
+  // zombie rows, 86f340 checks grid footprint and strict hit rect.
+  for(let row=gridRect.mY;row<gridRect.mY+gridRect.mHeight;row++){
+    if(!nativeBoardRowActive(board,row))continue;
+    for(const z of board.zombies||[]){
+      if(!cppIsAppleMortarZombieValid(board,p,z))continue;
+      const occupied=nativeAppleActorGridRect(board,z);
+      if(row<occupied.mY||row>=occupied.mY+occupied.mHeight)continue;
+      const hit=board._getZombieCollisionRectBoard(z);
+      if(!board._rectsOverlapStrictBoard(query,hit))continue;
+      // v119 7c84b0 score = -integer hit rect X; retain first tie.
+      const score=-Math.trunc(hit.mX);
+      if(!best||score>bestScore){best=z;bestScore=score;}
+    }
   }
   if(best)return best;
-  // v24 7c8610 -> 7d77d0 selects lowest column <9 from grid rect
-  // {plant.col,row,9-col,1}; v52 eligibility, not distance to center.
+  // Independent grid v24 7c8610 -> 7d77d0 queries the full
+  // grid rectangle and picks minimum actor column <9 (v52).
   let bestGrid=null,minCol=9;
   for(const g of board.gridItems||[]){
-    if(!g||!(g.isCrushableOrActiveObstacle?.()??g.destructible)||g.col<p.col||g.col>=minCol||g.row!==row)continue;
+    if(!g||!(g.isCrushableOrActiveObstacle?.()??g.destructible)||g.col>=minCol)continue;
+    if(!board._rectsOverlapStrictBoard(gridRect,nativeAppleActorGridRect(board,g,true)))continue;
     minCol=g.col;bestGrid=g;
   }
   if(!bestGrid)return null;
   const c=cppGetBoardConstants();
-  return {isGridTarget:true,ref:bestGrid,x:bestGrid.worldX??c.lawnX+(bestGrid.col+.5)*c.cellW,row,speed:0,eating:true};
+  return {isGridTarget:true,ref:bestGrid,x:bestGrid.worldX??c.lawnX+(bestGrid.col+.5)*c.cellW,row:bestGrid.row,speed:0,eating:true};
 }
 
 // Native f310f4 reads authored height/time and draws on each independently
@@ -224,21 +273,8 @@ export class PlantAppleMortar extends PlantFramework {
   // PlantAppleMortar::vfunc_75 @ 0xf30a78
   getWeaponActionTriggerRect(_board = null, actionIdx = 0) {
     // 0xf30a78: calls PlantFramework base rect (0x7c9038) and for actionIdx == 0 shifts mY -= 76 BU and sets mHeight = 228 BU (3 rows)
-    const p = cppResolveAppleMortarPlant(this);
-    const col = p && typeof p.col === "number" ? p.col : 0;
-    const row = p && typeof p.row === "number" ? p.row : 0;
-    const plantBoardX = Math.trunc(232 + col * 64);
-    const rect = {
-      mX: plantBoardX,
-      mY: Math.trunc(160 + row * 76),
-      mWidth: Math.max(64, Math.trunc(800 - plantBoardX)),
-      mHeight: 76,
-    };
-    if (Number(actionIdx) === 0) {
-      rect.mY -= 76;
-      rect.mHeight = 228;
-    }
-    return rect;
+    const p=cppResolveAppleMortarPlant(this);
+    return p?nativeAppleMortarTriggerRect(_board??p.m_board,p,actionIdx):null;
   }
 }
 

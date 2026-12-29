@@ -758,18 +758,19 @@ export function installWaveManagerModule() {
 
         const pfCount = this._h3_resolveJitterPlantfoodCount(fields);
         const pfSet = this._h3_nativeJitterPfIndices(zEntries,pfCount);
-        const sunCarriers = Math.max(0, Number(getField("SunCarrierCount") || 0));
-        const sunSet = this._rollPfIndices(zEntries.length, sunCarriers);
-        const sunUnit = idx.defaultSunValue || 50;
-        const sunDropAmt = isWhackSpawner ? sunUnit : sunUnit * 2;
-        const speedMult = Number(getField("ZombieSpeedMultiplier") || 1.0) * nimbleMult;
+        // Snowie SpawnWhackAZombiesProperties callback b6ca8..b6ed8
+        // has an invalid positive SunCarrierCount loop (unchanged count and
+        // original vector size after erase). Stock Props has no such field.
+        // Do not run invented loot allocation or reproduce invalid access.
+        if(chain.has("SpawnWhackAZombiesProperties")&&Number(getField("SunCarrierCount")??0)>0)
+          console.warn("Native Snowie Whack SunCarrierCount > 0 is unsupported: callback has a nonterminating selection loop.");
+        const speedMult = Number((chain.has("SpawnWhackAZombiesProperties")?getField("ZombieSpeedMultiplier"):undefined) ?? 1.0) * nimbleMult;
         const waitSec = Math.max(0, Number(getField("ZombieSpawnWaitTime") || 0));
         const forcedCond = getField("ForcedCondition");
         const extraCond = getField("ZombieCondition");
         const delayed = isWhackSpawner || chain.has("SpawnZombiesDelayedFromGridItemsProps");
         const spawnOnGrid = (ze, zIdx, gCell) => {
           const overrides = {
-            ...(sunSet.has(zIdx) ? { dropSun: sunDropAmt } : {}),
             ...(speedMult > 0 && speedMult !== 1.0 ? { speedMultiplier: speedMult } : {}),
             ...(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none" ? { forcedCondition: forcedCond } : {}),
             ...(typeof extraCond === "string" && extraCond && extraCond !== "none" ? { forcedCondition: { Condition: extraCond, Duration: 10.0 } } : {}),
@@ -1216,8 +1217,9 @@ export function installWaveManagerModule() {
       if (chain.has("SpawnModernPortalsWaveActionProps")) {
         openPortalFromWave(this, {
           portalType: getField("PortalType"),
-          col: clamp(Number(getField("PortalColumn")), 0, COLS - 1),
-          row: clamp(Number(getField("PortalRow")), 0, ROWS - 1),
+          col:Number(getField("PortalColumn")),
+          row:Number(getField("PortalRow")),
+          spawnSound:getField("SpawnSoundID"),
           randomPlacement: getField("RandomPlacement") !== false,
           displacePlants: getField("DisplacePlants") !== false,
         });

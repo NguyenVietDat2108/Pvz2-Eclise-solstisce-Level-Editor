@@ -7,7 +7,7 @@ const f = Math.fround;
 const lerp = (a,b,t,u) => f(f(f(a)*u)+f(f(b)*t));
 const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
 const mulAdd = (a,b,c,d) => f(f(f(a)*f(b))+f(f(c)*f(d)));
-function multiply(a,b) {
+export function multiplyNativePamMatrix(a,b) {
   return [
     mulAdd(a[0],b[0],a[2],b[1]), mulAdd(a[1],b[0],a[3],b[1]),
     mulAdd(a[0],b[2],a[2],b[3]), mulAdd(a[1],b[2],a[3],b[3]),
@@ -15,7 +15,7 @@ function multiply(a,b) {
     f(mulAdd(a[1],b[4],a[3],b[5])+f(a[5])),
   ];
 }
-function colorProduct(a,b) {
+export function multiplyNativePamColor(a,b) {
   // Draw 0x1547128..0x1547198: multiply channels and integer divide by 255
   // at each ancestor. Multiplying the whole path then rounding is different.
   return a.map((c,i)=>Math.trunc(c*b[i]/255));
@@ -59,7 +59,7 @@ export function applyNativeRootBlend(pam, targetPoses, sourceRoots=null, weight=
   });
   const byObject=new Map(roots.map(r=>[r.object,r]));
   const out=targetPoses.map(p=>{
-    const path=data.paths?.[p[13]];
+    const path=Array.isArray(p[13])?p[13]:data.paths?.[p[13]];
     const root=path&&byObject.get(path[0]);
     const imageMatrix=data.imageMatrices?.[p[0]];
     if (!root || !Array.isArray(imageMatrix)) return p;
@@ -67,10 +67,10 @@ export function applyNativeRootBlend(pam, targetPoses, sourceRoots=null, weight=
     for(let i=1;i<path.length;i++){
       const v=data.poses?.[path[i]];
       if(v?.length!==10)return p;
-      matrix=multiply(matrix,v);
-      color=colorProduct(color,v.slice(6,10));
+      matrix=multiplyNativePamMatrix(matrix,v);
+      color=multiplyNativePamColor(color,v.slice(6,10));
     }
-    matrix=multiply(matrix,imageMatrix);
+    matrix=multiplyNativePamMatrix(matrix,imageMatrix);
     const result=p.slice();
     result.splice(1,6,...matrix);
     result[7]=color[3]/255;

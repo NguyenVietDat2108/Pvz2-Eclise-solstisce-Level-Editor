@@ -1,3 +1,6 @@
+import {fireNativeIndexedPlantAction} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {rotateNativeGrapeVelocity} from "../projectiles/GrapeshotProjectile.mjs";
 import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 // PlantGrapeshot.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGrapeshot.
@@ -165,58 +168,26 @@ function cppDetonateGrapeshotExplosion(self, board, p, resolvedProf, cx, footY) 
   return hitCount;
 }
 
-function cppSpawnGrapeshotScatterProjectiles(self, board, p, resolvedProf, cx, cy) {
-  // sub_f16ae8 (0xf16ae8): loops angle d8 from 0 to 2*pi (6.2831854820251465) in pi/4 (0.7853981852531433) steps,
-  // rotating GrapeshotDefaultProjectile initial velocity (400 BU/s via sub_6b03c8 / sub_14cd38c) across 8 directions
-  if (!board || !p || typeof board._makeProjectileFromPlant !== "function" || !Array.isArray(board.projectiles)) {
-    return 0;
-  }
-  const gSpec = (resolvedProf && resolvedProf.activeProjSpec)
-    || (Array.isArray(p.actions) && p.actions[0] && p.actions[0].projSpec)
-    || p.projectileSpec;
-  if (!gSpec) return 0;
-
-  if (typeof board._getPam === "function") {
-    if (gSpec.pam) board._getPam("popanim", gSpec.pam);
-    if (gSpec.impactPam) board._getPam("popanim", gSpec.impactPam);
-  }
-  const { boardToPx } = cppGetGrapeshotLayoutMetrics();
-  const gSpd = Math.max(480.0, Number(gSpec.speed || 400.0) * boardToPx);
-  const gPamObj = (gSpec.pam && typeof board._getPam === "function") ? board._getPam("popanim", gSpec.pam) : null;
-  const hasDirGrapeClips = Boolean(gPamObj && gPamObj.clips && gPamObj.clips.animation_forward);
-  const tier = Math.max(1, Number(p.tier || (resolvedProf && resolvedProf.tier) || 1));
-  const tierProjDmg = tier >= 3 ? 200 : (tier === 2 ? 1000 : 260);
-  const tierProjSplash = tier >= 3 ? 95 : (tier === 2 ? 500 : 130);
-  const projDmg = Number((resolvedProf && resolvedProf.damage) ?? p.dmg ?? gSpec.baseDamage ?? tierProjDmg);
-  const projSplash = Number((resolvedProf && resolvedProf.splash) ?? p.splash ?? gSpec.splashDamage ?? tierProjSplash);
-
-  let spawned = 0;
-  const angleStep = 0.7853981852531433; // pi / 4 (0xf16ae8)
-  for (let k = 0; k < 8; k++) {
-    const ang = k * angleStep;
-    const gVx = Math.cos(ang) * gSpd;
-    const gVy = Math.sin(ang) * gSpd;
-    const gpr = board._makeProjectileFromPlant(p, cx, cy - 18.0, p.row, gVx, gVy, 1.0, gSpec);
-    if (!gpr) continue;
-    gpr.dmg = projDmg;
-    gpr.splash = projSplash;
-    gpr.lob = false;
-    gpr.pierce = true;
-    gpr.grapeRicochet = true;
-    gpr.bounces = Math.max(0, Number(gSpec.bounceCount ?? 0));
-    gpr._endingPam = gSpec.endingPam || "POPANIM_EFFECTS_GRAPESHOT_HIT";
-    if (typeof board._getPam === "function") {
-      board._getPam("popanim", gpr._endingPam);
-    }
-    gpr.maxLifetime = 4.2;
-    if (hasDirGrapeClips) {
-      gpr._hasDirectionalGrapeClips = true;
-      gpr.clipName = cppSelectDirectionalGrapeClip(gVx, gVy);
-    }
-    board.projectiles.push(gpr);
-    spawned++;
-  }
-  return spawned;
+export function spawnNativeGrapeshotScatter(board,p){
+ // f16ae8 loops double angle from 0 to f32(2pi), step f32(pi/4).
+ // Each shot is a fresh indexed action0 allocation (1276144), then
+ // rotates its independently sampled XYZ velocity around Z.
+ if(!board||!p)return 0;
+ const oldIndex=p._nativeActionIndex,at=nativePlantGroundPoint(board,p);
+ const step=0.7853981852531433,limit=6.2831854820251465;
+ let count=0;
+ for(let angle=0;angle<limit;angle+=step){
+  const pr=fireNativeIndexedPlantAction(board,p,0,at);
+  if(!pr)continue;
+  pr.grapeRicochet=true;pr.multiRowDiag=true;pr._hasDirectionalGrapeClips=Boolean(board._getPam?.("popanim",pr.pamId)?.clips?.animation_forward);
+  rotateNativeGrapeVelocity(pr,angle);
+  count++;
+ }
+ p._nativeActionIndex=oldIndex;
+ return count;
+}
+function cppSpawnGrapeshotScatterProjectiles(self,board,p){
+ return spawnNativeGrapeshotScatter(board,p);
 }
 
 export class PlantGrapeshot extends PlantFramework {

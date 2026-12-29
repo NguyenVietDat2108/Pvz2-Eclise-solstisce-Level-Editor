@@ -5,7 +5,8 @@
 import { mount } from "/objective_workshop/index.js";
 import { maker } from "/objective_workshop/maker_ui.js";
 const result = document.querySelector("#result");
-const fail = (e) => {result.textContent = "FAIL: "+(e?.message || e);};
+let stage="mount";
+const fail = (e) => {result.textContent = "FAIL ("+stage+"): "+(e?.message || e);};
 addEventListener("error", e=>fail(e.error)); addEventListener("unhandledrejection", e=>fail(e.reason));
 const q=s=>{const e=document.querySelector(s);if(!e)throw Error("No "+s);return e;};
 const change=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}));};
@@ -23,6 +24,7 @@ try {
  q(\'[data-support-limit="0"]\').click();
  if(maker().design.theme.id!=="future_jetpack"||maker().design.themeIntro!==2||maker().design.supports.length)throw Error("special controls did not reach designer");
  if(!document.querySelector(".obw-spec-table"))throw Error("special schedule missing");
+ stage="special/landing";
  const finale=maker().plan.length-1;
  change('[data-id="m-wave"]',finale);
  change('[data-walk-count="future"]',7);

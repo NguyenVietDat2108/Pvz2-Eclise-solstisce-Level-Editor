@@ -290,12 +290,12 @@ function prepare(ctx, o) {
     if (themeIntro < 0 || themeIntro >= waves.length-2) themeIntro = Math.min(2,waves.length-3);
     if (Number.isInteger(o.debut) && o.debut>=1 && o.debut<=waves.length-3) themeIntro=o.debut;
   }
-  const supportPool = cast.themes.filter((z) => (!theme || z.family !== theme.family) && z.family !== "gargantuar" && z.points <= Math.max(6, theme?.points||6));
+  const supportPool = cast.themes.filter(z=>(!theme||z.family!==theme.family)&&z.family!=="gargantuar"&&((o.supports||[]).includes(z.id)||z.points<=Math.max(6,theme?.points||6)));
   const supports = [];
   const wanted = Number.isInteger(o.supportLimit)?clamp(o.supportLimit,0,3):hard < 0.3 ? 1 : hard < 0.75 ? 2 : 3;
   const left = [...supportPool];
   while (supports.length < wanted && left.length) {
-    const requested=(o.supports||[]).find(id=>!supports.some(z=>z.id===id));
+    const requested=(o.supports||[]).find(id=>left.some(z=>z.id===id));
     const s=requested?left.find(z=>z.id===requested):pickWeighted(rng,left,z=>(z.levels||1)+(z.signature||0));
     if(!s)break;
     for(let j=left.length-1;j>=0;j--)if(left[j].family===s.family)left.splice(j,1);
@@ -377,7 +377,7 @@ const SHARE = { build: 0.3, big: 0.35, flag: 0.35, finale: 0.45 };
 const oThemeShare=v=>v==="featured"?1.25:v==="accent"?0.65:1;
 
 /** zombies of one wave (+ the ones an event brings), for a budget in threat points */
-function compose(p, i, budget, rng, boost) {
+function compose(p, i, budget, rng, boost, previousTheme=0) {
   const { cast, theme, supports, supportIntro, themeIntro, waves, hard } = p;
   const w = waves[i];
   const tough = clamp((hard - 0.6) / 0.35, 0, 1);
@@ -399,10 +399,10 @@ function compose(p, i, budget, rng, boost) {
       if (n === 0 && (w.role !== "build" && theme.points <= budget * 0.9)) n = 1;
       if (n === 0 && theme.points <= budget * 0.6 && rng() < 0.5) n = 1;
       if (i===p.showcase) n=Math.max(1,n);
-      if (w.role === "finale") n = Math.max(heavy ? 1 : 2, n);
+      if (w.role === "finale") n = Math.max(heavy ? 1 : 2, n,previousTheme);
       const room = theme.points <= 2 ? 0.45 : theme.points <= 6 ? 0.3 : 0.15;
       const most = Math.max(w.role === "finale" ? 3 : 1, Math.round(room * cap * Math.min(1.8, boost)));
-      add(theme, Math.min(n, most));
+      add(theme, Math.min(n, w.role==="finale"?Math.max(most,previousTheme):most));
     }
   }
   const introIndex=supportIntro.indexOf(i);
@@ -527,6 +527,7 @@ function assemble(ctx, p, scale, boost, catalog) {
   const objects = [];
   const list = [];
   const plan = [];
+  let themePeak=0;
   waves.forEach((w, i) => {
     const waveRng=rngOf(p.compSeed+104729*i);
     const end = flagAt.has(w.seg) ? flagAt.get(w.seg) : n - 1;
@@ -540,7 +541,8 @@ function assemble(ctx, p, scale, boost, catalog) {
     const kinds = events.get(i) || [];
     const carried = kinds.filter((k) => CARRIES.has(k));
     const share = carried.length ? Math.min(0.45, 0.35 * carried.length) : 0;
-    const picks = compose(p, i, budget * (1 - share), waveRng, boost);
+    const picks = compose(p, i, budget * (1 - share), waveRng, boost,themePeak);
+    themePeak=Math.max(themePeak,[...picks].filter(([z])=>z.id===p.theme?.id).reduce((n,[,qty])=>n+qty,0));
     const refs = [];
     const spawn = { aliases: [`Wave${i + 1}`], objclass: "SpawnZombiesJitteredWaveActionProps", objdata: { Zombies: zombieRefs(picks) } };
     if (pf.get(i)) spawn.objdata.AdditionalPlantfood = pf.get(i);
@@ -636,7 +638,11 @@ function notesOf(p, best) {
   const out = [];
   const name = (z) => z.name || z.id;
   const last = p.waves.length;
-  if (p.theme) out.push([`Điểm nhấn: ${name(p.theme)}. Ra mắt riêng ở đợt ${p.themeIntro + 1}, chốt ở đợt ${last}.`, `Signature: ${name(p.theme)}. Debuts on its own on wave ${p.themeIntro + 1}, climaxes on wave ${last}.`]);
+  if (p.theme) {
+    const hits=best.report.model.waves.map((w,i)=>({i,count:w.spawns.filter(s=>s.info.id===p.theme.id).reduce((n,s)=>n+s.count,0)})).filter(w=>w.count);
+    const peak=hits.reduce((a,b)=>b.count>=a.count?b:a,{i:-1,count:0});
+    out.push([`Điểm nhấn: ${name(p.theme)}. Ra mắt đợt ${(hits[0]?.i??-1)+1}; đông nhất đợt ${peak.i+1} (${peak.count} con); đợt cuối ${hits.find(w=>w.i===last-1)?.count||0} con.`,`Signature: ${name(p.theme)}. First in wave ${(hits[0]?.i??-1)+1}; peak count ${peak.count} in wave ${peak.i+1}; finale ${hits.find(w=>w.i===last-1)?.count||0}.`]);
+  }
   if (p.supports.length) out.push([`Phụ hoạ: ${p.supports.map((z, k) => `${name(z)} (từ đợt ${p.supportIntro[k] + 1})`).join(", ")}.`, `Support: ${p.supports.map((z, k) => `${name(z)} (from wave ${p.supportIntro[k] + 1})`).join(", ")}.`]);
   const rests = p.waves.map((w, i) => (w.role === "rest" ? i + 1 : 0)).filter(Boolean);
   out.push([`Nhịp: ${p.segments} chặng, nghỉ ở đợt ${rests.join(", ") || "đầu mỗi chặng"}.`, `Rhythm: ${p.segments} stretches, breathers on wave ${rests.join(", ") || "at each start"}.`]);

@@ -286,12 +286,16 @@ function waveEditor(choices) {
 
 function specialSchedule() {
   const {el,btn}=k, d=m.design, rows=[];
+  const allPressure=m.plan.reduce((n,w)=>n+w.power,0);
   const types=[...new Set(m.plan.flatMap(w=>w.zombies.map(z=>z.id)))];
+  const cast=castOf(context(),m.world.g,poolOf(m.world));
   for(const id of types){
     const appearance=m.plan.map((w,i)=>({i,n:w.zombies.filter(z=>z.id===id).reduce((a,z)=>a+z.count,0),p:w.zombies.filter(z=>z.id===id).reduce((a,z)=>a+z.points,0)})).filter(x=>x.n);
-    const special=d.theme?.id===id||d.supports.some(z=>z.id===id)||d.report.signature.list.some(z=>z.zombie?.id===id);
+    const meta=cast.themes.find(z=>z.id===id);
+    const special=meta||d.theme?.id===id||d.supports.some(z=>z.id===id)||m.plan.some(w=>w.zombies.some(z=>z.id===id&&z.via!=="walk"));
     if(!special)continue;
-    rows.push(el("tr",{},el("th",{},k.zName(id),el("small",{},id)),el("td",{},appearance[0].i+1),el("td",{},appearance.reduce((a,z)=>a+z.n,0)),el("td",{},appearance.reduce((a,z)=>a+z.p,0).toFixed(1)),el("td",{},appearance.map(z=>btn(`${z.i+1}×${z.n}`,()=>{m.wave=z.i;k.render();},"sm",{"data-spec-wave":z.i})))));
+    const point=appearance.reduce((a,z)=>a+z.p,0),peak=appearance.reduce((best,z)=>z.n>=best.n?z:best,appearance[0]);
+    rows.push(el("tr",{},el("th",{},k.zName(id),el("small",{},id),el("small",{},d.theme?.id===id?L("Chủ đạo","Signature"):d.supports.some(z=>z.id===id)?L("Phụ trợ","Support"):L("Khác / sự kiện","Other / event"))),el("td",{},appearance[0].i+1),el("td",{},appearance.reduce((a,z)=>a+z.n,0),el("small",{},L(`Đỉnh W${peak.i+1} ×${peak.n}`,`Peak W${peak.i+1} ×${peak.n}`))),el("td",{},point.toFixed(1),el("small",{},(100*point/Math.max(1,allPressure)).toFixed(1)+"%")),el("td",{},appearance.map(z=>btn(`${z.i+1}×${z.n}`,()=>{m.wave=z.i;k.render();},"sm",{"data-spec-wave":z.i})))));
   }
   const cell=(vi,en)=>el("th",{},L(vi,en));
   return el("div",{class:"obw-wave-author"},el("b",{},L("Lịch zombie đặc biệt thực tế","Actual special-zombie schedule")),

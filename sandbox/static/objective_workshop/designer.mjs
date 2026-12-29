@@ -12,7 +12,7 @@ import { DATA } from "./difficulty_data.mjs";
 import { analyzeModel, rawAt, GENERIC, waveTable, metricsOf, modifiersOf, factorOf, baseOf } from "./difficulty.mjs";
 import { depthFactor, landingProfile, low, readLevel, zombieInfo } from "./threat.mjs";
 import { NOT_ALONE, skeleton } from "./maker.js";
-import { challengeOf, factsOfModel, herdDinos, herdPlan, lanesFor, leadsFor, playable, pressure, readChallenge, rolesFor } from "./challenges.mjs";
+import { challengeOf, factsOfModel, guardedPlants, herdDinos, herdPlan, lanesFor, lineAt, leadsFor, playable, pressure, readChallenge, rolesFor } from "./challenges.mjs";
 
 /* group of solstice_codenames.json -> world of the calibration.  Front lawn and holiday worlds borrow modern day. */
 export const WORLD_KEY = {
@@ -281,9 +281,8 @@ function prepare(ctx, o) {
   }
   const ch = challengeOf(o.challenge);
   if (ch && !playable(ch, cast, { mode: o.mode, theme: o.theme, waves: o.waves, flag: o.flag })) throw new Error("This world has no zombies for the challenge " + ch.id);
-  // the challenge picks its own signature; Gargantuars throw Imps over a flower line, so that one goes without
+  // the challenge picks its own signature
   if (ch && ch.lead && !theme) theme = pickWeighted(rng, leadsFor(ch, cast), (z) => 1 + (z.levels || 0) + (z.signature || 0) * 2);
-  if (ch && ch.net.includes("garg")) cast.garg = null;
   // the herd counts bodies: nobody walks in alone, a chosen Gargantuar takes the place of the world's own
   const herd = Boolean(ch && ch.id === "herd");
   if (herd && theme && theme.family === "gargantuar") { cast.garg = theme; theme = null; }
@@ -342,8 +341,7 @@ function prepare(ctx, o) {
     (!fixed[k] || allowedCarrier(fixed[k])) && (k !== "portal" || portals.length) && (k !== "necromancy" || o.lawn !== false));
   const taken = new Set([themeIntro, ...supportIntro]);
   const spots = (seg) => waves.map((w, i) => (w.seg === seg && (w.role === "build" || w.role === "big") && !taken.has(i) && i > Math.max(1, themeIntro) ? i : -1)).filter((i) => i >= 0);
-  if (ch && ch.net.includes("events")) { /* walkers only: an ambush past the line would lose the level by itself */ }
-  else if (o.events !== false) {
+  if (o.events !== false) {
     for (let seg = 0; seg < segments; seg++) {
       const here = spots(seg);
       if (here.length && kinds.length) put(here[Math.floor(rng() * here.length)], kinds[seg % kinds.length]);
@@ -358,6 +356,10 @@ function prepare(ctx, o) {
     if (cast.key === "dark" && flags.length > 1) put(flags[0] + 1, "graves");
     if (cast.key === "eighties") waves.forEach((w, i) => { if (i === 0 || w.seg !== waves[i - 1].seg || i === themeIntro) put(i, "jam"); });
   }
+
+  // flowers: the mod's own levels carry an event in 31% of their waves (median of 53), so about every third one here
+  const drop = ch && ch.id === "line" && o.events !== false && kinds.find((k) => k !== "portal" && k !== "necromancy");
+  if (drop) for (let i = 2; i < waves.length; i += 3) if (!taken.has(i)) put(i, drop);
 
   // herding: the world drops or drags zombies past the wall on every second wave, like the dinosaurs of S-16
   if (herd && o.events !== false) {
@@ -389,9 +391,19 @@ function prepare(ctx, o) {
   if (ch && ch.net.includes("halfpf")) [...pf.keys()].sort((a, b) => a - b).forEach((i, k) => { if (k % 2) pf.delete(i); });
 
   const lawn = o.lawn === false ? { modules: [], graves: [], note: [] } : lawnFor(ctx, cast.key, rng, hard, theme, cast);
-  // nobody may already stand past the flower line
-  if (ch && ch.id === "line") lawn.modules = lawn.modules.filter((m) => m.alias !== "Frozen");
-  return { o, ch, bodies: ch && ch.id === "herd" ? herdPlan(waves, hard) : null, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, showcase, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
+  // endangered plants: dry land only, never on a rail; graves and frozen zombies make room for them
+  let guarded = [];
+  if (ch && ch.id === "protect") {
+    const rails = lawn.modules.flatMap((m) => (m.objdata.Rails || []).map((r) => r.Column));
+    guarded = guardedPlants(hard, rng, (o.catalog && o.catalog.plants) || [], { most: cast.key === "beach" ? 3 : cast.key === "pirate" ? 4 : 6, ban: rails });
+    if (!guarded.length) throw new Error("No plant to protect in this catalog");
+    const taken = new Set(guarded.map((g) => `${g.GridX}:${g.GridY}`)), free = (x) => !taken.has(`${x.GridX}:${x.GridY}`);
+    for (const m of lawn.modules) for (const key of ["InitialGridItemPlacements", "InitialZombiePlacements"]) if (m.objdata[key]) m.objdata[key] = m.objdata[key].filter(free);
+    lawn.modules.push({ alias: "ProtectThePlant", objclass: "ProtectThePlantChallengeProperties", objdata: { MustProtectCount: guarded.length, Plants: guarded } });
+    const name = (o.catalog.plants.find((x) => low(x.id) === guarded[0].PlantType) || {}).name || guarded[0].PlantType;
+    lawn.note.push([`${guarded.length} ${name} phải giữ sống ở cột ${guarded[0].GridX + 1}`, `${guarded.length} ${name} to keep alive in column ${guarded[0].GridX + 1}`]);
+  }
+  return { o, ch, guarded, bodies: ch && ch.id === "herd" ? herdPlan(waves, hard) : null, cast, data, hard, portals, theme, supports, supportIntro, themeIntro, showcase, waves, events, pf, lawn, segments, compSeed: Math.floor(rng() * 1e9) };
 }
 
 /** share of a wave's budget the signature takes, by role */
@@ -576,6 +588,21 @@ function eventAction(ctx, p, kind, i, budget, rng) {
     default: return null;
   }
 }
+/** an event must not decide the goal by itself: nobody lands on the flowers or on a plant that has to live */
+function landClear(p, a) {
+  const d = a && a.objdata;
+  if (!d) return a;
+  const from = p.ch && p.ch.id === "line" ? Math.floor(lineAt(p.hard)) + 1 : p.guarded.length ? Math.max(...p.guarded.map((g) => g.GridX)) + 1 : 0;
+  if (!from) return a;
+  if (d.ColumnStart !== undefined) {
+    // flowers: the drop comes down right in front of them, past most of the defence, as in FUTURE33 and EGYPT23
+    d.ColumnStart = p.guarded.length ? Math.min(8, Math.max(d.ColumnStart, from)) : from;
+    d.ColumnEnd = p.guarded.length ? Math.max(d.ColumnEnd, d.ColumnStart) : from + 1;
+  }
+  if (d.PortalColumn !== undefined) d.PortalColumn = Math.min(8, Math.max(d.PortalColumn, from));
+  if (d.SpawnPositionsPool) d.SpawnPositionsPool = d.SpawnPositionsPool.filter((c) => !p.guarded.some((g) => g.GridX === c.mX && g.GridY === c.mY));
+  return a;
+}
 const CARRIES = new Set(["sandstorm", "snowstorm", "ground", "raid", "imprain", "parachute", "lowtide", "necromancy"]);
 
 /** the level file for a plan at budget scale `scale` (threat points of an ordinary wave) */
@@ -633,7 +660,7 @@ function assemble(ctx, p, scale, boost, catalog) {
         made.push(kind);
         return;
       }
-      const a = ready.get(kind) || eventAction(ctx, p, kind, i, carried.length ? Math.min((budget * share) / carried.length, Infinity) : 0, waveRng);
+      const a = ready.get(kind) || landClear(p, eventAction(ctx, p, kind, i, carried.length ? Math.min((budget * share) / carried.length, Infinity) : 0, waveRng));
       if (!a) return;
       const alias = `Wave${i + 1}Event${k + 1}`;
       objects.push({ aliases: [alias], ...a });
@@ -676,7 +703,7 @@ export function design(ctx, o, catalog) {
   let best = null, p = null;
   // a random signature that cannot carry the asked difficulty is swapped for another one
   for (let tries = 0; tries < (opts.theme && !opts.challenge ? 1 : 4); tries++) {
-    const plan = prepare(ctx, { ...opts, seed: opts.seed + tries * 7919 });
+    const plan = prepare(ctx, { ...opts, catalog, seed: opts.seed + tries * 7919 });
     const made = fit(ctx, plan, target, catalog);
     // a challenge whose numbers do not bite on these waves is worth nothing, however close the difficulty is
     if (plan.ch) made.challenge = readChallenge(plan.ch, factsOfModel(ctx, made.report.model, { hard: plan.hard, noSun: opts.mode !== "normal" }), (id) => (ctx.zombies.get(low(id)) || {}).name || id);

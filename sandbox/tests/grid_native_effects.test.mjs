@@ -71,6 +71,10 @@ const gridCatalog=[
   }]}),
   nativeGrid("test_wisp",["GridItemWisp","GridItemAnimation"],{Lifetime:6}),
   nativeGrid("poison_tile",["PoisonGridItem","GridItemAnimation"],{}),
+  nativeGrid("test_sauce",["Sauced_GridItemPlantConditionTarget","GridItemPlantConditionTarget","GridItemBoardEntityConditionTarget","GridItemBreakableTarget","GridItemAnimation"],{Hitpoints:300,EvaporateTimeSeconds:2,PopAnim:"POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT",PopAnimDeathAnim:"animation3"}),
+  nativeGrid("test_sacrifice",["GridItemSacrificeTile","GridItemAnimation"],{SunRequirement:125,PopAnim:"TEST_SACRIFICE",SacrificialPlantSpawnList:[{TypeName:"reward",Weight:5}]}),
+  nativeGrid("test_lava_native",["GridItemLava","GridItemAnimation"],{DamagePerSecond:60,Lifetime:.5,PopAnim:"POPANIM_EFFECTS_LAVAGUAVA_LAVA"}),
+  nativeGrid("test_seed_native",["GridItemBombegranateSeeds","GridItemAnimation"],{Hitpoints:300,PopAnim:"POPANIM_PLANT_BOMBEGRANATE",TriggerRect:{mX:-15,mY:-40,mWidth:30,mHeight:60},TriggeringEntityTypes:["zombie","griditem"]}),
   nativeGrid("test_lava",["GridItemLava","GridItemAnimation"],{DamagePerSecond:0,Lifetime:30}),
   nativeGrid("test_slider",["GridItemSliderTile","GridItemTriggerTile","GridItemAnimation"],{Direction:"up"}),
   nativeGrid("test_oil",["GridItemOil","GridItemAnimation"],{OilTime:.2,OilCondition:"speeddown2",Lifetime:2}),
@@ -262,3 +266,71 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": native creature cate
   d._dnDestroyed=true;ray.elapsed=1;
   assert.equal(nativeGridActionTargets(b,g,{},action).size,0);
 });
+
+
+const {stepNativeLavaGridItem,stepNativeSeedGridItem}=await import("../static/engine/gridItems/GridItemEffects.mjs");
+for(const cpp of [false,true]) {
+ test((cpp?"cpp":"default")+": Lava native intersecting cell and strict lifetime + STOP fade",()=>{
+  const b=createBoard(cpp),g=b.spawnGridItem("test_lava_native",2,2,{teamFlags:1});
+  const z=zAt(b,3,2), ally=zAt(b,2,2,true);
+  // Centre is outside the lava cell, collision rect extends inside.
+  z.hitRect={mX:-60,mY:0,mWidth:60,mHeight:60};
+  const calls=[];b._damageZombie=(...args)=>calls.push(args);
+  b.time=.5;stepNativeLavaGridItem(b,g,g.props,.1);
+  assert.equal(calls.length,1);assert.equal(calls[0][0],z);assert.equal(calls[0][2],false);assert.equal(calls[0][5].damageFlags,0x8a00);
+  assert.equal(g._lavaClosing,undefined);
+  b.time=.501;stepNativeLavaGridItem(b,g,g.props,.001);
+  assert.equal(g._nativeHazardPose.clip,"end");
+  b.time=.501+49/30-.001;stepNativeLavaGridItem(b,g,g.props,.1);
+  assert.ok(b.gridItems.includes(g));
+  b.time=.501+49/30+.001;stepNativeLavaGridItem(b,g,g.props,.1);
+  assert.ok(!b.gridItems.includes(g));assert.ok(calls.every(x=>x[0]!==ally));
+ });
+ test((cpp?"cpp":"default")+": Bombegranate seed armed by grid, use_action queries again, exact STOP",()=>{
+  const b=createBoard(cpp),g=b.spawnGridItem("test_seed_native",2,2,{teamFlags:1}),t=b.spawnGridItem("test_grave",2,2,{teamFlags:2});
+  g.seedDamage=40;
+  g.spawnElapsed=.3;b.time=.3;stepNativeSeedGridItem(b,g,g.props,.3);
+  assert.equal(g._seedAttacking,undefined);
+  g.spawnElapsed=14/30;b.time=14/30;stepNativeSeedGridItem(b,g,g.props,.2);
+  assert.equal(g._seedAttacking,true);assert.equal(t.hp,500);
+  const z=zAt(b,2,2);z.hitRect={mX:-10,mY:0,mWidth:20,mHeight:60};
+  const calls=[];b._damageZombie=(...args)=>calls.push(args);
+  b.time=14/30+2/30+.00001;stepNativeSeedGridItem(b,g,g.props,.1);
+  assert.equal(t.hp,460);assert.equal(calls.length,1);assert.equal(calls[0][0],z);
+  assert.equal(calls[0][5].damageFlags,0x800);
+  b.time=14/30+48/30+.00001;stepNativeSeedGridItem(b,g,g.props,.1);
+  assert.ok(!b.gridItems.includes(g));assert.equal(t.hp,460);
+ });
+}
+
+
+const {stepNativeSauceTarget}=await import("../static/engine/gridItems/Sauced_GridItemPlantConditionTarget.mjs");
+const {stepNativeSacrificeTile}=await import("../static/engine/gridItems/GridItemSacrificeTile.mjs");
+for(const cpp of [false,true]) {
+ test((cpp?"cpp":"default")+": Sauce native aroma right-lane pulse then exact expiration",()=>{
+   const b=createBoard(cpp),g=b.spawnGridItem("test_sauce",2,2);
+   const left=zAt(b,1,2),right=zAt(b,3,2),other=zAt(b,3,1),ally=zAt(b,3,2,true);
+   const calls=[];b._applyZombieCondition=(...a)=>calls.push(a);
+   b.time=.999;stepNativeSauceTarget(b,g,g.props);assert.equal(calls.length,0);
+   b.time=1;stepNativeSauceTarget(b,g,g.props);assert.equal(calls.length,1);
+   assert.equal(calls[0][0],right);assert.equal(calls[0][1],59);assert.equal(calls[0][2],2);
+   b.time=2;stepNativeSauceTarget(b,g,g.props);assert.equal(calls.length,2);
+   assert.ok(g._dying);assert.equal(g._dying.dur,15/30);assert.ok(!calls.some(a=>[left,other,ally].includes(a[0])));
+ });
+ test((cpp?"cpp":"default")+": Snowie sacrifice consumes duplicate without credit, summons on STOP and refunds excess actual sun",()=>{
+   const b=createBoard(cpp),g=b.spawnGridItem("test_sacrifice",2,2);
+   b.plantMap.set("a",{id:"a",cost:100});b.plantMap.set("b",{id:"b",cost:75});
+   const make=(id,dup=false)=>({id,col:2,row:2,tier:1,hp:100,maxHp:100,frameworkChain:[],_isDuplicate:dup});
+   const a=make("a"),duplicate=make("a",true),second=make("b");b.plants.push(a,duplicate,second);
+   const spawned=[];b.spawnPlant=(...a)=>spawned.push(a);
+   const refund=[];b._spawnSunOrb=(x,y,v)=>refund.push(v);
+   b._h2_ensureCollectableIndex().byId.set("sun",{sunValue:50});
+   b._h2_ensureCollectableIndex().byId.set("sun_small",{sunValue:25});
+   b._getPam=()=>({fps:30,labels:[[0,"summon"]],stopFrames:[30]});
+   stepNativeSacrificeTile(b,g,g.props);assert.equal(g.sacrificedSun,175);assert.equal(b.plants.length,0);
+   assert.equal(g._nativeSacrificeReached,true);assert.equal(spawned.length,0);
+   b.time=.999;stepNativeSacrificeTile(b,g,g.props);assert.ok(b.gridItems.includes(g));
+   b.time=1;stepNativeSacrificeTile(b,g,g.props);assert.equal(spawned[0][0],"reward");assert.deepEqual(refund,[50]);
+   assert.ok(!b.gridItems.includes(g));
+ });
+}

@@ -45,7 +45,7 @@ export function canNativeWizardTransformGroup(board,p) {
    !(q.frameworkChain?.includes("PlantEscapeRoot")||q.plantFramework==="PlantEscapeRoot")||
    !hasNativePlantCondition(board,q,13));
 }
-export function pickNativeWizardTarget(board,z,exclude=[]) {
+export function pickNativeWizardTarget(board,z,exclude=[],offset=null) {
  const pt=zombieGroundPoint(board,z),zCol=Math.floor((pt.x-200)/64),zRow=Math.floor((pt.y-160)/76);
  const cells=new Map();
  for(const p of board.plants)if(p&&p.hp>0&&!p.removed&&!isLilyPadPlant(board,p)) {
@@ -64,7 +64,7 @@ export function pickNativeWizardTarget(board,z,exclude=[]) {
  const inReach=candidates.filter(p=>p.row===zRow&&overlaps(p)).sort((a,b)=>b.col-a.col);
  if(inReach.length)return inReach[0];
  const used=new Set(exclude.filter(Boolean).map(p=>p._sheepCast?.cell??p.row));
- const valid=candidates.filter(p=>232+64*p.col<=pt.x||overlaps(p));
+ const valid=candidates.filter(p=>(!offset||(p.col>=zCol+offset.mX&&p.col<zCol+offset.mX+offset.mWidth&&p.row>=zRow+offset.mY&&p.row<zRow+offset.mY+offset.mHeight))&&(232+64*p.col<=pt.x||overlaps(p)));
  valid.sort((a,b)=>Number(used.has(a.row))-Number(used.has(b.row))||
    Math.abs(a.row-zRow)-Math.abs(b.row-zRow)||Math.abs(a.col-zCol)-Math.abs(b.col-zCol));
  return valid[0]??null;

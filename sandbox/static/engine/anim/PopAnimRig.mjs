@@ -4633,7 +4633,9 @@ export function installPopAnimRig() {
       lastPlayLoop: false,
       lastPlayOneShot: false,
       lastRenderTime: -1,
+      lastRenderFrame: null,
       lastCommitSim: -1,
+      lastCommitFrame: null,
       lastRenderedPoses: null,
       blendSrcPoses: null,
       fromClip: "",
@@ -4714,7 +4716,7 @@ export function installPopAnimRig() {
   // Sexy::PopAnim::PlayBlend (0x15454e4): record the exact final rendered poses (already
   // incorporating any active mid-blend CalcObjectPos 0x1545b70 transforms) so the next clip
   // transition inherits the exact last rendered pose with zero discontinuity.
-  function _commitRenderedPoses(entity, pam, poses, simTime) {
+  function _commitRenderedPoses(entity, pam, poses, simTime, renderFrame = null) {
     if (
       !entity ||
       typeof entity !== "object" ||
@@ -4734,18 +4736,22 @@ export function installPopAnimRig() {
     if (!Number.isFinite(clockNow)) return;
     const slot = _getOrCreatePamBlendSlot(entity, pam);
     if (!slot) return;
-    // Multi-pass entities (e.g. Vine back + front passes on the same frame) append to the same snapshot
-    if (slot.lastRenderedPoses && Math.abs(clockNow - slot.lastCommitSim) < 1e-6) {
+    // Multi-pass entities append only in the same *render*, not each frame with a paused sim clock.
+    const sameRender = Number.isFinite(renderFrame)
+      ? slot.lastCommitFrame === renderFrame
+      : Math.abs(clockNow - slot.lastCommitSim) < 1e-6;
+    if (slot.lastRenderedPoses && sameRender) {
       for (let i = 0; i < poses.length; i++) {
         slot.lastRenderedPoses.push(poses[i]);
       }
     } else {
       slot.lastRenderedPoses = poses;
       slot.lastCommitSim = clockNow;
+      slot.lastCommitFrame = renderFrame;
     }
   }
 
-  function _resolveBlendState(entity, pam, clipName, elapsedSec, simTime) {
+  function _resolveBlendState(entity, pam, clipName, elapsedSec, simTime, renderFrame = null) {
     if (
       !entity ||
       typeof entity !== "object" ||
@@ -4764,6 +4770,10 @@ export function installPopAnimRig() {
       entity._ccSkipBlendOnce = false;
       slot.lastClip = String(clipName);
       slot.lastElapsed = Math.max(0, Number(elapsedSec) || 0);
+      slot.lastPlayLoop = Boolean(entity._rigPlayLoop || entity._forceLoopClip);
+      slot.lastPlayOneShot = Boolean(entity._rigPlayOneShot || entity._isOneShotSplat);
+      slot.lastRenderTime = Number.isFinite(simTime) ? simTime : (Number.isFinite(entity.animClock) ? entity.animClock : -1);
+      slot.lastRenderFrame = renderFrame;
       slot.fromClip = "";
       slot.blendSrcPoses = null;
       slot.mBlendTicksTotal = 0;
@@ -4793,6 +4803,7 @@ export function installPopAnimRig() {
       slot.lastPlayLoop = curPlayLoop;
       slot.lastPlayOneShot = curPlayOneShot;
       slot.lastRenderTime = simTime;
+      slot.lastRenderFrame = renderFrame;
       slot.fromClip = "";
       slot.blendSrcPoses = null;
       slot.mBlendTicksTotal = 0;
@@ -4801,9 +4812,11 @@ export function installPopAnimRig() {
       return null;
     }
 
-    const sameFramePass = Math.abs(simTime - slot.lastRenderTime) < 1e-6;
+    const sameFramePass = Number.isFinite(renderFrame)
+      ? slot.lastRenderFrame === renderFrame
+      : Math.abs(simTime - slot.lastRenderTime) < 1e-6;
     if (!sameFramePass) {
-      const stepDt = Math.min(0.10, Math.max(0, simTime - slot.lastRenderTime));
+      const stepDt = Math.max(0, simTime - slot.lastRenderTime);
       const prevLow = slot.lastClip.toLowerCase();
       const clipChanged = Boolean(prevLow && prevLow !== curLow);
       let sameClipRestarted = false;
@@ -4911,6 +4924,7 @@ export function installPopAnimRig() {
       slot.lastPlayLoop = curPlayLoop;
       slot.lastPlayOneShot = curPlayOneShot;
       slot.lastRenderTime = simTime;
+      slot.lastRenderFrame = renderFrame;
     }
 
     if (slot.mBlendTicksTotal > 0 && slot.mBlendTicksCur < slot.mBlendTicksTotal && (slot.blendSrcPoses || slot.fromClip)) {
@@ -6765,7 +6779,42 @@ export function installPopAnimRig() {
     return { clip: clipActual, t: elapsed, dur, dxBoard, dzBoard, airborne, released };
   }
 
+  // Zombie::v147 @ 0xc56158 -> ZombieAnimRig::v35 @ 0x8dca58 -> v61 eat (0x8ddf1c),
+  // PopAnimRig::v13 @ 0x9dc50c -> direct Play. Winning has its own clock and full authored
+  // frame span; the previously active walk/recovery/throw and its speed are not the winning clip.
+  function selectWinningZombieClip(sim, z, zpam) {
+    if (!zpam || !zpam.clips) return { clip: "eat", t: 0, forceLoop: true };
+    const clock = Math.max(0, Number(sim.loseElapsed) || 0);
+    const info = getRigClassInfo(z, zpam, "ZombieAnimRig_Basic");
+    const stateCtx = _buildZombieStateCtx(z);
+    const cands = _collectSlotClips(info, [61, 35], zpam, stateCtx);
+    // Monkey's v35 plays an authored eat_start before eat_loop.
+    if (hasClip(zpam, "eat_start") && hasClip(zpam, "eat_loop")) {
+      const start = getClipDuration(zpam, "eat_start", 0, { oneShot: true });
+      if (clock < start) return { clip: _findActualClipKey(zpam, "eat_start"), t: clock, forceOneShot: true };
+      return { clip: _findActualClipKey(zpam, "eat_loop"), t: Math.max(0, clock - start), forceLoop: true };
+    }
+    const clip = firstExistingClip(zpam, [...cands, "eat", "zombie eat", "imp eat", "eat_norm", "eat_loop", "eat2", "attack", "smash", "idle"])
+      || Object.keys(zpam.clips)[0] || "idle";
+    // The evaluator owns the native label/STOP frame span. Do not modulo by the generic
+    // duration helper (which may drop a frame); e.g. the Corporate Garg's eat STOP is f221.
+    return observeSnowiePrefix(z, zpam, { clip, t: clock, forceLoop: true });
+  }
+
   function selectZombieClipAndTime(sim, z, zpam) {
+    if (sim?.outcome === "lose" && z) {
+      const recovery = sim._objectiveLossRecovery?.get(z);
+      const scene = z === sim.loseZombie
+        ? selectWinningZombieClip(sim, z, zpam)
+        : recovery
+          ? { clip: recovery.clip, t: Math.min(recovery.stop, recovery.start + Math.max(0, Number(sim.loseElapsed) || 0)), forceOneShot: true }
+          : null;
+      if (scene) {
+        z._rigPlayLoop = Boolean(scene.forceLoop);
+        z._rigPlayOneShot = Boolean(scene.forceOneShot);
+        return scene;
+      }
+    }
     // 1. Direct C++ ZombieAnimRig authoritative playback when m_animRig is driving an active state clip
     if (z && z.m_animRig && z.m_animRig.m_authoritative && z.m_animRig.m_curClip && (!zpam || hasClip(zpam, z.m_animRig.m_curClip))) {
       const authClip = zpam ? (_findActualClipKey(zpam, z.m_animRig.m_curClip) || z.m_animRig.m_curClip) : z.m_animRig.m_curClip;

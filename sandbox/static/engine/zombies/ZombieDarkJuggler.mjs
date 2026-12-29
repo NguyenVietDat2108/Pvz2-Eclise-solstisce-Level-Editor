@@ -1,3 +1,4 @@
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 // ZombieDarkJuggler.mjs
 // libPVZ2.so ZombieDarkJuggler (vtable 0x23cdcc8, 213 slots).
 // RTTI Inheritance: ZombieDarkJuggler -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
@@ -16,11 +17,11 @@ import { ZOMBIE_STATE, ZOMBIE_SLOT } from "../core/CppCores.mjs";
 const lowSet = (v) => new Set((Array.isArray(v) ? v : []).map((s) => String(s).toLowerCase()));
 
 // {Min, Max} ranges: uniform value between them (MT19937 from sub_14ceebc times 2^-32, sub_af7260)
-function drawRange(r) {
+function drawRange(board,r) {
   const lo = Number(r && r.Min);
   const hi = Number(r && r.Max);
   if (!Number.isFinite(lo)) return Number.isFinite(hi) ? hi : 0;
-  return lo + (Number.isFinite(hi) ? (hi - lo) * Math.random() : 0);
+  return nativeLinearFloatRange(board,lo,Number.isFinite(hi)?hi:lo);
 }
 
 export class ZombieDarkJuggler extends Zombie {
@@ -98,11 +99,11 @@ export class ZombieDarkJuggler extends Zombie {
   cppInCatchArc(pr) {
     if (this.m_cppAngleAgnostic && this.m_cppAngleAgnostic.has(this.cppProjAlias(pr))) return true;
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const vx = pr._true3DLob ? Number(pr.vxBoard || 0) : Number(pr.vx || 0) / (Number(S.BOARD_TO_PX) || 1);
-    const vy = pr._true3DLob ? Number(pr.vyBoard || 0) : Number(pr.vy || 0) * 76.0 / (Number(S.CELL_H) || 76.0);
+    const vx = Math.fround(Math.fround(pr._true3DLob ? Number(pr.vxBoard || 0) : Number(pr.vx || 0) / (Number(S.BOARD_TO_PX) || 1))*Math.fround(pr.velScaleX??1));
+    const vy = Math.fround(Math.fround(pr._true3DLob ? Number(pr.vyBoard || 0) : Number(pr.vy || 0) * 76.0 / (Number(S.CELL_H) || 76.0))*Math.fround(pr.velScaleY??1));
     if ((vx > 0) === (this.cppFacing() < 0)) return false;
-    const ang = Math.abs(vx) < 0.001 ? 1.5707964 : Math.atan(Math.abs(vy) / Math.abs(vx));
-    return ang < (Number(this.cppProps().CatchArcDegrees || 0) * 0.017453292) * 0.5;
+    const ang = Math.abs(vx) < 0.001 ? 1.5707964 : Math.fround(Math.atan(Math.fround(Math.abs(vy) / Math.abs(vx))));
+    return ang < Math.fround(Math.fround(Math.fround(Number(this.cppProps().CatchArcDegrees || 0))*Math.fround(0.017453292))*.5);
   }
 
   // sub_af77d0 (0xaf77d0): not dying (sub_c3e204), not immobilized (sub_c419d4), not gummed (condition 58,
@@ -133,7 +134,7 @@ export class ZombieDarkJuggler extends Zombie {
   cppCatch(pr) {
     this.m_cppJuggled.push({
       proj: pr,
-      launchAt: this.m_cppJuggleClock + Number(this.cppProps().JuggleLaunchDelay || 0),
+      launchAt: Math.fround(this.m_cppJuggleClock + Math.fround(Number(this.cppProps().JuggleLaunchDelay || 0))),
     });
   }
 
@@ -165,7 +166,7 @@ export class ZombieDarkJuggler extends Zombie {
       this._cppMoveSpeedMult = undefined;
     }
     const delta = Number(sdt || 0);
-    this.m_cppJuggleClock += delta;
+    this.m_cppJuggleClock = Math.fround(this.m_cppJuggleClock + Math.fround(delta));
     if (this._jesterSpinState && delta > 0) {
       this._jesterSpinState.phaseElapsed = (this._jesterSpinState.phaseElapsed || 0) + delta;
     }
@@ -186,7 +187,7 @@ export class ZombieDarkJuggler extends Zombie {
     const lv = p.LaunchVelocity || {};
     const la = p.LaunchAcceleration || {};
     const dir = this.cppFacing();
-    const h = drawRange(p.LaunchHeight);
+    const h = drawRange(b,p.LaunchHeight);
     const vx = -Number(lv.x || 0) * dir;
     const vy = -Number(lv.y || 0) * dir;
     const vz = -Number(lv.z || 0) * dir;
@@ -198,41 +199,32 @@ export class ZombieDarkJuggler extends Zombie {
     const bpxY = cellH / 76.0;
     const boardX = 200.0 + (this.x - lawnX) / b2p;
     const rowY = lawnY + (Number(this.row) + plantCellY) * cellH;
-    const launched = {
-      ...pr,
-      enemyShot: !this.hypnotized,
-      hitSet: new Set([this]),
-      age: 0,
-      row: this.row,
-      collisionFlags: ["plants", "normal_plants", "tall_plants"],
-      _hasExplicitCFlags: false,
-    };
-    if (vx === 0 && vy === 0) {
-      launched.lob = true;
-      launched._true3DLob = true;
-      launched._cppLaunchedUp = vz > 0;
-      launched.boardX = boardX;
-      launched.boardY = 222.0 + Number(this.row) * 76.0;
-      launched.boardZ = h;
-      launched.vxBoard = 0;
-      launched.vyBoard = 0;
-      launched.vzBoard = vz;
-      launched.azBoard = Number(la.z || 0);
-      launched.x = this.x;
-      launched.y = rowY;
-      launched.groundY = rowY;
-    } else {
-      launched.lob = false;
-      launched._true3DLob = false;
-      launched.x = this.x;
-      launched.startX = this.x;
-      launched.y = rowY;
-      launched.groundY = rowY;
-      launched.vx = vx * b2p;
-      launched.vy = vy * bpxY;
-      launched.zHeight = Math.max(0, h) * bpxY;
-    }
-    b.projectiles.push(launched);
+    // af7260 rewrites the original Projectile in place (no constructor).
+    // 67afc0..67b3cc registers mask0x1cf = ground/air/dying zombies,
+    // griditems, normal+tall plants and ground; low plants are bit0x20.
+    const launched=pr;
+    Object.assign(launched,{enemyShot:!this.hypnotized,m_teamFlags:this.hypnotized?1:2,
+      ownerPlant:null,ownerZombie:this,instigator:this,hitSet:new Set(),age:0,row:this.row,
+      collisionFlags:["ground_zombies","off_ground_zombies","dying_zombies","griditems","normal_plants","tall_plants","ground"],
+      _hasExplicitCFlags:true,_nativeCollisionMask:463,_nativeBaseMotion:true,
+      x:this.x,startX:this.x,y:rowY,startY:rowY,groundY:rowY,
+      vx:vx*b2p,vy:vy*bpxY,ax:Number(la.x||0)*b2p,ay:Number(la.y||0)*bpxY,
+      vzBoard:vz,azBoard:Number(la.z||0),zHeight:Math.max(0,h)*bpxY,zHeightPx:Math.max(0,h)*bpxY,
+      // Native position is full XYZ, even for a previously horizontal shot.
+      boardX,boardY:222.0+Number(this.row)*76.0,boardZ:h,
+      vxBoard:vx,vyBoard:vy,axBoard:Number(la.x||0),ayBoard:Number(la.y||0),
+    });
+    // The native default prop launches vertically from Z=-30; weak
+    // Juggler returns horizontal from Z=30. Keep their collision paths.
+    const verticalOrBallistic=(vx===0&&vy===0)||vz!==0||Number(la.z||0)!==0;
+    launched.lob=verticalOrBallistic;
+    launched._true3DLob=verticalOrBallistic;
+    launched._cppLaunchedUp=verticalOrBallistic&&vz>0&&Number(la.z||0)===0;
+    launched._isBallisticArc=false;
+    launched.homingTarget=null;launched._homingSnapTo=null;launched.targetLaneY=null;
+    launched._threepeaterDecel=0;
+
+    if(!b.projectiles.includes(launched))b.projectiles.push(launched);
   }
 
   // sub_af7508 (0xaf7508): destroy every currently held projectile (sub_8aeb28) and empty queue

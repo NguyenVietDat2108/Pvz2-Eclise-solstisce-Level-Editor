@@ -198,10 +198,17 @@ test("DarkStage scales the two axes of the effect, leaving its board coordinates
 
 test("an expired cannon walk keeps its last position and fires from the barrel", () => {
   const cannon = Reg.construct("ZombiePirateCannon");
-  const shots = [];
+  const shots = [], children = [];
   cannon.m_board = {
     _screenToBoardX: x => x, _h4_boardToScreenX: x => x,
-    spawnZombie: (id, row, x) => shots.push([id, row, x]),
+    // Board.spawnZombie returns the allocated entity. The Cannon initializes its
+    // launch arc after constructor RNG, so the fixture must return it too.
+    spawnZombie: (id, row, x, pf, spec) => {
+      shots.push([id, row, x]);
+      const child = {id, row, x, ...spec};
+      children.push(child);
+      return child;
+    },
   };
   cannon.cppResolveProps = () => ({ TimeToWalkInToPosition: 0.5, ChanceImpFallsInWater: 0 });
   cannon.cppSetState = state => { cannon.m_cppState = state; };
@@ -215,6 +222,8 @@ test("an expired cannon walk keeps its last position and fires from the barrel",
   assert.equal(cannon.x, 232);
   cannon.enterStatePCannonFiring();
   assert.deepEqual(shots, [["pirate_imp", 0, 167]]);
+  assert.equal(children[0].zHeightBoard,37);
+  assert.equal(children[0].launchArc,null);
 });
 
 test("changing levels rebuilds the action cache even with a shared catalog", async () => {

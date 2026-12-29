@@ -1,3 +1,4 @@
+import { startNativeCritterStream } from "./NativeCritterStreams.mjs";
 /**
  * ZombieChickenFarmer.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieChickenFarmer (vtable 0x23dd888, 206 virtual slots).
@@ -135,36 +136,7 @@ export class ZombieChickenFarmer extends Zombie {
       if (sfx) b._playSfx(sfx, panCol);
     }
 
-    // sub_697dc8 (0x697dc8): 2 immediate critters on baseRow at +(20 + rand*30) BU and -(20 + rand*30) BU + ChickeningDuration / ChickeningInterval stream
-    if (!this._critterStreamStarted) {
-      this._critterStreamStarted = true;
-      const baseRow = Math.max(0, Math.min(rows - 1, Math.round(this.visualRow ?? this.row)));
-      const hypno = Boolean(this.hypnotized);
-      const offPlusBu = 20.0 + Math.random() * 30.0; // sub_697dc8 (0x697dc8) sub_14ceebc [20, 50] BU
-      const offMinusBu = -(20.0 + Math.random() * 30.0); // sub_697dc8 (0x697dc8) sub_14ceebc [-50, -20] BU
-      for (const dxBu of [offPlusBu, offMinusBu]) {
-        const cz = b.spawnZombie(critterId, baseRow, this.x + dxBu * pxPerBu, false);
-        if (cz && hypno) {
-          cz.hypnotized = true;
-          cz.walkingRight = true;
-          cz.canTriggerWin = false;
-        }
-      }
-      const cDur = Math.max(0.1, Number(props.ChickeningDuration ?? (this.isWeaselHoarder ? 2.4 : 3.0)));
-      const cIv = Math.max(0.05, Number(props.ChickeningInterval ?? (this.isWeaselHoarder ? 0.4 : 0.2)));
-      const streamCount = Math.max(1, Math.min(24, Math.round(cDur / cIv)));
-      if (!Array.isArray(b._activeCritterStreams)) b._activeCritterStreams = [];
-      b._activeCritterStreams.push({
-        critterId,
-        baseRow,
-        x: this.x,
-        interval: cIv,
-        timer: cIv,
-        remaining: streamCount,
-        seq: 0,
-        hypnotized: hypno,
-      });
-    }
+    startNativeCritterStream(b,this,critterId,props);
     return this;
   }
 

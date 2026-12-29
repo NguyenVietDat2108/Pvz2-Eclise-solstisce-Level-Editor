@@ -1,5 +1,5 @@
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-import { tickNativePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import { tickNativePlantConditions, nativePlantLaunchInterval, nativePlantResampleLaunch, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /**
  * PlantPipeline.mjs
@@ -38,6 +38,26 @@ function aimAtRowWideBlocks(sim, blocks, p) {
   }
 }
 
+// Raw libPVZ2 vtable slot33 0x7c71e0. These automatic projectile
+// frameworks use the stock timer dispatch; 0x12731cc reschedules BEFORE
+// asking the framework for a target, even when that query fails.
+const STOCK_AUTOMATIC_PROJECTILE_TIMER = new Set([
+  "PlantPeashooter","PlantMiniPeashooter","PlantPrimalPeashooter","PlantPoisonPeashooter",
+  "PlantArmamintPeashooter","PlantEMPea","PlantFirePeashooter","PlantSnowPea","PlantRepeater",
+  "PlantThreepeater","PlantPeanut","PlantCabbagepult","PlantKernelpult","PlantMelonpult",
+  "PlantWinterMelon","PlantPepperpult","PlantAkee","PlantSapfling","PlantHomingThistle",
+  "PlantElectricPeashooter","PlantStarFruit","PlantDartichoke","PlantTurkeypult",
+  "PlantBloomingHearts","PlantDandelion","PlantDraftodil","PlantHeathSeeker",
+  "PlantSplitpea","PlantFumeshroom","PlantLaserBean",
+]);
+function sampleStockAutomaticTimer(sim,p,fwChain,pProps){
+ const min=Number(p.fireIntervalMin||0),max=Number(p.fireIntervalMax||0);
+ const lo=max>=min&&min>0?min:Number(p.baseFireInterval??p.fireInterval??1.5);
+ const hi=max>=min&&min>0?max:lo;
+ const factor=fwChain[0]==="PlantPeanut"?(p.m_framework?.getPlantReloadProgress?.(pProps,sim)??((p.peanutDamageStage||0)>1?2:1)):1;
+ p.fireTimer=nativePlantResampleLaunch(sim,p,lo,hi,factor);
+ p._lastFireRechargeDur=p.fireTimer;
+}
 export function stepPlants(sim, dt, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   for (let si = 0; si < sim.plants.length; si++) {
@@ -223,7 +243,7 @@ export function stepPlants(sim, dt, caches) {
       }
     }
 
-    if (nativeConditions?.explicitSuspended || nativeConditions?.has(9)) continue;
+    if (nativeConditions?.explicitSuspended || nativeConditions?.has(9) || nativeConditions?.has(10)) continue;
 
     if (hasExact(fwChain, "PlantCactus")) {
       const pxCenter = LAWN_X + (p.col + 0.5) * CELL_W;
@@ -1010,7 +1030,9 @@ export function stepPlants(sim, dt, caches) {
     if (p.pfTimer > 0) {
       p.pfTimer = Math.max(0, p.pfTimer - dt);
       p.pfElapsed = (p.pfElapsed || 0) + dt;
-      if (p.m_framework && typeof p.m_framework.updatePlantFood === "function") {
+      if(typeof p.m_framework?.cppStepPlantFood==="function") {
+        p.m_framework.cppStepPlantFood(sim,dt);
+      } else if (p.m_framework && typeof p.m_framework.updatePlantFood === "function") {
         p.m_framework.updatePlantFood(sim, dt);
       }
       if (p.pfStreamRem > 0) {
@@ -3849,8 +3871,10 @@ export function stepPlants(sim, dt, caches) {
       if ((p.pfTimer || 0) > 0) continue;
       if ((p.reloadTimer || 0) > 0) continue;
       if (hasExact(fwChain, "PlantGuacodile") && ((p.fireInterval || 0) > 500 || p._inWaterNoPad || p._guacRushState || (p.attackAnimTimer || 0) > 0)) continue;
+      const nativeStockTimer = STOCK_AUTOMATIC_PROJECTILE_TIMER.has(fwChain?.[0]);
       p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0.5) - dt * chillRate;
-      if (p.fireTimer <= 0 && (p.pendingShotTimer == null || p.pendingShotTimer < 0) && (!p._pendingActionQueue || p._pendingActionQueue.length === 0)) {
+      if ((nativeStockTimer ? p.fireTimer < 0 : p.fireTimer <= 0) && (p.pendingShotTimer == null || p.pendingShotTimer < 0) && (!p._pendingActionQueue || p._pendingActionQueue.length === 0)) {
+        if(nativeStockTimer)sampleStockAutomaticTimer(sim,p,fwChain,pProps);
         if (hasExact(fwChain, "PlantRedStinger")) {
           const rsZoneAct = typeof sim._h2_resolveRedStingerZoneAction === "function"
             ? sim._h2_resolveRedStingerZoneAction(p, null)
@@ -3885,7 +3909,7 @@ export function stepPlants(sim, dt, caches) {
             const spMin = Number(p.fireIntervalMin || 1.35);
             const spMax = Math.max(spMin, Number(p.fireIntervalMax || 1.45));
             // sub_14ceebc (0x14ceebc): SplitpeaDefault Actions[0] CooldownTimeMin=1.35..CooldownTimeMax=1.45
-            p.fireTimer = Math.max(0.15, spMin + Math.random() * (spMax - spMin));
+            if(!nativeStockTimer)p.fireTimer = nativePlantResampleLaunch(sim,p,spMin,spMax);
             p._lastFireRechargeDur = p.fireTimer;
             const spClip = p.m_framework.removePlantEntity(sim) || "attack";
             sim._triggerPlantAttackAnim(p, 1.0, spClip);
@@ -3915,7 +3939,7 @@ export function stepPlants(sim, dt, caches) {
             p._pendingActionQueue = spQueue;
             p.pendingShotTimer = -1;
           } else {
-            p.fireTimer = 0.14;
+            if(!nativeStockTimer)p.fireTimer = 0.14;
           }
           continue;
         }
@@ -3942,7 +3966,7 @@ export function stepPlants(sim, dt, caches) {
             sim.gridItems.some((g) => g && g.destructible && g.hasDirectHitRect !== false && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minTargetX)
           );
           if (hasTargetInLane) {
-            p.fireTimer = Math.max(0.2, Number(p.fireInterval || 1.5));
+            if(!nativeStockTimer)p.fireTimer = Math.max(0.2, Number(p.fireInterval || 1.5));
             sim._triggerPlantAttackAnim(p, 0.72, "attack");
             const effRowMulti = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
             const footYMulti = LAWN_Y + (effRowMulti + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
@@ -3965,7 +3989,7 @@ export function stepPlants(sim, dt, caches) {
               sim.projectiles.push(mPr);
             }
           } else {
-            p.fireTimer = 0.14;
+            if(!nativeStockTimer)p.fireTimer = 0.14;
           }
           continue;
         }
@@ -3993,7 +4017,7 @@ export function stepPlants(sim, dt, caches) {
                 : null)
               : sim._pickWeightedCaulipowerTarget(p, null, pProps);
             if (!cpPreTgt) {
-              p.fireTimer = 0.14;
+              if(!nativeStockTimer)p.fireTimer = 0.14;
               continue;
             }
             p._lockedCauliTarget = cpPreTgt;
@@ -4014,10 +4038,10 @@ export function stepPlants(sim, dt, caches) {
           }
           const fMin = Number(p.fireIntervalMin || 0);
           const fMax = Number(p.fireIntervalMax || 0);
-          const sampledInterval = (fMax >= fMin && fMin > 0)
+          const sampledInterval = nativeStockTimer ? Number(p.fireInterval || 1.5) : (fMax >= fMin && fMin > 0)
             ? nativeLinearFloatRange(sim,fMin,fMax)
             : Number(p.fireInterval || 1.5);
-          p.fireTimer = nativePlantLaunchInterval(sim,p,Math.max(0.15, sampledInterval));
+          if(!nativeStockTimer)p.fireTimer = nativePlantLaunchInterval(sim,p,Math.max(0.15, sampledInterval));
           if (hasExact(fwChain, "PlantPhatBeet")) {
             const pbAtkDur = 27.0 / 30.0;
             p.fireTimer = pbAtkDur + Math.max(0.05, Number(p.fireInterval || 0.1));
@@ -4068,7 +4092,7 @@ export function stepPlants(sim, dt, caches) {
               desiredClip = p.m_framework.removePlantEntity(sim, pProps);
             } else {
               const bChance = typeof pProps.ButterChance === "number" ? pProps.ButterChance : 0.25;
-              p.nextIsButter = Math.random() < bChance;
+              p.nextIsButter = nativeLinearFloatRange(sim,0,1) < bChance;
               desiredClip = p.nextIsButter ? "attack2" : "attack";
             }
           } else if (hasExact(fwChain, "PlantRedStinger")) {
@@ -4115,11 +4139,7 @@ export function stepPlants(sim, dt, caches) {
                 })();
             const dmgStgP = Number(p.peanutDamageStage || 0);
             const twoHeads = (p.peanutActiveHeads ?? 2) >= 2;
-            p.fireInterval = (p.baseFireInterval || 0.7) * degMult;
-            const baseSampledP = (fMax > fMin && fMin > 0)
-              ? (fMin + Math.random() * (fMax - fMin))
-              : Number(p.baseFireInterval || 0.7);
-            p.fireTimer = Math.max(0.15, baseSampledP * degMult);
+            if(!nativeStockTimer)p.fireTimer = Math.fround(nativePlantLaunchInterval(sim,p,sampledInterval)*degMult);
             const shootBottom = !twoHeads || Boolean(p._peanutBottomToggle);
             p._peanutNextShotBottom = shootBottom;
             p._peanutBottomToggle = twoHeads ? !p._peanutBottomToggle : true;
@@ -4148,7 +4168,7 @@ export function stepPlants(sim, dt, caches) {
             if (p.m_framework && typeof p.m_framework.updatePlantExpiration === "function") {
               // PlantStickybombRice::vfunc_33 @ 0xfce678 -> sub_fce6c4 @ 0xfce6c4 & sub_fce7a4 @ 0xfce7a4
               if (!p.m_framework.updatePlantExpiration(sim)) {
-                p.fireTimer = 0.14;
+                if(!nativeStockTimer)p.fireTimer = 0.14;
                 continue;
               }
               desiredClip = p._stickybombDesiredClip || "attack";
@@ -4238,7 +4258,7 @@ export function stepPlants(sim, dt, caches) {
             }
           }
         } else {
-          p.fireTimer = 0.14;
+          if(!nativeStockTimer)p.fireTimer = 0.14;
         }
       }
     }

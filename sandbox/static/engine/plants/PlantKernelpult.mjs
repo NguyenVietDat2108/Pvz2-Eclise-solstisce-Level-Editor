@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -383,7 +384,7 @@ export class PlantKernelpult extends PlantFramework {
 
     // PLANTPROPERTIES.json KernelpultDefault ButterChance (0.5; 1.0 on IZPKernelpultDefault) via sub_14ceebc (0x14ceebc)
     const butterChance = typeof props.ButterChance === "number" ? props.ButterChance : 0.5;
-    const isButter = Math.random() < butterChance;
+    const isButter = nativeLinearFloatRange(b,0,1) < butterChance;
     this.m_nextIsButter = isButter ? 1 : 0;
     const desiredClip = isButter ? "attack2" : "attack";
     if (p) {

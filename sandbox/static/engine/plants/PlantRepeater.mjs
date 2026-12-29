@@ -7,6 +7,7 @@ import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePeaShotsDue,spawnNativePeaPlantfoodShot} from "./NativePeaPlantfood.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -45,47 +46,9 @@ function cppComputeVineDamageMult(board,p) {
   return nativePlantDamageMultiplier(board,p);
 }
 
-function cppSpawnSingleStreamPea(self, board, p) {
-  // sub_7d7d1c (0x7d7d1c): spawns one Plant Food stream pea from Actions[2] (+0x98 + 240)
-  // with 5.0f * sinf(10.0f * firedIndex) Y-depth offset, DamageFlags |= 0x1000, and 1.0f + U(0, 0.7f) speed scale.
-  const { lawnX, lawnY, cellW, cellH, plantCellY, boardToPx, bpxY } = cppGetLayoutMetrics();
-  const pfStreamAct = (p.actions && p.actions[2] && p.actions[2].projSpec)
-    ? p.actions[2]
-    : ((p.actions && p.actions[0]) || null);
-  const normSpecBase = (pfStreamAct && pfStreamAct.projSpec) || p.projectileSpec;
-  if (!normSpecBase || typeof board._makeProjectileFromPlant !== "function") {
-    self.m_pfFiredCount += 1;
-    return 0;
-  }
-  const pfPeaDmg = Number(
-    (pfStreamAct && (pfStreamAct.DamagePF ?? pfStreamAct.Damage)) ??
-    (p.pfDamage > 0 ? p.pfDamage : (normSpecBase.baseDamage || 20))
-  );
-  const normSpec = Object.assign({}, normSpecBase, { baseDamage: pfPeaDmg, _isPfShot: true });
-  const plantScale = Math.max(0.35, Number(p.baseScale || 1.0));
-  const rowPos = Number(((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) || 0);
-  const footX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-  const footY = lawnY + (rowPos + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-  const soX = Number((pfStreamAct && pfStreamAct.SpawnOffset && pfStreamAct.SpawnOffset.x) ?? 12.0);
-  const soY = Number((pfStreamAct && pfStreamAct.SpawnOffset && pfStreamAct.SpawnOffset.y) ?? -32.0);
-  const k = self.m_pfFiredCount;
-  self.m_pfFiredCount = k + 1;
-
-  const depthOffBu = Math.sin(k * 10.0) * 5.0;
-  // sub_7d7d1c (0x7d7d1c) -> sub_14ceebc (0x14ceebc): MT19937 uniform [0.0, 0.7] velocity boost (multiplier [1.0, 1.7])
-  const spdMult = 1.0 + Math.random() * 0.7;
-  const baseSpdPx = ((normSpecBase && normSpecBase.speed) ? normSpecBase.speed * boardToPx : p.projSpeed) || (320.0 * boardToPx);
-  const sx = footX + soX * plantScale * boardToPx;
-  const sy = footY + (soY * plantScale + depthOffBu) * bpxY;
-
-  const pr = board._makeProjectileFromPlant(p, sx, sy, p.row, baseSpdPx * spdMult, 0, 1.0, normSpec);
-  pr.groundY = footY + depthOffBu * bpxY;
-  pr.zHeight = Math.max(0, pr.groundY - sy);
-  pr.zHeightPx = pr.zHeight;
-  pr.dmg = pfPeaDmg;
-  pr.isPfShot = true;
-  board.projectiles.push(pr);
-  return 1;
+function cppSpawnSingleStreamPea(self,board,p) {
+  const k=self.m_pfFiredCount++;
+  return spawnNativePeaPlantfoodShot(board,p,2,k)?1:0;
 }
 
 export class PlantRepeater extends PlantFramework {
@@ -216,14 +179,7 @@ export class PlantRepeater extends PlantFramework {
       return 0;
     }
 
-    const curTime = Number(b.time || 0.0);
-    const elapsed = curTime - this.m_pfStartTime - this.m_pfStartDelay;
-    if (elapsed < 0.0 || this.m_pfFiredCount >= this.m_pfTotalCount) {
-      return 0;
-    }
-
-    const expectedTotal = Math.floor(elapsed * this.m_pfFireRate + 1e-6);
-    const dueCount = Math.min(this.m_pfTotalCount - this.m_pfFiredCount, expectedTotal - this.m_pfFiredCount);
+    const dueCount=nativePeaShotsDue(b.time,this.m_pfStartTime,this.m_pfStartDelay,this.m_pfFireRate,this.m_pfTotalCount,this.m_pfFiredCount);
     if (dueCount <= 0) {
       return 0;
     }
@@ -234,6 +190,7 @@ export class PlantRepeater extends PlantFramework {
     }
     return spawned;
   }
+  cppStepPlantFood(board,dt){return this.fireAttack(board,dt);}
 
   // PlantRepeater::vfunc_40 @ 0xe2eee8
   isInstantOrSingleUsePlant() {
@@ -272,8 +229,8 @@ export class PlantRepeater extends PlantFramework {
     // sub_7d7c80 (0x7d7c80): rate = count / duration, startTime = curTime, firedCount = 0, totalCount = count, delay = 0.0f
     const curTime = Number(b.time || 0.0);
     this.m_state = 5;
-    this.m_pfFireRate = streamCnt / streamDur;
-    this.m_pfStartTime = curTime;
+    this.m_pfFireRate = Math.fround(streamCnt / streamDur);
+    this.m_pfStartTime = Math.fround(curTime);
     this.m_pfFiredCount = 0;
     this.m_pfTotalCount = streamCnt;
     this.m_pfStartDelay = 0.0;
@@ -302,29 +259,11 @@ export class PlantRepeater extends PlantFramework {
       b.pendingAmbushActions = [];
     }
 
-    const scheduleStreamStep = () => {
-      b.pendingAmbushActions.push({
-        rem: 0,
-        fn: () => {
-          if (this._pfActivationToken !== token || this.m_state !== 5) return;
-          if (!Array.isArray(b.plants) || !b.plants.includes(p)) return;
-          this.fireAttack(b, props);
-          if (this.m_state === 5 && Number(b.time || 0.0) - this.m_pfStartTime < streamDur - 1e-6) {
-            scheduleStreamStep();
-          }
-        },
-      });
-    };
-    scheduleStreamStep();
-
     b.pendingAmbushActions.push({
       rem: streamDur,
       fn: () => {
         if (this._pfActivationToken !== token || !Array.isArray(b.plants) || !b.plants.includes(p)) return;
         this.fireAttack(b, props);
-        while (this.m_state === 5 && this.m_pfFiredCount < this.m_pfTotalCount) {
-          cppSpawnSingleStreamPea(this, b, p);
-        }
         this.onPlantFoodEnded(b);
       },
     });

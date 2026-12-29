@@ -11,6 +11,8 @@
  * SunProducer for the plant's PowerPropsSunProducer, at the action's SpawnOffset. vfunc_96 (0xe57df4) removes the
  * plant when that clip stops.
  */
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { nativePlantLaunchInterval } from "./PlantConditionTracker.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { cppEmitSplitSunOrbs } from "./PlantSunflower.mjs";
@@ -58,7 +60,7 @@ export class PlantGoldbloom extends PlantFramework {
     const act = cppGoldbloomAction(p, tp);
     const lo = Math.max(0, Number(act.CooldownTimeMin ?? 0));
     const hi = Math.max(lo, Number(act.CooldownTimeMax ?? lo));
-    const wait = lo + (hi - lo) * Math.random();
+    const wait = nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,lo,hi));
     p.fireTimer = Infinity;
     p.invulnerable = true;
     // the engine's instant countdown ends with the bloom clip, where vfunc_96 removes the plant

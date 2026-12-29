@@ -1,6 +1,7 @@
 // Native grid effect queries (BoardEntity rectangles in 600p board space).
 // These are shared by the live frame loop and the dedicated GridItem classes.
 import { damageGridItem } from "./GridItemSystem.mjs";
+import { nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 
 export function gridTeamBits(entity, kind, fallback = 2) {
@@ -44,11 +45,94 @@ export function gridEffectInCell(board, item, entity, kind) {
   return entity.row === item.row && overlap(gridCellRect(item), gridEffectRect(board, entity, kind));
 }
 function validZ(z) { return z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.isDead; }
+// sub_c56a54(flags=9) checks the dying state/health predicate and v76
+// (bleed-out), NOT condition ID 9. +0x170 bit6 is separately queried by
+// Lava and Seed. Both engine modes publish the native state/flags.
+function nativeHazardZombieValid(z) {
+  const state=z?.cppState?.()??z?.m_cppState??0;
+  return validZ(z)&&!(state>=3&&state<=14&&((0x83f>>(state-3))&1));
+}
+function nativeAirborneFlag(z) { return Boolean((Number(z?._cppFlags170??0)&0x40)); }
+function gridActorFamilies(board,type) { return board.plantMap?.get(type)?.families??[]; }
+function nativeHazardPose(g,clip,age) {g._nativeHazardPose={clip,time:Math.max(0,age),oneShot:true};}
+function nativeHazardFade(board,g,clip,frames) {
+  const duration=nativePamStopSpan(board._getPam?.("popanim",g.popAnim),clip,frames);
+  if(g._nativeHazardFadeAt===undefined)g._nativeHazardFadeAt=board.time;
+  nativeHazardPose(g,clip,board.time-g._nativeHazardFadeAt);
+  return board.time>=g._nativeHazardFadeAt+duration;
+}
+export function stepNativeLavaGridItem(board,g,props,dt) {
+  // eefdd8: cell rectangle, zombie query mask2, opposite team and exact
+  // native state filters. Payload is source grid item, fixed lavaguava
+  // family vector, 0x8a00 = fire|ash_death|no_sound (no bypass_shield).
+  const damage=Number(props.DamagePerSecond??200)*dt;
+  if(damage>0)for(const z of [...(board.zombies||[])]) {
+    if(!nativeHazardZombieValid(z)||nativeAirborneFlag(z)||!oppositeGridTeam(g,z,"zombie")||!gridEffectInCell(board,g,z,"zombie"))continue;
+    board._damageZombie(z,damage,false,[],true,{attacker:g,sourceTags:gridActorFamilies(board,"lavaguava"),damageFlags:0x8a00,explosion:true});
+  }
+  // ef03c8 checks strict now-creation > Lifetime only in state2. Actual
+  // stock PAM spawn0..STOP11, end71..STOP120. Fade callback removes.
+  const age=board.time-Number(g._hazardCreatedAt??0);
+  const known=String(g.popAnim??"").toUpperCase()==="POPANIM_EFFECTS_LAVAGUAVA_LAVA";
+  if(g._lavaClosing||((age>=nativePamStopSpan(board._getPam?.("popanim",g.popAnim),"spawn",known?11:0))&&age>Number(props.Lifetime??30))) {
+    if(!g._lavaClosing){g._lavaClosing=true;g.lavaState=3;}
+    if(nativeHazardFade(board,g,"end",known?49:0))removeEffect(board,g,false);
+    return;
+  }
+}
+function nativeSeedCandidates(board,g,props) {
+  const mask=(props.TriggeringEntityTypes??[]).reduce((m,v)=>m|(typeof v==="number"?v:({zombie:2,griditem:4})[String(v).toLowerCase()]??0),0);
+  const tr=props.TriggerRect;
+  if(!tr||!mask)return [];
+  // f34edc adds signed integer TriggerRect to real x,y (not y-z).
+  const rect={mX:Math.trunc(Number(g.posX??g.boardX??232+64*g.col)+Number(tr.mX??0)),
+    mY:Math.trunc(Number(g.posY??g.boardY??222+76*g.row)+Number(tr.mY??0)),mWidth:Number(tr.mWidth??0),mHeight:Number(tr.mHeight??0)};
+  const result=[];
+  if(mask&2)for(const z of board.zombies||[])if(z.row===g.row&&overlap(rect,gridEffectRect(board,z,"zombie")))result.push([z,"zombie"]);
+  if(mask&4)for(const q of board.gridItems||[])if(q!==g&&q.row>=g.row&&gridItemRowFootprint(q,g.row)&&overlap(rect,gridEffectRect(board,q,"griditem")))result.push([q,"griditem"]);
+  return result;
+}
+function gridItemRowFootprint(q,row) {return row>q.row-Number(q.getGridExtents?.()?.mY??q.gridExtents?.mY??1);}
+export function stepNativeSeedGridItem(board,g,props,dt) {
+  const age=Number(g.spawnElapsed??g.timer??0);
+  const pam=board._getPam?.("popanim",g.popAnim);
+  const known=String(g.popAnim??"").toUpperCase()==="POPANIM_PLANT_BOMBEGRANATE";
+  const land=nativePamStopSpan(pam,"seed_land",known?14:0);
+  const attack=nativePamStopSpan(pam,"seed_attack",known?48:0);
+  const start=pam?.labels?.find(([,n])=>n==="seed_attack")?.[0];
+  const use=Object.entries(pam?.frameCommands||{}).find(([f,cmds])=>+f>=start&&+f<=start+attack*Number(pam?.mainSpriteFps??pam?.fps??30)&&cmds.some(c=>c[0]==="use_action"));
+  const event=use?(Number(use[0])-start)/Number(pam?.mainSpriteFps??pam?.fps??30):known?2/30:Infinity;
+  if(!g._seedAttacking) {
+    if(age>=1/30&&known&&!g._seedLandSound){g._seedLandSound=true;board._playSfx?.("Play_Plant_Bombegranate_Seed_Land");}
+    if(age<land)return;
+    const canTrigger=nativeSeedCandidates(board,g,props).some(([q,kind])=>(gridTeamBits(q,kind)&2)&&
+      (kind==="zombie"?nativeHazardZombieValid(q)&&!nativeAirborneFlag(q):q.hasHitpoints?.()??q.destructible));
+    if(!canTrigger)return;
+    g._seedAttacking=true;g._nativeSeedAttackAt=board.time;g._seedAttackElapsed=0;
+    nativeHazardPose(g,"seed_attack",0);
+    return;
+  }
+  const elapsed=board.time-g._nativeSeedAttackAt;
+  g._seedAttackElapsed=elapsed;
+  nativeHazardPose(g,"seed_attack",elapsed);
+  if(known&&elapsed>=1/30&&!g._seedAttackSound){g._seedAttackSound=true;board._playSfx?.("Play_Plant_Bombegranate_Seed_Attack");}
+  // f33fe4 use_action re-runs raw query, then damages all objects with
+  // hostile team bit2. It does NOT repeat the arm-time state checks.
+  if(!g._seedBurstDone&&elapsed>=event) {
+    g._seedBurstDone=true;
+    const amount=Number(g.seedDamage??0); // actor ctor +0x140=0, set by PlantBombegranate.
+    for(const [q,kind] of nativeSeedCandidates(board,g,props))if(gridTeamBits(q,kind)&2) {
+      if(kind==="zombie")board._damageZombie(q,amount,false,[],false,{attacker:g,sourceTags:gridActorFamilies(board,"bombegranate"),damageFlags:0x800,explosion:true});
+      else damageGridItem(board,q,amount,{source:g,damageFlags:0x800});
+    }
+  }
+  if(elapsed>=attack&&Number.isFinite(event))removeEffect(board,g);
+}
 function has(board, z, id) { return Boolean(board._r4_hasZombieConditionEnum?.(z, id)); }
-function removeEffect(board, g) {
+function removeEffect(board, g, cleanup=true) {
   const i = board.gridItems.indexOf(g);
   if (i < 0) return;
-  g.onRemovedAudioCleanup?.(board);
+  if(cleanup)g.onRemovedAudioCleanup?.(board);
   g.onRemovingFromBoard?.(board);
   g.unregisterFromBoardManager?.(board);
   board.gridItems.splice(i, 1);
@@ -120,17 +204,18 @@ export function stepWispGridItem(board, g, props, dt) {
   const damage = Number(props.Damage ?? g.sourceDamagePerSecond ?? g.damagePerSecond ?? 0) * dt;
   if (damage > 0) {
     for (const z of [...(board.zombies || [])]) {
-      if (!validZ(z) || !oppositeGridTeam(g,z,"zombie") || has(board,z,9) || !gridEffectInCell(board,g,z,"zombie")) continue;
-      board._damageZombie(z, damage, false, [], true, { damageFlags: ["fire"], attacker: g.sourcePlant });
+      if (!validZ(z) || !oppositeGridTeam(g,z,"zombie") || !nativeHazardZombieValid(z) || !gridEffectInCell(board,g,z,"zombie")) continue;
+      board._damageZombie(z, damage, false, [], true, { damageFlags: 0x8a00, attacker: g, sourceTags:gridActorFamilies(board,"jackolantern"), explosion:true });
     }
     for (const item of [...board.gridItems]) {
-      if (item === g || !oppositeGridTeam(g,item,"griditem") || !item.isCrushableOrActiveObstacle?.() ||
+      if (item === g || !item.isCrushableOrActiveObstacle?.() ||
           !gridEffectInCell(board,g,item,"griditem")) continue;
-      damageGridItem(board,item,damage,{source:g.sourcePlant, damageFlags:["fire"]});
+      damageGridItem(board,item,damage,{source:g, damageFlags:0x8a00});
     }
   }
   if (board.time > Number(g._hazardCreatedAt ?? 0) + Number(props.Lifetime ?? 6)) {
-    expiryClip(board,g,"fade");
+    const known=String(g.popAnim??"").toUpperCase()==="POPANIM_EFFECTS_JACKOLANTERN_WISP";
+    if(nativeHazardFade(board,g,"fade",known?29:0))removeEffect(board,g);
   }
 }
 

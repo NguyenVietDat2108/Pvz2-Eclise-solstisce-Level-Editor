@@ -1,3 +1,4 @@
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 /**
  * ZombieRomanMedusa.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieRomanMedusa.
@@ -154,7 +155,7 @@ export class ZombieRomanMedusa extends ZombieIceAgeTroglobite {
     // sub_be1958 @ 0xbe1958: evaluate m_nextPetrifyTime (+0x48c) against TimeMgr::m_curTime (+0x24)
     const petrifyDef = this.cppResolvePetrifyDefinition(b);
     if (petrifyDef) {
-      const curTime = Number((b && b.time) ?? (typeof this.cppTime === "function" ? this.cppTime() : 0));
+      const curTime = Math.fround(Number((b && b.time) ?? (typeof this.cppTime === "function" ? this.cppTime() : 0)));
       const readRange = (key, defMin, defMax) => {
         const r =
           (typeof petrifyDef.getField === "function" && petrifyDef.getField(key)) ||
@@ -162,22 +163,20 @@ export class ZombieRomanMedusa extends ZombieIceAgeTroglobite {
           (petrifyDef.rawData && petrifyDef.rawData[key]) ||
           null;
         const lo = Number(r && typeof r.Min === "number" ? r.Min : defMin);
-        const hi = Math.max(lo, Number(r && typeof r.Max === "number" ? r.Max : defMax));
+        const hi = Number(r && typeof r.Max === "number" ? r.Max : defMax);
         return [lo, hi];
       };
 
       if (this.m_nextPetrifyTime >= MEDUSA_FLT_MAX * 0.5) {
         // sub_be1958 (0xbe19bc..0xbe1bcc) + sub_14ceebc MT19937: ZOMBIEACTIONS.json ZombieRomanMedusaPetrifyAction TimeBeforeFirst {Min: 1.0, Max: 3.0}
         const [firstMin, firstMax] = readRange("TimeBeforeFirst", 1.0, 3.0);
-        const firstRoll = Math.random(); // ZOMBIEACTIONS.json ZombieRomanMedusaPetrifyAction TimeBeforeFirst ({Min, Max}, sub_14ceebc @ 0xbe1b68)
-        this.m_nextPetrifyTime = curTime + firstMin + (firstMax - firstMin) * firstRoll;
+        this.m_nextPetrifyTime = Math.fround(curTime + nativeLinearFloatRange(b,firstMin,firstMax)); // 0xbe1b50..8c
       }
 
       if (curTime > this.m_nextPetrifyTime) {
         // sub_be1958 (0xbe1bd4..0xbe1d88) + sub_14ceebc MT19937: ZOMBIEACTIONS.json ZombieRomanMedusaPetrifyAction TimeBetweenActions {Min: 2.0, Max: 4.0}
         const [betweenMin, betweenMax] = readRange("TimeBetweenActions", 2.0, 4.0);
-        const betweenRoll = Math.random(); // ZOMBIEACTIONS.json ZombieRomanMedusaPetrifyAction TimeBetweenActions ({Min, Max}, sub_14ceebc @ 0xbe1d58)
-        this.m_nextPetrifyTime = curTime + betweenMin + (betweenMax - betweenMin) * betweenRoll;
+        this.m_nextPetrifyTime = Math.fround(curTime + nativeLinearFloatRange(b,betweenMin,betweenMax)); // 0xbe1d5c..98
 
         // sub_107af44(this, petrifyDef) @ 0x107af44 -> ZombieRomanMedusaPetrifyActionDefinition.createActionHandler (0xbe3bc4)
         const handler = typeof petrifyDef.createActionHandler === "function"

@@ -1,3 +1,5 @@
+import { ballistaTargetBoardX, fireNativeBallista } from "./NativeBallista.mjs";
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 /**
  * ZombieRomanBallista.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieRomanBallista.
@@ -123,47 +125,13 @@ export class ZombieRomanBallista extends Zombie {
   cppResolveVaseTargetCol(board = null) {
     const b = board || this.m_board;
     const props = this.cppGetBallistaProps(b);
-    const hitOffset = this.getSiegeWeaponHitOffset(b);
-    const cols = Number((b && b.COLS) || 9);
-    const lawnX = Number((b && b.LAWN_X) || 0);
-    const cellW = Number((b && b.CELL_W) || 64);
-    const zCol = Math.max(0, Math.min(cols - 1, Math.floor(((Number(this.x) || 0) - lawnX) / Math.max(1, cellW))));
-    const minCol = Math.max(0, Math.min(cols - 2, zCol + hitOffset.mX));
-    const maxCol = Math.max(minCol, Math.min(cols - 2, zCol + hitOffset.mX + Math.max(1, hitOffset.mWidth) - 1));
-    if (b && Array.isArray(b.plants)) {
-      const candidates = b.plants.filter((p) => {
-        if (!p || !(p.hp > 0) || p.isPad || p.row !== this.row) return false;
-        if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
-        return p.col >= minCol && p.col <= maxCol;
-      });
-      if (candidates.length > 0) {
-        candidates.sort((a, c) => Math.abs(a.col - zCol) - Math.abs(c.col - zCol));
-        return candidates[0].col;
-      }
-    }
-    const defBase = Math.trunc(Number(props.VaseDefaultGridX ?? 3));
-    const chanceWater = Number(props.ChanceImpFallsInWater ?? 0.5);
-    // sub_be6e94 (0xbe6e94) -> sub_14ceebc (0x14ceebc): MT19937 roll against ChanceImpFallsInWater (ZOMBIEPROPERTIES.json ZombieRomanBallista)
-    const extraCol = Math.random() > chanceWater ? 0 : 1;
-    return Math.max(0, Math.min(cols - 2, defBase + extraCol));
+    return Math.floor((ballistaTargetBoardX(b,this,props)-200)/64);
   }
 
   // sub_be61f8 (0xbe61f8) -> sub_be70a0 (0xbe70a0): spawn RomanTossedVase (RomanBallistaProjectile) on "use_action"
   cppFireRomanTossedVase(board = null) {
     const b = board || this.m_board;
-    const dstCol = this.cppResolveVaseTargetCol(b);
-    this._cppResolvedVaseCol = dstCol;
-    if (b && typeof b._getPam === "function") {
-      b._getPam("popanim", "POPANIM_VASEBREAKER_VASE_BROWN");
-    }
-    this.smashTimer = Math.max(Number(this.smashTimer) || 0, 0.05);
-    this.smashElapsed = 0.02;
-    this._pendingWindupAction = {
-      kind: "ballista_fire_vase",
-      fireSec: 0.0,
-      fired: false,
-    };
-    return dstCol;
+    return fireNativeBallista(b,this,this.cppGetBallistaProps(b));
   }
 
   // Delegate 0xbe73c8 (0xbe73c8) -> sub_c40cc0 (0xc40cc0): flush buffered conditions after transitioning from ZS_PCannon_Firing (18) to ZS_PCannon_Waiting (16)
@@ -273,8 +241,8 @@ export class ZombieRomanBallista extends Zombie {
     const startBoardY = 160.0 + Number(this.row || 0) * 76.0;
     this.m_startPos = { x: startBoardX, y: startBoardY, z: Number(this.z || 0) };
     // ZombieRomanBallista slot 49 (0xbe638c) -> sub_14ceebc (0x14ceebc): MT19937 roll in [0.75, 0.85) -> 680 + fv * 64
-    const fv = 0.75 + Math.random() * 0.1;
-    const stopBoardX = 680.0 + fv * 64.0;
+    const fv = Math.fround(.75 + nativeLinearFloatRange(b,0,.1));
+    const stopBoardX = Math.fround(680 + Math.fround(fv * 64));
     this.m_targetPos = { x: stopBoardX, y: startBoardY, z: Number(this.z || 0) };
     this._ballistaStopScreenX = lawnX + ((stopBoardX - 200.0) / 64.0) * cellW;
     this.m_outOfAmmoDeath = false;

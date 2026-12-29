@@ -6,6 +6,11 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
+import { configureNativeLob,nativeZombieLobPoint } from "../projectiles/NativeLobLaunch.mjs";
+import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
 
 function cppGetStickybombPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -139,66 +144,41 @@ function cppQueryThreeLaneTargets(self, board) {
   return [];
 }
 
-function cppSpawnStickybombProjectile(board, p, tgt, prof, props, isPf) {
-  // sub_fcf214 (0xfcf214): normal shot (sub_fcee70 @ 0xfcee70, tofJitter=0.1, lobJitter=0.1, action 0 SpawnOffset {15, -95})
-  // vs Plant Food shot (sub_fcf4c0 @ 0xfcf4c0, tofJitter=1.0, lobJitter=0.15, action 1 SpawnOffset {0, -40}, DamageFlags 0x1000 plantfood_effect)
-  if (!board || !p || !tgt || typeof board._makeProjectileFromPlant !== "function") {
-    return false;
-  }
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-  const lawnX = Number(shared.LAWN_X ?? 457.0);
-  const lawnY = Number(shared.LAWN_Y ?? 107.36);
-  const cellW = Number(shared.CELL_W ?? 98.304);
-  const cellH = Number(shared.CELL_H ?? 116.736);
-  const plantCellY = Number(shared.PLANT_CELL_Y ?? (62.0 / 76.0));
-  const boardToPx = Number(shared.BOARD_TO_PX ?? (cellW / 64.0));
-  const bpxY = cellH / 76.0;
-
-  const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-  const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-  const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-
-  const actIdx = isPf ? 1 : 0;
-  const act = (Array.isArray(p.actions) && p.actions[actIdx]) || (Array.isArray(props.Actions) && props.Actions[actIdx]) || null;
-  const baseSpec = (act && act.projSpec) || (isPf ? (p.pfProjectileSpec || p.projectileSpec) : p.projectileSpec);
-  if (!baseSpec) {
-    return false;
-  }
-
-  const defSoX = isPf ? 0 : 15;
-  const defSoY = isPf ? -40 : -95;
-  const rawSoX = Number((act && act.SpawnOffset && act.SpawnOffset.x) ?? (baseSpec.spawnOffset && baseSpec.spawnOffset[0]) ?? defSoX);
-  const rawSoY = Number((act && act.SpawnOffset && act.SpawnOffset.y) ?? (baseSpec.spawnOffset && baseSpec.spawnOffset[1]) ?? defSoY);
-  const plantScale = Number(p.baseScale || 1.0);
-  const isBack = tgt.x < footX;
-  const sx = footX + (isBack ? -Math.abs(rawSoX) : Math.abs(rawSoX)) * plantScale * boardToPx;
-  const startZ = Math.max(0, -rawSoY) * plantScale * bpxY;
-
-  const baseLob = Number(props.ProjectileLobHeight ?? p.projectileLobHeight ?? 500);
-  const baseTof = Number(props.ProjectileTimeOfFlight ?? p.projectileTimeOfFlight ?? 1.2);
-  const tofJitter = isPf ? 1.0 : 0.1;
-  const lobJitter = isPf ? 0.15 : 0.1;
-  // Cited to sub_fcf214 (0xfcf214) -> sub_5c0020 (0x5c0020) & PLANTPROPERTIES.json StickybombRiceDefault ProjectileTimeOfFlight / ProjectileLobHeight
-  const sampledTof = Math.max(0.25, baseTof * (1.0 + Math.random() * tofJitter));
-  const sampledLob = Math.max(60.0, baseLob * (1.0 + Math.random() * lobJitter));
-
-  const shotSpec = Object.assign({}, baseSpec, {
-    baseDamage: 0,
-    _zHeight: startZ,
-    _launchProps: Object.assign(
-      {},
-      (isPf ? p.pfLaunchProps : p.normalLaunchProps) || {},
-      {
-        lobHeight: sampledLob,
-        timeOfFlight: sampledTof,
-        fireOnlyForward: false,
-      }
-    ),
-    _isPfShot: Boolean(isPf),
-  });
-  void prof;
-  const pr = board._makeProjectileFromPlant(p, sx, footY, tgt.row, 300 * boardToPx, 0, 1.0, shotSpec, tgt);
-  board.projectiles.push(pr);
+function cppSpawnStickybombProjectile(board,p,tgt,prof,props,isPf) {
+  // fcee70 normal obtains zombie v90/grid v58 forecast at base time;
+  // fcf4c0 PF passes target's actual position. Both allocate via
+  // 1276144, then fcf214 samples height first and time second.
+  if(!tgt)return false;
+  const index=isPf?1:0,a=p.actions?.[index],spec=a?.projSpec??(isPf?p.pfProjectileSpec:p.projectileSpec);
+  if(!a||!spec)return false;
+  const actor=tgt.gridRef??tgt,grid=Boolean(tgt.isGridTarget),f=Math.fround;
+  let dst;
+  if(isPf)dst={x:Number(actor.posX??actor.boardX??(grid?gridToBoardX(actor.col):board._screenToBoardX(actor.x))),y:Number(actor.posY??actor.boardY??gridToBoardY(actor.row)),z:Number(actor.posZ??actor.boardZ??0)};
+  else if(grid){
+    const r=actor.getCollisionRect?.(board);if(!r)return false;
+    const y=Number(actor.posY??actor.boardY??gridToBoardY(actor.row));
+    dst={x:r.mX+Math.trunc(r.mWidth/2),y,z:f(y-f(r.mY+f(r.mHeight*f(.33333298563957214))))};
+  }else dst=nativeZombieLobPoint(board,actor,Number(props.ProjectileTimeOfFlight??1.2));
+  if(!dst)return false;
+  const so=a.SpawnOffset??{},scale=f(Number(p.baseScale??1));
+  const start={x:f((p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col))+f(Number(so.x??0)*scale)),y:gridToBoardY(p.cartRef?.rowPos??p.row),z:f(-Number(so.y??0)*scale)};
+  const alias=a._projAlias??board._h2_parseRtidAlias?.(String(a.Projectile??""))??spec.projAlias;
+  const damage=Math.trunc(f(nativePlantDamageMultiplier(board,p)*f(Number(a.Damage??0)))),splash=Math.trunc(Number(a.SplashDamage??0)),stun=f(Number(a.StunDuration??0));
+  p._nativeActionIndex=index;
+  const pr=spawnNativeProjectileFromSheet(board,alias,start,p,{spec,amount:damage!==0?damage:undefined,splash:splash!==0?splash:undefined,stun:stun!==0?stun:undefined,velocityMagnitude:a.XVelocityOverride??0});
+  if(!pr)return false;
+  start.x=board._screenToBoardX(pr.x);start.y=board._screenToBoardY(pr.groundY);
+  // fcf5d0: H variance 1.0 (not .15), T variance .15 (not 1.0).
+  const ok=configureNativeLob(board,pr,start,dst,{LobHeight:Number(props.ProjectileLobHeight??500),TimeOfFlight:Number(props.ProjectileTimeOfFlight??1.2),LobHeightVariance:isPf?1:.1,TimeOfFlightVariance:isPf?.15:.1});
+  if(!ok){board.projectiles.splice(board.projectiles.indexOf(pr),1);return false;}
+  pr.lobTargetZ=actor;
+  // fcf484 normal and fcf65c PF copy four authored fields from the
+  // respective props blocks into projectile+174..183 at launch time.
+  // Never choose based on the plant's later state when the rice lands.
+  const prefix=isPf?"PlantfoodCreatedBomb":"CreatedBomb",stats=prof?.suffixStats??{};
+  const field=(name,def)=>f(Number(stats[prefix+name]??props[prefix+name]??def));
+  pr.nativeStickybombPayload={timer:field("Timer",isPf?3:1.25),radius:field("ExplodeRadius",1.5),damage:field("BaseDamage",isPf?120:40),propagation:field("PropagationMultiplier",.15)};
+  if(isPf){pr.damageFlags??=[];if(!pr.damageFlags.includes("plantfood_effect"))pr.damageFlags.push("plantfood_effect");pr.isPfShot=true;pr.stunDur=stun;p._nativeActionIndex=-1;}
   return true;
 }
 
@@ -225,16 +205,15 @@ export class PlantStickybombRice extends PlantFramework {
     const resolvedProf = cppResolveStickybombProfile(board, p, prof);
     const props = cppResolveStickybombProps(board, p, tierProps);
     let spawned = 0;
-    const snapshot = board.zombies.slice();
-    for (let i = 0; i < snapshot.length; i++) {
-      const z = snapshot[i];
-      if (!cppIsValidStickybombZombie(board, p, z)) {
-        continue;
-      }
-      if (cppSpawnStickybombProjectile(board, p, z, resolvedProf, props, true)) {
-        spawned += 1;
-      }
+    // fcf6fc v20(2,0): opposing eligible zombies then targetable
+    // grids (bit0=0, so unlike AppleMortar PF no column restriction).
+    const team=Number(p.m_teamFlags??p.teamFlags??1),opp=t=>!!((team&1&&t&2)||(team&2&&t&1));
+    const snapshot=board.zombies.filter(z=>cppIsValidStickybombZombie(board,p,z)&&opp(z.cppTeamFlags?.()??(z.hypnotized?1:2))&&board._screenToBoardX(z.x)<=plantTargetingXThreshold(board)&&![31,34,60].some(c=>z.cppHasCondition?.(c)));
+    for(const z of snapshot)if(cppSpawnStickybombProjectile(board,p,z,resolvedProf,props,true))spawned++;
+    for(const g of board.gridItems||[]){
+      if(g&&(g.isCrushableOrActiveObstacle?.()??g.destructible)&&opp(Number(g.m_teamFlags??g.teamFlags??2))&&cppSpawnStickybombProjectile(board,p,{isGridTarget:true,gridRef:g},resolvedProf,props,true))spawned++;
     }
+
     return spawned;
   }
 
@@ -249,25 +228,12 @@ export class PlantStickybombRice extends PlantFramework {
     }
     const resolvedProf = cppResolveStickybombProfile(board, p, prof);
     const props = cppResolveStickybombProps(board, p, tierProps);
-    const projCount = Math.max(1, Math.trunc(Number(props.ProjectileCount ?? 1)));
+    const projCount = Math.max(0, Math.trunc(Number(props.ProjectileCount ?? 1)));
 
-    const locked = p._stickybombLockedTarget;
-    p._stickybombLockedTarget = null;
-    const cands = cppQueryThreeLaneTargets(this, board);
-    const ordered = [];
-    if (locked) {
-      const lockedOk = locked.isGridTarget
-        ? Boolean(locked.gridRef && locked.gridRef.hp > 0 && board.gridItems.includes(locked.gridRef))
-        : (board.zombies.includes(locked) && cppIsValidStickybombZombie(board, p, locked));
-      if (lockedOk) {
-        ordered.push(locked);
-      }
-    }
-    for (let i = 0; i < cands.length; i++) {
-      if (!ordered.includes(cands[i])) {
-        ordered.push(cands[i]);
-      }
-    }
+    // fcec04 builds a fresh list on firing; the attack-animation
+    // direction hint is not a target lock in the native framework.
+    p._stickybombLockedTarget=null;
+    const ordered=cppQueryThreeLaneTargets(this,board);
     if (ordered.length === 0) {
       return false;
     }

@@ -10,7 +10,9 @@ import { parseCollisionMask } from "../core/Collision2D.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { evalRestrictionSet, hasCI, hasExact } from "../core/RtidHelpers.mjs";
 import { chiliFamilyResistance } from "../plants/PlantChilibean.mjs";
-import { destroyGridItemWithEffects } from "../gridItems/GridItemSystem.mjs";
+import { destroyGridItemWithEffects,damageGridItem } from "../gridItems/GridItemSystem.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
+import { gridToBoardY } from "../core/BoardCoordinates.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
 
 export function resolveCondEnum(sim, rawKey) {
@@ -598,7 +600,69 @@ export function trySpawnSporeshroomFromKill(sim, pr, z) {
   return true;
 }
 
+// Native StickybombRiceProjectile::v41 fccfb8 -> fccfe4 only
+// attaches to a zombie. StickybombBomb fcbb78 owns one active actor per
+// zombie, fcc048 tests now>deadline, and fcc4b8 detonates/propagates.
+function armNativeStickybombEffect(sim,pr,z,landX,landRow){
+  if(!z)return; // fcd018/fcd034 -> fcd464: ground/grid no attached bomb
+  const payload=pr.nativeStickybombPayload,f=Math.fround;
+  z._stickyBombs??=[];
+  const active=z._stickyBombs.find(b=>b&&!b.detonated);
+  if(active){
+    // fcbbb4..fcbc64 adds base damage when stage<=2. No timer/radius
+    // or propagation refresh for subsequent stages (fcbecca returns).
+    if(active.stacks<3){active.stacks++;active.totalDmg=f(f(active.totalDmg)+f(payload.damage));}
+    return;
+  }
+  const mech=Boolean(z.isZombossMech||z.classChain?.includes("ZombieZombossMech"));
+  if(!mech)sim._applyZombieCondition?.(z,sim._h2_condName?.(61)||"stickybombed",3.4028234663852886e38);
+  const now=f(sim.time),bomb={stacks:1,totalDmg:f(payload.damage),rad:f(payload.radius),propMult:f(payload.propagation),propagationStage:0,detonated:false,pendingObj:null,detonateNow:null,nativeBomb:true};
+  const {LAWN_Y,CELL_H,ZOMBIE_CELL_Y}=syncSharedViewport();
+  sim._getPam?.("popanim","POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
+  sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip:"animation",x:landX,y:LAWN_Y+(landRow+ZOMBIE_CELL_Y)*CELL_H-38,scale:1,elapsed:0,dur:16/30});
+  function detonate(){
+    if(bomb.detonated)return;bomb.detonated=true;
+    if(bomb.pendingObj){bomb.pendingObj.nativeDeadline=-1;bomb.pendingObj.rem=-1;}
+    sim._removeZombieConditionEnum?.(z,61);
+    // Native explosion center is attached actor position (+18/+1c).
+    // If weak owner was invalidated, the attached actor no longer exists.
+    if(!sim.zombies.includes(z))return;
+    const x=sim._screenToBoardX(z.x),y=Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row));
+    const radius=f(Math.sqrt(bomb.rad)*64);
+    const overlaps=r=>{
+      if(!r||!(radius>=0))return false;
+      const hw=r.mWidth*.5,hh=r.mHeight*.5,dx=Math.abs(r.mX+hw-x),dy=Math.abs(r.mY+hh-y);
+      if(dx>hw+radius||dy>hh+radius)return false;
+      return dx<=hw||dy<=hh||(dx-hw)**2+(dy-hh)**2<=radius*radius;
+    };
+    // fcc598..fcc5ec: totalDmg + totalDmg*propagationStage*propMult,
+    // native flag bit11 ('ash_death'), not fabricated catapult/bypass.
+    const damage=f(f(bomb.totalDmg)+f(f(f(bomb.totalDmg)*f(bomb.propagationStage))*f(bomb.propMult)));
+    const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(sim._getZombieCollisionRectBoard(o)));
+    const hitG=(sim.gridItems||[]).filter(g=>g&&(Number(g.m_teamFlags??g.teamFlags??2)&2)&&overlaps(g.getCollisionRect?.(sim)));
+    const src={attacker:pr.ownerPlant??null,damageFlags:["ash_death"]};
+    for(const o of hitZ){
+      sim._damageZombie(o,damage,false,[],false,src);
+      const other=o._stickyBombs?.find(b=>b&&b!==bomb&&!b.detonated);
+      if(!other||!other.nativeBomb)continue;
+      // fcc898 draws U(.18,.22) from gameplay RNG once per other bomb.
+      // fcc8ec shortens current deadline, fcc940 increments chain depth
+      // to min(parent stage+1,5), never immediate recursive explosion.
+      const delay=nativeFloatRange(sim,.18,.22),at=f(f(sim.time)+delay);
+      if(other.pendingObj.nativeDeadline>at){other.pendingObj.nativeDeadline=at;other.pendingObj.rem=f(at-f(sim.time));}
+      if(other.propagationStage<=bomb.propagationStage)other.propagationStage=Math.min(5,bomb.propagationStage+1);
+    }
+    for(const g of hitG)damageGridItem(sim,g,damage,{source:pr.ownerPlant??null,damageFlags:["ash_death"]});
+    sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip:"animation5",x:z.x,y:LAWN_Y+((z.visualRow??z.row)+ZOMBIE_CELL_Y)*CELL_H-36,scale:1,elapsed:0,dur:28/30});
+  }
+  bomb.detonateNow=detonate;
+  const deadline=mech?now:f(now+f(payload.timer));
+  const pending={nativeDeadline:deadline,rem:f(deadline-now),strictDeadline:true,fn:detonate};
+  bomb.pendingObj=pending;z._stickyBombs.push(bomb);sim.pendingAmbushActions.push(pending);
+}
+
 export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
+  if(pr?.nativeStickybombPayload)return armNativeStickybombEffect(sim,pr,targetZombie,landX,landRow);
   const { CELL_H, CELL_W, LAWN_X, LAWN_Y, PLANT_CELL_Y, ZOMBIE_CELL_Y } = syncSharedViewport();
   const ownerPlant = pr && pr.ownerPlant;
   const ownerProps = ownerPlant ? getPlantTierProps(sim, ownerPlant) : {};
@@ -608,7 +672,7 @@ export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
     : null;
   const sStats = (profRice && profRice.suffixStats) || {};
   const isPfBomb = Boolean((pr && pr.isPfShot) || (ownerPlant && (ownerPlant.pfTimer || 0) > 0));
-  const riceDmg = Math.max(
+  let riceDmg = Math.max(
     1,
     Number(
       (isPfBomb
@@ -616,7 +680,7 @@ export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
         : (sStats.CreatedBombBaseDamage ?? ownerProps.CreatedBombBaseDamage)) ?? 20
     )
   ) * Math.max(1.0, Number((ownerPlant && ownerPlant._mintDmgMult) || 1.0));
-  const riceTimer = Math.max(
+  let riceTimer = Math.max(
     0.05,
     Number(
       (isPfBomb
@@ -624,7 +688,7 @@ export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
         : (sStats.CreatedBombTimer ?? ownerProps.CreatedBombTimer)) ?? 3.0
     )
   );
-  const riceRad = Math.max(
+  let riceRad = Math.max(
     0.5,
     Number(
       (isPfBomb
@@ -632,7 +696,7 @@ export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
         : (sStats.CreatedBombExplodeRadius ?? ownerProps.CreatedBombExplodeRadius)) ?? 1.5
     )
   );
-  const propMult = Math.max(
+  let propMult = Math.max(
     0,
     Number(
       (isPfBomb

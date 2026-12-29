@@ -1,3 +1,4 @@
+import { beginNativeSproutWave } from "./SproutWaveRuntime.mjs";
 import {nativeShuffle,nativeIntRange,NativeMt19937} from "../core/NativeRandom.mjs";
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
@@ -89,7 +90,7 @@ export function installWaveManagerModule() {
 
     // SpawnZombiesJitteredWaveAction::vfunc_28 (0x5e0e70): Row 1-5, "prev" = the lane of the zombie before it in the same action
     // (lane 1 when there is none), no Row = Board sub_aaf0a8 picks
-    _h3_resolveStatefulRow(rawRow, rowTracker, zombieId = "") {
+    _h3_resolveStatefulRow(rawRow, rowTracker, zombieId = "", rng = null) {
       if (typeof rawRow === "string" && rawRow.trim().toLowerCase() === "prev") {
         return rowTracker ? rowTracker.prev : 0;
       }
@@ -103,11 +104,13 @@ export function installWaveManagerModule() {
             return lane;
           }
           if (rounded > ROWS) {
-            return rounded - 1;
+            const lane = rng ? 0 : rounded - 1;
+            if(rowTracker&&rng)rowTracker.prev=lane;
+            return lane;
           }
         }
       }
-      const pickedLane = pickLaneForZombie(this, zombieId);
+      const pickedLane = pickLaneForZombie(this, zombieId, rng);
       if (rowTracker) rowTracker.prev = pickedLane;
       return pickedLane;
     },
@@ -200,6 +203,24 @@ export function installWaveManagerModule() {
         }
       }
       return 0;
+    },
+
+    // SpawnZombiesJitteredWaveAction 5e0dc8: dynamic difficulty index
+    // (8d2660 returns 999 when disabled, index3 for normalized feature).
+    // The host may supply its actual mapped difficulty; otherwise disabled.
+    _h3_resolveJitterPlantfoodCount(fields) {
+      const difficulty=Number(this.hooks?.nativeDynamicDifficultyIndex??999)|0;
+      const dyn=fields?.DynamicPlantfood;
+      return Number(Array.isArray(dyn)&&difficulty>=0&&difficulty<dyn.length?dyn[difficulty]:fields?.AdditionalPlantfood??0)|0;
+    },
+    // 5dfd5c..5dfee0 decrements only eligible CanSpawnPlantFood, in
+    // authored spawn order. No shuffle and no RNG draw for these carriers.
+    _h3_nativeJitterPfIndices(entries,count) {
+      const selected=new Set();
+      for(let i=0;i<entries.length&&count>0;i++) {
+        if(this._h3_resolveZombieSpec(entries[i].id)?.getProp("CanSpawnPlantFood")===true){selected.add(i);count--;}
+      }
+      return selected;
     },
 
     _h3_expandActionZombieList(action, fields) {
@@ -466,6 +487,7 @@ export function installWaveManagerModule() {
     },
 
     _buildRuntimeWaves() {
+      this._nativeSproutWaves=[];
       if (!this.state) {
         this.runtimeWaves = [];
         return;
@@ -709,8 +731,8 @@ export function installWaveManagerModule() {
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
         if (!zEntries.length) return;
 
-        const pfCount = this._h3_resolveActionPlantfoodCount(fields);
-        const pfSet = this._rollPfIndices(zEntries.length, pfCount);
+        const pfCount = this._h3_resolveJitterPlantfoodCount(fields);
+        const pfSet = this._h3_nativeJitterPfIndices(zEntries,pfCount);
         const sunCarriers = Math.max(0, Number(getField("SunCarrierCount") || 0));
         const sunSet = this._rollPfIndices(zEntries.length, sunCarriers);
         const sunUnit = idx.defaultSunValue || 50;
@@ -1094,8 +1116,8 @@ export function installWaveManagerModule() {
       if (chain.has("SpawnZombiesJitteredWaveActionProps")) {
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
         if (!zEntries.length) return;
-        const pfCount = this._h3_resolveActionPlantfoodCount(fields);
-        const pfSet = this._rollPfIndices(zEntries.length, pfCount);
+        const pfCount = this._h3_resolveJitterPlantfoodCount(fields);
+        const pfSet = this._h3_nativeJitterPfIndices(zEntries,pfCount);
         const pattern = this._h3_resolveSpawnPattern(actionRef, fields);
         const forcedCond = getField("ForcedCondition");
         const jitterOffsets = this._h3_resolveJitterOffsets(getField("JitterOffsets"));
@@ -1104,7 +1126,7 @@ export function installWaveManagerModule() {
         const rowOffsets = Array.from({ length: ROWS }, (_, r) => (pattern ? Number(pattern.RowStartOffset[r] ?? 0) : 0));
 
         zEntries.forEach((ze, zIdx) => {
-          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
+          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id, this._h3_waveRandomStream());
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
 
           const hasForced = Boolean(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none");
@@ -1421,30 +1443,10 @@ export function installWaveManagerModule() {
       }
 
       if (chain.has("SproutPlantingWaveActionProps")) {
-        const sproutCnt = Math.max(0, Number(getField("WaveSproutCount") || 0));
-        const weights = getField("PlantWeights") || [];
-        if (sproutCnt > 0 && Array.isArray(weights) && weights.length > 0) {
-          const emptyCells = [];
-          for (let c = 0; c < COLS - 2; c++) {
-            for (let r = 0; r < ROWS; r++) {
-              if (!this.plants.some((p) => p.col === c && p.row === r)) {
-                emptyCells.push({ col: c, row: r });
-              }
-            }
-          }
-          for (let k = 0; k < sproutCnt && emptyCells.length > 0; k++) {
-            const cellIdx = Math.floor(Math.random() * emptyCells.length);
-            const cell = emptyCells.splice(cellIdx, 1)[0];
-            const entry = weights[Math.floor(Math.random() * weights.length)];
-            const rawP = typeof entry === "string" ? entry : (entry && (entry.PlantType || entry.Type || entry.id));
-            const parsedP = this._h3_parseRtid(rawP);
-            const pid = parsedP ? parsedP.alias : String(rawP || "");
-            if (pid && this.plantMap.has(pid.toLowerCase())) {
-              this.spawnPlant(pid, cell.col, cell.row, 1, false, false, false, false);
-            }
-          }
-        }
+        beginNativeSproutWave(this,{WaveSproutCount:getField("WaveSproutCount"),WaveDuration:getField("WaveDuration"),PlantWeights:getField("PlantWeights")});
+        return;
       }
+
     },
 
     // StageModule switches the music once per wave, on the flag-wave announcement (0x8d5050 -> 0x821bc4) or else when
@@ -1529,7 +1531,7 @@ export function installWaveManagerModule() {
         if (!flagId || !this.zombieMap.has(flagId.toLowerCase())) flagId = this._h3_pickStageEntityId("flag");
         // The wave builder (0x8d14d4) gives the flag zombie a jittered spawn action of its own (row unspecified), so
         // it comes in at the stage's spawn x with the rest of the wave
-        const flagLane = flagId ? this._h3_resolveStatefulRow(null, null, flagId) : -1;
+        const flagLane = flagId ? this._h3_resolveStatefulRow(null, null, flagId,this._h3_waveRandomStream()) : -1;
         const flagZombie = flagId
           ? this.spawnZombie(flagId, flagLane, this._h3_waveEntryX(flagId, flagLane, new Array(ROWS).fill(0)))
           : null;
@@ -1565,7 +1567,7 @@ export function installWaveManagerModule() {
 
           const pfSet = this._rollPfIndices(cnt, Number(ze.plantfood || 0));
           for (let k = 0; k < cnt; k++) {
-            const lane = this._h3_resolveStatefulRow(ze.row, waveCtx.rowTracker, ze.id);
+            const lane = this._h3_resolveStatefulRow(ze.row, waveCtx.rowTracker, ze.id,this._h3_waveRandomStream());
             if (dSec > 0.05) {
               this._getPam("zombie", ze.id);
               this.pendingWaveSpawns.push({

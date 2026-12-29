@@ -1,3 +1,5 @@
+import { pickNativeSproutType } from "./PlantSprout.mjs";
+import {spawnNativeMissileToeStrike} from "./PlantMissileToe.mjs";
 import { nativeGumPlantPayload,applyNativeGum } from "../zombies/NativeGum.mjs";
 import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import {gridToBoardY} from "../core/BoardCoordinates.mjs";
@@ -13295,7 +13297,12 @@ export function installPlantFrameworkRuntime() {
         : [];
       const initBoardZ = Math.max(240.0, -Number(strikeSo.y ?? -600));
 
+      // Native MissileToe launcher uses the reflected base projectile,
+      // including constructor RNG/velocity, actual ground collision and
+      // condition vector. Keep legacy sky-strike only for other classes.
+      const capturedAction=p.actions?.[0],capturedSpec=capturedAction?.projSpec??spec;
       const spawnWarhead = () => {
+        if(isFrostStrike){spawnNativeMissileToeStrike(this,p,strikeCol,strikeRow,tierProps,capturedAction,capturedSpec);return;}
         const vzBoard = -(400.0 + Math.random() * 100.0);
         const azBoard = -(30.0 + Math.random() * 20.0);
         const zPx = initBoardZ * bpxYStrike;
@@ -14408,31 +14415,7 @@ export function installPlantFrameworkRuntime() {
     },
 
     _h2_pickSproutGerminationPlant(p, tierProps) {
-      const weightsByCol = tierProps && Array.isArray(tierProps.PlantWeights) ? tierProps.PlantWeights : null;
-      if (!weightsByCol || !weightsByCol.length) return "";
-      const colIdx = clamp(Number((p && p.col) ?? 0), 0, weightsByCol.length - 1);
-      const bucket = weightsByCol[colIdx];
-      if (!Array.isArray(bucket)) {
-        return bucket && bucket.PlantTypeName ? String(bucket.PlantTypeName) : "";
-      }
-      let totalW = 0;
-      for (let i = 0; i < bucket.length; i++) {
-        const w = Number(bucket[i] && bucket[i].Weight);
-        if (w > 0) totalW += w;
-      }
-      if (totalW <= 0) {
-        return (bucket[0] && bucket[0].PlantTypeName) ? String(bucket[0].PlantTypeName) : "";
-      }
-      let r = Math.random() * totalW;
-      for (let i = 0; i < bucket.length; i++) {
-        const entry = bucket[i];
-        const w = Number(entry && entry.Weight);
-        if (w <= 0) continue;
-        r -= w;
-        if (r <= 0) return entry.PlantTypeName ? String(entry.PlantTypeName) : "";
-      }
-      const last = bucket[bucket.length - 1];
-      return (last && last.PlantTypeName) ? String(last.PlantTypeName) : "";
+      return pickNativeSproutType(this,p,p?._nativeSproutWeights??tierProps?.PlantWeights);
     },
 
     _h2_fireReincarnationPuff(p, puffAct, footX, footY) {

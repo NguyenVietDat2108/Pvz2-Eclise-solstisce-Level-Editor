@@ -9,6 +9,7 @@
  */
 import { ensureClipTimelineMeta, resolveClipLoose } from "./PamClipTimeline.mjs";
 import { nativeRootFrame } from "./NativeRootBlend.mjs";
+import { nativeRigTimelineClip } from "../anim/NativeRigVariants.mjs";
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -764,7 +765,8 @@ export class PamClipEvaluator {
     if (pam && !pam._clipSeamCalibrated && this.rigApi && typeof this.rigApi._ensureClipTimelineMeta === "function") {
       this.rigApi._ensureClipTimelineMeta(pam);
     }
-    const clip = this._h5_resolvePamClipWithFallback(pam, clipName);
+    let clip = this._h5_resolvePamClipWithFallback(pam, clipName);
+    if(nativeFrameOnly&&(modeOverride?.nativeWorkArea||_blendEntity?._rigNativeWorkArea))clip=nativeRigTimelineClip(pam,clip);
     const nFrames = this._h5_resolvePamClipFrameCount(clip);
     if (!clip || nFrames <= 0) return null;
 

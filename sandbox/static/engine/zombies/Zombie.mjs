@@ -20,6 +20,7 @@ import {
   gridToBoardX,
   gridToBoardY,
 } from "../core/BoardCoordinates.mjs";
+import { nativeCellAbilityEligible, nativePlantIsLilyPad } from "../plants/NativePlantTargeting.mjs";
 import { BoardEntity } from "../core/BoardEntity.mjs";
 import {
   ConditionTracker,
@@ -931,9 +932,9 @@ export class Zombie extends BoardEntity {
   // 0x871234 from the zombie's grid cell: rows holding no excluded entity first (sub_8710cc), then the smaller row
   // distance, then the smaller column distance.
   cppFindPlantTarget(exclude = []) {
-    const eat = this.cppEatTarget();
-    if (eat) return eat;
     const b = this.m_board;
+    const eat = this.cppEatTarget();
+    if (eat && nativeCellAbilityEligible(b,eat.col,eat.row)) return eat;
     if (!b || !Array.isArray(b.plants)) return null;
     const lawnX = Number(b.LAWN_X);
     const cellW = Number(b.CELL_W);
@@ -945,7 +946,7 @@ export class Zombie extends BoardEntity {
     const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (p.col + 0.5) * cellW);
     const cands = b.plants.filter((p) => {
       if (!p || !(p.hp > 0) || ex.has(p)) return false;
-      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
+      if (nativePlantIsLilyPad(b,p)||!nativeCellAbilityEligible(b,p.col,p.row)) return false;
       if (plantX(p) <= this.x) return true;
       return Boolean(atk && typeof b._getPlantCollisionRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function"
         && b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p)));

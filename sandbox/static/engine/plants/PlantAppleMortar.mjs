@@ -6,6 +6,11 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
+import { configureNativeLob,nativeZombieLobPoint } from "../projectiles/NativeLobLaunch.mjs";
+import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
 
 function cppResolveAppleMortarPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -96,19 +101,34 @@ function cppFindAppleMortarLaneTarget(board, p, dr) {
   return bestG;
 }
 
-function cppSampleAppleMortarTrajectory(tierProps, lobVar, tofVar, fireOnlyForward) {
-  // sub_f310f4 (0xf310f4): samples MT19937 uniform variance on PLANTPROPERTIES.json AppleMortarDefault ProjectileLobHeight (500) and ProjectileTimeOfFlight (1.5)
-  const baseLobH = Math.max(100, Number((tierProps && tierProps.ProjectileLobHeight) ?? 500));
-  const baseTof = Math.max(0.2, Number((tierProps && tierProps.ProjectileTimeOfFlight) ?? 1.5));
-  const sampledLobH = baseLobH * (1.0 + Math.random() * Math.max(0.0, Number(lobVar || 0)));
-  const sampledTof = baseTof * (1.0 + Math.random() * Math.max(0.0, Number(tofVar || 0)));
-  return {
-    lobHeight: sampledLobH,
-    lobHeightVar: 0,
-    timeOfFlight: sampledTof,
-    timeOfFlightVar: 0,
-    fireOnlyForward: Boolean(fireOnlyForward),
-  };
+// Native f310f4 reads authored height/time and draws on each independently
+// *after* the projectile constructor. f30de4 (normal) and f313f0 (PF)
+// both go through 1276144 and copy the indexed action's stun field to +174.
+function cppSpawnAppleMortar(board,p,a,index,spec,props,target,actor,pf){
+  if(!a||!spec||!target)return null;
+  const f=Math.fround,sc=f(Number(p.baseScale??1)),so=a.SpawnOffset??{};
+  const x=p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col),y=gridToBoardY(p.cartRef?.rowPos??p.row);
+  const dmg=Math.trunc(f(nativePlantDamageMultiplier(board,p)*f(Number(a.Damage??0))));
+  const splash=Math.trunc(Number(a.SplashDamage??0)),stun=f(Number(a.StunDuration??0));
+  p._nativeActionIndex=index;
+  const alias=a._projAlias??board._h2_parseRtidAlias?.(String(a.Projectile??""))??spec.projAlias;
+  const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(x+f(Number(so.x??0)*sc)),y,z:f(-Number(so.y??0)*sc)},p,{
+    spec,amount:dmg!==0?dmg:undefined,splash:splash!==0?splash:undefined,stun:stun!==0?stun:undefined,velocityMagnitude:a.XVelocityOverride??0,
+  });
+  if(!pr)return null;
+  const start={x:board._screenToBoardX(pr.x),y:board._screenToBoardY(pr.groundY),z:f(-Number(so.y??0)*sc)};
+  const ok=configureNativeLob(board,pr,start,target,{LobHeight:Number(props.ProjectileLobHeight??500),TimeOfFlight:Number(props.ProjectileTimeOfFlight??1.5),LobHeightVariance:pf?1:.1,TimeOfFlightVariance:pf?.15:.1});
+  if(!ok){board.projectiles.splice(board.projectiles.indexOf(pr),1);return null;}
+  pr.stunDur=stun;pr.nativeAppleStunDuration=stun;pr.lobTargetZ=actor;
+  if(pf){pr.damageFlags??=[];if(!pr.damageFlags.includes("plantfood_effect"))pr.damageFlags.push("plantfood_effect");pr.isPfShot=true;p._nativeActionIndex=-1;}
+  return pr;
+}
+function nativeAppleGridPoint(board,g){
+  // GridItem v58 807004..8070b0 returns center of rect in X,
+  // actor's Y and Z inferred from the upper third of collision rect.
+  const r=g.getCollisionRect?.(board);if(!r)return null;
+  const f=Math.fround,y=Number(g.posY??g.boardY??gridToBoardY(g.row));
+  return {x:r.mX+Math.trunc(r.mWidth/2),y,z:f(y-f(r.mY+f(r.mHeight*f(.33333298563957214))))};
 }
 
 export class PlantAppleMortar extends PlantFramework {
@@ -127,62 +147,28 @@ export class PlantAppleMortar extends PlantFramework {
 
   // PlantAppleMortar::vfunc_16 @ 0xf31524
   setupPlantAnimRig(board = null, prof = null, tierProps = null) {
-    // 0xf31524 & sub_f31324 (0xf31324): Plant Food volley at "plantfood" frame 50 (1.667s) "use_action" ->
-    // queries all valid board Zombies and destructible GridItems (0x7c7224) and lobs 1 AppleMortarPlantfoodDefault per target
-    const p = cppResolveAppleMortarPlant(this);
-    if (!board || !p || typeof board._makeProjectileFromPlant !== "function") return 0;
-    const { prof: resolvedProf, tierProps: props, actions } = cppResolveAppleMortarProps(board, p, prof, tierProps);
-    const c = cppGetBoardConstants();
-    const effRowPos = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-    const footX = p.worldX ?? (c.lawnX + (p.col + 0.5) * c.cellW);
-    const footY = c.lawnY + (effRowPos + c.plantCellY) * c.cellH - (p.cartRef ? 8 : 0);
-
-    const pfAct = (actions && actions[1]) || (resolvedProf && resolvedProf.actions && resolvedProf.actions[1]) || null;
-    const basePfSpec = (pfAct && pfAct.projSpec)
-      || p.pfProjectileSpec
-      || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("AppleMortarPlantfoodDefault") : null)
-      || p.projectileSpec;
-    if (!basePfSpec) return 0;
-
-    const soX = Number((pfAct && pfAct.SpawnOffset && pfAct.SpawnOffset.x) ?? 0);
-    const soY = Number((pfAct && pfAct.SpawnOffset && pfAct.SpawnOffset.y) ?? -40);
-    const pfStun = Math.max(0, Number((pfAct && pfAct.StunDuration) ?? 0.5));
-    const sx = footX + soX * c.boardToPx;
-    const startZPx = Math.max(0, -soY) * c.bpxY;
-    const maxRightPx = c.lawnX + (c.cols + 0.5) * c.cellW;
-
-    const zTargets = (Array.isArray(board.zombies) ? board.zombies : []).filter(
-      (z) => cppIsAppleMortarZombieValid(board, p, z, maxRightPx) && z.row >= 0 && z.row < c.rows
-    );
-    const gTargets = (Array.isArray(board.gridItems) ? board.gridItems : [])
-      .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && (typeof g.hp !== "number" || g.hp > 0) && g.row >= 0 && g.row < c.rows)
-      .map((g) => ({ isGridTarget: true, ref: g, x: g.worldX ?? (c.lawnX + (g.col + 0.5) * c.cellW), row: g.row, speed: 0, eating: true }));
-    const allTargets = [...zTargets, ...gTargets];
-
-    let spawned = 0;
-    for (let i = 0; i < allTargets.length; i++) {
-      const tgt = allTargets[i];
-      // sub_f31324 (0xf31324) -> sub_f310f4(1.0f, 0.15f): LobHeight in [500, 1000], TimeOfFlight in [1.5, 1.725]
-      const launchProps = cppSampleAppleMortarTrajectory(props, 1.0, 0.15, false);
-      const shotSpec = Object.assign({}, basePfSpec, {
-        baseDamage: Number(basePfSpec.baseDamage || 240),
-        splashDamage: Number(basePfSpec.splashDamage ?? 120),
-        splashRadius: Number(basePfSpec.splashRadius || 2.1),
-        stunMin: pfStun,
-        stunMax: pfStun,
-        _forceLob: true,
-        _zHeight: startZPx,
-        _launchProps: launchProps,
-        _isPfShot: true,
-      });
-      const pr = board._makeProjectileFromPlant(p, sx, footY, tgt.row, 300 * c.boardToPx, 0, 1.0, shotSpec, tgt);
-      pr.dmg = Number(basePfSpec.baseDamage || 240);
-      pr.splash = Number(basePfSpec.splashDamage ?? 120);
-      pr.stunDur = pfStun;
-      board.projectiles.push(pr);
-      spawned++;
+    // f31524 obtains v20(1,0) -> 7c7224, mask 0x285 and active
+    // condition31/34/60 exclusions; grid v52/opposing/col>=plant.col.
+    // f31674 passes target's actual XYZ, not a forecast or rect center.
+    const p=cppResolveAppleMortarPlant(this);if(!board||!p)return 0;
+    const {tierProps:props}=cppResolveAppleMortarProps(board,p,prof,tierProps);
+    const a=p.actions?.[1],spec=a?.projSpec??p.pfProjectileSpec;if(!a||!spec)return 0;
+    const team=Number(p.m_teamFlags??p.teamFlags??1),opp=t=>!!((team&1&&t&2)||(team&2&&t&1));
+    const zTargets=(board.zombies||[]).filter(z=>{
+      if(!z||!opp(z.cppTeamFlags?.()??(z.hypnotized?1:2)))return false;
+      const st=Number(z.cppState?.()??z.m_cppState??0);
+      if(st>=3&&st<15&&((0x83f>>>(st-3))&1))return false;
+      if((st|1)===11&&!(z.hp>0))return false;
+      if(board._screenToBoardX(z.x)>plantTargetingXThreshold(board)||[31,34,60].some(c=>z.cppHasCondition?.(c)))return false;
+      return !board._h2_isZombieAllowedForPlant||board._h2_isZombieAllowedForPlant(z,p);
+    });
+    const gTargets=(board.gridItems||[]).filter(g=>g&&(g.isCrushableOrActiveObstacle?.()??g.destructible)&&opp(Number(g.m_teamFlags??g.teamFlags??2))&&g.col>=p.col);
+    let count=0;
+    for(const actor of [...zTargets,...gTargets]){
+      const isG=gTargets.includes(actor),target={x:Number(actor.posX??actor.boardX??(isG?gridToBoardX(actor.col):board._screenToBoardX(actor.x))),y:Number(actor.posY??actor.boardY??gridToBoardY(actor.row)),z:Number(actor.posZ??actor.boardZ??0)};
+      if(cppSpawnAppleMortar(board,p,a,1,spec,props,target,actor,true))count++;
     }
-    return spawned;
+    return count;
   }
 
   // PlantAppleMortar::vfunc_18 @ 0xf30ab4
@@ -198,49 +184,18 @@ export class PlantAppleMortar extends PlantFramework {
     }
     if (typeof board._makeProjectileFromPlant !== "function") return 0;
 
-    this.getWeaponActionTriggerRect(board, 0);
-    const { prof, tierProps: props, actions } = cppResolveAppleMortarProps(board, p);
-    const c = cppGetBoardConstants();
-    const effRowPos = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-    const footX = p.worldX ?? (c.lawnX + (p.col + 0.5) * c.cellW);
-    const footY = c.lawnY + (effRowPos + c.plantCellY) * c.cellH - (p.cartRef ? 8 : 0);
-
-    const act0 = (actions && actions[0]) || (prof && prof.primaryAction) || null;
-    const baseSpec = (act0 && act0.projSpec)
-      || p.projectileSpec
-      || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("AppleMortarDefault") : null);
-    if (!baseSpec) return 0;
-
-    const soX = Number((act0 && act0.SpawnOffset && act0.SpawnOffset.x) ?? 15);
-    const soY = Number((act0 && act0.SpawnOffset && act0.SpawnOffset.y) ?? -95);
-    const normalStun = Math.max(0, Number((act0 && act0.StunDuration) ?? 0));
-    const sx = footX + soX * c.boardToPx;
-    const startZPx = Math.max(0, -soY) * c.bpxY;
-    const minForwardX = footX + 32.0 * c.boardToPx;
-
-    let firedAny = false;
-    const laneOffsets = [-1, 0, 1];
-    for (let li = 0; li < laneOffsets.length; li++) {
-      const dr = laneOffsets[li];
-      const tgt = cppFindAppleMortarLaneTarget(board, p, dr);
-      if (!tgt) continue;
-
-      let aimTarget = tgt;
-      if (!tgt.isGridTarget && tgt.x < minForwardX) {
-        aimTarget = { isGridTarget: true, x: minForwardX, row: tgt.row, speed: 0, eating: true };
-      }
-      const launchProps = cppSampleAppleMortarTrajectory(props, 0.1, 0.1, true);
-      const shotSpec = Object.assign({}, baseSpec, {
-        stunMin: normalStun,
-        stunMax: normalStun,
-        _forceLob: true,
-        _zHeight: startZPx,
-        _launchProps: launchProps,
-      });
-      const pr = board._makeProjectileFromPlant(p, sx, footY, tgt.row, 300 * c.boardToPx, 0, 1.0, shotSpec, aimTarget);
-      pr.stunDur = normalStun;
-      board.projectiles.push(pr);
-      firedAny = true;
+    const {tierProps:props}=cppResolveAppleMortarProps(board,p);
+    const a=p.actions?.[0],spec=a?.projSpec??p.projectileSpec;if(!a||!spec)return 0;
+    const sourceX=p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col);
+    let firedAny=false;
+    // f30b68..f30b7c fires dr=-1,0,+1; v90 prediction at unsampled
+    // base time, and clamps only a point behind source to source+32.
+    for(const dr of [-1,0,1]){
+      const actor=cppFindAppleMortarLaneTarget(board,p,dr);if(!actor)continue;
+      const dst=actor.isGridTarget?nativeAppleGridPoint(board,actor.ref):nativeZombieLobPoint(board,actor,Number(props.ProjectileTimeOfFlight??1.5));
+      if(!dst)continue;
+      if(!actor.isGridTarget&&dst.x<sourceX)dst.x=sourceX+32;
+      if(cppSpawnAppleMortar(board,p,a,0,spec,props,dst,actor.ref??actor,false))firedAny=true;
     }
 
     if (firedAny && typeof board._playSfx === "function") {

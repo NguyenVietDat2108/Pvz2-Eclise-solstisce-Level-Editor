@@ -430,3 +430,47 @@ for(const cpp of [false,true]) test((cpp?'cpp':'default')+': runtime WaveManager
  assert.equal(offsets[1],180);
  assert.equal(b._nativeWaveMt.drawCount,3);
 });
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native Sprout wave holds for first manual placement, refunds tracked cell, expires strictly and germinates at STOP',async()=>{
+ const b=createBoard(cpp), {activeNativeSproutWave,tapNativeSproutCell,nativeSproutShovelPermission,awaitingNativeSproutPlacement,stepNativeSproutWaves}=await import('../static/engine/levelModules/SproutWaveRuntime.mjs');
+ const make=(id,framework,props)=>({id,name:id,typeName:id,plantFramework:framework,frameworkChain:[framework,'PlantFramework'],typeClassChain:['PlantType'],propsClass:id==='sprout'?'SproutProps':'PlantPropertySheet',hp:300,cost:0,tiers:[{tier:1,hp:300,cost:0,cooldown:1}],actions:[],obb:{type:{objdata:{TypeName:id}},props:{objdata:{Hitpoints:300,Actions:[],...props}}}});
+ const stockWeights=Array.from({length:9},()=>[{TypeName:'stock',PlantTypeName:'stock',Weight:99}]);
+ for(const rec of [make('sprout','PlantSprout',{TimeToGerminate:1,PlantWeights:stockWeights}),make('a','PlantFramework',{}),make('b','PlantFramework',{}),make('stock','PlantFramework',{})]) b.plantMap.set(rec.id,rec);
+ b._getPam=(kind,id)=>id==='sprout'?{labels:[[0,'idle'],[10,'transition']],stopFrames:[9,25],mainSpriteFps:30}:null;
+ const weights=Array.from({length:9},()=>[{TypeName:'a',PlantTypeName:'a',Weight:1},{TypeName:'b',PlantTypeName:'b',Weight:2},{TypeName:'duplicate_b',PlantTypeName:'b',Weight:1}]);
+ b._h3_executeRawWaveAction({objclass:'SproutPlantingWaveActionProps',fields:{WaveSproutCount:1,WaveDuration:2,PlantWeights:weights}},{plannedHp:0});
+ const state=activeNativeSproutWave(b);assert.ok(state);assert.equal(b.plants.length,0);
+ const t=b.time;stepBoard(b,.5);assert.equal(b.time,t);assert.ok(awaitingNativeSproutPlacement(b));
+ assert.equal(tapNativeSproutCell(b,0,0),true);const p=b.plants[0];assert.equal(p.id,'sprout');assert.equal(state.remaining,0);
+ assert.deepEqual(p._nativeSproutWeights,weights);assert.equal(p.m_framework?.constructor.name,'PlantSprout');assert.equal(nativeSproutShovelPermission(b,0,0),true);assert.equal(nativeSproutShovelPermission(b,1,0),false);
+ assert.equal(b._tryShovelSweepCell(0,0),true);assert.equal(state.remaining,1);assert.equal(nativeSproutShovelPermission(b,0,0),false);
+ assert.equal(tapNativeSproutCell(b,1,0),true);const q=b.plants.find(p=>p.id==='sprout');assert.ok(q);
+ const rng=[3];b._nativeRandomUint32=()=>rng.shift();
+ // Use live Plant core updates; transition only begins on update AFTER strict deadline.
+ b.time=t+1;q.m_framework.updatePlantAbility(b,1,{TimeToGerminate:1});assert.equal(q.m_framework.i32_18,10);
+ b.time=t+1.01;q.m_framework.updatePlantAbility(b,.01,{TimeToGerminate:1});assert.equal(q.m_framework.i32_18,11);assert.equal(rng.length,1);
+ b.time=t+1.02;q.m_framework.updatePlantAbility(b,.01,{TimeToGerminate:1});assert.equal(q._sproutTransitionElapsed,0);assert.equal(rng.length,1);
+ b.time=t+1.51;q.m_framework.updatePlantAbility(b,.49,{TimeToGerminate:1});assert.equal(rng.length,1);
+ b.time=t+1.53;q.m_framework.updatePlantAbility(b,.02,{TimeToGerminate:1});assert.equal(rng.length,0);const germinated=b.plants.find(p=>p.id==='b');assert.ok(germinated);assert.equal(germinated._nativeSproutScalingDuration,.5);
+ const {nativeSproutScale}=await import('../static/engine/plants/PlantSprout.mjs');
+ assert.ok(nativeSproutScale(b,germinated)<1e-10);
+ const end=germinated._nativeSproutScalingEndTime;b.time=end-.25;assert.equal(nativeSproutScale(b,germinated),.25);
+ b.time=end;assert.equal(nativeSproutScale(b,germinated),1);
+ b.time=t+2;stepNativeSproutWaves(b);assert.equal(state.done,false);b.time=t+2.01;stepNativeSproutWaves(b);assert.equal(state.done,true);assert.equal(activeNativeSproutWave(b),null);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native jitter wave plantfood author order eligibility, dynamic zero override, shared runtime row draw',async()=>{
+ const b=createBoard(cpp),{pickLaneForZombie}=await import('../static/engine/board/SpawnLanes.mjs');
+ const ok=structuredClone(zRecord);ok.id='test_pf';ok.typeName='test_pf';ok.obb.type.objdata.TypeName='test_pf';ok.obb.props.objdata.CanSpawnPlantFood=true;b.zombieMap.set('test_pf',ok);
+ const a={objclass:'SpawnZombiesJitteredWaveActionProps',fields:{AdditionalPlantfood:1,DynamicPlantfood:[4,0,4]},zombies:[{id:'test_enemy',row:2},{id:'test_pf',row:2},{id:'test_pf',row:2}]};
+ const rng={n:0,legacy31(){this.n++;return 0;}};b._nativeWaveMt=rng;
+ b._executeWaveEvent(a);
+ assert.deepEqual(b.zombies.map(z=>[z.id,z.hasPf]),[['test_enemy',false],['test_pf',true],['test_pf',false]]);
+ assert.equal(rng.n,3,'only jitter modulo draws, no PF shuffle');
+ b.hooks={...b.hooks,nativeDynamicDifficultyIndex:1};assert.equal(b._h3_resolveJitterPlantfoodCount(a.fields),0);
+ delete b.hooks.nativeDynamicDifficultyIndex;
+ b._spawnLanes=null;const rowRng={n:0,legacy31(){this.n++;return 1073741824;}};
+ assert.equal(pickLaneForZombie(b,'test_enemy',rowRng),2);
+ assert.equal(rowRng.n,1);assert.equal(b._spawnLanes[2].last,0);assert.equal(b._spawnLanes[2].secondLast,1);
+ const tracker={prev:2};assert.equal(b._h3_resolveStatefulRow('prev',tracker,'test_enemy',rowRng),2);assert.equal(b._h3_resolveStatefulRow(8,tracker,'test_enemy',rowRng),0);assert.equal(rowRng.n,1);
+});

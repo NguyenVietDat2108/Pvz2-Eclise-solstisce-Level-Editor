@@ -1,12 +1,78 @@
-/** libSnowie 0x827d0 replaces PVZ2 0x1274888.
- * 0x9f594 map node key is std::string at +0x20, value at +0x38.
- * ExtraPlantProps IsVisible offset 0x63, hence node +0x9b.
- * CountsToPlantLoss +0x61 is independently read at node +0x99 (0x825fc).
- */
+import { plantConditionTracker } from "./PlantConditionTracker.mjs";
+import { getPlantTierProps } from "../core/UpdateCaches.mjs";
+
+function nativePlantRemovedOrRelocating(p) {
+ return !p||p.hp<=0||p.removed||p.isDead||p._relocation||p.relocating||p._boulderBouncing;
+}
+function nativePlantPF(p) {return !!(p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0);}
+/** libSnowie 0x827d0 replaces PVZ2 0x1274888. The Plant+0x1e0
+ * cache byte1 is the exact tracker suspended mask (0x129bff4),
+ * not a generic invulnerable flag or PF. ExtraPlantProps IsVisible
+ * node+0x9b then overrides framework v61. */
 export function canNativePlantBeDamagedByZombie(board,p) {
-  if(!p||p.hp<=0||p.removed||p.isDead||p._relocation||p.relocating||p._boulderBouncing||
-    p.invulnerable||p._invulnerable||p.pfInvulnerable||p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0)return false;
-  if(p.extraProps) return p.extraProps.IsVisible??p.extraProps.isVisible??true;
-  const fw=p.m_framework||p.framework;
-  return typeof fw?.canBeDamagedByZombies==="function"?Boolean(fw.canBeDamagedByZombies(board)):true;
+ if(nativePlantRemovedOrRelocating(p)||plantConditionTracker(board,p)?.suspended)return false;
+ if(p.extraProps)return p.extraProps.IsVisible??p.extraProps.isVisible??true;
+ const fw=p.m_framework||p.framework;
+ return typeof fw?.canBeDamagedByZombies==="function"?Boolean(fw.canBeDamagedByZombies(board)):!p.invulnerable;
+}
+// Stock 0x1274910 (ranged/encasement eligibility) does NOT call
+// Snowie's 0x827d0 IsVisible override; it directly calls framework
+// v87, checks PF, then the suspended mask, v61, and v63.
+export function nativePlantAbilityEligible(board,p){
+ if(nativePlantRemovedOrRelocating(p)||nativePlantPF(p))return false;
+ const fw=p.m_framework||p.framework;
+ if(fw?.isPlantUntargetableLow?.(board)||plantConditionTracker(board,p)?.suspended)return false;
+ if(typeof fw?.canBeDamagedByZombies==="function"?!fw.canBeDamagedByZombies(board):p.invulnerable)return false;
+ return typeof fw?.canPlantSwallowZombie==="function"?Boolean(fw.canPlantSwallowZombie(board)):true;
+}
+// GridItemLilyPad is a grid actor, never a native weak member.
+export function nativePlantIsLilyPad(board,p){
+ const chain=board?._h4_getPlantMeta?.(p)?.frameworkChain??p?.frameworkChain??[];
+ return String(p?.id??"").toLowerCase()==="lilypad"||chain.includes("PlantLilyPad");
+}
+export function nativeLivePlantAbilityMembers(board,col,row){
+ return (board?.plants??[]).filter(p=>p&&p.hp>0&&!p.removed&&p.col===col&&p.row===row&&!nativePlantIsLilyPad(board,p));
+}
+export function nativeCellAbilityEligible(board,col,row){
+ const members=nativeLivePlantAbilityMembers(board,col,row);
+ return members.length>0&&members.every(q=>nativePlantAbilityEligible(board,q));
+}
+// Plant+0x129 means that group v41 may skip this non-collidable
+// member. Trace producers: Stunion fired 0xe78b1c, GhostPepper fade
+// 0xedc32c/edc51c/edd954/edd9b8, FishHook group latch 0xd5310c
+// ->0x13392c4 and release 0xd53b64.
+export function nativePlantCollisionPassThrough(p){
+ return Boolean(p?.m_isHooked||p?._isHookedByFisherman||
+   p?._stunionFired||((p?.frameworkChain??[]).includes("PlantGhostPepper")&&p.m_framework?.m_state===16));
+}
+// Plant v41 0x1274a44 checks only PF/relocation/dead, frost6/20,
+// pass-through, then framework v60. This is distinct from v61 and v87.
+export function nativePlantProjectileEligible(board,p){
+ if(nativePlantRemovedOrRelocating(p)||nativePlantPF(p)||nativePlantCollisionPassThrough(p))return false;
+ const t=plantConditionTracker(board,p);if(t?.has(6)||t?.has(20))return false;
+ const fw=p.m_framework||p.framework;
+ return typeof fw?.canBeTargetedByZombieEat==="function"?Boolean(fw.canBeTargetedByZombieEat(board)):!p.invulnerable;
+}
+// Plant v45 0x1279878 dispatches framework v80; stock 0x7c9f74
+// reads PropertySheet.Height +0x108 (default normal=2). Four dynamic
+// v80 overrides are Cactus/CeleryStalker/ChardGuard/Springbean. Plant
+// v21 0x1279690 reads exact bit table [16,32,64,128] at 0x1c2c240.
+const HEIGHT=Object.freeze({ground:0,low:1,normal:2,tall:3});
+const DYNAMIC=new Set(["PlantCactus","PlantCeleryStalker","PlantChardGuard","PlantSpringbean"]);
+export function nativePlantHeightEnum(board,p){
+ const fw=p?.m_framework||p?.framework;
+ const chain=p?.frameworkChain??[];
+ let value;
+ if(chain.some(c=>DYNAMIC.has(c))&&typeof fw?.getFrameworkHeight==="function")value=fw.getFrameworkHeight(board);
+ if(value===undefined){
+  const props=board?._h4_getPlantTierProps?.(p)??(board?.catalog?getPlantTierProps(board,p):null);
+  value=props?.Height??p?.obb?.props?.objdata?.Height??p?.props?.Height??p?.Height??"normal";
+ }
+ if(typeof value==="string")return HEIGHT[value]??2;
+ return Number.isInteger(value)&&value>=0&&value<=3?value:2;
+}
+export function nativePlantMatchesCollisionMask(board,p,mask){
+ if(!mask)return true;
+ const height=nativePlantHeightEnum(board,p);
+ return Boolean([mask.allowGroundPlants,mask.allowLowPlants,mask.allowNormalPlants,mask.allowTallPlants][height]);
 }

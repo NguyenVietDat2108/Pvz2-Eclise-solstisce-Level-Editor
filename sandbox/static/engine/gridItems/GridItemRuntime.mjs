@@ -325,8 +325,9 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemSpeakerProps", "GridItemBreakableTargetProps");
     Reg.defineVirtualMethods("GridItemSpeakerZomboss", "GridItemSpeaker", {
       onSpawned(board) {
+        // Native v61 d9c214 delegates to base initialization state0;
+        // v29 transitions to idle2 only after its one-second rise.
         if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
-        if (typeof this.playSpeakerStateAnimation === "function") this.playSpeakerStateAnimation(2, board);
       },
     });
     Reg.ensureRegisteredClass("GridItemSpeakerZombossProps", "GridItemSpeakerProps");

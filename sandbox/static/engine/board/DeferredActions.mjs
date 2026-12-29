@@ -17,7 +17,11 @@ export function stepDeferredActions(board, dt) {
   for (let i = board.pendingAmbushActions.length - 1; i >= 0; i--) {
     if (board.outcome) break;
     const action = board.pendingAmbushActions[i];
-    action.rem -= dt;
+    // Native subsystems such as StickybombBomb fcc0a4 compare a stored
+    // absolute float deadline with current board clock. This prevents a
+    // same-frame chain update from deducting dt a second time.
+    if(Number.isFinite(action.nativeDeadline))action.rem=Math.fround(action.nativeDeadline)-Math.fround(board.time);
+    else action.rem -= dt;
     action.elapsed = (action.elapsed || 0) + dt;
     if (!(action.rem <= 0) || (action.strictDeadline && action.rem === 0)) continue;
     board.pendingAmbushActions.splice(i, 1);

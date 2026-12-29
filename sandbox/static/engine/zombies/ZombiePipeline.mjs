@@ -1,3 +1,4 @@
+import { advanceNativeLostCityFall } from "./NativeLostCityFall.mjs";
 import { advanceNativeCannonToss,removeNativeCannonTossCondition } from "./NativeCannonToss.mjs";
 import { stepNativeCritterStreams } from "./NativeCritterStreams.mjs";
 import { fireNativeBallista } from "./NativeBallista.mjs";
@@ -21,7 +22,7 @@ import { beginBrainsLoss } from "../board/BoardOutcome.mjs";
 import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects, placeSurfboard, shatterSurfboardAt, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
-import { isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { applyNativeRomanNet, isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
 import { cppBeginBleedingOut, cppBeginDieClip, cppBeginPlantify, cppStepBleedingOut } from "./ZombieCppDeathBridge.mjs";
@@ -424,6 +425,7 @@ export function stepZombies(sim, dt, ch, caches) {
       sim.zombies.splice(i, 1);
       continue;
     }
+    if(z._nativeLostCityFall)advanceNativeLostCityFall(z,dt);
     if (z.hp > 0 && !z.bleedingOut && typeof sim._w5c_runZombieAnimEvents === "function" && sim._w5c_runZombieAnimEvents(z, dt)) continue;
     const zm = getZombieMeta(sim, z);
     const zChain = (zm && zm.classChain) || [];
@@ -1182,7 +1184,7 @@ export function stepZombies(sim, dt, ch, caches) {
       const dieKey = (rigApi && typeof rigApi.selectZombieDieClip === "function")
         ? rigApi.selectZombieDieClip(sim, z, pam)
         : ((rigApi && pam && rigApi.firstExistingClip && rigApi.firstExistingClip(pam, ["die", "death"])) || "die");
-      const dieDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, dieKey, 1.833) : 1.833;
+      const dieDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, dieKey, 1.833, pam.drawCallLayout?.[12]==="object"?{oneShot:true}:null) : 1.833;
       // C++ core (?engine=cpp): a zombie in the die state runs its first update here (vfunc_133 -> vfunc_197: loot,
       // conditions, ZombieAnimRig::vfunc_37 clip, SoundOnDeath); the electrocute, ash, mowed and plantify states keep
       // their own handlers. The entry keeps drawing the clip the old runtime selected per class.
@@ -3408,16 +3410,9 @@ export function stepZombies(sim, dt, ch, caches) {
           } else {
             z._romanNetThrown = true;
             const impCol = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
-            const netSec = clamp(Number(zProps.NetSuspendSeconds ?? 10.0), 1.0, 15.0);
-            const cellP = sim.plants.filter((p) => p && p.hp > 0 && p.col === impCol && p.row === z.row && !p.isPad && !p.invulnerable && !p.isMint);
-            if (cellP.length) {
-              sim._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
-              for (let ni = 0; ni < cellP.length; ni++) {
-                cellP[ni].stunTimer = Math.max(cellP[ni].stunTimer || 0, netSec);
-                cellP[ni]._romanNetRem = Math.max(cellP[ni]._romanNetRem || 0, netSec);
-                cellP[ni]._romanNetElapsed = 0;
-              }
-            }
+            const netSec = Math.trunc(Number(zProps.NetSuspendSeconds ?? 10));
+            if(applyNativeRomanNet(sim,impCol,z.row,netSec))
+              sim._getPam?.("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
           }
         } else if (pwa.kind === "zcorp_imp_smash") {
           // ZombieZCorpImp::vfunc_170 (0xbe95ec): PlaySample("Play_Zombie_ZCorp_Garg_Attack") at f39 = 1.30s re-queries AttackRect target and deals SmashDamage (750) * dmgScale

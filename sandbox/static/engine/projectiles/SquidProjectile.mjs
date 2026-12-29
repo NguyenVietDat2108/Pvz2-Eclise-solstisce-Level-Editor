@@ -6,7 +6,7 @@
  * Bound Solstice Entities: SquidDefault
  */
 import { Projectile } from "./Projectile.mjs";
-import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
+import { PlantGroup, isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
 
 export class SquidProjectile extends Projectile {
@@ -40,9 +40,7 @@ export function wrapPlantWithSquid(board, plant, gridId) {
 // (targetable: not a mint or other refusing type, not hidden, damageable - a tangle kelp dragging a zombie under is not).
 // A lily pad is a grid item in the engine, not part of the group.
 function canSquidTake(board, plant) {
-  return board.plants.every((q) => !q || !(q.hp > 0) || q.col !== plant.col || q.row !== plant.row || isLilyPadPlant(board, q) ||
-    (!(q.m_framework && typeof q.m_framework.isPlantUntargetableLow === "function" && q.m_framework.isPlantUntargetableLow(board)) &&
-      (typeof board._isPlantTargetable !== "function" || board._isPlantTargetable(q, true))));
+  return Boolean(PlantGroup.atCell(board,plant.col,plant.row)?.canBeSelectedByZombieAbility());
 }
 
 // the plant a squid can take on a tile: not a lily pad, and none already wrapped there

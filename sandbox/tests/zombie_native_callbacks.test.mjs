@@ -53,6 +53,7 @@ const ZOMBIES = {
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_beach_boss":["ZombieZombossMech_Beach","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
+  "native_eighties_boss":["ZombieZombossMech_Eighties","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_lostcity_boss":["ZombieZombossMech_LostCity","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
 };
 function record(id, chain) {
@@ -69,9 +70,9 @@ function record(id, chain) {
   return { id, typeName:id, zombieClass:cls, propsClass:cls+"Props", classChain:chain, animRigClass:"ZombieAnimRig",
     hp:props.Hitpoints, speed:props.Speed, actions:id==="native_wizard"?[{id:"native_wizard_zap"}]:[], obb:{type:{objdata:{TypeName:id,ZombieClass:cls}},props:{objdata:props}} };
 }
-function boardFor(cpp) {
+function boardFor(cpp,extra={}) {
   globalThis.PvZ2Apk.cppCoresOn = cpp;
-  const board = new Board(element(), {zombies:Object.entries(ZOMBIES).map(([id,chain])=>record(id,chain)), classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:false}}, zombieActions:[{id:"native_jump",objclass:"ZombossJumpActionDefinition",obb:{objdata:{JumpHeight:200,JumpHangTime:2,JumpAnimRateModifier:2}}},{id:"native_wizard_zap",objclass:"ZombieDarkWizardZapActionDefinition",obb:{objdata:{TimeBeforeFirst:{Min:7.5,Max:8.5},TimeBetween:{Min:12,Max:13}}}}]});
+  const board = new Board(element(), {...extra,zombies:Object.entries(ZOMBIES).map(([id,chain])=>record(id,chain)), classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:false}}, zombieActions:[{id:"native_jump",objclass:"ZombossJumpActionDefinition",obb:{objdata:{JumpHeight:200,JumpHangTime:2,JumpAnimRateModifier:2}}},{id:"native_wizard_zap",objclass:"ZombieDarkWizardZapActionDefinition",obb:{objdata:{TimeBeforeFirst:{Min:7.5,Max:8.5},TimeBetween:{Min:12,Max:13}}}}]});
   board.mode="battle"; board.battlePhase="playing"; board.godSandbox=false; board.mowers.length=0;
   board._playSfx=noop; board._getPam=()=>null;
   board.runtimeWaves=[{actions:[]},{actions:[]}]; board.currentWaveIdx=-1; board.waveCountdown=100;
@@ -839,4 +840,82 @@ for (const cpp of [false,true]) test((cpp?"cpp":"default")+": LostCity sandbag s
   const pr=b.projectiles[0];assert.equal(pr.ownerZombie,z);assert.equal(pr.ownerPlant,null);assert.equal(pr.targetCol,7);assert.equal(pr.targetRow,3);assert.ok(Math.abs(pr.zHeight-100*globalThis.PvZ2ApkShared.CELL_H/76)<1e-5);
   b._h3_stepZombieActions(z,2);assert.equal(h.cppIsDone(),true);assert.equal(b.projectiles.length,1);assert.equal(z._b06ActiveHandler,null);assert.equal(z.m_zombossState,21);
   b.gridItems=[];b.plants=[];assert.equal(b._r4_executeSingleActionState(z,{def}),true);assert.equal(draws,1);assert.equal(z._b06ActiveHandler.cppIsDone(),true);
+});
+
+const {nativeDropZombieBudget,advanceNativeLostCityFall}=await import("../static/engine/zombieActions/ZombossDropZombieActionHandler.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": LostCity zombie drop uses native budget, separate RNG, staged loop, row retry and PF cadence",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_lostcity_boss",2,xAt(6));
+ z.m_zombossState=z.m_cppState=21;
+ z.hp=z.m_stageHp=500;z.maxHp=z.m_stageMaxHp=1000;
+ const fields={ValidSpawningRegion:{mX:6,mY:1,mWidth:1,mHeight:1},MovementCurveType:"ease_in_out",MovementSpeed:120,
+    SpawnZombieWavePointRange:{Min:100,Max:300},SpawnZombieTypes:["RTID(getter_basic@ZombieTypes)"],SpawnWavesBetweenPlantFood:{Min:1,Max:1},
+    SpawnCooldownTime:.5, ZombieDropSpeed:150, NumberOfRowsToSpawnDown:2};
+ const def={objclass:"ZombossDropZombieActionDefinition",getField:k=>fields[k]};
+ const resolve=b._h3_resolveZombieSpec.bind(b);
+ b._h3_resolveZombieSpec=(id,...rest)=>{const spec=resolve(id,...rest);if(spec?.id==="getter_basic"){const get=spec.getProp;spec.getProp=k=>({WavePointCost:100,Weight:100,CanSpawnPlantFood:true})[k]??get(k);}return spec;};
+ b.hooks={...b.hooks,nativeZombossDropUnixSeconds:()=>12345};
+ const words=[4,2,0,0,1];let libc=0;
+ b._nativeLibcRand31=()=>{libc++;return words.shift()??1;};
+ b._nativeRandomUint32=()=>0;
+ assert.equal(nativeDropZombieBudget(z,def),200);
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ const h=z._b06ActiveHandler;assert.equal(libc,2);assert.equal(h.queue.length,2);assert.equal(b.zombies.length,1);
+ b._h3_stepZombieActions(z,h.moveDuration/2);assert.equal(h.m_phase,1);
+ b._h3_stepZombieActions(z,h.moveDuration/2);assert.equal(h.m_phase,2);assert.equal(z.row,1);
+ b._h3_stepZombieActions(z,2.4);assert.equal(h.m_phase,3);assert.equal(b.zombies.length,1);
+ b._h3_stepZombieActions(z,.01);assert.equal(b.zombies.length,2);assert.equal(libc,3);
+ const first=b.zombies[1];assert.equal(first.row,1);assert.ok(Math.abs(b._screenToBoardX(first.x)-600)<1e-4);
+ assert.equal(first.hasPf,true);assert.equal(first.zHeightBoard,76);
+ const fall=first._nativeLostCityFall;assert.ok(Math.abs(fall.duration-76/150)<1e-6);
+ advanceNativeLostCityFall(first,fall.duration/2);assert.equal(first.zHeightBoard,57);
+ advanceNativeLostCityFall(first,fall.duration/2);assert.equal(first.zHeightBoard,0);assert.equal(first._nativeLostCityFall,null);
+ b._h3_stepZombieActions(z,.49);assert.equal(b.zombies.length,2);
+ b._h3_stepZombieActions(z,.01);assert.equal(b.zombies.length,3);assert.equal(libc,5);
+ const second=b.zombies[2];assert.equal(second.row,2);assert.equal(second.hasPf,false);assert.equal(second.zHeightBoard,152);
+ b._h3_stepZombieActions(z,.6);assert.equal(h.m_phase,4);
+ b._h3_stepZombieActions(z,1.5);assert.equal(z._b06ActiveHandler,null);assert.equal(z.m_zombossState,21);
+ assert.equal(z._nativeLostCityDropWave,1);assert.equal(z._nativeLostCityNextPfWave,1);
+});
+
+const {pickNativeSpeakerDropCell}=await import("../static/engine/zombieActions/ZombossEightiesDropSpeakerActionHandler.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Eighties DropSpeaker selects weighted native pool, waits absolute deadline, hits plant group on frame8",()=>{
+ const gridClass=["GridItemSpeaker","GridItemBreakableTarget","GridItemAnimation","GridItem","BoardEntity"];
+ const spec={id:"speaker",gridClass:gridClass[0],classChain:gridClass,hp:100,propsClass:"GridItemSpeakerProps",obb:{type:{objdata:{TypeName:"speaker",GridItemClass:gridClass[0]}},props:{objdata:{Hitpoints:100,PopAnim:"POPANIM_EFFECTS_80S_SPEAKER"}}}};
+ const b=boardFor(cpp,{gridItems:[spec]}),z=b.spawnZombie("native_eighties_boss",2,xAt(6));
+ z.m_zombossState=z.m_cppState=21;
+ const fields={FireMinColumn:3,FireMaxColumn:3,FireTargetEmptyWithNoDmgWeight:1,FireTargetEmptyWithDmgWeight:2,FireTargetPlantWeight:3,DropDelay:2};
+ const def={objclass:"ZombossEightiesDropSpeakerActionDefinition",getField:k=>fields[k]};
+ b.plants=[{id:"plant_here",col:3,row:2,hp:100,pfTimer:10},{id:"plant_near",col:2,row:1,hp:100}];
+ let words=[1];b._nativeRandomUint32=()=>words.shift()??0;
+ assert.deepEqual(pickNativeSpeakerDropCell(b,def),{col:3,row:1},"category1 selects empty target with preceding plant");
+ words=[3];assert.deepEqual(pickNativeSpeakerDropCell(b,def),{col:3,row:2});
+ words=[3];b.time=10;assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ const h=z._b06ActiveHandler;assert.equal(h.target.row,2);assert.equal(b.gridItems.length,0);
+ b.time=11.99;b._h3_stepZombieActions(z,5);assert.equal(b.gridItems.length,0,"deadline uses TimeMgr rather than action speed");
+ b.time=12;b._h3_stepZombieActions(z,.01);assert.equal(b.gridItems.length,1);
+ const g=b.gridItems[0];assert.equal(g.id,"speaker");assert.equal(g.m_speakerState,1);assert.equal(b.plants.length,2);
+ g.updateObject(b,.25);assert.equal(b.plants.length,2);g.updateObject(b,.02);
+ assert.equal(b.plants.some(p=>p.id==="plant_here"),false);assert.equal(b.plants[0].id,"plant_near");
+ assert.equal(b._nativePlantRemovalEvents.at(-1).flags,2**36);
+ g.updateObject(b,.43);assert.equal(g.m_speakerState,2);assert.equal(z.m_zombossState,21);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Eighties FireSpeakerRay queues exactly one selected row or creates missing speaker",()=>{
+ const make=(id,cls)=>({id,gridClass:cls,classChain:[cls,"GridItemSpeaker","GridItemBreakableTarget","GridItemAnimation","GridItem","BoardEntity"],hp:100,propsClass:cls+"Props",obb:{type:{objdata:{TypeName:id,GridItemClass:cls}},props:{objdata:{Hitpoints:100,PopAnim:"POPANIM_EFFECTS_80S_SPEAKER"}}}});
+ const b=boardFor(cpp,{gridItems:[make("speaker_zomboss","GridItemSpeakerZomboss")]});
+ const z=b.spawnZombie("native_eighties_boss",2,xAt(6));z.m_zombossState=z.m_cppState=21;
+ const a=b.spawnGridItem("speaker_zomboss",6,1),c=b.spawnGridItem("speaker_zomboss",6,2);
+ const def={objclass:"ZombossEightiesFireSpeakerRayActionDefinition",getField:k=>k==="ClearDelay"?2:undefined};
+ // Existing speaker is queued, not started during action; other lanes untouched.
+ b._nativeRandomUint32=()=>2;assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+ assert.equal(c.m_pendingPostDropBlast,true);assert.ok(!a.m_pendingPostDropBlast);assert.equal(b.gridItems.length,2);
+ c.playSpeakerStateAnimation(2,b);b._updateGridItems(.01);assert.equal(c.m_speakerState,5);assert.equal(c.m_pendingPostDropBlast,false);
+ // Missing speaker causes native Plant::Die(flags1) at selected cell and
+ // creates a new state0 speaker awaiting the queued flash.
+ b.plants=[{id:"p",col:6,row:3,hp:100,pfTimer:10}];b._nativeRandomUint32=()=>3;
+ assert.equal(b._r4_executeSingleActionState(z,{def}),true);assert.equal(b.gridItems.length,3);
+ const n=b.gridItems.at(-1);assert.equal(n.row,3);assert.equal(n.m_pendingPostDropBlast,true);
+ assert.equal(b.plants.length,0);assert.equal(b._nativePlantRemovalEvents.at(-1).flags,1);
+ assert.equal(n.m_speakerState,0);b._updateGridItems(1);assert.equal(n.m_speakerState,2);
+ b._updateGridItems(.01);assert.equal(n.m_speakerState,5);assert.equal(n.m_pendingPostDropBlast,false);
 });

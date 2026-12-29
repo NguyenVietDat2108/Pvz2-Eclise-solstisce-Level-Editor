@@ -173,17 +173,7 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
       this._cppEgyptInited = true;
       this.m_egyptRocketImpactCount = 0;
       this.m_egyptBonesLaunched = 0;
-
-      // Enter ZombossIntro (state 20, 0xadf320): invincible during "intro" clip (78 frames, 2.600s @ 0x144a694).
-      this.m_cppState = 20;
-      this.m_cppStateTime = 0;
-      this.invincible = true;
-      this.cppPlayAnim("intro", "once", () => {
-        this.invincible = false;
-        this.cppStopAnim();
-        this.m_cppState = typeof this.enterStateZombossIdle === "function" ? 21 : ZOMBIE_STATE.WALK;
-        this.m_cppStateTime = 0;
-      });
+      // State 20 (ZombossIntro, 0xadf320) is NativeZombossIntroRunner's, on both engines
     }
 
     if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless) {

@@ -15,7 +15,12 @@ const ZMASZS_TACKLING = 17;
 const ZMASZS_PUNT_THE_IMP = 18;
 
 // PopAnim cycle frame ratio in POPANIM_ZOMBIE_ZOMBIE_BIGHEAD_ALLSTAR: walk (90f @ 30fps) / run (20f @ 30fps) = 4.5
-const WALK_TO_RUN_CYCLE_RATIO = 90.0 / 20.0;
+// Its own PAM decides: ZOMBIE_MODERN_ALLSTAR walks in 90 frames and runs in 20, the _IZ rig differs slightly
+function walkToRunCycleRatio(z) {
+  const pam = z.cppPam?.(), api = globalThis.SolsticeAnimRig;
+  const seconds = (clip, fallback) => (pam && api?.getClipDuration ? Number(api.getClipDuration(pam, clip, fallback)) : 0) || fallback;
+  return seconds("walk", 3) / seconds("run", 2 / 3);
+}
 
 function isCppEngineActive() {
   return Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
@@ -261,7 +266,7 @@ export class ZombieModernAllStar extends Zombie {
     // ZOMBIEPROPERTIES.json ZombieModernAllStarDefault Speed = 0.16, RunningSpeedScale = 0.5 (sub_c484c0 @ 0xc484c0)
     const baseSpeedCells = Number(this.speed ?? props.Speed ?? 0.16);
     const runMult = st === ZMASZS_RUNNING
-      ? WALK_TO_RUN_CYCLE_RATIO * Number(this.m_speedScale ?? props.RunningSpeedScale ?? 0.5)
+      ? walkToRunCycleRatio(this) * Number(this.m_speedScale ?? props.RunningSpeedScale ?? 0.5)
       : 1.0;
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || { LAWN_X: 457.0, CELL_W: 84, PAM_SCALE: 0.5 };
     const pxPerSec = baseSpeedCells * L.CELL_W * swimMod * runMult;

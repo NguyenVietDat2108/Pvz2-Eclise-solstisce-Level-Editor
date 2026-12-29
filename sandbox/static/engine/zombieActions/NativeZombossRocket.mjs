@@ -285,15 +285,27 @@ export function spawnNativeOrbitalFlame(board,col,row,seconds){
 // The other two flames open with the impact effect and lay the scorched tile .4 s later ("animation", then the
 // "animation2" loop): Dark Zomboss's GridSquareCoveringFlame (0x11d8dd8, POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL, 5000 a
 // second) and Dino Zomboss's GridSquareLaser (0x81b4d8, POPANIM_EFFECTS_ZOMBOSS_DINO_LASERSQUARE, slot 54 = no damage).
-export function spawnNativeBossFlame(board,col,row,seconds,kind){
+export function spawnNativeBossFlame(board,col,row,seconds,kind,owner=null){
  const laser=kind==="laser";
- cellEffect(board,laser?"POPANIM_EFFECTS_ZOMBOSS_DINO_LASERSQUARE":"POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL","impact",col,row,412000+row);
- const flame={col,row,remaining:Math.fround(seconds),visual:null,scorchIn:.4,dps:laser?0:5000};
+ const impact=cellEffect(board,laser?"POPANIM_EFFECTS_ZOMBOSS_DINO_LASERSQUARE":"POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL","impact",col,row,412000+row);
+ const flame={col,row,remaining:Math.fround(seconds),visual:null,scorchIn:.4,dps:laser?0:5000,impact,owner};
  (board._nativeOrbitalFlames??=[]).push(flame);
  return flame;
 }
-// UNVERIFIED: 0x11d8dd8 also offers the flame's damage to zombies in the cell when their slot 57 allows it; which
-// zombies do was not established, so only plants burn here.
+// 0x11d8dd8 collects entity kind 32 (PlantGroup slot 46) and, while the impact effect +0x98 is still alive, kind 2 too
+// (Zombie slot 46): every zombie in the cell but the owner burns, unless it is already dying (slot 57 = !0xc3e204, which
+// _damageZombie tests itself).
+function burnZombies(board,f,dt){
+ if(!f.impact||!board.splats?.includes(f.impact))return;
+ for(const z of [...(board.zombies??[])]){
+  if(z===f.owner||!(z.hp>0))continue;
+  const pt=zombieGroundPoint(board,z),{mX:w,mY:h}=nativeExtents(z);
+  const col=Math.floor((pt.x-200)/64),bottom=Math.floor((pt.y-160)/76);
+  if(f.col>=col&&f.col<col+w&&f.row<=bottom&&f.row>bottom-h)
+   board._damageZombie(z,Math.fround(f.dps*Math.fround(dt)),false,[],false,{damageFlags:0x100a00});
+ }
+}
+const nativeExtents=z=>z.isZombossMech?{mX:Number(props(z).GridExtents?.mX??z.zombossColSpan??3),mY:Number(props(z).GridExtents?.mY??z.zombossRowSpan??2)}:{mX:1,mY:1};
 export function stepNativeOrbitalFlames(board,dt){
  for(let i=(board._nativeOrbitalFlames?.length??0)-1;i>=0;i--){
   const f=board._nativeOrbitalFlames[i];
@@ -302,6 +314,7 @@ export function stepNativeOrbitalFlames(board,dt){
   // 11d99a0 -> rodata1c2093c=5000 DPS; 11d8eb4 multiplies
   // by actual board dt and 11d8edc writes flags 0x100a00.
   if(f.dps>0)PlantGroup.atCell(board,f.col,f.row)?.takeDamage({amount:Math.fround(f.dps*Math.fround(dt)),flags:0x100a00});
+  if(f.dps>0)burnZombies(board,f,dt);
   f.remaining=Math.fround(Math.fround(f.remaining)-Math.fround(dt));
   if(f.remaining<0){
    if(f.visual){f.visual.clipSeq=null;f.visual.clip="animation3";f.visual.elapsed=0;f.visual.dur=33/30;f.visual._fixedDuration=true;f.visual.loop=false;}
@@ -313,11 +326,16 @@ export function stepNativeOrbitalFlames(board,dt){
 }
 
 // FlyingFireball (0x1461e38): falls 600 units onto its cell in 2 s with curve 2, clip "fall".
-// UNVERIFIED: its ground shadow (alpha curve 4 over 2/3 s) is not drawn.
+// Slot 28 (0x1462730) draws IMAGE_PLANTSHADOW on the ground under it; the "shadow" curve (0x14623ec..0x146240c) takes its
+// alpha from 0 to 1 over a third of the fall with curve 4.
+export const nativeBossFireballShadows=board=>(board._nativeBossFireballs??[]).map(f=>({
+ x:board._boardToScreenX(232+64*f.col),y:board._boardToScreenY(198+76*f.row),
+ alpha:evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,Math.min(1,f.elapsed/(FIREBALL_FALL_SECONDS/3))),
+}));
 const FIREBALL_FALL_SECONDS=2,FIREBALL_HEIGHT=600;
 const fireballY=(board,f)=>board._boardToScreenY(198+76*f.row-FIREBALL_HEIGHT*(1-evalEasingCurve(EASING_CURVE.EASE_IN,Math.min(1,f.elapsed/FIREBALL_FALL_SECONDS))));
-export function launchNativeBossFireball(board,{col,row,dragon,seconds}){
- const f={col,row,dragon,seconds,elapsed:0};
+export function launchNativeBossFireball(board,{col,row,dragon,seconds,owner=null}){
+ const f={col,row,dragon,seconds,owner,elapsed:0};
  f.visual=cellEffect(board,"POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL","fall",col,row,412000+row,{_fixedDuration:true,dur:Infinity,loop:true,y:fireballY(board,f)});
  (board._nativeBossFireballs??=[]).push(f);
  return f;
@@ -329,7 +347,7 @@ function stepNativeBossFireball(board,f,dt){
  removeEffect(board,f.visual);
  // 0x1462d1c: a protected plant in the cell (0x1338604) swallows the whole impact, dragon included
  if(plantsAt(board,f.col,f.row).some(p=>p.invulnerable||p.m_framework?.isPlantUntargetableLow?.()))return true;
- spawnNativeBossFlame(board,f.col,f.row,f.seconds,"dark");
+ spawnNativeBossFlame(board,f.col,f.row,f.seconds,"dark",f.owner);
  // 0x1462d1c..: the flagged balls carry "dark_imp_dragon" (0x5a3bf8)
  if(f.dragon)board.spawnZombie("dark_imp_dragon",f.row,board._boardToScreenX(232+64*f.col),false);
  return true;

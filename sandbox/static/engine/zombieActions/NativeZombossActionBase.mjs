@@ -268,6 +268,49 @@ export class NativeZombossStunRunner extends ZombossClipActionHandler {
 }
 
 /**
+ * State 20, ZombossIntro (ZombieZombossMech::vfunc_235, 0xadf320): the "intro" clip once, then idle (onIntroAnimDone,
+ * 0xb5d1fc). For the bosses whose class file does not run this state itself.
+ */
+export class NativeZombossIntroRunner extends ZombossClipActionHandler {
+  constructor() {
+    super(null, "ZombossIntro");
+  }
+
+  startAction(board, zombie) {
+    if (!this.attach(board, zombie)) return false;
+    this.wasInvincible = Boolean(zombie.invincible);
+    zombie.m_zombossState = 20;
+    zombie.m_cppState = 20;
+    zombie.invincible = true;
+    this.play("intro", false, () => this.cppFinish());
+    this.setRate(1); // no stage has been entered yet
+    return true;
+  }
+
+  cleanup() {
+    const z = this.m_zombie;
+    if (!z) return;
+    z.invincible = this.wasInvincible;
+    if (z.m_zombossState === 20) z.m_zombossState = 21;
+    if (z.m_cppState === 20) z.m_cppState = 21;
+  }
+}
+
+/** First step of a boss: true when the intro was started here. */
+export function startNativeZombossIntro(board, z) {
+  if (!z.isZombossMech || z._zombossIntroChecked) return false;
+  z._zombossIntroChecked = true;
+  if (z.m_zombossState != null || z.m_cppState != null || z._cppMechSpawned) return false;
+  // Under ?engine=cpp Beach runs the base state machine, which plays its own state 20 (enterStateZombossIntro)
+  if (globalThis.PvZ2Apk?.cppCoresOn && z.classChain?.includes("ZombieZombossMech_Beach")) return false;
+  if (!globalThis.SolsticeAnimRig?.hasClip?.(z.cppPam?.(), "intro")) return false;
+  const runner = new NativeZombossIntroRunner();
+  if (!runner.startAction(board, z)) return false;
+  z._b06ActiveHandler = runner;
+  return true;
+}
+
+/**
  * ZombieZombossMech::vfunc_230 (0xb5d954): the boss slides back StunStaggerBackMovement (stage +0x40) over
  * StunStaggerBackTime (+0x44) with curve 3, but never so far that half its columns pass the lawn's right edge (776).
  */

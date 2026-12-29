@@ -352,7 +352,8 @@ export class ZombieCakeTank extends ZombieGeneralBase {
   }
 
   cppUsesDedicatedCakeActions() {
-    return String(this.id || "").toLowerCase() === "caketank";
+    // ZombieWithActions states 16 / 17 (0x107b0e4) run the same handlers for every actor of this class
+    return true;
   }
 
   // Resolve all phase Actions for this ZombieCakeTank via Board._h3_resolveActionDef (0xb6f0b0)
@@ -592,7 +593,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
         const b = z.m_board;
         // ZombieDropActionHandler::vfunc_16 (0xa71ac8): AwardDrop, e.g. the next phase of the boss
         const award = norm.def && typeof norm.def.getField === "function" ? norm.def.getField("AwardDrop") : f.AwardDrop;
-        if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && award && b && typeof b._r4_executeDropProps === "function") {
+        if (award && b && typeof b._r4_executeDropProps === "function") {
           const dropDef = b._h3_resolveActionDef(award);
           if (dropDef) b._r4_executeDropProps(z, dropDef);
         }
@@ -823,7 +824,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
         break;
       }
       if (st === 18) {
-        if (!isCppMode && this.cppUsesDedicatedCakeActions() && this.cppCakePhaseId() === 6) {
+        if (!isCppMode && String(this.id || "").toLowerCase() === "caketank" && this.cppCakePhaseId() === 6) {
           return this.cppEnterDefaultCakeDying(b, "die");
         }
         let queued = false;
@@ -833,7 +834,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
         } else {
           queued = Boolean(this.cppStepCakePhasePicker(b));
         }
-        if (!isCppMode && this.cppUsesDedicatedCakeActions() && this.cppCakePhaseId() === 6) {
+        if (!isCppMode && String(this.id || "").toLowerCase() === "caketank" && this.cppCakePhaseId() === 6) {
           return this.cppEnterDefaultCakeDying(b, "die");
         }
         if (queued && this.cppState() === 16) continue;

@@ -258,16 +258,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
       this.u8_511 = 0;
       this.m_dinoRetreatWalkCount = 0;
       this.m_dinoRocketImpactCount = 0;
-      // Enter ZombossIntro (state 20, 0xadf320): invincible during "intro" clip (233 frames, 7.767s).
-      this.m_cppState = 20;
-      this.m_cppStateTime = 0;
-      this.invincible = true;
-      this.cppPlayAnim("intro", "once", () => {
-        this.invincible = false;
-        this.cppStopAnim();
-        this.m_cppState = typeof this.enterStateZombossIdle === "function" ? 21 : ZOMBIE_STATE.WALK;
-        this.m_cppStateTime = 0;
-      });
+      // State 20 (ZombossIntro, 0xadf320) is NativeZombossIntroRunner's, on both engines
     }
 
     // Apply binary render order (slot 44 @ 0xb13c5c -> 457000).

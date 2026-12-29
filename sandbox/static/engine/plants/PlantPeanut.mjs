@@ -104,15 +104,7 @@ export class PlantPeanut extends PlantPeashooter {
     const twoHeads = dmgStg < 2;
     p.peanutDamageStage = dmgStg;
     p.peanutActiveHeads = twoHeads ? 2 : 1;
-    const degRates = [
-      Number(props.FirstDegradeRate || 0),
-      Number(props.SecondDegradeRate || 0),
-      Number(props.ThirdDegradeRate || 0),
-      Number(props.FourthDegradeRate || 0),
-    ];
-    const degMult = degRates[dmgStg] > 0 ? degRates[dmgStg] : (dmgStg > 1 ? 2.0 : 1.0);
-    p.fireInterval = Number(p.baseFireInterval || 0.7) * degMult;
-    return degMult;
+    return dmgStg > 1 ? 2.0 : 1.0;
   }
 
   // PlantPeanut::vfunc_41 @ 0xecb890

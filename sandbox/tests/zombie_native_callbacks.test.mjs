@@ -45,6 +45,9 @@ const ZOMBIES = {
   "native_camel_onehump": ["ZombieCamel","Zombie","BoardEntity"],
   "camel_segment": ["ZombieCamel","Zombie","BoardEntity"],
   "native_jester": ["ZombieDarkJuggler","Zombie","BoardEntity"],
+  "native_garg_mech": ["ZombieGargantuarMech","ZombieGargantuar","Zombie","BoardEntity"],
+  "native_medusa": ["ZombieRomanMedusa","ZombieIceAgeTroglobite","Zombie","BoardEntity"],
+  "native_ballista": ["ZombieRomanBallista","Zombie","BoardEntity"],
   "native_wizard":["ZombieDarkWizard","ZombieWithActions","Zombie","BoardEntity"],
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
@@ -56,6 +59,9 @@ function record(id, chain) {
   const props = { Hitpoints: 1000, Speed: 0, CanTriggerZombieWin: false, EatDPS: 100,
     AttackRect:{mX:0,mY:0,mWidth:80,mHeight:120}, HitRect:{mX:0,mY:0,mWidth:40,mHeight:100} };
   if(id==="native_speed_basic")Object.assign(props,{Speed:.16,SpeedVariance:.1});
+  if(id==="native_jester")Object.assign(props,{LaunchHeight:{Min:30,Max:30},LaunchVelocity:{x:300,y:0,z:0},LaunchAcceleration:{x:0,y:0,z:0},CatchArcDegrees:120,JuggleableProjectiles:["test_pea"],JuggleLaunchDelay:2,MaxProjectilesToJuggle:1});
+  if(id==="native_garg_mech")Object.assign(props,{EyeLaserMinDistance:65,EyeLaserMaxDistance:500,EyeLaserSweepLength:140,EyeLaserWarmUpTime:.5,EyeLaserSweepTime:1,EyeLaserTotalDamage:100});
+  if(id==="native_ballista")Object.assign(props,{VaseProjectile:"RTID(RomanTossedVase@ProjectileTypes)",VaseShotHeight:500,VaseShotTime:1,VaseDefaultGridX:3,ChanceImpFallsInWater:.5,VaseTargetLeftmostGridXOffset:-6,VaseTargetRightmostGridXOffset:-2});
   if (id === "native_camel_onehump") Object.assign(props, { SegmentCount: 2, SegmentZombieType: "getter_basic", CamelSegmentOffset: 50 });
   if(id.endsWith("_boss")) props.Stages=[{HitPoints:1000,MinColumn:6,MaxColumn:7,RetreatAction:"RTID(native_jump@ZombieActions)"}];
   return { id, typeName:id, zombieClass:cls, propsClass:cls+"Props", classChain:chain, animRigClass:"ZombieAnimRig",
@@ -682,3 +688,73 @@ test("native Dodo random span excludes max endpoint and draws even zero chance a
  z.m_nextCheckX=600;z.m_chanceToStartFlying=0;
  assert.equal(ZombieIceAgeDodo.prototype.updateStateWalk.call(z),false);assert.equal(draws,3);
 });
+
+
+const {startNativeCritterStream,stepNativeCritterStreams}=await import("../static/engine/zombies/NativeCritterStreams.mjs");
+const {fireNativeBallista,ballistaTargetBoardX}=await import("../static/engine/zombies/NativeBallista.mjs");
+const {stepProjectiles}=await import("../static/engine/projectiles/ProjectilePipeline.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native Juggler checks velocity scales, relaunches the original projectile and consumes fixed height draw",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("native_jester",2,xAt(6));
+  z.setupFromProps();
+  const pr={projAlias:"test_pea",vx:400,vy:0,velScaleX:-1,velScaleY:1,enemyShot:false,hitSet:new Set()};
+  assert.equal(z.cppCanCatch(pr),false);
+  pr.velScaleX=1;
+  const r=b._getZombieCollisionRectBoard(z),by=222+76*z.row,S=globalThis.PvZ2ApkShared;
+  Object.assign(pr,{_h4Hydrated:true,projClassName:"Projectile",x:S.LAWN_X+(r.mX+1-200)*S.BOARD_TO_PX,
+    y:S.LAWN_Y+(r.mY+1-160)*S.CELL_H/76,groundY:S.LAWN_Y+(by-160)*S.CELL_H/76,
+    zHeight:(by-r.mY-1)*S.CELL_H/76,row:z.row,dmg:20,age:0,collisionFlags:["ground_zombies"],_hasExplicitCFlags:true,collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8}});
+  b.projectiles.push(pr);const hp=z.hp;stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(z.hp,hp);assert.equal(b.projectiles.includes(pr),false);assert.equal(z.m_cppJuggled[0].proj,pr);
+  let n=0;b._nativeRandomUint32=()=>{n++;return 0;};
+  z.cppLaunch(pr);
+  assert.equal(n,1);assert.equal(b.projectiles.at(-1),pr);assert.equal(pr.ownerPlant,null);assert.equal(pr.ownerZombie,z);
+  assert.equal(pr.enemyShot,true);assert.equal(pr._nativeCollisionMask,463);assert.ok(!pr.collisionFlags.includes("low_plants"));assert.ok(pr.vx<0);
+ });
+ test(mode+": Ballista fallback draws once, target group draws none, real sheet constructor consumes 16 more",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("native_ballista",2,xAt(7));
+  const p=z.cppGetBallistaProps(b);let n=0;b._nativeRandomUint32=()=>{n++;return 0x40000000;};
+  assert.equal(ballistaTargetBoardX(b,z,p),504);assert.equal(n,1);
+  b.plants=[{id:"native_target",col:3,row:2,hp:100}];
+  assert.equal(ballistaTargetBoardX(b,z,p),424);assert.equal(n,1);
+  b.plants=[];
+  const spec={projAlias:"RomanTossedVase",className:"RomanBallistaProjectile",baseDamage:1750,scaleMin:1,scaleMax:1,collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8},collisionFlags:["normal_plants","tall_plants","griditems","ground"],damageFlags:["lobbed","catapult","shooter"],_nativePropertySheet:true};
+  b._h2_buildProjectileSpec=a=>a==="RomanTossedVase"?spec:null;
+  n=0;const shot=fireNativeBallista(b,z,p);assert.ok(shot);assert.equal(n,17);assert.equal(shot.ownerZombie,z);assert.equal(shot.ownerPlant,null);assert.equal(shot.boardZ,145);assert.equal(shot.lob,true);assert.equal(shot.targetCol,4);assert.equal(shot.dmg,1750);
+ });
+ test(mode+": Medusa consumes degenerate reflected cooldown and strict deadline",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("native_medusa",2,xAt(6));
+  let n=0;b._nativeRandomUint32=()=>{n++;return 0;};
+  z.cppResolvePetrifyDefinition=()=>({fields:{TimeBeforeFirst:{Min:2,Max:2},TimeBetweenActions:{Min:4,Max:4}},createActionHandler:()=>null});
+  z.m_nextPetrifyTime=3.4028235e38;b.time=5;z.cppTryPetrify(b);assert.equal(z.m_nextPetrifyTime,7);assert.equal(n,1);
+  b.time=7;z.cppTryPetrify(b);assert.equal(n,1);b.time=7.25;z.cppTryPetrify(b);assert.equal(n,2);assert.equal(z.m_nextPetrifyTime,11.25);
+ });
+ test(mode+": Chicken subsystem exact deadlines and post-spawn interval draw, no catch-up burst",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
+  const realSpawn=b.spawnZombie.bind(b),born=[];let draws=0;
+  b._nativeRandomUint32=()=>{draws++;return 0;};
+  b.spawnZombie=(id,row,x)=>{born.push({row,x,draws});return {hp:1,row,x};};
+  b.time=10;startNativeCritterStream(b,z,"native_imp",{ChickeningDuration:3,ChickeningDurationVariance:0,ChickeningInterval:.2,ChickeningIntervalVariance:0});
+  assert.equal(draws,3);assert.deepEqual(born.map(q=>q.draws),[2,3]);assert.equal(b._activeCritterStreams[0].endAt,13);
+  stepNativeCritterStreams(b,5);assert.equal(born.length,2);b.time=12;stepNativeCritterStreams(b,5);assert.equal(born.length,3);assert.equal(draws,6);assert.equal(born[2].row,1);assert.equal(born[2].draws,5);
+  stepNativeCritterStreams(b,5);assert.equal(born.length,3);b.time=13.25;stepNativeCritterStreams(b,5);assert.equal(b._activeCritterStreams.length,0);
+  b.spawnZombie=realSpawn;
+ });
+ test(mode+": S18 mech laser native integer range and warm/sweep transition point damage",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("native_garg_mech",2,xAt(7));
+  const words=[0,0,0];let n=0;b._nativeRandomUint32=()=>{n++;return words.shift()??0;};
+  assert.equal(z.cppPickEyeLaserSweep(),true);assert.equal(n,3);assert.ok(Math.abs(b._screenToBoardX(z._laserSweepTarget.startX)-240)<.001);
+  const target=b.spawnZombie("getter_basic",2,xAt(3));
+  const r=b._getZombieCollisionRectBoard(target),S=globalThis.PvZ2ApkShared;
+  const px=S.LAWN_X+(r.mX+1-200)*S.BOARD_TO_PX;
+  // Point may be outside the target's logical row when tall, use a point inside both the rect and row.
+  const pyInside=S.LAWN_Y+(Math.max(r.mY+1,160+target.row*76+1)-160)*S.CELL_H/76;
+  z._trackerPhase=1;z._trackerTime=.5;z._trackerWarmUp=.5;z._trackerSweepDur=1;z._trackerTotalDmg=100;
+  z._gargMechLaserState={active:true,startX:px,startY:pyInside,endX:px,endY:pyInside,curX:px,curY:pyInside};
+  const calls=[];b._damageZombie=(...args)=>calls.push(args);
+  z.updateObject(.1);assert.equal(z._trackerPhase,2);assert.equal(calls.length,1);assert.equal(calls[0][0],target);assert.equal(calls[0][1],10);assert.equal(calls[0][5].damageFlags,0x100a00);
+  z._trackerTime=1;z.updateObject(.1);assert.equal(z._trackerPhase,3);assert.equal(calls.length,1);
+  assert.equal(z.onEMPStun(),false);b._applyZombieCondition(z,2,.1);assert.equal(z.onEMPStun(),true);assert.notEqual(z.cppState(),18);
+ });
+}

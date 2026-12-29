@@ -1,4 +1,4 @@
-import {nativeShuffle} from "../core/NativeRandom.mjs";
+import {nativeShuffle,nativeIntRange} from "../core/NativeRandom.mjs";
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/DeferredActions.mjs";
@@ -679,7 +679,7 @@ export function installWaveManagerModule() {
             riseFromGridItem: true,
           };
           if (gCell.offLawn || gCell.row >= ROWS) {
-            this.spawnZombie(ze.id, gCell.row, LAWN_X + (clamp(gCell.col, 0, COLS - 1) + 0.5) * CELL_W, pfSet.has(zIdx), overrides);
+            this.spawnZombie(ze.id, gCell.row, LAWN_X + (gCell.col + 0.5) * CELL_W, pfSet.has(zIdx), overrides);
           } else {
             this._spawnRisingZombie(ze.id, gCell.col, gCell.row, { ...overrides, hasPf: pfSet.has(zIdx) });
           }
@@ -717,7 +717,7 @@ export function installWaveManagerModule() {
               const ze = zEntries[next];
               const row = ze.row;
               let pick = previous;
-              if (row === null || row === undefined || row === "") pick = Math.floor(Math.random() * targets.length);
+              if (row === null || row === undefined || row === "" || String(row)==="?") pick = nativeIntRange(this,0,targets.length-1);
               else if (String(row).toLowerCase() !== "prev" && Number(row) >= 1 && Number(row) <= 5) pick = previous + Number(row) - 1;
               const target = targets[pick % targets.length];
               spawnOnGrid(ze, next, target);
@@ -748,18 +748,25 @@ export function installWaveManagerModule() {
           return;
         }
 
-        // Base action chooses a random grid handle and erases it from the
-        // candidate vector: spawn at most min(zombies, matchingGridItems).
-        const targets = matchingGrids.slice();
-        zEntries.slice(0, targets.length).forEach((ze, zIdx) => {
-          const gCell = targets.splice(Math.floor(Math.random() * targets.length), 1)[0];
-          const delay = waitSec + zIdx * 0.16;
-          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
-          const spawnFn = () => spawnOnGrid(ze, zIdx, gCell);
-          if (delay <= 0.02) spawnFn();
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn, zombieIds: [ze.id] });
-        });
+        // Native v14 5e17b8 triggers only when current time > absolute
+        // spawn deadline. 5dfcac calls slot23 5e1aa0 to rebuild current
+        // manager handle vector at execution, then slot25 caps count.
+        // Slot28 5e1b88 draws inclusive [0,count-1] and erases it.
+        // All selected zombies spawn in that one callback, not a fake .16s stagger.
+        const initiallyPlanned=zEntries.slice(0,matchingGrids.length).reduce((n,e)=>n+this._h3_estimateZombieWaveHp(e.id),0);
+        waveCtx.plannedHp+=initiallyPlanned;
+        waveCtx.maxDelay=Math.max(waveCtx.maxDelay,waitSec);
+        enqueueDeferredWaveAction(this,{rem:waitSec,strictDeadline:true,zombieIds:zEntries.map(e=>e.id),fn:()=>{
+          const targets=getMatchingGrids();
+          const count=Math.min(zEntries.length,targets.length);
+          const actualPlan=zEntries.slice(0,count).reduce((n,e)=>n+this._h3_estimateZombieWaveHp(e.id),0);
+          if(this.m_waveSpawn&&this.m_waveSpawnIdx===this.currentWaveIdx)
+            this.currentWavePlannedHp=Math.max(0,Number(this.currentWavePlannedHp||0)+actualPlan-initiallyPlanned);
+          for(let zIdx=0;zIdx<count;zIdx++){
+            const gCell=targets.splice(nativeIntRange(this,0,targets.length-1),1)[0];
+            spawnOnGrid(zEntries[zIdx],zIdx,gCell);
+          }
+        }});
         return;
       }
 

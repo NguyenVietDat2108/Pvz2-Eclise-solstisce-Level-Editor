@@ -15,10 +15,11 @@ export function enqueueDeferredWaveAction(board, action) {
 // or grid callback as a wave spawn (WaveManager HP and LootTable consume m_waveSpawn).
 export function stepDeferredActions(board, dt) {
   for (let i = board.pendingAmbushActions.length - 1; i >= 0; i--) {
+    if (board.outcome) break;
     const action = board.pendingAmbushActions[i];
     action.rem -= dt;
     action.elapsed = (action.elapsed || 0) + dt;
-    if (!(action.rem <= 0)) continue;
+    if (!(action.rem <= 0) || (action.strictDeadline && action.rem === 0)) continue;
     board.pendingAmbushActions.splice(i, 1);
     const waveIdx = isDeferredWaveAction(action) ? (action.waveIdx ?? -1) : -1;
     const wasWave = board.m_waveSpawn;

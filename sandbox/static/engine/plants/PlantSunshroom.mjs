@@ -4,6 +4,8 @@
 // Binary VTable: 0x2438a20 (121 virtual slots)
 // Bound Solstice Entities: sunshroom
 
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { nativePlantLaunchInterval } from "./PlantConditionTracker.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantSunflower } from "./PlantSunflower.mjs";
 
@@ -292,15 +294,14 @@ export class PlantSunshroom extends PlantSunflower {
     // Tail-call PlantSunflower::vfunc_36 (0xe0b55c) periodic sun production with PlantAnimRig_Sunshroom stage clip & audio
     const { minCd, maxCd } = cppResolveSunshroomCooldownBounds(p, props);
     if (!p._pendingSunEmit && b.battlePhase !== "last_stand_setup") {
-      const rateMul = rate;
       // sub_12714fc (0x12714fc) -> sub_14ceebc (0x14ceebc): initial [0.125 * maxCd, 0.5 * maxCd] and periodic [minCd, maxCd]
       const curTimer = typeof p.sunTimer === "number"
         ? p.sunTimer
-        : (0.125 * maxCd + Math.random() * (0.375 * maxCd));
-      p.sunTimer = curTimer - stepDt * rateMul;
-      if (p.sunTimer <= 0.0) {
+        : nativePlantLaunchInterval(b,p,nativeLinearFloatRange(b,0.125*maxCd,0.5*maxCd));
+      p.sunTimer = curTimer - stepDt;
+      if (p.sunTimer < 0.0) {
         // sub_12714fc (0x12714fc) -> sub_14ceebc (0x14ceebc): uniform sample over [CooldownTimeMin, CooldownTimeMax]
-        p.sunTimer = minCd + Math.random() * Math.max(0.0, maxCd - minCd);
+        p.sunTimer = nativePlantLaunchInterval(b,p,nativeLinearFloatRange(b,minCd,maxCd));
         const sStg = Math.max(1, Math.min(3, this.m_growthStageIndex + 1));
         const wantClip = sStg === 3 ? "special_stage3" : (sStg === 2 ? "special_stage2" : "special_stage1");
         const sPam = typeof b._getPam === "function" ? b._getPam("plant", p.id) : null;

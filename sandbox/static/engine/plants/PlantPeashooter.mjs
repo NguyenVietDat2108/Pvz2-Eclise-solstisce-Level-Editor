@@ -5,6 +5,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePeaShotsDue,spawnNativePeaPlantfoodShot} from "./NativePeaPlantfood.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -74,109 +75,18 @@ function cppInitPeashooterPlantfood(pf, board, projectileCount, durationSec, sta
   // sub_7d7c80 (0x7d7c80): initializes PeashooterPlantfood rate, TimeMgr::m_curTime timestamp, count, and intro delay
   const count = Math.max(0, Math.trunc(Number(projectileCount) || 0));
   const dur = Number(durationSec) > 0 ? Number(durationSec) : 6.0;
-  pf.shotsPerSec = count > 0 ? count / dur : 0.0;
-  pf.startTime = Number((board && board.time) || 0.0);
+  pf.shotsPerSec = count > 0 ? Math.fround(count / dur) : 0.0;
+  pf.startTime = Math.fround(board?.time??0);
   pf.shotsFired = 0;
   pf.totalShots = count;
   pf.startDelay = Math.max(0.0, Number(startDelaySec) || 0.0);
   return pf;
 }
 
-function cppStepPeashooterPlantfood(self, pf, board, p, tierProps, pfAction) {
-  // sub_7d7d1c (0x7d7d1c): emits due Plant Food stream projectiles up to min(totalShots, trunc((elapsed - startDelay) * shotsPerSec))
-  const curTime = Number((board && board.time) || 0.0);
-  const elapsed = curTime - Number(pf.startTime || 0.0);
-  const delay = Number(pf.startDelay || 0.0);
-  if (elapsed < delay) return 0;
-
-  const targetFired = Math.trunc((elapsed - delay) * Number(pf.shotsPerSec || 0.0));
-  const remTotal = Math.max(0, Number(pf.totalShots || 0) - Number(pf.shotsFired || 0));
-  const dueNow = Math.min(remTotal, targetFired - Number(pf.shotsFired || 0));
-  if (dueNow < 1) return 0;
-
-  // 0x7d7e38 -> sub_14ce30c (0x14ce30c): optional 2D rotation matrix when |angle| >= 0.001f
-  const angle = Number(pf.angle || 0.0);
-  const hasAngle = Math.abs(angle) >= 0.001;
-  const cosA = hasAngle ? Math.cos(angle) : 1.0;
-  const sinA = hasAngle ? Math.sin(angle) : 0.0;
-
-  const L = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const bpxX = L && L.CELL_W ? L.CELL_W / 64.0 : 1.540625;
-  const bpxY = L && L.CELL_H ? L.CELL_H / 76.0 : 1.523684;
-  const boardToPx = Number((L && L.BOARD_TO_PX) || bpxX);
-
-  const pfUseSpec = (p && (p.pfProjectileSpec || p.projectileSpec)) || null;
-  const baseSpdPx = ((pfUseSpec && pfUseSpec.speed) ? pfUseSpec.speed * boardToPx : Number((p && p.projSpeed) || 0)) || (320.0 * boardToPx);
-  const spawnOff = (pfAction && pfAction.SpawnOffset) || { x: 28, y: -32 };
-  const offXBu = Number(spawnOff.x ?? 28);
-  const offYBu = Number(spawnOff.y ?? -32);
-
-  // sub_7d8838 (0x7d8838): PlantConditionTracker damage multiplier applied to PlantAction Damage (+0x2c) / SplashDamage (+0x30)
-  const condDamageMul = Number((p && p.damageMultiplier) || 1.0);
-  const actionDmg = Number((p && p.actionDamagePf) || (pfAction && pfAction.Damage) || 0);
-  const specBaseDmg = Number((pfUseSpec && pfUseSpec.baseDamage) || 0);
-  const dmgMult = (actionDmg > 0 && specBaseDmg > 0)
-    ? (actionDmg * condDamageMul) / specBaseDmg
-    : condDamageMul;
-
-  const shotSpec = pfUseSpec
-    ? Object.assign({}, pfUseSpec, { _isPfShot: true, _pfDamageFlag: 1 << 12 })
-    : null;
-
-  for (let i = 0; i < dueNow; i++) {
-    const shotIdx = Number(pf.shotsFired || 0);
-    // 0x7d7f24..0x7d7f38: lateral board-Y wave offset sinf(shotsFired * 10.0f) * 5.0f
-    const localXBu = 0.0;
-    const localYBu = Math.sin(shotIdx * 10.0) * 5.0;
-    // sub_14cd358 (0x14cd358): rotate local jitter vector when angle is active
-    const jitterXBu = hasAngle ? (cosA * localXBu - sinA * localYBu) : localXBu;
-    const jitterYBu = hasAngle ? (sinA * localXBu + cosA * localYBu) : localYBu;
-
-    // sub_7d7d1c (0x7d7d1c) -> sub_14ceebc (0x14ceebc): MT19937 uniform horizontal speed scale in [1.0, 1.7]
-    const velScale = 1.0 + Math.random() * 0.7;
-    let vxPx = baseSpdPx * velScale;
-    let vyPx = 0.0;
-    if (hasAngle) {
-      // sub_ca1db4 (0xca1db4) -> sub_14cd38c (0x14cd38c): rotate projectile velocity vector
-      const rvx = cosA * vxPx - sinA * vyPx;
-      const rvy = sinA * vxPx + cosA * vyPx;
-      vxPx = rvx;
-      vyPx = rvy;
-    }
-    if (pf.fireLeft) {
-      // 0x7d8134..0x7d8148: negate horizontal velocity when PeashooterPlantfood::m_fireLeft (+0x10) is set
-      vxPx = -vxPx;
-    }
-
-    if (shotSpec) {
-      if (!Array.isArray(p.pendingBurstQueue)) p.pendingBurstQueue = [];
-      p.pendingBurstQueue.push({
-        delay: 0,
-        dx: (offXBu + jitterXBu) * boardToPx,
-        dy: offYBu * boardToPx + jitterYBu * bpxY,
-        groundDy: jitterYBu * bpxY,
-        row: p.row,
-        vx: vxPx,
-        vy: vyPx,
-        dmgMult,
-        customSpec: shotSpec,
-      });
-    } else if (typeof self.spawnActionProjectile === "function") {
-      self.spawnActionProjectile(board, {
-        action: pfAction,
-        row: p.row,
-        directionSign: pf.fireLeft ? -1 : 1,
-        velocityScale: velScale,
-        extraOffsetX: jitterXBu,
-        extraOffsetY: jitterYBu,
-        fromPlantFood: true,
-      });
-    }
-
-    pf.shotsFired = shotIdx + 1;
-  }
-
-  return dueNow;
+function cppStepPeashooterPlantfood(self,pf,board,p) {
+  const due=nativePeaShotsDue(board.time,pf.startTime,pf.startDelay,pf.shotsPerSec,pf.totalShots,pf.shotsFired);
+  for(let i=0;i<due;i++)spawnNativePeaPlantfoodShot(board,p,1,pf.shotsFired++,pf.fireLeft,pf.angle);
+  return due;
 }
 
 export class PlantPeashooter extends PlantFramework {
@@ -227,6 +137,11 @@ export class PlantPeashooter extends PlantFramework {
     }
     return spawned;
   }
+  cppStepPlantFood(board,dt) {
+    const count=this.fireAttack(board,dt);
+    if((cppResolvePlantEntity(this)?.pfTimer??0)<=0)this.m_pfActive=false;
+    return count;
+  }
 
   // PlantPeashooter::vfunc_40 @ 0xe1ef08
   isInstantOrSingleUsePlant() {
@@ -268,24 +183,6 @@ export class PlantPeashooter extends PlantFramework {
     p.pfStreamTimer = 0;
     if (Array.isArray(p.pendingBurstQueue)) {
       p.pendingBurstQueue.length = 0;
-    }
-
-    if (pfCount > 0 && Array.isArray(b.pendingAmbushActions)) {
-      const gen = (this._pfGen = Number(this._pfGen || 0) + 1);
-      const totalTicks = Math.max(1, Math.ceil((introDelaySec + pfDur) * 60.0) + 3);
-      for (let step = 0; step < totalTicks; step++) {
-        b.pendingAmbushActions.push({
-          rem: (step + 1) / 60.0,
-          fn: () => {
-            if (this._pfGen !== gen || !this.m_pfActive) return;
-            if (!Array.isArray(b.plants) || !b.plants.includes(p) || (p.hp !== undefined && p.hp <= 0)) {
-              this.m_pfActive = false;
-              return;
-            }
-            this.fireAttack(b, 1.0 / 60.0);
-          },
-        });
-      }
     }
 
     return true;

@@ -9,6 +9,7 @@ import { stepDeferredActions } from "./DeferredActions.mjs";
 import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
+import { stepSunBeanSubsystem } from "../plants/PlantSunBean.mjs";
 import { flushNativePlantDamageDeaths } from "../boardEntities/PlantGroup.mjs";
 import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
 import { stepZombies } from "../zombies/ZombiePipeline.mjs";
@@ -29,6 +30,7 @@ import { stepOffLawnObjective } from "./OffLawnObjective.mjs";
 import { stepLevelScoring } from "../levelModules/LevelScoring.mjs";
 
 export function stepBoard(sim, dt) {
+  if (sim.outcome) return;
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
   const caches = ensureUpdateCaches(sim);
   sim.time += dt;
@@ -81,6 +83,7 @@ export function stepBoard(sim, dt) {
   sim.m_waveSpawn = false;
   sim.m_waveSpawnIdx = -1;
   stepDeferredActions(sim, dt);
+  if (sim.outcome) return;
 
   if (typeof sim._h2_ensureTickSubsystems === "function") {
     sim._h2_ensureTickSubsystems();
@@ -88,10 +91,15 @@ export function stepBoard(sim, dt) {
 
   // 1b. Active Frost Winds, Dinosaurs (CreatureTypes + Dinosaur*PropertySheet), Portals (GridItemZombiePortal), Tide Wave
   stepFrostWinds(sim, dt);
+  if (sim.outcome) return;
   stepHurrikaleWaves(sim, dt);
+  if (sim.outcome) return;
   stepDinos(sim, dt, caches);
+  if (sim.outcome) return;
   stepPortals(sim);
+  if (sim.outcome) return;
   stepOffLawnObjective(sim, dt);
+  if (sim.outcome) return;
   stepAudioSubsystems(sim, dt);
 
   // TideModule sub_80cbb8 (0x80cbb8): move the sea level toward a TidalChange target every frame
@@ -106,28 +114,36 @@ export function stepBoard(sim, dt) {
 
   // 2. Conveyor Belt OR SeedBank packet cooldowns
   stepSeedBankOrConveyor(sim, dt);
+  if (sim.outcome) return;
 
   // 3. Sky SunDropper, SunBombChallenge physics, Ra sun pull, Ground Coins, PlantFood Drops
   stepSunAndCollectables(sim, dt, ch, caches);
+  if (sim.outcome) return;
 
   // 4. Wave progression & end-of-level victory bag
-  if (stepWaveProgression(sim, dt, caches)) {
+  if (stepWaveProgression(sim, dt, caches) || sim.outcome) {
     return;
   }
 
   // 5. Minecarts & GridItems (pushable blocks, GoldTile, timed GridItemLava/GridItemCrater, gravestone spawners)
   stepMinecartsAndGridItems(sim, dt, caches);
+  if (sim.outcome) return;
 
   // 6. Plants update (C++ frameworkChain, Powers, Actions, PAM event fire sync)
   stepPlants(sim, dt, caches);
+  if (sim.outcome) return;
 
   // 7. Splats & Projectiles (APK_COMPILED_RIGS.board.projectileKinematics Verlet step + ProjectileTypes)
   stepSplats(sim, dt);
+  if (sim.outcome) return;
   stepProjectiles(sim, dt, caches);
+  if (sim.outcome) return;
 
   // 8. LawnMowers (APK_COMPILED_RIGS.board.lawnMower + LawnMowerProperties + StarChallengeSaveMowersProps)
   stepMowers(sim, dt, ch, caches);
+  if (sim.outcome) return;
   stepObjectiveVisualStates(sim, dt, ch);
+  if (sim.outcome) return;
 
   // 9. Dying Zombies (full die clip + 0.50s linear alpha fade) & Squished Plants decay
   sim.squishedPlants = sim.squishedPlants || [];
@@ -287,8 +303,13 @@ export function stepBoard(sim, dt) {
   // 10. Live Zombies update (C++ classChain + ZombiePropertySheet + ZombieActions + win/mower threshold)
   const bgCellsBeforeZ = sim.isBeghouled ? snapshotBeghouledPlantCells(sim) : null;
   stepProtectorShields(sim);
+  if (sim.outcome) return;
   stepZombies(sim, dt, ch, caches);
+  if (sim.outcome) return;
+  stepSunBeanSubsystem(sim, dt);
+  if (sim.outcome) return;
   stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ);
+  if (sim.outcome) return;
 
   // 11. Detached part drops & transient FX
   // ZombieParticle sub_89998c: every ground contact keeps 0.381966 of vx / vz / spin until the bounce is slower than
@@ -398,10 +419,16 @@ export function stepBoard(sim, dt) {
   }
 
   flushNativePlantDamageDeaths(sim);
+  if (sim.outcome) return;
   stepPlantLosses(sim);
+  if (sim.outcome) return;
   stepSimultaneousPlants(sim, ch);
+  if (sim.outcome) return;
   stepZombieConditionCount(sim, ch);
+  if (sim.outcome) return;
   stepKillInTime(sim, ch);
+  if (sim.outcome) return;
   stepLevelScoring(sim, ch);
+  if (sim.outcome) return;
   stepObjectiveSuccess(sim, ch);
 }

@@ -4,6 +4,8 @@
 // Binary VTable: 0x2445f78 (121 virtual slots)
 // Bound Solstice Entities: bowlingbulb
 
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { nativePlantLaunchInterval } from "./PlantConditionTracker.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
@@ -520,13 +522,12 @@ export class PlantBowlingBulb extends PlantFramework {
     }
 
     // sub_12714fc moves the timer on every time it elapses, whether or not vfunc_33 then throws
-    const speed = Number(chillRate ?? 1.0);
-    if (speed > 0 && curTime + 1e-6 >= this._nextFireReadyTime) {
+    if (curTime > this._nextFireReadyTime) {
       const act0 = (Array.isArray(p.actions) && p.actions[0]) || {};
       const cdMin = Number(act0.CooldownTimeMin ?? act0.CooldownTimeMax ?? p.fireInterval ?? 1.0);
       const cdMax = Number(act0.CooldownTimeMax ?? cdMin);
-      const cd = cdMin + Math.random() * Math.max(0, cdMax - cdMin);
-      this._nextFireReadyTime = curTime + (Math.max(0.2, cd) / speed) * this.getPlantReloadProgress();
+      const cd = nativeLinearFloatRange(b,cdMin,cdMax);
+      this._nextFireReadyTime = Math.fround(curTime + Math.fround(nativePlantLaunchInterval(b,p,cd)*this.getPlantReloadProgress()));
       if (this.canFireWeaponAction()) this.updatePlantExpiration(b);
     }
 

@@ -3,6 +3,8 @@
 // RTTI Inheritance: PlantSunflower -> PlantFramework -> Sexy::RtObject
 // Bound Solstice Entities: sunflower, primalsunflower, moonflower, blastberry, unused_43, family_placeholder
 
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { nativePlantLaunchInterval } from "./PlantConditionTracker.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
@@ -26,9 +28,9 @@ function cppResolveSunActionBounds(p, pProps) {
   return { minCd, maxCd, spawnOffset, sunAction };
 }
 
-function cppSampleNextSunCooldown(minCd, maxCd) {
+function cppSampleNextSunCooldown(board, p, minCd, maxCd) {
   // sub_12714fc (0x12714fc) -> sub_14ceebc: MT19937 uniform sample in [CooldownTimeMin, CooldownTimeMax] (SunflowerDefault Actions)
-  return minCd + Math.random() * Math.max(0, maxCd - minCd);
+  return nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,minCd,maxCd));
 }
 
 function cppResolveSunProducerAmount(board, p, pProps) {
@@ -155,8 +157,8 @@ export class PlantSunflower extends PlantFramework {
     p.initialSunCooldownMax = initMax;
     const useInitial = this.m_resetToInitial !== false;
     const timerSec = useInitial
-      ? cppSampleNextSunCooldown(initMin, initMax)
-      : cppSampleNextSunCooldown(minCd, maxCd);
+      ? cppSampleNextSunCooldown(board, p, initMin, initMax)
+      : cppSampleNextSunCooldown(board, p, minCd, maxCd);
     p.sunTimer = timerSec;
     p.m_plantState = 4;
     p._cppAddedToBoard = true;
@@ -198,11 +200,10 @@ export class PlantSunflower extends PlantFramework {
     const { minCd, maxCd } = cppResolveSunActionBounds(p, tierProps);
 
     if (!p._pendingSunEmit && (p.growAnimTimer || 0) <= 0 && (p.pfTimer || 0) <= 0 && (p.m_plantState === undefined || p.m_plantState === 4)) {
-      const rateMul = Number(chillRate ?? 1.0);
-      const curTimer = typeof p.sunTimer === "number" ? p.sunTimer : cppSampleNextSunCooldown(0.125 * maxCd, 0.5 * maxCd);
-      p.sunTimer = curTimer - dt * rateMul;
-      if (p.sunTimer <= 0) {
-        p.sunTimer = cppSampleNextSunCooldown(minCd, maxCd);
+      const curTimer = typeof p.sunTimer === "number" ? p.sunTimer : cppSampleNextSunCooldown(board, p, 0.125 * maxCd, 0.5 * maxCd);
+      p.sunTimer = curTimer - dt;
+      if (p.sunTimer < 0) {
+        p.sunTimer = cppSampleNextSunCooldown(board, p, minCd, maxCd);
         if (typeof board._triggerPlantAttackAnim === "function") {
           board._triggerPlantAttackAnim(p, 1.8, "special");
         }

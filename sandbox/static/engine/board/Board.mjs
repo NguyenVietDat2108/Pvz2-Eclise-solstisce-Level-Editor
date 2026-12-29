@@ -34,6 +34,7 @@ import { resetSpawnLanes } from "./SpawnLanes.mjs";
 import { stepCoinCounter } from "../collectables/LawnCoins.mjs";
 import { launchRewardBag, tapRewardBag } from "../collectables/RewardBag.mjs";
 import { stepBoard } from "./BoardStep.mjs";
+import { stepPlayingFrame, stepBrainsLossActor } from "./BoardOutcome.mjs";
 import { getPortalMeta } from "../gridItems/PortalSystem.mjs";
 import { PIRATE_STAGE_IMAGE_URLS } from "../boardEntities/PirateStageRender.mjs";
 
@@ -1107,11 +1108,12 @@ export function installBoard() {
       const base = this._h1_copyWithoutSrc(rawExtra);
       const canShovel = base.CanShovel !== undefined ? Boolean(base.CanShovel) : (base.canShovel !== undefined ? Boolean(base.canShovel) : true);
       const canPlantfood = base.CanPlantfood !== undefined ? Boolean(base.CanPlantfood) : (base.canPlantfood !== undefined ? Boolean(base.canPlantfood) : true);
-      const countsToPlantLoss = base.CountsToPlantLoss !== undefined ? Boolean(base.CountsToPlantLoss) : (base.countsToPlantLoss !== undefined ? Boolean(base.countsToPlantLoss) : true);
+      // Snowie ExtraPlantProps constructor 0x51370/0x513e0/0x513c8.
+      const countsToPlantLoss = base.CountsToPlantLoss !== undefined ? Boolean(base.CountsToPlantLoss) : (base.countsToPlantLoss !== undefined ? Boolean(base.countsToPlantLoss) : false);
       const isVisible = base.IsVisible !== undefined ? Boolean(base.IsVisible) : (base.isVisible !== undefined ? Boolean(base.isVisible) : true);
       const hasShadow = base.HasShadow !== undefined ? Boolean(base.HasShadow) : (base.hasShadow !== undefined ? Boolean(base.hasShadow) : true);
       const canSink = base.CanSink !== undefined ? Boolean(base.CanSink) : (base.canSink !== undefined ? Boolean(base.canSink) : false);
-      const canBob = base.CanBob !== undefined ? Boolean(base.CanBob) : (base.canBob !== undefined ? Boolean(base.canBob) : false);
+      const canBob = base.CanBob !== undefined ? Boolean(base.CanBob) : (base.canBob !== undefined ? Boolean(base.canBob) : true);
       const sinkDistance = Number(base.SinkDistance ?? base.sinkDistance ?? 0);
       return {
         ...base,
@@ -5081,6 +5083,7 @@ export function installBoard() {
       this.powerPlantCount = 0;
       this.loseZombie = null;
       this.loseElapsed = 0;
+      this._objectiveLossRecovery = null;
       this.bannerText = "";
       this.bannerKind = "advice";
       this.bannerTimer = 0;
@@ -5800,9 +5803,10 @@ export function installBoard() {
     startLoop() {
       if (this.running) return;
       this.running = true;
+      const generation = this._loopGeneration = (this._loopGeneration || 0) + 1;
       this._lastTs = performance.now();
       const tick = (ts) => {
-        if (!this.running) return;
+        if (!this.running || generation !== this._loopGeneration) return;
         const rawDt = Math.min(0.05, Math.max(0.001, (ts - this._lastTs) / 1000));
         this._lastTs = ts;
         if (!this.paused) {
@@ -6135,13 +6139,7 @@ export function installBoard() {
               this._updateLawnMowersEntry(rawDt);
               this.seedBankSlide = 1;
               this.hudSlide = 1;
-              this.animTime += rawDt * this.speed;
-              let remSim = rawDt * this.speed;
-              while (remSim > 1e-6) {
-                const subDt = Math.min(rawDt, remSim);
-                stepBoard(this, subDt);
-                remSim -= subDt;
-              }
+              stepPlayingFrame(this, rawDt, stepBoard);
             } else {
               this.animTime += rawDt;
               this.loseElapsed = (this.loseElapsed || 0) + rawDt;
@@ -6155,16 +6153,7 @@ export function installBoard() {
                 stepVictoryOutro(this, rawDt);
               } else if (this.outcome === "lose") {
                 if (this.loseZombie) {
-                  this.loseZombie.x = Math.min(this.loseZombie.x, LOSE_LINE_X);
-                  this.loseZombie.eating = true;
-                  this.loseZombie.bleedingOut = false;
-                  this.loseZombie.smashTimer = 0;
-                  this.loseZombie.trogPushState = null;
-                  this.loseZombie.cowboyDanceState = null;
-                  this.loseZombie._gsActive = false;
-                  this.loseZombie.loseAlpha = 1.0;
-                  this.loseZombie.eatAnimTime = (typeof this.loseZombie.eatAnimTime === "number" ? this.loseZombie.eatAnimTime : 0) + rawDt;
-                  this.loseZombie.animClock = (typeof this.loseZombie.animClock === "number" ? this.loseZombie.animClock : 0) + rawDt;
+                  stepBrainsLossActor(this, rawDt);
                 } else if ((this.loseElapsed || 0) < 2.2) {
                   stepPreStartZombies(this, rawDt, true);
                 }
@@ -6174,14 +6163,16 @@ export function installBoard() {
         }
         if (window.PvZ2Audio) window.PvZ2Audio.syncBoardState(this);
         this.render();
-        this._rafId = requestAnimationFrame(tick);
+        if (this.running && generation === this._loopGeneration) this._rafId = requestAnimationFrame(tick);
       };
       this._rafId = requestAnimationFrame(tick);
     }
 
     stopLoop() {
       this.running = false;
+      this._loopGeneration = (this._loopGeneration || 0) + 1;
       if (this._rafId) cancelAnimationFrame(this._rafId);
+      this._rafId = null;
     }
 
     // throttle: AudioMgr sub_a38a14 (0xa38a14), seconds before the same event may play again anywhere on the board

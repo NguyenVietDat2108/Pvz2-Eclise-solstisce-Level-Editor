@@ -22,7 +22,7 @@ function cppIsZombieDeadOrDying(z) {
 function cppRecordBulbKillStreak(self) {
   // sub_df7e04 (0xdf7e04): increments m_zombiesKilledCount (i32_17c); when (i32_17c + 1) == 10, reports achievement progress 100.0f via sub_8a8538
   self.m_zombiesKilledCount = Math.trunc(Number(self.m_zombiesKilledCount || 0)) + 1;
-  if (self.m_zombiesKilledCount + 1 === 10) {
+  if (self.m_zombiesKilledCount === 10) {
     self._bullyForYouAchievementReported = true;
   }
   return self.m_zombiesKilledCount;

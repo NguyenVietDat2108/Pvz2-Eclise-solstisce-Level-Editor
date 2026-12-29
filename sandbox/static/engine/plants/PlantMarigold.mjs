@@ -4,6 +4,8 @@
 // Binary VTable: 0x24549e8 (121 virtual slots)
 // Bound Solstice Entities: marigold, sunpod, sungun, enlightenmint, marigold_nocoin
 
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { nativePlantLaunchInterval } from "./PlantConditionTracker.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
@@ -103,12 +105,11 @@ function cppResolveMarigoldProps(board, p, prof = null, tierProps = null) {
   };
 }
 
-function cppSampleMarigoldCooldown(resolved) {
+function cppSampleMarigoldCooldown(board,p,resolved) {
   // sub_12714fc (0x12714fc): MT19937 uniform sample in [CooldownTimeMin, CooldownTimeMax] from PLANTPROPERTIES.json MarigoldThymeWarpDefault Actions
   const lo = Number(resolved.cdMin ?? 99999999);
   const hi = Math.max(lo, Number(resolved.cdMax ?? lo));
-  if (hi <= lo) return Math.max(0.05, lo);
-  return Math.max(0.05, lo + (hi - lo) * Math.random());
+  return nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,lo,hi));
 }
 
 function cppResolveSilverCoinValue(board) {
@@ -176,7 +177,7 @@ export class PlantMarigold extends PlantFramework {
     const resolved = cppResolveMarigoldProps(board, p, prof, tierProps);
     p._marigoldPendingProduceRem = -1;
     p._marigoldSpawnOffset = resolved.spawnOffset;
-    p._marigoldActionRem = cppSampleMarigoldCooldown(resolved);
+    p._marigoldActionRem = cppSampleMarigoldCooldown(board,p,resolved);
     p.sunTimer = p._marigoldActionRem;
     if (sys.coinCount >= sys.maxCoins) {
       p._marigoldState = MARIGOLD_STATE_SLEEP_ENTER;
@@ -232,12 +233,12 @@ export class PlantMarigold extends PlantFramework {
     p._marigoldSunAction = resolved.sunAct;
     p._marigoldSpawnOffset = resolved.spawnOffset;
     if (typeof p._marigoldActionRem !== "number") {
-      p._marigoldActionRem = cppSampleMarigoldCooldown(resolved);
+      p._marigoldActionRem = cppSampleMarigoldCooldown(board,p,resolved);
     }
-    p._marigoldActionRem -= effDt;
+    p._marigoldActionRem -= Math.max(0,Number(dt)||0);
     p.sunTimer = p._marigoldActionRem;
 
-    if (p._marigoldActionRem <= 0) {
+    if (p._marigoldActionRem < 0) {
       const sys = cppEnsureMarigoldGameSystem(board);
       if (!cppIsBoardNonCombatPhase(board) && sys.coinCount < sys.maxCoins) {
         const { clipKey, clipDur, useActionTime } = cppResolveMarigoldSpecialClipAndTiming(board, p);
@@ -258,7 +259,7 @@ export class PlantMarigold extends PlantFramework {
           p._marigoldPendingProduceRem = useActionTime;
         }
       }
-      p._marigoldActionRem = cppSampleMarigoldCooldown(resolved);
+      p._marigoldActionRem = cppSampleMarigoldCooldown(board,p,resolved);
       p.sunTimer = p._marigoldActionRem;
       if (sys.coinCount >= sys.maxCoins && p._marigoldPendingProduceRem < 0) {
         p._marigoldState = MARIGOLD_STATE_SLEEP_ENTER;

@@ -1,3 +1,4 @@
+import { startNativeCritterStream } from "./NativeCritterStreams.mjs";
 import { nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 /* APK Zombie, ZombieWithActions & Armor Hierarchy (engine/zombies/Zombie.mjs) */
@@ -5248,7 +5249,7 @@ export function installZombieRuntime() {
           z.onConditionApplied(0, z.chillTimer || 10.0, this, "chill");
         }
       }
-      if ((z.sunBeanMult || 0) > 0 && (z.sunBeanRem || 0) > 0 && dealt > 0) {
+      if (!z._nativeSunBeanTracked && (z.sunBeanMult || 0) > 0 && (z.sunBeanRem || 0) > 0 && dealt > 0) {
         z._sunBeanAcc = (z._sunBeanAcc || 0) + dealt * z.sunBeanMult;
         const sunDenoms = idx.sunDenominations;
         const smallSun = sunDenoms.length ? sunDenoms[sunDenoms.length - 1] : 5;
@@ -5505,37 +5506,8 @@ export function installZombieRuntime() {
         const releaseSfx = z.chickeningSound || (z.isWeaselHoarder ? "Play_WeaselAction" : (/turkey/i.test(critterId) ? "Play_TurkeyAction" : "Play_ChickenAction"));
         this._playSfx(releaseSfx, zPanC);
       }
-      // ZombieChickenFarmer::vfunc_204 (0xae9ed8) -> sub_697dc8 (0x697dc8) & sub_697684 (0x697684), ZombieWeaselHoarder::vfunc_170 (0xaeb060) & vfunc_204 (0xaead10):
-      // ZombieChickenSubsystem spawns 2 immediate critters on z.row + 1 critter per ChickeningInterval over ChickeningDuration across [row-1..row+1]
-      const zPropsC = (z.obb && z.obb.props && z.obb.props.objdata) || {};
-      const cDur = Math.max(0.1, Number(zPropsC.ChickeningDuration ?? (z.isWeaselHoarder ? 2.4 : 3.0)));
-      const cIv = Math.max(0.05, Number(zPropsC.ChickeningInterval ?? (z.isWeaselHoarder ? 0.4 : 0.2)));
-      const streamCount = Math.max(1, Math.min(24, Math.round(cDur / cIv)));
-      const startCritterStream = () => {
-        if (z._critterStreamStarted) return;
-        z._critterStreamStarted = true;
-        const baseRowC = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-        const hypnoC = Boolean(z.hypnotized);
-        for (const dxBu of [-28, 28]) {
-          const cz0 = this.spawnZombie(critterId, baseRowC, z.x + dxBu * BOARD_TO_PX, false);
-          if (cz0 && hypnoC) {
-            cz0.hypnotized = true;
-            cz0.walkingRight = true;
-            cz0.canTriggerWin = false;
-          }
-        }
-        if (!Array.isArray(this._activeCritterStreams)) this._activeCritterStreams = [];
-        this._activeCritterStreams.push({
-          critterId,
-          baseRow: baseRowC,
-          x: z.x,
-          interval: cIv,
-          timer: cIv,
-          remaining: streamCount,
-          seq: 0,
-          hypnotized: hypnoC,
-        });
-      };
+      const props=this._h4_getZombieMeta(z)?.props??z.obb?.props?.objdata??{};
+      const startCritterStream=()=>startNativeCritterStream(this,z,critterId,props);
       if (z.isWeaselHoarder && typeof z.releaseCritterSwarmAcrossLanes === "function") {
         // ZombieWeaselHoarder::vfunc_204 (0xaead10), ZombieWeaselHoarder::vfunc_170 (0xaeb060), ZombieChickenFarmer::vfunc_25 (0xae9d3c), ZombieChickenFarmer::vfunc_184 (0xae9b58)
         if (!z._farmerPropsInitialized && typeof z.setupFromProps === "function") z.setupFromProps(this);

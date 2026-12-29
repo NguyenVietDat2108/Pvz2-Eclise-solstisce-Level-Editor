@@ -381,3 +381,160 @@ S-6 Wizard PAM, projectile properties and mint-level aliases were checked
 locally; the newly closed branches use actual ARM64 traces and regression
 fixtures rather than game-asset copies. No game archive, original art,
 native binary or extracted package is committed.
+
+## Integrated native MEGA pass (terminal outcomes + plants, zombies, grid items, projectiles)
+
+Based on the upstream master tree after the independent single-HUD-loss-actor
+render fix, retaining that fix. The level's simulation must stop at the first
+terminal substep even when one RAF represents eight gameplay ticks. The board
+now commits only consumed simulation time, does not run further delayed
+callbacks or gameplay phases after loss/win, and prevents an obsolete RAF
+from scheduling another frame after stop/restart. Render-frame identity is
+separate from simulation time: multiple vine/layer passes may aggregate within
+one render, but repeated paused/outro renders replace their pose snapshots.
+Blend timing consumes the full elapsed presentation/simulation delta rather
+than truncating an accelerated frame to 0.10 sec.
+
+### Winning Gargantuar and loss presentation
+
+- ZombiesAteYourBrainsModule 0x14369b8 checks the configured win line;
+  0x14361f0 -> Zombie 0xc4c860 sets flag 0x80 and enters ZS_Winning (13).
+  Zombie::v147 0xc56158 -> rig v35 0x8dca58 -> v61 0x8ddf1c ("eat"),
+  with native direct Play (0x9dc50c -> 0x1545378). The sandbox previously
+  retained an old authoritative walk/throw/smash clock, reset smash each RAF,
+  and sometimes advanced more gameplay ticks after the loss. Winning playback
+  now starts at frame zero on an unscaled presentation clock, keeps the true
+  crossing location, and uses the entire authored clip rather than the generic
+  loop-duration shortcut. Original supplied PAM metadata was inspected:
+  standard Gargantuar eat is 34 frames at 30 fps; several variants are 38
+  frames, and the Corporate Gargantuar is 91 frames with STOP at 221. No
+  original PAM is included. Winning update 0xc56260 uses its separate clock
+  and the previous gameplay callbacks stay stopped. Existing screen
+  shake/flash settles instead of being frozen in the terminal state.
+- An objective destroyed by a Gargantuar retains its already-started authored
+  attack pose through the actual STOP for presentation only; it cannot reapply
+  damage or run the game state machine. This is a sandbox visual continuity
+  fix, not a claim that the complete native objective-failure UI sequence has
+  been recovered.
+- Regression fixtures cover both default and CPP modes at 1x, 2x, 4x, 8x,
+  irregular RAF timing, a 91-frame synthetic authored clip including STOP,
+  objective loss during a smash, stale RAF callbacks, paused multi-pass
+  snapshots and the actual BoardRender/BoardHud draw count including
+  positive/negative custom layers.
+
+### Plant properties, conditions, clocks and specialized Plant Food
+
+- libSnowie 0x9cc54..0x9cd10: first matching ExtraPlantProps
+  ConditionImmunities entry multiplies the condition duration in f32 without a
+  random draw; intrinsic stock built-in flags bypass this modifier. Stock
+  condition-name parser 0xc94fb8..0xc95204 resolves 16/20/21/22/24.
+  Plant update 0x1272e3c gates 9/10, 0x12714fc samples the native MT range
+  divided by framework v19's rate, and 0x12731cc..0x12731f8 re-arms before
+  querying targets on a strict deadline. This removes a duplicate draw and
+  synthetic short retry across the verified ordinary projectile slot33
+  (0x7c71e0) classes, including Split Pea. Peanut v19 0xecba30 uses 2x at
+  stage >1, not fabricated degraded-rate property multipliers. Bowling Bulb
+  v19 0xdf5438, Sunflower 0xe1fac0/0xe0b55c and its Sun-shroom tail call,
+  Marigold and Gold Bloom 0xe57b28 use the verified native cooldown draws.
+  Plant Food shine builtin condition 4 (0x1278800..0x12788f0) and damageflash
+  flag 3 (0x1279020) use the intrinsic flag path. libSnowie constructor
+  0x51370/0x513e0/0x513c8 defaults present ExtraPlantProps records to
+  CanSink=false, CountsToPlantLoss=false, CanBob=true. Three actual authored
+  records had all three values explicit; absent and authored values are
+  preserved.
+- Shadow Shroom 0xe94148..0xe942ac: PF converts only active condition 45's
+  remaining duration times its stored DPS, zero flags/null attacker, and clears
+  condition 45 plus its contagion removal callback (0xc4bc48 for 46). Native
+  ctor 0xe932b0 defaults 100 DPS/10 sec and empty list; authored mod properties
+  override these. Sun Bean 0xe144d8 tracks actual HP loss each frame rather
+  than a per-damage approximation, pays native 50/5 denominations inclusive
+  of residual fractional progress; PF state deadlines 0xe148e0 at start+1 and
+  start+2 sec with native flags/state validity. The board invokes this
+  subsystem once after live-zombie updates while the game remains live.
+- Peashooter/Repeater/Snow Pea PF stream 0x7d7d1c: projectiles allocated at
+  native action ticks with the native post-constructor MT X-velocity draw and
+  Y=5*sin(10*k), Z=-10*sin(10*k); independent splash, integer damage and PF
+  flag12. Removes artificial fixed-60Hz queues and repeat pre-sampling.
+  Snow Pea 0xec7bb4..0xec7c88 chills the actual footprint once, with correct
+  hostile team and actual source, not newly entering zombies every update.
+  Snow/Fire Pea native special selection uses inclusive integer [0,100];
+  Kernel-pult 0xea947c..0xea955c samples native MT float.
+
+### Specialized zombies and projectiles
+
+- Juggler 0xaf7b24/0xaf7260 catches and relaunches the same object and updates
+  its real XYZ/velocity/flags and mask463 (0x67afc0..0x67b3cc), including the
+  fixed-height RNG draw. Roman Ballista 0xbe6e94 gets the actual PlantGroup
+  target X or samples fallback once; 0xbe61f8/0xbe70a0/0xca2d50 constructs the
+  actual authored VaseProjectile (RomanTossedVase) on its PAM event. Medusa
+  0xbe1b50/0xbe1d5c uses a strict native f32 cooldown. Chicken stream
+  0x697dc8/0x697684 samples signed variance, per-child placement and one
+  due child per update; Cannon 0xbc7a2c/0xbc7544/0xbc8454 allocates the
+  child before sampling its target, with row 0..4.
+- S-18 includes future_gargantuar: Mech Garg laser 0xb4c6a8 samples the
+  native f32 target distance/X and Y; 0xb11294 transitions the strict phase
+  before 0xb4b550's real point query mask0x26 and DamageInfo flags0x100a00
+  (not simulated bites or a made-up cell radius). PlantGroup v20 0x13394d0
+  supplies the last actual member rect. v69 0xb4baf4 explicitly handles EMP;
+  generic stun does not become an EMP state.
+- Bouncing/rolling v35/v40 follows native different-row gate, one first-hit
+  MT draw, board-axis velocity and native damage order; removes invented
+  bounce limit and edge clamp. Bowling Bulb counts primary and secondary kills once each (v49 0xca0220 secondary only, v53 0xca8828..0xca8840 direct), including the actual ten-kill threshold. Tumbleweed uses actual toss/knockback/stun
+  draw order and flick animation. Cactus v35 0xf09948 uses the pre-base
+  integer draw and post-base decrement both on zombie and grid impact.
+  Turkey v41 0xfc457c/0xfc45b4 uses its saved projectile type/level and XYZ
+  even when its owner no longer exists. Gumnut v41 0xfac428 rejects the
+  non-zombie/ground branch and acts on the actual struck zombie, not a
+  nearest-zombie fallback.
+
+### Grid items and deferred grid-spawn actions
+
+- Lava v29 0xef03c8 -> 0xeefdd8 runs damage through slot35 with flags0x8a00
+  and strict cell-rectangle/team collision; the timer fades at strict
+  age>Lifetime and remains damaging until the authored end (49/30 sec).
+  Bombegranate seed's true land STOP at 14/30 sec initiates the trigger
+  phase. Its TriggeringEntityTypes zombie+griditem filters hostile eligible
+  grid HP; at its native use_action (2/30 sec) it re-queries overlaps, constructs the native damage0/family payload (0x800), and reaches attack STOP at 48/30 sec. Wisp native state mask9 is not condition 9; uses its zombie bleed/team filter, grid slot52 without the fabricated team gate, and flags0x8a00.
+- Sauce 0xb7484c aura queries the rightward grid rect every 1 sec and
+  applies condition 59 for 2 sec; authored death STOP at 15/30 sec.
+  Snowie SacrificeTile dynamic vtable copy 0x5bbec -> update 0x5c054
+  consumes PlantGroup members via Plant::Die (0x200), excludes duplicates
+  from tier SunCost credit, uses reflected SunRequirement (default 500);
+  onSummonEnd 0x5c3a0 selects by native weighted legacy modulo and retains
+  excess sun. No actual SacrificeTile or summon data record was present in
+  the supplied packages; these tests are synthetic and use an authored STOP.
+- Native grid-spawn base delayed action 0x5e17b8 uses a strict absolute due
+  time; 0x5dfcac -> slot23 0x5e1aa0 re-queries eligible grid handles at the
+  callback and spawns all selected zombies in the same update, with the
+  native integer RNG (0x5e1b88/0x11f3ed4). No synthetic per-zombie stagger
+  or off-lawn clamp.
+
+### What is deliberately not claimed
+
+No executable APK frame-by-frame comparison was run. Untraced branches are
+not marked native-exact: remaining class-specific state machines, action/PF
+fallbacks and asset/STOP fallbacks; other 0x7d7d1c callers (Split Pea,
+XShot, Puff-shroom, Pea Vine) and Kernel ButterStorm/PF trajectory; general
+absolute f32 timer representation, unsupported condition string aliases,
+full built-in initial PF cooldown reset across all classes, malformed
+condition immunity entries, CanSink/CanBob consumers and custom mint
+effective sheet re-application. Gumnut's resistance-derived gum HP and
+direct gum actor creation (0xfac8a0 -> 0xc4074c/0xc46274/0xc42a74) still
+need their own verified bridge; custom projectile v48 post-catch overrides,
+moving/cart-specific native point-query order, laser attached source
+motion, full Cannon flight trajectory and libc rand() streams (e.g.
+Superfan 0xbc0108), Red Stinger libSnowie condition38 hook and additional
+specialized RNG producers remain. SacrificialPlantList placement consumer/counter font, Lava attached ComponentWarmingRadius scheduler, Wisp birth/idle variant choice and generalized weighted wave escalation/portal branches are not verified. Tumbleweed retained its old shared toss trajectory helper, and Turkey framework target prediction/shuffle has not been fully traced. Original game packages and art provided by the owner were
+read locally for checks only, never committed.
+
+### MEGA verification
+
+**634/634** repository JavaScript tests passed, including the new terminal
+frame, grid, projectile, plant and zombie regressions; **1/1** synthetic
+Python PAM compiler test passed; default and CPP headless smoke checks
+both returned clean. The complete suite was rerun after updating the old
+Cannon fixture to return the allocated child object (the live Board API's
+contract); the original barrel-coordinate assertion is retained and the
+fixture now checks the launch initialization as well. This is the single
+integrated candidate against the latest master tree. Only code, synthetic
+regression fixtures and this evidence report are in the proposed change.

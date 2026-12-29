@@ -1,3 +1,7 @@
+import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
+import { applyPlantDamageInfo,PlantGroup } from "../boardEntities/PlantGroup.mjs";
+import { damageGridItem } from "../gridItems/GridItemSystem.mjs";
 /**
  * ZombieGargantuarMech.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieGargantuarMech.
@@ -64,47 +68,11 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     return Number((b && (b.time ?? b.animTime)) || this._gargSimClock || 0);
   }
 
-  // Detects active Condition 29 ("empea") across runtime stunTimer/empStunTimer fields and board condition enum
-  cppReadActiveEmpDuration() {
-    const conds = this.activeConditions || {};
-    const empStunViaTimer = (!this._hasStunGasFx && !(Number(this.headStunFxTimer || 0) > 0) && Number(this.stunTimer || 0) > 0)
-      ? Number(this.stunTimer)
-      : 0;
-    const timerVal = Math.max(
-      empStunViaTimer,
-      Number(conds.empea || 0),
-      Number(this.empStunTimer || 0),
-      Number(this.empeaTimer || 0),
-      Number(this.empTimer || 0),
-      Number(this.mechStunTimer || 0)
-    );
-    if (timerVal > 0) return timerVal;
-    if (typeof this.cppHasCondition === "function" && this.cppHasCondition(29)) {
-      return 5.0;
-    }
-    return 0.0;
-  }
-
   // sub_62867c (0x62867c): BoardEntity::IsOnScreen check on 600p collision box (mY < 601, mX < 826, mX+mW+25 >= 0, mY+mH >= 0)
   cppIsOnScreen600p(board) {
     if (!board) return true;
-    const lawnX = Number(board.LAWN_X) || 200;
-    const cellW = Number(board.CELL_W) || 64;
-    const boardX = typeof board._screenToBoardX === "function"
-      ? board._screenToBoardX(this.x)
-      : (200.0 + ((Number(this.x) - lawnX) / cellW) * 64.0);
-    const boardY = 222.0 + (Number(this.row) || 0) * 76.0;
-    const props = this.cppResolveGargMechProps();
-    const hr = props.HitRect || { mX: 32, mY: 10, mWidth: 55, mHeight: 165 };
-    const ac = props.ArtCenter || { x: 90, y: 125 };
-    const scale = this.shrunk ? 0.5 : 1.0;
-    const w = Math.round(Number(hr.mWidth ?? 55) * scale);
-    const h = Math.round(Number(hr.mHeight ?? 165) * scale);
-    const offX = Number(hr.mX ?? 32) - Number(ac.x ?? 90);
-    const offY = Number(hr.mY ?? 10) - Number(ac.y ?? 125);
-    const rx = Math.round(boardX + (this.walkingRight ? -(offX + Number(hr.mWidth ?? 55)) : offX) * scale);
-    const ry = Math.round(boardY + offY * scale);
-    return ry < 601 && rx < 826 && (rx + w + 25) >= 0 && (ry + h) >= 0;
+    const r=board._getZombieCollisionRectBoard?.(this);
+    return Boolean(r&&r.mY<601&&r.mX<826&&r.mX+r.mWidth+25>=0&&r.mY+r.mHeight>=0);
   }
 
   // sub_b4c6a8 (0xb4c6a8): picks random target point in [240, m_posX - rand(EyeLaserMinDistance..EyeLaserMaxDistance)] x [200, 499] BU
@@ -123,28 +91,20 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
 
     const zBoardX = 200.0 + ((Number(this.x) - lawnX) / cellW) * 64.0;
     const zBoardY = 222.0 + (Number(this.row) || 0) * 76.0;
-    const span = Math.max(0.0, maxDist - minDist);
-    const randDist = Math.min(minDist, maxDist) + Math.random() * span;
-    const lawnMinXBu = 240.0; // *(int32_t*)(board + 0x440) + 40 = 200 + 40 in sub_b4c6a8 (0xb4c6a8)
-    const availX = Math.trunc((zBoardX - randDist) - lawnMinXBu);
-    if (availX < 1) {
-      return false;
-    }
-
-    const startXBu = lawnMinXBu + Math.floor(Math.random() * availX);
-    const startYBu = 200.0 + Math.floor(Math.random() * 300); // [160 + 40, 160 + 380 - 41] in sub_b4c6a8 (0xb4c6a8)
-    let dx = startXBu - zBoardX;
-    let dy = startYBu - zBoardY;
-    const len = Math.hypot(dx, dy);
-    if (len > 1e-5) {
-      dx /= len;
-      dy /= len;
-    } else {
-      dx = 0.0;
-      dy = 0.0;
-    }
-    const endXBu = startXBu + dx * sweepLenBu;
-    const endYBu = startYBu + dy * sweepLenBu;
+    const f=Math.fround,pt=zombieGroundPoint(b,this);
+    // 0xb4c6fc..7d8 samples sorted signed delta (including zero).
+    const randDist=nativeFloatRange(b,minDist,maxDist);
+    const lawnMinXBu=240;
+    const availX=Math.trunc(f(f(f(pt.x)-randDist)-lawnMinXBu));
+    if(availX<1)return false;
+    // 0xb4c810 and 0xb4c830: two inclusive raw integer draws.
+    const startXBu=lawnMinXBu+nativeIntRange(b,0,availX-1);
+    const startYBu=200+nativeIntRange(b,0,299);
+    let dx=f(startXBu-f(pt.x)),dy=f(startYBu-f(f(pt.y)-f(pt.z)));
+    const len=f(Math.sqrt(f(f(dx*dx)+f(dy*dy))));
+    if(len!==0){const inv=f(1/len);dx=f(dx*inv);dy=f(dy*inv);}
+    else dx=dy=0;
+    const endXBu=f(startXBu+f(dx*f(sweepLenBu))),endYBu=f(startYBu+f(dy*f(sweepLenBu)));
 
     const toScreenX = (bx) => lawnX + ((bx - 200.0) / 64.0) * cellW;
     const toScreenY = (by) => lawnY + ((by - 160.0) / 76.0) * cellH;
@@ -165,16 +125,11 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     this._trackerPhase = 1; // i32_48c = 1 (warm-up)
     this._trackerTime = 0.0;
     this._trackerFastAbort = false; // u8_490 = 0
-    this._trackerWarmUp = Math.max(0.05, Number(props.EyeLaserWarmUpTime ?? 0.5));
-    this._trackerSweepDur = Math.max(0.1, Number(props.EyeLaserSweepTime ?? 1.0));
+    this._trackerWarmUp = Math.fround(Number(props.EyeLaserWarmUpTime ?? 0.5));
+    this._trackerSweepDur = Math.fround(Number(props.EyeLaserSweepTime ?? 1.0));
     this._trackerTotalDmg = Math.max(0, Number(props.EyeLaserTotalDamage ?? 1000.0));
 
-    const tgt = this._laserSweepTarget || {
-      startX: Number(this.x) - 180,
-      startY: 300,
-      endX: Number(this.x) - 320,
-      endY: 300,
-    };
+    const tgt=this._laserSweepTarget;if(!tgt){this._trackerPhase=0;return;}
     this._gargMechLaserState = {
       active: true,
       elapsed: 0,
@@ -239,17 +194,6 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
         this.onRemovedFromBoardForGameObject();
       }
       return false;
-    }
-
-    const empRem = this.cppReadActiveEmpDuration();
-    if (empRem > 0 && this.m_cppState !== STATE_GARG_EMP_STUN) {
-      this._gargThrowingImp = false;
-      this._pendingWindupAction = null;
-      this.smashTimer = 0;
-      this.smashElapsed = 0;
-      this.smashClipOffset = 0;
-      // PlantEMPea applies Condition 29 ("empea") -> ZombieGargantuarMech::vfunc_69 (0xb4baf4)
-      this.onHitByEmp(Math.max(0.5, empRem - (22.0 / 30.0)), 0);
     }
 
     this.m_cppStateTime = (this.m_cppStateTime || 0) + (this.m_cppState === STATE_GARG_EMP_STUN ? dt : sdt);
@@ -320,13 +264,6 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       return;
     }
 
-    if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
-      const empRem = this.cppReadActiveEmpDuration();
-      if (empRem > 0 && this.cppState() !== STATE_GARG_EMP_STUN) {
-        this.onHitByEmp(Math.max(0.5, empRem - (22.0 / 30.0)), 0);
-      }
-    }
-
     // The three Effect_PopAnims (vfunc_169 0xb4a6fc) run on the board clock: BEAM and SCORCH loop, BASE plays
     // "laser_start" once, then loops "laser_idle" (vfunc_215) until vfunc_216 switches it to "laser_end"
     if (this.m_cppState === STATE_GARG_EYE_LASER) {
@@ -345,114 +282,51 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       return;
     }
 
-    const adv = this._trackerFastAbort ? (stepDt * 2.0) : stepDt; // *(uint8_t*)(tracker + 8) != 0 doubles dt (0xb11294)
-    this._trackerTime = Number(this._trackerTime || 0) + adv;
-    const warmDur = Math.max(0.05, Number(this._trackerWarmUp ?? 0.5));
-    const swpDur = Math.max(0.1, Number(this._trackerSweepDur ?? 1.0));
-    const ls = this._gargMechLaserState;
-
-    if (phase === 1) {
-      if (ls) {
-        ls.active = true;
-        // sub_b11294 (0xb11294): beam length limit = ease 2 (u*u) of t / warmUp times 1000.0f
-        const u1 = Math.min(1.0, this._trackerTime / warmDur);
-        ls.reachBu = EYE_LASER_REACH_BU * u1 * u1;
-        ls.curX = ls.startX;
-        ls.curY = ls.startY;
-        ls.sweeping = false;
-      }
-      if (this._trackerTime > warmDur) {
-        this._trackerPhase = 2;
-        this._trackerTime = 0.0;
-      }
-      return;
+    const f=Math.fround,dt32=f(stepDt);
+    this._trackerTime=f(f(this._trackerTime||0)+dt32);
+    if(this._trackerFastAbort)this._trackerTime=f(this._trackerTime+dt32);
+    const warmDur=f(this._trackerWarmUp??.5),swpDur=f(this._trackerSweepDur??1),ls=this._gargMechLaserState;
+    const t=this._trackerTime,unit=(v,d)=>Math.abs(d)<.001?1:Math.min(1,Math.max(0,f(v/d)));
+    if(phase===1){
+      if(ls){const u=unit(t,warmDur);ls.active=true;ls.sweeping=false;ls.reachBu=f(EYE_LASER_REACH_BU*f(u*u));ls.curX=ls.startX;ls.curY=ls.startY;}
+      if(t>warmDur){this._trackerPhase=2;this._trackerTime=0;}
+    }else if(phase===2){
+      if(ls){const u=unit(t,swpDur);ls.active=true;ls.reachBu=EYE_LASER_REACH_BU;
+        ls.curX=ls.startX+(ls.endX-ls.startX)*u;ls.curY=ls.startY+(ls.endY-ls.startY)*u;ls.sweeping=true;}
+      if(t>swpDur){this._trackerPhase=3;this._trackerTime=0;if(ls)ls.fadeInitialReach=ls.reachBu;}
+    }else if(phase===3){
+      if(ls){const u=unit(t,warmDur);ls.sweeping=false;ls.reachBu=f((ls.fadeInitialReach??EYE_LASER_REACH_BU)*f(f(1-u)*f(1-u)));}
+      if(t>warmDur){this._trackerPhase=0;this._trackerTime=0;if(ls)ls.active=false;}
     }
-
-    if (phase === 2) {
-      const uSw = Math.min(1.0, Math.max(0.0, this._trackerTime / swpDur));
-      if (ls) {
-        ls.active = true;
-        ls.reachBu = EYE_LASER_REACH_BU;
-        ls.curX = ls.startX + (ls.endX - ls.startX) * uSw;
-        ls.curY = ls.startY + (ls.endY - ls.startY) * uSw;
-        ls.sweeping = true;
-      }
-      // sub_86f770 (0x86f770) & vfunc_35 in ZombieGargantuarMech::vfunc_29 (0xb4b444): continuous DPS = (EyeLaserTotalDamage / EyeLaserSweepTime) * dt
-      const b = this.m_board;
-      if (b && ls && Array.isArray(b.plants)) {
-        const lawnX = Number(b.LAWN_X) || 200;
-        const lawnY = Number(b.LAWN_Y) || 160;
-        const cellW = Number(b.CELL_W) || 64;
-        const cellH = Number(b.CELL_H) || 76;
-        const plantCellY = Number(b.PLANT_CELL_Y) || 0.78;
-        const stepLaserDmg = (Number(this._trackerTotalDmg ?? 1000.0) / swpDur) * stepDt;
-        for (let pi = b.plants.length - 1; pi >= 0; pi--) {
-          const p = b.plants[pi];
-          if (!p || !(p.hp > 0) || p.isPad || p.invulnerable || p.isMint) continue;
-          const px = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col) + 0.5) * cellW);
-          const py = lawnY + (Number(p.row) + plantCellY) * cellH;
-          if (Math.abs(px - ls.curX) <= cellW * 0.48 && Math.abs(py - ls.curY) <= cellH * 0.50) {
-            if (typeof b._damagePlantFromEat === "function") {
-              // the beam's DamageInfo carries fire | ash_death | friendly_fire (0x100a00): not a bite, and a plant it
-              // kills dies through Plant::Die's fire branch with POPANIM_EFFECTS_PLANT_BURNT (0x1273244)
-              b._damagePlantFromEat(this, p, stepLaserDmg, { burn: true, fire: true });
-            } else {
-              p.hp = Math.max(0, Number(p.hp) - stepLaserDmg);
-            }
-          }
-        }
-        // 0xb4b580 -> sub_86f770: a point query with mask 0x26 (zombies, grid items, plants), no team test; the row
-        // is floor((y - 160) / 76) and an entity takes the tick when its rect (vfunc_20) holds the truncated point.
-        // The DamageInfo carries fire | ash_death | friendly_fire (0x100a00)
-        const bx = Math.trunc(200.0 + ((ls.curX - lawnX) / cellW) * 64.0);
-        const by = Math.trunc(160.0 + ((ls.curY - lawnY) / cellH) * 76.0);
-        const beamRow = Math.floor((by - 160.0) / 76.0);
-        if (Array.isArray(b.zombies) && typeof b._getZombieCollisionRectBoard === "function") {
-          for (let zi = b.zombies.length - 1; zi >= 0; zi--) {
-            const oz = b.zombies[zi];
-            if (!oz || oz === this || !(oz.hp > 0) || oz.row !== beamRow) continue;
-            const r = b._getZombieCollisionRectBoard(oz);
-            if (!r || bx < r.mX || bx >= r.mX + r.mWidth || by < r.mY || by >= r.mY + r.mHeight) continue;
-            b._damageZombie(oz, stepLaserDmg, false, [], true, { damageFlags: ["fire", "ash_death", "friendly_fire"] });
-          }
-        }
-        if (Array.isArray(b.gridItems)) {
-          for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
-            const g = b.gridItems[gi];
-            if (!g || !g.destructible || !(g.hp > 0) || g.row !== beamRow) continue;
-            // GridItem::vfunc_20 (0x806550): {200 + col * 64 + HitRectOffsetX, 159 + row * 76,
-            // 64 + HitRectOffsetWidth, 76}
-            const gp = g.props || (g.obb && g.obb.props && g.obb.props.objdata) || {};
-            const gx0 = 200 + g.col * 64 + Math.trunc(Number(gp.HitRectOffsetX || 0));
-            const gw = 64 + Math.trunc(Number(gp.HitRectOffsetWidth || 0));
-            const gy0 = 159 + g.row * 76;
-            if (bx < gx0 || bx >= gx0 + gw || by < gy0 || by >= gy0 + 76) continue;
-            g.hp -= stepLaserDmg;
-            if (g.hp <= 0 && typeof b._h4_destroyGridItemWithEffects === "function") {
-              b._h4_destroyGridItemWithEffects(gi, true);
-            }
-          }
-        }
-      }
-      if (this._trackerTime > swpDur) {
-        this._trackerPhase = 3;
-        this._trackerTime = 0.0;
-      }
-      return;
+    // b4b550 checks the phase AFTER updating it: the warm-up crossing
+    // deals damage, the sweep->fade crossing does not. Native query is
+    // mask0x26, one BoardEntity v35 each (PlantGroup, Zombie, GridItem),
+    // with actual point rectangle and flags0x100a00, no bite path.
+    if(this._trackerPhase!==2||!ls||!this.m_board||!(swpDur>0))return;
+    const b=this.m_board,lawnX=Number(b.LAWN_X)||200,lawnY=Number(b.LAWN_Y)||160;
+    const cellW=Number(b.CELL_W)||64,cellH=Number(b.CELL_H)||76;
+    const bx=Math.trunc(f(200+((ls.curX-lawnX)/cellW)*64));
+    const by=Math.trunc(f(160+((ls.curY-lawnY)/cellH)*76));
+    const row=Math.floor((by-160)/76);
+    const hit=r=>r&&r.mWidth>0&&r.mHeight>0&&bx>=r.mX&&bx<r.mX+r.mWidth&&by>=r.mY&&by<r.mY+r.mHeight;
+    const amount=f(f(f(this._trackerTotalDmg??1000)/swpDur)*dt32),flags=0x100a00;
+    const cells=new Set();
+    for(const p of [...b.plants||[]]){
+      if(!p||p.hp<=0||p.removed)continue;
+      const key=p.col+":"+p.row;if(cells.has(key))continue;cells.add(key);
+      const group=PlantGroup.atCell(b,p.col,p.row),members=group?.plantsSortedByLayer()||[];
+      // PlantGroup v20 13394d0 iterates its member vector and returns
+      // the last member rectangle, rather than a made-up cell radius.
+      const last=members[members.length-1];
+      if(last&&hit(b._getPlantCollisionRectBoard?.(last)))applyPlantDamageInfo(b,group,{amount,flags,attacker:this});
     }
-
-    if (phase === 3) {
-      if (ls) {
-        ls.sweeping = false;
-        // ease 3 (2u - u*u) brings the limit from 1000 down to 0 over the warm-up time again
-        const u3 = Math.min(1.0, this._trackerTime / warmDur);
-        ls.reachBu = EYE_LASER_REACH_BU * (1.0 - u3) * (1.0 - u3);
-      }
-      if (this._trackerTime > warmDur) {
-        this._trackerPhase = 0;
-        this._trackerTime = 0.0;
-        if (ls) ls.active = false;
-      }
+    for(const q of [...b.zombies||[]]){
+      if(!q||q.hp<=0||q.row!==row)continue;
+      if(hit(b._getZombieCollisionRectBoard?.(q)))b._damageZombie?.(q,amount,false,[],true,{damageFlags:flags,attacker:this});
+    }
+    for(const g of [...b.gridItems||[]]){
+      if(!g||g.hp<=0||g.row!==row)continue;
+      if(hit(g.getCollisionRect?.(b)))damageGridItem(b,g,amount,{flags,source:this});
     }
   }
 
@@ -462,6 +336,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (Number(this._trackerPhase || 0) === 0) return;
     this._trackerFastAbort = true;
     if (this._trackerPhase !== 3) {
+      if(this._gargMechLaserState)this._gargMechLaserState.fadeInitialReach=this._gargMechLaserState.reachBu;
       this._trackerPhase = 3;
       this._trackerTime = 0.0;
     }
@@ -470,7 +345,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
   // ZombieGargantuarMech::vfunc_69 @ 0xb4baf4
   onHitByEmp(stunDuration = 5.0, empLevel = 0) {
     // Stores f32_450 = stunDuration, i32_4d8 = empLevel, and transitions to state 18 (ZS_GARG_EMPeachStun) (0xb4baf4)
-    this._empStunDuration = Number(stunDuration) > 0 ? Number(stunDuration) : 5.0;
+    this._empStunDuration = Math.fround(Number(stunDuration));
     this._empStunLevel = Number(empLevel) | 0;
     return this.cppTransitionGargMechState(STATE_GARG_EMP_STUN);
   }
@@ -481,7 +356,6 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     const st = typeof this.m_cppState === "number" ? this.m_cppState : ZOMBIE_STATE.WALK;
     if (st === STATE_GARG_EMP_STUN) return true;
     const conds = this.activeConditions || {};
-    if ((this.freezeTimer || 0) > 0 || conds.freeze > 0) return true;
     return Boolean(typeof this.cppHasCondition === "function" && (this.cppHasCondition(2) || this.cppHasCondition(56)));
   }
 
@@ -498,7 +372,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (typeof this._lastLaserEndTime !== "number") {
       const props = this.cppResolveGargMechProps();
       const delay = Number(props.EyeLaserDelayBetweenShots ?? 15.0);
-      this._lastLaserEndTime = this.cppNowTime() + delay * -0.5;
+      this._lastLaserEndTime = Math.fround(Math.fround(this.cppNowTime()) + Math.fround(Math.fround(delay)*-.5));
     }
     if (this._cppAnim && typeof this.cppStopAnim === "function") {
       this.cppStopAnim();

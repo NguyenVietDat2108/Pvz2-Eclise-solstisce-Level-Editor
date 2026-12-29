@@ -135,3 +135,19 @@ test("mint region requires exact authored level alias, active phase and region c
  p.col=4;assert.equal(nativeMintEffectiveMask(b,p),0);
  p.col=2;mint.m_framework.i32_28=12;assert.equal(nativeMintEffectiveMask(b,p),0);
 });
+
+test("Snowie ConditionImmunities scales only duration, first match and no clamp",()=>{
+ const p={extraProps:{ConditionImmunities:[{Condition:"sauced",Percent:.25},{Condition:16,Percent:0},{Condition:28,Percent:0},{Condition:3,Percent:0},{Condition:30,Percent:2}]}};
+ const t=plantConditionTracker({time:10},p);
+ assert.equal(t.apply(16,8,3),true);
+ assert.equal(t.records[16].endTime,12);
+ assert.equal(t.records[16].eventTime,13);
+ assert.equal(t.apply(28,5,0,7),false);
+ assert.equal(t.records[28].additionalValue,7);
+ assert.equal(t.apply(30,4),true);
+ assert.equal(t.records[30].endTime,18);
+ assert.equal(t.applyBuiltin(3,.25),true);
+ assert.equal(t.records[3].endTime,10.25);
+ assert.ok(t.apply("groupsauced",1));
+ assert.ok(t.has(24));
+});

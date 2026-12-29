@@ -1,3 +1,5 @@
+import { nativeFloatRange, nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+
 /** Native PlantConditionTracker records: libPVZ2 0x1279328/0x12741e4/
  * 0x129bff4; libSnowie 0x98600,0x97ba8,0x42090. */
 export const PLANT_CONDITION_MAX_TIME = Math.fround(3.4028234663852886e38);
@@ -6,6 +8,10 @@ const NAMES=Object.freeze({rapidfire:0,squidified:1,sheeped:2,damageflash:3,plan
  icecubed:6,froststage1:7,froststage2:8,notfiring:9,stunnedbyzombielove:10,shadowboosted:11,
  supershadowboosted:12,swapping:13,lifted_off:14,pvineboosted1:17,pvineboosted2:18,pvineboosted3:19,
  chill:26,flashing:27,shrunken:28,shrinking:29});
+// Native callback dispatch 0x1c2c28c / 0x1c2c2ec.
+const ATTACHMENT=Object.freeze({1:"planttarget_squid",6:"planttarget_iceblock",16:"planttarget_sauce"});
+const SHRUNK_DURATION=new Float32Array(new Uint32Array([0x7f7fff8b]).buffer)[0];
+const HIDE=[1,2,16,21,22,24];
 const SUSPEND=[1,6,2,14,21,20,22,15,23,16,24];
 export function nativePlantConditionId(id) {
  if(typeof id==='string'&&Object.hasOwn(NAMES,id))return NAMES[id];
@@ -17,7 +23,7 @@ export class PlantConditionTracker {
   this.owner=owner; this.now=0;
   this.flags=new Uint8Array(46);
   this.records=Array.from({length:46},()=>({startTime:MAX,endTime:MAX,eventTime:MAX,additionalValue:0}));
-  this.mirrored=new Set(); this.dirty=true;
+  this.mirrored=new Set(); this.attachments=new Map(); this.board=null; this.dirty=true;
  }
  has(id){id=nativePlantConditionId(id);return id>=0&&!!this.flags[id];}
  hasCondition(id){return this.has(id);}
@@ -33,15 +39,44 @@ export class PlantConditionTracker {
   r.startTime=now;r.endTime=end;
   if(f(eventDelay)!==0)r.eventTime=f(now+f(eventDelay));
   this.flags[id]=1;this.mirrored.delete(id);this.dirty=true;
+  this.onApplied(id);
   return true;
  }
  clearCondition(id){return this.clear(id);}
  clear(id) {
   id=nativePlantConditionId(id);if(id<0||!this.flags[id])return false;
+  const wasMirror=this.mirrored.has(id);
   this.flags[id]=0;
   this.records[id].startTime=this.records[id].endTime=MAX;
-  this.mirrored.delete(id);this.dirty=true;return true;
+  this.mirrored.delete(id);this.dirty=true;
+  if(!wasMirror)this.onCleared(id);
+  return true;
  }
+ // libPVZ2 127a750/127a3f0/127a608 attach owned GridItemConditionTargets.
+ onApplied(id) {
+  const board=this.board,p=this.owner,alias=ATTACHMENT[id];
+  if(!board||!p||!alias||typeof board.spawnGridItem!=="function")return;
+  const existing=this.attachments.get(id);
+  if(existing&&board.gridItems?.includes(existing))return;
+  const target=board.gridItems?.find(g=>g&&String(g.id).toLowerCase()===alias&&g._wrappedPlant===p);
+  const item=target||board.spawnGridItem(alias,p.col,p.row);
+  if(item){item._wrappedPlant=p;item.conditionId=id;this.attachments.set(id,item);}
+ }
+ onCleared(id) {
+  // libSnowie 873e8..87428: clear shrinking -> add shrunken.
+  if(id===29)this.apply(28,SHRUNK_DURATION);
+  const item=this.attachments.get(id);
+  this.attachments.delete(id);
+  const board=this.board;
+  if(item&&board?.gridItems) {
+   const index=board.gridItems.indexOf(item);
+   if(index>=0) {
+    if(typeof board._destroyGridItemAt==="function")board._destroyGridItemAt(index,{conditionReleased:true});
+    else board.gridItems.splice(index,1);
+   }
+  }
+ }
+ get explicitHidden(){return HIDE.some(i=>this.has(i)&&!this.mirrored.has(i));}
  // Source-owned legacy fields remain source-owned. Never guess a missing duration.
  mirror(id,active,end=MAX) {
   if(active) {
@@ -53,6 +88,8 @@ export class PlantConditionTracker {
  }
  tick(now) {
   this.now=f(now);
+  // Native attached GridItem release notifies the owning condition (v63).
+  for(const [id,item] of this.attachments)if(this.board?.gridItems&&!this.board.gridItems.includes(item))this.clear(id);
   for(let id=0;id<this.flags.length;id++)if(this.flags[id]&&!this.mirrored.has(id)){
    const r=this.records[id];
    if(this.now>r.eventTime)r.eventTime=MAX;
@@ -72,15 +109,20 @@ export class PlantConditionTracker {
  get animationFactor(){return this.has(29)?0:this.has(26)?this.plantRateFactor:this.baseFactor;}
  get attackFactor(){return this.has(28)?.5:this.has(38)?f(this.rateFactor*1.25):this.rateFactor;}
  get damageFactor(){if(this.has(28))return .5;for(const id of [17,18,19])if(this.has(id))return this.records[id].additionalValue;return 1;}
- get scaleFactor(){if(this.has(28))return f(.7);if(this.has(29)){
+ get tint(){
+  // Snowie 0x97dcc..0x97e44 overrides base multiplicative color.
+  if(this.has(27)){const wave=f(1-Math.abs(f(f(f(this.now%f(.8))/f(.8))*2)-1));const v=Math.trunc(f(118+f(wave*82)));return `ZCOND_${v}_${v}_${v}_0_0_0_0`;}
+  return this.has(26)?"ZCOND_0_300_512_0_0_0_0":null;
+ }
+ get scaleFactor(){if(this.has(29)){
    const r=this.records[29];return f(1-f(.3*f(f(this.now-r.startTime)/f(r.endTime-r.startTime))));
-  }return 1;}
+  }return this.has(28)?f(.7):1;}
 }
 const trackers=new WeakMap();
 export function plantConditionTracker(board,p) {
  if(!p)return null;
  let t=trackers.get(p);if(!t){t=new PlantConditionTracker(p);trackers.set(p,t);}
- t.now=f(board?.time??t.now);
+ t.board=board??t.board; t.now=f(board?.time??t.now);
  // Maintain actual simulation state without overwriting explicit condition records.
  const stage=Number(p.frostStage)||0;
  t.mirror(6,stage===3);t.mirror(7,stage===1);t.mirror(8,stage===2);
@@ -88,11 +130,14 @@ export function plantConditionTracker(board,p) {
  if(t.mirrored.has(20))t.mirror(20,stage===3||!!board?.plants?.some(q=>q&&q.hp>0&&q.col===p.col&&q.row===p.row&&q.frostStage===3));
  t.mirror(2,!!p.sheepedBy||!!p.isWizardSheep,p._sheepUntil??MAX);
  t.mirror(3,Number(p.biteFlashTimer)>0||Number(p.eatFlashTimer)>0,f(t.now+Math.max(p.biteFlashTimer||0,p.eatFlashTimer||0)));
- t.mirror(1,!!p.squidTarget || !!board?.gridItems?.some(g=>g?._wrappedPlant===p && String(g.id).toLowerCase()==="planttarget_squid" && g.hp>0));
+ const activeTrap=alias=>!!board?.gridItems?.some(g=>g?._wrappedPlant===p&&String(g.id).toLowerCase()===alias&&g.hp>0);
+ t.mirror(1,!!p.squidTarget || activeTrap("planttarget_squid"));
+ t.mirror(16,activeTrap("planttarget_sauce"));
  t.mirror(10,Number(p._boomboxStunTimer)>0,f(t.now+Number(p._boomboxStunTimer||0)));
  return t;
 }
 export function hasNativePlantCondition(board,p,id){return !!plantConditionTracker(board,p)?.has(id);}
+export function nativePlantLaunchInterval(board,p,seconds){return f(f(seconds)/(plantConditionTracker(board,p)?.plantRateFactor??1));}
 export function nativePlantDamageMultiplier(board,p){return plantConditionTracker(board,p)?.damageFactor??1;}
 export function tickNativePlantConditions(board,p){
  const t=plantConditionTracker(board,p);if(!t)return null;
@@ -119,7 +164,7 @@ export function copyNativePlantConditions(board,from,to){
  * PlantConditionEntry's two-float Duration and apply directly (no PF
  * DamageInfo gate, event delay 0). Raw RNG 0x14a4210 consumes even
  * a degenerate range and supports reverse endpoints. */
-export function applySnowieProjectilePlantConditions(board,projectile,groupMembers,random=Math.random){
+export function applySnowieProjectilePlantConditions(board,projectile,groupMembers,random){
  const first=groupMembers?.[0];
  const entries=projectile?.projFields?.PlantConditions;
  if(!first||!Array.isArray(entries))return 0;
@@ -132,11 +177,64 @@ export function applySnowieProjectilePlantConditions(board,projectile,groupMembe
   const lo=f(typeof range==="number"?range:Number(range?.Min??0));
   const hi=f(typeof range==="number"?range:Number(range?.Max??lo));
   if(!Number.isFinite(lo)||!Number.isFinite(hi))continue;
-  const delta=f(hi-lo),lower=Math.min(0,delta),upper=Math.max(0,delta);
-  // Game MT state is not simulated; consume one unit draw per native entry.
-  const fraction=f(random());
-  const duration=f(lo+f(lower+f(f(upper-lower)*fraction)));
+  const duration=nativeFloatRange(board,lo,hi,random);
   if(t.apply(id,duration))applied++;
+ }
+ return applied;
+}
+
+
+// ComponentRadiusBurst v88 0x1124bac queries PlantGroups (mask32) using
+// the source's tile centre and RadiusInGridSquareWidths * 64 BU. The
+// intersection callback 0x86fd90 is a circle-vs-rectangle test.
+const boostClocks=new WeakMap();
+export function stepNativePlantBoostRadius(board,owner,props,random) {
+ const raw=props?.BoostRadius??props?.LibProps?.PVineEffects?.BoostRadius;
+ if(!raw||!Array.isArray(raw.Conditions)||!raw.Conditions.length||!owner||owner.hp<=0)return 0;
+ const radius=f(Number(raw.RadiusInGridSquareWidths)*64);
+ const cooldown=Number(raw.PulseCooldown);
+ if(!(radius>=0)||!Number.isFinite(cooldown))return 0;
+ const now=f(board.time??0);
+ let state=boostClocks.get(owner);
+ if(!state){state={next:f(now+Number(raw.PulseInitialDelay??0)),pulse:Infinity,repeats:0,col:owner.col,row:owner.row};boostClocks.set(owner,state);}
+ if(now>=state.next){
+  // 0x11258b0 schedules propagation and repeat counter from start time.
+  state.col=owner.col;state.row=owner.row;
+  state.pulse=f(state.next+Number(raw.PulsePropagationTime??0));
+  state.repeats=Math.max(0,Math.trunc(Number(raw.PulseRepeatTimes??1))-1);
+  state.next=f(now+Math.max(0,cooldown));
+ }
+ if(now<state.pulse)return 0;
+ if(state.repeats>0){state.repeats--;state.pulse=f(state.pulse+Number(raw.PulseRepeatDelay??0));}
+ else state.pulse=Infinity;
+ const groups=new Map();
+ for(const p of board.plants||[]){
+  if(!p||p.hp<=0||p.removed||p.isPad)continue;
+  // 86fd90: clamp center to rectangular tile bounds; circle boundary inclusive.
+  const x=Math.max(0,Math.abs((p.col-state.col)*64)-32),y=Math.max(0,Math.abs((p.row-state.row)*76)-38);
+  if(f(f(x*x)+f(y*y))>f(radius*radius))continue;
+  const key=p.col+":"+p.row;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(p);
+ }
+ const entries=raw.ConditionsAreSingleAndTiered
+  ? [raw.Conditions[Math.min(raw.Conditions.length-1,Math.max(0,Math.trunc(Number(owner.tier??1))-1))]]:raw.Conditions;
+ const families=Array.isArray(raw.AffectedFamilies)?new Set(raw.AffectedFamilies):null;
+ let applied=0;
+ // 8af9cc loops group then entries; 8afd88 samples once per group entry
+ // and uses ComponentFamilyConditionRadius v25 0x1195764 to filter each member.
+ for(const group of groups.values())for(const c of entries){
+  const id=nativePlantConditionId(c?.Condition);
+  if(id<0)continue;
+  const range=c.Duration;
+  const lo=f(typeof range==="number"?range:Number(range?.Min??0));
+  const hi=f(typeof range==="number"?range:Number(range?.Max??lo));
+  // This source inlines unsorted min+(max-min)*unit (0x8afbac).
+  const duration=nativeLinearFloatRange(board,lo,hi,random);
+  for(const p of group){
+   if(families&&!p.families?.some(name=>families.has(name)))continue;
+   if(plantConditionTracker(board,p).apply(id,duration,0,Number(raw.AdditionalValue??0)))applied++;
+  }
  }
  return applied;
 }

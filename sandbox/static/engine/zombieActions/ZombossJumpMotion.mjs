@@ -2,6 +2,9 @@
  *  (0xb5d784), sub_addecc, sub_b5c9e0, ZombossJumpActionHandler::sub_6fe520.
  */
 import { canZombieUseLane } from "../board/SpawnLanes.mjs";
+import { damageGridItem } from "../gridItems/GridItemSystem.mjs";
+import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { evalEasingCurve, EASING_CURVE } from "../core/EasingCurves.mjs";
 
@@ -11,7 +14,7 @@ export function currentNativeZombossStage(z) {
   return arr[i] ?? {};
 }
 
-export function pickNativeZombossJumpTarget(board,z,nextState,rng=Math.random) {
+export function pickNativeZombossJumpTarget(board,z,nextState,rng) {
   const cfg=board.state?.zombossConfig, cols=board.COLS ?? globalThis.PvZ2ApkShared.COLS,
     rows=board.ROWS ?? globalThis.PvZ2ApkShared.ROWS;
   // sub_114e98c -> configured death cell, not the boss's old row.
@@ -28,7 +31,7 @@ export function pickNativeZombossJumpTarget(board,z,nextState,rng=Math.random) {
   // sub_addecc removes the current row once, samples uniform remaining target
   // entries, and falls back to row 3 at the same reserved column.
   candidates=candidates.filter(r=>r!==oldRow);
-  return {col,row:candidates.length?candidates[Math.floor(rng()*candidates.length)]:3};
+  return {col,row:candidates.length?candidates[nativeIntRange(board,0,candidates.length-1,rng)]:3};
 }
 
 export function nativeZombossJumpFields(def) {
@@ -64,19 +67,50 @@ export function updateNativeZombossJump(board,z,motion,dt) {
   z.visualRow=(y-222)/76;
   z.row=Math.floor((y-160)/76);
   z.zHeightBoard=z.boardZ=z.f32_20=h;
-  return {landStarted:m.elapsed>m.startDuration+m.hang, done:m.elapsed>=m.startDuration+m.hang+m.landDuration};
+  const landStarted=m.elapsed>m.startDuration+m.hang;
+  if(landStarted&&!m.crushedLanding) {
+    m.crushedLanding=true;
+    // 0x6fe3a4 dispatches shared footprint squash exactly once, before
+    // repeated landing PF stun predicate at 0x6fe3d8.
+    squashNativeZombossFootprint(board,z);
+  }
+  return {landStarted,done:m.elapsed>=m.startDuration+m.hang+m.landDuration};
 }
 
 // 0xb5c228: Board query mask1 for the zombie's GridExtents rectangle,
 // anchored at its grid column and bottom row. 0x1271f48 is the active
 // plant-food flag (also queried by PlantFramework v39 at 0x7c9e38).
-export function nativeZombossFootprintPlants(board,z,target=null) {
+function nativeZombossFootprintContains(board,z,target=null) {
   const pt=zombieGroundPoint(board,z);
   const {mX:width,mY:height}=z.getGridExtents?.() ?? {mX:1,mY:1};
   const col=target?.col ?? Math.floor((pt.x-200)/64);
   const row=target?.row ?? Math.floor((pt.y-160)/76);
-  return board.plants.filter(p=>p && p.hp>0 && p.col>=col && p.col<col+width &&
-    p.row>=row+1-height && p.row<=row);
+  return (c,r)=>c>=col&&c<col+width&&r>=row+1-height&&r<=row;
+}
+export function nativeZombossFootprintPlants(board,z,target=null) {
+  const inside=nativeZombossFootprintContains(board,z,target);
+  return board.plants.filter(p=>p&&p.hp>0&&!p.removed&&!isLilyPadPlant(board,p)&&inside(p.col,p.row));
+}
+// 0xad7b24: raw ZombieZombossMechProps +0x23d SquashZombies and
+// +0x23e SquashGridItems gate mask 2/4. Plants call 0x12796dc (v81),
+// nonplants call v36 amount0 flags 0x100000; v36 copies current HP and
+// ORs FATAL bit0 (Zombie 0xc46b90, GridItem 0x806b0c).
+export function squashNativeZombossFootprint(board,z) {
+  const inside=nativeZombossFootprintContains(board,z);
+  const props=z.obb?.props?.objdata||z.props||{};
+  const prop=name=>z.cppProp?.(name,props[name]??false)??props[name]??false;
+  const plants=nativeZombossFootprintPlants(board,z);
+  const zombies=prop("SquashZombies")?board.zombies.filter(other=>{
+    if(!other||other===z||other.hp<=0||other.isDead||other.isDying||other.bleedingOut)return false;
+    const pt=zombieGroundPoint(board,other);
+    return inside(Math.floor((pt.x-200)/64),Math.floor((pt.y-160)/76));
+  }):[];
+  const grids=prop("SquashGridItems")?board.gridItems.filter(g=>g&&g.hp>0&&!g._dying&&!g.isDead&&inside(g.col,g.row)):[];
+  for(const p of plants)board._squishPlant?.(p,z,Infinity);
+  for(const other of zombies)if(other.hp>0&&board.zombies.includes(other))
+    board._damageZombie(other,other.hp,false,[],false,{damageFlags:0x100001,attacker:z});
+  for(const g of grids)if(g.hp>0&&board.gridItems.includes(g))
+    damageGridItem(board,g,g.hp,{flags:0x100001,attacker:z});
 }
 export function nativeZombossLandingStunGate(board,z) {
   return nativeZombossFootprintPlants(board,z).some(p=>p.isInPlantFoodState || p.pfActive || Number(p.pfTimer||0)>0);

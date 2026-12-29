@@ -46,6 +46,7 @@ const ZOMBIES = {
   "native_jester": ["ZombieDarkJuggler","Zombie","BoardEntity"],
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
+  "native_beach_boss":["ZombieZombossMech_Beach","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
   "native_lostcity_boss":["ZombieZombossMech_LostCity","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
 };
 function record(id, chain) {
@@ -370,7 +371,8 @@ for (const cpp of [false,true]) for (const id of ["native_pirate_boss","native_l
   const tick=dt=>{b.time+=dt;z.cppStep(dt,1,b);};
   tick(.25);tick(.25);tick(.5);tick(.5);tick(.5);tick(.51);
   assert.equal(z.m_zombossState,17,"active PF left of native footprint does not stun");
-  b.plants[1].pfTimer=9;tick(.1);
+  assert.equal(b.plants.some(p=>p.col===7&&p.row===3&&p.hp>0),false,"landing crush occurs once");
+  b.plants.push({col:7,row:3,hp:100,pfTimer:9});tick(.1);
   assert.equal(z.m_zombossState,22);
   assert.equal(z.m_nativeJump,null);
 });
@@ -430,6 +432,8 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Shark launch
   const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
   z.m_sharkMinions=[1,2,3].map(row=>({row,state:"SHARKMINION_Idle",hidden:false,clock:3.9,params:{DelayFromSubmergeToAttack:.25,AppearanceMaxRandomDelay:.5,AppearanceMotionDuration:1.5,SubmergeMotionDuration:2,SubmergeMotionDistanceInTiles:1.5}}));
   b.plants=[{col:2,row:1,hp:120},{col:3,row:1,hp:150,pfTimer:4},{col:4,row:2,hp:200}];
+  const pad={id:"lilypad",col:2,row:1,hp:100,maxHp:100,destructible:true,gridClass:"GridItemLilyPad",classChain:["GridItemLilyPad","GridItemAnimation","GridItem","BoardEntity"]};
+  b.gridItems.push(pad);
   const mk=count=>({fps:30,start:0,end:count-1,count,events:[]});
   const bossPam={fps:30,frames:Array.from({length:90},()=>[]),clips:{spawn:mk(90)}};
   const sharkPam={fps:30,frames:Array.from({length:120},()=>[]),clips:{idle:mk(120),submerge:mk(81),attack:mk(64),walk:mk(60)}};
@@ -447,6 +451,7 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Shark launch
   tick(.24);assert.equal(b.plants[0].hp,120);
   tick(.02);assert.equal(b.plants[0].hp,0);
   assert.equal(b.plants[1].hp,150);assert.equal(b.plants[2].hp,200);
+  assert.ok(pad.hp<=0||!b.gridItems.includes(pad),"native Shark v36 also destroys the separate lily pad grid actor");
   assert.equal(z.m_sharkMinions[0].position.x,360);
   const shark=z.m_sharkMinions[0];tick(2.2);assert.equal(shark.state,"SHARKMINION_Hidden");
   const r=Math.random;
@@ -530,7 +535,12 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": Fan strips only surf
   const helmet={type:"Cone",hp:50};
   z.armors=[{type:"Surfboard",hp:700},{type:"SurfboardSurfing",hp:700},helmet];
   z._surferDropBoardOnDie=true;z.hasBoard=true;
-  assert.equal(stripNativeFanSurfboard(b,z),true);
+  const prev=Math.random;
+  try{Math.random=()=>.5;assert.equal(stripNativeFanSurfboard(b,z),true);}finally{Math.random=prev;}
+  assert.equal(b.splats.at(-1).clip,"animation2");
+  assert.equal(b.splats.at(-1).dur,45/30);
+  assert.equal(b.splats.at(-1).x,xAt(6));
+  assert.equal(b.splats.at(-1).y,b._boardToScreenY(222+2*76-30));
   assert.deepEqual(z.armors,[helmet]);assert.equal(z.hasBoard,false);
   assert.equal(z._surferDropBoardOnDie,false);
   assert.equal(b.gridItems.length,0);
@@ -564,4 +574,43 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": Glacier attached on-
   assert.equal(b.gridItems.length,0);assert.equal(b.zombies.length,before+1);
   assert.equal(b.zombies.at(-1).row,2);assert.equal(b.zombies.at(-1).x,xAt(4));
   b._destroyGridItemAt(0,{deathAnimDone:true});assert.equal(b.zombies.length,before+1);
+});
+
+
+import { nativeSharkRenderTime,initNativeSharkIntroPose } from "../static/engine/zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Shark IntroPan effects seeded once at native per-row positions and random discrete idle frames",()=>{
+  const b=boardFor(cpp),old=Math.random;
+  b.animTime=12;
+  let z;
+  try{Math.random=()=>.5;z=b.spawnZombie("native_beach_boss",2,xAt(6));}finally{Math.random=old;}
+  assert.equal(z.m_sharkMinions.length,5);
+  const expected=[2.8,5.6,3.6,20,2.2].map(x=>Math.fround(744+Math.fround(64*Math.fround(x))));
+  assert.deepEqual(z.m_sharkMinions.map(s=>s.position.x),expected);
+  assert.deepEqual(z.m_sharkMinions.map(s=>s.position.y),[198,274,350,426,502]);
+  for(const s of z.m_sharkMinions){assert.equal(s.state,"SHARKMINION_IntroPan");assert.equal(s.hidden,false);assert.equal(s.clip,"idle");assert.equal(s.clock,59/30);}
+  const sharks=z.m_sharkMinions;z.cppInitSharkMinions(b);
+  assert.equal(z.m_sharkMinions,sharks);
+  b._nativeRandomUint32=()=>59;initNativeSharkIntroPose(b,sharks[0]);delete b._nativeRandomUint32;assert.equal(sharks[0].clock,59/30);
+  b.animTime=12.5;assert.equal(nativeSharkRenderTime(b,sharks[0]),59/30+.5);
+  z.enterStateZombossIntro();assert.deepEqual(sharks.map(s=>s.autoSpawnApproved),[true,true,false,true,true]);
+});
+
+
+import { squashNativeZombossFootprint } from "../static/engine/zombieActions/ZombossJumpMotion.mjs";
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Zomboss footprint gates zombie/grid deletion on reflected squash flags",()=>{
+  const b=boardFor(cpp),boss=b.spawnZombie("native_beach_boss",2,xAt(6));
+  boss.getGridExtents=()=>({mX:2,mY:2});
+  const foe=b.spawnZombie("getter_basic",2,xAt(7)),out=b.spawnZombie("getter_basic",0,xAt(7));
+  const pad={id:"lilypad",row:2,col:7,hp:100,maxHp:100,destructible:true,gridClass:"GridItemLilyPad",classChain:["GridItemLilyPad","GridItemAnimation","GridItem","BoardEntity"]};
+  b.gridItems=[pad];
+  const plant={id:"test",row:2,col:6,hp:100},pf={id:"test",row:1,col:6,hp:100,pfTimer:5};
+  b.plants=[plant,pf];
+  const oldProp=boss.cppProp.bind(boss);let squash=false;
+  boss.cppProp=(name,def)=>["SquashZombies","SquashGridItems"].includes(name)?squash:oldProp(name,def);
+  squashNativeZombossFootprint(b,boss);
+  assert.ok(!b.plants.includes(plant)||plant.hp<=0);assert.equal(pf.hp,100);
+  assert.equal(foe.hp,1000);assert.equal(pad.hp,100);
+  squash=true;squashNativeZombossFootprint(b,boss);
+  assert.ok(foe.hp<=0||!b.zombies.includes(foe));assert.equal(out.hp,1000);
+  assert.ok(pad.hp<=0||!b.gridItems.includes(pad));assert.equal(pf.hp,100);
 });

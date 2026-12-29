@@ -1,3 +1,4 @@
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 /* APK Zombie, ZombieWithActions & Armor Hierarchy (engine/zombies/Zombie.mjs) */
 import { popPirateBarrelImps } from "./PirateBarrelImps.mjs";
 import { isDeferredWaveAction } from "../board/DeferredActions.mjs";
@@ -1874,12 +1875,12 @@ export function installZombieRuntime() {
       if (Array.isArray(vr) && vr.length >= 2) {
         const lo = Number(vr[0] ?? fallback);
         const hi = Number(vr[1] ?? lo);
-        return hi > lo ? (lo + Math.random() * (hi - lo)) : lo;
+        return nativeFloatRange(this,lo,hi);
       }
       if (this._h3_isPlainRecord(vr)) {
         const lo = Number(vr.Min ?? vr.min ?? fallback);
         const hi = Number(vr.Max ?? vr.max ?? lo);
-        return hi > lo ? (lo + Math.random() * (hi - lo)) : lo;
+        return nativeFloatRange(this,lo,hi);
       }
       const n = Number(vr);
       return Number.isFinite(n) ? n : fallback;
@@ -2837,6 +2838,10 @@ export function installZombieRuntime() {
         z.vfunc_49_Init(this, zSpec, fromStreet, customX, specOverrides);
       }
       this.zombies.push(z);
+      // Beach boss v49 / 0xadea40 creates the five SharkMinion effects
+      // before active combat; preserve the authored IntroPan poses during
+      // camera pan and chooser, and do not initialize again on first tick.
+      if(hasClass("ZombieZombossMech_Beach"))z.cppInitSharkMinions?.(this);
 
       if (hasClass("ZombieBeachOctopus")) {
         this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE");
@@ -3586,6 +3591,8 @@ export function installZombieRuntime() {
         return applyPlantDamageInfo(this,targetPlant,{amount:dmg,attacker:z,flags:opts?.damageFlags??(opts?.burn?["fire"]:["eating"]),conditions:opts?.conditions});
       }
       const lethalBite = !(opts && opts.burn);
+      const nativeBite=Boolean(parseDamageFlags(opts?.damageFlags??(lethalBite?["eating"]:["fire"]))&DamageFlags.EATING);
+      const preBodyHp=Number(targetPlant.hp);
       const idx = this._h3_ensureZombieEngineIndex();
       const pcat = this.plantMap.get(String(targetPlant.id || "").toLowerCase()) || null;
       const pFw = (pcat && pcat.plantFramework) || targetPlant.plantFramework || "";
@@ -3800,9 +3807,9 @@ export function installZombieRuntime() {
           this._startPlantLaneRush(targetPlant);
           return;
         }
-        if (z && lethalBite && pFw === "PlantChilibean" && !z.hypnotized) {
+        if (z && nativeBite && preBodyHp>=0 && preBodyHp-dmg<=0 && pFw === "PlantChilibean" && !z.hypnotized) {
           const cbBiteSpec = (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function")
-            ? targetPlant.m_framework.getWeaponSpawnOffset(z, dmg, true, this)
+            ? targetPlant.m_framework.getWeaponSpawnOffset(z, dmg, true, this, preBodyHp)
             : null;
           if (!cbBiteSpec || cbBiteSpec.eligible) {
             const profCbEat = (pcat && typeof this._h2_resolvePlantTierProfile === "function")

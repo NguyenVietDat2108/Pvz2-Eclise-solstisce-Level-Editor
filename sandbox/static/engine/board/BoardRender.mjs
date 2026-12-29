@@ -1,3 +1,4 @@
+import { nativeSharkRenderTime } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
 import { BOARD_SPACE, DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 import {
@@ -12,6 +13,7 @@ import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
 import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
 import { butterGridPose } from "../gridItems/GridItemButter.mjs";
 import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
+import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
 import { drawFlyingItems, drawLawnItems, drawRewardBag } from "../collectables/CollectableRender.mjs";
@@ -3604,16 +3606,17 @@ export function installBoardRender() {
           const footX = (sheepSpot ? sheepSpot.x : p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W)) + bgNudgeX;
           const footY = LAWN_Y + (pRowPos + PLANT_CELL_Y) * CELL_H - (onCartHere ? 10 : 0) + bgNudgeY;
           const isHpPlantEarly = this._h5_hasExactInList(p.frameworkChain || [], "PlantHotPotato");
+          const nativeConditions = plantConditionTracker(this,p);
           const fStage = isHpPlantEarly
             ? 0
             : (((p.frozenFlag || p.condition) && this.mode === "setup")
                 ? 3
-                : (this._isPlantFrozenSolid(p) ? 3 : (p.frostStage || 0)));
+                : (this._isPlantFrozenSolid(p) || nativeConditions?.has(6) ? 3 : (nativeConditions?.has(8)?2:nativeConditions?.has(7)?1:(p.frostStage||0))));
 
           // PROTECT_TILE is now rendered in the ground-tile pass (RenderOrder 300500 + row) underneath plant shadows
 
           const onBareOceanWater = p.col >= this.tideCol && (p.isPad || !this.plants.some((pad) => pad !== p && pad.col === p.col && pad.row === p.row && pad.isPad));
-          const isActivelySheeped = Boolean(p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && this.zombies.includes(p.sheepedBy))) && (typeof p._sheepElapsed !== "number" || p._sheepElapsed >= (8.0 / 30.0)));
+          const isActivelySheeped = Boolean(nativeConditions?.explicitHidden || p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && this.zombies.includes(p.sheepedBy))) && (typeof p._sheepElapsed !== "number" || p._sheepElapsed >= (8.0 / 30.0)));
           if (!isBackVineOnly && !isHpPlantEarly && !isActivelySheeped && !onBareOceanWater && shadowImg && p.hasShadow !== false && !p.isVine && p.multiPlantLayer !== "ground") {
             // the shadow stays on the ground while the body rises (relocation, abduction)
             const shSpec = this._plantShadowSpec(p);
@@ -3790,6 +3793,8 @@ export function installBoardRender() {
             }
           }
 
+          if(nativeConditions?.explicitHidden && !isHpPlantEarly) continue;
+
           // sub_127a0bc (0x127a0bc, loc_127a110 & loc_127a750 "squidify"):
           // hide trapped plant (*(plant + 0x28) |= 4) as soon as planttarget_squid or planttarget_sauce covers it,
           // and flush any deferred planttarget_squid / planttarget_sauce on this cell right before a melting PlantHotPotato draws on top of it
@@ -3828,7 +3833,7 @@ export function installBoardRender() {
           // PlantConditionTracker::vfunc_3 (0x129bff4): frost stages add no tint to the plant; stages 1-2 show the
           // POPANIM_EFFECTS_FROSTBITE_CHILL_PLANT chill_stage1 / chill_stage2 overlay drawn below, stage 3 the ice block
           // (user-confirmed 2026-12-18: the plant is not blue; the former PLANT_CHILL_BLUE colours had no source)
-          const pTint = hasBiteFlash ? "PLANT_BITE_FLASH" : reloadTint;
+          const pTint = nativeConditions?.tint ?? (hasBiteFlash ? "PLANT_BITE_FLASH" : reloadTint);
           const liveCostume = (this.plantCostumes && this.plantCostumes[String(p.id || "").toLowerCase()]) || p.costumeTag || 0;
           if (p.costumeTag !== liveCostume) p.costumeTag = liveCostume;
           let pLayerFilter = null;
@@ -3939,7 +3944,7 @@ export function installBoardRender() {
             ctx.rect(footX - 145, gbBurrowClipY - 230, 290, 230);
             ctx.clip();
           }
-          let pDrawScale = (isGbPlant ? 1.18 : 1.0) * Number(p.baseScale || 1.0);
+          let pDrawScale = (isGbPlant ? 1.18 : 1.0) * ((nativeConditions?.has(28)||nativeConditions?.has(29)) ? nativeConditions.scaleFactor : Number(p.baseScale||1.0));
           if ((p._emergeScaleDur || 0) > 0 && (p._emergeScaleElapsed || 0) < p._emergeScaleDur) {
             const uEm = clamp((p._emergeScaleElapsed || 0) / p._emergeScaleDur, 0, 1);
             // Smooth overshoot pop-in (0.20 -> 1.12 -> 1.00) for newly spawned cross Lily Pads
@@ -4600,14 +4605,16 @@ export function installBoardRender() {
         }
         // Native SharkMinion's independently positioned Effect_PopAnim.
         // Motion and clip clocks are advanced by the battle simulation only.
-        if(!isPrePlay)for(const owner of zList)for(const shark of owner.m_sharkMinions||[]) {
+        if(this.mode==="battle")for(const owner of zList)for(const shark of owner.m_sharkMinions||[]) {
+          if(isPrePlay&&shark.state!=="SHARKMINION_IntroPan")continue;
           if(shark.row!==row||shark.hidden||!shark.clip||!shark.position)continue;
           const pam=this._getPam("popanim","POPANIM_EFFECTS_ZOMBOSS_SHARK_PROJECTILE");
           const pos=shark.position;
-          this._drawPamRig(ctx,pam,shark.clip,shark.clock,this._boardToScreenX(pos.x),
-            this._boardToScreenY(pos.y-pos.z),(CELL_H/152)/PAM_SCALE,1,null,
+          const filter=globalThis.SolsticeAnimRig?.buildImpactSplatLayerFilter?.(shark,pam);
+          this._drawPamRig(ctx,pam,shark.clip,nativeSharkRenderTime(this,shark),this._boardToScreenX(pos.x),
+            this._boardToScreenY(pos.y-pos.z),(CELL_H/152)/PAM_SCALE,1,filter,
             (CELL_W/64)/(CELL_H/76),this._h5_resolveCenteredEffectPamAnchor(pam),0,null,
-            {_isOneShotSplat:shark.clip!=="walk"});
+            shark.state==="SHARKMINION_IntroPan"||shark.clip==="walk"?{_forceLoopClip:true}:{_isOneShotSplat:true});
         }
         // editor wave queue: a row with walk-ins past the screen's edge (or past what it stands) says how many
         if (this.mode === "setup") {

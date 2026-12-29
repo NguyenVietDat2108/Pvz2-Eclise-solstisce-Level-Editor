@@ -599,8 +599,9 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
       return false;
     }
   }
-  // PlantFramework::vfunc_81 (0x7c8e18) -> sub_1271eac checks framework vfunc_87 before the base squash.
-  if (p.m_framework?.isPlantUntargetableLow?.()) return false;
+  // PlantFramework::vfunc_81 (0x7c8e18) -> sub_1271eac checks
+  // owner active PF byte +0x128 and framework v87 before base squash.
+  if (p.isInPlantFoodState || p.pfActive || Number(p.pfTimer||0)>0 || p.m_framework?.isPlantUntargetableLow?.()) return false;
   const crushCap = hasExact(fwChain, "PlantEscapeRoot") ? 0 : Number(
     (hasExact(fwChain, "PlantTallnut") ? 0 : (
       p.maxInstantCrushDamage ||

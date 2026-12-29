@@ -52,6 +52,7 @@ function resolveGridCell(self) {
 
 function resolveBoardTimeSeconds(self, board, dt) {
   if (board) {
+    if (Number.isFinite(board.time)) return Number(board.time);
     if (Number.isFinite(Number(board.simTime))) return Number(board.simTime);
     if (Number.isFinite(Number(board.elapsed))) return Number(board.elapsed);
     if (Number.isFinite(Number(board.boardTime))) return Number(board.boardTime);
@@ -165,6 +166,21 @@ function applyConditionToGridTracker(self, board, condId, duration, param) {
   }
   tracker.dirty = true;
   attachGridConditionVisualEffect(self, cid, board);
+}
+
+// GridItem direct condition call 0x806ab4; numeric reflected condition
+// IDs use the existing tracker. No names guessed for unresolved enum.
+export function applyNativeGridCondition(board,item,entry) {
+  if(!item||!entry)return;
+  const id=entry.cond??entry.condition??entry.id;
+  if(typeof id!=="number"&&!/^\d+$/.test(String(id)))return;
+  applyConditionToGridTracker(item,board,id,entry.duration??entry.dur??0,entry.value??0);
+}
+export function tickNativeGridConditions(board,item) {
+  if(!item?.m_conditionTracker)return;
+  const time=resolveBoardTimeSeconds(item,board,0);
+  stepConditionTrackerSnowiePreTick(item,time);
+  updateGridConditionTracker(item,board,time);
 }
 
 function normalizeGridPlantTypeName(plantArg) {

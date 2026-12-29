@@ -127,14 +127,19 @@ export function gridTargetTeamMatches(teams, entity, kind) {
   return Boolean((teams.has("plants") && (flags & 1)) || (teams.has("zombies") && (flags & 2)));
 }
 export function gridTargetInArea(board, item, entity, kind, area, range) {
-  const x = 232 + Number(item.col) * 64;
-  const y = 222 + Number(item.row) * 76;
+  const x = Number(item.posX??item.boardX??(232+Number(item.col)*64));
+  const y = Number(item.posY??item.boardY??(222+Number(item.row)*76))-Number(item.posZ??item.boardZ??0);
   if (area === "board") return true;
-  if (area === "lane" || area === "row") return entity.row === item.row; // native case 2 selects the full row
   const rect = gridEffectRect(board, entity, kind);
   if (!rect) return false;
+  if (area === "lane" || area === "row") {
+    // a1ba10..4c uses Board query 86f340 with fixed 800x76 rect,
+    // x200, y=trunc(item.y-z-38), and row footprint interval.
+    const ext=entity.getGridExtents?.()??entity.gridExtents??{mY:1};
+    return item.row<=entity.row&&item.row>entity.row-Number(ext.mY??1)
+      &&overlap({mX:200,mY:Math.trunc(y-38),mWidth:800,mHeight:76},rect);
+  }
   if (area === "circle") {
-    // Native v74 0xa1b970 case0 uses (range * 64 BU) circular query.
     const rx = Math.max(rect.mX, Math.min(x, rect.mX + rect.mWidth));
     const ry = Math.max(rect.mY, Math.min(y, rect.mY + rect.mHeight));
     return (x-rx)**2 + (y-ry)**2 <= (range*64)**2;

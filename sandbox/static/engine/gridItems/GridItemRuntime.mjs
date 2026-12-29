@@ -1,3 +1,4 @@
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { setNativeFrostStage } from "../plants/PlantFrostNative.mjs";
 /* APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs) */
 import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
@@ -7,7 +8,11 @@ import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { boardGroundType, BoardGroundType } from "../board/BoardTerrain.mjs";
-import { stepNativeGridActionClock } from "./GridEntityTargetingClock.mjs";
+import { applyNativeGridCondition,tickNativeGridConditions } from "./GridItem.mjs";
+import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
+import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
+import { damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
+import { applyGridTargetingOwnTeam,spawnNativeGridActionHitEffect,stepNativeGridHitEffectSounds,stepNativeGridActionClock } from "./GridEntityTargetingClock.mjs";
 import { stepNativeButterGridItem } from "./GridItemButter.mjs";
 import { stepNativeArcadeCabinet } from "./GridArcadeRuntime.mjs";
 import { stepNativeTentSpawner } from "./GridItemTent.mjs";
@@ -470,12 +475,12 @@ export function installGridItemRuntime() {
       if (Array.isArray(vr) && vr.length >= 2) {
         const lo = Number(vr[0] ?? fallback);
         const hi = Number(vr[1] ?? lo);
-        return hi > lo ? (lo + Math.random() * (hi - lo)) : lo;
+        return nativeFloatRange(this,lo,hi);
       }
       if (vr && Object(vr) === vr) {
         const lo = Number(vr.Min ?? vr.min ?? fallback);
         const hi = Number(vr.Max ?? vr.max ?? lo);
-        return hi > lo ? (lo + Math.random() * (hi - lo)) : lo;
+        return nativeFloatRange(this,lo,hi);
       }
       const n = Number(vr);
       return Number.isFinite(n) ? n : fallback;
@@ -1224,6 +1229,8 @@ export function installGridItemRuntime() {
       }
       if (gm.isOctoTarget || gm.isSauceTarget) this._installPlantTarget(item);
       this.gridItems.push(item);
+      if(gm.isEntityTargeting||gm.isHealerStaff)applyGridTargetingOwnTeam(item);
+
       if (gm.isArcadeCabinet && this.mode==="battle") stepNativeArcadeCabinet(this,item,mergedItemProps,0);
 
 
@@ -1918,98 +1925,59 @@ export function installGridItemRuntime() {
     },
 
     _stepGridEntityTargeting(g,gm,gProps,dt) {
-          if (gProps.Regenerates && g.hp > 0 && g.hp < g.maxHp) {
-            const regenRate = Number(gProps.HealthRegenRate ?? 0);
-            const regenDelay = Number(gProps.HealthRegenDelay ?? 0);
-            if (regenRate > 0 && Number(this.time || 0) - Number(g._lastDamagedTime ?? 0) > regenDelay) {
-              g.hp = Math.min(g.maxHp, g.hp + regenRate * dt);
-            }
+      if(gProps.Regenerates&&g.hp>0&&g.hp<g.maxHp) {
+        const rate=Number(gProps.HealthRegenRate??0),delay=Number(gProps.HealthRegenDelay??0);
+        if(rate>0&&Number(this.time||0)-Number(g._lastDamagedTime??0)>delay)g.hp=Math.min(g.maxHp,g.hp+rate*dt);
+      }
+      const selected=stepNativeGridActionClock(this,g,gm,Array.isArray(gProps.Actions)?gProps.Actions:[]);
+      if(!selected)return;
+      const {action:act,targets,payload}=selected;
+      const heal=act.Type===1||String(act.Type||"damage").toLowerCase()==="healing";
+      // Native a180e0 constructs effects for every selected entity before
+      // dispatching slot35 (damage) or slot38+direct condition (healing).
+      for(const [target] of targets)spawnNativeGridActionHitEffect(this,act,target);
+      for(const [target,kind] of targets) {
+        const amount=payload.amount,flags=payload.flags;
+        if(kind==="zombie") {
+          if(heal) {
+            if(amount>0)target.hp=Math.min(target.maxHp,target.hp+amount);
+            // c40cc0 passes null source; invokes c43614 condition gate.
+            for(const c of payload.z)if(c.cond!=null)this._applyZombieCondition(target,c.cond,c.duration,{additionalDataValue:0});
+          } else {
+            this._damageZombie(target,amount,false,[],false,{attacker:g,damageFlags:flags,condSpecs:payload.z});
           }
-          const selected=stepNativeGridActionClock(this,g,gm,Array.isArray(gProps.Actions)?gProps.Actions:[]);
-          if(selected) {
-            const act=selected.action,targets=selected.targets;
-            const actType = String(act.Type || "damage").toLowerCase();
-            // GridItemAction::Damage defaults to 0.0f in the binary ctor (compiled_editor_schema GridItemAction.Damage);
-            // a condition-only action (e.g. the Sheep Amulet's PConditions "sheeped") must not hurt anything.
-            const amt = Math.max(0, Number(act.Damage ?? 0));
-            const hitPam = act.HitPopAnim || "";
-            if (hitPam) this._getPam("popanim", hitPam);
-
-            const targetKind = (kind) => [...targets.values()].includes(kind);
-            if (targetKind("zombie") && Array.isArray(this.zombies)) {
-              for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
-                const z = this.zombies[zi];
-                if(targets.get(z)!=="zombie")continue;
-                if (actType === "healing") {
-                  if (gProps.UnhealableZombies && !this._h2_evalGridRestriction(gProps.UnhealableZombies, z.id, z.classChain)) continue;
-                  if (z.hp < z.maxHp) {
-                    const healedVal = z.hp + amt;
-                    z.hp = Math.min(z.maxHp, healedVal);
-                    if (hitPam) {
-                      this.splats.push({ pam: hitPam, clip: act.HitAnimStartName || "animation", x: z.x, y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H - 28, scale: 0.9, elapsed: 0, dur: 0.75 });
-                    }
-                  }
-                } else if (amt > 0) {
-                  this._damageZombie(z, amt, false, []);
-                }
-                if (Array.isArray(act.ZConditions) && typeof this._applyZombieCondition === "function") {
-                  for (let ci = 0; ci < act.ZConditions.length; ci++) {
-                    const zc = act.ZConditions[ci];
-                    if (zc && zc.Condition && zc.Condition !== "none") {
-                      this._applyZombieCondition(z, zc.Condition, this._r4_sampleGridRange(zc.Duration, 3.0));
-                    }
-                  }
-                }
-              }
+        } else if(kind==="plant"||kind==="plantgroup") {
+          if(heal) {
+            if(kind==="plant"&&amount>0)target.hp=Math.min(target.maxHp||target.hp,target.hp+amount);
+            // Native 0xa183cc checks PlantGroup RTTI (mask32), not Plant
+            // objects (mask1) on direct healing PConditions. 13398f8
+            // iterates group members, invoking Plant 1271688 on each.
+            if(kind==="plantgroup")for(const p of target.livePlants().filter(p=>!isGridBackedPlant(p))) {
+              if(amount>0)p.hp=Math.min(p.maxHp||p.hp,p.hp+amount); // slot38 13377ec
+              for(const c of payload.p)plantConditionTracker(this,p)?.apply(c.cond,c.duration,0,0);
             }
-            if (targetKind("plant") && Array.isArray(this.plants)) {
-              for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-                const p = this.plants[pi];
-                if(targets.get(p)!=="plant")continue;
-                if (actType === "healing") {
-                  const healedPlantHp = p.hp + amt;
-                  p.hp = Math.min(p.maxHp || p.hp, healedPlantHp);
-                } else if (amt > 0 && typeof this._damagePlantFromEat === "function") {
-                  this._damagePlantFromEat(null, p, amt);
-                }
-                // GridItemEntityTargeting::vfunc_75 (0xa1bcac) applies the whole GridItemAction, PConditions included.
-                // PlantConditions enum: sheeped = 2, groupsheeped = 22 -> plant turns into a passive sheep (Sheep Amulet).
-                if (Array.isArray(act.PConditions) && p.hp > 0) {
-                  for (let ci = 0; ci < act.PConditions.length; ci++) {
-                    const pc = act.PConditions[ci];
-                    const pcName = String((pc && pc.Condition) || "").toLowerCase();
-                    if (pcName !== "sheeped" && pcName !== "groupsheeped") continue;
-                    if (p.sheepedBy && p.sheepedBy !== g) continue;
-                    const pcDur = Number(this._r4_sampleGridRange(pc.Duration, 0));
-                    if (p.sheepedBy !== g) {
-                      const sheepPam = /SHEEP/i.test(String(act.HitPopAnim || "")) ? act.HitPopAnim : "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
-                      this._getPam("popanim", sheepPam);
-                      p.sheepedBy = g;
-                      p._sheepByGridItem = true;
-                      p._sheepElapsed = 0;
-                      p._sheepPam = sheepPam;
-                      p._sheepOffset = { mX: 0, mY: 20 };
-                      p.pendingShotTimer = -1;
-                    }
-                    // Duration <= 0 keeps the plant sheeped for as long as the amulet stands; otherwise refresh the timer.
-                    p._sheepUntil = pcDur > 0 ? (Number(this.time || 0) + pcDur) : undefined;
-                  }
-                }
-              }
-            }
-            // Native v74/v75 includes GridItem in EntitiesToAffect.
-            if (targetKind("griditem")) {
-              for (const target of [...this.gridItems]) {
-                if(targets.get(target)!=="griditem")continue;
-                if (actType === "healing") target.hp = Math.min(target.maxHp, target.hp + amt);
-                else if (amt > 0) damageGridItem(this, target, amt, { source: g, damageFlags: act.DamageFlags });
-              }
-            }
+          } else {
+            const info={attacker:g,amount,flags,conditions:payload.p.map(c=>({condition:c.cond,duration:c.duration}))};
+            applyPlantDamageInfo(this,target,info);
           }
+        } else if(kind==="griditem") {
+          if(heal) {
+            if(amount>0)target.hp=Math.min(target.maxHp,target.hp+amount);
+            for(const c of payload.g)applyNativeGridCondition(this,target,c);
+          } else {
+            const hidden=this.offLawnItems?.find(e=>e.item===target);
+            if(hidden)damageOffLawnGridEntry(this,hidden,amount,{conditions:payload.g});
+            else damageGridItem(this,target,amount,{source:g,damageFlags:flags,conditions:payload.g});
+          }
+        }
+      }
     },
 
     _updateGridItems(dt) {
-      if (dt > 0) this._updateTrapFires(dt); // flames outlive their trap
+      if (dt > 0) {
+        this._updateTrapFires(dt); // flames outlive their trap
+        stepNativeGridHitEffectSounds(this,dt);
+      }
       if (!(dt > 0) || !Array.isArray(this.gridItems) || !this.gridItems.length) return;
       const idx = this._h2_ensureGridIndex();
       const simStandalone = !(typeof this.time === "number" && this._r4AutoFrameTime === this.time);
@@ -2017,6 +1985,7 @@ export function installGridItemRuntime() {
       for (let i = this.gridItems.length - 1; i >= 0; i--) {
         const g = this.gridItems[i];
         if (!g || g._dying) continue; // dying targets are stepped by stepMinecartsAndGridItems
+        tickNativeGridConditions(this,g);
         const gm = idx.byId.get(String(g.id || "").toLowerCase()) || null;
         const gProps = (g && g.props && Object.keys(g.props).length ? g.props : (gm && gm.props)) || {};
         const cx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);

@@ -58,10 +58,24 @@ test("native v89 swatch uses authored integer frame, board scale and retains cac
   const z={x:1000,animOffset:0,animRigClass:"ZombieAnimRig_Tutorial",artScale:2};
   // Desired 40px/s, display scale 2, artScale2 -> rate .25; advance .5 authored frame each tick.
   motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,0);
-  motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,10);
+  motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,5,"v89 uses image/PAM scale, not rig ArtScale");
   z.walkAnimTime=.875; z._cppReach268=17;
   motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,17,"native backward wrap skips cache write");
   motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,0);
+});
+
+test("native named query uses local ancestor translation and freezes only the root pose during PlayBlend",()=>{
+ const api=globalThis.SolsticeAnimRig;
+ const pam={fps:4,frames:[[],[],[],[]],clips:{idle:{start:0,end:1},walk:{start:2,end:3}},
+   nativeNamedPose:{roots:[{root:[20,10]},{root:[30,20]},{root:[100,50]},{root:[110,55]}],
+     origins:{ground_swatch:[["root",20,10,4,2],["root",30,20,5,3],["root",100,50,20,6],null]}}};
+ assert.deepEqual(api.nativeNamedLayerOriginAt(pam,"walk",.8,"ground_swatch"),{x:60,y:28});
+ const roots=api.captureNativeNamedSnapshot(pam,"idle",1);
+ assert.deepEqual(roots,{root:[30,20]});
+ const blend={roots,total:.5,elapsed:.125};
+ assert.deepEqual(api.nativeNamedLayerOriginAt(pam,"walk",0,"ground_swatch",blend),{x:33.75,y:16.75});
+ assert.deepEqual(api.captureNativeNamedSnapshot(pam,"walk",0,blend),{root:[47.5,27.5]});
+ assert.equal(api.nativeNamedLayerOriginAt(pam,"walk",1,"ground_swatch",blend),null);
 });
 
 const moverId = "fast_wave_actor";

@@ -63,11 +63,14 @@ const plantRecords = [
   { id:"test_endurian",framework:"PlantEndurian",props:{},actions:[] },
   { id:"test_holonut",framework:"PlantHolonut",props:{},actions:[] },
   { id:"test_sage",framework:"PlantSolarSage",props:{},actions:[] },
+  { id:"test_hypno",framework:"PlantHypnoShroom",props:{HealsOnHypnosis:true,HypnotismHealPercentage:0,CannotBeHypnotized:[]},actions:[] },
+  { id:"test_shadowshroom",framework:"PlantShadowShroom",props:{PoisonDPS:30,PoisonDuration:30,CannotBePoisoned:[]},actions:[] },
+  { id:"test_sunbean",framework:"PlantSunBean",props:{SunPerHitpoint:.2,MaxSunPerZombie:300},actions:[] },
   { id:"test_currant",framework:"PlantElectricCurrant",props:{},actions:[] },
   { id:"egg_raps_spawner",framework:"PlantTumbleweed",type:{PopAnim:"POPANIM_ZOMBIE_ZOMBIE_DUMMY_TUMBLEWEED"},props:{Hitpoints:1,IsConsumable:true,IsInstant:true,PlantGridType:"ground"},actions:[{Type:"projectile",Projectile:"RTID(DummyProjectile@ProjectileTypes)",InitialMinCooldownTime:0}] },
   { id:"test_guac",framework:"PlantGuacodile",props:{},actions:[] },
   { id:"test_parsnip",framework:"PlantParsnip",props:{},actions:[] },
-  { id:"test_strawburst",framework:"PlantStrawburst",props:{},actions:[] },
+  { id:"test_strawburst",framework:"PlantStrawburst",props:{NormalLaunchProps:{LobHeight:400,LobHeightVariance:.1,TimeOfFlight:1.2,TimeOfFlightVariance:.1}},actions:[] },
   { id:"test_explodenut",framework:"PlantExplodeONut",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
@@ -159,6 +162,21 @@ for (const cpp of [false,true]) {
     b._damagePlantFromEat(z,parsnip,999);assert.equal(parsnip.hp,300);assert.equal(parsnip.rushedOnce,true);
     b._damagePlantFromEat(z,guac,20,{damageFlags:["eating","no_death_spawns"]});assert.equal(guac.hp,280);assert.equal(Boolean(guac.rushing),false);
   });
+  test(mode+": native specialty v77 uses pre-HP and exact EATING/MECH flags (SunBean strict overkill, SolarSage queue)",()=>{
+    const b=makeBoard(cpp),sage=spawnPlant(b,"test_sage",1,1),hypno=spawnPlant(b,"test_hypno",2,1),shadow=spawnPlant(b,"test_shadowshroom",3,1),bean=spawnPlant(b,"test_sunbean",4,1),bean2=spawnPlant(b,"test_sunbean",5,1);
+    const z=spawnZombie(b,400,1),z2=spawnZombie(b,410,1),z3=spawnZombie(b,420,1),z4=spawnZombie(b,430,1);
+    z.typeName="explorer";
+    assert.equal(applyPlantDamageInfo(b,sage,{amount:20,attacker:z,flags:["shooter"]}),20);
+    assert.equal(applyPlantDamageInfo(b,sage,{amount:999,attacker:z,flags:["eating"]}),0);assert.equal(sage.hp,280);
+    assert.equal(applyPlantDamageInfo(b,sage,{amount:20,attacker:z,flags:["eating"]}),20);assert.equal(sage.hp,260);
+    let hypnotized=0;b._hypnotizeZombie=target=>{assert.equal(target,z2);hypnotized++;};
+    applyPlantDamageInfo(b,hypno,{amount:10,attacker:z2,flags:["eating"]});assert.equal(hypnotized,0);
+    applyPlantDamageInfo(b,hypno,{amount:290,attacker:z2,flags:["mech"]});assert.equal(hypnotized,1);assert.equal(hypno.hp,0);
+    const effects=[];b._applyZombieCondition=(target,cond,dur)=>effects.push({target,cond,dur});
+    applyPlantDamageInfo(b,shadow,{amount:300,attacker:z3,flags:["mech"]});assert.ok(effects.some(e=>e.target===z3&&Number(e.dur)===30));
+    applyPlantDamageInfo(b,bean,{amount:300,attacker:z4,flags:["eating"]});assert.equal(effects.some(e=>e.target===z4),false);
+    applyPlantDamageInfo(b,bean2,{amount:301,attacker:z4,flags:["eating"]});assert.equal(effects.some(e=>e.target===z4),true);
+  });
   test(mode+": ExplodeONut native shield transition triggers one burst, direct removal does not invoke v77",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_explodenut",1,1);p.pfArmorHp=100;p.pfArmor=true;
     let bursts=0;b._executeInstantPlant=()=>bursts++;
@@ -181,6 +199,23 @@ for (const cpp of [false,true]) {
     assert.equal(b.projectiles.includes(created),false);assert.equal(b.splats.some(s=>s.clip==="impact2"&&s.dur===35/30),true);
     assert.equal(applyPlantDamageInfo(b,p,{amount:20,flags:["shooter"]}),0);assert.equal(fw.m_state,13);
     fw.syncPlantAnimRigClips("stage2_explode",b);assert.equal(b.plants.includes(p),false);assert.equal(p._nativePlantRemoval.flags,2**35);
+  });
+  test(mode+": Strawburst normal timed launch uses actual raw stage projectile and 15/35 BU offset/600 fallback",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_strawburst",2,2),fw=p.m_framework;
+    p.actions=[{projSpec:{baseDamage:200,damageFlags:["lobbed","catapult"],collisionFlags:["griditems","ground_zombies","off_ground_zombies","ground"]}},{projSpec:{baseDamage:0,splashDamage:400,splashRadius:2.1,collisionFlags:["ground"]}},{projSpec:{baseDamage:0,splashDamage:900,splashRadius:2.1,collisionFlags:["ground"]}}];
+    const rand=Math.random;Math.random=()=>.5;
+    try{
+      fw.m_stage=1;fw.m_state=1;p.baseScale=1;
+      fw.onPlantAnimEvent("tap_fire",b);assert.equal(b.projectiles.length,0);
+      fw.updatePlantAbility(b,12/30);assert.equal(b.projectiles.length,0);
+      fw.updatePlantAbility(b,1/30+.001);assert.equal(b.projectiles.length,1);
+      const pr=b.projectiles[0],t=pr.flightTime;
+      assert.equal(pr.boardX,375);assert.equal(pr.boardZ,35);assert.equal(pr.splash,400);assert.equal(pr._nativeRawLaunch,true);
+      assert.ok(Math.abs(t-1.26)<1e-5);assert.ok(Math.abs(pr.vxBoard*t+pr.boardX-960)<1e-5);
+      const expectedAz=-(420-35)/(t*.5-t*t*.125);assert.ok(Math.abs(pr.azBoard-expectedAz)<1e-3);
+      assert.ok(Math.abs(pr.boardZ+pr.vzBoard*t+.5*pr.azBoard*t*t)<1e-5);
+      assert.equal(pr.ownerPlant,p);
+    }finally{Math.random=rand;}
   });
   test(mode+": RedStinger callbacks fire once per actual command and laser open does not damage",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"redstinger",3,2),fw=p.m_framework;
@@ -217,6 +252,18 @@ for (const cpp of [false,true]) {
       assert.equal(p.fireTimer,1.375);assert.equal(p.fireIntervalMin,2.6500001);assert.equal(p.fireIntervalMax,2.75);
       const t=p.fireTimer;p.col=1;p.m_framework.updatePlantAbility(b,0);assert.equal(p.fireTimer,t);assert.equal(p.fireIntervalMax,2.75);
     }finally{Math.random=rand;}
+  });
+  test(mode+": RedStinger PF grid rectangle and DamageInfo flags use native action2, not bypass shield or center margin",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"redstinger",3,2),fw=p.m_framework;
+    p.pfTimer=24;const prof={locationData:[{RightmostColumn:-1,Hitpoints:300},{RightmostColumn:8,Hitpoints:300}],actions:[{}, {}, {Damage:20}],tierProps:{PlantFoodDurationSeconds:24}};
+    const atLeftEdge=spawnZombie(b,393,2),behind=spawnZombie(b,391,2),ally=spawnZombie(b,430,2),otherRow=spawnZombie(b,430,1),atRightOutside=spawnZombie(b,200+18*64,2);
+    ally.hypnotized=true;ally.m_teamFlags=1;
+    const hit=[];b._damageZombie=(z,amount,bypass,_conditions,fire,opts)=>hit.push({z,amount,bypass,fire,flags:opts.damageFlags,attacker:opts.attacker});
+    b.spawnGridItem("test_sun_grave",4,2);const grave=b.gridItems[0];grave.hasDirectHitRect=false;
+    fw.onPlantAnimEvent(b,"use_special",prof);
+    assert.deepEqual(hit,[{z:atLeftEdge,amount:20,bypass:false,fire:false,flags:[],attacker:p}]);assert.equal(b.gridItems.includes(grave),false);
+    prof.actions[2].Burns=true;hit.length=0;fw.onPlantAnimEvent(b,"use_special",prof);
+    assert.deepEqual(hit[0].flags,["hits_shield_and_body","fire","ash_death"]);
   });
   test(mode+": native removal notifies once even for actor spawned and removed between snapshots",()=>{
     const b=makeBoard(cpp);stepPlantLosses(b);

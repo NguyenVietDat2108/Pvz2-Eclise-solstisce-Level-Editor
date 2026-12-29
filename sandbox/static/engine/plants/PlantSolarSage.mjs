@@ -407,21 +407,14 @@ export class PlantSolarSage extends PlantFramework {
     const p = cppResolveSagePlant(this);
     const b = board || (p && p.m_board) || null;
     const attacker = damageEvent && damageEvent.attacker;
-    if (!p || !b || !attacker || !damageEvent.hasZombieAttacker) {
+    if (!p || !b || !attacker || !damageEvent.hasZombieAttacker || !(Number(damageEvent.flags||0)&0x10000)) {
       return { absorbed: false, amount: Number((damageEvent && damageEvent.amount) || 0) };
     }
-    const zId = String(attacker.id || attacker.typeName || "").toLowerCase();
-    const zChain = Array.isArray(attacker.classChain) ? attacker.classChain : [];
-    const isExplorer = Boolean(
-      attacker.isTorch ||
-      zChain.includes("ZombieExplorer") ||
-      zId === "explorer" ||
-      zId === "explorer_veteran"
-    );
-    if (isExplorer) {
-      if (!this.m_queuedZombies.includes(attacker)) {
-        this.m_queuedZombies.push(attacker);
-      }
+    // fe9db4..fe9e58 exact TypeName strings, and already queued actor
+    // falls through to the unmodified DamageInfo, not another absorb.
+    const zId=String(attacker.typeName||attacker.id||"");
+    if ((zId==="explorer"||zId==="explorer_veteran")&&!this.m_queuedZombies.includes(attacker)&&!p.isDead) {
+      this.m_queuedZombies.push(attacker);
       if (!this.m_triggered) {
         cppStartSageAttackAnim(this, b);
       }

@@ -35,6 +35,7 @@ const {PlantAkee,nativeAkeeInitialAim,nativeAkeeLaunchParameters}=await import("
 const {SpeakerProjectile}=await import("../static/engine/projectiles/SpeakerProjectile.mjs");
 const {PlantGroup}=await import("../static/engine/boardEntities/PlantGroup.mjs");
 const {RomanBallistaProjectile}=await import("../static/engine/projectiles/RomanBallistaProjectile.mjs");
+const {ZombieTombRaiser}=await import("../static/engine/zombies/ZombieTombRaiser.mjs");
 const {ButtercupProjectile}=await import("../static/engine/projectiles/ButtercupProjectile.mjs");
 
 for(const cpp of [false,true]){
@@ -207,6 +208,24 @@ for(const cpp of [false,true]){
   assert.deepEqual(fx,[[target,42],[target,"butter",7]]);assert.notEqual(target,nearby);
   ButtercupProjectile.prototype.onFlightComplete.call({...pr,m_butterLifetime:2,m_lockedZombie:null},b);
   assert.equal(item.butterLifetime,2);assert.equal(item.butterState,3);assert.equal(calls.length,1);
+ });
+ test(mode+": Tombraiser throw samples prior authored sprite bounds and integer art-space centre",()=>{
+  const b=battle(cpp),row=2;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(500),false);
+  const frames=Array.from({length:8},()=>[]);const named=Array.from({length:8},()=>null);
+  named[4]=[80,120,140,180];named[5]=[200,220,260,280];
+  const pam={fps:10,frames,clips:{power:{start:3,end:7,fps:10}},nativeNamedPose:{bounds:{zombie_egypt_tr_bone:named}}};
+  b._getPam=()=>pam;z._tombTarget={col:3,row};z._cppAnim={clip:"power",t:.2};z._tombAmmo=3;
+  const bounds=globalThis.SolsticeAnimRig.nativeNamedLayerBoundsAt(pam,"power",1,"zombie_egypt_tr_bone");
+  assert.deepEqual(bounds,{mX:51,mY:76,mWidth:38,mHeight:39});
+  // centres int 70,95 -> int(70/1.28)=54, int(95/1.28)=74.
+  assert.equal(ZombieTombRaiser.prototype.cppOnThrow.call(z,b,{ArtCenter:{x:70,y:100}},null),true);
+  assert.equal(b.projectiles.length,1);const shot=b.projectiles[0];
+  assert.equal(shot.boardX,484);assert.equal(shot.boardY,z.posY);assert.equal(shot.boardZ,26);
+  assert.equal(z._tombAmmo,2);
+  z._cppAnim.t=.3;
+  assert.equal(ZombieTombRaiser.prototype.cppOnThrow.call(z,b,{ArtCenter:{x:70,y:100}},null),true);
+  assert.notEqual(b.projectiles[1].boardX,shot.boardX,"a different authored previous frame uses a different source, not fixed hand constants");
  });
  test(mode+": Tombraiser ground-only bone completes below native rect threshold at stored target, not age or nearest cell",()=>{
   const b=battle(cpp),row=2,col=3,x=232+64*col,y=222+76*row,u=window.PvZ2ApkShared.CELL_H/76;

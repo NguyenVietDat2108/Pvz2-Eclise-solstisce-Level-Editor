@@ -12,7 +12,7 @@ export function hasVerifiedNativePlantDamageHook(p){
   const fw=p?.m_framework||p?.framework;
   if(!fw)return false;
   return typeof p._nativeTransformDamage==="function"||typeof fw.cppAbsorbDamage==="function"||[
-    "PlantWallnut","PlantBlockoli","PlantExplodeONut","PlantEndurian","PlantExplodeOVine","PlantHolonut","PlantGuacodile","PlantParsnip","PlantGhostPepper","PlantKiwiBeast","PlantStrawburst"
+    "PlantWallnut","PlantBlockoli","PlantExplodeONut","PlantEndurian","PlantExplodeOVine","PlantHolonut","PlantGuacodile","PlantParsnip","PlantGhostPepper","PlantKiwiBeast","PlantStrawburst","PlantSolarSage","PlantHypnoShroom","PlantShadowShroom","PlantSunBean"
   ].some(name=>hasClass(p,name));
 }
 
@@ -71,6 +71,17 @@ export function transformPlantDamage(board,p,amount,attacker,flags){
   // Kiwi v77 e62a4c independently accumulates the entire incoming damage.
   if(hasClass(p,"PlantKiwiBeast")){fw.getWeaponSpawnOffset?.(amount);return amount;}
   if(hasClass(p,"PlantStrawburst")&&typeof fw.cppTransformStrawburstDamage==="function")return fw.cppTransformStrawburstDamage(board,amount,flags);
+  // RTTI Zombie source, pre-subtraction body HP, and raw DamageInfo byte
+  // +0x12: bit0 EATING and bit2 MECH are distinct from FATAL bit0.
+  const zombieAttacker=Boolean(attacker&&(board.zombies?.includes(attacker)||attacker.classChain?.includes("Zombie")));
+  if(hasClass(p,"PlantSolarSage"))return fw.getWeaponSpawnOffset?.({attacker,hasZombieAttacker:zombieAttacker,amount,flags},board)?.amount??amount;
+  if(zombieAttacker&&(flags&(0x50000))){
+    // Hypno and Shadow: strictly positive pre-HP, <=0 residual, not PF.
+    // SunBean has its own strict <0 check (e1278c b.pl bypasses equal).
+    if(hasClass(p,"PlantHypnoShroom")&&p.hp>0&&p.hp-amount<=0)fw.getWeaponSpawnOffset?.(board,attacker,amount);
+    if(hasClass(p,"PlantShadowShroom")&&p.hp>0&&p.hp-amount<=0)fw.getWeaponSpawnOffset?.(board,attacker,amount,p.hp);
+    if(hasClass(p,"PlantSunBean")&&p.hp>=0&&p.hp-amount<0)fw.getWeaponSpawnOffset?.(board,attacker,amount);
+  }
   return amount;
 }
 

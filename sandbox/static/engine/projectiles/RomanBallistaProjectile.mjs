@@ -5,6 +5,7 @@
  * Binary VTable: 0x2412608 (53 virtual slots)
  * Bound Solstice Entities: RomanTossedVase
  */
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { Projectile } from "./Projectile.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
@@ -39,7 +40,7 @@ export class RomanBallistaProjectile extends Projectile {
       const weights=entries.map(e=>Math.trunc(Number(e?.Weight??0)));
       const total=weights.reduce((a,b)=>a+b,0);
       if(total>0) {
-        let roll=Math.floor(Math.random()*total), selected=null;
+        let roll=nativeIntRange(board,0,total-1), selected=null;
         for(let i=0;i<entries.length;i++) {
           if(weights[i]<=0)continue;
           roll-=weights[i]; if(roll<0){selected=entries[i];break;}

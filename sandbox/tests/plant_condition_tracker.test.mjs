@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PlantConditionTracker, PLANT_CONDITION_MAX_TIME as MAX, plantConditionTracker,
   hasNativePlantCondition, nativePlantDamageMultiplier, copyNativePlantConditions,
-  tickNativePlantConditions, applySnowieProjectilePlantConditions } from "../static/engine/plants/PlantConditionTracker.mjs";
+  tickNativePlantConditions, applySnowieProjectilePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius } from "../static/engine/plants/PlantConditionTracker.mjs";
 import { applyPlantDamageInfo, PlantGroup } from "../static/engine/boardEntities/PlantGroup.mjs";
 import { DamageFlags } from "../static/engine/core/CombatTypes.mjs";
 
@@ -81,4 +81,29 @@ test("Snowie projectile native vector samples ranges, applies first group member
  assert.equal(t.records[26].endTime,10);assert.equal(t.records[9].endTime,12);assert.equal(t.records[45].endTime,7);
  assert.equal(draws,3);assert.ok(!hasNativePlantCondition(b,other,26));
  assert.equal(applySnowieProjectilePlantConditions(b,pr,[]),0);
+});
+
+test("native attach callbacks are owner linked, expire and remove; clearing shrinking applies permanent shrunken",()=>{
+ const p={hp:300,col:1,row:2},b={time:1,gridItems:[],spawnGridItem(id,col,row){const g={id,col,row,hp:250};this.gridItems.push(g);return g;}};
+ const t=plantConditionTracker(b,p);t.apply(1,3);assert.equal(b.gridItems[0]._wrappedPlant,p);assert.equal(b.gridItems[0].conditionId,1);
+ t.apply(1,5);assert.equal(b.gridItems.length,1);
+ t.apply(16,2);assert.equal(b.gridItems[1].id,"planttarget_sauce");
+ assert.ok(t.explicitHidden);
+ b.time=4;tickNativePlantConditions(b,p);assert.equal(b.gridItems.length,1);
+ b.gridItems.splice(0,1);tickNativePlantConditions(b,p);assert.ok(!t.has(1));
+ t.apply(29,1);b.time=6;tickNativePlantConditions(b,p);assert.ok(t.has(28));assert.ok(!t.has(29));assert.equal(t.scaleFactor,Math.fround(.7));
+ t.clear(28);t.apply(26,10);assert.equal(nativePlantLaunchInterval(b,p,2),4);
+});
+test("BoostRadius pulses choose one source tier entry, intersect tile rectangle, filter families and preserve AdditionalValue",()=>{
+ const owner={id:"vine",hp:200,col:2,row:2,tier:2,families:[]};
+ const a={hp:300,col:2,row:2,families:["Damage"]},east={hp:300,col:3,row:2,families:["Damage"]},north={hp:300,col:2,row:1,families:["Damage"]},other={hp:300,col:2,row:2,families:["Sun"]};
+ const b={time:1,plants:[owner,a,east,north,other]};
+ const props={BoostRadius:{RadiusInGridSquareWidths:.5,PulseCooldown:1,PulseInitialDelay:.5,AdditionalValue:2,
+  ConditionsAreSingleAndTiered:true,AffectedFamilies:["Damage"],Conditions:[{Condition:17,Duration:2},{Condition:18,Duration:2}]}};
+ assert.equal(stepNativePlantBoostRadius(b,owner,props,()=>.2),0);
+ b.time=1.5;assert.equal(stepNativePlantBoostRadius(b,owner,props,()=>.2),2);
+ for(const p of [a,east]){assert.ok(hasNativePlantCondition(b,p,18));assert.equal(nativePlantDamageMultiplier(b,p),2);}
+ assert.ok(!hasNativePlantCondition(b,north,18));assert.ok(!hasNativePlantCondition(b,other,18));
+ b.time=2.5;assert.equal(stepNativePlantBoostRadius(b,owner,props,()=>.2),2);
+ b.time=4.6;tickNativePlantConditions(b,a);assert.ok(!hasNativePlantCondition(b,a,18));
 });

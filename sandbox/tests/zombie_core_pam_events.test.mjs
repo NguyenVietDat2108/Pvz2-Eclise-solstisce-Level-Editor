@@ -31,6 +31,8 @@ const { Board } = globalThis.PvZ2ApkShared;
 
 
 const { ZOMBIE_SLOT } = await import("../static/engine/core/CppCores.mjs");
+const {stepNativeZombieRestVariants}=await import("../static/engine/anim/NativeRigVariants.mjs");
+const {nativeRigPlayback}=await import("../static/engine/anim/NativeRigSamples.mjs");
 function fixture(pam, onEvent = null) {
   const board = new Board(element(), {
     zombies: [{
@@ -251,4 +253,20 @@ test("native Snowie repeat restarts at actual STOP instead of next label and hon
   board._w5c_stepSnowiePamPlayback(z,p,.1);
   assert.deepEqual(events,["start","nested","later","start"]);
   assert.equal(z._snowiePamPlayback.time,0);
+});
+
+test("board idle scheduler cannot erase native script/CPP cursor and duplicate renderer event dispatch",()=>{
+  const p=v6NativeFixture({"0":[["start",""]],"2":[["middle",""]]});
+  const {z,board}=fixture(p);
+  z._nativeRestVariant={active:true,role:"idle",clip:"spin",start:0};
+  board.mode="battle";board.battlePhase="playing";
+  board._w5c_startSnowiePamPlayback(z,"spin",false);
+  board._w5c_stepSnowiePamPlayback(z,p,.2);
+  stepNativeZombieRestVariants(board);
+  assert.equal(z._nativeRestVariant.active,false);
+  assert.equal(nativeRigPlayback(z,p,"spin")?.absoluteFrame,2);
+  z.cppPlayAnim("spin","once");
+  z.cppAdvanceAnim(.2);
+  stepNativeZombieRestVariants(board);
+  assert.equal(nativeRigPlayback(z,p,"spin")?.absoluteFrame,2);
 });

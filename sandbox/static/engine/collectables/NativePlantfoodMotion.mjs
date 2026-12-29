@@ -1,4 +1,6 @@
 import { worldToBoard,boardToWorld } from "./CollectableMotion.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { EASING_CURVE,evalEasingCurve } from "../core/EasingCurves.mjs";
 import { nativeIntRange } from "../core/NativeRandom.mjs";
 
 // CollectablePlantfood::onSpawned cefa08 -> 650e24 sets motion 2,
@@ -9,11 +11,12 @@ export function createNativePlantfoodMotion(x,y) {
   const p=worldToBoard(x,y);
   return {x:f(p.x),y:f(p.y),angle:0,turn:0,turnSpeed:50,speed:100,pushCenter:false};
 }
-// Native uses app viewport rectangle at +440..44c. Editor lacks the
-// original dynamic app/safe-area object; expose its rectangle explicitly,
-// defaulting to the existing logical 800x600 collectable viewport.
+// 651978 dereferences App->Board, then Board+440..44c.
+// Board ctor a9a07c sets (200,160,576,380); a9ad88 rewrites
+// (200,160,cols*64,rows*76). This is the lawn, NOT device safe-area.
 export function nativePlantfoodRect(board) {
-  const r=board?.hooks?.nativeCollectableViewportRect?.(board)??{x:0,y:0,width:800,height:600};
+  const {COLS,ROWS}=syncSharedViewport();
+  const r=board?.hooks?.nativeCollectableViewportRect?.(board)??{x:200,y:160,width:COLS*64,height:ROWS*76};
   return {left:Math.trunc(r.x)+32,top:Math.trunc(r.y)+38,
     right:Math.trunc(r.x)+Math.trunc(r.width)-32,
     bottom:Math.trunc(r.y)+Math.trunc(r.height)-38};
@@ -69,4 +72,48 @@ export function stepNativePlantfoodPickup(board,pickup,dt) {
   stepNativePlantfoodMotion(board,m,dt);
   const p=boardToWorld(m.x,m.y);
   pickup.x=p.x;pickup.y=p.y;
+}
+
+
+// Board a9d464..534 reads the UIPlantfood widget rectangle position and
+// transforms it into board coordinates, then starts motion3 curve3 for 1s.
+// UI layout widget/zoom runtime is not represented in the sandbox, so use
+// its live editor HUD rect origin, or an explicitly supplied native point.
+export function startNativePlantfoodCollect(board,pickup) {
+  const {HUD_PF_RECT}=syncSharedViewport();
+  const src=worldToBoard(pickup.x,pickup.y);
+  const target=typeof board.hooks?.nativeCollectableHudPoint==="function"
+    ?board.hooks.nativeCollectableHudPoint(board,"UIPlantfood")
+    :HUD_PF_RECT?worldToBoard(HUD_PF_RECT.x+(board.cameraX??0),HUD_PF_RECT.y):null;
+  pickup.collecting=true;
+  pickup._nativePfCollect={x:f(src.x),y:f(src.y),target:target?{x:f(target.x),y:f(target.y)}:null,elapsed:0};
+  pickup.alpha=1;
+}
+export function stepNativePlantfoodCollect(board,pickup,dt) {
+  if(!pickup._nativePfCollect)startNativePlantfoodCollect(board,pickup);
+  const m=pickup._nativePfCollect;
+  m.elapsed=f(m.elapsed+f(dt));
+  if(m.target){
+    const u=f(evalEasingCurve(EASING_CURVE.EASE_OUT,m.elapsed));
+    const p=boardToWorld(f(m.x+f(f(m.target.x-m.x)*u)),f(m.y+f(f(m.target.y-m.y)*u)));
+    pickup.x=p.x;pickup.y=p.y;
+  }else{
+    // Missing widget branch a9d53c..548: shrink in place, curve2.
+    pickup._nativeVisualScale=f(1-evalEasingCurve(EASING_CURVE.EASE_IN,m.elapsed));
+  }
+  // 6522b8..358: final .25 seconds, curve4 double-smooth alpha.
+  pickup.alpha=Math.trunc(255*(1-evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,f((m.elapsed-.75)/.25))))/255;
+  return m.elapsed>=1;
+}
+// 652410..6d4: native blink period .5s, curve12 sin(2pi*t),
+// min with double-smooth fade, then truncate RGBA alpha byte.
+export function nativePlantfoodIdleAlpha(pickup) {
+  const life=f(pickup.life),blink=f(pickup.blinkOutDuration??0),fade=f(pickup.fadeOutDuration??0);
+  let alpha=1;
+  if(blink>0){
+    const q=f(Math.max(0,Math.min(1,f(life/blink)))),elapsed=f(f(1-q)*blink),phase=f(f(elapsed%.5)*2);
+    if(phase>0&&phase<1)alpha=Math.min(1,1-f(Math.sin(f(phase*f(2*Math.PI)))));
+  }
+  if(fade>0)alpha=Math.min(alpha,evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,f(life/fade)));
+  return Math.trunc(Math.max(0,alpha)*255)/255;
 }

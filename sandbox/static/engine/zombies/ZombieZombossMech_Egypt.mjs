@@ -1,4 +1,8 @@
 import {nativeShuffle} from "../core/NativeRandom.mjs";
+import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
+import { akeeRetargetTrajectory } from "../projectiles/AkeeProjectile.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 /**
  * ZombieZombossMech_Egypt.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Egypt.
@@ -28,65 +32,25 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
   // at impacted cell (col*64 + 232, row*76 + 222) and launch a 1.5s lobbed arc (250.0f apex -> ~146 BU peak)
   // via sub_ca2d50 to raise gravestone_egypt on destCell.
   cppLaunchEgyptRocketBone(board, impactCol, impactRow, destCol, destRow) {
-    if (!board || !Array.isArray(board.projectiles)) return 0;
-    const lawnX = Number(board.LAWN_X ?? 457.0);
-    const lawnY = Number(board.LAWN_Y ?? 107.36);
-    const cellW = Number(board.CELL_W ?? 98.304);
-    const cellH = Number(board.CELL_H ?? 116.736);
-
-    // Board coordinates (col*64 + 232, row*76 + 222) projected to screen space: col + 32/64 = col + 0.5, row + 62/76.
-    const sx = lawnX + (impactCol + 0.5) * cellW;
-    const sy = lawnY + (impactRow + (62.0 / 76.0)) * cellH;
-    const ex = lawnX + (destCol + 0.5) * cellW;
-    const ey = lawnY + (destRow + (62.0 / 76.0)) * cellH;
-    const flightTime = 1.5;
-
-    if (typeof board._getPam === "function") {
-      board._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_EGYPT_TOMBRAISER_BONE_HIT");
-    }
-    if (!Array.isArray(this._tombPendingGraves)) {
-      this._tombPendingGraves = [];
-    }
-    this._tombPendingGraves.push({ col: destCol, row: destRow });
-
-    board.projectiles.push({
-      x: sx,
-      startX: sx,
-      y: sy,
-      startY: sy,
-      zHeight: 0,
-      dzDt: 0,
-      lobEndX: ex,
-      lobEndY: ey,
-      flightTime,
-      peakH: 146.0 * (cellH / 76.0),
-      row: destRow,
-      vx: (ex - sx) / flightTime,
-      vy: (ey - sy) / flightTime,
-      dmg: 0,
-      splash: 0,
-      bounces: 0,
-      pierce: false,
-      lob: true,
-      enemyShot: true,
-      tombBone: true,
-      tombTargetCol: destCol,
-      tombTargetRow: destRow,
-      tombOwner: this,
-      projClassName: "TombraiserProjectile",
-      noPeaFallback: true,
-      conds: [],
-      pamId: "",
-      clipName: "animation",
-      renderImg: "IMAGE_ZOMBIE_BONE_PROJECTILE",
-      impactPam: "",
-      impactClip: "animation",
-      scale: 1.0,
-      age: 0,
-      rot: 0,
-      spin: -8.0,
-      hitSet: new Set(),
-    });
+    if(!board)return 0;
+    const props=this.cppProps?.()??this.rawProps??{},ref=props.BoneProjectileType;
+    const alias=board._h4_parseRtidAlias?.(ref)??String(ref??"").match(/^RTID\(([^@]+)@ProjectileTypes\)$/)?.[1];
+    if(!alias)return 0;
+    // 0xb26338..b26364: construct the reflected projectile at impact
+    // cell center and consume native constructor RNG before retarget.
+    // 0xb26384 stores target cell; b263b0 reads rodata 1b95264=250f,
+    // b263b4 passes 1.5f to ca2d50.
+    const start={x:232+64*impactCol,y:222+76*impactRow,z:0};
+    const target={x:232+64*destCol,y:222+76*destRow,z:0};
+    const pr=spawnNativeProjectileFromSheet(board,alias,start,this,{team:2});
+    if(!pr)return 0;
+    const {BOARD_TO_PX,CELL_H,LAWN_Y}=syncSharedViewport(),sy=CELL_H/76;
+    start.y=Math.fround(160+(pr.groundY-LAWN_Y)/sy);
+    const v=akeeRetargetTrajectory(start,target,250,1.5);
+    Object.assign(pr,{ownerPlant:null,ownerZombie:this,instigator:this,_true3DLob:true,lob:true,enemyShot:true,tombBone:true,tombTargetCol:destCol,tombTargetRow:destRow,tombOwner:this,
+      boardX:start.x,boardY:start.y,boardZ:start.z,
+      vxBoard:v.vx,vyBoard:v.vy,vzBoard:v.vz,azBoard:v.az,vx:v.vx*BOARD_TO_PX,vy:v.vy*sy,dzDt:v.vz*sy,
+      lobEndX:board._boardToScreenX(target.x),lobEndY:board._boardToScreenY(target.y),flightTime:1.5});
     return 1;
   }
 
@@ -171,9 +135,9 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
     for (let c = minC; c <= maxC; c++) {
       for (let r = minR; r <= maxR; r++) {
         if (c === impactCol && r === impactRow) continue;
-        const ok = typeof board._tombGraveTileOk === "function"
-          ? board._tombGraveTileOk(c, r)
-          : (!Array.isArray(board.plants) || !board.plants.some((p) => p && p.hp > 0 && p.col === c && p.row === r));
+        // b26028/b2602c pass BOTH booleans false. The projectile's
+        // impact independently checks mold=true (b22ef8).
+        const ok = gridItemCellOk(board,c,r,false,false);
         if (ok) {
           candidateCells.push({ col: c, row: r });
         }

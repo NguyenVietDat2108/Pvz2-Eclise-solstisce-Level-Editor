@@ -14,7 +14,7 @@ export function nativeCoconutCooldown(p,fallbackProps=null){
   // PlantAction constructor 622c54 defaults that float to 1, not RNG.
   return Math.fround(Number(p?.actions?.[0]?.CooldownTimeMax??fallbackProps?.Actions?.[0]?.CooldownTimeMax??1));
 }
-const CC_PAM_STOP={coconutcannon:{attack:39,plantfood:49,recover:50,recover2:29},jackolantern:{attack:64,plantfood:111,recover:39,recover2:49},goldleaf:{attack:59}};
+const CC_PAM_STOP={coconutcannon:{attack:39,plantfood:49,recover:50,recover2:29},jackolantern:{attack:64,plantfood:111,recover:39,recover2:49},goldleaf:{attack:64,plantfood:111,recover:39,recover2:49}};
 export function nativeCoconutClipDuration(board,p,clip){
   const pam=board?._getPam?.("plant",p.id);
   if(pam?.clips)return nativeRigStopSeconds(pam,clip)??0;

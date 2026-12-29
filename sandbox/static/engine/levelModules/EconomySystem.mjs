@@ -7,7 +7,7 @@
 import { nativeIntRange,nativeFloatRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
-import { stepNativePlantfoodPickup } from "../collectables/NativePlantfoodMotion.mjs";
+import { stepNativePlantfoodPickup,stepNativePlantfoodCollect,nativePlantfoodIdleAlpha } from "../collectables/NativePlantfoodMotion.mjs";
 import { stepLawnItems } from "../collectables/LawnCoins.mjs";
 import { stepZombieLoot } from "./LootTable.mjs";
 
@@ -238,37 +238,20 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
   // A leaf tapped up from the lawn is only held while the PF cursor is out
   if (sim._pfFromLawn && sim.toolMode !== "pf") sim._pfFromLawn = false;
   if (sim.pfDrops && sim.pfDrops.length) {
-    const camXNowPf = sim.cameraX || 0;
     for (let pi = sim.pfDrops.length - 1; pi >= 0; pi--) {
       const pfd = sim.pfDrops[pi];
       pfd.age += dt;
       if (pfd.collecting) {
-        const maxSlots = typeof sim._getPlantFoodSlotCount === "function" ? sim._getPlantFoodSlotCount() : (sim.maxPlantFood || 3);
-        const slotIdx = clamp(sim.plantFood, 0, Math.max(0, maxSlots - 1));
-        const dstX = (HUD_PF_RECT.x + 86.5 + slotIdx * 24) + camXNowPf;
-        const dstY = HUD_PF_RECT.y + 44;
-        const dx = dstX - pfd.x;
-        const dy = dstY - pfd.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 22) {
-          const pfCap = sim.maxPlantFood ?? 3;
-          const nextPf = sim.plantFood + 1;
-          sim.plantFood = clamp(nextPf, 0, pfCap);
-          sim.pfDrops.splice(pi, 1);
-          if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
-        } else {
-          const spd = Math.max(640, dist * 8.5);
-          pfd.x += (dx / dist) * spd * dt;
-          pfd.y += (dy / dist) * spd * dt;
-        }
+        if(stepNativePlantfoodCollect(sim,pfd,dt))sim.pfDrops.splice(pi,1);
         continue;
       }
       stepNativePlantfoodPickup(sim,pfd,dt);
       if (sim.autoSun && !pfd.collecting) {
         sim._collectPfDrop(pfd, false);
-        continue;
+        if(pfd.collecting)continue;
       }
       pfd.life -= dt;
+      pfd.alpha=nativePlantfoodIdleAlpha(pfd);
       if (pfd.life <= 0) sim.pfDrops.splice(pi, 1);
     }
   }

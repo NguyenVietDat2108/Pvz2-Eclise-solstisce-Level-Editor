@@ -1,7 +1,8 @@
+import {setNativePlantCollisionPassThrough} from "../static/engine/plants/NativePlantCollisionByte.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {nativePlantDamageCount,nativePlantDamagePhase} from "../static/engine/anim/NativePlantDamagePhase.mjs";
-import {nativePlantCollisionPassThrough,nativePlantProjectileEligible} from "../static/engine/plants/NativePlantTargeting.mjs";
+import {nativePlantCollisionPassThrough,nativePlantProjectileEligible,nativePlantAbilityEligible,canNativePlantBeDamagedByZombie} from "../static/engine/plants/NativePlantTargeting.mjs";
 test("Plant native damage phase counts only consecutive exact PAM labels and integer bands",()=>{
  const p={hp:75,maxHp:101},pam={clips:{damage:{},damage2:{},damage3:{},damage5:{}}};
  assert.equal(nativePlantDamageCount(p,pam),3);
@@ -23,7 +24,7 @@ test("native slot50 overrides are independent of PAM label availability",()=>{
 });
 test("ProtectPlants actual module sets Plant+129 independently of endangered flag",()=>{
  const p={hp:100,endangered:true};assert.equal(nativePlantCollisionPassThrough(p),false);
- p._nativeProtectedPlantPassThrough=true;assert.equal(nativePlantCollisionPassThrough(p),true);
+ setNativePlantCollisionPassThrough(p,true);assert.equal(nativePlantCollisionPassThrough(p),true);
  assert.equal(nativePlantProjectileEligible(null,p),false);
 });
 
@@ -42,4 +43,30 @@ test("Joust raw LastStand setup locks only current lawn Plant actors, one-shot a
  endNativeJoustPlantLocks(board);assert.ok(!state.m_waitingForLastStand);assert.equal(nativePlantCollisionPassThrough(p),false);
  beginNativeJoustPlantLocks(board);assert.equal(nativePlantCollisionPassThrough(late),false);
  resetNativeJoustPlantLocks(board);beginNativeJoustPlantLocks(board);assert.ok(nativePlantCollisionPassThrough(late));
+});
+
+test("native Plant+129 lock producers overwrite each other; no hidden per-source OR",async()=>{
+ const {beginNativeJoustPlantLocks,endNativeJoustPlantLocks}=await import("../static/engine/levelModules/NativeJoustPlantLocks.mjs");
+ const protect={hp:100,col:1,row:1,endangered:true},hook={hp:100,col:2,row:1,m_isHooked:true};
+ const board={state:{runtimeModules:[{objclass:"JoustGameModuleProperties"}]},plants:[protect,hook]};
+ setNativePlantCollisionPassThrough(protect,true);
+ setNativePlantCollisionPassThrough(hook,true);
+ beginNativeJoustPlantLocks(board);
+ setNativePlantCollisionPassThrough(hook,false); // FishHook release during Joust
+ assert.equal(nativePlantCollisionPassThrough(hook),false);
+ setNativePlantCollisionPassThrough(hook,true); // later hook latch
+ endNativeJoustPlantLocks(board); // Joust writes 0 even for protected/hooked
+ assert.equal(nativePlantCollisionPassThrough(protect),false);
+ assert.equal(nativePlantCollisionPassThrough(hook),false);
+});
+
+test("EscapeRoot houdini bit2 rejects native projectile, ranged and Snowie melee queries until revealed",()=>{
+ const p={hp:100,_nativeEscapeHoudini:true};
+ assert.equal(nativePlantProjectileEligible(null,p),false);
+ assert.equal(nativePlantAbilityEligible(null,p),false);
+ assert.equal(canNativePlantBeDamagedByZombie(null,p),false);
+ delete p._nativeEscapeHoudini;
+ assert.equal(nativePlantProjectileEligible(null,p),true);
+ assert.equal(nativePlantAbilityEligible(null,p),true);
+ assert.equal(canNativePlantBeDamagedByZombie(null,p),true);
 });

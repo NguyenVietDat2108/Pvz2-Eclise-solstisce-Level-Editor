@@ -9,130 +9,72 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
 
-const LAWN_ORIGIN_X_600 = 200.0;
-const LAWN_ORIGIN_Y_600 = 160.0;
-const CELL_W_600 = 64.0; // BlastberryMainProjectile::vfunc_29 (0xf8f1fc): s11 = 64.0f BU per grid column
-const CELL_H_600 = 76.0;
-const BLASTBERRY_AIR_BURST_PAM = "POPANIM_EFFECTS_VINE_BLASTBERRY_PROJECTILE_GRENADE_EXPLOSION";
+import {spawnNativeProjectileFromSheet} from "./NativeProjectileSpawn.mjs";
+import {configureNativeLob} from "./NativeLobLaunch.mjs";
+import {nativeClipName,nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
+import {syncSharedViewport} from "../core/ViewportState.mjs";
+const f=Math.fround, BLASTBERRY_AIR_BURST_PAM="POPANIM_EFFECTS_VINE_BLASTBERRY_PROJECTILE_GRENADE_EXPLOSION";
 
-function cppResolveBlastberryBoard(self, maybeBoard) {
-  if (maybeBoard && typeof maybeBoard === "object" && (Array.isArray(maybeBoard.projectiles) || Array.isArray(maybeBoard.splats))) {
-    return maybeBoard;
-  }
-  return (self && self.m_board) || null;
+export function spawnNativeBlastberryEffect(board,pr,clip){
+  // f8f30c / f8fc04 allocate independent Effect_PopAnim; actual
+  // attachment position is the projectile raw XYZ, centered, scale1.
+  const {CELL_H}=syncSharedViewport(),sy=CELL_H/76;
+  const x=Number(pr.boardX??board._screenToBoardX(pr.x)),y=Number(pr.boardY??board._screenToBoardY(pr.groundY??pr.y));
+  const z=Number(pr.boardZ??Number(pr.zHeight??0)/sy);
+  const pam=board._getPam?.("popanim",BLASTBERRY_AIR_BURST_PAM),actual=nativeClipName(pam,clip);
+  const dur=nativeRigStopSeconds(pam,actual);
+  if(actual&&dur>0)board.splats.push({pam:BLASTBERRY_AIR_BURST_PAM,clip:actual,
+    x:board._boardToScreenX(x),y:board._boardToScreenY(f(y-z)),scale:1,pamAnchor:null,
+    elapsed:0,dur,_fixedDuration:true});
 }
 
-// sub_7e04c0 @ 0x7e04c0 + rt_dynamic_cast<BlastberryMainProjectileProps> via sub_f8c758 @ 0xf8c758 (reflection 0xf8c840)
-function cppResolveBlastberryProps(self) {
-  return (self && (self.projFields || (self.projSpecRef && self.projSpecRef.rawFields) || self.rawProps)) || {};
+// f8f4f8 clones ChildProjectileType sheet before allocation, writes
+// splash radius+60 and damage to base+40 and splash+58. Spawn owner
+// NULL then copy team/family/piercing. f8f9f8 draws the lob timing AFTER
+// the child's own constructor (200..400, .3..345). No fake sky strike.
+function spawnNativeBlastberryChild(board,pr,fields,target){
+  const alias=String(fields.ChildProjectileType??pr.childProjectileType??"");
+  const spec=board._h2_buildProjectileSpec?.(alias);
+  if(!spec)return null;
+  const {CELL_H}=syncSharedViewport(),sy=CELL_H/76;
+  const start={x:f(Number(pr.boardX??board._screenToBoardX(pr.x))),
+    y:f(Number(pr.boardY??board._screenToBoardY(pr.groundY??pr.y))),
+    z:f(Number(pr.boardZ??Number(pr.zHeight??0)/sy))};
+  const amount=Number(pr.m_childDamage),radius=Number(pr.m_childSplashRadius);
+  if(!Number.isFinite(amount)||!Number.isFinite(radius))return null;
+  const child=spawnNativeProjectileFromSheet(board,alias,start,null,{
+    spec:{...spec,baseDamage:amount,splashDamage:amount,splashRadius:radius},
+    team:pr.m_teamFlags??pr.teamFlags??(pr.enemyShot?2:1)});
+  if(!child)return null;
+  child.sourceTags=Array.from(pr.sourceTags??pr.plantFamilies??pr.ownerPlant?.families??[]);
+  child.resistancePiercing=Number(pr.resistancePiercing??pr.ownerPlant?.masteryResistancePiercing??0);
+  const actualStart={x:f(board._screenToBoardX(child.x)),y:f(board._screenToBoardY(child.groundY??child.y)),z:f(Number(child.zHeight??0)/sy)};
+  configureNativeLob(board,child,actualStart,target,{LobHeight:200,LobHeightVariance:1,TimeOfFlight:f(.3),TimeOfFlightVariance:f(.15)});
+  return child;
 }
 
-function cppGetViewportMetrics(board) {
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-  const lawnX = (board && typeof board.LAWN_X === "number") ? board.LAWN_X : (typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0);
-  const lawnY = (board && typeof board.LAWN_Y === "number") ? board.LAWN_Y : (typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0);
-  const cellW = (board && typeof board.CELL_W === "number") ? board.CELL_W : (typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6);
-  const cellH = (board && typeof board.CELL_H === "number") ? board.CELL_H : (typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8);
-  const plantCellY = typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.69;
-  return {
-    lawnX,
-    lawnY,
-    cellW,
-    cellH,
-    plantCellY,
-    bpxX: cellW / CELL_W_600,
-    bpxY: cellH / CELL_H_600,
-  };
+export function stepNativeBlastberryApex(board,pr,fields){
+  const vz=Number(pr._true3DLob?pr.vzBoard:pr.vz??pr.dzDt);
+  if(!(vz<0)||pr._blastberryAirDetonated)return false;
+  pr._blastberryAirDetonated=true;
+  const target=pr.m_mainTargetPoint,n=Number(pr.m_numChildProjectiles);
+  if(!target||!Number.isFinite(n)){
+    (board._nativeInvalidShotQueries??=new Set()).add("BlastberryMain:uninitializedPayload:"+String(pr.projAlias??""));
+  }else{
+    const start=Number(fields.ChildProjectileXStart??pr.projSpecRef?.childProjectileXStart??pr.childProjectileXStart);
+    const spacing=Number(fields.ChildProjectileXSpacing??pr.projSpecRef?.childProjectileXSpacing??pr.childProjectileXSpacing);
+    if(Number.isFinite(start)&&Number.isFinite(spacing)){
+      let x=f(f(target.x)+f(f(start)*64));
+      for(let i=0;i<Math.trunc(n);i++){
+        spawnNativeBlastberryChild(board,pr,fields,{x,y:target.y,z:target.z});
+        x=f(x+f(f(spacing)*64));
+      }
+    }
+  }
+  spawnNativeBlastberryEffect(board,pr,"attack");
+  pr._expired=true;
+  return true;
 }
-
-// sub_f8f9f8 @ 0xf8f9f8 -> sub_14ceebc @ 0x14ceebc: MT19937 uniform float draw in [lo, hi]
-function cppSampleMt19937Uniform(lo, hi) {
-  if (!(hi > lo)) return lo;
-  // Reproduces sub_14ceebc (0x14ceebc) MT19937 uniform range draw in sub_f8f9f8 (0xf8f9f8)
-  return lo + Math.random() * (hi - lo);
-}
-
-// sub_f8f4f8 @ 0xf8f4f8 -> sub_ac3670 (0xac3670), sub_aae5b4 (0xaae5b4), sub_ca32cc (0xca32cc), sub_f8f9f8 (0xf8f9f8):
-// spawns ChildProjectileType (+0x280, "BlastberrySecondaryProjectile") at the main projectile's current 3D position,
-// copies m_childDamage (+0x184), m_childSplashRadius (+0x188), m_teamFlags (+0x24), and plant family modifiers (sub_644574),
-// then launches it along a lob arc to (childTargetX600, targetY600, targetZ600) with apexHeight in [200.0, 400.0] BU
-// and flightTime in [0.3, 0.345] s (farg0 = 1.0f * 200.0f + 200.0f, farg1 = 0.15f * 0.3f + 0.3f).
-function cppSpawnBlastberrySecondary(self, board, props, vp, childTargetX600, targetY600, _targetZ600) {
-  if (!board || typeof board._h2_buildProjectileSpec !== "function" || typeof board._makeProjectileFromPlant !== "function") {
-    return null;
-  }
-  const childAlias = String(props.ChildProjectileType || self.childProjectileType || "BlastberrySecondaryProjectile");
-  if (!childAlias) return null;
-  const cSpec = board._h2_buildProjectileSpec(childAlias);
-  if (!cSpec) return null;
-
-  const apexBu = 200.0 + cppSampleMt19937Uniform(0.0, 200.0);
-  const flightSec = 0.3 + cppSampleMt19937Uniform(0.0, 0.045);
-
-  const curX = typeof self.x === "number"
-    ? self.x
-    : (vp.lawnX + ((Number(self.boardX || LAWN_ORIGIN_X_600) - LAWN_ORIGIN_X_600) * vp.bpxX));
-  const curGroundY = typeof self.groundY === "number"
-    ? self.groundY
-    : (vp.lawnY + (((Number(self.boardY || (222.0 + (self.row || 0) * CELL_H_600)) - LAWN_ORIGIN_Y_600) / CELL_H_600) * vp.cellH));
-  const curZPx = typeof self.zHeight === "number" ? self.zHeight : (Number(self.boardZ || 0) * vp.bpxY);
-  const row = Number(self.row || 0);
-
-  const subPr = board._makeProjectileFromPlant(self.ownerPlant || self.ownerEntity || null, curX, curGroundY - curZPx, row, 0, 0, 1.0, cSpec);
-  if (!subPr) return null;
-
-  if (typeof self.m_childDamage === "number" && self.m_childDamage > 0) {
-    subPr.dmg = self.m_childDamage;
-    subPr.splash = self.m_childDamage;
-  }
-  if (typeof self.m_childSplashRadius === "number" && self.m_childSplashRadius > 0) {
-    subPr.rawSplashR = self.m_childSplashRadius;
-    subPr.splashRadius = self.m_childSplashRadius;
-  }
-  subPr.lob = true;
-  subPr.startX = curX;
-  subPr.startY = curGroundY;
-  subPr.lobEndX = vp.lawnX + ((childTargetX600 - LAWN_ORIGIN_X_600) * vp.bpxX);
-  subPr.lobEndY = vp.lawnY + (((targetY600 - LAWN_ORIGIN_Y_600) / CELL_H_600) * vp.cellH);
-  subPr.groundY = curGroundY;
-  subPr.zHeight = curZPx;
-  subPr.zHeightPx = curZPx;
-  subPr.peakH = apexBu * vp.bpxY;
-  subPr.flightTime = flightSec;
-  subPr.age = 0;
-
-  if (Array.isArray(board.projectiles)) {
-    board.projectiles.push(subPr);
-  }
-  return subPr;
-}
-
-// 0xf8f1fc lines 91-120: spawns centered Effect_PopAnim (sub_1230edc / sub_aa1efc / sub_105cef0 / sub_1232824 /
-// sub_ac46dc / sub_12325f8) with POPANIM_EFFECTS_VINE_BLASTBERRY_PROJECTILE_GRENADE_EXPLOSION at current 3D position.
-function cppSpawnBlastberryAirExplosion(self, board, vp) {
-  if (!board || !Array.isArray(board.splats)) return;
-  if (typeof board._getPam === "function") {
-    board._getPam("popanim", BLASTBERRY_AIR_BURST_PAM);
-  }
-  const ex = typeof self.x === "number"
-    ? self.x
-    : (vp.lawnX + ((Number(self.boardX || LAWN_ORIGIN_X_600) - LAWN_ORIGIN_X_600) * vp.bpxX));
-  const eGroundY = typeof self.groundY === "number"
-    ? self.groundY
-    : (vp.lawnY + ((Number(self.row || 0) + vp.plantCellY) * vp.cellH));
-  const eZPx = typeof self.zHeight === "number" ? self.zHeight : (Number(self.boardZ || 0) * vp.bpxY);
-  board.splats.push({
-    pam: BLASTBERRY_AIR_BURST_PAM,
-    clip: "animation",
-    x: ex,
-    y: eGroundY - eZPx,
-    scale: Number(self.scale || 1.0),
-    centered: true,
-    elapsed: 0,
-    dur: 0.6,
-  });
-}
-
 export class BlastberryMainProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -151,9 +93,9 @@ export class BlastberryMainProjectile extends Projectile {
     // Reflected fields from sub_f8cc7c / 0xf8cd64:
     // m_mainTargetPoint (+0x174..+0x17c), m_numChildProjectiles (+0x180), m_childDamage (+0x184), m_childSplashRadius (+0x188)
     this.m_mainTargetPoint = { x: 0.0, y: 0.0, z: 0.0 };
-    this.m_numChildProjectiles = 0;
-    this.m_childDamage = 0;
-    this.m_childSplashRadius = 0.0;
+    // 0xf8cc1c initializes target XYZ only. Source launcher
+    // f8e66c writes the child payload, otherwise it is indeterminate.
+
   }
 
   // BlastberryMainProjectile::vfunc_22 @ 0x10221b4
@@ -170,49 +112,9 @@ export class BlastberryMainProjectile extends Projectile {
     // sub_f8f9f8 (0xf8f9f8), spawns centered POPANIM_EFFECTS_VINE_BLASTBERRY_PROJECTILE_GRENADE_EXPLOSION (sub_ac46dc /
     // sub_12325f8), and removes this main grenade via sub_8aeb28 (0x8aeb28).
     // Inherited PopAnim rig setup follows Projectile::vfunc_52 (0xca160c) -> libSnowie sub_97930.
-    const b = cppResolveBlastberryBoard(this, board);
-    const vp = cppGetViewportMetrics(b);
-    const vzCheck = typeof this.vzBoard === "number"
-      ? this.vzBoard
-      : (typeof this.dzDt === "number" ? this.dzDt : Number(this.vz || 0));
+    const b=board||this.m_board;
+    return b&&stepNativeBlastberryApex(b,this,this.projFields??this.rawProps??{})?1:0;
 
-    if (vzCheck < 0.0 && !this._blastberryAirDetonated) {
-      this._blastberryAirDetonated = true;
-      const props = cppResolveBlastberryProps(this);
-      const startTiles = Number(props.ChildProjectileXStart ?? -0.6);
-      const spacingTiles = Number(props.ChildProjectileXSpacing ?? 0.6);
-      const numChildren = Math.max(0, Math.trunc(Number(this.m_numChildProjectiles ?? 0)));
-
-      const mainTarget = this.m_mainTargetPoint || {};
-      const baseTargetX600 = typeof mainTarget.x === "number" && mainTarget.x > 0
-        ? mainTarget.x
-        : (LAWN_ORIGIN_X_600 + (((Number(this.lobEndX ?? this.x ?? vp.lawnX) - vp.lawnX) / vp.cellW) * CELL_W_600));
-      const baseTargetY600 = typeof mainTarget.y === "number" && mainTarget.y > 0
-        ? mainTarget.y
-        : (LAWN_ORIGIN_Y_600 + (((Number(this.lobEndY ?? this.groundY ?? vp.lawnY) - vp.lawnY) / vp.cellH) * CELL_H_600));
-      const baseTargetZ600 = Number(mainTarget.z || 0.0);
-
-      if (numChildren >= 1) {
-        let childX600 = baseTargetX600 + startTiles * CELL_W_600;
-        for (let idx = 0; idx < numChildren; idx++) {
-          cppSpawnBlastberrySecondary(this, b, props, vp, childX600, baseTargetY600, baseTargetZ600);
-          childX600 += spacingTiles * CELL_W_600;
-        }
-      }
-
-      cppSpawnBlastberryAirExplosion(this, b, vp);
-      // sub_8aeb28 (0x8aeb28): mark main grenade for immediate removal from board
-      this.isDead = true;
-      this._expired = true;
-      if (b && Array.isArray(b.projectiles)) {
-        const selfIdx = b.projectiles.indexOf(this);
-        if (selfIdx >= 0) {
-          b.projectiles.splice(selfIdx, 1);
-        }
-      }
-      return 1;
-    }
-    return 0;
   }
 }
 

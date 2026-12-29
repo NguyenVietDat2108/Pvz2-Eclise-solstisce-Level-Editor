@@ -6,6 +6,7 @@ import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/DeferredActions.mjs";
 import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave, throwPlantsOut } from "../gridItems/PortalSystem.mjs";
+import { spawnNativeGridWaveEffect,removeNativeGridWaveClasses } from "../gridItems/NativeGridWaveEffect.mjs";
 import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
 import { registeredWhackPuddles, resetWhackPuddleReservation } from "./WhackPuddleRegistry.mjs";
 
@@ -1219,7 +1220,10 @@ export function installWaveManagerModule() {
           portalType: getField("PortalType"),
           col:Number(getField("PortalColumn")),
           row:Number(getField("PortalRow")),
-          spawnSound:getField("SpawnSoundID"),
+          effectAnim:getField("SpawnEffectAnimID")??"",
+          effectClip:getField("SpawnEffectAnimPlay")??"animation",
+          destroyClasses:getField("GridClassesToDestroy")??[],
+          shakeScreen:Boolean(getField("ShakeScreen")),
           randomPlacement: getField("RandomPlacement") !== false,
           displacePlants: getField("DisplacePlants") !== false,
         });
@@ -1227,51 +1231,28 @@ export function installWaveManagerModule() {
       }
 
       if (chain.has("SpawnGravestonesWaveActionProps") || chain.has("SpawnGridItemsWaveActionProps")) {
-        const destroyClasses = getField("GridClassesToDestroy") || [];
-        if (Array.isArray(destroyClasses) && destroyClasses.length > 0) {
-          const destroySet = new Set(destroyClasses.map((c) => String(c)));
-          for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
-            const g = this.gridItems[gi];
-            const gCat = this.gridMap.get(String(g.id || "").toLowerCase());
-            if (gCat && (destroySet.has(gCat.gridClass) || (Array.isArray(gCat.classChain) && gCat.classChain.some((c) => destroySet.has(c))))) {
-              this.gridItems.splice(gi, 1);
-            }
-          }
-        }
+        const fxPam=String(getField("SpawnEffectAnimID")??"");
+        const fxClip=String(getField("SpawnEffectAnimPlay")??"animation");
+        removeNativeGridWaveClasses(this,getField("GridClassesToDestroy"),fxPam,fxClip);
 
         const rawPool = getField("GravestonePool") || [];
         const rawPos = getField("SpawnPositionsPool") || [];
         const rect = getField("SpawnPositionsRect");
         const candidates = [];
-        if (Array.isArray(rawPos) && rawPos.length > 0) {
-          for (const pt of rawPos) {
-            if (!pt) continue;
-            const cx = Number(pt.mX ?? pt.col ?? -1);
-            const cy = Number(pt.mY ?? pt.row ?? -1);
-            if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) {
-              candidates.push({ col: cx, row: cy });
-            }
-          }
-        } else if (rect && Number(rect.mWidth) > 0 && Number(rect.mHeight) > 0) {
-          const endX = Number(rect.mX || 0) + Number(rect.mWidth);
-          const endY = Number(rect.mY || 0) + Number(rect.mHeight);
-          for (let cx = Number(rect.mX || 0); cx < endX; cx++) {
-            for (let cy = Number(rect.mY || 0); cy < endY; cy++) {
-              if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) candidates.push({ col: cx, row: cy });
-            }
+        // d04768 uses rectangle first when width>=1; endpoints inclusive.
+        if(rect&&Number(rect.mWidth)>=1){
+          const endX=Number(rect.mX||0)+Number(rect.mWidth),endY=Number(rect.mY||0)+Number(rect.mHeight||0);
+          for(let cx=Number(rect.mX||0);cx<=endX;cx++)for(let cy=Number(rect.mY||0);cy<=endY;cy++)
+            if(cx>=0&&cx<COLS&&cy>=0&&cy<ROWS)candidates.push({col:cx,row:cy});
+        }else if(Array.isArray(rawPos)){
+          for(const pt of rawPos){
+            if(!pt)continue;
+            const cx=Number(pt.mX??pt.col??-1),cy=Number(pt.mY??pt.row??-1);
+            if(cx>=0&&cx<COLS&&cy>=0&&cy<ROWS)candidates.push({col:cx,row:cy});
           }
         }
-
-        const useRandom = getField("RandomPlacement") !== false;
-        const displacePlants = getField("DisplacePlants") !== false;
-        const fxPam = String(getField("SpawnEffectAnimID") || "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
-        const isDarkTombFx = fxPam === "POPANIM_EFFECTS_TOMBSTONE_DARK_SPAWN_EFFECT";
-        const fxClip = String(getField("SpawnEffectAnimPlay") || (isDarkTombFx ? "animation" : (fxPam.includes("DIRT_SPAWN") ? "tomb_dirt_anim" : "gravebuster_dirt_anim")));
-        const fxAnc = isDarkTombFx ? [200.0, 230.0] : [80.0, 136.0];
-        const fxDur = isDarkTombFx ? (40.0 / 30.0) : (fxPam.includes("DIRT_SPAWN") ? (20.0 / 30.0) : 0.95);
-        if (fxPam) this._getPam("popanim", fxPam);
-        const sfx = getField("SpawnSoundID") || (chain.has("SpawnGravestonesWaveActionProps") ? "Play_UI_Grave_Spawn" : "");
-        if (sfx) this._playSfx(sfx);
+        const useRandom=getField("RandomPlacement")!==false;
+        const displacePlants=getField("DisplacePlants")!==false;
 
         // SpawnGravestonesWaveAction::vfunc_19 (0xd04408): Count copies of every pool entry, none for Count 0
         const items = [];
@@ -1308,20 +1289,12 @@ export function installWaveManagerModule() {
           // the plants in the cell are moved to another one before the item appears (sub_1336828); without
           // RandomPlacement and DisplacePlants the item appears under them (Lost City gold tiles)
           if (displacePlants) throwPlantsOut(this, cell.col, cell.row);
-          this.spawnGridItem(gid, cell.col, cell.row);
-          if (fxPam) {
-            this.splats.push({
-              pam: fxPam,
-              clip: fxClip,
-              pamAnchor: fxAnc,
-              pamAnchorInPamUnits: true,
-              x: LAWN_X + (cell.col + 0.5) * CELL_W,
-              y: LAWN_Y + (cell.row + ZOMBIE_CELL_Y) * CELL_H,
-              scale: (CELL_H / 152.0) / 0.78,
-              elapsed: 0,
-              dur: fxDur,
-            });
-          }
+          const grid=this.spawnGridItem(gid,cell.col,cell.row);
+          spawnNativeGridWaveEffect(this,grid,fxPam,fxClip);
+        }
+        if(items.length){
+          this._playSfx("Play_UI_Grave_Spawn");
+          if(getField("ShakeScreen"))this._shakeBoard(5,-6,0);
         }
         return;
       }

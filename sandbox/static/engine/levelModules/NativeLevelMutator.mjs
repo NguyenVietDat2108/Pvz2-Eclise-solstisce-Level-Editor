@@ -117,7 +117,14 @@ export function materializeNativeMutatorChallenges(board,rawState,levelDef,local
  }
  if(selection.bonusModules?.length){
    const perkHandler=existing.some(e=>recordClass(e.record)==="PerkHandlerModuleProperties"||e.record?.classChain?.includes("PerkHandlerModuleProperties"));
-   const progress=ctx.perkProgress,limit=ctx.perkLimit;
+   // 0x62f340 resolves the active profile event's progression sheet, copies
+   // its ordered rewards vector (0x62eda8), and reads the FINAL threshold
+   // at entry +0x1c. Neither maximum nor sorted order. Missing/empty is -1.
+   // Only use the authored sheet selected by the supplied event context.
+   const progression=ctx.perkProgression;
+   const rewards=progression===null?[]:data(progression)?.PerkProgressionRewards??progression?.PerkProgressionRewards;
+   const derivedLimit=Array.isArray(rewards)?(rewards.length?rewards.at(-1)?.Threshold:-1):undefined;
+   const progress=ctx.perkProgress,limit=Number.isInteger(ctx.perkLimit)?ctx.perkLimit:derivedLimit;
    if(perkHandler&&Number.isInteger(progress)&&Number.isInteger(limit)&&progress<limit){
      const g=result.bonus=group("bonus");for(const ref of selection.bonusModules)appendModule(g,ref);
    } else if(perkHandler&&(!Number.isInteger(progress)||!Number.isInteger(limit)))result.diagnostics.push({kind:"missing-perk-progress-context"});

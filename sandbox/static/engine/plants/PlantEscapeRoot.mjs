@@ -1,3 +1,4 @@
+import {noteNativePlantGroupBirth} from "./NativePlantGroupRegistry.mjs";
 // PlantEscapeRoot.mjs
 // Pure ES6 implementation of libPVZ2.so PlantEscapeRoot.
 // RTTI Inheritance: PlantEscapeRoot -> PlantFramework -> Sexy::RtObject
@@ -60,6 +61,37 @@ export function nativeEscapeRootMorph(board,props) {
  return "potatomine";
 }
 
+// f1dd44/f1e468: native touch gate checks suspended cache,
+// condition10, PF byte128, condition13, cooldown and state12, not armed.
+export function nativeEscapeRootCanSelect(board,p){
+ if(!p||p.hp<=0||p._nativeEscapeSwap||p._nativeEscapeSwapOwner||p.m_state===12||
+  p.pfTimer>0||p.isInPlantFoodState||p._relocation)return false;
+ const conditions=plantConditionTracker(board,p);
+ return !conditions?.suspended&&!conditions?.has(10)&&!conditions?.has(13)&&
+  Number(board.time??0)>=Number(p.swapCooldownUntil??0);
+}
+// EffectObject_TargetPlant f2ae04 is a COSTUME layer mirror, not
+// a clone of the target Plant art. 14a148c checks LoDCostumes;
+// 14a10ac resolves the equipped canonical "escaperoot" costume.
+// Owner rig +400 customizable entries expose the matching group
+// layer-name set to 9db8d0. Actual CostumeProps IDs 218/219 and
+// ESCAPEROOT.PAM custom_01/custom_02 names verified.
+export function nativeEscapeEffectCostume(board){
+ const value=board?.plantCostumes?.escaperoot;
+ if(value===218||value==="218"||value==="custom_01")return "custom_01";
+ if(value===219||value==="219"||value==="custom_02")return "custom_02";
+ return 0;
+}
+function nativeEscapeOverlay(board,owner,clip){
+ return {owner,clip,t:0,costumeTag:nativeEscapeEffectCostume(board)};
+}
+function eraseEscapeOverlay(target){
+ if(!target)return;
+ delete target._nativeEscapeOverlay;delete target._nativeEscapeHoudini;
+}
+function escapeBuried(p){
+ return p.isBurrowed??(!p.armed&&(p._erArmState?["arming","plant","buried"].includes(p._erArmState.phase):p.m_animRig?._isBurrowed??true));
+}
 export class PlantEscapeRoot extends PlantFramework {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -146,30 +178,34 @@ export class PlantEscapeRoot extends PlantFramework {
   // unwrap_quick301 STOP302; recover106 STOP140.
   cppBeginNativeSwap(board,target,props={}) {
     const p=cppResolveEscapeRootEntity(this),f=Math.fround;
-    if(!p||!target||p===target||this.m_swapTarget||p._nativeEscapeSwap||
-      plantConditionTracker(board,p).has(13)||plantConditionTracker(board,target).has(13))return false;
+    if(!nativeEscapeRootCanSelect(board,p)||!target||p===target||this.m_swapTarget||
+      plantConditionTracker(board,target).has(13))return false;
     if([1,2,14,15,16,20,21,22,23,24].some(id=>plantConditionTracker(board,target).has(id))||
       p._relocation||target._relocation)return false;
     const pam=board._getPam?.("plant",p.id),api=globalThis.SolsticeAnimRig;
     const known=["escaperoot","escaperoot_sos"].includes(String(p.id).toLowerCase())||
       String(p.popAnim??p.obb?.type?.objdata?.PopAnim??"").toUpperCase()==="POPANIM_PLANT_ESCAPEROOT";
-    const burrow=(p.isBurrowed||p.m_animRig?._isBurrowed)?"plant_active_burrow":"burrow";
+    const burrow=escapeBuried(p)?"plant_active_burrow":"burrow";
     const fallback=known?(burrow==="burrow"?1:2)/30:NaN;
     const marker=api?.getClipEventTime?.(pam,burrow,["start_wrap"],fallback)??fallback;
     const stop=(clip,frames)=>api?.getClipDuration?.(pam,clip,known?frames/30:NaN,{oneShot:true})??(known?frames/30:NaN);
-    const unwrapSec=stop("unwrap_quick",1),recoverSec=stop("recover",34);
-    if(![marker,unwrapSec,recoverSec].every(x=>Number.isFinite(x)&&x>=0))return false;
+    const unwrapSec=stop("unwrap_quick",1),recoverSec=stop("recover",34),
+      targetWrapSec=stop("wrap",1),targetBurrowSec=stop("burrow",1),targetRevealSec=stop("unwrap_quick2",1);
+    if(![marker,unwrapSec,recoverSec,targetWrapSec,targetBurrowSec,targetRevealSec].every(x=>Number.isFinite(x)&&x>=0))return false;
     plantConditionTracker(board,p).apply(13,PLANT_CONDITION_MAX_TIME);
     plantConditionTracker(board,target).apply(13,PLANT_CONDITION_MAX_TIME);
     this.m_swapTarget=target;target._nativeEscapeSwapOwner=p;
     p.swapCooldownUntil=f(f(board.time??0)+f(Number(props.SwapCooldownTime??0)));
     p._nativeEscapeSwap={phase:"burrow",clip:burrow,elapsed:0,duration:f(marker),
-      unwrapSec:f(unwrapSec),recoverSec:f(recoverSec),target};
+      unwrapSec:f(unwrapSec),recoverSec:f(recoverSec),targetWrapSec:f(targetWrapSec),
+      targetBurrowSec:f(targetBurrowSec),targetRevealSec:f(targetRevealSec),
+      initialState:p.m_state,initialArmed:p.armed,target};
     delete p._erSelectElapsed;return true;
   }
 
   cppCancelNativeSwap(board) {
-    const p=cppResolveEscapeRootEntity(this),target=this.m_swapTarget??p?._nativeEscapeSwap?.target;
+    const p=cppResolveEscapeRootEntity(this),swap=p?._nativeEscapeSwap,target=this.m_swapTarget??swap?.target;
+    eraseEscapeOverlay(target);eraseEscapeOverlay(swap?.revealTarget);
     if(target){
       plantConditionTracker(board,target).clear(13);
       if(target._nativeEscapeSwapOwner===p)delete target._nativeEscapeSwapOwner;
@@ -177,7 +213,10 @@ export class PlantEscapeRoot extends PlantFramework {
     this.m_swapTarget=null;
     if(p){
       plantConditionTracker(board,p).clear(13);delete p._nativeEscapeSwap;
-      if(p.hp>0)p.m_state=11;
+      if(p.hp>0){
+        if(swap?.phase==="recover"){p.m_state=11;p.armed=true;p._erArmState=null;p.armTimer=0;p.isBurrowed=false;if(p.m_animRig)p.m_animRig._isBurrowed=false;}
+        else if(swap)p.m_state=swap.initialState;
+      }
     }
   }
 
@@ -189,12 +228,31 @@ export class PlantEscapeRoot extends PlantFramework {
     if(!swap)return false;
     if(!board.plants.includes(p)||p.hp<=0){this.cppCancelNativeSwap(board);return false;}
     let remaining=f(dt);
-    for(let i=0;i<3;i++){
+    for(let i=0;i<6;i++){
       swap.elapsed=f(swap.elapsed+remaining);
+      if(swap.phase==="target-wrap"||swap.phase==="target-burrow"){if(swap.target?._nativeEscapeOverlay)swap.target._nativeEscapeOverlay.t=Math.min(swap.elapsed,swap.duration);}
+      if(swap.phase==="recover"&&swap.revealTarget?._nativeEscapeOverlay){
+        if(swap.elapsed>=swap.targetRevealSec)eraseEscapeOverlay(swap.revealTarget);
+        else swap.revealTarget._nativeEscapeOverlay.t=swap.elapsed;
+      }
       if(swap.elapsed<swap.duration)return true;
       remaining=f(Math.max(0,swap.elapsed-swap.duration));
       if(swap.phase==="burrow"){
         if(!board.plants.includes(swap.target)||swap.target.hp<=0){this.cppCancelNativeSwap(board);return true;}
+        // f207e0 creates the target EffectObject. Its v23 f2b748
+        // wrap STOP plays burrow; f2b5b4 houdini hides the target;
+        // its own start_wrap calls f20b1c to start ROOT unwrap_quick.
+        swap.clipElapsed=swap.duration;
+        swap.phase="target-wrap";swap.elapsed=0;swap.duration=swap.targetWrapSec;
+        swap.target._nativeEscapeOverlay=nativeEscapeOverlay(board,p,"wrap");
+      }else if(swap.phase==="target-wrap"){
+        if(!board.plants.includes(swap.target)||swap.target.hp<=0){this.cppCancelNativeSwap(board);return true;}
+        swap.phase="target-burrow";swap.elapsed=0;swap.duration=swap.targetBurrowSec;
+        Object.assign(swap.target._nativeEscapeOverlay,{clip:"burrow",t:0});
+        swap.target._nativeEscapeHoudini=true;
+      }else if(swap.phase==="target-burrow"){
+        if(!board.plants.includes(swap.target)||swap.target.hp<=0){this.cppCancelNativeSwap(board);return true;}
+        delete swap.clipElapsed;
         swap.phase="unwrap";swap.clip="unwrap_quick";swap.elapsed=0;swap.duration=swap.unwrapSec;
       }else if(swap.phase==="unwrap"){
         const target=swap.target,t=plantConditionTracker(board,target);
@@ -204,8 +262,17 @@ export class PlantEscapeRoot extends PlantFramework {
         const dst={col:target.col,row:target.row,cart:target.cartRef??board._getCartAt?.(target.col,target.row)??null};
         Object.assign(p,{col:dst.col,row:dst.row,cartRef:dst.cart,m_state:10});
         Object.assign(target,{col:src.col,row:src.row,cartRef:src.cart});
+        // f2337c/f233e0 each call 12716ec; both occupied groups retain
+        // their original registry identity through deferred deletion.
+        noteNativePlantGroupBirth(board,p);noteNativePlantGroupBirth(board,target);
         delete p.worldX;delete target.worldX;
         t.clear(13);delete target._nativeEscapeSwapOwner;this.m_swapTarget=null;swap.target=null;
+        // f23784/f237cc second effect plays unwrap_quick2 at the moved
+        // plant cell, then f2b918/f2b928 restores visibility and kills it.
+        swap.revealTarget=target;
+        target._nativeEscapeOverlay=nativeEscapeOverlay(board,p,"unwrap_quick2");
+        p._erArmState=null;p.armTimer=0;p.isBurrowed=false;
+        if(p.m_animRig)p.m_animRig._isBurrowed=false;
         swap.phase="recover";swap.clip="recover";swap.elapsed=0;swap.duration=swap.recoverSec;
       }else {this.cppCancelNativeSwap(board);return true;}
     }
@@ -547,14 +614,21 @@ export class PlantEscapeRoot extends PlantFramework {
     return 0;
   }
 
-  // PlantEscapeRoot::vfunc_104 @ 0xf23cc8
-  canPlantSwapWithTarget(targetPlant = null, board = null, tierProps = null) {
-    // 0xf23cc8 -> sub_1279f70: returns 1 when Escape Root is not mid-swap/exploding and target plant is swappable
-    const p = cppResolveEscapeRootEntity(this);
-    if (!p || p.m_state === 12 || (p.pfTimer || 0) > 0 || this.m_swapTarget||p._nativeEscapeSwap||
-      plantConditionTracker(board,p).has(13)) return 0;
-    if (board && Number(board.time || 0) < Number(p.swapCooldownUntil || 0)) return 0;
-    if (targetPlant) {
+  // PlantEscapeRoot::vfunc_104 @ 0xf23cc8 = !condition13 ONLY.
+  // PlantGroup callers invoke this on each member, not a touch gate.
+  canPlantSwapWithTarget(_unused=null,board=null) {
+    const p=cppResolveEscapeRootEntity(this);
+    return p&&!plantConditionTracker(board,p).has(13)?1:0;
+  }
+
+  // Source touch path f1dd44/f1f73c (distinct from v104).
+  cppCanSwapEscapeTarget(targetPlant=null,board=null,tierProps=null){
+    const p=cppResolveEscapeRootEntity(this);
+    if(!nativeEscapeRootCanSelect(board,p))return 0;
+    if(targetPlant){
+      const targetTracker=plantConditionTracker(board,targetPlant);
+      if(targetPlant.pfTimer>0||targetPlant.isInPlantFoodState||targetPlant._relocation||
+        [1,2,13,14,15,16,20,21,22,23,24].some(id=>targetTracker.has(id)))return 0;
       if (
         targetPlant === p ||
         Number(targetPlant.hp || 0) <= 0 ||

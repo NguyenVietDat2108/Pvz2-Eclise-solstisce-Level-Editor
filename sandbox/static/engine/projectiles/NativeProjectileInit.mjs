@@ -29,6 +29,18 @@ export function nativeProjectileInitSample(board,fields={},beforePosition=null) 
   // subsequently replaced, but still consume the global stream.
   const scale=range(board,scaleRange,1);
   const setupSpin=range(board,spinRange,0),setupRotation=range(board,rotRange,0);
+  const result={scale,setupSpin,setupRotation,...nativeProjectileMotionSample(board,fields),positionYOffset:0};
+  // An actual class whose v39 overrides consume RNG may use this hook.
+  beforePosition?.(result);
+  result.positionYOffset=range(board,raw.InitialHeight??fields.initHeightSpec,0);
+  return result;
+}
+
+// c9daf8 is also called directly by Guacodile start_motion (df9aa8).
+export function nativeProjectileMotionSample(board,fields={}) {
+  const raw=fields.nativeInitFields??fields;
+  const spinRange=raw.InitialAngularVelocity??{Min:fields.spinMin??fields.spin??0,Max:fields.spinMax??fields.spin??0};
+  const rotRange=raw.InitialRotation??{Min:fields.initRotMin??0,Max:fields.initRotMax??0};
   const [vx,vy,vz]=vec(board,raw.InitialVelocity??fields.initVelSpec,0);
   const [ax,ay,az]=vec(board,raw.InitialAcceleration??fields.initAccSpec,0);
   // ctor 0x5fe000/0x5fe0a8/0x5fe14c sets all 3 scales to 1.
@@ -36,12 +48,7 @@ export function nativeProjectileInitSample(board,fields={},beforePosition=null) 
   const baseRotation=range(board,rotRange,0);
   const rotation=range(board,rotRange,0);
   const spin=range(board,spinRange,0);
-  const result={scale,setupSpin,setupRotation,vx,vy,vz,ax,ay,az,sx,sy,sz,baseRotation,rotation,spin,positionYOffset:0};
-  // An actual class whose v39 overrides consume RNG may use this hook.
-  // Base/Tombraiser v39 immediately returns (0x5fd970).
-  beforePosition?.(result);
-  result.positionYOffset=range(board,raw.InitialHeight??fields.initHeightSpec,0);
-  return result;
+  return {vx,vy,vz,ax,ay,az,sx,sy,sz,baseRotation,rotation,spin};
 }
 
 /** Projectile v40 0xc9f010: position += (velocity*scale)*dt, then

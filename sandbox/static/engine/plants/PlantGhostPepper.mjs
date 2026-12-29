@@ -1,3 +1,4 @@
+import {setNativePlantCollisionPassThrough} from "./NativePlantCollisionByte.mjs";
 /**
  * PlantGhostPepper.mjs
  * Pure ES6 implementation of libPVZ2.so PlantGhostPepper.
@@ -230,6 +231,7 @@ function cppEnterGhostPepperState(inst, nextState, sim, plant, tierProps) {
     }
   }
   inst.m_state = nextState;
+  if(nextState===16)setNativePlantCollisionPassThrough(plant,true);
   inst.m_stateElapsed = 0;
 
   if (nextState === 10) {

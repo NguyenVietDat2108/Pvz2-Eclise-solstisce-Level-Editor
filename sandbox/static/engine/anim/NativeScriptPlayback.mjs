@@ -3,7 +3,7 @@
 // native SpriteInst Update and STOP delegate govern these plays.
 // No label-length completion or render-dependent command sampling.
 import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
-import {adoptNativeRigPlayback} from "./NativeRigSamples.mjs";
+import {adoptNativeRigPlayback,nativePamSampleCommandAllowed} from "./NativeRigSamples.mjs";
 
 export function hasNativeScriptPlayback(pam,clip,api=globalThis.SolsticeAnimRig){
   if(pam?.nativeSpritePlayback?.version!==1||!api?.hasClip?.(pam,clip))return false;
@@ -20,12 +20,12 @@ export function stepNativeScriptPlayback(board,owner,play,pam,dt,{current,dispat
       next=new NativeSpritePlayback(pam,c.start,(cmd,arg,sprite,frame)=>{
         if(!current())return false;
         position(cursor?.relativeSeconds??0);
-        if(String(cmd).toLowerCase()==="playsample"){
+        if(nativePamSampleCommandAllowed(owner,cmd)){
           const x=Number(owner.x??owner.worldX);
-          board?._playSfx?.(String(arg),Number.isFinite(x)?(x-Number(board.LAWN_X??457))/Number(board.CELL_W||98.304):4);
+          if(arg)board?._playSfx?.(String(arg),cmd==="play_sound"&&Number.isFinite(owner.col)?owner.col:(Number.isFinite(x)?(x-Number(board.LAWN_X??457))/Number(board.CELL_W||98.304):4));
         }else dispatch(cmd,arg,cursor?Math.max(0,cursor.absoluteFrame-c.start):0);
         return current();
-      });
+      },{board});
     }finally{play._creatingNativeScript=false;}
     cursor=next;
     Object.defineProperty(play,"_nativeScript",{value:next,writable:true,configurable:true,enumerable:false});

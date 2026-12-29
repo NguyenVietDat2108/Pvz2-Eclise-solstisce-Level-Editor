@@ -1,3 +1,5 @@
+import {noteNativeGridBirth} from "./NativeGridRegistry.mjs";
+import {noteNativePlantGroupBirth} from "../plants/NativePlantGroupRegistry.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { setNativeFrostStage } from "../plants/PlantFrostNative.mjs";
 /* APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs) */
@@ -994,7 +996,11 @@ export function installGridItemRuntime() {
       ct.row = snapRow;
       for (const p of this.plants) {
         if (p.cartRef !== ct) continue;
-        p.row = snapRow;
+        if(p.row!==snapRow){
+          p.row=snapRow;
+          // Railcart d3d8b8 -> 9ba23c -> 12716ec.
+          noteNativePlantGroupBirth(this,p);
+        }
         // leaving the zapped cell takes the plant out of the Wizard's remembered cell group for good, even if the cart
         // comes back (see _revertWizardSheepPlant)
         if (p.sheepedBy && p._sheepCast && !p._sheepByGridItem && snapRow !== p._sheepCast.cell) p._sheepLeftCell = true;
@@ -1206,6 +1212,7 @@ export function installGridItemRuntime() {
         ...(extra && extra.vaseCollectableId ? { vaseCollectableId: extra.vaseCollectableId } : {}),
         ...(extra && extra.vaseColorKind ? { vaseColorKind: extra.vaseColorKind } : {}),
       };
+      noteNativeGridBirth(this,item);
       if (gm.isVase) {
         const vKind = (extra && extra.vaseColorKind) || "normal";
         const vasePam = vKind === "plant"
@@ -2164,6 +2171,7 @@ export function installGridItemRuntime() {
         animOffset: Math.random() * 1.5,
       };
       this.gridItems.push(blk);
+      noteNativeGridBirth(this,blk);
       return blk;
     },
 

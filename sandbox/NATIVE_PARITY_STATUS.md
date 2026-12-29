@@ -1388,7 +1388,7 @@ integration run.
   MoldColonyChallengeProps/GridItemPlacementModuleProps, Base/Star
   first difficulty vector + ChallengesAlwaysAvailable. Bonus only
   with an existing PerkHandler and explicit progress<limit. Native
-  nonzero checked row-major grid cell placement. The required **43
+  nonzero checked row-major grid cell placement. The required **49
   Rift aliases are absent** from the supplied BOARDGRIDMAPS (only
   Floes aliases present), so the runtime requires an actual map
   provider and records missing ones rather than inventing a layout.
@@ -1447,7 +1447,7 @@ functions, or represent explicitly unsupported/custom/secondary paths.
 They are not silently declared closed:
 
 - Original native PlayerInfo/account feature/store entitlement/product
-  state, PerkHandler progress, and the missing 43 Rift board-map
+  state, PerkHandler progress, and the missing 49 Rift board-map
   aliases; supply actual BOARDGRIDMAPS for that Rift version and
   profile state to resolve those branches. Arbitrary nested optional
   mutator modules require their own authored module/runtime type.
@@ -1486,3 +1486,310 @@ smoke both clean with no boot errors. Tests ran from the repository
 root against the same source tree that is submitted for review.
 No assets, archives, binaries, extracted frame data or private
 device traces are submitted.
+
+## Third exhaustive pass: original evidence-gap closure and remaining inputs
+
+This pass supersedes any conflicting intermediate descriptions above.
+The goal is the actual bound engine callback, not a plausible visual
+or gameplay approximation. A reflected property does not by itself
+establish that its compiled callback reads it. Private PACKAGES/PAM
+were inspected for the actual class, action, label and STOP; the
+following is based on the available binaries and supplied data, not
+an original-device execution or a claim of complete APK equivalence.
+
+### Checklist of earlier evidence gaps
+
+| Original or later gap | Result in this combined branch |
+| --- | --- |
+| Non-jitter Storm/Hamster/Beach PF | Closed for the supplied classes: native HasPlantfood OR AdditionalPlantfood consumption; Beach passes zero. |
+| Native difficulty feature service | 0x8d2660 compiled branches implemented. Disabled -> 999, normalized -> 3; non-normalized requires actual signed profile dli.l at +330 (minus 1). Live flags supplied in the packages are read. |
+| Sprout advice HUD | Actual sector geometry, discarded count string, raw advice state26 duration .82f. No numeric count/bar inferred from the string. |
+| Apple Mortar / Stickybomb normal scoring | Authored query type, strict hit rectangle, row and prior history filters and raw tie traversal; Sticky PF front-before-back, separate native sort and exact target class filter. |
+| MissileToe reload/reticle; Stickybomb fallback and weak life | Actual v36 f3650c called live, tracker suspension f36438, reticle dd77ac strict cell and same plant rect; exact 35/38/78/98 frame reload STOP, weak queued launch f3bad0/f3b7fc. Stickybomb actual attachment and fallback object, weak invalidation guard; collision center and deadline separate from visual pose. |
+| Blueberry cloud | Actual allocation and no initial fictitious target, native weighted cloud target selection, attachment/activation and authored START/STOP, source/weak-owner state. |
+| Snorkel / stock class v32 | All 130 actual stock Zombie v32 slots compared; only Snorkel overrides the base. Stock native transform and conditional visual root selectors handled. |
+| Other Cannon v206 | Supplied catalog of 61 ImpType aliases inspected. Only actual PirateCannonProps and ZombossImpCannonActionDefinition launcher references (carnie_imp/pirate_imp) bind stock paths; native stock Imp/Superfan callback and ground/toss applied. A class-specific nonstock launcher has no supplied authored binding; requires the actual Type/Props/action and if changed native dispatch. |
+| Plant +129 and v104 | All direct byte writers identified; mutable single byte, not OR of separate flags. Native group selection, EscapeRoot condition13 v104, Bramble/base true; actual group birth and relocation ordering. Joust locked placement writer exists, but no actual JoustGameModule instance in supplied level JSON for a PvP replay. |
+| Ranged equal-key order | Plant bucket 0x47, grid item bucket 0x49 and actual native newest-first registration; zombie vector +4e0/+4e8. C++ sort for groups, <=30 ties insertion path and >30 partition behavior; actual relocation events update registry. |
+| Boombox/Roman timing | Condition10 loop attached once, removal; Roman condition15 START -> IDLE and END only on removal, native authored animation and attachment timing. |
+| LostCity reward vector and pointer order | Reward stack 0x894154 and +548 -> child +428 LIFO implemented, authored DefaultLootTable vector order; stock has no unkeyed entries. Type ordering comparator 0x70aec0/70af38 uses **encoded unsigned 64-bit RtWeakPtr value**, not a random raw object address; the original instance payload/order is external native state. |
+| LevelMutator 0x60c4b4 | Actual ordered list and category selection and native grid materialization; exact version and active Perk progression vector. Supplied table references 49 Rift aliases absent from the given BOARDGRIDMAPS (see list below), so no invented matrix. |
+| Seed chooser 0x642614 | Actual three-category selection/storage/duplicate erasure compiled; explicit provider required for live store products/account entitlement and eligibility. |
+| Stock rig PlayBlend | All direct B/BL callsites and relocations for 0x9dc7d8, 0x9dc95c, 0x15454e4 compared. Only actual bound stock call 0x8dcd9c uses death .5s explicit blend; all 291 compiled rig v13 slots are direct 0x9dc50c. Native direct Play paths no longer synthesize smooth duration; stock dynamic label selection uses owned animation cursor. |
+| Animation callbacks, custom PAM and RNG ordering | Independent root + child cursor, authored delay (including exact raw MT modulo and hold), terminal delegate order, typed preload graph and Snowie spawn/transform references before ticks. Actual custom resource/listener and original global scheduling inputs remain external. |
+
+### Additional verified gameplay and visual implementation
+
+- Guacodile raw 0xdf8550/df903c: instantly allocate indexed action1
+  projectile, shift X -15 BU, invalidate original plant without
+  Plant::Die loss bookkeeping, set projectile velocity XYZ zero and
+  Play special2. 0xdf9aa8 recognizes literal start_motion, calls c9daf8
+  to resample exactly twelve motion values, not constructor 16;
+  0xdf9c68 changes to special2_projectile after authored STOP.
+  The supplied GUACODILE PAM's start_motion is frame319 with entry
+  starting310, STOP335. PF 0xdf8d34 launch +60 BU and flag bit12;
+  df8728 authored query, destination (plantX+128,plantY), apex150,
+  duration1, uses native absolute toss (not +110 minimum or .62s).
+  Valid action sheet required; no synthetic moving plant or second
+  projectile. Callback consumes the same simulation-owned cursor.
+- EscapeRoot 0xf207e0/f2b748/f2b5b4 Play wrap, real STOP and Houdini
+  hidden bit, 0xf2b680/f20b1c start_wrap, second unwrap_quick2 visual,
+  f2b918 release. Buried target checks 0xf1dd44/f1e468 suspended,
+  conditions10/13, cooldown, state12, not an invented armed gate.
+  0xf2ae04 maps actual PlantCustomLayers and equipped escaperoot
+  costume, authored custom_01/02 in both clones. Stock data's
+  wrap/burrow/unwrapquick2 stop at 1/30; unwrapquick2 has empty layers.
+- Native PlantGroup registry insertion 0x14edb24 and bucket 0x47
+  newest-first, lazy group register 0x12a7390/7438, native C++
+  sort 0xc59504 median partitions and insertion. Added actual group
+  events at railcart/squash/EscapeRoot/fan relocation; all known direct
+  callers of 0x9ba23c and 0x12716ec mapped. Legacy editor-only direct
+  board array replacement remains reconciliation, not claimed native
+  source ordering for unprovided external gameplay replay.
+- 0x827460/a64bfc/a64d34/d53b64/e78b1c/edc32c/edc51c/edd954/edd9b8
+  write one +129 collision byte. Constructor 126e1e4 and group
+  1339368; exact last-write semantics. Native v104 overrides are
+  EscapeRoot condition13 and Bramble true, not a blanket hidden test.
+- Native Egypt BoneProjectileType b25f7c/b261e4/b262d8/b263b8:
+  held 16-word constructor init for each bone, independent shuffle
+  of column-major eligible 3x3, actual source/dest centered, H250/T1.5.
+  Future 0xb52f74 removes first matching tile v12, b52d68 linked
+  PF cancels same-class rockets, including live flight; actual normal/PF
+  fade curves and duration. Orbital b79ce4/11d8804 flame effect0,
+  actual SCORCHED_EARTH_TILE animation2/3, 5000 DPS*float dt,
+  flags0x100a00 and placement reason28; actual reticle and rocket
+  centers, history logic and attached 202..278 @30 frames rather
+  than approximate duration.
+- PF collectable uses actual lawn Board+440 bounds, not a fake app
+  safe area. 0x651948..651ed0 motion/reflection; a9c758 credits the
+  bank immediately, one second eased flight to device widget,
+  fade final .25s curve4. Full bank strict warning/denied collect,
+  .5s blink and no-widget shrink. Target rendering coordinates are
+  explicit nativeCollectableHudPoint input, not device measurements.
+- Portal: correction to prior intermediate statement: 0xd034cc..
+  d03574 invokes v17 d02974 random 3x3 fallback **only when no
+  primary destination candidate survives** (private c8/cc both1).
+  Forced primary cell remains exact. Gravestone d04768 inclusive
+  rectangle, prioritizes authored width>=1 otherwise pool, no
+  native fallback; direct grid removal 8aeb28, no death loot.
+  Displaced no-cell plant removal 1273244 flag 2^39. Authored wave
+  effect center232,192 and draw order+2, supplied 39/30 and49/24
+  STOP; native fixed Play_UI_Grave_Spawn only for nonempty vector.
+  ShakeBoard d03740 -> abb580 amplitude(5,-6,0), .12f default,
+  a97248 independent native signed draws, triangle8 and integer
+  camera translation. Board+384 device flag explicit adapter.
+- Coconut/Jack raw delegate eb5df4 -> 5c70e8 -> eb5e9c uses
+  fixed +15*xscale/+35*zscale launch, velocity magnitude, damage,
+  row/height+bc, PF bit12; not generic indexed offset. v9 eb7048,
+  v35 eb7bb8 weak controlled vector/de-duplication, v40 eb7068
+  native fuse prediction and attached zombie deltaX, v41 explosion
+  retains null splash through original STOP. Coconut effect
+  19/24 fuse 49/24 explosion, Jack 99/30 fuse 29/30 explosion.
+- Blooming f1ba10 exact condition48/4 payload, FLT_MAX, f1bd28
+  actual random offset and tide. PoisonPea f6fac0/f70ddc actual
+  conditions45/52 remove/reapply and capped poison/slow. Native
+  normal factory field +174..180 is not initialized when source
+  copy absent; do not fabricate a value. Blastberry f8f1fc apex,
+  f8f4f8 child copies radius/base/splash, ownerNULL but team/family
+  retained, two MT samples H200..400, T.3..345 after constructor.
+  f8eca4/f8eef8 PF no-repeat pass order and native shuffle.
+- GiantPlasma e4afe8 native straight flick target X850 and Z line
+  intersection. The literal 100 is condition5 duration, not HP hit;
+  zero DamageInfo|0x1000 on grid, true blockers/resistance only.
+  Appeasemint f755c4 authored children from integer hit rect center
+  Z0, one initial quadrant angle, inherited magnitude, exclude
+  original weak target. Dartichoke v40 raw angular steering,
+  no fake proximity snap; strict lifetime after deflection.
+  HeathSeeker native successive hit history, retarget and last
+  raw-query final damage with weighted native scoring.
+- Dandelion ef6194 actual four class filters including GloomVine,
+  lateral damping and f32 curve4; native zero/negative target
+  branches and motion from birth. Parsnip f3f400/f3f540 single
+  v51 sweep pulse, no ordinary v35 impact; reflected DamagePerChomp
+  fallback150. ElectricPea raw f4e738/f4e48c/f4f6b8/f4f9e0/f5058c
+  actual 3D radius, bounce/death, grid flags, PF radial child
+  magnitude and slowdown; weak native bolt endpoints/pose
+  f4cb3c/f4d070/f4d254 and strict deadline.
+- Native PAM stock idle/damage selection v33/v55/v56 0x5c5b08:
+  literal phase suffix mode0, Garlic/Sweet bit draw, Peanut signed
+  remainder/full HP draw, Sunshroom stage selection then mode3,
+  Peapod/Sunpod head state, Nightshade/Dusklobber prior exclusion,
+  shield Pumpkin actual health bands. Actual mod class binding
+  governs (some stock plant names use other rigs in this mod).
+  Native zombie dynamic v58/v59/v61 getters for actual bull,
+  barrel, chicken/weasel, balloon, newspaper, sarcophagus, stilt,
+  racer, jam, parrot/dove and other traced classes select actual
+  rest/walk/eat labels/mode, no legacy guessed blend durations.
+- Compiler rev7 accepts built-in delay 0x1545e90..1546224:
+  signed decimal, short, inclusive raw MT modulo (even equal),
+  1546cf0..d08 subtract and restore old frame, no child advance.
+  All 1,415 supplied PAMs have zero authored delay; verified with
+  synthetic playback regressions, not a claim that a custom
+  listener uses the built-in handler. Simulation clock owns raw
+  cursor and terminal delegate order; render cannot trigger RNG
+  or consume events; token-scoped rest retirement preserves active
+  explicit CPP/Snowie playback. Asset gate follows typed RTIDs,
+  actor/projectile specs and nested Snowie spawn/transform commands
+  prior to game clock, while atlas pixels can finish later.
+
+### Exact remaining externally unavailable inputs
+
+1. **Rift version board maps:** supply the matching original
+   BOARDGRIDMAPS containing these exact 49 aliases (each Values is
+   5 rows x 9 columns), or corresponding engine map payloads. The
+   supplied LEVELMUTATORTABLES references 49 unique aliases; the
+   supplied BOARDGRIDMAPS has 138 other aliases, zero case-insensitive
+   intersection. No existing map is a legitimate replacement.
+
+   BoostTiles1, BoostTiles2, BoostTiles3, BoostTiles4, BoostTiles5,
+   BoostTiles6, BoostTiles7, BoostTiles8, BoostTiles9,
+   Column0_To_Column0, Column0_To_Column1, Column0_To_Column2,
+   Column0_To_Column3, Column1_To_Column4, Column3_To_Column8,
+   Column4, Column4_To_Column5, Column5, Column5_To_Column6,
+   Column5_To_Column7, Column5_To_Column8, Column6_To_Column7,
+   Column6_To_Column8, Column7_To_Column8, Column8_To_Column8,
+   FrozenZombiesRift1, GoldTiles01, GoldTiles07, GoldTiles08,
+   Mold05, Mold06, Mold15, Mold22, Mold24,
+   PowerTilesRift1, PowerTilesRift3, PowerTilesRift4, PowerTilesRift5,
+   PowerTilesRift6, ProtectedPlants_07, ProtectedPlants_24,
+   ProtectedPlants_25, RiftEasy, SlidersRift1, SlidersRift2,
+   SlidersRift3, TrapsRift1B0, TrapsRift1B1, TrapsRift1B2.
+
+   Supply selected nativeMutatorContext {level,version,perkProgress,
+   perkProgression:{objclass:PerkProgressionProperties,
+   objdata:{PerkProgressionRewards:[ordered records of Perk,Level,
+   Threshold]}},boardGridMaps: {alias:{Values:[5 rows x 9 columns]}}.
+   0x62f340 -> 62eda8 uses *last ordered* progression Threshold +1c,
+   not max. Provided RiftSandboxProgressionKey's last threshold is 0.
+2. **Original native profile context,** only these relevant fields:
+   nativePlayerInfo.dli.l (signed short at PlayerInfo+330) for
+   dynamic difficulty with Normalize disabled; actual effective
+   DynamicDifficulty/Normalize switches. Seed chooser provider
+   storeAvailable:false if the original service was unavailable, or
+   ordered product/category arrays 0,1,2 including original live
+   eligibility/entitlement decisions at 0x642464, not fabricated
+   owned products. LootProfile world, completed level/task keys,
+   effective live toggle values, sproutsAllowed and saved UniqueId
+   schedule counters, and original native Unix seconds when
+   reproducing boss loot generation (0xbb4858). This is sufficient;
+   no full account export or personal credentials needed.
+3. **LostCity drop type ordering for original run:** at 0xbb4a30 /
+   0x70af38 record ZombieType alias + encoded weak payload as
+   unsigned 64-bit hex, or just sorted alias sequence immediately
+   before 0x8d6a58. Hook nativeZombossDropPointerOrder accepts recorded
+   order. 0x14d9108 encodes type<<49 plus slot/generation;
+   0x14d9170 reads payload; the authored DefaultLootTable reward
+   stack itself uses original vector order, not this sorting.
+4. **Joust:** supplied LEVELS (1,513 JSON) only have five Survival
+   references to JoustStage; 225 JOUST_LEVELS names do not supply
+   a JoustGameModule instance. Supply actual LEVELS/joust/JoustSandbox
+   JSON (or actual equivalent JoustGameModuleProperties-authored
+   match level), its dependencies and PvP match state/score or
+   original replay. Existing native +129 lock byte is implemented,
+   full game mode cannot be validated using only names.
+5. **Original device UI and deterministic replay trace:** actual
+   UIPlantfood widget transform/render position by viewport, and
+   original Board+384 shake flag for other device modes; this only
+   concerns device-specific HUD/camera visual reproduction. Record
+   starting MT state/seed, tick boundaries, per-event callsite and
+   raw MT word, actor registration/weak IDs and iteration order,
+   dynamically supplied PAM load/availability and actual play/STOP
+   commands, to determine global order across the original device
+   and headless async assets. Existing registration/query algorithms
+   are now deterministic; static preload is not proof of original
+   run's global scheduling.
+6. **Real custom resources not in the input:** actual .PAM and
+   RESOURCES.json binding, matching plant/zombie/projectile Type and
+   PropertySheet, plus corresponding custom native lib if its
+   class/delegate differs. Stock scan had no non-unit timeScale,
+   preload, explicit sprite-frame override; do not fabricate custom
+   command handling or custom PlayBlend parameters. Actual nonstock
+   Cannon v206 class/action not in the supplied bound catalog;
+   unbound stock Jack FireSquare and alternate Coconut resources
+   similarly need the binding and asset before exact testing.
+   GoldLeaf's native uninitialized field and positive Snowie
+   Whack SunCarrierCount invalid loop have no stable deterministic
+   policy to reconstruct; an original run/valid corrected executable
+   is required if the user wants those undefined outcomes reproduced.
+
+### Final active class and marker audit
+
+- IceweedPF v35/40: native rejects mech/general, x<=200 or >776,
+  pirate/birthday barrel types (fatal DamageInfo with current HP),
+  already controlled actors and duplicate weak entries. Accepted
+  stores native external motion flag and weak target, authored
+  freeze duration5 and real shared hit X; v40 moves targets by
+  actual blade delta until x776 or displacement threshold 64*5.
+  PlantIceweed derives blade target from reflected distance5.5
+  plus column; actual impact animation2 STOP10/30. Releases
+  external movement before the zombie update.
+- Boom Balloon Flower: exact stock normal strict deadline and PF
+  signed preintegration threshold467.2, no age-triggered synthetic
+  blast. Actual splash shake constant tuple (3,-4,.25).
+- Dartichoke launch uses indexed actions0/2 and sampled XYZ;
+  fa788c PF signed angular slot and native sampled magnitude,
+  weak original target and exact fallback/shuffle. Appeasemint
+  f75070 direct sheet/scale1 v27 offset and raw whole vector
+  magnitude/damage override, f74f14 strict f32 deadlines.
+  HeathSeeker ff5a68 native launcher state10 -> 11 -> 12, one
+  dart per due update (>=), native heading, weak target and
+  authored start/end STOP20/30 and21/30. Note given PLANTTYPES maps
+  heathseeker to WinterMelonZen/PlantWinterMelon; the actual stock
+  HeathSeeker native class is not bound to that alias in this mod.
+- Raw authored markers are not necessarily native callbacks.
+  LostCity drop_pilots (frame499) and drop_zombies (648) are
+  ignored by the actual native DropZombieActionHandler v13
+  0x709158 RET; base 0xb5e59c matches stomp_high/low and
+  sandbag 0xbb79b0 matches drop_sandbag only. Seagull/Pelican
+  bird_hit_ground is ignored; class bd0b28 matches hit_ground
+  only. Bull/Veteran jump_back_begin/end are ignored, ae4f64
+  matches launch only. None of those five names appears in the
+  two native binaries or supplied package JSON. Do not add
+  invented spawn or movement based on the visible label.
+  Snapdragon v86 ead590 matches use_action, not deal_damage.
+  CrystalSkull b9e00c matches laser_on, not laser_off.
+  show_present at 0x7f3a30 is PVZ2UIPresentWidget callback,
+  not in-game GiftBox collectable. Plant global 1279c40 ->
+  1279cb8 does have a real play_sound fallback to 10b0608.
+- Inferno fe2f2c/fe3d48/fe4124/fe4630/fe552c actual direct/base
+  collision then capture, native absolute pulse and released weak
+  owner lifecycle. PF native half-open XY 86efa4/86f110 queries
+  and per-zombie request arbitration fe57e0/fe6968/fe6d5c/fe6ecc
+  same-lane priority else raw MT modulo; da10fc/da1cfc/da1f84
+  typed lane transition and cooldown. No legacy per-frame proximity
+  capture, invented movement or double advancement.
+- Native Plant play_sound at 1279cb8 is delivered once after
+  verified rejection by the framework delegate (Snapdragon actual
+  v86 ead590 or base constant0). Simulation-owned PF cursor
+  dispatches the actual sound commands and use_action; the
+  renderer does not deliver them a second time. Actual hot/cold
+  PAM action frames205/218; deal_damage226/227 is ignored.
+
+### Remaining broader inventory not certified by this pass
+
+The original named gap list is addressed above, with explicit external
+inputs for its unavailable native state. This is not a blanket closure
+of every specialized actor in the game: a vtable entry alone is not
+evidence of parity. The following already-identified specialized bodies
+are **not certified end-to-end here**: Bloomerang secondary v35/e26d28,
+Dusklobber e9d3b8/e9d2c8/e9da48, Draftodil fd981c, PennyPerkShockwave
+5fd4c8/5fd974, PowerDrink b788a4, Sauce b73b60, SnapPeaMedusa f7f850,
+Strawburst 101d1b8/f04fdc, StunionGas e792e8/e794b0, Threepeater eb9d7c,
+TigerGrass ffece0/ffdd4c; other existing ports such as HelpdeskLaptop,
+HunterSnowball, ShockWave, Snowball and Sporeshroom do not gain a
+new claim from this pass. These bodies are present in the binaries,
+not an asset-input blocker; need actual callback/data/live path
+comparison before certifying them. Inferno's native subsystem uses
+pointer-key map iteration (browser maps by live board insertion);
+the original address-order trace is needed to establish cross-actor
+arbitration beyond the same-row/MT algorithm, and c4677c named timed
+event listener interactions beyond lane cooldown need an original
+listener/dispatch trace. No assertion of 100% equivalence.
+
+### Third-pass verification
+
+**995/995 JavaScript tests passed**, 95 more than the preceding
+900-test state, including both Default and CPP live paths.
+**3/3 Python compiler tests passed** and both Default and CPP
+headless smoke returned clean. No user data, private resources,
+game binary, archives, or decoded game frames are committed.

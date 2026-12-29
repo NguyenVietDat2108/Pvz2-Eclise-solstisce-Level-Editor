@@ -1,3 +1,6 @@
+import { stepNativeBoardShake } from "./NativeBoardShake.mjs";
+import { resolveNativeGridWaveEffect } from "../gridItems/NativeGridWaveEffect.mjs";
+import { evalEasingCurve,EASING_CURVE } from "../core/EasingCurves.mjs";
 import {stepNativeBlueberryCloud} from "../boardEntities/NativeBlueberryCloud.mjs";
 /**
  * EffectsSystem.mjs
@@ -54,6 +57,7 @@ export function spawnPartDropGuaranteed(sim, z, kind, dirOverride = 0, opts = nu
 }
 
 export function stepSplats(sim, dt) {
+  stepNativeBoardShake(sim,dt);
   if ((sim.boardShakeTimer || 0) > 0) {
     sim.boardShakeTimer = Math.max(0, sim.boardShakeTimer - dt);
     if (sim.boardShakeTimer === 0) sim.boardShakeMag = 0; // the next shake picks its own amplitude
@@ -69,6 +73,12 @@ export function stepSplats(sim, dt) {
     }
     if (sp.pam) {
       const loadedPam = sim._getPam("popanim", sp.pam);
+      if(sp._nativeGridWaveEffect&&!Number.isFinite(sp.dur)){
+        if(!resolveNativeGridWaveEffect(sp,loadedPam)){
+          const entry=sim._pamCache?.get("popanim:"+String(sp.pam).toUpperCase());
+          if(loadedPam||entry&&!entry.loading){sim.splats.splice(i,1);continue;}
+        }
+      }
       if (loadedPam && !sp._durSyncedFromPam) {
         sp._durSyncedFromPam = true;
         if (!sp._fixedDuration && !Array.isArray(sp.clipSeq) && rigApi && typeof rigApi.getClipDuration === "function") {
@@ -113,6 +123,23 @@ export function stepSplats(sim, dt) {
     if (typeof sp.maxRightX === "number" && sp.x > sp.maxRightX) {
       sim.splats.splice(i, 1);
       continue;
+    }
+    if(sp._nativeCrosshair){
+      const cross=sp._nativeCrosshair;
+      cross.age+=dt;
+      const u=Math.max(0,Math.min(1,cross.age/cross.duration));
+      const alphaFraction=Math.fround(.312);
+      if(cross.phase==="intro"){
+        const ease=evalEasingCurve(EASING_CURVE.EASE_OUT,u);
+        sp.scale=cross.baseScale*(1.7-.7*ease);
+        sp.rot=-2*Math.PI*(1-ease);
+        sp.alpha=evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,Math.min(1,u/alphaFraction));
+      }else{
+        const ease=evalEasingCurve(EASING_CURVE.EASE_IN,u);
+        sp.scale=cross.baseScale*(1+.7*ease);
+        sp.rot=cross.rotation*ease;
+        sp.alpha=u<=alphaFraction?1:1-evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH,(u-alphaFraction)/(1-alphaFraction));
+      }
     }
     if (sp.elapsed >= sp.dur) {
       const overflow = Math.max(0, sp.elapsed - sp.dur);

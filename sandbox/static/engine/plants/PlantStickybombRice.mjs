@@ -1,3 +1,4 @@
+import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
 // PlantStickybombRice.mjs
 // Pure ES6 implementation of libPVZ2.so PlantStickybombRice.
 // RTTI Inheritance: PlantStickybombRice -> PlantFramework -> Sexy::RtObject
@@ -88,31 +89,114 @@ function cppIsValidStickybombZombie(board, p, z) {
   return true;
 }
 
+// 8728a4: older native pointer-vector quicksort. For <=30 items
+// insertion-sort (strict less) preserves equal keys. Larger vectors
+// partition on the median of first, midpoint and last (five samples
+// when >=1000); equal pairs may exchange during partition. No random or
+// entity-id tie breaker. Comparator 87133c itself is strict lexicographic.
+export function nativeStickyCandidateSort(a,less){
+  const swap=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+  const ordered=(indices)=>{
+    let n=0;
+    for(let i=1;i<indices.length;i++)for(let j=i;j>0&&less(a[indices[j]],a[indices[j-1]]);j--){
+      swap(indices[j],indices[j-1]);n++;
+    }
+    return n;
+  };
+  function insert(first,last,limit=Infinity){
+    if(last-first<2)return true;
+    ordered(Array.from({length:Math.min(last-first,3)},(_,i)=>first+i));
+    let n=0;
+    for(let i=first+3;i<last;i++){
+      if(!less(a[i],a[i-1]))continue;
+      const v=a[i];let j=i;
+      while(j>first&&less(v,a[j-1])){a[j]=a[j-1];j--;}
+      a[j]=v;
+      if(++n===limit)return i+1===last;
+    }
+    return true;
+  }
+  function sort(first,last){
+    while(last-first>1){
+      const n=last-first;
+      if(n<=5){ordered(Array.from({length:n},(_,i)=>first+i));return;}
+      if(n<=30){insert(first,last);return;}
+      let m=first+Math.floor(n/2),end=last-1;
+      const q=Math.floor(n/4);
+      let swaps=ordered(n>=1000?[first,first+q,m,m+q,end]:[first,m,end]);
+      let i=first,j=end;
+      if(!less(a[i],a[m])){
+        // Find a strictly lesser guard before first; if none, the
+        // pivot is minimal and a special equal-key partition applies.
+        while(j>i+1&&!less(a[--j],a[m])){}
+        if(j>i&&!less(a[j],a[m])||j===i){
+          ++i;j=end;
+          if(!less(a[first],a[j])){
+            while(i!==j&&!less(a[first],a[i]))++i;
+            if(i===j)return;
+            swap(i,j);++i;
+          }
+          if(i===j)return;
+          for(;;){
+            while(!less(a[first],a[i]))++i;
+            do{--j;}while(less(a[first],a[j]));
+            if(i>=j)break;
+            swap(i,j);++i;
+          }
+          first=i;continue;
+        }
+        swap(i,j);swaps++;
+      }
+      ++i;
+      if(i<j){
+        for(;;){
+          while(less(a[i],a[m]))++i;
+          do{--j;}while(!less(a[j],a[m]));
+          if(i>j)break;
+          swap(i,j);swaps++;if(i===m)m=j;++i;
+        }
+      }
+      if(i!==m&&less(a[m],a[i])){swap(i,m);swaps++;}
+      if(swaps===0){
+        const left=insert(first,i,8),right=insert(i+1,last,8);
+        if(right){if(left)return;last=i;continue;}
+        if(left){first=i+1;continue;}
+      }
+      if(i-first<last-i){sort(first,i);first=i+1;}
+      else{sort(i+1,last);last=i;}
+    }
+  }
+  sort(0,a.length);return a;
+}
+
 function cppQueryThreeLaneTargets(self, board) {
-  // fce8e8 literal front grid rectangle {col,row-1,99,3}, back
-  // rectangle {0,row-1,col-1,3}, query kind 2 (zombies only).
-  // Comparator 87133c calls 10b035c on each actor and sorts *absolute
-  // grid column difference to the plant*, then absolute row difference.
-  // 871820(-1,1) consumes the first ordered vector entry each time.
+  // fce8e8 -> 870e68 sorts query rectangle 0 independently,
+  // appends it, then sorts/appends rectangle 1. The closest behind
+  // never outranks a valid front target, even with smaller distance.
   const p=cppGetStickybombPlant(self);if(!p||!board)return [];
   const col=boardToColumn(p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col));
   const row=boardToRow(gridToBoardY(p.cartRef?.rowPos??p.row));
-  const entries=[];
+  const front=[],back=[];
   for(const z of board.zombies||[]){
     if(!z)continue;
     const x=Number(z.posX??z.boardX??board._screenToBoardX(z.x)),y=Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row));
     const c=boardToColumn(x),r=boardToRow(y);
-    if(c<0||c>=10||r<row-1||r>row+1||!(c>=col&&c<col+99||c<col-1))continue;
-    // fcea08: c56a54(0xd), plant-team bit, byte173 bit1,
-    // zombie flag6, column 0..9, then attached bomb stage and v93.
-    const st=Number(z.cppState?.()??z.m_cppState??(z.bleedingOut?3:1));
-    if((z.isZombieInBleedOutState?.()??false)||(st>=3&&st<15&&(0x83f>>>(st-3)&1))||((st|1)===11&&!(z.hp>0)))continue;
-    if((z.cppTeamFlags?.()??(z.hypnotized?1:2))&1||z.cppFlagByte?.(0x173,1)||z.cppZombieFlag?.(6)||cppZombieHasMaxStickybombStage(z))continue;
-    if(board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(z,p))continue;
-    entries.push({z,c,r});
+    if(r<row-1||r>row+1)continue;
+    if(c>=col&&c<col+99)front.push({z,c,r});
+    if(c>=0&&c<col-1)back.push({z,c,r});
   }
-  entries.sort((a,b)=>Math.abs(a.c-col)-Math.abs(b.c-col)||Math.abs(a.r-row)-Math.abs(b.r-row));
-  return entries.map(q=>q.z);
+  const less=(a,b)=>{
+    const dx=Math.abs(a.c-col)-Math.abs(b.c-col);
+    return dx===0?Math.abs(a.r-row)<Math.abs(b.r-row):dx<0;
+  };
+  nativeStickyCandidateSort(front,less);nativeStickyCandidateSort(back,less);
+  return [...front,...back].filter(({z,c})=>{
+    // fcea08 runs after 871820 chooses the next sorted entry.
+    const st=Number(z.cppState?.()??z.m_cppState??(z.bleedingOut?3:1));
+    if((z.isZombieInBleedOutState?.()??false)||(st>=3&&st<15&&(0x83f>>>(st-3)&1))||((st|1)===11&&!(z.hp>0)))return false;
+    if(c<0||c>=10||(z.cppTeamFlags?.()??(z.hypnotized?1:2))&1||z.cppFlagByte?.(0x173,1)||z.cppZombieFlag?.(6)||cppZombieHasMaxStickybombStage(z))return false;
+    return !board._h2_isZombieAllowedForPlant||board._h2_isZombieAllowedForPlant(z,p);
+  }).map(q=>q.z);
 }
 
 function cppSpawnStickybombProjectile(board,p,tgt,prof,props,isPf) {
@@ -181,7 +265,7 @@ export class PlantStickybombRice extends PlantFramework {
     const team=Number(p.m_teamFlags??p.teamFlags??1),opp=t=>!!((team&1&&t&2)||(team&2&&t&1));
     const snapshot=board.zombies.filter(z=>cppIsValidStickybombZombie(board,p,z)&&opp(z.cppTeamFlags?.()??(z.hypnotized?1:2))&&board._screenToBoardX(z.x)<=plantTargetingXThreshold(board)&&![31,34,60].some(c=>z.cppHasCondition?.(c)));
     for(const z of snapshot)if(cppSpawnStickybombProjectile(board,p,z,resolvedProf,props,true))spawned++;
-    for(const g of board.gridItems||[]){
+    for(const g of nativeGridRegistryOrder(board)){
       if(g&&(g.isCrushableOrActiveObstacle?.()??g.destructible)&&opp(Number(g.m_teamFlags??g.teamFlags??2))&&cppSpawnStickybombProjectile(board,p,{isGridTarget:true,gridRef:g},resolvedProf,props,true))spawned++;
     }
 

@@ -1,3 +1,4 @@
+import {noteNativePlantGroupBirth} from "../plants/NativePlantGroupRegistry.mjs";
 import { nativeIntRange,nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 /** Native Fan pull scan/relocation, libPVZ2 0xad96f8, 0xad9f1c,
@@ -91,7 +92,7 @@ function relocateGroup(board,plants,col,row,dur,boss) {
     const src=Number(p.col),fromRow=Number(p.row);
     const startX=p.worldX??board._boardToScreenX(232+src*64);
     if(p.sheepedBy&&p._sheepCast&&!p._sheepByGridItem)p._sheepLeftCell=true;
-    p.col=col;p.row=row;p.cartRef=null;p.relocating=true;p.worldX=startX;
+    p.col=col;p.row=row;noteNativePlantGroupBirth(board,p);p.cartRef=null;p.relocating=true;p.worldX=startX;
     p._relocRowPos=fromRow;p._relocLiftPx=0;p._relocRot=0;
     p.pendingShotTimer=-1;p.attackAnimTimer=0;
     p._relocation={nativeFan:true,startX,endX:board._boardToScreenX(232+col*64),

@@ -1,5 +1,5 @@
 import {nativeClipName,nativeRigSlots,nativeRigSlotVa,nativePamWorkArea} from "./NativeRigVariants.mjs";
-import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlayback} from "./NativeRigSamples.mjs";
+import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlayback,advanceOwnedNativeRigFrame} from "./NativeRigSamples.mjs";
 
 const f=Math.fround;
 const velocityCache=new WeakMap();
@@ -70,6 +70,22 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
   const stopSet=st.stopSet??(st.stopSet=new Set(pam.stopFrames));
   function once(step){
     const prev=st.frame;
+    let early=false;
+    const restart=()=>{
+      st.frame=f(c.start);st.wrapCount=0;st.token={};
+      advanceNativeRigSamples(sim,z,pam,actual,0,st.token);
+      if(z.soundOnWalk&&!z.m_animRig?.m_authoritative)
+        sim._playSfx?.(z.soundOnWalk,(z.x-Number(sim.LAWN_X??457))/cellW);
+    };
+    const dynamic=advanceOwnedNativeRigFrame(z,pam,actual,st.token,step,()=>{
+      early=true;restart();return false;
+    });
+    if(dynamic){
+      if(early)return;
+      if(dynamic.done)restart();
+      else{st.frame=dynamic.root.frame;st.wrapCount=dynamic.root.cycles;}
+      return;
+    }
     let next=prev,done=stopSet.has(Math.trunc(prev));
     if(!done){
       next=f(prev+step);
@@ -107,5 +123,5 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
 }
 
 export function clearNativeGroundMotion(z){
-  if(z?._nativeGroundCursor){z._nativeGroundCursor=null;clearNativeRigSamples(z);}
+  if(z?._nativeGroundCursor){const old=z._nativeGroundCursor;z._nativeGroundCursor=null;clearNativeRigSamples(z,old.token);}
 }

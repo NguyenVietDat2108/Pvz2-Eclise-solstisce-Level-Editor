@@ -3,11 +3,12 @@ import { gridItemOccupiesCell } from "../gridItems/GridItemSystem.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { nativeIntRange,nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
-import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { PlantGroup,smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { evalEasingCurve,EASING_CURVE } from "../core/EasingCurves.mjs";
 
 const field=(def,key,fallback)=>def?.getField?.(key)??def?.fields?.[key]??def?.obb?.objdata?.[key]??def?.[key]??fallback;
 const aliveGrid=g=>g&&!g.isDead&&!g._dying&&!g.removed&&Number(g.hp??1)>0;
+export const nativePowerTileClass=(g)=>g?.gridClass==="GridItemPowerTile"||g?.classChain?.includes("GridItemPowerTile");
 const classOf=(g,c)=>g?.gridClass===c||g?.classChain?.includes(c);
 const livePlant=p=>p&&p.hp>0&&!p.removed&&!isGridBackedPlant(p);
 const props=z=>z.cppProps?.()??z.obb?.props?.objdata??z.props??{};
@@ -61,7 +62,15 @@ export function pickNativeZombossRocketTargets(board,z,def){
    return {category:picked.name,targets:[...out,...empty]};
  }
  const targets=[],items=picked.items.slice();
- while(items.length&&targets.length<n)targets.push(items.splice(nativeIntRange(board,0,items.length-1),1)[0]);
+ const orbital=def?.objclass==="ZombieOrbitalStrikeActionDefinition";
+ const history=orbital&&field(def,"NoRepeatTargets",false)?z._nativeOrbitalImpactHistory??[]:[];
+ // 12c0b2c override: sample from remaining vector, erase a
+ // previous-impact cell without advancing output count, draw again.
+ while(items.length&&targets.length<n){
+  const cell=items.splice(nativeIntRange(board,0,items.length-1),1)[0];
+  if(!history.some(h=>h.col===cell.col&&h.row===cell.row))targets.push(cell);
+ }
+ if(orbital)z._nativeOrbitalImpactHistory=[]; // b7a074 on v17 return
  return {category:picked.name,targets};
 }
 
@@ -74,20 +83,64 @@ function effect(b,z,clip,cell){
  const pam=String(props(z).CrosshairPopAnim??"");
  if(!pam||!clip)return null;
  const sp=b._spawnEffectPam?.(pam,clip,{col:cell.col,row:cell.row},0,0,{centered:true});
- if(sp){sp.dur=Infinity;sp._fixedDuration=true;sp.waitAtlasReady=true;}
+ if(sp){
+  // 9b1544 returns grid Rect (200+64c,160+76r,64,76).
+  // Native crosshair/rocket/effect render at geometric center, not
+  // the zombie's y=222 lane baseline.
+  sp.x=b._boardToScreenX(232+64*cell.col);sp.y=b._boardToScreenY(198+76*cell.row);
+  sp.dur=Infinity;sp._fixedDuration=true;sp.waitAtlasReady=true;
+ }
  return sp;
 }
 function removeEffect(b,s){const i=b.splats?.indexOf(s)??-1;if(i>=0)b.splats.splice(i,1);}
-function removeReticle(b,z,r){
- removeEffect(b,r.reticleEffect);
+function removeReticle(b,z,r,fade=null){
+ const effect=r.reticleEffect;
+ if(effect&&fade!==null){
+  // a4e28c (PF) or a4e1ac (ordinary impact) invokes 13f5508.
+  // This is a crosshair transform/fade, not a replacement PAM.
+  const duration=fade==="deflect"?Math.fround(.618):1;
+  effect._nativeCrosshair={phase:"fade",duration,baseScale:effect._nativeCrosshair?.baseScale??effect.scale,age:0,rotation:fade==="deflect"?0:Math.PI};
+  effect.elapsed=0;effect.dur=duration;effect._fixedDuration=true;
+  effect.scale=effect._nativeCrosshair.baseScale;effect.rot=0;effect.alpha=1;
+ }else removeEffect(b,effect);
  const all=z._nativeBossReticles??[],i=all.indexOf(r);if(i>=0)all.splice(i,1);
+}
+export function deflectNativeBossReticle(board,z,reticle){
+ if(!reticle||reticle.deflected)return false;
+ reticle.deflected=true;
+ for(let i=(board.bossRockets?.length??0)-1;i>=0;i--){
+  const r=board.bossRockets[i];
+  if(r.nativeRocket&&r.owner===z&&r.reticle===reticle){
+   removeEffect(board,r.rocketEffect);board.bossRockets.splice(i,1);
+  }
+ }
+ removeReticle(board,z,reticle,"deflect");
+ z.onZombossRocketDeflected?.(reticle,board);
+ return true;
+}
+// b52d68: PlantFood activation event on Future boss, resolve source
+// PowerTileSubsystem tile and all active tiles with same exact class,
+// deflect all tracked rockets/reticles on those cells (including prelaunch).
+export function deflectNativeFutureLinkedTileRockets(board,plant){
+ const source=gridAt(board,plant.col,plant.row).find(nativePowerTileClass);
+ if(!source)return 0;
+ const tileClass=g=>g.tileClass??g.props?.TileClass??g.catalogRecord?.props?.TileClass;
+ const cls=tileClass(source);
+ if(cls==null||cls==="")return 0;
+ const cells=new Set(board.gridItems.filter(g=>aliveGrid(g)&&nativePowerTileClass(g)&&tileClass(g)===cls).map(g=>g.col+":"+g.row));
+ let count=0;
+ for(const z of board.zombies){
+  if(!z||!z.classChain?.includes("ZombieZombossMech_Future"))continue;
+  for(const r of [...(z._nativeBossReticles??[])])if(cells.has(r.col+":"+r.row)&&deflectNativeBossReticle(board,z,r))count++;
+ }
+ return count;
 }
 
 // 708960 creates reticles, plays slot69 missile-start; 708be8 callback
 // plays slot88 launch clip; 708d70 callback launches the actual rockets.
 // 708f68 finishes action after launch, not after projectile impact.
 export class NativeZombossFireRunner {
- constructor(def){this.def=def;this.done=false;this.elapsed=0;}
+ constructor(def){this.def=def;this.orbital=def?.objclass==="ZombieOrbitalStrikeActionDefinition";this.done=false;this.elapsed=0;}
  startAction(b,z,actionState){
   this.b=b;this.z=z;
   const choices=pickNativeZombossRocketTargets(b,z,this.def);
@@ -99,13 +152,28 @@ export class NativeZombossFireRunner {
   this.startClip=rigClip(z,"getZombossMissileStartClipName",fallback,this.pam);
   if(chain.includes("ZombieZombossMech_IceAge"))this.startClip="";
   this.launchClip=rigClip(z,"getZombossRocketLaunchClipName",chain.includes("ZombieZombossMech_IceAge")?"slingshot":"rocket_launch",this.pam);
+  if(this.orbital){
+   // 12c12cc invokes b7a248("orbital_strike"), its callback v19
+   // (12c156c) directly calls b79adc. No second rocket launch clip.
+   this.startClip="";this.launchClip="orbital_strike";
+  }
   const api=globalThis.SolsticeAnimRig;
   const duration=c=>c?api?.hasClip?.(this.pam,c)?api.getClipDuration(this.pam,c,0,{oneShot:true}):null:0;
   this.startDuration=duration(this.startClip);this.launchDuration=duration(this.launchClip);
   if(this.startDuration==null||!(this.launchDuration>0))return false; // no invented time
   this.rate=Number(z.zombossStages?.[Number(z.zombossStageIdx??0)]?.AnimRateModifier??1);
   if(!(this.rate>0))return false;
-  this.records=this.targets.map(c=>({...c,reticleEffect:effect(b,z,String(props(z).CrosshairAnimation??""),c)}));
+  this.records=this.targets.map(c=>{
+   const reticleEffect=effect(b,z,String(props(z).CrosshairAnimation??""),c);
+   if(reticleEffect){
+    // a4e4a8 passes duration1.7; 13f50f0..13f5100 sets
+    // scale1.7→1, rotation−360°→0 and alpha0→1.
+    reticleEffect._nativeCrosshair={phase:"intro",duration:Math.fround(1.7),baseScale:reticleEffect.scale,age:0};
+    reticleEffect.scale*=Math.fround(1.7);reticleEffect.rot=-2*Math.PI;reticleEffect.alpha=0;
+    reticleEffect.loop=true;reticleEffect.renderOrder=900000;
+   }
+   return {...c,reticleEffect};
+  });
   (z._nativeBossReticles??=[]).push(...this.records);
   b._playSfx?.("Play_Zomb_Global_Zomboss_Attack_Reticle_Start_Appear");
   this.phase=this.startClip?0:1;this.play(this.phase===0?this.startClip:this.launchClip);
@@ -124,18 +192,20 @@ export class NativeZombossFireRunner {
    const speed=Number(field(this.def,"FireRocketSpeed",0));
    const drop=String(field(this.def,"FireRocketDropSound",""));
    for(const r of this.records){
+    if(r.deflected)continue; // b5e8b0 no longer resolves that target
     const rocket=effect(b,z,String(props(z).RocketAnimation??""),r);
-    const at=b._entityFootScreen({col:r.col,row:r.row});
-    if(rocket)rocket.y=at.y-speed*hit*((b.CELL_H??globalThis.PvZ2ApkShared.CELL_H)/76);
-    (b.bossRockets??=[]).push({nativeRocket:true,t:hit,hitTime:hit,speed,col:r.col,row:r.row,owner:z,reticle:r,rocketEffect:rocket});
+    const y=b._boardToScreenY(198+76*r.row);
+    if(rocket)rocket.y=y-speed*hit*((b.CELL_H??globalThis.PvZ2ApkShared.CELL_H)/76);
+    (b.bossRockets??=[]).push({nativeRocket:true,orbital:this.orbital,t:hit,hitTime:hit,speed,col:r.col,row:r.row,owner:z,reticle:r,rocketEffect:rocket});
    }
-   if(drop)b._playSfx?.(drop,this.records[0]?.col+.5);
+   const first=this.records.find(r=>!r.deflected);
+   if(drop&&first)b._playSfx?.(drop,first.col+.5);
    this.launched=true;this.done=true;
   }
  }
  cppIsDone(){return this.done;}
  endAction(){
-  if(!this.launched)for(const r of this.records??[])removeReticle(this.b,this.z,r);
+  if(!this.launched)for(const r of this.records??[])if(!r.deflected)removeReticle(this.b,this.z,r,this.orbital?"deflect":null);
   if(this.z?.forcedClip===this.clip){this.z.forcedClip=null;this.z.forcedClipT=0;this.z.forcedClipLoop=false;}
   this.done=true;
  }
@@ -149,17 +219,36 @@ export function advanceNativeBossRocket(board,r,dt){
  if(!board.zombies.includes(r.owner)){removeEffect(board,r.rocketEffect);removeReticle(board,r.owner,r.reticle);return true;}
  r.t=Math.fround(Math.fround(r.t)-Math.fround(dt));
  if(r.rocketEffect){
-  const at=board._entityFootScreen({col:r.col,row:r.row});
+  const y=board._boardToScreenY(198+76*r.row);
   const u=r.hitTime>0?Math.max(0,Math.min(1,1-r.t/r.hitTime)):1;
   const h=r.speed*r.hitTime*(1-evalEasingCurve(EASING_CURVE.EASE_IN,u));
-  r.rocketEffect.y=at.y-h*((board.CELL_H??globalThis.PvZ2ApkShared.CELL_H)/76);
+  r.rocketEffect.y=y-h*((board.CELL_H??globalThis.PvZ2ApkShared.CELL_H)/76);
  }
  if(r.t>0)return false;
- removeEffect(board,r.rocketEffect);removeReticle(board,r.owner,r.reticle);
+ removeEffect(board,r.rocketEffect);
  const z=r.owner;
- if(!board.zombies.includes(z))return true;
+ if(!board.zombies.includes(z)){removeReticle(board,z,r.reticle);return true;}
  if(plantsAt(board,r.col,r.row).some(p=>p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0)){
+  r.reticle.deflected=true;
+  removeReticle(board,z,r.reticle,"deflect");
   z.onZombossRocketDeflected?.(r,board);
+  return true;
+ }
+ removeReticle(board,z,r.reticle,"normal");
+ if(r.orbital){
+  // b79ce4: normal impact smashes the plant group, creates
+  // GridSquareCoveringFlame only if the exact cell has none, and records
+  // the hit for the next NoRepeatTargets selection.
+  smashPlantStack(board,r.col,r.row,p=>board._squishPlant(p,null,Infinity));
+  spawnNativeOrbitalFlame(board,r.col,r.row,Number(props(z).CraterLifetime??0));
+  const clip=String(props(z).RocketExplosionAnimation??"");
+  const explosion=effect(board,z,clip,r);
+  if(explosion){
+   explosion._fixedDuration=false;explosion.dur=.1;
+   explosion.renderOrder=412001;
+  }
+  (z._nativeOrbitalImpactHistory??=[]).push({col:r.col,row:r.row});
+  board._playSfx?.("Play_Zomb_Future_Zomboss_Attack_Projectile_Impact",r.col+.5);
   return true;
  }
  // 222 is a no-op on the base boss; these actual derived overrides
@@ -171,4 +260,38 @@ export function advanceNativeBossRocket(board,r,dt){
   z.onZombossPhaseTransitionStart?.({col:r.col,row:r.row,nativeSmashHandled:true,nativeIndestructible},board);
  }
  return true;
+}
+
+
+// GridSquareCoveringFlame type0 (11d8804 / 11d8ce0) uses the
+// Scorched Earth Tile animation2 loop and animation3 on expiration.
+// Native Board placement listener 11d815c reports reason28 for its cell.
+const SCORCH_PAM="POPANIM_EFFECTS_SCORCHED_EARTH_TILE";
+export function nativeOrbitalFlameAt(board,col,row){
+ return board._nativeOrbitalFlames?.find(g=>g.col===col&&g.row===row)??null;
+}
+export function spawnNativeOrbitalFlame(board,col,row,seconds){
+ if(nativeOrbitalFlameAt(board,col,row))return null;
+ const duration=Math.fround(seconds);
+ const visual=board._spawnEffectPam?.(SCORCH_PAM,"animation2",{col,row},0,0,{centered:true});
+ if(visual){
+  visual.x=board._boardToScreenX(232+64*col);visual.y=board._boardToScreenY(198+76*row);
+  visual._fixedDuration=true;visual.dur=Infinity;visual.loop=true;visual.renderOrder=300001+(5-row)*-16000;
+ }
+ const flame={col,row,remaining:duration,visual};
+ (board._nativeOrbitalFlames??=[]).push(flame);
+ return flame;
+}
+export function stepNativeOrbitalFlames(board,dt){
+ for(let i=(board._nativeOrbitalFlames?.length??0)-1;i>=0;i--){
+  const f=board._nativeOrbitalFlames[i];
+  // 11d99a0 -> rodata1c2093c=5000 DPS; 11d8eb4 multiplies
+  // by actual board dt and 11d8edc writes flags 0x100a00.
+  PlantGroup.atCell(board,f.col,f.row)?.takeDamage({amount:Math.fround(5000*Math.fround(dt)),flags:0x100a00});
+  f.remaining=Math.fround(Math.fround(f.remaining)-Math.fround(dt));
+  if(f.remaining<0){
+   if(f.visual){f.visual.clip="animation3";f.visual.elapsed=0;f.visual.dur=33/30;f.visual._fixedDuration=true;f.visual.loop=false;}
+   board._nativeOrbitalFlames.splice(i,1);
+  }
+ }
 }

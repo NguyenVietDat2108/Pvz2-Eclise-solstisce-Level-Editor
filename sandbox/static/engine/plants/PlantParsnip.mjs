@@ -324,8 +324,11 @@ function cppSpawnParsnipRunnerProjectile(fw, p, board, isPlantFood) {
   pr._isPfShot = Boolean(isPlantFood);
   pr.fromPlantFood = Boolean(isPlantFood);
   pr.chompsPerSec = Number(baseSpec?.chompsPerSecond || PARSNIP_CHOMPS_PER_SEC);
-  pr.chompDamage = chompDmg;
-  pr.dmg = chompDmg;
+  // 127638c..3a4 stores action Damage * native multiplier only if
+  // nonzero; empty override uses projectile DamagePerChomp at f3f5ac.
+  pr._nativeDamageOverride=Math.fround(Math.trunc(Number(act1.Damage??0)));
+  pr.chompDamage=Number(baseSpec?.damagePerChomp??0);
+  pr.dmg=pr._nativeDamageOverride||pr.chompDamage;
   pr.collisionRect = { mX: -56, mY: -15, mWidth: 160, mHeight: 60 };
   pr.damageFlags = dmgFlagNames;
   pr.collisionFlags = ["griditems", "ground_zombies", "off_ground_zombies"];

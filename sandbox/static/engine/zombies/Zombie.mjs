@@ -870,7 +870,7 @@ export class Zombie extends BoardEntity {
           board?._w5c_dispatchSnowiePamCommand?.(this,cmd,arg);
         }
         return this._cppAnim===a;
-      });
+      },{board});
       a._creatingNativeSprite=false;
       cursor=next;
       Object.defineProperty(a,"_nativeSpriteCursor",{value:next,writable:true,configurable:true,enumerable:false});

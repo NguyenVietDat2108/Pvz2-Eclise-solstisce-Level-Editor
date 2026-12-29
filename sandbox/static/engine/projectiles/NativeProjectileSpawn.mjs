@@ -49,7 +49,7 @@ export function spawnNativeProjectileFromSheet(board, type, point, owner=null, o
   if(options.stun!==undefined){exact.stunMin=options.stun;exact.stunMax=options.stun;exact.nativeStunDuration=options.stun;}
   const pr=board._makeProjectileFromPlant(owner,x,groundY-h,row,kin.vx*BOARD_TO_PX,kin.vy*sy,1,exact);
   if(!pr)return null;
-  if(spec.className==="GuacodileProjectile")pr._nativeDamageOverride=Math.fround(Number(options.amount??0));
+  if(spec.className==="GuacodileProjectile"||spec.className==="ParsnipProjectile")pr._nativeDamageOverride=Math.fround(Number(options.amount??0));
   pr.instigator=owner;
   if(owner)applySnowieSpawnTeam(pr,snowieOwnerTeam(owner,"plant"),"projectile");
   if(options.team!==undefined)applySnowieSpawnTeam(pr,options.team,"projectile");

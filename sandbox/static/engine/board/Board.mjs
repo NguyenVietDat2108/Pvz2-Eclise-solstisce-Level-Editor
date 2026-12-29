@@ -1,3 +1,5 @@
+import { beginNativeBoardShake } from "../anim/NativeBoardShake.mjs";
+import {setNativePlantCollisionPassThrough} from "../plants/NativePlantCollisionByte.mjs";
 import { beginNativeJoustPlantLocks, resetNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import {nativeRigAssetsReady} from "../anim/NativeRigAssetGate.mjs";
@@ -506,12 +508,9 @@ export function installBoard() {
       return LAWN_X + ((Number(bx || 0) - 200.0) / 64.0) * CELL_W;
     }
 
-    // sub_abb580 (0xabb580): ShakeBoard(m_xAmount, m_yAmount, duration), duration <= 0 -> 0.12 s. The renderer draws
-    // one amplitude, the larger of the two board-unit amounts, not the engine's per-axis curve.
-    _shakeBoard(ampX, ampY, duration = 0) {
-      const mag = Math.max(Math.abs(ampX), Math.abs(ampY)) * (CELL_H / 76.0);
-      this.boardShakeMag = (this.boardShakeTimer || 0) > 0 ? Math.max(this.boardShakeMag || 4.5, mag) : mag;
-      this.boardShakeTimer = Math.max(this.boardShakeTimer || 0, duration > 0 ? duration : 0.12);
+    // sub_abb580 -> native ShakeBoard controller.
+    _shakeBoard(ampX,ampY,duration=0) {
+      return beginNativeBoardShake(this,ampX,ampY,duration);
     }
 
     // Screen point of an entity's m_position on its lane. A plant or grid item sits at (232 + col * 64,
@@ -3693,7 +3692,7 @@ export function installBoard() {
 
     _nativeRigAssetsReady(){return nativeRigAssetsReady(this);}
 
-    _getPam(kind, id) {
+    _getPam(kind, id, metadataOnly=false) {
       if (!id) return null;
       let cleanId = kind === "popanim" ? String(id).toUpperCase() : String(id).toLowerCase();
       if (kind === "zombie") {
@@ -3706,15 +3705,18 @@ export function installBoard() {
       let entry = this._pamCache.get(key);
       if (!entry) {
         if (typeof fetch !== "function") return null;
-        entry = { ok: false, loading: true, data: null };
+        entry = { ok: false, loading: true, data: null, wantAtlases: !metadataOnly, atlasRequested: false };
         this._pamCache.set(key, entry);
         fetch(`/api/pam/${kind}/${encodeURIComponent(cleanId)}.json?v=${ASSET_VER}`)
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
-            if (data && Array.isArray(data.images) && data.images.length > 0 && data.clips && Object.keys(data.clips).length > 0) {
+            if (data && Array.isArray(data.images) && data.clips && Object.keys(data.clips).length > 0) {
               this._h1_normalizePam(data);
-              for (const im of data.images) {
-                if (im.atlas) this._getImg(`/api/atlas/${im.atlas}.png`);
+              if(entry.wantAtlases){
+                for (const im of data.images) {
+                  if (im.atlas) this._getImg(`/api/atlas/${im.atlas}.png`);
+                }
+                entry.atlasRequested=true;
               }
               entry.data = data;
               entry.ok = true;
@@ -3725,7 +3727,17 @@ export function installBoard() {
             entry.loading = false;
           });
       }
-      return (entry.ok && entry.data && Array.isArray(entry.data.images) && entry.data.images.length > 0) ? entry.data : null;
+      // The simulation may preload reachable metadata before its actual
+      // actor exists. Request atlas pixels only once a normal consumer
+      // (renderer/current game state) wants this asset.
+      if(!metadataOnly){
+        entry.wantAtlases=true;
+        if(entry.ok&&entry.data&&!entry.atlasRequested){
+          entry.atlasRequested=true;
+          for(const im of entry.data.images||[])if(im.atlas)this._getImg(`/api/atlas/${im.atlas}.png`);
+        }
+      }
+      return (entry.ok && entry.data && Array.isArray(entry.data.images)) ? entry.data : null;
     }
 
     _isPamAtlasReady(pam) {
@@ -5103,6 +5115,8 @@ export function installBoard() {
       this._jamEnvPrevJam = "";
       this._jamEnvStartTime = 0;
       this._pfFullWarnedAt = undefined;
+      this._nativeBoardShakes=[];
+      this._nativeBoardShakeOffset=null;
       this._r4ActiveJamCond = "";
       this._boomboxOverrideDepth = 0;
       this._jamBeforeBoombox = undefined;
@@ -5128,6 +5142,7 @@ export function installBoard() {
       this.partDrops = [];
       this.explosions = [];
       this.bossRockets = [];
+      this._nativeOrbitalFlames = [];
       this.bossDebris = [];
       this.crushedPlants = [];
       this.mowers = [];
@@ -5390,7 +5405,7 @@ export function installBoard() {
       for (const p of this.state.lawn.plants || []) {
         if (this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true) && this.plants.length) {
           const lastP = this.plants[this.plants.length - 1];
-          if(p._nativeProtectedPlantPassThrough)lastP._nativeProtectedPlantPassThrough=true;
+          if(p._nativeProtectedPlantPassThrough)setNativePlantCollisionPassThrough(lastP,true);
           const pCat = this.plantMap && this.plantMap.get(String(p.id || "").toLowerCase());
           if (lastP && pCat && pCat.extraProps && !lastP.extraProps) lastP.extraProps = pCat.extraProps;
         }
@@ -5616,7 +5631,7 @@ export function installBoard() {
         const created = this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true);
         if (created && this.plants.length) {
           const last = this.plants[this.plants.length - 1];
-          if(p._nativeProtectedPlantPassThrough)last._nativeProtectedPlantPassThrough=true;
+          if(p._nativeProtectedPlantPassThrough)setNativePlantCollisionPassThrough(last,true);
           const k = `${p.col}:${p.row}:${p.id}`;
           if (prevOffsets.has(k)) last.animOffset = prevOffsets.get(k);
         }

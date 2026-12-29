@@ -1,3 +1,4 @@
+import {setNativePlantCollisionPassThrough} from "./NativePlantCollisionByte.mjs";
 // PlantStunion.mjs
 // Pure ES6 implementation of libPVZ2.so PlantStunion.
 // RTTI Inheritance: PlantStunion -> PlantFramework -> Sexy::RtObject
@@ -352,6 +353,7 @@ export class PlantStunion extends PlantFramework {
 
     const rowIdx = Math.round(effRow);
     const hitCount = cppApplyStunSubSystemInRect(b, p, trigRect, [rowIdx], stunDur, poisonDps);
+    setNativePlantCollisionPassThrough(p,true);
     p._stunionFired = true;
     p._stunionHasFired = true;
     return hitCount;

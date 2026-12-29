@@ -941,3 +941,243 @@ for(const cpp of [false,true]){
   assert.equal(draws,2);assert.equal(shot._nativeGuacNextPulse,4.5);assert.ok(b.projectiles.includes(shot));
  });
 }
+
+const {nativeBloomingHitAmount,nativeBloomingClip}=await import("../static/engine/projectiles/BloomingHeartsProjectile.mjs");
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Blooming Hearts native v47 replaces condition data before a single combined DamageInfo",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+  const fields={MaximumStacks:24,AdditionalDamagePerStack:5,StacksToAdd:1};
+  assert.equal(nativeBloomingHitAmount(b,{},z,fields,20),20);
+  assert.equal(z._heartStacks,1);assert.equal(b._r4_hasZombieConditionEnum(z,48),true);
+  const shot={_h4Hydrated:true,_nativeRawLaunch:true,projClassName:"BloomingHeartsProjectile",projFields:fields,
+    x:b._boardToScreenX(400),y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,vx:3000,vy:0,
+    dmg:20,damageFlags:["shooter"],collisionFlags:["ground_zombies"],collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},
+    hitSet:new Set(),condSpecs:[{cond:"stun",min:.4,max:.4}]};
+  const hits=[];b._damageZombie=(target,amount,bypass,_c,_f,opts)=>hits.push({target,amount,bypass,stacks:target._heartStacks,opts});
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  b.projectiles=[shot];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(hits.length,1);assert.equal(hits[0].amount,25);assert.equal(hits[0].bypass,false);assert.equal(hits[0].stacks,2);
+  assert.equal(draws,1);assert.equal(nativeBloomingClip(shot,fields),"animation_med");
+  const g={};const p={};assert.equal(nativeBloomingHitAmount(b,p,g,fields,20,true),20);
+  assert.equal(nativeBloomingHitAmount(b,{},g,fields,20,true),25);assert.equal(g.m_conditionTracker.entries.get(4).param,2);
+ });
+}
+
+const {applyNativePoisonProjectile}=await import("../static/engine/projectiles/PlantPoisonPeashooterProjectile.mjs");
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Poison Pea raw normal stack adds DPS and clamps speed through condition45/52, PF replaces both",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(440),false);
+  const normal={projClassName:"PlantPoisonPeashooterProjectile",_nativePoisonPayload:{max:5,dps:50,slow:10,duration:5}};
+  for(let i=0;i<7;i++)assert.equal(applyNativePoisonProjectile(b,normal,z),true);
+  assert.equal(z.poisonDps,250);assert.equal(b._r4_hasZombieConditionEnum(z,52),true);
+  assert.ok(Math.abs(b._getZombieConditionSpeedFactor(z)-.5)<1e-6);
+  const pf={projClassName:"PlantPoisonPeashooterPlantFoodProjectile",_nativePoisonPayload:{dps:80,slow:70,duration:2,knockbackDistance:0,knockbackHeight:1,knockbackTime:1}};
+  assert.equal(applyNativePoisonProjectile(b,pf,z),true);
+  assert.equal(z.poisonDps,80);assert.ok(Math.abs(b._getZombieConditionSpeedFactor(z)-.3)<1e-6);
+  assert.equal(b._r4_hasZombieConditionEnum(z,35),false);
+ });
+}
+const {PlantPoisonPeashooter}=await import("../static/engine/plants/PlantPoisonPeashooter.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Poison Pea launch captures actual source props and unscaled v27 XYZ",()=>{
+ const b=battle(cpp),row=2,p={id:"poisonpeashooter",row,col:2,worldX:b._boardToScreenX(360),baseScale:2,hp:100,tier:1};
+ const v=n=>({Min:n,Max:n}),normal={projAlias:"PoisonTest",className:"PlantPoisonPeashooterProjectile",baseDamage:10,
+   initVelSpec:[v(320),v(0),v(0)],collisionFlags:["ground_zombies"],damageFlags:["shooter"],collisionRect:{mX:-25,mY:-15,mWidth:30,mHeight:30},_nativePropertySheet:true};
+ p.actions=[{projSpec:normal,SpawnOffset:{x:65,y:-32},Damage:23}];
+ b._h4_getPlantTierProps=()=>({MaxStacks:4,PoisonDPSPerStack:17,SpeedPercentDecreasePerStack:13,PoisonAndSlowDuration:3});
+ b._nativeRandomUint32=()=>0;
+ const fw=new PlantPoisonPeashooter(p);
+ fw.onPlantDying(b,1,0);
+ const q=b.projectiles[0];
+ assert.ok(q);assert.equal(q.dmg,23);assert.deepEqual(q._nativePoisonPayload,{max:4,dps:17,slow:13,duration:3});
+ assert.ok(Math.abs(b._screenToBoardX(q.x)-425)<1e-5);
+ assert.equal(q.damageFlags.includes("bypass_shield"),false);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Blastberry native apex creates exactly N independent cloned children, post-constructor MT timing",()=>{
+ const b=battle(cpp),v=n=>({Min:n,Max:n}),row=2,by=222+76*row;
+ const z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+ const spec={projAlias:"BC",className:"BlastberrySecondaryProjectile",baseDamage:20,splashDamage:10,splashRadius:.75,
+   initVelSpec:[v(300),v(0),v(600)],initAccSpec:[v(0),v(0),v(-10)],collisionFlags:["ground"],collisionRect:{mX:-15,mY:0,mWidth:30,mHeight:30},_nativePropertySheet:true};
+ b._h2_buildProjectileSpec=()=>spec;
+ const parent={_h4Hydrated:true,projClassName:"BlastberryMainProjectile",projFields:{
+    ChildProjectileType:"BC",ChildProjectileXStart:-.6,ChildProjectileXSpacing:.6},
+    x:b._boardToScreenX(440),y:b._boardToScreenY(by),groundY:b._boardToScreenY(by),row,
+    lob:true,_true3DLob:true,boardX:440,boardY:by,boardZ:100,vxBoard:0,vyBoard:0,vzBoard:1,azBoard:-120,
+    zHeight:100,flightTime:1,dmg:0,m_mainTargetPoint:{x:480,y:by,z:0},
+    m_numChildProjectiles:3,m_childDamage:15,m_childSplashRadius:1,sourceTags:["family"],resistancePiercing:.2,m_teamFlags:1,
+    collisionFlags:["ground_zombies","ground"],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},hitSet:new Set()};
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+ b.projectiles=[parent];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+ assert.equal(b.projectiles.length,3);assert.equal(draws,54);assert.equal(z.hp,200);
+ assert.ok(!b.projectiles.includes(parent));
+ for(let i=0;i<3;i++){
+  const c=b.projectiles[i];assert.equal(c.dmg,15);assert.equal(c.splash,15);assert.equal(c.splashRadius,1);assert.equal(c.ownerPlant,null);
+  assert.deepEqual(c.sourceTags,["family"]);assert.equal(c.resistancePiercing,.2);assert.equal(c.m_teamFlags,1);
+  assert.equal(c._true3DLob,true);assert.ok(!c.skyStrike);
+  assert.ok(Math.abs(c.flightTime-Math.fround(.3))<1e-7);
+  assert.ok(Math.abs(b._screenToBoardX(c.lobEndX)-(480+(-.6+i*.6)*64))<1e-4);
+ }
+ assert.equal(spec.baseDamage,20);assert.equal(spec.splashDamage,10);assert.equal(spec.splashRadius,.75);
+});
+const {nativeBlastberryPFVolley}=await import("../static/engine/plants/PlantBlastberry.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Blastberry PF native repeated distinct same-row target pass before randomized tile fallback",()=>{
+ const b=battle(cpp),row=2,v=n=>({Min:n,Max:n});
+ const z1=b.spawnZombie("test_z",row,b._boardToScreenX(500),false),z2=b.spawnZombie("test_z",row,b._boardToScreenX(600),false),wrong=b.spawnZombie("test_z",1,b._boardToScreenX(440),false);
+ const p={id:"blastberry",row,col:2,worldX:b._boardToScreenX(360),tier:1,baseScale:1,hp:100};
+ p.actions=[{}, {_projAlias:"BlastberryPF",projSpec:{projAlias:"BlastberryPF",className:"BlastberryMainProjectile",baseDamage:200,
+    initVelSpec:[v(300),v(0),v(600)],collisionFlags:["ground"],_nativePropertySheet:true},SpawnOffset:{x:0,y:-40}}];
+ b._h2_buildProjectileSpec=()=>p.actions[1].projSpec;
+ const props={PlantfoodProjectilesToFire:3,ProjectileLobHeight:325,ProjectileTimeOfFlight:1.2,PFChildProjectileNum:5,PFChildDamage:15,PFChildSplashRadius:1};
+ b._nativeRandomUint32=()=>0;b._nativeShuffleUint32=()=>0;
+ const shots=nativeBlastberryPFVolley(b,p,props);
+ assert.equal(shots.length,3);assert.deepEqual(shots.map(q=>q.lobTargetZ),[z1,z2,z1]);assert.ok(!shots.some(q=>q.lobTargetZ===wrong));
+ for(const q of shots){assert.equal(q.m_numChildProjectiles,5);assert.equal(q.m_childDamage,15);assert.equal(q.m_childSplashRadius,1);assert.ok(q.damageFlags.includes("plantfood_effect"));
+ assert.equal(q.m_mainTargetPoint.x,q.lobTargetZ.posX);assert.equal(q.m_mainTargetPoint.y,q.lobTargetZ.posY);}
+});
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Blastberry normal native launcher stores target and source child fields, clamps backward predicted X",()=>{
+ const b=battle(cpp),row=2,p={id:"blastberry",row,col:2,worldX:b._boardToScreenX(360),tier:1,families:["blast"],masteryResistancePiercing:.2};
+ const z=b.spawnZombie("test_z",row,b._boardToScreenX(300),false),props={ProjectileLobHeight:325,ProjectileTimeOfFlight:1.2,ChildProjectileNum:5,ChildDamage:15,ChildSplashRadius:1};
+ b._h4_getPlantTierProps=()=>props;b._nativeRandomUint32=()=>0;
+ const q={projClassName:"BlastberryMainProjectile",x:b._boardToScreenX(375),groundY:b._boardToScreenY(212+76*row),zHeight:95*(globalThis.PvZ2ApkShared.CELL_H/76)};
+ b._h2_initTrue3DLobTrajectory(q,p,{lobHeight:325,timeOfFlight:1.2},z,null,row);
+ assert.equal(q.m_mainTargetPoint.x,360);assert.equal(q.m_mainTargetPoint.y,212+76*row);
+ assert.equal(q.m_numChildProjectiles,5);assert.equal(q.m_childDamage,15);assert.equal(q.m_childSplashRadius,1);
+ assert.deepEqual(q.sourceTags,["blast"]);assert.equal(q.resistancePiercing,.2);
+ assert.ok(Math.abs(q.flightTime-Math.fround(1.2))<1e-6);
+});
+
+const {initNativeElectricBoltArcs,stepNativeElectricBolts}=await import("../static/engine/projectiles/ElectricPeaProjectile.mjs");
+const {spawnNativeElectricSubProjectiles,stepNativeElectricSubVelocity}=await import("../static/engine/projectiles/ElectricPeaPlantfoodProjectile.mjs");
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Electric native bolt absolute deadline, XYZ sphere and lightning-only damage",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false),above=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+  above.posZ=200;above.zHeightBoard=200;
+  const pr={projClassName:"ElectricPeaProjectile",x:b._boardToScreenX(440),groundY:b._boardToScreenY(by),y:b._boardToScreenY(by),zHeight:0,row};
+  b.time=1;b._nativeRandomUint32=()=>0;
+  initNativeElectricBoltArcs(b,pr,2,.5,2,20);
+  const hits=[];b._damageZombie=(target,amount,bypass,_c,_fire,info)=>hits.push({target,amount,bypass,flags:info.damageFlags});
+  b.time=1.5;assert.equal(stepNativeElectricBolts(b,pr),0);b.time=1.51;
+  assert.equal(stepNativeElectricBolts(b,pr),1);
+  assert.deepEqual(hits,[{target:z,amount:20,bypass:false,flags:["lightning"]}]);
+  assert.equal(pr._nativeElectricBolts[0].target,z);
+  b.time=1.7;stepNativeElectricBolts(b,pr);assert.equal(pr._nativeElectricBolts[0].target,null);
+ });
+ test((cpp?"cpp":"default")+": Electric PF native burst spawns from projectile rectangle centre at zero Z and decelerates child velocity only",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,sy=globalThis.PvZ2ApkShared.CELL_H/76,sx=globalThis.PvZ2ApkShared.BOARD_TO_PX;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(470),false),v=n=>({Min:n,Max:n});
+  const spec={projAlias:"Esub",className:"ElectricPeaPlantfoodSubProjectile",baseDamage:10,initVelSpec:[v(100),v(0),v(0)],
+    collisionFlags:["ground_zombies"],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},_nativePropertySheet:true,
+    obb:{objdata:{SlowDownPercentage:.2,SlowDownTime:.2}}};
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  const pr={x:b._boardToScreenX(440),groundY:b._boardToScreenY(by),y:b._boardToScreenY(by-10),zHeight:10*sy,row,vx:300*sx,vy:400*sy,vz:0,
+    collisionRect:{mX:-10,mY:-20,mWidth:40,mHeight:50},_nativeElectricSubSpec:spec,_nativeElectricSubAlias:"Esub",_pfSubCount:2,_pfSubSpeedBu:80,_pfSubDamage:22};
+  const kids=spawnNativeElectricSubProjectiles(b,pr,z);assert.equal(kids.length,2);assert.equal(draws,33);
+  assert.equal(kids[0].dmg,22);assert.equal(kids[0]._ignorePrimaryZombie,z);assert.equal(kids[0].zHeight,0);
+  assert.ok(Math.abs(b._screenToBoardX(kids[0].x)-450)<1e-6);assert.ok(Math.abs(b._screenToBoardY(kids[0].groundY)-(by-5))<1e-6);
+  assert.ok(Math.abs(kids[0].vx/sx-500)<1e-4);
+  stepNativeElectricSubVelocity(kids[0],.1);assert.ok(Math.abs(kids[0].vx/sx-300)<1e-4);
+  stepNativeElectricSubVelocity(kids[0],.1);assert.ok(Math.abs(kids[0].vx/sx-100)<1e-4);
+  assert.equal(b._r4_hasZombieConditionEnum(z,35),false);
+ });
+}
+const {nativeElectricBoltPose}=await import("../static/engine/projectiles/ElectricPeaProjectile.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native ElectricBoltEffect weak linkage and strict deadline scaleX distance3D/60",()=>{
+ const b=battle(cpp),row=2,by=222+76*row;
+ const z=b.spawnZombie("test_z",row,b._boardToScreenX(500),false);z.posZ=20;z.zHeightBoard=20;
+ const source={x:b._boardToScreenX(440),groundY:b._boardToScreenY(by),y:b._boardToScreenY(by),zHeight:0};
+ b.projectiles=[source];b._getZombieCollisionRectBoard=()=>({mX:490,mY:by-30,mWidth:20,mHeight:20});
+ const slot={source,target:z,createdAt:0,deadline:1};b.time=1;
+ const pose=nativeElectricBoltPose(b,slot);assert.equal(pose.x,440);assert.equal(pose.y,by);
+ assert.ok(Math.abs(pose.scaleX-Math.sqrt(60**2+20**2)/60)<1e-6);
+ b.time=1.01;assert.equal(nativeElectricBoltPose(b,slot),null);
+ b.time=.8;b.projectiles=[];assert.equal(nativeElectricBoltPose(b,slot),null);
+});
+
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Dandelion native v40 live f32 lateral resistance and zero/negative X/Z drift targets",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,sx=globalThis.PvZ2ApkShared.BOARD_TO_PX,sy=globalThis.PvZ2ApkShared.CELL_H/76;
+  const fields={ResistancePerSecond:70,DriftDecayXPeriod:10,DriftDecayXTargetVelocity:0,DriftDecayZPeriod:2,DriftDecayZTargetVelocity:-30};
+  const pr={_h4Hydrated:true,projClassName:"DandelionProjectile",projObjClass:"DandelionProjectileProps",projFields:fields,
+   _nativeDandelionBornAt:0,x:b._boardToScreenX(400),y:b._boardToScreenY(by-20),groundY:b._boardToScreenY(by),row,zHeight:20*sy,
+   vx:100*sx,vy:-20*sy,vz:50*sy,collisionFlags:[],_hasExplicitCFlags:true,collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},hitSet:new Set(),damageFlags:[]};
+  b.time=5;b.projectiles=[pr];stepProjectiles(b,.1,ensureUpdateCaches(b));
+  assert.ok(Math.abs(pr.vx/sx-50)<1e-4);assert.ok(Math.abs(pr.vy/sy+13)<1e-4);
+  assert.ok(Math.abs(pr.vz/sy+30)<1e-4);assert.equal(pr._nativeBaseMotion,true);
+ });
+ test(mode+": Parsnip native swept v51 chomp has exact absolute pulse and nonzero override, no generic v35 hits",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false),z2=b.spawnZombie("test_z",row,b._boardToScreenX(445),false);
+  const shot={_h4Hydrated:true,_nativeRawLaunch:true,projClassName:"ParsnipProjectile",projFields:{ChompsPerSecond:5,DamagePerChomp:150},_nativeParsnipBornAt:0,
+    x:b._boardToScreenX(440),y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,vx:0,vy:0,dmg:30,collisionFlags:["ground_zombies"],
+    collisionRect:{mX:-35,mY:-25,mWidth:90,mHeight:50},hitSet:new Set(),damageFlags:["hits_submerged"],condSpecs:[]};
+  const hits=[];b._damageZombie=(z,amount)=>hits.push(amount);
+  b.projectiles=[shot];b.time=1;stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.deepEqual(hits,[150,150]);assert.equal(shot._nativeParsnipNextPulse,Math.fround(1.2));
+  b.time=1.1;const z3=b.spawnZombie("test_z",row,b._boardToScreenX(447),false);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.deepEqual(hits,[150,150],"new entrants do not take ordinary v35 damage between pulses");
+  shot._nativeDamageOverride=42;b.time=Math.fround(1.2);stepProjectiles(b,1/60,ensureUpdateCaches(b));assert.deepEqual(hits,[150,150,42,42,42]);
+ });
+ test(mode+": Iceweed native active projectile hit pushes by actual blade displacement and rejects duplicates/invalid classes",async()=>{
+  const b=battle(cpp),row=2,by=222+76*row,sx=globalThis.PvZ2ApkShared.BOARD_TO_PX;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+  const {prepareNativeIceweedHit,stepNativeIceweedAfterMotion,releaseRemovedNativeIceweedOwners}=await import("../static/engine/projectiles/IceweedPFProjectile.mjs");
+  const pr={_h4Hydrated:true,_nativeRawLaunch:true,projClassName:"IceweedPFProjectile",projFields:{DiesOnImpact:false},diesOnImpact:false,x:b._boardToScreenX(410),y:b._boardToScreenY(by-32),
+   groundY:b._boardToScreenY(by),row,vx:300*sx,vy:0,dmg:190,collisionFlags:["ground_zombies"],_hasExplicitCFlags:true,
+   collisionRect:{mX:-15,mY:-25,mWidth:80,mHeight:50},hitSet:new Set(),damageFlags:["shooter"],conds:["freeze"],condSpecs:[{cond:"freeze",min:5,max:5}]};
+  const hits=[];b._damageZombie=(z,amount,_bypass,_conds,_f,opts)=>hits.push({amount,opts});b._nativeRandomUint32=()=>0;
+  b.projectiles=[pr];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(hits.length,1);assert.equal(hits[0].amount,190);assert.equal(z._nativeIceweedPushed,pr);
+  assert.equal(prepareNativeIceweedHit(b,pr,z,[]),false);
+  const prev=b._screenToBoardX(pr.x),old=b._screenToBoardX(z.x);pr.x+=12*sx;pr._nativeIceweed.knockback=5;
+  stepNativeIceweedAfterMotion(b,pr,prev,.05,sx);
+  assert.ok(Math.abs(b._screenToBoardX(z.x)-(old+12))<1e-4);
+  const excluded=b.spawnZombie("test_z",row,b._boardToScreenX(440),false);
+  assert.equal(prepareNativeIceweedHit(b,pr,excluded,["ZombieGeneralBase"]),false);
+  b.projectiles=[];releaseRemovedNativeIceweedOwners(b);
+  assert.equal(z._nativeIceweedPushed,undefined);assert.equal((z._cppFlags170??0)&0x400,0);
+ });
+ test(mode+": Boom Balloon normal strict deadline, PF direction-specific preintegration boundary and native shake",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const common={_h4Hydrated:true,x:b._boardToScreenX(400),y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,vx:0,vy:0,dmg:0,splash:1,splashRadius:1,collisionFlags:[],_hasExplicitCFlags:true,collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},hitSet:new Set(),damageFlags:[]};
+  const normal={...common,projClassName:"BoomFlowerProjectile",projFields:{BalloonLifetime:2},_nativeBoomBornAt:0,maxLifetime:2};
+  b.time=2;b.projectiles=[normal];stepProjectiles(b,.1,ensureUpdateCaches(b));assert.ok(b.projectiles.includes(normal));
+  b.time=2.01;stepProjectiles(b,.1,ensureUpdateCaches(b));assert.equal(b.projectiles.length,0);
+  const sx=globalThis.PvZ2ApkShared.BOARD_TO_PX,shake=[];b._shakeBoard=(...a)=>shake.push(a);
+  const pf={...common,hitSet:new Set(),projClassName:"BoomFlowerPlantfoodProjectile",projFields:{},_isCenterBoardBalloon:true,
+   x:b._boardToScreenX(467.2),vx:-55*sx,age:4,shakeBoardOnSplash:true};
+  b.projectiles=[pf];stepProjectiles(b,.1,ensureUpdateCaches(b));assert.ok(b.projectiles.includes(pf),"equal X and age>3.2 cannot detonate");
+  stepProjectiles(b,.1,ensureUpdateCaches(b));assert.equal(b.projectiles.length,0);assert.deepEqual(shake,[[3,-4,.25]]);
+ });
+}
+
+const {initializeNativeInferno,nativeInfernoCapture,nativeInfernoExtraX,nativeInfernoAfterBase,nativeInfernoCollectPulls,flushNativeInfernoPulls,stepNativeInfernoLane}=await import("../static/engine/projectiles/NativeInfernoProjectile.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Inferno native normal live collision uses one base hit, absolute pulse and unmodified sweep velocity",()=>{
+  const b=battle(cpp),row=2,by=222+76*row,sx=globalThis.PvZ2ApkShared.BOARD_TO_PX;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(440),false),z2=b.spawnZombie("test_z",row,b._boardToScreenX(445),false);
+  const pr={_h4Hydrated:true,_nativeRawLaunch:true,projClassName:"InfernoProjectile",projObjClass:"InfernoProjectileProps",projFields:{TimeBetweenDamagePulses:.2,DamagePulseMultiple:5,InitialExtraVelocityStart:200,InitialExtraVelocitySeconds:.5,InitialExtraVelocityCurve:"ease_in_out"},
+   x:b._boardToScreenX(440),y:b._boardToScreenY(by-32),groundY:b._boardToScreenY(by),row,vx:0,vy:0,dmg:11,collisionFlags:["ground_zombies"],
+   collisionRect:{mX:-35,mY:-25,mWidth:90,mHeight:50},hitSet:new Set(),damageFlags:["fire"],condSpecs:[]};
+  b.time=1;initializeNativeInferno(b,pr,{TornadoDuration:1.05});b.projectiles=[pr];const hits=[];
+  b._damageZombie=(target,amount,bypass)=>hits.push({target,amount,bypass});
+  stepProjectiles(b,1/60,ensureUpdateCaches(b));assert.equal(hits.length,2);assert.deepEqual(hits.map(h=>h.amount),[11,11]);
+  assert.equal(pr._nativeInferno.targets.length,1);const victim=pr._nativeInferno.targets[0];assert.ok(victim===z||victim===z2);
+  assert.equal(pr.vx,0);assert.equal(victim.x,pr.x);
+  b.time=Math.fround(1.2);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.deepEqual(hits.slice(2),[{target:victim,amount:55,bypass:false}]);
+  b.time=2.2;stepProjectiles(b,1/60,ensureUpdateCaches(b));assert.equal(pr._nativeInferno.dissipating,true);assert.equal(victim._nativeInfernoOwner,undefined);
+  assert.equal(victim._cppFlags170&0x600,0);
+ });
+ test(mode+": Inferno PF pulls half-open points, prioritizes same lane, and moves to adjacent lane without direct capture",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row+1,b._boardToScreenX(500),false),outside=b.spawnZombie("test_z",row+2,b._boardToScreenX(536),false);
+  const make=(r)=>({projClassName:"InfernoPFProjectile",projFields:{TimeBetweenDamagePulses:.2,DamagePulseMultiple:5,CyclonePullSquareRange:1.5,LaneChangeTime:.6,TimeBetweenLaneChanges:5},x:b._boardToScreenX(440),y:b._boardToScreenY(222+76*r),groundY:b._boardToScreenY(222+76*r),row:r,dmg:17});
+  const p=make(row),same=make(row+1);b.time=1;initializeNativeInferno(b,p,{PFTornadoDuration:3.05,CycloneZombieCap:6});initializeNativeInferno(b,same,{PFTornadoDuration:3.05,CycloneZombieCap:6});
+  b.projectiles=[p,same];nativeInfernoCollectPulls(b,p);nativeInfernoCollectPulls(b,same);flushNativeInfernoPulls(b);assert.equal(z._nativeInfernoLane,undefined);
+  b.projectiles=[p];nativeInfernoCollectPulls(b,p);flushNativeInfernoPulls(b);assert.equal(z._nativeInfernoLane.to,row);assert.equal(outside._nativeInfernoLane,undefined);assert.equal(p._nativeInferno.targets.length,0);
+  b._h3_zombieConditionFactor=()=>1;stepNativeInfernoLane(b,z,.3);assert.ok(Math.abs(z.visualRow-(row+.5))<1e-5);
+  stepNativeInfernoLane(b,z,.3);assert.equal(z.row,row);assert.equal(z._nativeInfernoLane,undefined);assert.equal(z._nativeInfernoLaneCooldown,5);
+ });
+}

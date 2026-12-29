@@ -4,6 +4,7 @@
 // Compiled v6 retains all authored snapshots; absent metadata remains
 // the compatibility flattened player, not a guessed custom timeline.
 import {multiplyNativePamMatrix,multiplyNativePamColor} from "./NativeRootBlend.mjs";
+import {nativeRandom32} from "../core/NativeRandom.mjs";
 
 const f=Math.fround, idMatrix=[1,0,0,1,0,0], white=[255,255,255,255];
 const chainTables=new WeakMap();
@@ -23,9 +24,10 @@ const colorTint=c=>c[0]===255&&c[1]===255&&c[2]===255?null:
   "#"+c.slice(0,3).map(v=>Math.trunc(v).toString(16).padStart(2,"0")).join("");
 
 export class NativeSpritePlayback {
-  constructor(pam,clipStart,dispatch=null){
+  constructor(pam,clipStart,dispatch=null,options={}){
     this.pam=pam;this.raw=pam.nativeSpritePlayback;this.blend=pam.nativeRootBlend;
     this.dispatch=dispatch;
+    this.randomWord=options.randomWord??(()=>nativeRandom32(options.board));
     if(this.raw?.version!==1||!Array.isArray(this.raw.defs)||!Array.isArray(this.blend?.poses))
       throw new TypeError("No native sprite playback metadata");
     this.root=this._node(this.raw.root);
@@ -38,7 +40,7 @@ export class NativeSpritePlayback {
   _node(index){
     const def=this.raw.defs[index];
     if(!def)throw new RangeError("Invalid authored sprite resource");
-    return {index,def,frame:0,cycles:0,lastParent:-1,changed:true,children:new Map(),stops:new Set(def.stops||[])};
+    return {index,def,frame:0,cycles:0,lastParent:-1,changed:true,delay:0,children:new Map(),stops:new Set(def.stops||[])};
   }
   _objects(n){
     const ref=n.def.frames[Math.trunc(n.frame)];
@@ -55,7 +57,24 @@ export class NativeSpritePlayback {
     if(!n.changed||this.cancelled)return;
     n.changed=false;
     for(const [cmd,arg] of n.def.commands?.[String(Math.trunc(n.frame))]||[]){
-      if(this.dispatch?.(cmd,arg,n.index,Math.trunc(n.frame))===false){this.cancelled=true;break;}
+      const result=this.dispatch?.(cmd,arg,n.index,Math.trunc(n.frame));
+      if(result===false){this.cancelled=true;break;}
+      // 1545e90..1546224: after an unconsumed listener command,
+      // built-in delay parses signed decimal frame count or min,max.
+      // The range always consumes one rolling MT word, even when max<=min;
+      // it is modulo of the raw span, not a float timer.
+      if(String(cmd).toLowerCase()==="delay"&&result?.handled!==true){
+        const atoi=v=>Number.parseInt(String(v).trim(),10)|0;
+        const a=String(arg??"").split(",");
+        let delay=atoi(a[0]);
+        if(a.length>1){
+          const high=atoi(a.slice(1).join(","));
+          const span=(high>delay?high-delay:1)|0;
+          const word=this.randomWord()>>>0;
+          delay=(delay+(span>0?word%span:word))|0;
+        }
+        n.delay=(delay<<16)>>16; // STRH +8, LDRSH on next boundary
+      }
     }
   }
   // Play command recursion does not populate lastParent; the first
@@ -100,6 +119,10 @@ export class NativeSpritePlayback {
       do{next=f(next-nFrames);}while(Math.trunc(next)>=nFrames);
     }
     n.frame=next;n.changed=Math.trunc(next)!==old;
+    // 1546cf0..1546d08 decrements delay only on a changed integer
+    // frame. If nonnegative, restore the old INTEGER frame and do
+    // not advance its previously visible child instances.
+    if(n.changed&&n.delay>0){n.delay--;n.frame=f(old);n.changed=false;return;}
     const seen=ancestors;seen.add(n.index);
     for(const o of oldObjects){
       const child=this._child(n,o,seen);
@@ -123,7 +146,7 @@ export class NativeSpritePlayback {
       if(child.lastParent!==absolute&&child.lastParent!==absolute-1){
         // 1546ee8 clears only this instance's clock and delay, not
         // every descendant. The recursive check handles descendants.
-        child.frame=0;child.cycles=0;child.changed=true;
+        child.frame=0;child.cycles=0;child.delay=0;child.changed=true;
       }
       this._enter(child,false,seen);
       child.lastParent=absolute;
@@ -144,17 +167,17 @@ export class NativeSpritePlayback {
     if(this.earlyTerminal&&terminalBeforeEnter?.()===false)return;
     this._enter(this.root,true,new Set());
   }
-  advanceFrames(delta){
+  advanceFrames(delta,terminalBeforeEnter=null){
     if(this.done||this.cancelled)return;
     const d=f(Number(delta));
     if(!Number.isFinite(d)||d<0)return;
     const whole=Math.floor(d),rem=f(d-whole);
-    for(let i=0;i<whole&&!this.done&&!this.cancelled;i++)this.advanceStep(1);
-    if(!this.done&&!this.cancelled)this.advanceStep(rem);
+    for(let i=0;i<whole&&!this.done&&!this.cancelled;i++)this.advanceStep(1,terminalBeforeEnter);
+    if(!this.done&&!this.cancelled)this.advanceStep(rem,terminalBeforeEnter);
   }
-  advanceSeconds(seconds){
+  advanceSeconds(seconds,terminalBeforeEnter=null){
     const fps=f(Number(this.pam.fps||this.pam.mainSpriteFps||30));
-    this.advanceFrames(f(f(Number(seconds))*fps));
+    this.advanceFrames(f(f(Number(seconds))*fps),terminalBeforeEnter);
   }
   get absoluteFrame(){return Math.trunc(this.root.frame);}
   get relativeSeconds(){

@@ -1,3 +1,5 @@
+import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
+import {offLawnGridRect,damageOffLawnGridEntry} from "../board/OffLawnObjective.mjs";
 import { nativeClipName,nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 /**
  * ConditionsSystem.mjs
@@ -691,17 +693,35 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
     sim._removeZombieConditionEnum?.(z,61);
     const {owner,explosion}=nativeStickybombPositions(sim,z),{x,y}=owner;
     const radius=f(f(Math.sqrt(bomb.rad))*64);
-    const overlaps=r=>{
+    // 86fae0 derives an *unclamped* footprint row interval from
+    // world centre ± radius. Then 86f5e0 checks nominal grid extents
+    // before 86fd90 evaluates signed float32 rectangle-circle overlap.
+    const first=Math.floor(f(f(f(y-radius)-160)/76)),last=Math.floor(f(f(f(y+radius)-160)/76));
+    const overlaps=(e,r,isZombie=false)=>{
       if(!r||!(radius>=0))return false;
-      const hw=r.mWidth*.5,hh=r.mHeight*.5,dx=Math.abs(r.mX+hw-x),dy=Math.abs(r.mY+hh-y);
-      if(dx>hw+radius||dy>hh+radius)return false;
-      return dx<=hw||dy<=hh||(dx-hw)**2+(dy-hh)**2<=radius*radius;
+      const height=Math.max(1,Number(e.getGridExtents?.()?.mY??e.zombossRowSpan??e.props?.GridExtents?.mY??1));
+      const row=Number(e.row)+(isZombie&&e.isZombossMech?height-1:0);
+      if(!(row>=first&&row+1-height<=last))return false;
+      const hw=f(r.mWidth*.5),hh=f(r.mHeight*.5);
+      const dx=Math.abs(f(f(f(r.mX)+hw)-f(x))),dy=Math.abs(f(f(f(r.mY)+hh)-f(y)));
+      if(dx>f(hw+radius)||dy>f(hh+radius))return false;
+      if(dx<=hw||dy<=hh)return true;
+      const a=f(dx-hw),b=f(dy-hh);
+      return f(f(a*a)+f(b*b))<=f(radius*radius);
     };
     // fcc598..fcc5ec: totalDmg + totalDmg*propagationStage*propMult,
     // native flag bit11 ('ash_death'), not fabricated catapult/bypass.
     const damage=f(f(bomb.totalDmg)+f(f(f(bomb.totalDmg)*f(bomb.propagationStage))*f(bomb.propMult)));
-    const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(sim._getZombieCollisionRectBoard(o)));
-    const hitG=(sim.gridItems||[]).filter(g=>g&&(Number(g.m_teamFlags??g.teamFlags??2)&2)&&overlaps(g.getCollisionRect?.(sim)));
+    const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(o,sim._getZombieCollisionRectBoard(o),true));
+    const offByItem=new Map((sim.offLawnItems||[]).map(e=>[e.item,e]));
+    const hitG=nativeGridRegistryOrder(sim).filter(g=>{
+      if(!(Number(g.m_teamFlags??g.teamFlags??2)&2))return false;
+      const off=offByItem.get(g);
+      return off?off.meta?.destructible&&g.hp>0&&overlaps(g,offLawnGridRect(sim,g)):overlaps(g,g.getCollisionRect?.(sim));
+    });
+    // 86dc1c bit1 copies Board+4e0 zombie vector and traverses in
+    // vector order, followed by bit2 GridItem manager weak-ID iterator
+    // at 86de30. No distance/X sorting or equal-key comparator.
     // fcc5e8 stores null attacker, copied family vector at +60
     // and captured resistance piercing at +78.
     const src={attacker:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"],explosion:true};
@@ -716,7 +736,11 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
       if(other.pendingObj.nativeDeadline>at){other.pendingObj.nativeDeadline=at;other.pendingObj.rem=f(at-f(sim.time));}
       if(other.propagationStage<=bomb.propagationStage)other.propagationStage=Math.min(5,bomb.propagationStage+1);
     }
-    for(const g of hitG)damageGridItem(sim,g,damage,{source:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
+    for(const g of hitG){
+      const off=offByItem.get(g);
+      if(off)damageOffLawnGridEntry(sim,off,damage);
+      else damageGridItem(sim,g,damage,{source:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
+    }
     // fcc1ec..fcc24c spawns a detached Effect_PopAnim at bomb
     // position + (-80,-100,0), playing animation5 mode0. Actual STOP
     // governs lifetime; omitted clip is a missing visual, not gameplay.

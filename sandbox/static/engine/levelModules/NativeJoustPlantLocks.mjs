@@ -1,3 +1,4 @@
+import {setNativePlantCollisionPassThrough} from "../plants/NativePlantCollisionByte.mjs";
 /** JoustGameModule a64988/a6499c/a64994, message bus subscriptions.
  * Only this narrow LastStand plant-lock lifecycle is represented; no
  * implicit Joust scoring, PvP, league or wave-loop emulation.
@@ -13,7 +14,7 @@ export function beginNativeJoustPlantLocks(board){
  if(!mod)return null;
  let state=states.get(board);
  if(!state||state.stateRef!==board.state){
-  for(const p of state?.m_lockedPlants??[])delete p._nativeJoustLocked;
+  for(const p of state?.m_lockedPlants??[])setNativePlantCollisionPassThrough(p,false);
   state={stateRef:board.state,m_waitingForLastStand:true,m_lockedPlants:[],lockedOnce:false};
   states.set(board,state);
  }
@@ -24,7 +25,7 @@ export function beginNativeJoustPlantLocks(board){
   for(const p of board.plants??[]){
    if(!p||p.hp<=0||p.removed||nativePlantIsLilyPad(board,p)||
      p.col<0||p.col>=9||p.row<0||p.row>=5)continue;
-   p._nativeJoustLocked=true;
+   setNativePlantCollisionPassThrough(p,true);
    state.m_lockedPlants.push(p);
   }
  }
@@ -36,7 +37,7 @@ export function endNativeJoustPlantLocks(board){
  // a64994 clears waiting flag and a64b38 resolves weak list, clears
  // byte129 on those actors, then empties the list.
  state.m_waitingForLastStand=false;
- for(const p of state.m_lockedPlants)delete p._nativeJoustLocked;
+ for(const p of state.m_lockedPlants)setNativePlantCollisionPassThrough(p,false);
  state.m_lockedPlants.length=0;
 }
 

@@ -9,6 +9,8 @@ import { PlantFramework } from "./PlantFramework.mjs";
 import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { boardToColumn,boardToRow,gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
 import { Zombie } from "../zombies/Zombie.mjs";
+import {nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
+import {plantConditionTracker} from "./PlantConditionTracker.mjs";
 import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 
 const MISSILETOE_STATE_ARMED = 1;
@@ -27,7 +29,12 @@ export function spawnNativeMissileToeStrike(board,p,col,row,props,action=p?.acti
   if(!action||!spec)return null;
   const f=Math.fround,t=props.TargetOffset??{},so=action.SpawnOffset??{};
   const alias=action._projAlias??board._h2_parseRtidAlias?.(String(action.Projectile??""))??spec.projAlias;
-  const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(f(gridToBoardX(col)+Number(so.x??0))+Number(t.x??0)),y:f(gridToBoardY(row)+Number(t.y??0)),z:f(-Number(so.y??0))},p,{
+  // f3bad0..f3bb20 resolves the weak instigator independently of
+  // the property sheet. A lost plant still fires, with no stale owner
+  // or launch sound.
+  const owner=board.plants?.includes(p)?p:null;
+  if(owner&&action.ProjectileLaunchSound)board._playSfx?.(String(action.ProjectileLaunchSound),p.col);
+  const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(f(gridToBoardX(col)+Number(so.x??0))+Number(t.x??0)),y:f(gridToBoardY(row)+Number(t.y??0)),z:f(-Number(so.y??0))},owner,{
     spec,team:1,amount:Number(action.Damage||0)!==0?Math.trunc(Number(action.Damage)):undefined,splash:Number(action.SplashDamage||0)!==0?Math.trunc(Number(action.SplashDamage)):undefined,
   });
   if(!pr)return null;
@@ -63,14 +70,35 @@ function cppResolveMissileToeProps(board, p, tierProps) {
   return {};
 }
 
-function cppIsMissileToeIncapacitated(p, board) {
-  // sub_12718f0 (0x12718f0): plant frozen solid, sheeped, or relocating
-  if (!p) return true;
-  if ((p.frostStage || 0) >= 3 || p.sheepedBy || p._relocation || p.relocating) return true;
-  if (board && typeof board._isPlantFrozenSolid === "function" && board._isPlantFrozenSolid(p)) return true;
-  return false;
+function cppIsMissileToeIncapacitated(p,board) {
+  // f36438 -> 12718f0 is tracker aggregate suspended byte; no
+  // relocation/frozen heuristic. Tracker owns native condition flags.
+  return !p||Boolean(plantConditionTracker(board,p).suspended);
 }
-
+export function canAimNativeMissileToe(board,p){
+ return !!p&&[MISSILETOE_STATE_ARMED,MISSILETOE_STATE_RELOAD_END].includes(p._mtState)&&!(p.pfTimer>0)&&!cppIsMissileToeIncapacitated(p,board);
+}
+export function nativeMissileToeSourceHit(board,p,screenX,screenY){
+ const rect=board._getPlantCollisionRectBoard?.(p);
+ const x=Math.trunc(board._screenToBoardX(screenX)),y=Math.trunc(board._screenToBoardY(screenY));
+ return !!rect&&rect.mX<=x&&x<rect.mX+rect.mWidth&&rect.mY<=y&&y<rect.mY+rect.mHeight;
+}
+export function armNativeMissileToe(board,p){
+ if(!canAimNativeMissileToe(board,p))return false;
+ // f37c90 allows state14 during reload_end and interrupts it.
+ p._mtState=MISSILETOE_STATE_AIMING;p.isAiming=true;
+ p.reloadTimer=0;p.reloadElapsed=0;p.attackAnimTimer=0;
+ p._mtAimStart=board.animTime??board.time??0;
+ if(p.m_framework)p.m_framework.m_reticleActive=true;
+ board.aimingArtilleryPlant=p;
+ board._getPam?.("popanim","POPANIM_EFFECTS_MISSILE_TOE_RETICLE");
+ board._playSfx?.("Play_Plant_MissileToe_Attack_Activate",p.col);
+ return true;
+}
+export function cancelNativeMissileToeAim(board,p=board.aimingArtilleryPlant){
+ if(p?._mtState!==MISSILETOE_STATE_AIMING)return false;
+ cppDisarmMissileToe(p.m_framework,board);return true;
+}
 function cppDisarmMissileToe(self, board) {
   // sub_f37e50 (0xf37e50): transitions m_plant state (+0x9c) back to 1 (armed idle via PlantAnimRig::vfunc_33 @ 0x5c5b08)
   // and plays "Play_Plant_MissileToe_Attack_Disarm" (sub_a38d18 @ 0xa38d18)
@@ -78,17 +106,18 @@ function cppDisarmMissileToe(self, board) {
   if (p) {
     p._mtState = MISSILETOE_STATE_ARMED;
     p.isAiming = false;
+    p.reloadTimer=0;p.reloadElapsed=0;
   }
   if (board && board.aimingArtilleryPlant === p) {
     board.aimingArtilleryPlant = null;
   }
-  self.m_reticleActive = false;
+  if(self)self.m_reticleActive = false;
   if (board && typeof board._playSfx === "function") {
     board._playSfx("Play_Plant_MissileToe_Attack_Disarm");
   }
 }
 
-function cppSweepRemovedMissileToeListeners(board) {
+export function cppSweepRemovedMissileToeListeners(board) {
   if (!board || !(board._missileToeListeners instanceof Set) || !Array.isArray(board.plants)) {
     return;
   }
@@ -105,18 +134,14 @@ function cppSweepRemovedMissileToeListeners(board) {
   }
 }
 
-function cppGetMissileToeClipDuration(board, p, clipName, fallbackSec) {
-  if (!board || !p || typeof board._getPam !== "function") {
-    return fallbackSec;
-  }
-  const pam = board._getPam("plant", p.id);
-  const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-  if (pam && rigApi && typeof rigApi.getClipDuration === "function") {
-    return rigApi.getClipDuration(pam, clipName, fallbackSec);
-  }
-  return fallbackSec;
+export function cppGetMissileToeClipDuration(board,p,clipName) {
+  const pam=board?._getPam?.("plant",p.id);
+  if(pam?.clips)return nativeRigStopSeconds(pam,clipName)??0;
+  // Actual user-supplied MISSILE_TOE.PAM at 30 fps: STOP relative to
+  // label, not inclusive frame count.
+  const stops={special:35,reload:38,reload_idle:38,reload_end:78,plantfood:98,ready_idle:9};
+  return (stops[clipName]??0)/30;
 }
-
 function cppEnterMissileToeState(self, nextState, board) {
   // sub_f35e9c (0xf35e9c): deterministic state transition for states 1 (armed), 10 (aiming), 11 (special launch), 12 (plantfood), 13 (reload -> reload_idle)
   const p = cppGetMissileToePlant(self);
@@ -139,8 +164,9 @@ function cppEnterMissileToeState(self, nextState, board) {
     p.isAiming = false;
     p._mtReloadStartNotified = false;
     p._mtReloadEndStarted = false;
+    p._mtReloadLooping=false;p._mtReloadElapsed=0;
     const now = Number((board && board.time) || 0);
-    const endDur = cppGetMissileToeClipDuration(board, p, "reload_end", 79.0 / 30.0);
+    const endDur = cppGetMissileToeClipDuration(board,p,"reload_end");
     const remToFinish = Math.max(0, Number(self.m_reloadFinishTime || 0) - now);
     // vfunc_36 (0xf3650c) holds state 13 until the cooldown ends and only then plays "reload_end" (state 14), so the plant
     // is armed again one reload_end clip after the cooldown; with no cooldown left (Plant Food on an armed plant) state 13
@@ -157,6 +183,7 @@ export function beginNativeMissileToeFiring(p,board,clipDuration) {
   if(!fw)return;
   cppEnterMissileToeState(fw,MISSILETOE_STATE_FIRING,board);
   fw.m_specialFinishTime=Math.fround(Math.fround(board.time)+Math.fround(clipDuration));
+  p.reloadTimer=0;p.reloadElapsed=0;
   p.isAiming=false;
   fw.m_reticleActive=false;
 }
@@ -222,7 +249,7 @@ export class PlantMissileToe extends PlantFramework {
       if (now > this.m_specialFinishTime) {
         const props = cppResolveMissileToeProps(board, p, pProps);
         const act0 = (Array.isArray(props.Actions) && props.Actions[0]) || (Array.isArray(p.actions) && p.actions[0]) || null;
-        const cdMax = Math.fround(Number(act0?.CooldownTimeMax ?? 0));
+        const cdMax = Math.fround(Number(act0?.CooldownTimeMax ?? 1));
         this.m_reloadFinishTime = Math.fround(now + cdMax);
         cppEnterMissileToeState(this, MISSILETOE_STATE_RELOADING, board);
       }
@@ -231,22 +258,29 @@ export class PlantMissileToe extends PlantFramework {
         this.onPlantFoodEnded(board);
       }
     } else if (p._mtState === MISSILETOE_STATE_RELOADING) {
-      const reloadClipDur = cppGetMissileToeClipDuration(board, p, "reload", 39.0 / 30.0);
-      if (!p._mtReloadStartNotified && (p.reloadElapsed || 0) >= reloadClipDur) {
-        p._mtReloadStartNotified = true;
-        this.syncPlantAnimRigClips("reload", board);
+      // f366c4 strict reload deadline independent of playback.
+      // f380c4 STOP callback starts reload_idle unless an absolute
+      // deadline already started reload_end.
+      const f=Math.fround,advance=f(f(_dt)*f(_chillRate??1));
+      const reloadClipDur=cppGetMissileToeClipDuration(board,p,"reload");
+      const endDur=cppGetMissileToeClipDuration(board,p,"reload_end");
+      p._mtReloadElapsed=f(f(p._mtReloadElapsed??0)+advance);
+      p.reloadElapsed=p._mtReloadElapsed;
+      p.reloadTimer=Math.max(0,f(this.m_reloadFinishTime-now))+endDur;
+      if(now>this.m_reloadFinishTime){
+        p._mtState=MISSILETOE_STATE_RELOAD_END;
+        p._mtReloadEndStarted=true;p._mtReloadLooping=false;
+        p._mtReloadEndElapsed=0;p.reloadTimer=endDur;p.reloadElapsed=0;
+      }else if(!p._mtReloadStartNotified&&p._mtReloadElapsed>=f(reloadClipDur)){
+        p._mtReloadStartNotified=true;this.syncPlantAnimRigClips("reload",board);
+        // native callback plays a new loop at frame zero.
+        p._mtReloadElapsed=0;p.reloadElapsed=0;
       }
-      const endDur = cppGetMissileToeClipDuration(board, p, "reload_end", 79.0 / 30.0);
-      if (now > this.m_reloadFinishTime) {
-        // sub_f368dc (0xf368dc): enters state 14 and plays "reload_end" (79f = 2.633s) with onAnimStoppedCallback
-        p._mtState = MISSILETOE_STATE_RELOAD_END;
-        p._mtReloadEndStarted = true;
-        p.reloadTimer = endDur;
-      }
-    } else if (p._mtState === MISSILETOE_STATE_RELOAD_END) {
-      if ((p.reloadTimer || 0) <= 0) {
-        this.syncPlantAnimRigClips("reload_end", board);
-      }
+    } else if(p._mtState===MISSILETOE_STATE_RELOAD_END){
+      const f=Math.fround,endDur=cppGetMissileToeClipDuration(board,p,"reload_end");
+      p._mtReloadEndElapsed=f(f(p._mtReloadEndElapsed??0)+f(f(_dt)*f(_chillRate??1)));
+      p.reloadElapsed=p._mtReloadEndElapsed;p.reloadTimer=Math.max(0,f(endDur-p._mtReloadEndElapsed));
+      if(p._mtReloadEndElapsed>=f(endDur))this.syncPlantAnimRigClips("reload_end",board);
     }
     return false;
   }
@@ -288,7 +322,7 @@ export class PlantMissileToe extends PlantFramework {
 
 
     // sub_f35e9c (0xf35e9c) case 11 (state 12): plays full 99-frame "plantfood" clip (3.30s)
-    const pfClipDur = cppGetMissileToeClipDuration(board, p, "plantfood", 99.0 / 30.0);
+    const pfClipDur = cppGetMissileToeClipDuration(board,p,"plantfood");
     p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDur, loop: false }];
     p.pfTimer = pfClipDur;
     // f361c0..f3620c safety timeout is clip duration plus float .1.
@@ -347,6 +381,10 @@ export class PlantMissileToe extends PlantFramework {
     // column zero allowed). The native launch queue keeps weak plant
     // and property-sheet references, so no extra alive-plant gate here.
     if(Array.isArray(board.pendingAmbushActions)&&typeof board._launchArtilleryStrike==="function"){
+      const action=p.actions?.[0],spec=action?.projSpec??p.projectileSpec;
+      // f36b8c records framework property reference and action data;
+      // an already queued rocket does not consult mutated tier state.
+      const launchPayload={props,action,spec};
       for(let k=0;k<chosenCells.length;k++){
         const selected=chosenCells[k];
         board.pendingAmbushActions.push({
@@ -354,7 +392,7 @@ export class PlantMissileToe extends PlantFramework {
           nativeDeadline:Math.fround(now+Math.fround(pfFireStep*(k+1))),
           fn:()=>{
             const dst=selected??{c:nativeIntRange(board,0,cols-1),r:nativeIntRange(board,0,rows-1)};
-            board._launchArtilleryStrike(p,lawnX+(gridToBoardX(dst.c)-200)*cellW/64,lawnY+(gridToBoardY(dst.r)-160)*cellH/76,dst.r,true);
+            board._launchArtilleryStrike(p,lawnX+(gridToBoardX(dst.c)-200)*cellW/64,lawnY+(gridToBoardY(dst.r)-160)*cellH/76,dst.r,true,launchPayload);
           },
         });
       }

@@ -23,9 +23,9 @@ try {
  q("#btnLevelMaker").click();
  q('[data-world="FutureStage"]').click();
  await wait(()=>maker().draft);result.textContent="progress: draft ready";
- q(\'[data-theme="future_jetpack"]\').click();
- change(\'[data-id="m-debut"]\',2);
- q(\'[data-support-limit="0"]\').click();
+ q('[data-theme="future_jetpack"]').click();
+ change('[data-id="m-debut"]',2);
+ q('[data-support-limit="0"]').click();
  if(maker().design.theme.id!=="future_jetpack"||maker().design.themeIntro!==2||maker().design.supports.length)throw Error("special controls did not reach designer");
  if(!document.querySelector(".obw-spec-table"))throw Error("special schedule missing");
  stage="special/landing"; result.textContent="progress: "+stage;
@@ -37,6 +37,7 @@ try {
  change('[data-id="m-land"]',5);
  const far=maker().plan[finale];
  if(!(near.power>far.power && near.count===far.count))throw Error("position did not affect threat independently of count");
+ stage="goal review"; result.textContent="progress: "+stage;
  q('[data-id="m-next"]').click();
  await wait(()=>maker().review);
  if(!document.querySelector('[data-id="m-name"]'))throw Error("final preview missing");
@@ -48,6 +49,7 @@ try {
  q('[data-id="m-build"]').click();
  await wait(()=>changes===1);
  if(state.meta.name!=="Smoke" || state.waves.length!==finale+1 || q("#saveFilename").value!=="Smoke_2.json")throw Error("wrong editor state or filename");
+ stage="give me ideas"; result.textContent="progress: "+stage;
  q('[data-tab="now"]').click();
  q('[data-id="go-dice"]').click();
  await wait(()=>document.querySelector('[data-apply-idea="0"]'));

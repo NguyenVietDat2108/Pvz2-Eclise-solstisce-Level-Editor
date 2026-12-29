@@ -870,9 +870,6 @@ export function installWaveManagerModule() {
         const swashId = hasZombieId("swashbuckler") ? "swashbuckler" : this._h3_pickZombieByCppClass("ZombieSwashbuckler");
         if (!swashId) return;
         this._getPam("zombie", swashId);
-        const swashSpec = this._h3_resolveZombieSpec(swashId);
-        const minLand = swashSpec ? Number(swashSpec.getProp("MinLandingColumn") ?? 5) : 5;
-        const maxLand = swashSpec ? Math.max(minLand, Number(swashSpec.getProp("MaxLandingColumn") ?? 5)) : 5;
 
         // RaidingPartyZombieSpawnerProps defaults (schema ctor): SwashbucklerCount 0, GroupSize 1, TimeBetweenGroups 1.0
         const cnt = Math.max(0, Math.round(Number(getField("SwashbucklerCount") ?? 0) || 0));
@@ -880,12 +877,9 @@ export function installWaveManagerModule() {
         const gSize = Math.max(1, Number(getField("GroupSize") ?? 1) || 1);
         const gGap = Math.max(0.25, Number(getField("TimeBetweenGroups") ?? 1.0));
         const hasSimCols = typeof actionRef.simColStart === "number" || typeof actionRef.simColEnd === "number";
-        const raidColLo = hasSimCols
-          ? clamp(Math.round(Number(actionRef.simColStart ?? 4)), 0, COLS - 1)
-          : clamp(Math.round(minLand >= 5 ? 4 : minLand), 0, COLS - 1);
-        const raidColHi = hasSimCols
-          ? clamp(Math.round(Number(actionRef.simColEnd ?? raidColLo)), raidColLo, COLS - 1)
-          : clamp(Math.round(maxLand), raidColLo, COLS - 1);
+        // simColStart / simColEnd: landing columns picked in the editor (not an engine field)
+        const raidColLo = clamp(Math.round(Number(actionRef.simColStart ?? 4)), 0, COLS - 1);
+        const raidColHi = clamp(Math.round(Number(actionRef.simColEnd ?? raidColLo)), raidColLo, COLS - 1);
         const simRowsRaid = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
@@ -898,15 +892,14 @@ export function installWaveManagerModule() {
           let pickRow = Math.floor(Math.random() * ROWS);
           if (simRowsRaid.length > 0) pickRow = simRowsRaid[i % simRowsRaid.length];
           else if (raidLanes.length > 0) pickRow = raidLanes.splice(Math.floor(Math.random() * raidLanes.length), 1)[0];
-          const pickCol = raidColLo + Math.floor(Math.random() * (raidColHi - raidColLo + 1));
-          const spawnFn = () => {
-            const jitter = hasSimCols ? 0.48 : (0.35 + Math.random() * 0.25);
-            const landX = LAWN_X + (clamp(pickCol, 0, COLS - 1) + jitter) * CELL_W;
-            const z = this.spawnZombie(swashId, pickRow, landX);
-            if (z && typeof this._initSwashbucklerSwingState === "function") {
-              this._initSwashbucklerSwingState(z, landX, 1 + (i % 2));
-            }
-          };
+          // sub_11e0328 (0x11e0328) spawns the zombie (sub_aae9f0), puts it off the lawn at x = 820 + in the target row and
+          // calls sub_628058 (0x628058) = slot 13 (position) + slot 49. So a raider is an ordinary street spawn:
+          // ZombieSwashbuckler::vfunc_49 (0xbd2300) picks the landing column and starts the one swing, vfunc_204
+          // (0xbd26e0) plays its sound. Only a column picked in the editor is passed on.
+          const swingOverrides = hasSimCols
+            ? { swingLandingX: LAWN_X + (raidColLo + Math.floor(Math.random() * (raidColHi - raidColLo + 1)) + 0.5) * CELL_W }
+            : null;
+          const spawnFn = () => this.spawnZombie(swashId, pickRow, null, false, swingOverrides);
           if (delay <= 0.02) spawnFn();
           else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
         }

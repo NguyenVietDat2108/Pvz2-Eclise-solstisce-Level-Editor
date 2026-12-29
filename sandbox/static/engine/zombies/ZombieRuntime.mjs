@@ -2768,7 +2768,9 @@ export function installZombieRuntime() {
         const minLand = Number(getProp("MinLandingColumn") ?? 4);
         const maxLand = Math.max(minLand, Number(getProp("MaxLandingColumn") ?? (isSwashbuckler ? 4 : 5)));
         const colPick = minLand + Math.floor(Math.random() * (maxLand - minLand + 1));
-        const landX = LAWN_X + clamp(colPick + 0.5, 0.5, COLS - 1.2) * CELL_W;
+        const landX = specOverrides && Number.isFinite(specOverrides.swingLandingX)
+          ? specOverrides.swingLandingX // Raiding Party column picked in the editor
+          : LAWN_X + clamp(colPick + 0.5, 0.5, COLS - 1.2) * CELL_W;
         const fallChance = Number(getProp("FallIntoDrinkChance") || 0);
         if (isSwashbuckler && !isRelicHunter) {
           // ZombieSwashbuckler::vfunc_204 (0xbd26e0): play Play_Swashbucklers_Swing on entering ZS_SB_Intro

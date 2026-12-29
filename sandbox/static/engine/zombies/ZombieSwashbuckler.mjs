@@ -394,8 +394,7 @@ export class ZombieSwashbuckler extends Zombie {
       }
       return true;
     }
-    this.enterDeathSequence("normal", board, false);
-    return true;
+    return super.executeDeath(damageInfo); // Zombie::vfunc_74 (0xc485ac)
   }
 
   // ZombieSwashbuckler::vfunc_78 @ 0xc0d430
@@ -489,7 +488,12 @@ export class ZombieSwashbuckler extends Zombie {
     return super.canBePlantTossed(tossKind);
   }
 
-  // ZombieSwashbuckler::vfunc_108 @ 0xbd3b60
+  // ZombieSwashbuckler::vfunc_108 @ 0xbd3b60: nothing while swinging, else the target of Zombie::vfunc_108 (0xc41910)
+  vfunc_108() {
+    return this.isSwingingOnRope() ? null : super.findEatTargetAhead();
+  }
+
+  // Yes / no form of slot 108 for the callers that only ask whether the zombie is eating
   hasEatTargetInFront() {
     // Returns false (0) while swinging on rope so the zombie cannot chew plants beneath the swing arc.
     if (this.isSwingingOnRope()) {

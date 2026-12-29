@@ -385,6 +385,7 @@ export class ZombieFutureProtector extends ZombieMech {
 
   // ZombieFutureProtector::vfunc_123 @ 0xb4779c
   enterStateWalk(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb4779c: calls Zombie::vfunc_123 (0xc50324), then if m_playedWalkSound (u8_478) == 0,
     // plays "Play_Zomb_Future_Protector_Walk_Start" (sub_a38d18 @ 0xa38d18) and latches u8_478 = 1.
     const b = board || this.m_board || null;
@@ -432,6 +433,7 @@ export class ZombieFutureProtector extends ZombieMech {
 
   // ZombieFutureProtector::vfunc_132 @ 0xb47a14
   enterStateDie(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb47a14: if m_stoppedWalkSound (u8_479) == 0, plays "Play_Zomb_Future_Protector_Walk_Stop" (sub_a38d18 @ 0xa38d18)
     // and latches u8_479 = 1, then calls Zombie::vfunc_132 (0xc51980).
     const b = board || this.m_board || null;
@@ -473,6 +475,7 @@ export class ZombieFutureProtector extends ZombieMech {
 
   // ZombieFutureProtector::vfunc_185 @ 0xb476f8
   onDeathCleanup(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb476f8: tail branch to sub_b46b80
     return this.cppDeactivateShield(board || this.m_board || null);
   }
@@ -501,6 +504,7 @@ export class ZombieFutureProtector extends ZombieMech {
 
   // ZombieFutureProtector::vfunc_207 @ 0xb47cc8
   enterStateProtectorActivatingShield(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board || null;
     this.cppPlayShieldClip(STATE_ACTIVATING_SHIELD);
     this.cppPlayShieldSound(b, this.cppResolveProtectorProps(b, zProps).SoundOnShieldActivate);
@@ -520,6 +524,7 @@ export class ZombieFutureProtector extends ZombieMech {
 
   // ZombieFutureProtector::vfunc_210 @ 0xb47ef0
   enterStateProtectorDeactivatingShield(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board || null;
     if (!this.cppIsDead()) this.cppPlayShieldClip(STATE_DEACTIVATING_SHIELD);
     this.cppPlayShieldSound(b, this.cppResolveProtectorProps(b, zProps).SoundOnShieldDeactivate);

@@ -198,6 +198,13 @@ export class ZombieHero extends Zombie {
     return spawnedCount;
   }
 
+  // ZombieHero::vfunc_29 (0xb631b0) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieHero::vfunc_29 @ 0xb631b0
   updateObject(dt = 0, board = null, _spdFactor = 1) {
     const b = board || this.m_board;
@@ -267,6 +274,7 @@ export class ZombieHero extends Zombie {
 
   // ZombieHero::vfunc_74 @ 0xb644e0
   executeDeath(board = null) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board;
     if (this.m_beamsOut) {
       this.cppPlayBeamEffect(b);

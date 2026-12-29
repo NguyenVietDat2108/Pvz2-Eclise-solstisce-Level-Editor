@@ -48,6 +48,13 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     this.m_pendingDamageStepCheck = false; // +0x494
   }
 
+  // ZombieCakeTank::vfunc_29 (0xb7afc0) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieCakeTank::vfunc_29 @ 0xb7afc0
   updateObject(dt, board) {
     // 0xb7afc0: when u8_494 (+0x494) != 0 and (i32_480 & ~1) != 6 (not Dying 6 or Destroy 7), scans CustomDamageSteps (+0x260)

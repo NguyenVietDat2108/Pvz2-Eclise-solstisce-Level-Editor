@@ -69,6 +69,7 @@ export class ZombieChickenFarmer extends Zombie {
 
   // ZombieChickenFarmer::vfunc_184 @ 0xae9b58
   onFatalDeath(board, dmgFlags = 0) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board;
     if (!this._farmerPropsInitialized) {
       this.setupFromProps(b);

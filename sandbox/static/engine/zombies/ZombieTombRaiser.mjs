@@ -226,6 +226,7 @@ export class ZombieTombRaiser extends Zombie {
 
   // ZombieTombRaiser::vfunc_185 @ 0xb24440
   onDeathCleanup(board, zProps) {
+    board = this.cppBoardArg(board);
     const b = resolveTombBoard(this, board);
     const props = resolveTombProps(this, b, zProps);
     if (this.m_animRig && typeof this.m_animRig.releaseAuthoritative === "function") {

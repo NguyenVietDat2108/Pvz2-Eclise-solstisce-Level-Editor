@@ -391,7 +391,12 @@ export class ZombieCamel extends Zombie {
     return "POPANIM_ZOMBIE_ZOMBIE_EGYPT";
   }
 
-  // ZombieCamel::vfunc_108 @ 0xb189a4
+  // ZombieCamel::vfunc_108 @ 0xb189a4: the target of Zombie::vfunc_108 (0xc41910), nothing for a follower that may not eat
+  vfunc_108() {
+    return this.hasEatTargetInFront() ? super.findEatTargetAhead() : null;
+  }
+
+  // Whether this segment may eat at all (the follower test of 0xb189a4)
   hasEatTargetInFront(boardArg = null, zPropsArg = null) {
     // When OnlyHeadZombieEats (+0x249) is set and m_isACamel (+0x44c) is active, only the train head (sub_b177c8 @ 0xb177c8) may target plants; else Zombie::vfunc_108 (0xc41910).
     const board = resolveBoard(this, boardArg);
@@ -457,6 +462,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_123 @ 0xb172cc
   enterStateWalk(boardArg = null, zPropsArg = null) {
+    boardArg = this.cppBoardArg(boardArg);
     // Enter ZS_Walk (Zombie::vfunc_123 @ 0xc50324) and sync walk frame to segment ahead + WalkCycleOffset (+0x240 = -10f, sub_10f5a74 @ 0x10f5a74 -> sub_c2fe94 @ 0xc2fe94).
     const board = resolveBoard(this, boardArg);
     const props = sub_b16eb4(this, board, zPropsArg);
@@ -667,6 +673,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_209 @ 0xb189f4
   enterStateCamelIdle(boardArg = null, zPropsArg = null) {
+    boardArg = this.cppBoardArg(boardArg);
     // Enter state 16 (ZS_C_CamelIdle, registered in sub_b15794 @ 0xb15794): play idle clip and sync phase to idle segment ahead + WalkCycleOffset (sub_10f5a74 -> sub_c30100 @ 0xc30100).
     const board = resolveBoard(this, boardArg);
     const props = sub_b16eb4(this, board, zPropsArg);
@@ -713,6 +720,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_212 @ 0xb18bd4
   enterStateSurprised(boardArg = null, zPropsArg = null) {
+    boardArg = this.cppBoardArg(boardArg);
     // Enter state 17 (ZS_C_Surprised, registered in sub_b15794 @ 0xb15794): play idle clip via rig slot 32 for SurprisedTime (+0x24c).
     const board = resolveBoard(this, boardArg);
     const props = sub_b16eb4(this, board, zPropsArg);

@@ -254,6 +254,7 @@ export class ZombieStiltWalker extends Zombie {
 
   // ZombieStiltWalker::vfunc_184 @ 0xbfcb90
   onFatalDeath(board = null) {
+    board = this.cppBoardArg(board);
     // 0xbfcb90..0xbfcbec: if rig +0x298 != 0 && sub_c3fd1c(this) <= 0.0f && m_hitpoints (+0x178) > 0.0f, enters state 16 (sub_c3d428(this, 16, 0))
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });

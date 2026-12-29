@@ -128,6 +128,7 @@ export class ZombieImpPorter extends Zombie {
 
   // ZombieImpPorter::vfunc_204 @ 0xba5ea8
   enterStatePitchTent(boardArg = null) {
+    boardArg = this.cppBoardArg(boardArg);
     const board = (boardArg && typeof boardArg === "object") ? boardArg : (this.m_board || null);
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });

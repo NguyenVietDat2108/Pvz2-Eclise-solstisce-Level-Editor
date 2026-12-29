@@ -378,6 +378,7 @@ export class ZombiePirateCannon extends Zombie {
 
   // ZombiePirateCannon::vfunc_197 @ 0xbc73f8
   enterStateDieForZombie(board = null) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board;
     // 0xbc73f8: if u8_468 == 0, AnimRig->vfunc_40(this) plays "die"; then sub_10b0608("Play_Zomb_Pirate_Imp_Mvmt_Cannon_Death", 0.0f)
     if (!this.m_outOfAmmoDeath) {

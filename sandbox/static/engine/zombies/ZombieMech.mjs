@@ -254,6 +254,7 @@ export class ZombieMech extends Zombie {
 
   // ZombieMech::vfunc_204 @ 0xb4d85c
   enterStateMechEMPeachStun(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb4d85c: plays "stun_start" -> "onStunStartEnd" (sub_11c9410 @ 0x11c9410, PopAnimRig::Play @ 0x9dbedc -> libSnowie sub_9d540 @ 0x9d540, rig state +0x24c = 6),
     // attaches Effect_PopAnim "POPANIM_EFFECTS_EMPEACH_DAMAGE" at offset (0.0f, 1.0f, 25.0f) (sub_ac4898 @ 0xac4898),
     // stores weak ptr at this + 1104, and plays ZombieMechProps::SoundOnDeactivate (+568) via sub_10b0608 (0x10b0608).
@@ -326,6 +327,7 @@ export class ZombieMech extends Zombie {
 
   // ZombieMech::vfunc_206 @ 0xb4dbe8
   exitStateMechEMPeachStun(board = null) {
+    board = this.cppBoardArg(board);
     // 0xb4dbe8: destroys m_stunDamageEffect at this + 1104 (sub_8aeb28 @ 0x8aeb28), resets weak ptr,
     // and plays ZombieMechProps::SoundOnActivate (+592) via sub_10b0608 (0x10b0608).
     const b = board || this.m_board || null;

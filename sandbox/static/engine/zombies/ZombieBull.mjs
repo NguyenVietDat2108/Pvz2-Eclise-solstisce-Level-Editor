@@ -80,6 +80,26 @@ export class ZombieBull extends Zombie {
     return true;
   }
 
+  // ZombieBull::vfunc_29 (0xae30a8) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0)
+  // and the damage band. updateObject below is the (board, dt, ...) call the old runtime makes once per frame.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    this.cppSyncBullDamageState(this.cppResolveBullProps(this.m_board));
+    return false;
+  }
+
+  // Damage band of ZombieBull::vfunc_29 (0xae30a8)
+  cppSyncBullDamageState(props) {
+    const maxHpInt = Math.max(3, Math.trunc(Number(this.maxHp ?? props.Hitpoints ?? 1300)));
+    const thirdInt = Math.max(1, Math.trunc(maxHpInt / 3));
+    const curHpInt = Math.max(0, Math.trunc(Number(this.hp ?? maxHpInt)));
+    const bandQuot = Math.trunc(curHpInt / thirdInt);
+    const nextDamageState = Math.max(0, Math.min(2, 2 - bandQuot));
+    if (nextDamageState !== this.m_damageState) {
+      this.cppApplyBullDamageLayers(nextDamageState);
+    }
+  }
+
   // ZombieBull::vfunc_29 @ 0xae30a8
   updateObject(board = null, _dt = 1 / 60, _spdFactor = 1.0, zProps = null) {
     // 0xae30a8: computes 3-band damage stage clamp(2 - int(hp) / int(maxHp / 3), 0, 2) -> sub_ae31fc (0xae31fc),
@@ -94,14 +114,7 @@ export class ZombieBull extends Zombie {
       this.onSpawned(b, props);
     }
 
-    const maxHpInt = Math.max(3, Math.trunc(Number(this.maxHp ?? props.Hitpoints ?? 1300)));
-    const thirdInt = Math.max(1, Math.trunc(maxHpInt / 3));
-    const curHpInt = Math.max(0, Math.trunc(Number(this.hp ?? maxHpInt)));
-    const bandQuot = Math.trunc(curHpInt / thirdInt);
-    const nextDamageState = Math.max(0, Math.min(2, 2 - bandQuot));
-    if (nextDamageState !== this.m_damageState) {
-      this.cppApplyBullDamageLayers(nextDamageState);
-    }
+    this.cppSyncBullDamageState(props);
 
     if (this.shrunk && !this._bullShrunkHandled) {
       this._bullShrunkHandled = true;
@@ -172,6 +185,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_123 @ 0xae385c
   enterStateWalk(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xae385c: queries walk speed via Zombie::vfunc_118, configures rig walk rate (sub_8ddaa4 @ 0x8ddaa4),
     // and delegates to Zombie::vfunc_123 (0xc50324) playing "bull walk" (ZombieAnimRig_Bull::vfunc_59 @ 0xae6370 with u8_298 == 0).
     const props = this.cppResolveBullProps(board, zProps);
@@ -288,6 +302,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_197 @ 0xae3a64
   enterStateDieForZombie(board = null) {
+    board = this.cppBoardArg(board);
     // 0xae3a64: plays "Play_Zomb_WildWest_Bull_Death" (sub_10b0608 @ 0x10b0608) and delegates to Zombie::vfunc_197 (0xc51a40).
     const b = board || this.m_board || null;
     if (!this._playedBullDeathSfx && b && typeof b._playSfx === "function") {
@@ -320,6 +335,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_205 @ 0xae3b20
   enterStateEntering(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xae3b20: enables ground-track motion (sub_c51f94 @ 0xc51f94), plays "bull walk" with "onWalkAnimContinued"
     // at BullEnterSpeed (+0x24c = 0.3, sub_8ddaa4 @ 0x8ddaa4), and plays "Play_Zomb_WildWest_Bull_Snort".
     const b = board || this.m_board || null;
@@ -363,6 +379,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_208 @ 0xae3e48
   enterStatePawing(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xae3e48: plays one-shot "bull stamp" (100 frames @ 24 fps = 4.167s, sub_ae4054 @ 0xae4054) with callback
     // "onPawingAnimDone", and plays both "Play_Zomb_WildWest_Bull_Snort" and "Play_Zomb_WildWest_Bull_FS_Scuff".
     const b = board || this.m_board || null;
@@ -425,6 +442,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_211 @ 0xae42a0
   enterStatePreRun(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xae42a0: enables ground-track root motion (sub_c4c7b8 @ 0xc4c7b8), plays one-shot "bull run lead in"
     // (13 frames @ 24 fps = 0.542s, sub_ae4418 @ 0xae4418) with callback "onPreRunAnimDone" at BullRunSpeed (+0x244 = 1.0).
     const props = this.cppResolveBullProps(board, zProps);
@@ -448,6 +466,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_214 @ 0xae4660
   enterStateRunning(board = null, zProps = null) {
+    board = this.cppBoardArg(board);
     // 0xae4660: enables ground-track root motion (sub_c4c7b8 @ 0xc4c7b8), sets ZombieAnimRig_Bull::m_running (+0x298 = 1)
     // to select "bull run" (27 frames @ 24 fps) at BullRunSpeed (+0x244 = 1.0), and clears condition 6 (sub_c3ec44 @ 0xc3ec44).
     const props = this.cppResolveBullProps(board, zProps);
@@ -522,6 +541,7 @@ export class ZombieBull extends Zombie {
 
   // ZombieBull::vfunc_217 @ 0xae4b7c
   enterStateRearing(board = null, zProps = null, riderId = "west_bullrider") {
+    board = this.cppBoardArg(board);
     // 0xae4b7c: enables root-motion flag (sub_c4c7b8 @ 0xc4c7b8), plays one-shot "bull jump back" (115 frames @ 24 fps = 4.792s,
     // sub_ae4d60 @ 0xae4d60) with callback "onRearingAnimDone", and plays "Play_Zomb_WildWest_Imp_VO_Giggle".
     const b = board || this.m_board || null;

@@ -290,6 +290,7 @@ export class ZombiePharaoh extends Zombie {
 
   // ZombiePharaoh::vfunc_186 @ 0xb1ef20
   getArmorImpactSound(board, damageSource = null, armor = null, opts = null) {
+    board = this.cppBoardArg(board);
     // Skips Play_Zomb_Egypt_Pharaoh_Impact_Hit when attacker isKindOf(Zombie) (sub_c36fe4 @ 0xc36fe4);
     // otherwise plays Play_Zomb_Egypt_Pharaoh_Impact_Hit (sub_10b0608 @ 0x10b0608, i32_68 |= 2) and syncs
     // m_helmDamageIndex (+0x448, Zombie::vfunc_53 @ 0xc41108) into ZombieAnimRig_Sarcophagus (+0x29c, sub_d24ccc @ 0xd24ccc).
@@ -318,6 +319,7 @@ export class ZombiePharaoh extends Zombie {
 
   // ZombiePharaoh::vfunc_187 @ 0xb1f040
   spawnDroppedArmorParticle(board, _armor = null, opts = null) {
+    board = this.cppBoardArg(board);
     // Enters state 16 via sub_c3d428(this, 16, 0), plays Play_Zomb_Egypt_Pharaoh_Impact_Break (sub_10b0608 @ 0x10b0608), and returns 0.
     const activeBoard = board || this.m_board || null;
     if (canEnterBustingOutState(this, activeBoard)) {
@@ -332,6 +334,7 @@ export class ZombiePharaoh extends Zombie {
 
   // ZombiePharaoh::vfunc_204 @ 0xb1f114
   enterStateBreakSarcophagus(board) {
+    board = this.cppBoardArg(board);
     // State 16 (ZS_Pharaoh_BustingOut, sub_b1e588 @ 0xb1e588):
     // Plays Play_CamelPanel_Break (sub_10b0608 @ 0x10b0608), spawns Effect_PopAnim (0x1230edc, sub_aa1efc @ 0xaa1efc)
     // playing "break_power" (sub_123251c @ 0x123251c, sub_1232824 @ 0x1232824) with "onBustingOutAnimDone"

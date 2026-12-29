@@ -485,6 +485,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
 
   // ZombieZombossMech_Eighties::vfunc_244 @ 0xb3bc38
   enterStateZombossStageChange(board) {
+    board = this.cppBoardArg(board);
     // 0xb3bc38..0xb3bcf0: runs base stage-change setup (0xb3bcf0) then plays "Play_Zomb_Eighties_Zomboss_Stun_Start" via sub_10b0608 (0x10b0608)
     const { board: b } = this.cppResolveEightiesContext(board);
     if (this.allowZombossLaneSwitch()) {
@@ -511,6 +512,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
 
   // ZombieZombossMech_Eighties::vfunc_246 @ 0xb3c2f8
   exitStateZombossStageChange(board) {
+    board = this.cppBoardArg(board);
     // 0xb3c2f8..0xb3c3b4: plays "Play_Zomb_Eighties_Zomboss_Stun_End" via sub_10b0608 (0x10b0608)
     const { board: b } = this.cppResolveEightiesContext(board);
     if (b && typeof b._playSfx === "function") {
@@ -521,6 +523,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
 
   // ZombieZombossMech_Eighties::vfunc_247 @ 0xb3c3b4
   enterStateZombossDeath(board) {
+    board = this.cppBoardArg(board);
     // 0xb3c3b4..0xb3c524: base death setup (0xb3c524) + AudioMgr "Play_Eighties_Genre_Transition_None" (sub_a38d18 @ 0xa38d18) + board minion/speaker cleanup (sub_b5e3e0 / sub_86f180)
     const { board: b } = this.cppResolveEightiesContext(board);
     this.clearZombossTrackedProjectiles();

@@ -30,7 +30,7 @@ import { destroyGridItemWithEffects, placeSurfboard, shatterSurfboardAt, surfboa
 import { applyNativeRomanNet, isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
-import { cppBeginBleedingOut, cppBeginDieClip, cppBeginPlantify, cppStepBleedingOut } from "./ZombieCppDeathBridge.mjs";
+import { cppBeginBleedingOut, cppBeginDieClip, cppBeginPlantify, cppLeaveBoard, cppStepBleedingOut } from "./ZombieCppDeathBridge.mjs";
 
 // ZombieDarkKing::vfunc_51 @ 0xafae10 / vfunc_52 @ 0xafaaf4: the peasant to knight is a ValidKnightTargets zombie of
 // either side, in the KnightingAreaX x KnightingAreaY cells ending at the king's cell, that is not sunbeaned (condition
@@ -813,7 +813,7 @@ export function stepZombies(sim, dt, ch, caches) {
         }
         if (z._cppAnim && !/die|death/i.test(String(z._cppAnim.clip)) && typeof z.cppStopAnim === "function") z.cppStopAnim();
       }
-      sim._dropZombieLootAndScoreOnce(z);
+      sim._dropZombieLootAndScoreOnce(z, true);
       const deathRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
       const deathVisRow = typeof z.visualRow === "number" ? z.visualRow : deathRow;
       const deathY = LAWN_Y + (deathVisRow + ZOMBIE_CELL_Y) * CELL_H - ((!z.swingState && !z.parachutePhase && Number(z.zHeightBoard || 0) > 0) ? (Number(z.zHeightBoard) * (CELL_H / 76.0)) : 0);
@@ -832,7 +832,7 @@ export function stepZombies(sim, dt, ch, caches) {
           z.headDropped = true;
           spawnPartDropGuaranteed(sim, z, "head");
         }
-        sim.zombies.splice(i, 1);
+        cppLeaveBoard(z); sim.zombies.splice(i, 1);
         continue;
       }
       if (z._chompedKill || z._instantFatalKill || z._vaporizeImmediate) {
@@ -850,7 +850,7 @@ export function stepZombies(sim, dt, ch, caches) {
             spawnPartDropGuaranteed(sim, z, "armor");
           }
         }
-        sim.zombies.splice(i, 1);
+        cppLeaveBoard(z); sim.zombies.splice(i, 1);
         continue;
       }
 
@@ -942,7 +942,7 @@ export function stepZombies(sim, dt, ch, caches) {
           rigSpZ.transferEntityRigState(z, dzSporeEntry);
         }
         sim.dyingZombies.push(dzSporeEntry);
-        sim.zombies.splice(i, 1);
+        cppLeaveBoard(z); sim.zombies.splice(i, 1);
         continue;
       }
 
@@ -987,7 +987,7 @@ export function stepZombies(sim, dt, ch, caches) {
           z.enterStateElectrocute(z.m_cppState || 1, sim);
         }
         if (!(z.isBug && z._bugOnlyKill && z._bugPendingRiderId && !z._suppressDeathSpawns && !z._sporeShrinkSpec)) {
-          sim.zombies.splice(i, 1);
+          cppLeaveBoard(z); sim.zombies.splice(i, 1);
           continue;
         }
         z.zapDeath = false;
@@ -1021,7 +1021,7 @@ export function stepZombies(sim, dt, ch, caches) {
           z.enterStateAsh(z.m_cppState || 1, null, walkRightZ, deathY, ashScale);
         }
         if (!(z.isBug && z._bugOnlyKill && z._bugPendingRiderId && !z._suppressDeathSpawns && !z._sporeShrinkSpec)) {
-          sim.zombies.splice(i, 1);
+          cppLeaveBoard(z); sim.zombies.splice(i, 1);
           continue;
         }
         z.ashDeath = false;
@@ -1154,7 +1154,7 @@ export function stepZombies(sim, dt, ch, caches) {
               z.x += (z.walkingRight ? 1 : -1) * bleedPxPerSec * dt;
             }
             if ((!z.flying && sim._checkZombieWaterDropDrown(z)) || (!z.walkingRight && z.x <= loseScreenX - 64)) {
-              sim.zombies.splice(i, 1);
+              cppLeaveBoard(z); sim.zombies.splice(i, 1);
               continue;
             }
           }
@@ -1283,7 +1283,7 @@ export function stepZombies(sim, dt, ch, caches) {
       if (z._camelTrain) z._camelDyingCopy = dzEntry;
       if(dzEntry._rigNativeWorkArea)advanceNativeRigSamples(sim,dzEntry,pam,dieKey,dieCarryover,dzEntry);
       sim.dyingZombies.push(dzEntry);
-      sim.zombies.splice(i, 1);
+      cppLeaveBoard(z); sim.zombies.splice(i, 1);
       continue;
     }
 
@@ -1920,7 +1920,7 @@ export function stepZombies(sim, dt, ch, caches) {
       if (z.hp > 0 && checkZombieHouseLine(z, zProps, i)) break;
       continue;
     }
-    if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
+    if (!cppOn && z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
       // ZombieGargantuarMech::vfunc_29 (0xb4b444), sub_b11514 (0xb11514) & ZombieGargantuarMech::vfunc_124 (0xb4c534): drive EyeLaserTracker and state 18/19 machine
       if (z.cppStepDefaultGargMech(dt, spdFactor, sim)) continue;
     }

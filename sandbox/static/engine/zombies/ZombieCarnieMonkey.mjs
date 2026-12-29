@@ -41,6 +41,7 @@ export class ZombieCarnieMonkey extends ZombieChicken {
 
   // ZombieCarnieMonkey::vfunc_135 @ 0xbf558c
   enterStateElectrocute(board) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board || null;
     // Calls vfunc_172 (0xbf4dc0) to play monkey_shock on own ZombieAnimRig_Monkey, then sub_c420d0(this, 1) (0xc420d0)
     this.playElectrocuteEffect(b);
@@ -50,8 +51,8 @@ export class ZombieCarnieMonkey extends ZombieChicken {
     // ZombiePropertySheet +0x210 SoundOnElectrocute; fallback "Play_LightningReed_Electrocute_PF" via sub_10b0608 (0x10b0608)
     const props = resolveMonkeyProps(this, b);
     const shockSfx = String(props.SoundOnElectrocute || "Play_LightningReed_Electrocute_PF");
-    if (b && typeof b._playSfx === "function" && shockSfx && !this._monkeyElectrocuteSfxPlayed) {
-      this._monkeyElectrocuteSfxPlayed = true;
+    if (!this._playedDeathSfx && !this._cppDeathSfx && b && typeof b._playSfx === "function") { // once per death
+      this._cppDeathSfx = shockSfx;
       b._playSfx(shockSfx);
     }
     return 0;
@@ -64,12 +65,13 @@ export class ZombieCarnieMonkey extends ZombieChicken {
 
   // ZombieCarnieMonkey::vfunc_138 @ 0xbf5854
   enterStateAsh(board) {
+    board = this.cppBoardArg(board);
     const b = board || this.m_board || null;
     // ZombiePropertySheet +0x1f8 SoundOnAsh: only plays via sub_10b0608 (0x10b0608) when non-empty
     const props = resolveMonkeyProps(this, b);
     const ashSfx = String(props.SoundOnAsh || "");
-    if (b && typeof b._playSfx === "function" && ashSfx && !this._monkeyAshSfxPlayed) {
-      this._monkeyAshSfxPlayed = true;
+    if (b && typeof b._playSfx === "function" && ashSfx && !this._playedDeathSfx && !this._cppDeathSfx) { // once per death
+      this._cppDeathSfx = ashSfx;
       b._playSfx(ashSfx);
     }
     // Calls vfunc_173 (0xbf51a8) to play monkey_burn on own ZombieAnimRig_Monkey, then sub_c420d0(this, 1) (0xc420d0)
@@ -91,8 +93,9 @@ export class ZombieCarnieMonkey extends ZombieChicken {
     const b = board || this.m_board || null;
     this.zapDeath = true;
     this.ashDeath = false;
+    const started = this._monkeyDeathClip === "monkey_shock"; // the die clip selection enters the state again
     this._monkeyDeathClip = "monkey_shock";
-    if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof this.cppPlayAnim === "function") {
+    if (!started && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof this.cppPlayAnim === "function") {
       this.cppPlayAnim("monkey_shock", "once", function onAnimationDone() {
         this._monkeyAnimDone = true;
         if (b && Array.isArray(b.zombies)) {
@@ -110,8 +113,9 @@ export class ZombieCarnieMonkey extends ZombieChicken {
     const b = board || this.m_board || null;
     this.ashDeath = true;
     this.zapDeath = false;
+    const started = this._monkeyDeathClip === "monkey_burn"; // the die clip selection enters the state again
     this._monkeyDeathClip = "monkey_burn";
-    if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof this.cppPlayAnim === "function") {
+    if (!started && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof this.cppPlayAnim === "function") {
       this.cppPlayAnim("monkey_burn", "once", function onAnimationDone() {
         this._monkeyAnimDone = true;
         if (b && Array.isArray(b.zombies)) {
@@ -125,6 +129,7 @@ export class ZombieCarnieMonkey extends ZombieChicken {
 
   // ZombieCarnieMonkey::vfunc_185 @ 0xbf4c20
   onDeathCleanup(board) {
+    board = this.cppBoardArg(board);
     // Overrides ZombieChicken::vfunc_185 (0xae7994) without calling vfunc_204 (0xae79e8, no feather_burst / Play_Bird_Explo).
     // sub_bf4cac (0xbf4cac -> sub_db51a0 @ 0xdb51a0) resolves ZombieCarnieMonkeyProps:
     // +0x254 PercentageChanceToDropCoin (50 in ZombieCarnieMonkeyDefault), +0x258 CoinType ("SilverCoin" -> coin_silver via sub_894668 @ 0x894668).

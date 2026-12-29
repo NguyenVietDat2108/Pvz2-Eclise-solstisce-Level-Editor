@@ -94,6 +94,13 @@ export class ZombieIceAgeDodo extends Zombie {
     return rect;
   }
 
+  // ZombieIceAgeDodo::vfunc_29 (0xb88c18) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0), then
+  // the class part below.
+  vfunc_29(dt) {
+    super.updateEntity(dt);
+    return this.updateObject(dt);
+  }
+
   // ZombieIceAgeDodo::vfunc_29 @ 0xb88c18
   updateObject(dt) {
     const b = this.m_board;

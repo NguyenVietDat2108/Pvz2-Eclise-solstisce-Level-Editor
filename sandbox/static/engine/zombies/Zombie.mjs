@@ -662,6 +662,12 @@ export class Zombie extends BoardEntity {
     return callCoreSlot(this, slot, ...args);
   }
 
+  // The state and death slots pass a state number or a DamageInfo, the old runtime passes the board. Methods that take
+  // the board first call this: anything that is not a board becomes m_board, a missing argument stays missing.
+  cppBoardArg(arg) {
+    return arg == null || Array.isArray(arg.zombies) ? arg : this.m_board;
+  }
+
   // TimeMgr m_curTime: the board's simulation clock (not scaled by chill, like the engine timers)
   cppTime() {
     const b = this.m_board;
@@ -965,11 +971,15 @@ export class Zombie extends BoardEntity {
     }
     const sdt = dt * spdFactor;
     this._cppStepDt = sdt;
+    this._cppBoardDt = dt; // TimeMgr m_deltaTime (+0x28)
     // Zombie::vfunc_29 advances the state clock by m_stateMachineTimeScale * deltaTime itself
     this.cppCall(ZOMBIE_SLOT.updateEntity, sdt);
     this.cppAdvanceAnim(sdt);
     const e = stateTableForChain(this.cppChain()).get(this.cppState());
+    // the old runtime bites in the same frame unless the core owns it; the core's bite would then come on top
+    this._cppOldRuntimeBites = !this.cppOwnsFrame();
     if (e && e.update != null) this.cppCall(e.update);
+    this._cppOldRuntimeBites = false;
     return this.cppOwnsFrame();
   }
 
@@ -1460,7 +1470,7 @@ export class Zombie extends BoardEntity {
       const bus = board?.eventBus;
       if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35744, this);
       this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x10;
-      if (board && typeof board._dropZombieLootAndScoreOnce === "function") board._dropZombieLootAndScoreOnce(this);
+      if (board && typeof board._dropZombieLootAndScoreOnce === "function") board._dropZombieLootAndScoreOnce(this, true);
     }
     const tracker = zombieConditions(board, this);
     if (tracker) for (const id of [53, 54, 55]) tracker.remove(id);
@@ -1824,6 +1834,7 @@ export class Zombie extends BoardEntity {
   // sound (vfunc_203) and schedules the next one a second later. The sandbox applies the damage through the board's
   // eat-damage call with the step length the core was last stepped with.
   cppApplyEatTick(target) {
+    if (this._cppOldRuntimeBites) return;
     const board = this.m_board;
     const dt = Number(this._cppStepDt) || 0;
     if (board && target && dt > 0 && typeof board._damagePlantFromEat === "function") {

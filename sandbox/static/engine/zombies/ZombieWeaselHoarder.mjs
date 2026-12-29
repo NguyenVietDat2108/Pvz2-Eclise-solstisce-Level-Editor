@@ -32,6 +32,7 @@ export class ZombieWeaselHoarder extends ZombieChickenFarmer {
 
   // ZombieWeaselHoarder::vfunc_185 @ 0xaeacf4
   onDeathCleanup(board) {
+    board = this.cppBoardArg(board);
     // If weasel_attack started (u8_449 != 0) but use_action had not fired yet (u8_448 == 0), flushZombieChickenFarmer::vfunc_204 (0xae9ed8)
     const b = board || this.m_board;
     if (this.m_startedWeaselAttack && !this.m_releasedCritters && !this.ashDeath && !this.zapDeath) {

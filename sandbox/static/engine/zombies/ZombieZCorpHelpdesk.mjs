@@ -228,6 +228,7 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
 
   // ZombieZCorpHelpdesk::vfunc_185 @ 0xbed2f0
   onDeathCleanup(board = null) {
+    board = this.cppBoardArg(board);
     // C++ slot 185 (0xbed2f0): if dying while in State 24 (ZS_HELPDESK_BecomeEnraged, sub_c3e43c(this, 24))
     // before the laptop projectile has left his hands, trigger sub_beceb4 (0xbeceb4) laptop explosion!
     const b = board || this.m_board || null;
@@ -251,6 +252,7 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
 
   // ZombieZCorpHelpdesk::vfunc_230 @ 0xbed4bc
   enterStateHelpdeskBecomeEnraged(board = null) {
+    board = this.cppBoardArg(board);
     // C++ slot 230 (0xbed4bc) -> sub_bed628 (0xbed628):
     // sets rig->u8_299 = 0 (m_hasLaptop = false), plays "THROW" with callback "onDiscardLaptopComplete",
     // and sets sub_9db8d0(rig, "zombie_laptop_dmg2", 1) until frame 30 use_action.

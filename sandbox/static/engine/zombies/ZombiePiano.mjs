@@ -129,6 +129,12 @@ export class ZombiePiano extends Zombie {
     return graphics;
   }
 
+  // ZombiePiano::vfunc_29 (0xaed1a0) as Zombie.cppStep dispatches it, with the time step only. It runs Zombie::vfunc_29 (0xc3d7a0);
+  // the class part below is already run once per frame by the old runtime, on both engines.
+  vfunc_29(dt) {
+    return super.updateEntity(dt);
+  }
+
   // ZombiePiano::vfunc_29 @ 0xaed1a0
   updateObject(board = null, dt = 1 / 60, spdFactor = 1.0, zProps = null) {
     // 0xaed1a0: runs Zombie::vfunc_29 (0xc3d7a0) and advances secondary piano PopAnimRig via sub_70ca04 (0x70ca04).
@@ -177,6 +183,7 @@ export class ZombiePiano extends Zombie {
 
   // ZombiePiano::vfunc_71 @ 0xaed1c8
   onConditionApplied(board = null, condEnumVal = -1, _dur = 0) {
+    if (typeof board === "number") [board, condEnumVal] = [this.m_board, board]; // slot 71 passes the id first
     // 0xaed1c8: cond 13 (warpingin) or 41 (warpingout) -> sub_70cb04 (0x70cb04) hides piano sub-rig;
     // cond 43 (shrinking) -> plays shrunk pianist audio via AudioMgr (sub_a38d18 @ 0xa38d18).
     const c = Number(condEnumVal);
@@ -196,6 +203,7 @@ export class ZombiePiano extends Zombie {
 
   // ZombiePiano::vfunc_72 @ 0xaed2b4
   onConditionRemoved(_board = null, condEnumVal = -1) {
+    if (typeof _board === "number") condEnumVal = _board; // slot 72 passes the id first
     // 0xaed2b4: cond 41 (warpingout) or 13 (warpingin) -> sub_70cbd4 (0x70cbd4) restores piano sub-rig visibility.
     const c = Number(condEnumVal);
     if (c === 13 || c === 41) {
@@ -311,6 +319,7 @@ export class ZombiePiano extends Zombie {
 
   // ZombiePiano::vfunc_185 @ 0xaedc10
   onDeathCleanup(board = null) {
+    board = this.cppBoardArg(board);
     // 0xaedc10: if u8_448 == 0, triggers pianist death vocal via AudioMgr (sub_a38d18 @ 0xa38d18).
     const b = board || this.m_board || null;
     if (this._pianoWalking) {
@@ -334,6 +343,7 @@ export class ZombiePiano extends Zombie {
 
   // Patched slot 197 replacing Zombie::vfunc_197 @ 0xc51a40 via libSnowie sub_c2d14 @ 0xc2d14 -> libSnowie sub_c2dec @ 0xc2dec
   enterStateDieForZombie(board = null) {
+    board = this.cppBoardArg(board);
     // Replaced in libSnowie.so by vtable patch libSnowie sub_c2dec @ 0xc2dec (installed via libSnowie sub_c2d14 @ 0xc2d14 on ZombiePiano slot 197,
     // paired with ZombiePianoProps patches 0xdb6454 -> libSnowie sub_c30e8 @ 0xc30e8 and 0xdb64f0 -> libSnowie sub_c30ec @ 0xc30ec):
     // 1) If u8_449 (+0x449, set by libSnowie sub_8018c @ 0x8018c when registering DanceZombies) != 0, iterates ZombiePianoProps::DanceZombies

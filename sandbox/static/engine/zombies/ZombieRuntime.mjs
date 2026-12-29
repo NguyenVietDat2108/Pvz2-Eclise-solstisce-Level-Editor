@@ -19,6 +19,7 @@ import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 import { resolveZombieCondition, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
+import { cppLeaveBoard } from "./ZombieCppDeathBridge.mjs";
 import { DamageFlags, DamageInfo, damageFlagNames, parseDamageFlags } from "../core/CombatTypes.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
 
@@ -5200,7 +5201,7 @@ export function installZombieRuntime() {
           z._noBleedOnDeath = true;
           z.bleedingOut = false;
           z.bleedTimer = 0;
-          this._dropZombieLootAndScoreOnce(z);
+          this._dropZombieLootAndScoreOnce(z, true);
           const noLimbs = Boolean(z.isStandaloneBarrel || z.isBarrelAir || z.isHamsterBall || z.isCannon);
           if (!z.skipHeadDropState && !z.headDropped && !z.keepHeadOnDie && !z.isGarg && !noLimbs) {
             z.headDropped = true;
@@ -5208,6 +5209,7 @@ export function installZombieRuntime() {
           }
           if ((!this.projectiles || this.projectiles.length === 0) && !(opts && opts.deferSplice)) {
             const zIdx = this.zombies.indexOf(z);
+            cppLeaveBoard(z);
             if (zIdx !== -1) this.zombies.splice(zIdx, 1);
           }
         }
@@ -5548,12 +5550,13 @@ export function installZombieRuntime() {
         Boolean(a.zombieIds?.length && a.zombieIds.every(id => invisibleType(id))));
     },
 
-    _dropZombieLootAndScoreOnce(z) {
+    _dropZombieLootAndScoreOnce(z, staysToDie = false) {
       if (!z || z.lootDropped) return;
       z.lootDropped = true;
       rememberLastZombie(this, z);
       // C++ class cores (?engine=cpp): Zombie::vfunc_12 (removal) of the class, e.g. ZombieDarkWizard turns its sheep back
-      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) z.cppCall?.(ZOMBIE_SLOT.onRemovedFromBoard);
+      // A zombie that still bleeds out and plays its death clip leaves the board later (stepZombies)
+      if (!staysToDie) cppLeaveBoard(z);
       const idx = this._h3_ensureZombieEngineIndex();
       const ch = (this.state && this.state.challenges) || {};
       const zRowSafe = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);

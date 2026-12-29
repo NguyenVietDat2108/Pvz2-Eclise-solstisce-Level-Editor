@@ -235,9 +235,32 @@ const isScriptBody = (z) => {
   const p=propsOf(z), a=p.ArtCenter||{};
   return p.CanTriggerZombieWin===false && (p.CanSurrender===true || num(a.x)>=5000 || num(a.y)>=5000);
 };
+/** A module with a placeholder pool and negative points is common in authored mod stages.
+ * Follow the same spend recurrence and flag multiplier as the native-derived wave manager.
+ * A positive affordable budget is only a possible spawn, not a known count or formation. */
+export function escalationPossible(state, idx) {
+  const wc=state?.waveConfig||{}, e=wc.escalation||{}, pool=e.zombiePool||[];
+  const possible=new Set();
+  if(!e.enabled||!pool.length)return possible;
+  const per=Math.max(0,Math.trunc(num(e.wavesPerFlag,1))), total=per*Math.max(0,Math.trunc(num(e.flagCount,1)));
+  const manual=state.waves?.length||0, configured=Math.trunc(num(wc.waveCount));
+  const size=Math.max(total,manual&&configured>0?Math.min(manual,configured):manual);
+  const candidates=pool.map(id=>idx?.zombies.get(low(rtid(id).alias)));
+  const fees=candidates.map(z=>z?Math.max(1,num(z.wavePointCost,num(propsOf(z).WavePointCost,100))):1);
+  const min=Math.min(...fees);
+  let points=Math.trunc(num(e.startingPoints,600));
+  for(let i=0;i<total;i++){
+    const flag=i===size-1||(per>0&&i%per===per-1)||(wc.fields?.AdditionalFlagWaves||[]).some(v=>Number(v)===i);
+    const budget=flag?Math.trunc(points*2.5):points;
+    if(budget>=min)possible.add(i);
+    points=Math.min(Math.trunc(num(e.maxPoints,9000)),points+Math.trunc(num(e.pointIncrement,10)));
+  }
+  return possible;
+}
 /** Fixed-count authored arrivals, retaining aliases (goal counters use TypeName, custom
  * actors sharing one TypeName may have different prices). Uncertain actions are reported. */
 export function waveGroups(state, idx, tools = {}) {
+  const escalation=escalationPossible(state,idx);
   return ((state && state.waves) || []).map((wave, wi) => {
     const by = new Map(), omitted = new Set();
     const add = (id,count,place,depth) => {
@@ -280,7 +303,7 @@ export function waveGroups(state, idx, tools = {}) {
       }
       if (f.DynamicZombies != null) omitted.add(cls+" dynamic");
     }
-    if(state.waveConfig?.escalation?.enabled)omitted.add("escalation");
+    if(escalation.has(wi))omitted.add("escalation");
     return {wave:wi,...groupCost([...by.values()]),omitted:[...omitted]};
   });
 }

@@ -2,6 +2,7 @@
 import { KIND, KINDS, KIND_BY_CLASS, FLAT, FLAT_FLAG, draftToFields, fieldsToDraft } from "./kinds.js";
 
 import { records } from "../custom_defs.mjs";
+import { escalationPossible } from "./pricing.mjs";
 export const low = (v) => String(v ?? "").trim().toLowerCase();
 export const rtidAlias = (v) => {
   const m = /^RTID\(([^@)]*)@?([^)]*)\)$/.exec(String(v ?? "").trim());
@@ -177,8 +178,7 @@ export function levelStats(state, catalog, idx = makeIndex(state, catalog)) {
     }
   }
   for (const g of (state && state.lawn && state.lawn.gridItems) || []) if (g && g.id) addG(grid, g.id, 1);
-  const esc = state && state.waveConfig && state.waveConfig.escalation;
-  if (esc && esc.enabled) loose.add("escalation");
+  if (escalationPossible(state,idx).size) loose.add("escalation");
   const total = waves.reduce((n, w) => n + w.count, 0);
   return { byType, waves, total, maxWave: Math.max(0, ...waves.map((w) => w.count)), grid, gridSpawned, loose, idx };
 }

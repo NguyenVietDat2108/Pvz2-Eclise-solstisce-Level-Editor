@@ -1,3 +1,5 @@
+import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
+import {adoptNativeRigPlayback,clearNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 /**
  * Zombie.mjs
  * Pure ES6 base class of libPVZ2.so Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject.
@@ -730,13 +732,20 @@ export class Zombie extends BoardEntity {
     clip = snowieClipName(this,clip);
     // A native rig transition supersedes a script-started clip.
     this._snowiePamPlayback = null;
+    clearNativeRigSamples(this);
     const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : null;
     if (rig) rig.playAnim(clip, mode, 0, true, true);
-    this._cppAnim = { clip, mode, onDone, t: 0, done: false, fired: new Set() };
+    const a=this._cppAnim = { clip, mode, onDone, t: 0, done: false, fired: new Set() };
+    // Native 15452b0 posts initial commands in Play itself, not on
+    // the next canvas/tick. Only an actual loaded exact label can do so.
+    const pam=this.cppPam(),api=globalThis.SolsticeAnimRig;
+    const c=pam?.nativeSpritePlayback?.version===1&&api?.hasClip?.(pam,clip)?api.resolveClip(pam,clip):null;
+    if(Number.isInteger(c?.start))this.cppAdvanceNativeSpriteAnim(a,0,pam,c,mode==="loop",true);
   }
 
   cppStopAnim() {
     this._snowiePamPlayback = null;
+    clearNativeRigSamples(this);
     if (this.m_animRig && typeof this.m_animRig.releaseAuthoritative === "function") this.m_animRig.releaseAuthoritative();
     this._cppAnim = null;
   }
@@ -763,6 +772,10 @@ export class Zombie extends BoardEntity {
     const clipObj = api.resolveClip(pam, a.clip);
     const fps = clipObj.fps || pam.fps || 30;
     const looping = a.mode === "loop";
+    if(pam.nativeSpritePlayback?.version===1&&Number.isInteger(clipObj.start)){
+      this.cppAdvanceNativeSpriteAnim(a,step,pam,clipObj,looping);
+      return;
+    }
     const dur = api.getClipDuration(pam, a.clip, 0, { oneShot: !looping });
     if (!Number.isFinite(dur) || dur < 0) return;
     // Preserve command order (including distinct commands on the same frame). The
@@ -825,6 +838,88 @@ export class Zombie extends BoardEntity {
         return;
       }
     }
+  }
+
+  // 1545d94 delegates a command before dispatching PlaySample;
+  // 1546d98 calls the actual STOP delegate and the caller can change
+  // clips inside that callback. A v6 authored PAM owns both main and
+  // nested frames in the simulation; no canvas-timed command replay.
+  cppAdvanceNativeSpriteAnim(a,dt,pam,clipObj,looping,initializeOnly=false) {
+    if(a._creatingNativeSprite)return;
+    const board=this.m_board,fps=Math.fround(Number(pam.fps||clipObj.fps||30));
+    let cursor=a._nativeSpriteCursor;
+    const updateTime=(t)=>{
+      a.t=t;const rig=this.m_animRig;
+      if(rig&&rig.m_curClip===a.clip&&rig.m_authoritative)rig.m_curTime=t;
+    };
+    const create=()=>{
+      cursor=null;updateTime(0);
+      a._creatingNativeSprite=true;
+      const next=new NativeSpritePlayback(pam,clipObj.start,(cmd,arg,sprite,frame)=>{
+        if(this._cppAnim!==a)return false;
+        const t=cursor?.relativeSeconds??0;
+        updateTime(t);
+        if(String(cmd).toLowerCase()==="playsample"){
+          const x=Number(this.x),left=Number(board?.LAWN_X??457),w=Number(board?.CELL_W||98.304);
+          board?._playSfx?.(String(arg),Number.isFinite(x)?(x-left)/w:4);
+        }else{
+          // Native listener supplies current sprite and command; the
+          // existing semantic zombie callback accepts the play frame.
+          const playFrame=cursor?Math.max(0,cursor.absoluteFrame-clipObj.start):0;
+          this.cppCall(ZOMBIE_SLOT.onPopAnimEvent,cmd,arg,playFrame);
+          board?._w5c_dispatchSnowiePamCommand?.(this,cmd,arg);
+        }
+        return this._cppAnim===a;
+      });
+      a._creatingNativeSprite=false;
+      cursor=next;
+      Object.defineProperty(a,"_nativeSpriteCursor",{value:next,writable:true,configurable:true,enumerable:false});
+      return !next.cancelled&&this._cppAnim===a;
+    };
+    if(!cursor||cursor.pam!==pam||cursor.start!==clipObj.start){
+      const initial=Math.max(0,Number(a.t||0));
+      if(!create())return;
+      if(initial>0)cursor.advanceSeconds(initial);
+      if(this._cppAnim!==a||cursor.cancelled)return;
+    }
+    if(initializeOnly){adoptNativeRigPlayback(this,pam,a.clip,cursor,a.t,a);return;}
+    const push=part=>{
+      const old=cursor;let completedEarly=false,restarted=false;
+      const finish=()=>{
+        updateTime(old.relativeSeconds);
+        if(looping){
+          a.fired.clear();restarted=create();
+          return false; // next native Play is already current
+        }
+        a.done=true;completedEarly=true;
+        adoptNativeRigPlayback(this,pam,a.clip,old,a.t,a);
+        if(typeof a.onDone==="function")a.onDone.call(this);
+        return this._cppAnim===a;
+      };
+      old.advanceStep(part,finish);
+      if(this._cppAnim!==a||old.cancelled)return false;
+      if(restarted)return true;
+      if(completedEarly)return false;
+      updateTime(cursor.relativeSeconds);
+      if(cursor.done){
+        if(looping){
+          a.fired.clear();
+          if(!create())return false;
+        }else{
+          a.done=true;
+          adoptNativeRigPlayback(this,pam,a.clip,cursor,a.t,a);
+          if(typeof a.onDone==="function")a.onDone.call(this);
+          return false;
+        }
+      }
+      return true;
+    };
+    const scaled=Math.fround(Math.fround(dt)*fps);
+    if(!Number.isFinite(scaled)||scaled<0)return;
+    const whole=Math.floor(scaled),rem=Math.fround(scaled-whole);
+    for(let i=0;i<whole;i++)if(!push(1))return;
+    if(!push(rem))return;
+    if(this._cppAnim===a)adoptNativeRigPlayback(this,pam,a.clip,cursor,a.t,a);
   }
 
   // Zombie init sub_c3b740 dispatches slot 169 (setupFromProps) on the zombie while building it (blr at 0xc3bed4), and

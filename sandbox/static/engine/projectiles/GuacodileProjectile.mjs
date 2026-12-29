@@ -8,10 +8,24 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
 
-function cppResolveChompsPerSecond(proj, pFields = null) {
-  // sub_7e04c0 (0x7e04c0): reads GuacodileProjectileProps::ChompsPerSecond (+0x280)
-  const fields = pFields || (proj && proj.rawProps) || {};
-  return Math.max(0.5, Number((proj && proj.chompsPerSec) || fields.ChompsPerSecond || 5.0));
+// df9c04..df9c64: one pulse at an absolute float32 deadline,
+// then TimeMgr.now + 1 / sheet.ChompsPerSecond (not accumulated dt).
+export function nativeGuacodilePulseDue(board,pr,fields){
+  const now=Math.fround(Number(board.time??0));
+  const cps=Math.fround(Number(fields.ChompsPerSecond??pr.projSpecRef?.chompsPerSecond??pr.chompsPerSec));
+  if(Number.isNaN(cps))return false; // missing reflection, no invented rate
+  const deadline=pr._nativeGuacNextPulse??now;
+  if(!(deadline<=now))return false;
+  pr._nativeGuacNextPulse=Math.fround(now+Math.fround(1/cps));
+  pr.f32_174=pr._nativeGuacNextPulse;
+  return true;
+}
+
+// df9dd4..df9e18 selects actor +ec when nonzero; otherwise
+// reflected DamagePerChomp (+284), not the ordinary BaseDamage field.
+export function nativeGuacodilePulseAmount(pr,fields){
+  const override=Math.fround(Number(pr._nativeDamageOverride??0));
+  return override!==0?override:Math.fround(Number(fields.DamagePerChomp??pr.projSpecRef?.damagePerChomp??pr.chompDamage??0));
 }
 
 export class GuacodileProjectile extends Projectile {
@@ -50,15 +64,8 @@ export class GuacodileProjectile extends Projectile {
     // 0xdf9b9c: checks f32_174 <= TimeMgr::m_curTime to trigger periodic chomp reset (sub_df9da4) and advance
     // f32_174 += 1.0f / ChompsPerSecond (sub_7e04c0); switches finished entry clip to "special2_projectile"
     // (sub_9dcbe8, sub_9dbedc); checks Pit of Doom region (sub_aada00 -> sub_aadbb0 + sub_8aeb28)
-    const now = Number((board && board.time) || 0);
-    if (typeof this.f32_174 !== "number" || Number.isNaN(this.f32_174)) {
-      this.f32_174 = now;
-    }
-    if (this.f32_174 <= now) {
-      const chompsPerSec = cppResolveChompsPerSecond(this, pFields);
-      this.f32_174 = now + 1.0 / chompsPerSec;
-      this._lastGuacChompAt = now;
-    }
+    // The live board pipeline owns the single v29 damage pulse after the
+    // shared swept collision geometry has been assembled.
     if (!this.i32_178) {
       if (this.plantPamId === "guacodile" && (!this.clipName || this.clipName === "special2_projectile")) {
         this.clipName = "special2_projectile";

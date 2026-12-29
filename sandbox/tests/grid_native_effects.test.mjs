@@ -532,3 +532,61 @@ for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Ground spawner nati
  b._executeWaveEvent({objclass:'SpawnZombiesFromGroundSpawnerProps',fields:{ColumnStart:2,ColumnEnd:5},zombies:[{id:'test_enemy',row:1},{id:'test_enemy',row:2}]});
  assert.deepEqual(spawns.map(a=>a.slice(0,3)),[['test_enemy',3,0],['test_enemy',4,1]]);assert.equal(draws.length,0);assert.equal(b.pendingAmbushActions.length,0);
 });
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': sky collectable native dimensions, -67 BU velocity and ground clamp',async()=>{
+ const b=createBoard(cpp),{spawnNativeSkyCollectable,stepNativeSkyMotion}=await import('../static/engine/levelModules/EconomySystem.mjs');
+ const {LAWN_Y,CELL_H}=globalThis.PvZ2ApkShared;
+ b._h2_ensureCollectableIndex=()=>({byId:new Map([['sun',{id:'sun',objclass:'CollectableSunType',sunValue:50,height:41.9,width:80,scale:1,expireDuration:20}]])});
+ const draws=[0,0];b._nativeRandomUint32=()=>draws.shift();
+ const orb=spawnNativeSkyCollectable(b,{});assert.equal(orb._nativeSkyMotion.z,341);assert.equal(orb.age,0);assert.equal(orb.y,LAWN_Y+(-41-160)*CELL_H/76);
+ assert.equal(stepNativeSkyMotion(b,orb,1),false);assert.equal(orb._nativeSkyMotion.z,274);assert.equal(orb.y,LAWN_Y+(26-160)*CELL_H/76);
+ assert.equal(stepNativeSkyMotion(b,orb,10),true);assert.equal(orb.y,orb.targetY);assert.equal(orb._nativeSkyMotion,undefined);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native sky module strict deadline, spawn first, cap base before random',async()=>{
+ const b=createBoard(cpp),{stepSunAndCollectables}=await import('../static/engine/levelModules/EconomySystem.mjs');
+ b.skySunEnabled=true;b.skySunTimer=0;b.skySunDropCount=4;b.skySunBaseInterval=3;b.skySunIncPerSun=2;b.skySunMaxInterval=5;b.skySunRange=2;
+ const draws=[0,0,0x80000000],calls=[];b._nativeRandomUint32=()=>{calls.push('draw');return draws.shift()};b._spawnSunOrb=()=>{calls.push('spawn')};
+ b.time=.1;stepSunAndCollectables(b,.1,{},ensureUpdateCaches(b));
+ assert.deepEqual(calls,['draw','draw','spawn','draw']);assert.equal(b.skySunInterval,6);assert.equal(b._nativeSkySunDeadline,Math.fround(Math.fround(.1+5)+1));
+ b.time=b._nativeSkySunDeadline;stepSunAndCollectables(b,.1,{},ensureUpdateCaches(b));assert.equal(calls.length,4);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Portal authored cell never relocates to neighbor, exact stock STOP callbacks',async()=>{
+ const record=nativeGrid('zombieportal_test',['GridItemZombiePortal','GridItemAnimation'],{Hitpoints:700,PopAnim:'POPANIM_EFFECTS_MODERN_PORTAL',SpawnAnimation:'spawn',CloseAnimation:'end',ZombieSpawnMethod:'Random',ZombieTypesToSpawn:[{ZombieTypeName:'test_enemy',Weight:1}],ZombiesToSpawn:1,TimeBetweenSpawns:{Min:0,Max:0},ZombieSpawnPointOffset:-80});
+ gridCatalog.push(record);const b=createBoard(cpp);gridCatalog.pop();
+ const {openPortalFromWave,hasActiveZombieSpawner}=await import('../static/engine/gridItems/PortalSystem.mjs');
+ const sounds=[];b._playSfx=(...a)=>sounds.push(a);b._nativeRandomUint32=()=>0;
+ b.spawnGridItem('test_grave',2,2);
+ assert.equal(openPortalFromWave(b,{portalType:'test',col:2,row:2,randomPlacement:true,displacePlants:true}),null);
+ assert.equal(openPortalFromWave(b,{portalType:'test',col:99,row:2,randomPlacement:false,displacePlants:false}),null);
+ const p=openPortalFromWave(b,{portalType:'test',col:3,row:2,randomPlacement:true,displacePlants:true,spawnSound:'custom_spawn'});assert.ok(p);assert.equal(sounds.at(-1)[0],'custom_spawn');assert.ok(hasActiveZombieSpawner(b));
+ b.time=0;p.updateObject(b);assert.equal(p.m_portalState,1);assert.equal(b.zombies.length,0);
+ b.time=1.2;p.updateObject(b);assert.equal(b.zombies.length,0);
+ b.time=37/30;p.updateObject(b);assert.equal(b.zombies.length,1);assert.equal(p.m_portalState,2);
+ b.time=1.3;p.updateObject(b);assert.equal(p.m_portalState,3);
+ b.time=1.3+59/30+.001;p.updateObject(b);assert.equal(b.gridItems.includes(p),false);assert.equal(hasActiveZombieSpawner(b),false);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': PF pickup native drunk motion, sign RNG and viewport return',async()=>{
+ const b=createBoard(cpp);
+ const {boardToWorld}=await import('../static/engine/collectables/CollectableMotion.mjs');
+ const {stepNativePlantfoodPickup,nativePlantfoodRect}=await import('../static/engine/collectables/NativePlantfoodMotion.mjs');
+ b._plantFoodUnlocked=()=>true;
+ const start=boardToWorld(400,250),p=b._spawnPfDrop(start.x,start.y);
+ assert.equal(p._nativePlantfoodMotion.turnSpeed,50);assert.equal(p._nativePlantfoodMotion.speed,100);
+ assert.deepEqual(nativePlantfoodRect(b),{left:32,top:38,right:768,bottom:562});
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+ stepNativePlantfoodPickup(b,p,1);
+ const m=p._nativePlantfoodMotion;
+ assert.equal(m.angle,50);assert.equal(m.turn,50);assert.equal(draws,0);
+ assert.ok(Math.abs(m.x-(400+Math.cos(50*Math.PI/180)*100))<.001);
+ stepNativePlantfoodPickup(b,p,1);assert.equal(draws,1);assert.equal(m.turn,100);assert.equal(m.turnSpeed,-50);
+ b.hooks={...b.hooks,nativeCollectableViewportRect:()=>({x:10,y:20,width:400,height:300})};
+ assert.deepEqual(nativePlantfoodRect(b),{left:42,top:58,right:378,bottom:282});
+ Object.assign(m,{x:377,y:170,angle:0,turn:0,turnSpeed:0,pushCenter:false});
+ stepNativePlantfoodPickup(b,p,.1);assert.equal(m.turn,80);assert.ok(m.x<377);
+ Object.assign(m,{x:410,y:170,angle:0,turn:0,turnSpeed:0,pushCenter:false});
+ stepNativePlantfoodPickup(b,p,.1);assert.ok(m.pushCenter);assert.equal(m.x,410);
+ stepNativePlantfoodPickup(b,p,.1);assert.equal(m.x,385);
+});

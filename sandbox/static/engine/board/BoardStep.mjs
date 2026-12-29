@@ -1,3 +1,4 @@
+import {advanceNativeBossRocket} from "../zombieActions/NativeZombossRocket.mjs";
 import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 import { awaitingNativeSproutPlacement, stepNativeSproutWaves } from "../levelModules/SproutWaveRuntime.mjs";
 /**
@@ -418,6 +419,10 @@ export function stepBoard(sim, dt) {
   if (Array.isArray(sim.bossRockets) && sim.bossRockets.length) {
     for (let i = sim.bossRockets.length - 1; i >= 0; i--) {
       const rk = sim.bossRockets[i];
+      if(rk.nativeRocket){
+        if(advanceNativeBossRocket(sim,rk,dt))sim.bossRockets.splice(i,1);
+        continue;
+      }
       rk.t -= dt;
       if (rk.t > 0) continue;
       sim.bossRockets.splice(i, 1);

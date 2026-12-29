@@ -121,7 +121,7 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
 
     // sub_9b9c18 (0x9b9c18) -> sub_1337020 (0x1337020) -> sub_127b810 (0x127b810):
     // Destroy non-indestructible plants occupying the impacted grid cell (impactCol, impactRow).
-    if (col !== null && row !== null && Array.isArray(board.plants)) {
+    if (col !== null && row !== null && Array.isArray(board.plants) && !targetSpec?.nativeSmashHandled) {
       for (let i = board.plants.length - 1; i >= 0; i--) {
         const p = board.plants[i];
         if (!p || p.col !== impactCol || p.row !== impactRow) continue;

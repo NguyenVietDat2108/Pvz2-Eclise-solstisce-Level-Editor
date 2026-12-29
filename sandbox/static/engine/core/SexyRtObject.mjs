@@ -1,3 +1,6 @@
+import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
+import {adoptNativeRigPlayback,clearNativeRigSamples} from "../anim/NativeRigSamples.mjs";
+import {nativeClipName} from "../anim/NativeRigVariants.mjs";
 /* ============================================================================
  * APK Reflection & RtObject Hierarchy (engine/core/SexyRtObject.mjs)
  * Mirrors libPVZ2.so & libSnowie.so Sexy::RtObject / Sexy::RtClass / BoardEntity
@@ -314,6 +317,13 @@ export function installSexyRtObject() {
 
     playAnim(clipName, playMode = "loop", startOffset = 0, authoritative = false, resolvedName = false) {
       const nextClip = String(resolvedName ? clipName || "" : snowieClipName(this.m_owner,clipName || ""));
+      // New explicit native Play resets the component cursor even
+      // when the authored label repeats. Observed render sync below
+      // never creates an additional playback/RNG owner.
+      this._nativeStepSerial=(this._nativeStepSerial||0)+1;
+      if(this._nativeStepCursor)clearNativeRigSamples(this.m_owner);
+      this._nativeStepCursor=null;
+      this._nativeStepStart=Math.max(0,Number(startOffset||0));
       const nextMode = playMode === "once" ? "once" : "loop";
       if (this.m_curClip !== nextClip || this.m_playMode !== nextMode || nextMode === "once") {
         this.m_firedEvents.clear();
@@ -328,6 +338,8 @@ export function installSexyRtObject() {
     }
 
     releaseAuthoritative() {
+      if(this._nativeStepCursor)clearNativeRigSamples(this.m_owner);
+      this._nativeStepCursor=null;
       this.m_authoritative = false;
       this.m_animDone = false;
       this.m_firedEvents.clear();
@@ -358,8 +370,81 @@ export function installSexyRtObject() {
       return t;
     }
 
+    stepNativeSpriteRig(dt,pam,board,owner,cName,c) {
+      let st=this._nativeStepCursor;
+      const serial=this._nativeStepSerial,mode=this.m_playMode;
+      const alive=()=>this._nativeStepSerial===serial&&this.m_curClip===cName;
+      const onEventFn=owner&&(
+        typeof owner.vfunc_170_OnAnimEvent==="function"
+          ?(ev,fIdx)=>owner.vfunc_170_OnAnimEvent(board,ev,fIdx)
+          :typeof owner.m_framework?.vfunc_86_OnAnimEvent==="function"
+            ?(ev)=>owner.m_framework.vfunc_86_OnAnimEvent(board,ev,null):null);
+      let cursor;
+      const create=()=>{
+        this.m_curTime=0;cursor=null;
+        const next=new NativeSpritePlayback(pam,c.start,(cmd,arg)=>{
+          if(!alive())return false;
+          this.m_curTime=cursor?.relativeSeconds??0;
+          if(String(cmd).toLowerCase()==="playsample"){
+            const x=Number(owner?.worldX??owner?.x),left=Number(board?.LAWN_X??457),w=Number(board?.CELL_W||98.304);
+            board?._playSfx?.(String(arg),Number.isFinite(x)?(x-left)/w:4);
+          }else onEventFn?.(cmd,cursor?Math.max(0,cursor.absoluteFrame-c.start):0);
+          return alive();
+        });
+        if(!alive()||next.cancelled)return false;
+        cursor=next;st=this._nativeStepCursor={cursor,pam,cName,serial};
+        return true;
+      };
+      if(!st||st.pam!==pam||st.cName!==cName||st.serial!==serial){
+        const initial=Math.max(0,Number(this._nativeStepStart??this.m_curTime??0));
+        if(!create())return;
+        if(initial>0)cursor.advanceSeconds(initial);
+      }else cursor=st.cursor;
+      if(!alive()||cursor.cancelled)return;
+      if(cursor.done&&this.m_animDone)return;
+      const push=part=>{
+        const old=cursor;let restarted=false,earlyDone=false;
+        const finish=()=>{
+          this.m_curTime=old.relativeSeconds;
+          if(mode==="loop"){
+            this.m_firedEvents.clear();restarted=create();return false;
+          }
+          this.m_animDone=true;earlyDone=true;
+          adoptNativeRigPlayback(owner,pam,cName,old,this.m_curTime,st);
+          owner?.vfunc_OnAnimDone?.(board,cName);
+          return alive();
+        };
+        old.advanceStep(part,finish);
+        if(!alive()||old.cancelled)return false;
+        if(restarted)return true;
+        if(earlyDone)return false;
+        this.m_curTime=cursor.relativeSeconds;
+        if(cursor.done){
+          if(mode==="loop"){
+            this.m_firedEvents.clear();
+            if(!create())return false;
+          }else{
+            this.m_animDone=true;
+            adoptNativeRigPlayback(owner,pam,cName,cursor,this.m_curTime,st);
+            owner?.vfunc_OnAnimDone?.(board,cName);
+            return false;
+          }
+        }
+        return true;
+      };
+      const scaled=Math.fround(Math.fround(Number(dt))*Math.fround(Number(pam.fps||30)));
+      const whole=Math.floor(scaled);
+      for(let i=0;i<whole;i++)if(!push(1))return;
+      if(!push(Math.fround(scaled-whole)))return;
+      if(alive())adoptNativeRigPlayback(owner,pam,cName,cursor,this.m_curTime,st);
+    }
+
     stepRig(dt, pam, board, ownerEntity) {
       if (this.m_paused || !(dt > 0) || !this.m_curClip) return;
+      const rawLabel=pam?.nativeSpritePlayback?.version===1?nativeClipName(pam,this.m_curClip):null;
+      if(rawLabel&&Number.isInteger(pam.clips[rawLabel].start)){
+        return this.stepNativeSpriteRig(dt,pam,board,ownerEntity,this.m_curClip,pam.clips[rawLabel]);
+      }
       const rigHelper = window.SolsticeAnimRig;
       const dur = (pam && rigHelper && typeof rigHelper.getClipDuration === "function")
         ? rigHelper.getClipDuration(pam, this.m_curClip, 0, { oneShot: this.m_playMode === "once" })

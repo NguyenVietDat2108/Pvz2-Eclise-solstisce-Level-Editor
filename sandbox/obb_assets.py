@@ -125,7 +125,7 @@ CACHE_DIR = os.path.join(SANDBOX_DIR, "cache")
 CACHE_VERSION = "v47"
 PORTRAIT_CACHE_VERSION = "v47"
 PAM_FORMAT = "solstice-pam/2"
-PAM_COMPILER_REV = 5   # 5: preserves root sprite poses and local descendant paths for native PlayBlend
+PAM_COMPILER_REV = 6   # 6: retains authored sprite instances for native independent playback
 LIBS = ("libPVZ2.so", "libSnowie.so")
 # RESOURCES composite groups offer the resolution tiers "768" and "1536"; the sandbox view uses the 768 tier.
 ART_RESOLUTION_TIER = "768"
@@ -749,6 +749,79 @@ class _NativeRootBlendCompiler:
     def metadata(self):
         return {"roots": self.root_frames, "poses": self.poses, "paths": self.paths,
                 "imageMatrices": self.image_matrices}
+
+def _native_sprite_playback_data(pam, flat, root_blend, chain_ix, chains, chain_names):
+    """Compact authored sprite definitions, not precomputed age-based leaf animation.
+
+    1544de4 resets SpriteInst clocks; 1546b60 advances children of the
+    *previous* parent frame; 1546d98 checks parent absolute frame/loop
+    continuity and resets a child after a gap. The runtime needs the
+    object snapshots and stop bits of each sprite, not just flattened
+    leaves of the nearest label. Raw affine/color poses are interned
+    with the existing native PlayBlend pool.
+    """
+    main = pam.get("main")
+    if not main:
+        return None
+    all_sp = pam["sprites"] + [main]
+    for sp in all_sp:
+        for fr in sp["frames"]:
+            # Stock supplied assets have none of these clock-altering
+            # fields. Do not label a custom unsupported timing directive
+            # exact; keep the existing compatibility compiler for it.
+            if any(a[4] not in (None, 0) or a[6] not in (None, 1) for a in fr[1]):
+                return None
+            if any(ch[6] is not None for ch in fr[2]):
+                return None
+            if any(str(cmd).lower() == "delay" for cmd, _ in fr[5]):
+                return None
+    snapshots, snapshot_ix, defs, structural = [], {}, [], []
+    for si, sp in enumerate(all_sp):
+        n = len(sp["frames"])
+        refs = []
+        unique = {}
+        for objects in flat.snapshots(sp, si if si < len(all_sp)-1 else -1):
+            rows = tuple((o[0], o[1], int(o[2]), int(o[3]), o[4],
+                          root_blend.pose(o[7], o[8]), o[9]) for o in objects)
+            ref = snapshot_ix.get(rows)
+            if ref is None:
+                ref = snapshot_ix[rows] = len(snapshots)
+                snapshots.append(rows)
+            refs.append(ref)
+            for r in rows:
+                unique.setdefault((r[1], r[2], r[4]), r)
+        structural.append(tuple(unique.values()))
+        # Raw parser 1541224..1270 normalizes work area exactly. Keep
+        # original raw workArea in the public metadata as well.
+        raw = sp.get("workArea") or [0, max(0,n-1)]
+        signed = lambda v: ((int(v)+32768)%65536)-32768
+        ws, wd = map(signed, raw)
+        end = min(n-1, ws+wd)
+        defs.append({"frames":refs,"stops":[fi for fi,fr in enumerate(sp["frames"]) if fr[4]],
+                     "workArea":[ws,end-ws],
+                     "commands":{str(fi):[list(c) for c in fr[5]] for fi,fr in enumerate(sp["frames"]) if fr[5]}})
+    # Clock-dependent descendants may produce a structural chain that
+    # an age-flattened frame never showed. Intern all reachable actual
+    # chains now, before JS costume/hidden-layer filters build caches.
+    seen = set()
+    def register(si, chain, names, ancestors):
+        key = (si, chain, names)
+        if key in seen: return
+        seen.add(key)
+        for row in structural[si]:
+            _, res, is_sp, _, name, _, _ = row
+            if is_sp:
+                if 0 <= res < len(all_sp)-1 and res not in ancestors:
+                    register(res,chain+(res,),names+(name,),ancestors+(res,))
+            else:
+                co = (chain,names)
+                if co not in chain_ix:
+                    ci = chain_ix[co] = len(chains)
+                    chains.append(list(chain))
+                    if any(n is not None for n in names): chain_names[str(ci)] = list(names)
+    root = len(all_sp)-1
+    register(root,(),(),())
+    return {"version":1,"root":root,"defs":defs,"snapshots":snapshots}
 
 def _native_named_frame_data(pam, flat):
     """Gameplay PopAnim named-sprite queries before flattening/atlas transforms.
@@ -2586,6 +2659,7 @@ class ObbAssetManager:
                     if si not in used_any and not sn_low.startswith("_") and sn_low.split("_")[0] in pf_stems:
                         pf_excl.append(si)
                 pf_excl = sorted(set(pf_excl))
+        sprite_playback = _native_sprite_playback_data(pam, flat, root_blend, chain_ix, chains, chain_names)
         pam_visual_center = self._compute_pam_visual_center(pam, imgs, sprites, chains, frames, labels)
         cmd_refs = {}
         for c in sorted(all_cmds):
@@ -2610,15 +2684,18 @@ class ObbAssetManager:
             "unresolved": unresolved,
             "drawCallLayout": ["image", "a", "b", "c", "d", "tx", "ty", "alpha", "chain", "additive", "sprite", "tint", "object", "nativeRootPath"],
             "nativeRootBlend": root_blend.metadata(),
+            "nativeSpritePlayback": sprite_playback,
             "semantics": {
                 "matrix": "x' = a*x + c*y + tx, y' = b*x + d*y + ty; maps atlas sub-rect pixels to main-timeline PAM units",
                 "chain": "chains[i] = sprite indexes (outer -> inner) that contain the draw call; a call is hidden when any "
                          "sprite of its chain is hidden; chainNames[i] = PAM instance names (null when unnamed)",
-                "subSpriteFrame": "clamped at first stop frame when FRAMEFLAGS_STOP is set on the sub-sprite, else (frames since added) mod sprite.frameCount",
+                "subSpriteFrame": "nativeSpritePlayback retains authored per-sprite instance clocks for explicit runtime plays; legacy frames are compatibility flattened samples",
                 "clip": "label frame .. min(first stop frame, next label frame - 1); frames outside every clip stay in `frames`; "
                         "PopCap PAMs place FRAMEFLAGS_STOP on most clips (including cyclic ones), so loop vs one-shot comes from rig role",
             },
         }
+        if sprite_playback is None:
+            head["unresolved"].append({"kind":"nativeSpritePlaybackUnsupported","note":"custom preload/time scale/frame override/delay or missing main; compatibility flattened frames retained"})
         native_named = _native_named_frame_data(pam, flat)
         if native_named is not None:
             head["nativeNamedPose"] = native_named

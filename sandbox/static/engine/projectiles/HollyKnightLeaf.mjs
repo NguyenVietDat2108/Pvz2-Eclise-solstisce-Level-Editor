@@ -80,10 +80,9 @@ export class HollyKnightLeaf extends Projectile {
 
   constructor(projectileSpec, options = {}) {
     super(projectileSpec, { ...options, classNameOverride: options.classNameOverride || "HollyKnightLeaf" });
-    this.f32_170 = 1200.0;
-    this.f32_174 = 64.0;
-    this.f32_178 = 600.0;
-    this.f32_17c = 5.0;
+    // Raw factory f55f94 -> operator new(0x198) and base c9ca4c
+    // leaves +174/+178/+17c UNINITIALIZED. Only launcher f52eb0
+    // writes them. Do not invent defaults for script-created leaves.
   }
 
   // HollyKnightLeaf::vfunc_36 @ 0xf563e8
@@ -111,13 +110,11 @@ export class HollyKnightLeaf extends Projectile {
     const validCell=dstCol>=0&&dstCol<cols&&dstRow>=0&&dstRow<rows;
 
     const shieldType = String(
-      rawProps.ShieldType ||
-      this._hollyShieldType ||
-      (isFromPf ? "hollybarrierleafplantfood" : "hollybarrierleaf")
+      rawProps.ShieldType ?? this.projSpecRef?.shieldType ?? this._hollyShieldType ?? ""
     ).toLowerCase();
-    const barrierHp = Number(this.f32_178 ?? this.spawnPlantHp ?? 600)|0;
-    const barrierDmg = Number(this.f32_17c ?? this.spawnPlantDmg ?? 5)|0;
-    const splashDmg = Math.max(0, Number(this.f32_170 ?? rawProps.SplashDamage ?? rawProps.BaseDamage ?? 1200));
+    const barrierHp=this.f32_178??this.spawnPlantHp;
+    const barrierDmg=this.f32_17c??this.spawnPlantDmg;
+    const splashDmg=Math.max(0,Number(this.f32_170??this.splash??rawProps.SplashDamage??0));
     const splashRadTiles = Number(rawProps.SplashRadius ?? this.splashRadius ?? 0);
 
     let healedExisting = false;
@@ -153,9 +150,14 @@ export class HollyKnightLeaf extends Projectile {
           ? b.plants.find((lp) => lp && lp.col === dstCol && lp.row === dstRow && String(lp.id || "").toLowerCase() === shieldType)
           : null;
         if (sp) {
-          sp.maxHp = barrierHp;
-          writeNativePlantBodyHp(sp,barrierHp);
-          sp.dmg = barrierDmg;
+          // The native non-launcher path can read indeterminate heap
+          // fields (e.g. mod LC8 projectile Glowing). Preserve the
+          // spawned plant's authored values unless a verified caller
+          // wrote the fields, and explicitly record this limitation.
+          if(Number.isFinite(barrierHp)){sp.maxHp=barrierHp|0;writeNativePlantBodyHp(sp,barrierHp|0);}
+          if(Number.isFinite(barrierDmg))sp.dmg=barrierDmg|0;
+          if(!Number.isFinite(barrierHp)||!Number.isFinite(barrierDmg))
+            (b._nativeInvalidShotQueries??=new Set()).add("HollyKnightLeaf:uninitializedPayload:"+String(this.projAlias??shieldType));
           const rigSp = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
           const pamSp = typeof b._getPam === "function" ? b._getPam("plant", sp.id) : null;
           sp.spawnAnimClip = "grow";
@@ -165,34 +167,6 @@ export class HollyKnightLeaf extends Projectile {
             : 0.75;
         }
       }
-    }
-
-    const landX=Number(this.x??lawnX+(dstCol+.5)*cellW);
-    const landFootY=Number(this.groundY??lawnY+(dstRow+plantCellY)*cellH);
-    const impactPam = String(rawProps.ImpactPAM || "POPANIM_EFFECTS_HOLLY_PROJECTILE");
-    const impactClips = Array.isArray(rawProps.ImpactPAMAnimationToPlay) ? rawProps.ImpactPAMAnimationToPlay : ["animation5"];
-    const impactClip = String(impactClips[0] || "animation5");
-    if (typeof b._getPam === "function") {
-      const impObj = b._getPam("popanim", impactPam);
-      const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-      const impDur = (rigApi && impObj && typeof rigApi.getClipDuration === "function")
-        ? rigApi.getClipDuration(impObj, impactClip, 26.0 / 30.0)
-        : (26.0 / 30.0);
-      if (Array.isArray(b.splats)) {
-        b.splats.push({
-          pam: impactPam,
-          clip: impactClip,
-          x: landX,
-          y: landFootY,
-          scale: 1.0,
-          elapsed: 0,
-          dur: impDur,
-          _fixedDuration: true,
-        });
-      }
-    }
-    if (typeof b._playSfx === "function") {
-      b._playSfx("Play_Plant_Holly_impact_explosion", dstCol);
     }
 
     // f566d0 delegates base v36/c9fd7c, thence v42/c9ff2c.

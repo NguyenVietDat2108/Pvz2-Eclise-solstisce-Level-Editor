@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from obb_assets import _Flattener, _native_named_frame_data, _NativeRootBlendCompiler
+from obb_assets import _Flattener, _native_named_frame_data, _NativeRootBlendCompiler, _native_sprite_playback_data
 
 
 def frame(add=(),chg=()):
@@ -56,6 +56,30 @@ class NativeNamedPoseTest(unittest.TestCase):
         self.assertEqual(meta["poses"][1],(1,0,0,1,7,3,255,255,255,255))
         self.assertEqual(ids,[0,-1])
         self.assertEqual(calls[0][1],(0,0,0,0,80,20))
+
+    def test_native_instance_metadata_preserves_frames_stops_and_structural_chains(self):
+        child=sprite("child",frame([add(1,0,False)],[change(1,1,2)]),
+                     ([],[],[change(1,21,2)],None,True,[("PlaySample","childStop")]))
+        parent=sprite("parent",frame([add(3,0)],[change(3,4,5)]))
+        main=sprite("main",frame([add(5,1)],[change(5,7,8)]),frame())
+        main["workArea"]=[0,2] # native clamps to frameCount-1
+        pam={"sprites":[child,parent],"main":main,"images":[{"w":10,"h":10,"m":(1,0,0,1,0,0)}]}
+        flat=_Flattener(pam)
+        rb=_NativeRootBlendCompiler(pam,flat,[(1,0,0,1,0,0)])
+        chains,ix,names=[],{},{}
+        data=_native_sprite_playback_data(pam,flat,rb,ix,chains,names)
+        self.assertEqual(data["root"],2)
+        self.assertEqual(data["defs"][0]["stops"],[1])
+        self.assertEqual(data["defs"][0]["commands"],{"1":[["PlaySample","childStop"]]})
+        self.assertEqual(data["defs"][2]["workArea"],[0,1])
+        self.assertEqual(chains,[[1,0]])
+        refs=data["defs"][0]["frames"]
+        self.assertNotEqual(refs[0],refs[1])
+        self.assertEqual(rb.poses[data["snapshots"][refs[1]][0][5]][4],21)
+        # A custom authoring-clock directive is retained in the old
+        # compatibility compiler, not misclassified as verified v6.
+        bad=sprite("main",([],[(5,True,1,False,3,None,None)],[],None,False,[]))
+        self.assertIsNone(_native_sprite_playback_data({**pam,"main":bad},_Flattener({**pam,"main":bad}),rb,ix,chains,names))
 
 
 if __name__=="__main__": unittest.main()

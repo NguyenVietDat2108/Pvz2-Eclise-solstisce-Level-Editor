@@ -1,3 +1,4 @@
+import {hasNativeScriptPlayback,stepNativeScriptPlayback} from "../anim/NativeScriptPlayback.mjs";
 import { execSnowieActorAction } from "../projectiles/ProjectilePipeline.mjs";
 
 // These are Snowie script commands, not PlantFramework attack callbacks.
@@ -29,9 +30,20 @@ function unloadedResourceEvents(p,sim){
 
 // Called during simulation, before generic instant expiration; never in
 // drawing. Cursor uses clip-relative command timing, not the global clock.
-export function stepPlantSnowiePamEvents(sim,p,dt){
+export function stepPlantSnowiePamEvents(sim,p,dt,initialOnly=false){
   if(!p||p.hp<=0||!sim.plants.includes(p)||sim.mode!=="battle"||(sim.battlePhase||"playing")!=="playing"||(p.frostStage||0)>=3)return false;
   const api=globalThis.SolsticeAnimRig,pam=sim._getPam?.("plant",p.id),playback=p._snowiePlantPamPlayback;
+  if(playback&&hasNativeScriptPlayback(pam,playback.clip,api)){
+    stepNativeScriptPlayback(sim,p,playback,pam,dt,{
+      initialOnly,current:()=>p._snowiePlantPamPlayback===playback&&sim.plants.includes(p),
+      position:t=>{playback.time=t;if(p.m_animRig?.m_curClip===playback.clip)p.m_animRig.m_curTime=t;},
+      dispatch:(cmd,arg)=>{
+        const name=String(cmd).toLowerCase();
+        if(SCRIPT_COMMANDS.has(name))execSnowieActorAction(sim,p,"plant",name,arg||"");
+      }
+    });
+    return !sim.plants.includes(p);
+  }
   let clip,t,events,loop=false,duration=0;
   if(pam?.clips&&api?.getClipCommandEvents){
     const all=scriptClips(pam,api);

@@ -3,6 +3,7 @@
  * libPVZ2 GridItemZombiePortal (vtable 0x239dd70): opens, lets its zombies out one at a time, then closes and is removed.
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
+import { nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 import { nativeFloatRange, nativeLinearFloatRange, nativeIntRange, nativeShuffle } from "../core/NativeRandom.mjs";
 
 export const PORTAL_STATE = Object.freeze({ CREATED: 0, OPENING: 1, ACTIVE: 2, CLOSING: 3 });
@@ -17,12 +18,6 @@ function spawnInterval(board, value) {
   const lo = Number(value?.Min ?? value?.min ?? value ?? 0);
   const hi = Number(value?.Max ?? value?.max ?? lo);
   return nativeLinearFloatRange(board, lo, hi);
-}
-
-// Art files load in the background; one that is missing counts as an empty clip
-function isArtLoading(board, popAnim) {
-  const entry = board._pamCache.get(`popanim:${String(popAnim).toUpperCase()}`);
-  return Boolean(entry && entry.loading);
 }
 
 // 7e4088 -> 5c8bd0: no separate MTRand pointer, signed integer weights,
@@ -74,7 +69,8 @@ export class GridItemZombiePortal extends GridItemAnimation {
     }
     if (this.cppIsPortalClipFinished(board)) {
       if (this.m_portalState === PORTAL_STATE.CLOSING) {
-        board.gridItems = board.gridItems.filter((g) => g !== this);
+        this.onRemovingFromBoard?.(board);this.unregisterFromBoardManager?.(board);
+        const i=board.gridItems.indexOf(this);if(i>=0)board.gridItems.splice(i,1);
         return;
       }
       this.cppSetPortalState(board, PORTAL_STATE.ACTIVE);
@@ -129,9 +125,21 @@ export class GridItemZombiePortal extends GridItemAnimation {
   cppIsPortalClipFinished(board) {
     const clip = this.cppGetPortalClip(board);
     if (!clip || clip.loop) return false;
-    const pam = board._getPam("popanim", this.popAnim);
-    if (!pam) return !isArtLoading(board, this.popAnim);
-    return clip.elapsed >= window.SolsticeAnimRig.getClipDuration(pam, clip.name, 0, { oneShot: true });
+    const pam=board._getPam("popanim",this.popAnim);
+    const start=pam?.labels?.find(([,name])=>name===clip.name)?.[0];
+    let duration=null;
+    if(Number.isInteger(start)&&pam?.stopFrames?.some(f=>f>=start))duration=nativePamStopSpan(pam,clip.name);
+    // Verified supplied PAM timelines, not whole clip frame-count guesses.
+    // Modern spawn0->STOP37, end134->STOP193; Amber/Amber Blue and
+    // Dummy spawn/end both stop on their label's first frame.
+    if(duration===null) {
+      const name=String(this.popAnim??"").toUpperCase();
+      if(clip.name==="spawn"||clip.name==="end") {
+        if(name==="POPANIM_EFFECTS_MODERN_PORTAL")duration=(clip.name==="spawn"?37:59)/30;
+        else if(["POPANIM_EFFECTS_PORTAL_AMBER","POPANIM_EFFECTS_PORTAL_AMBER_BLUE","POPANIM_ZOMBIE_ZOMBIE_DUMMY"].includes(name))duration=0;
+      }
+    }
+    return duration!==null&&clip.elapsed>=duration;
   }
 
   // GridItemZombiePortal::vfunc_44 @ 0x7e4638: above the plants and below the zombies (407000) of its row

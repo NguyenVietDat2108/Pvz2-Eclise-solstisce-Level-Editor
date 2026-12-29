@@ -4,9 +4,10 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { nativeIntRange,nativeFloatRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { stepNativePlantfoodPickup } from "../collectables/NativePlantfoodMotion.mjs";
 import { stepLawnItems } from "../collectables/LawnCoins.mjs";
 import { stepZombieLoot } from "./LootTable.mjs";
 
@@ -24,15 +25,34 @@ export function stepSeedBankOrConveyor(sim, dt) {
 export function spawnNativeSkyCollectable(sim,caches,sunBombMode=false) {
   const {CELL_H,CELL_W,COLS,ROWS,LAWN_X,LAWN_Y}=syncSharedViewport();
   const x=LAWN_X+(60+nativeIntRange(sim,0,COLS*64-249))*CELL_W/64;
-  const targetY=LAWN_Y+(140+nativeIntRange(sim,0,ROWS*76-201))*CELL_H/76;
+  const groundY=160+140+nativeIntRange(sim,0,ROWS*76-201);
+  const targetY=LAWN_Y+(groundY-160)*CELL_H/76;
   const type=sim.skyCollectableType??"sun";
   const id=sunBombMode&&type==="sun"?"sun_bomb":type;
   const spec=sim._h2_ensureCollectableIndex?.().byId?.get(String(id).toLowerCase());
+  // ab5bf4 -> 64f590 truncates CollectableType.Dimensions.y into
+  // collisionRect.mHeight; ab5c18 adds groundY to that height for z.
+  // 65097c receives velocity (0,0,-67) and zero acceleration.
+  const height=Math.trunc(Number(spec?.height??0));
+  const y=LAWN_Y+(-height-160)*CELL_H/76;
+  const nativeSkyMotion={groundY,z:Math.fround(groundY+height),vz:-67};
   if(spec?.objclass==="CollectableSunType"||spec?.objclass==="CollectableSunBombType") {
-    return sim._spawnSunOrb(x,LAWN_Y-36,spec.sunValue,targetY,spec.objclass==="CollectableSunBombType",{produced:false,collectableSpec:spec});
+    return sim._spawnSunOrb(x,y,spec.sunValue,targetY,spec.objclass==="CollectableSunBombType",{produced:false,collectableSpec:spec,nativeSkyMotion});
   }
-  if(type==="sun"&&!spec)return sim._spawnSunOrb(x,LAWN_Y-36,caches?.collectables?.defaultSunVal??50,targetY,sunBombMode,{produced:false});
+  if(type==="sun"&&!spec)return sim._spawnSunOrb(x,y,caches?.collectables?.defaultSunVal??50,targetY,sunBombMode,{produced:false,nativeSkyMotion});
   return null;
+}
+// Collectable::v54 651014..6510a8 integrates f32 z, then 65171c
+// clamps to ground and calls the virtual ground contact callback once.
+export function stepNativeSkyMotion(sim,orb,dt) {
+  const m=orb._nativeSkyMotion;if(!m)return false;
+  const f=Math.fround;
+  m.z=f(m.z+f(f(dt)*m.vz));
+  const landed=m.z<=0;if(landed)m.z=0;
+  const {LAWN_Y,CELL_H}=syncSharedViewport();
+  orb.y=LAWN_Y+(f(m.groundY-m.z)-160)*CELL_H/76;
+  if(landed){orb.y=orb.targetY;delete orb._nativeSkyMotion;}
+  return landed;
 }
 export function beginNativeSunWave(board,amount) {
   const s={amount:Number(amount)|0,dropped:0,last:null};(board._nativeSunWaves??=[]).push(s);return s;
@@ -55,15 +75,20 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
   if (sim.sun > sunCap) sim.sun = sunCap;
 
   if ((sim.skySunEnabled || sunBombMode) && !sim._snowieSundropperDisabled) {
-    sim.skySunTimer -= dt;
-    if (sim.skySunTimer <= 0) {
-      sim.skySunDropCount = (sim.skySunDropCount || 0) + 1;
-      const randRange = (sim.skySunRange || 0) > 0 ? (Math.random() * sim.skySunRange) : 0;
-      const rawNext = (sim.skySunBaseInterval || 3.0) + randRange + sim.skySunDropCount * (sim.skySunIncPerSun ?? 0.25);
-      sim.skySunInterval = Math.min(sim.skySunMaxInterval || 18.0, rawNext);
-      sim.skySunTimer = sim.skySunInterval;
+    const f=Math.fround,now=f(sim.time??0);
+    if(!Number.isFinite(sim._nativeSkySunDeadline))sim._nativeSkySunDeadline=f(f(now-f(dt))+f(Number(sim.skySunTimer??0)));
+    // 77e9f4 strict now>deadline; spawn consumes global draws BEFORE
+    // 77ea54 reschedules from now. Cap base only, then signed range.
+    if(now>sim._nativeSkySunDeadline) {
       spawnNativeSkyCollectable(sim,caches,sunBombMode);
+      sim.skySunDropCount=(Number(sim.skySunDropCount??0)+1)|0;
+      const base=f(f(sim.skySunBaseInterval??3)+f(f(sim.skySunIncPerSun??.25)*f(sim.skySunDropCount)));
+      const cap=Math.min(base,f(sim.skySunMaxInterval??18));
+      const random=nativeFloatRange(sim,0,sim.skySunRange??0);
+      sim._nativeSkySunDeadline=f(f(now+cap)+random);
+      sim.skySunInterval=f(cap+random);
     }
+    sim.skySunTimer=f(sim._nativeSkySunDeadline-now);
   }
 
   // Only the ZombieRa class claims sun (up to MaxClaimedSunCurrency). The mod's "ra" is a ZombieCarnieMagician whose
@@ -170,7 +195,14 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
     }
     s.raStealTime = 0;
 
-    if (s.arcPop) {
+    const nativeSky=!!s._nativeSkyMotion;
+    const nativeLanded=nativeSky&&stepNativeSkyMotion(sim,s,dt);
+    if (nativeSky) {
+      if(nativeLanded&&s.isBomb){
+        s.isBomb=false;s._wasSunBomb=true;s._defuseElapsed=0;
+        sim._playSfx("Play_Zomb_Future_SunBomb_Defuse");
+      }
+    } else if (s.arcPop) {
       s.x = clamp(s.x + (s.vx || 0) * dt, LAWN_X + 18, LAWN_X + COLS * CELL_W - 18);
       s.vy = (s.vy || 0) + (s.gravity || 620) * dt;
       s.y += s.vy * dt;
@@ -231,66 +263,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
         }
         continue;
       }
-      // CollectablePlantfood (0xcef8e0): pops upward from zombie/Power Lily and roams smoothly across the entire screen/playfield,
-      // reflecting gently off viewport/lawn margins until tapped/dragged or expiring.
-      const minRoamX = Math.max(camXNowPf + 196, LAWN_X - 42);
-      const camRightBoundPf = camXNowPf + 1312; const lawnRightBoundPf = LAWN_X + COLS * CELL_W + 22; const maxRoamX = camRightBoundPf < lawnRightBoundPf ? camRightBoundPf : lawnRightBoundPf;
-      const minRoamY = Math.max(92, LAWN_Y - 10);
-      const maxRoamY = LAWN_Y + ROWS * CELL_H - 26;
-      const anchorX = typeof pfd.spawnX === "number" ? pfd.spawnX : pfd.x;
-      const spawnY = typeof pfd.spawnY === "number" ? pfd.spawnY : pfd.y;
-      const hoverBaseY = typeof pfd.hoverY === "number" ? pfd.hoverY : (pfd.targetY - 54);
-      const emDur = Math.max(0.15, Number(pfd.emergeDur || 0.40));
-      const bobPh = typeof pfd.bobPhase === "number" ? pfd.bobPhase : 0;
-      const swayPh = typeof pfd.swayPhase === "number" ? pfd.swayPhase : 0;
-      if (typeof pfd.roamX !== "number") pfd.roamX = anchorX;
-      if (typeof pfd.roamY !== "number") pfd.roamY = hoverBaseY;
-      if (typeof pfd.vx !== "number" || typeof pfd.vy !== "number") {
-        const fallbackSpd = Number(pfd.roamSpeed || 138.0);
-        pfd.roamSpeed = fallbackSpd;
-        pfd.vx = (anchorX > LAWN_X + COLS * CELL_W * 0.5 ? -0.78 : 0.78) * fallbackSpd;
-        pfd.vy = (hoverBaseY > LAWN_Y + ROWS * CELL_H * 0.5 ? -0.62 : 0.62) * fallbackSpd;
-      }
-      if (pfd.age < emDur) {
-        const uEm = clamp(pfd.age / emDur, 0, 1);
-        const easeOut = 1.0 - Math.pow(1.0 - uEm, 3);
-        pfd.roamX = clamp(anchorX + pfd.vx * 0.22 * pfd.age, minRoamX, maxRoamX);
-        pfd.roamY = clamp(spawnY + (hoverBaseY - spawnY) * easeOut, minRoamY, maxRoamY);
-        pfd.x = pfd.roamX;
-        pfd.y = pfd.roamY;
-      } else {
-        const hoverElapsed = pfd.age - emDur;
-        const targetSpd = Math.max(95.0, Number(pfd.roamSpeed || 138.0));
-        const turnRate = Math.sin(hoverElapsed * 1.15 + swayPh) * 0.42 * dt;
-        if (Math.abs(turnRate) > 1e-6) {
-          const cs = Math.cos(turnRate);
-          const sn = Math.sin(turnRate);
-          const nvx = pfd.vx * cs - pfd.vy * sn;
-          const nvy = pfd.vx * sn + pfd.vy * cs;
-          const mag = Math.hypot(nvx, nvy) || 1.0;
-          pfd.vx = (nvx / mag) * targetSpd;
-          pfd.vy = (nvy / mag) * targetSpd;
-        }
-        pfd.roamX += pfd.vx * dt;
-        pfd.roamY += pfd.vy * dt;
-        if (pfd.roamX <= minRoamX) {
-          pfd.roamX = minRoamX;
-          pfd.vx = Math.abs(pfd.vx);
-        } else if (pfd.roamX >= maxRoamX) {
-          pfd.roamX = maxRoamX;
-          pfd.vx = -Math.abs(pfd.vx);
-        }
-        if (pfd.roamY <= minRoamY) {
-          pfd.roamY = minRoamY;
-          pfd.vy = Math.abs(pfd.vy);
-        } else if (pfd.roamY >= maxRoamY) {
-          pfd.roamY = maxRoamY;
-          pfd.vy = -Math.abs(pfd.vy);
-        }
-        const bobAmp = typeof pfd.bobAmpY === "number" ? pfd.bobAmpY : 5.0;
-        pfd.x = pfd.roamX;
-        pfd.y = clamp(pfd.roamY + Math.sin(hoverElapsed * 2.85 + bobPh) * bobAmp, minRoamY - 6, maxRoamY + 6);
-      }
+      stepNativePlantfoodPickup(sim,pfd,dt);
       if (sim.autoSun && !pfd.collecting) {
         sim._collectPfDrop(pfd, false);
         continue;

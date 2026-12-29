@@ -620,6 +620,39 @@ export function nativeStickybombVisualPose(bomb,pam,now){
   return clip?{clip,t:Math.max(0,age-(dur??0)),forceLoop:true}:null;
 }
 
+// Raw AttachedBoardEntityNode v3 0x6613d8 adds the native XYZ
+// directly, unaffected by actor mirroring/visual scale. AttachedEffect
+// v3 661eec -> ac4898 projects its own offset as (x,y-z).
+export function nativeStickybombPositions(board,z){
+  const f=Math.fround;
+  const owner={x:f(Number(z.posX??board._screenToBoardX(z.x))),y:f(Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row))),z:f(Number(z.posZ??z.zHeightBoard??0))};
+  const actor={x:f(owner.x-10),y:owner.y,z:f(owner.z+20)};
+  // Effect_PopAnim v9 1231ed0 sets normalized anchor(0,0),
+  // scale(1,1), rotation=0, translation=0, identity transform.
+  const component={x:f(actor.x+20),y:f(f(actor.y-actor.z)-10)};
+  const explosion={x:f(actor.x-80),y:f(f(actor.y-100)-actor.z)};
+  return {owner,actor,component,explosion};
+}
+export function nativeStickybombResisted(board,z,tags,piercing){
+  // fcd0a4 passes named event "Stickybomb Bomb" to c46588.
+  // The latter rejects whenever either product is <1 after adding
+  // mastery piercing; this is stricter than a zero-immunity threshold.
+  const f=Math.fround,matching=z.cppMatchingFamilyResistances?.(tags);
+  let rs=matching;
+  if(!Array.isArray(rs)){
+    let all=z.familyResistances;
+    if(!Array.isArray(all)){
+      const table=board.state?.zombieFamilyResistances??{},type=String(z.typeName??z.id??"").toLowerCase();
+      all=Object.entries(table).flatMap(([k,v])=>["global",type].includes(k.toLowerCase())&&Array.isArray(v)?v:[]);
+    }
+    rs=[];
+    for(const entry of all)for(const tag of tags)if(String(entry?.FamilyType??"").toLowerCase()===String(tag).toLowerCase())rs.push(entry);
+  }
+  let damage=1,condition=1;
+  for(const r of rs){damage=f(damage*f(Number(r.DamageResistance??1)));condition=f(condition*f(Number(r.ConditionResistance??1)));}
+  return f(damage+f(piercing))<1||Math.max(0,Math.min(1,f(condition+f(piercing))))<1;
+}
+
 // Native StickybombRiceProjectile::v41 fccfb8 -> fccfe4 only
 // attaches to a zombie. StickybombBomb fcbb78 owns one active actor per
 // zombie, fcc048 tests now>deadline, and fcc4b8 detonates/propagates.
@@ -629,8 +662,13 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
   // from 1bf7cc0. Raw/script-created rice without a plant action uses
   // these, never the owner's later Plant Food state or synthetic values.
   const payload=pr.nativeStickybombPayload??{timer:5,radius:1,damage:100,propagation:Math.fround(.1)},f=Math.fround;
+  const tags=Array.from(pr.sourceTags??pr.plantFamilies??pr.ownerPlant?.families??[]);
+  const piercing=Number(pr.resistancePiercing??pr.resistancePiercingOverride??pr.ownerPlant?.masteryResistancePiercing??0);
+  if(nativeStickybombResisted(sim,z,tags,piercing))return;
   z._stickyBombs??=[];
-  const active=z._stickyBombs.find(b=>b&&!b.detonated);
+  // Exact native attachment map key (c497cc/c49818) and its
+  // child AttachedEffectManager component "bomb".
+  const active=z._stickyBombs.find(b=>b&&!b.detonated&&b.nativeAttachmentKey==="stickybomb");
   if(active){
     // fcbbb4..fcbc64 adds base damage when stage<=2. No timer/radius
     // or propagation refresh for subsequent stages (fcbecca returns).
@@ -639,19 +677,20 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
   }
   const mech=Boolean(z.isZombossMech||z.classChain?.includes("ZombieZombossMech"));
   if(!mech)sim._applyZombieCondition?.(z,sim._h2_condName?.(61)||"stickybombed",3.4028234663852886e38);
-  const now=f(sim.time),bomb={createdAt:now,sourceTags:Array.from(pr.sourceTags??pr.plantFamilies??pr.ownerPlant?.families??[]),resistancePiercing:Number(pr.resistancePiercing??pr.resistancePiercingOverride??pr.ownerPlant?.masteryResistancePiercing??0),stacks:1,totalDmg:f(payload.damage),rad:f(payload.radius),propMult:f(payload.propagation),propagationStage:0,detonated:false,pendingObj:null,detonateNow:null,nativeBomb:true};
-  const {LAWN_Y,CELL_H,ZOMBIE_CELL_Y}=syncSharedViewport();
+  const now=f(sim.time),bomb={createdAt:now,sourceTags:tags,resistancePiercing:piercing,nativeAttachmentKey:"stickybomb",nativeComponentName:"bomb",stacks:1,totalDmg:f(payload.damage),rad:f(payload.radius),propMult:f(payload.propagation),propagationStage:0,detonated:false,pendingObj:null,detonateNow:null,nativeBomb:true};
   sim._getPam?.("popanim","POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
   // Initial animation belongs to the attached bomb component, not a detached world splat.
   function detonate(){
     if(bomb.detonated)return;bomb.detonated=true;
     if(bomb.pendingObj){bomb.pendingObj.nativeDeadline=-1;bomb.pendingObj.rem=-1;}
-    // Native explosion center is attached actor position (+18/+1c).
+    const index=z._stickyBombs?.indexOf(bomb)??-1;if(index>=0)z._stickyBombs.splice(index,1);
+    // Native damage circle is centred on weak ZOMBIE +18/+1c
+    // at fcc548, not the displaced bomb actor or its visual projection.
     // If weak owner was invalidated, the attached actor no longer exists.
     if(!sim.zombies.includes(z))return;
     sim._removeZombieConditionEnum?.(z,61);
-    const x=sim._screenToBoardX(z.x),y=Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row));
-    const radius=f(Math.sqrt(bomb.rad)*64);
+    const {owner,explosion}=nativeStickybombPositions(sim,z),{x,y}=owner;
+    const radius=f(f(Math.sqrt(bomb.rad))*64);
     const overlaps=r=>{
       if(!r||!(radius>=0))return false;
       const hw=r.mWidth*.5,hh=r.mHeight*.5,dx=Math.abs(r.mX+hw-x),dy=Math.abs(r.mY+hh-y);
@@ -663,10 +702,12 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
     const damage=f(f(bomb.totalDmg)+f(f(f(bomb.totalDmg)*f(bomb.propagationStage))*f(bomb.propMult)));
     const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(sim._getZombieCollisionRectBoard(o)));
     const hitG=(sim.gridItems||[]).filter(g=>g&&(Number(g.m_teamFlags??g.teamFlags??2)&2)&&overlaps(g.getCollisionRect?.(sim)));
-    const src={attacker:pr.ownerPlant??null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]};
+    // fcc5e8 stores null attacker, copied family vector at +60
+    // and captured resistance piercing at +78.
+    const src={attacker:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"],explosion:true};
     for(const o of hitZ){
       sim._damageZombie(o,damage,false,[],false,src);
-      const other=o._stickyBombs?.find(b=>b&&b!==bomb&&!b.detonated);
+      const other=o===z?null:o._stickyBombs?.find(b=>b&&b!==bomb&&!b.detonated&&b.nativeAttachmentKey==="stickybomb");
       if(!other||!other.nativeBomb)continue;
       // fcc898 draws U(.18,.22) from gameplay RNG once per other bomb.
       // fcc8ec shortens current deadline, fcc940 increments chain depth
@@ -675,8 +716,15 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
       if(other.pendingObj.nativeDeadline>at){other.pendingObj.nativeDeadline=at;other.pendingObj.rem=f(at-f(sim.time));}
       if(other.propagationStage<=bomb.propagationStage)other.propagationStage=Math.min(5,bomb.propagationStage+1);
     }
-    for(const g of hitG)damageGridItem(sim,g,damage,{source:pr.ownerPlant??null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
-    sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip:"animation5",x:z.x,y:LAWN_Y+((z.visualRow??z.row)+ZOMBIE_CELL_Y)*CELL_H-36,scale:1,elapsed:0,dur:28/30});
+    for(const g of hitG)damageGridItem(sim,g,damage,{source:null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
+    // fcc1ec..fcc24c spawns a detached Effect_PopAnim at bomb
+    // position + (-80,-100,0), playing animation5 mode0. Actual STOP
+    // governs lifetime; omitted clip is a missing visual, not gameplay.
+    const pam=sim._getPam?.("popanim","POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
+    const clip=nativeClipName(pam,"animation5"),dur=nativeRigStopSeconds(pam,clip);
+    if(clip&&dur>0)sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip,
+      x:sim._boardToScreenX(explosion.x),y:sim._boardToScreenY(explosion.y),scale:1,alpha:1,
+      pamAnchor:[0,0],pamAnchorInPamUnits:true,elapsed:0,dur,_fixedDuration:true});
   }
   bomb.detonateNow=detonate;
   const deadline=mech?now:f(now+f(payload.timer));

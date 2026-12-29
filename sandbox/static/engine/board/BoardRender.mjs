@@ -23,7 +23,7 @@ import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
 import { drawFlyingItems, drawLawnItems, drawRewardBag } from "../collectables/CollectableRender.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
-import { getWarpInLook,nativeStickybombVisualPose } from "../zombies/ConditionsSystem.mjs";
+import { getWarpInLook,nativeStickybombVisualPose,nativeStickybombPositions } from "../zombies/ConditionsSystem.mjs";
 import { PamClipEvaluator } from "../pam/PamClipEvaluator.mjs";
 import { applyNativeRootBlend } from "../pam/NativeRootBlend.mjs";
 import { nativeRigTimelineClip } from "../anim/NativeRigVariants.mjs";
@@ -4450,14 +4450,14 @@ export function installBoardRender() {
           if (bCloudPam) {
             const bcFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, bCloudPam) : null;
             // Effect_PopAnim::UpdateTransform stage-centered bolt-axis anchor [200, 195] + 4-space anisotropic scale
-            const bcAnc = !bCloudPam.rawAnchor ? [200.0, 195.0] : null;
+            const bcAnc = [190.0,340.0]; // f0cecc..f0cf0c draws at (x-95,y-z-170), PAM units x2.
             const bcScaleMul = (CELL_H / 152.0) / PAM_SCALE;
             const bcScaleXMul = (CELL_W / 64.0) / (CELL_H / 76.0);
             for (let bci = 0; bci < this.blueberryClouds.length; bci++) {
               const bc = this.blueberryClouds[bci];
               if (!bc) continue;
-              const bcClip = bc.phase === "start" ? "start" : bc.phase === "attack" ? "attack" : bc.phase === "death" ? "death" : "idle";
-              const bcLoopOpts = { _noRigBlend: true, _forceLoopClip: bcClip === "idle" || bcClip === "attack" };
+              const bcClip = bc.phase === "start" ? "start" : bc.phase === "attack" ? "attack" : (bc.phase === "death" || bc.phase === "postAttackDeath") ? "death" : "idle";
+              const bcLoopOpts = { _noRigBlend: true, _isOneShotSplat:true };
               this._drawPamRig(ctx, bCloudPam, bcClip, bc.phaseElapsed || 0, bc.x, bc.y, bcScaleMul, 0.98, bcFilter, bcScaleXMul, bcAnc, 0, null, bcLoopOpts);
             }
           }
@@ -7664,12 +7664,9 @@ export function installBoardRender() {
           const pose=nativeStickybombVisualPose(bomb,stickyPam,this.time);
           if(pose){
             const stickyFilter=rigApi&&stickyPam?rigApi.buildEffectRigLayerFilter(null,stickyPam):null;
-            const stickyAnc=this._h5_resolveCenteredEffectPamAnchor(stickyPam,null,null,false,pose.clip);
-            // The component's local attachment transform is still a
-            // compatibility placement, kept separate from its native
-            // play state/clock. No extra unattached initial splat.
-            this._drawPamRig(ctx,stickyPam,pose.clip,pose.t,z.x,footY-42*bpxYRender*zScale,
-              zScale,.98,stickyFilter,1,stickyAnc,0,null,
+            const {component}=nativeStickybombPositions(this,z);
+            this._drawPamRig(ctx,stickyPam,pose.clip,pose.t,this._boardToScreenX(component.x),this._boardToScreenY(component.y),
+              1,1,stickyFilter,1,[0,0],0,null,
               pose.forceOneShot?{_isOneShotSplat:true,_rigNativeWorkArea:true}:loopHint);
           }
         }

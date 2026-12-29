@@ -1,6 +1,7 @@
 /* "Tự chế": zombies and grid items the level declares itself (custom_defs.mjs), edited by picture. */
 import { L, P } from "./lang.js";
-import { clone, low, addZombiesToWaves } from "./level.js";
+import { clone, low, addZombiesToWaves, levelStats } from "./level.js";
+import { ROLE_NAME, groupCost, levelFacts, rolesOf, statsOf, strongWaves, suggestCost } from "./pricing.mjs";
 import { post, replaceState } from "./maker.js";
 import { readDefs, addZombie, addGrid, setProps, removeDef, usesOf, gridSlots, aliasTaken, freeAlias, isTemplateId, rtid } from "../custom_defs.mjs";
 
@@ -275,6 +276,54 @@ function advanced(shown) {
   return box;
 }
 
+// ------------------------------------------------------------------ what it should cost
+function priceTools() {
+  const acts = k.catalog().zombieActions || {};
+  const byId = Array.isArray(acts) ? new Map(acts.filter(Boolean).map((a) => [low(a.id), a])) : new Map(Object.entries(acts).map(([id, a]) => [low(id), a]));
+  const own = (alias) => objectsOf().find((o) => o && (o.aliases || []).includes(alias));
+  return {
+    armorMap: k.catalog().armorMap || {},
+    localArmor: (alias) => { const o = own(alias); return o && o.objdata && o.objdata.BaseHealth !== undefined ? { id: alias, hp: o.objdata.BaseHealth, flags: o.objdata.ArmorFlags } : null; },
+    actionClass: (alias) => { const a = own(alias) || byId.get(low(alias)); return a ? a.objclass || (a.obb && a.obb.objclass) || "" : ""; },
+  };
+}
+const roleText = (roles) => [...roles].map((r) => P(ROLE_NAME[r])).join(", ");
+const groupLines = (g) => g.notes.map((n) => k.el("div", { class: "obw-dim" }, k.el("b", {}, `${k.zName(n.a.baseId || n.a.id)} + ${k.zName(n.b.baseId || n.b.id)} +${Math.round((n.value - 1) * 100)}%`), `: ${P(n.why)}`));
+/** suggested points with the reasons, redrawn while the numbers above are typed; and the price of the group it walks with */
+function priceBox() {
+  const { el, btn } = k;
+  const e = s.edit, tools = priceTools(), idx = k.idx(), facts = levelFacts(k.state(), idx);
+  if (!e.mates) {
+    // editing one that already walks in the level: start from the zombies of its strongest wave
+    const mine = e.def ? strongWaves(levelStats(k.state(), k.catalog(), idx), idx).find((g) => g.members.some((m) => low(m.z.id) === low(e.def.id))) : null;
+    e.mates = mine ? mine.members.filter((m) => low(m.z.id) !== low(e.def.id)).map((m) => ({ id: m.z.id, count: m.count })) : [];
+  }
+  const box = el("div", { class: "obw-have", "data-id": "c-price" });
+  const draw = () => {
+    const r = suggestCost(e.from || {}, e.props, tools, facts);
+    const now = num(valueOf("WavePointCost", 0));
+    const me = { z: { ...(e.from || {}), id: e.def ? e.def.id : e.alias, baseId: (e.from && (e.from.baseId || e.from.id)) || e.alias }, count: e.mine || 1, cost: r.cost, stats: r.stats, roles: r.roles };
+    const g = groupCost([me, ...e.mates.map((m) => { const z = idx.zombies.get(low(m.id)); const stats = z && statsOf(z, null, tools); return { z, count: m.count, stats, roles: z && rolesOf(z, stats) }; })]);
+    const count = (get, set, id) => k.numberBox(get(), { min: 1, max: 50 }, (v) => { set(v); draw(); }, id);
+    box.replaceChildren(
+      el("div", {}, L("Gợi ý: ", "Suggested: "), el("b", { "data-id": "c-price-cost" }, r.cost), ` (${r.low}–${r.high}) `,
+        now === r.cost ? el("span", { class: "obw-dim" }, L("đang dùng số này", "in use")) : btn(L("Dùng số này", "Use it"), () => { e.props.WavePointCost = r.cost; k.render(); }, "sm go", { "data-id": "c-price-use" })),
+      ...r.lines.map((x) => el("div", { class: "obw-dim" }, `${P(x.text)}: `, el("b", {}, x.effect))),
+      ...(r.roles.size ? [el("div", { class: "obw-dim" }, L("Kiểu: ", "Kind: "), roleText(r.roles))] : []),
+      ...(r.unsure ? [el("div", { class: "obw-dim" }, L("Con gốc không có giá đáng tin nên khoảng gợi ý rộng hơn, nhớ chơi thử.", "The base has no reliable price, so the range is wider; play it."))] : []),
+      el("div", { class: "obw-sub" }, L("Đi cùng ai?", "Who walks with it?")),
+      el("div", { class: "obw-numrow" }, el("b", {}, L("Con này", "This one")), " ×", count(() => e.mine || 1, (v) => { e.mine = v; }, "c-mine")),
+      ...e.mates.map((m, i) => el("div", { class: "obw-numrow" }, k.zombiePic(m.id, "sm"), k.zName(m.id), " ×", count(() => m.count, (v) => { m.count = v; }, `c-mate-${i}`), btn("✕", () => { e.mates.splice(i, 1); draw(); }, "sm"))),
+      zombieSelect((id) => { if (!e.mates.some((m) => m.id === id)) e.mates.push({ id, count: 1 }); }, null, "mates"),
+      ...(e.mates.length ? [el("div", { "data-id": "c-group" }, L(`Cộng lẻ ${g.sum} điểm, đi cùng nhau đáng `, `${g.sum} points apart, together worth `), el("b", {}, g.cost)),
+        ...(g.notes.length ? groupLines(g) : [el("div", { class: "obw-dim" }, L("Mấy con này không hỗ trợ nhau, tính tổng là đủ.", "These don't help each other; the plain sum is right."))])] : []),
+      el("div", { class: "obw-dim" }, L("Tốc độ, sức cắn, sân và nhóm là ước lượng thiết kế, không phải số của engine. Điểm nhóm chỉ để cân đợt, game không tự cộng.", "Speed, bite, lawn and group are design estimates, not engine values. Group points are for balancing; the game does not add them.")));
+  };
+  draw();
+  s.redrawPrice = draw;
+  return box;
+}
+
 function zombieFields() {
   const { el } = k;
   const e = s.edit, defs = defaultsOf();
@@ -284,7 +333,7 @@ function zombieFields() {
     param(L("Tốc độ", "Speed"), number("Speed", { step: 0.01 }), hint(L("Zombie thường khoảng 0.185; gấp đôi là rất nhanh.", "A basic zombie walks about 0.185."))),
     param(L("Sức cắn mỗi giây", "Bite per second"), number("EatDPS", { step: 10 })),
     param(L("Cỡ người", "Size"), number("ArtScale", { step: 0.05, min: 0.1, max: 5 }), hint(L("1 là bình thường.", "1 is normal."))),
-    param(L("Điểm đợt", "Wave points"), number("WavePointCost", { step: 50 }), hint(L("Càng cao, đợt sinh ngẫu nhiên càng tốn điểm cho nó.", "What it costs a random wave."))),
+    param(L("Điểm đợt", "Wave points"), number("WavePointCost", { step: 50 }), hint(L("Càng cao, đợt sinh ngẫu nhiên càng tốn điểm cho nó.", "What it costs a random wave.")), priceBox()),
     param(L("Giáp", "Armour"), armorField()),
     param(L("Miễn nhiễm", "Immune to"), immuneField()),
     param(L("Plant Food", "Plant Food"), check("CanSpawnPlantFood", L("Có thể mang Plant Food", "May carry Plant Food"), true)),
@@ -359,6 +408,11 @@ function editorView() {
     box.append(param(L("Khe", "Slot"), free.length ? el("code", {}, free[0].id) : el("span", { class: "obw-have warn" }, L("Hết khe loại này.", "No slot left.")), hint(L(`Game chừa sẵn ${free.length} khe trống cho loại này.`, `${free.length} slots left.`))));
   }
   box.append(...(e.kind === "zombie" ? zombieFields() : gridFields()));
+  if (e.kind === "zombie") {
+    const again = (ev) => { if (ev.target.dataset && ev.target.dataset.key && s.edit === e) s.redrawPrice(); };
+    box.addEventListener("input", again);
+    box.addEventListener("change", again);
+  }
   if (s.error) box.append(el("div", { class: "obw-have warn" }, s.error));
   box.append(el("div", { class: "obw-foot" }, btn(L("Huỷ", "Cancel"), () => { s.edit = null; s.pick = null; k.render(); }, "", { "data-id": "c-cancel" }),
     btn(s.busy ? L("Đang lưu…", "Saving…") : e.def ? L("Lưu", "Save") : L("Tạo", "Create"), save, "go big", { "data-id": "c-save", disabled: s.busy })));
@@ -434,6 +488,11 @@ function listView() {
   };
   section(L("Zombie", "Zombies"), defs.zombies, L("Chưa có con nào.", "None yet."));
   section(L("Vật trên sân", "Objects"), defs.grids.filter((d) => !TRAP(d)), L("Chưa có cái nào.", "None yet."));
+  const idx = k.idx(), strong = strongWaves(levelStats(k.state(), k.catalog(), idx), idx).slice(0, 3);
+  if (strong.length) {
+    box.append(el("h3", { class: "obw-h3" }, L("Nhóm zombie mạnh hơn tổng từng con", "Groups stronger than their parts")));
+    for (const g of strong) box.append(el("div", { class: "obw-have", "data-group-wave": g.wave + 1 }, el("div", {}, L(`Đợt ${g.wave + 1}: cộng lẻ ${g.sum} điểm, đi cùng nhau đáng `, `Wave ${g.wave + 1}: ${g.sum} points apart, together worth `), el("b", {}, g.cost)), groupLines(g)));
+  }
   const traps = defs.grids.filter(TRAP);
   if (traps.length) {
     const det = el("details", { class: "obw-det", open: s.traps, ontoggle: (ev) => { s.traps = ev.target.open; } }, el("summary", {}, L(`Bẫy bắn đạn của màn (${traps.length})`, `Projectile traps (${traps.length})`)));

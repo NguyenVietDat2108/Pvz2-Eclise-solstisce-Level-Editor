@@ -123,15 +123,52 @@ export function surfboardCellOk(sim, col, row, hypnotized = false, blocksSpec = 
 
 // sub_ad1690 -> Board::sub_aa230c (0xaa230c): GridItemSurfboard goes on the cell unless the grid item already there
 // refuses it (GridItemsOverride).
-export function placeSurfboard(sim, col, row) {
+export function placeSurfboard(sim, col, row, hp = 0) {
   const caches = ensureUpdateCaches(sim);
   const sbId = caches.surfboardGridId || (sim.gridMap && sim.gridMap.has("surfboard") ? "surfboard" : "");
   const item = sbId ? sim.spawnGridItemChecked(sbId, col, row) : null;
   if (item) {
     item._slammedIntro = true;
     item.spawnElapsed = 0;
+    // sub_ad0bf8 (0xad0bf8): m_health and m_healthMax are both the hit points the carried board had left, at least 1
+    if (hp > 0) item.hp = item.maxHp = Math.max(1, hp);
   }
   return item;
+}
+
+// sub_c3fd1c (0xc3fd1c): hit points left on the armor a surfer still carries (its "Surfboard")
+export function carriedSurfboardHp(z) {
+  return (z.armors || []).reduce((sum, ar) => sum + (ar && !ar.broken && !ar.passdamage ? Math.max(0, Number(ar.hp || 0)) : 0), 0);
+}
+
+// sub_ad1690 (0xad1690), for the slam and for the board of a dying surfer alike: a shrunk surfer (condition 44) or a
+// refused cell (sub_ad1e14) only shatters the board; otherwise a BreaksSurfboard plant is hit and shatters it, else every
+// plant of the cell (PlantGroup::vfunc_36) and the lily pad (sub_80cf74) are crushed and GridItemSurfboard is placed.
+export function landSurfboard(sim, z, col, row, { hp = 0, props = null } = {}) {
+  let shattered = Boolean(z.shrunk) || !surfboardCellOk(sim, col, row, Boolean(z.hypnotized), props?.BlocksSurfboard);
+  if (!shattered) {
+    const cellPlants = sim.plants.filter((op) => op && op.hp > 0 && op.col === col && op.row === row && !op.invulnerable && !op.isMint && sim._isPlantTargetable(op));
+    const breaksSpec = props?.BreaksSurfboard || null;
+    const breaker = breaksSpec && cellPlants.find((op) => evalRestrictionSet(sim, breaksSpec, [op.id, op.typeName], getPlantMeta(sim, op)?.frameworkChain || []));
+    shattered = Boolean(breaker);
+    for (const victim of breaker ? [breaker] : cellPlants) {
+      const vFw = getPlantMeta(sim, victim)?.frameworkChain || [];
+      if (hasExact(vFw, "PlantEscapeRoot") && victim.armed) {
+        squishPlant(sim, victim, z, 99999);
+        shattered = true;
+      } else {
+        // OBB BlocksSurfboard=[] & BreaksSurfboard=[]: the slam kills Wall-nut, Tall-nut, Primal Wall-nut
+        sim._damagePlantFromEat(z, victim, Math.max(999999, Number(victim.hp || 0) + Number(victim.maxHp || 0) + 99999));
+      }
+    }
+    if (!breaker) {
+      const gPadIdx = sim.gridItems.findIndex((g) => g && g.hp > 0 && g.col === col && g.row === row && (String(g.id || "").toLowerCase() === "lilypad" || getGridMeta(sim, g)?.gridClass === "GridItemLilyPad"));
+      if (gPadIdx !== -1) destroyGridItemWithEffects(sim, gPadIdx, false);
+    }
+  }
+  if (!shattered) return placeSurfboard(sim, col, row, hp);
+  shatterSurfboardAt(sim, col, row);
+  return null;
 }
 
 export function shatterSurfboardAt(sim, col, row) {

@@ -6639,7 +6639,13 @@ export function installPopAnimRig() {
       || Object.keys(zpam.clips)[0] || "idle";
     // The evaluator owns the native label/STOP frame span. Do not modulo by the generic
     // duration helper (which may drop a frame); e.g. the Corporate Garg's eat STOP is f221.
-    return observeSnowiePrefix(z, zpam, { clip, t: clock, forceLoop: true });
+    const sel = observeSnowiePrefix(z, zpam, { clip, t: clock, forceLoop: true });
+    // Native Play runs through labels to the next STOP (0x1546b60). A Gargantuar's "eat" is only the windup and has no
+    // STOP: the first one ends "smash_left" (f222) or, on Gargantuar Prime, "smash_right", so each cycle lands the blow.
+    const stopSec = Array.isArray(zpam.stopFrames) ? nativeRigStopSeconds(zpam, sel.clip) : null;
+    if (!(stopSec > 0)) return sel;
+    const fps = Number(resolveClip(zpam, sel.clip)?.fps || zpam.fps || 30);
+    return { ...sel, t: clock % (stopSec + 1 / fps), nativeWorkArea: true };
   }
 
   function selectZombieClipAndTime(sim, z, zpam) {
@@ -6648,10 +6654,10 @@ export function installPopAnimRig() {
       const scene = z === sim.loseZombie
         ? selectWinningZombieClip(sim, z, zpam)
         : recovery
-          ? { clip: recovery.clip, t: Math.min(recovery.stop, recovery.start + Math.max(0, Number(sim.loseElapsed) || 0)), forceOneShot: true }
+          ? { clip: recovery.clip, t: Math.min(recovery.stop, recovery.start + Math.max(0, Number(sim.loseElapsed) || 0)), forceOneShot: true, nativeWorkArea: Boolean(recovery.nativeWorkArea) }
           : null;
       if (scene) {
-        z._rigNativeWorkArea=false;
+        z._rigNativeWorkArea=Boolean(scene.nativeWorkArea);
         z._rigPlayLoop = Boolean(scene.forceLoop);
         z._rigPlayOneShot = Boolean(scene.forceOneShot);
         return scene;

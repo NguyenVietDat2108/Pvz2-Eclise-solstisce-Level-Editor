@@ -7,7 +7,7 @@
 import { Zombie } from "./Zombie.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
-import { placeSurfboard, shatterSurfboardAt, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
+import { landSurfboard, placeSurfboard, shatterSurfboardAt, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
 
 export class ZombieBeachSurfer extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -147,13 +147,9 @@ export class ZombieBeachSurfer extends Zombie {
   // sub_ad0bf8 (0xad0bf8) -> sub_ad1690 (0xad1690), sub_ad1e14 (0xad1e14), sub_ad20ec (0xad20ec), sub_ad2534 (0xad2534), sub_80cf74 (0x80cf74)
   cppDropOrSlamSurfboard(isDeathDrop = false, remainingBoardHp = 700, board = null) {
     const b = board || this.m_board;
-    let maxBoardHp = 700;
     if (Array.isArray(this.armors)) {
       for (const ar of this.armors) {
         if (!ar) continue;
-        if (String(ar.type || "") === "Surfboard" && Number(ar.maxHp || 0) > 0) {
-          maxBoardHp = Number(ar.maxHp);
-        }
         // sub_c3faec (0xc3faec): destroy both "Surfboard" and "SurfboardSurfing" armors
         if (String(ar.type || "") === "Surfboard" || String(ar.type || "") === "SurfboardSurfing") {
           ar.hp = 0;
@@ -195,58 +191,14 @@ export class ZombieBeachSurfer extends Zombie {
     // sub_ad1690 (0xad1690): hypnotized Surfer crushes opposing zombie target if present
     if (hypnotized && slamTarget && Array.isArray(b.zombies) && b.zombies.includes(slamTarget)) {
       if (typeof b._damageZombie === "function") b._damageZombie(slamTarget, 4500, true, ["crush"]);
-    } else {
-      const cellPlants = Array.isArray(b.plants)
-        ? b.plants.filter((p) => p && p.hp > 0 && p.col === targetCol && p.row === targetRow)
-        : [];
-      // sub_ad1690 (0xad1690): BreaksSurfboard (props + 576) crushes that plant and shatters the surfboard
-      let brokeBoard = false;
-      if (props.BreaksSurfboard && Array.isArray(props.BreaksSurfboard.List) && props.BreaksSurfboard.List.length > 0) {
-        for (const p of cellPlants) {
-          if (typeof b._h4_evalRestrictionSet === "function" && b._h4_evalRestrictionSet(props.BreaksSurfboard, [p.id, p.typeName])) {
-            if (typeof b._squishPlant === "function") b._squishPlant(p, this, 4500);
-            else p.hp = 0;
-            brokeBoard = true;
-          }
-        }
-      }
-      if (brokeBoard) {
-        shatterSurfboardAt(b, targetCol, targetRow);
-        return null;
-      }
-
-      // Crush plants and GridItemLilyPad (sub_80cf74 @ 0x80cf74) on the slammed cell
-      if (!isDeathDrop) {
-        for (let i = b.plants.length - 1; i >= 0; i--) {
-          const p = b.plants[i];
-          if (!p || p.col !== targetCol || p.row !== targetRow) continue;
-          if (p.isUnderground || p.id === "spikeweed" || p.id === "spikerock" || (Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantGoldLeaf"))) continue;
-          if (typeof b._squishPlant === "function") {
-            b._squishPlant(p, this, 4500);
-          } else {
-            p.hp = 0;
-            b.plants.splice(i, 1);
-          }
-        }
-        if (Array.isArray(b.gridItems)) {
-          for (let i = b.gridItems.length - 1; i >= 0; i--) {
-            const gi = b.gridItems[i];
-            if (gi && gi.col === targetCol && gi.row === targetRow && /lilypad/i.test(String(gi.id || ""))) {
-              b.gridItems.splice(i, 1);
-            }
-          }
-        }
-      }
+      const allyBoard = placeSurfboard(b, targetCol, targetRow, remainingBoardHp);
+      if (allyBoard) allyBoard._introAnim = isDeathDrop ? "animation" : "animation2";
+      return allyBoard;
     }
-
-    // sub_ad1690 -> sub_aa230c (0xaa230c): place "surfboard" (GridItemsOverride of the item already there)
-    const spawnedBoard = placeSurfboard(b, targetCol, targetRow);
-    if (spawnedBoard) {
-      // sub_ad0bf8 (0xad0bf8) & sub_ad2534 (0xad2534): preserve remaining surfboard HP and damage stage ("animation" vs "animation2")
-      spawnedBoard.maxHp = Math.max(1, maxBoardHp);
-      spawnedBoard.hp = Math.max(1, Number(remainingBoardHp) || maxBoardHp);
-      spawnedBoard._introAnim = isDeathDrop ? "animation" : "animation2";
-    }
+    // sub_ad1690 (0xad1690): the plants and the lily pad of the cell are crushed, then the board is placed
+    const spawnedBoard = landSurfboard(b, this, targetCol, targetRow, { hp: remainingBoardHp, props });
+    // sub_ad0bf8 (0xad0bf8): "animation" for a dropped board, "animation2" for a slammed one
+    if (spawnedBoard) spawnedBoard._introAnim = isDeathDrop ? "animation" : "animation2";
     return spawnedBoard;
   }
 

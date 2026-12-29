@@ -26,7 +26,9 @@ export function nativeBloomerangSlowFactor(distance,radius,minimum){
 const f=Math.fround;
 function len(x,y,z=0){return f(Math.sqrt(f(f(f(x*x)+f(y*y))+f(z*z))));}
 function dot(x,y,a,b){return f(f(x*a)+f(y*b));}
-const team=(actor,isZombie=false)=>Number(actor.cppTeamFlags?.()??actor.m_teamFlags??actor.teamFlags??(isZombie?(actor.hypnotized?1:2):1));
+// RealObject::m_teamFlags (+0x24) is i32_24 on grid items: traps such as the hat stands are 3 (0x12a2fc0), on both teams,
+// so the turn query (0xe27954..0xe27a38) counts one ahead as a target not hit yet and the boomerang flies on.
+const team=(actor,isZombie=false)=>Number(actor.cppTeamFlags?.()??actor.m_teamFlags??actor.teamFlags??actor.i32_24??(isZombie?(actor.hypnotized?1:2):1));
 function opposite(a,b){return Boolean(a&1&&b&2||a&2&&b&1);}
 const rectHits=(r,q)=>q&&r.mX+r.mWidth>q.mX&&r.mX<q.mX+q.mWidth&&r.mY+r.mHeight>q.mY&&r.mY<q.mY+q.mHeight;
 export function initializeNativeBloomerang(board,pr,origin,maxTarget,base,props,chosen=null,cap=undefined){

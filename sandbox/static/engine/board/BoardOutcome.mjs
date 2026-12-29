@@ -1,3 +1,5 @@
+import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
+
 // A render frame may contain many simulation ticks, but the native board only enters its
 // terminal state once. Outro clocks are presentation clocks, not extra gameplay ticks.
 export function stepPlayingFrame(sim, rawDt, step) {
@@ -76,11 +78,14 @@ export function captureObjectiveLossRecovery(sim) {
     if (!pam) continue;
     const sel = rig.selectZombieClipAndTime(sim, z, pam);
     if (!sel?.clip || !rig.hasClip(pam, sel.clip)) continue;
-    // Use the authoritative clip, not an invented recovery duration.
-    const stop = rig.getClipDuration(pam, sel.clip, 0, { oneShot: true });
+    // Use the authoritative clip, not an invented recovery duration. Native Play crosses labels up to the next STOP
+    // (0x1546b60): Gargantuar Prime's smash_left goes on into smash_right, and a windup ("eat") into the blow.
+    const nativeStop = Array.isArray(pam.stopFrames) ? nativeRigStopSeconds(pam, sel.clip) : null;
+    const nativeWorkArea = nativeStop > 0;
+    const stop = nativeWorkArea ? nativeStop : rig.getClipDuration(pam, sel.clip, 0, { oneShot: true });
     const start = Math.max(0, Number(sel.t) || 0);
     if (!(stop > start)) continue;
-    recover.set(z, { clip: sel.clip, start, stop });
+    recover.set(z, { clip: sel.clip, start, stop, nativeWorkArea });
     z._noRigBlend = true;
   }
   return recover;

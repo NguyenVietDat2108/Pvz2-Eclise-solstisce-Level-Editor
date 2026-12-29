@@ -1,6 +1,7 @@
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-import { tickNativePlantConditions, nativePlantLaunchInterval, nativePlantResampleLaunch, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
-import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
+import { tickNativePlantConditions, nativePlantLaunchInterval, nativePlantResampleLaunch, finishNativePlantFood, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import { selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
+import { setNativeFrostStage } from "./PlantFrostNative.mjs";
 /**
  * PlantPipeline.mjs
  * Plant Frame Update Pipeline — Per-frame plant frameworkChain, powers, actions, and PAM frame-event fire synchronization.
@@ -8,7 +9,7 @@ import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNat
  */
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
-import { WARMABLE_GRID_ITEMS } from "../gridItems/WarmableGridItems.mjs";
+import { stepNativeWarmingRadius } from "../gridItems/NativeWarmingRadius.mjs";
 import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, laneWideGridSpan } from "../core/UpdateCaches.mjs";
 import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { applySplashDamage } from "../projectiles/ProjectilePipeline.mjs";
@@ -1140,6 +1141,21 @@ export function stepPlants(sim, dt, caches) {
         if (p.m_framework && typeof p.m_framework.deactivatePlantFood === "function") {
           p.m_framework.deactivatePlantFood();
         }
+        // Stock PF teardown sets shine and resamples the initial pair.
+        // Bowling's v42 writes +0xd0=0 *after* calling base (0xdf6160),
+        // so consume the sample but let its later class callback override.
+        const pfEndAction=selectPlantCooldownAction(p.actions);
+        const pfEndDelay=finishNativePlantFood(sim,p,pProps,pfEndAction);
+        if(pfEndDelay!==null){
+          if(pfEndAction.Type==="sun"&&(hasExact(fwChain,"PlantSunflower")||hasExact(fwChain,"PlantSunshroom"))){
+            p.sunTimer=pfEndDelay;
+            p._nativeSunTimerResetAt=sim.time;
+          }else if(STOCK_AUTOMATIC_PROJECTILE_TIMER.has(fwChain?.[0])){
+            p.fireTimer=pfEndDelay;
+            p._lastFireRechargeDur=pfEndDelay;
+            p._nativeFireTimerResetAt=sim.time;
+          }
+        }
       }
     }
 
@@ -1607,82 +1623,17 @@ export function stepPlants(sim, dt, caches) {
       }
     }
 
-    // PowerPropsWarmingRadius: discrete tier-resolved warming pulses + POPANIM_EFFECTS_FROSTBITE_HEAT_PLANT
-    if (isWarmPlantEntity(sim, p)) {
-      const pcatWarm = (sim.plantMap && p.id) ? sim.plantMap.get(String(p.id).toLowerCase()) : null;
-      const profWarm = (pcatWarm && typeof sim._h2_resolvePlantTierProfile === "function")
-        ? sim._h2_resolvePlantTierProfile(pcatWarm, p.tier || 1)
-        : null;
-      const warmRec = pm && pm.resolvedPowers.find((rp) => rp.record && rp.record.objclass === "PowerPropsWarmingRadius");
-      const fallbackWarm = (warmRec && warmRec.record && warmRec.record.fields.WarmingRadius) || pProps.NormalWarmingRadius || null;
-      const wSpec = ((p.pfTimer || 0) > 0 && profWarm && profWarm.warmingPf)
-        ? profWarm.warmingPf
-        : ((profWarm && profWarm.warmingNormal) || fallbackWarm);
-      const rawRadW = wSpec && typeof wSpec.RadiusInGridSquareWidths === "number" ? Number(wSpec.RadiusInGridSquareWidths) : 0;
-      if (!wSpec || rawRadW <= 0) {
-        // Hot / fire plants without an active RadiusInGridSquareWidths > 0 (e.g. SnapdragonNoWarming, Coconut Cannon)
-        // still block frost winds via isWarmPlantEntity, but do not run ComponentWarmingRadius pulses.
-      } else {
-      const warmSpan = Math.max(0, Math.round(rawRadW - 0.5));
-      const pulseCdW = Math.max(0.5, Number((wSpec && wSpec.PulseCooldown) || ((p.pfTimer || 0) > 0 ? 1.5 : 6.0)));
-      const initDelayW = Math.max(0.05, Number((wSpec && wSpec.PulseInitialDelay) ?? 0.5));
-      if (typeof p._warmPulseTimer !== "number") {
-        p._warmPulseTimer = initDelayW;
-      } else if (p._warmPulseTimer > pulseCdW) {
-        p._warmPulseTimer = pulseCdW;
-      }
-      p._warmPulseTimer -= dt;
-      if (p._warmPulseTimer <= 0) {
-        p._warmPulseTimer = pulseCdW;
-        const inWarmSpan = (c, r) => Math.abs(c - p.col) <= warmSpan && Math.abs(r - p.row) <= warmSpan;
-        const warmIceIdx = [];
-        for (let gi = 0; gi < sim.gridItems.length; gi++) {
-          const g = sim.gridItems[gi];
-          if (!g || !WARMABLE_GRID_ITEMS.has(String(g.id || "").toLowerCase())) continue;
-          const gxCol = g.worldX != null ? Math.floor((g.worldX - LAWN_X) / CELL_W) : g.col;
-          if (inWarmSpan(gxCol, g.row)) warmIceIdx.push(gi);
-        }
-        const frostedPlants = sim.plants.filter((np) => np && (np.frostStage || 0) > 0 && inWarmSpan(np.col, np.row));
-        // ComponentWarmingRadius::vfunc_22 (0x77cd20): a burst needs a frosted plant or a WarmableGridItems block in range;
-        // otherwise ComponentRadiusBurst::vfunc_14 (0x1124f08) only re-arms PulseCooldown (no heat effect, no damage)
-        if (warmIceIdx.length > 0 || frostedPlants.length > 0) {
-          const pulseIceDmg = Number((wSpec && wSpec.GridItemDamageProps && wSpec.GridItemDamageProps.BaseDamage) || ((p.pfTimer || 0) > 0 ? 100 : 200));
-          const thawCaps = Array.isArray(wSpec && wSpec.PlantCapabilities) ? wSpec.PlantCapabilities : ["thaw_whole_stage"];
-          const thawNames = thawCaps.map(c=>String(c||"").toLowerCase());
-          const thawAmount=thawNames.includes("thaw_tiny")?-10:thawNames.includes("thaw_moderate")?-25:thawNames.includes("thaw_whole_stage")?-100:0;
-          // ComponentRadiusBurst sub_1125484 (0x1125484): Effect_PopAnim centered on the warming cell (sub_12325f8(fx, 1)),
-          // render layer 400002 = ground level right above score tiles (400001), under every plant and zombie
-          sim._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_HEAT_PLANT");
-          sim.splats.push({
-            pam: "POPANIM_EFFECTS_FROSTBITE_HEAT_PLANT",
-            clip: "animation",
-            x: LAWN_X + (p.col + 0.5) * CELL_W,
-            y: LAWN_Y + (p.row + 0.5) * CELL_H,
-            scale: (Math.max(0.5, rawRadW) / 1.5) * (CELL_H / 152.0) / PAM_SCALE,
-            flipX: (CELL_W / 64.0) / (CELL_H / 76.0),
-            ground: true,
-            elapsed: 0,
-            dur: 50.0 / 30.0,
-          });
-          // Ice blocks take the fire damage first; the plant a shatter releases (frost stage 2) is thawed by the same
-          // pulse, so an encased plant is free after 3 pulses (planttarget_iceblock 600 HP / 200)
-          for (let k = warmIceIdx.length - 1; k >= 0; k--) {
-            const gi = warmIceIdx[k];
-            const g = sim.gridItems[gi];
-            g.hp -= pulseIceDmg;
-            if (g.hp <= 0) {
-              sim._shatterIceBlockItem(gi, true);
-            }
-          }
-          for (const np of sim.plants) {
-            if (np && (np.frostStage || 0) > 0 && (np.frostStage || 0) < 3 && inWarmSpan(np.col, np.row)) {
-              np.thawProgress = 0;
-              applyNativePlantTemperature(sim,np,thawAmount);
-            }
-          }
-        }
-      }
-      }
+    // Native ComponentWarmingRadius shares the actual propagation/apply
+    // clock with Lava. Context changes copy the new props; no fake square
+    // radius, instant damage, minimum cooldown or arbitrary thaw flags.
+    if (isWarmPlantEntity(sim,p)) {
+      const pcatWarm=sim.plantMap?.get(String(p.id??"").toLowerCase());
+      const profWarm=pcatWarm?sim._h2_resolvePlantTierProfile?.(pcatWarm,p.tier??1):null;
+      const warmRec=pm?.resolvedPowers?.find(rp=>rp.record?.objclass==="PowerPropsWarmingRadius");
+      const wSpec=(p.pfTimer||0)>0
+        ?profWarm?.warmingPf??pProps.PlantfoodWarmingRadius??profWarm?.warmingNormal??pProps.NormalWarmingRadius
+        :profWarm?.warmingNormal??warmRec?.record?.fields?.WarmingRadius??pProps.NormalWarmingRadius;
+      if(wSpec&&Number(wSpec.RadiusInGridSquareWidths??0)>0)stepNativeWarmingRadius(sim,p,wSpec);
     }
 
     const frozenBlock = sim.gridItems.some((g) => {
@@ -3872,7 +3823,7 @@ export function stepPlants(sim, dt, caches) {
       if ((p.reloadTimer || 0) > 0) continue;
       if (hasExact(fwChain, "PlantGuacodile") && ((p.fireInterval || 0) > 500 || p._inWaterNoPad || p._guacRushState || (p.attackAnimTimer || 0) > 0)) continue;
       const nativeStockTimer = STOCK_AUTOMATIC_PROJECTILE_TIMER.has(fwChain?.[0]);
-      p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0.5) - dt * chillRate;
+      p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0.5) - (p._nativeFireTimerResetAt===sim.time?0:dt * chillRate);
       if ((nativeStockTimer ? p.fireTimer < 0 : p.fireTimer <= 0) && (p.pendingShotTimer == null || p.pendingShotTimer < 0) && (!p._pendingActionQueue || p._pendingActionQueue.length === 0)) {
         if(nativeStockTimer)sampleStockAutomaticTimer(sim,p,fwChain,pProps);
         if (hasExact(fwChain, "PlantRedStinger")) {

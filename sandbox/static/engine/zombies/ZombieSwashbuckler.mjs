@@ -308,6 +308,8 @@ export class ZombieSwashbuckler extends Zombie {
       if (cppOn) {
         this.swingState = null;
         this.x = landScreenX;
+        this.zHeightBoard = 0; // position set with z = 0 (str wzr at 0xbd23d0); the swing is authored in the PAM clip
+        this.boardZ = 0;
         this.cppSetState(STATE_SB_INTRO, true);
         return true;
       }
@@ -482,11 +484,8 @@ export class ZombieSwashbuckler extends Zombie {
     if (Number(tossKind) === 1 && this.isSwingingOnRope()) {
       return false;
     }
-    const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
-    if (Number(tossKind) === 1) {
-      return props.CanBePlantTossedWeak !== false && this.canBePlantTossedWeak !== false;
-    }
-    return props.CanBePlantTossedStrong !== false && this.canBePlantTossedStrong !== false;
+    // 0xbd3b5c tail-calls Zombie::v97 with the same integer kind.
+    return super.canBePlantTossed(tossKind);
   }
 
   // ZombieSwashbuckler::vfunc_108 @ 0xbd3b60
@@ -519,22 +518,13 @@ export class ZombieSwashbuckler extends Zombie {
   // ZombieSwashbuckler::vfunc_169 @ 0xbd22f4
   setupFromProps() {
     // Clears ptr_450 (m_deathOnLandingFlags = 0) and packed 4-byte flags at +0x448 (m_doomedToFail..m_shrinkOnLanding).
-    // When invoked on frame 1 by Zombie.cppStep for a street-spawned Relic Hunter, dispatches onSpawned (0xbd2300).
+    // It runs while the zombie is built, before vfunc_49 (Zombie.cppSetupOnce), so the swing the spawn starts stands.
     this.m_deathOnLandingFlags = 0;
     this.m_doomedToFail = false;
     this.m_swinging = false;
     this.m_deathOnLanding = false;
     this.m_shrinkOnLanding = false;
     this._playedSwashSwingCue = false;
-    if (
-      this._relicHunterAutoSwing &&
-      typeof window !== "undefined" &&
-      window.PvZ2Apk &&
-      window.PvZ2Apk.cppCoresOn
-    ) {
-      this._relicHunterAutoSwing = false;
-      this.onSpawned();
-    }
   }
 
   // ZombieSwashbuckler::vfunc_204 @ 0xbd26e0

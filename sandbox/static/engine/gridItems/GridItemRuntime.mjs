@@ -3,7 +3,7 @@ import { setNativeFrostStage } from "../plants/PlantFrostNative.mjs";
 /* APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs) */
 import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 import { damageGridItem, gridItemOccupiesCell, gridOverrideAllows, beginGridOverrideFade } from "./GridItemSystem.mjs";
-import { stepPoisonGridItem, stepOilGridItem, stepWispGridItem, stepDusklobberFlower, gridTargetTeamMatches, gridTargetInArea } from "./GridItemEffects.mjs";
+import { stepPoisonGridItem, stepOilGridItem, stepWispGridItem, initializeNativeWisp, stepDusklobberFlower, gridTargetTeamMatches, gridTargetInArea } from "./GridItemEffects.mjs";
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
@@ -1232,6 +1232,7 @@ export function installGridItemRuntime() {
       if (gm.isOctoTarget || gm.isSauceTarget) this._installPlantTarget(item);
       this.gridItems.push(item);
       if(gm.isEntityTargeting||gm.isHealerStaff)applyGridTargetingOwnTeam(item);
+      if(gm.isWisp&&this.mode==="battle")initializeNativeWisp(this,item);
 
       if (gm.isArcadeCabinet && this.mode==="battle") stepNativeArcadeCabinet(this,item,mergedItemProps,0);
 

@@ -298,7 +298,7 @@ export class PlantSunshroom extends PlantSunflower {
       const curTimer = typeof p.sunTimer === "number"
         ? p.sunTimer
         : nativePlantLaunchInterval(b,p,nativeLinearFloatRange(b,0.125*maxCd,0.5*maxCd));
-      p.sunTimer = curTimer - stepDt;
+      p.sunTimer = curTimer - (p._nativeSunTimerResetAt===b.time?0:stepDt);
       if (p.sunTimer < 0.0) {
         // sub_12714fc (0x12714fc) -> sub_14ceebc (0x14ceebc): uniform sample over [CooldownTimeMin, CooldownTimeMax]
         p.sunTimer = nativePlantLaunchInterval(b,p,nativeLinearFloatRange(b,minCd,maxCd));

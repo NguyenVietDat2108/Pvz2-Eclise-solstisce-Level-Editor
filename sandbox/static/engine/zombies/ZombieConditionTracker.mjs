@@ -215,7 +215,7 @@ class BoardConditions extends ZombieConditionTracker {
     if (z.entryHaste && !this.has(6)) changed = this.apply(6, Infinity) || changed;
     if (this.entryHaste && !z.entryHaste) removed.push(6);
     this.entryHaste = Boolean(z.entryHaste);
-    for (const [id, active] of [[23, z.hypnotized], [27, z.hasPf], [58, z.gumHp > 0]]) {
+    for (const [id, active] of [[23, z.hypnotized], [27, z.hasPf], [58, z.gumHp > 0 || (this.has(58)&&(z._nativeGumPending||(z._gumEntity?._nativeGumPosition&&!z._gumEntity.m_isGumDying)))]]) {
       if (Boolean(active) === this.has(id)) continue;
       if (active) this.apply(id, Infinity);
       else removed.push(id);
@@ -413,7 +413,11 @@ class BoardConditions extends ZombieConditionTracker {
       }
     }
     if (id === 27) z.hasPf = false;
-    if (id === 58) z.gumHp = z.gumTimer = 0;
+    if (id === 58) {
+      z.gumHp=z.gumTimer=0;
+      z._nativeGumPending=false;
+      z._gumEntity?.cppOnOwnerConditionRemoved?.(z,58);
+    }
     if (id === 47) z._decayPoisonDps = 0;
     if (id === 45 || id === 47) this.remove(46);
     if (id === 43 && !this.clearing && !z.m_isBeingDestroyed) this.apply(44, Infinity);

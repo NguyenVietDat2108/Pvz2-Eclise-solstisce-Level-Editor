@@ -1,6 +1,8 @@
 // Native grid effect queries (BoardEntity rectangles in 600p board space).
 // These are shared by the live frame loop and the dedicated GridItem classes.
 import { damageGridItem } from "./GridItemSystem.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { stepNativeWarmingRadius } from "./NativeWarmingRadius.mjs";
 import { nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 
@@ -62,6 +64,7 @@ function nativeHazardFade(board,g,clip,frames) {
   return board.time>=g._nativeHazardFadeAt+duration;
 }
 export function stepNativeLavaGridItem(board,g,props,dt) {
+  if(props.WarmingRadius)stepNativeWarmingRadius(board,g,props.WarmingRadius);
   // eefdd8: cell rectangle, zombie query mask2, opposite team and exact
   // native state filters. Payload is source grid item, fixed lavaguava
   // family vector, 0x8a00 = fire|ash_death|no_sound (no bypass_shield).
@@ -198,10 +201,47 @@ export function stepOilGridItem(board, g, props) {
   }
 }
 
+const WISP_PAM="POPANIM_EFFECTS_JACKOLANTERN_WISP";
+const WISP_STOP={birth:67,birth2:75,birth3:67,idle:99,idle2:99,fade:29};
+const WISP_SOUNDS={birth:[4,"Play_Plant_JackOLantern_Wisp_Birth_01"],birth2:[5,"Play_Plant_JackOLantern_Wisp_Birth_02"],birth3:[6,"Play_Plant_JackOLantern_Wisp_Birth_03"],fade:[1,"Play_Plant_JackOLantern_Wisp_Fade"]};
+function wispChooseClip(board,g,phase) {
+  const variant=phase==="birth"?nativeIntRange(board,0,2):phase==="idle"?nativeIntRange(board,0,1):0;
+  const clip=phase+(variant?String(variant+1):"");
+  g._nativeWispPhase=phase;g._nativeWispClip=clip;g._nativeWispClipAt=Number(board.time??0);
+  g._nativeWispSoundPlayed=false;
+  nativeHazardPose(g,clip,0);
+}
+export function initializeNativeWisp(board,g) {
+  if(g._nativeWispPhase)return;
+  // f15678..9c receives w1=2 unchanged from state2; random inclusive
+  // [0,2] = birth,birth2,birth3, NOT [0,3]. f16388 uses [0,1].
+  wispChooseClip(board,g,"birth");
+}
+function wispAdvanceClip(board,g) {
+  initializeNativeWisp(board,g);
+  const known=String(g.popAnim??"").toUpperCase()===WISP_PAM;
+  const pam=board._getPam?.("popanim",g.popAnim);
+  const clip=g._nativeWispClip,elapsed=Number(board.time??0)-g._nativeWispClipAt;
+  nativeHazardPose(g,clip,elapsed);
+  const sound=known?WISP_SOUNDS[clip]:null;
+  if(sound&&elapsed>=sound[0]/30&&!g._nativeWispSoundPlayed) {
+    g._nativeWispSoundPlayed=true;board._playSfx?.(sound[1]);
+  }
+  const authored=pam?.labels?.some(([,name])=>name===clip);
+  const duration=known||authored?nativePamStopSpan(pam,clip,known?WISP_STOP[clip]:0):g.popAnim?Infinity:0;
+  if(elapsed<duration)return false;
+  if(g._nativeWispPhase==="fade")return true;
+  // onSplatFinished f16658 selects idle and sets state3; PlayIdle
+  // delegate f16388 reselects on every native STOP, no extra loop.
+  wispChooseClip(board,g,"idle");
+  return false;
+}
+
 // GridItemWisp::vfunc29 0xf16174 / sub_f15b1c: per-frame damage, native
 // 64x76 cell rectangle, opposing team, immunity predicate, grid item targets.
 export function stepWispGridItem(board, g, props, dt) {
-  const damage = Number(props.Damage ?? g.sourceDamagePerSecond ?? g.damagePerSecond ?? 0) * dt;
+  const completed=wispAdvanceClip(board,g);
+  const damage = Math.fround(Math.trunc(Number(g.sourceDamagePerSecond ?? g.damagePerSecond ?? 0)) * Math.fround(dt));
   if (damage > 0) {
     for (const z of [...(board.zombies || [])]) {
       if (!validZ(z) || !oppositeGridTeam(g,z,"zombie") || !nativeHazardZombieValid(z) || !gridEffectInCell(board,g,z,"zombie")) continue;
@@ -213,10 +253,10 @@ export function stepWispGridItem(board, g, props, dt) {
       damageGridItem(board,item,damage,{source:g, damageFlags:0x8a00});
     }
   }
-  if (board.time > Number(g._hazardCreatedAt ?? 0) + Number(props.Lifetime ?? 6)) {
-    const known=String(g.popAnim??"").toUpperCase()==="POPANIM_EFFECTS_JACKOLANTERN_WISP";
-    if(nativeHazardFade(board,g,"fade",known?29:0))removeEffect(board,g);
-  }
+  // f16174 runs damage in every animation state; only state3
+  // tests strict age > Lifetime measured from initial setup.
+  if(completed){removeEffect(board,g);return;}
+  if(g._nativeWispPhase==="idle"&&board.time>Number(g._hazardCreatedAt??0)+Number(props.Lifetime??5))wispChooseClip(board,g,"fade");
 }
 
 export function gridTargetTeamMatches(teams, entity, kind) {

@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePeaShotsDue,spawnNativePeaPlantfoodShot} from "./NativePeaPlantfood.mjs";
 
 const PUFF_DECAY_STAGES = 3;
 const PUFF_VANISH_CLIP_DUR = 24.0 / 30.0;
@@ -92,8 +93,8 @@ function cppStartSinglePuffPlantFood(self, board, p, prof, props) {
   const pam = typeof board._getPam === "function" ? board._getPam("plant", p.id) : null;
   const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
 
-  const pfDur = Math.max(1.2, Number(props.PlantFoodDurationSeconds ?? p.pfDuration ?? 12.0));
-  const pfCnt = Math.max(1, Math.trunc(Number(props.PlantFoodProjectileCount ?? p.pfProjectileCount ?? 160)));
+  const pfDur = Number(props.PlantFoodDurationSeconds ?? p.pfDuration ?? 12.0);
+  const pfCnt = Math.max(0, Math.trunc(Number(props.PlantFoodProjectileCount ?? p.pfProjectileCount ?? 0)));
   const onDur = (rigApi && pam && pam.clips && pam.clips.plantfood_on && typeof rigApi.getClipDuration === "function")
     ? rigApi.getClipDuration(pam, "plantfood_on", 20.0 / 30.0)
     : (20.0 / 30.0);
@@ -115,15 +116,15 @@ function cppStartSinglePuffPlantFood(self, board, p, prof, props) {
     p.squashAlpha = 1.0;
   }
 
-  const streamWindow = Math.max(0.5, pfDur - onDur - offDur);
-  self.m_pfStreamRate = pfCnt / streamWindow;
-  self.m_pfStreamStartTime = Number(board.time || 0.0);
-  self.m_pfStreamDelay = onDur;
+  // e0da30..e0da4c: full authored duration, zero start delay.
+  self.m_pfStreamRate = pfDur>0?Math.fround(pfCnt/pfDur):0;
+  self.m_pfStreamStartTime = Math.fround(board.time || 0.0);
+  self.m_pfStreamDelay = 0;
   self.m_pfStreamSpawned = 0;
   self.m_pfStreamTarget = pfCnt;
   self._pfActive = true;
 
-  p.pfTimer = pfDur;
+  p.pfTimer = onDur+pfDur+offDur;
   p.pfElapsed = 0;
   p.pfProjectileCount = pfCnt;
   p.pfStreamRem = 0;
@@ -316,6 +317,7 @@ export class PlantPuffshroom extends PlantFramework {
         p.squashAlpha = 1.0;
         return false;
       }
+      this.fireAttack(b,props);
       this.onPlantFoodEnded(b);
     }
 
@@ -379,65 +381,13 @@ export class PlantPuffshroom extends PlantFramework {
   }
 
   // PlantPuffshroom::vfunc_38 @ 0xe0ecf0
-  fireAttack(board = null, pProps = null) {
-    // 0xe0ecf0 -> sub_7d7d1c (0x7d7d1c): spawns due PuffSporePFDefault projectiles across the Plant Food loop window
-    // with 5.0f * sinf(10.0f * shotIdx) lane-depth wobble and MT19937 U(1.0, 1.7) velocity multiplier (sub_14ceebc).
-    const p = cppResolvePuffPlant(this);
-    const b = board || (p && p.m_board) || null;
-    if (!p || !b || typeof b._makeProjectileFromPlant !== "function") return 0;
-
-    const curTime = Number(b.time || 0.0);
-    const elapsed = curTime - this.m_pfStreamStartTime;
-    if (elapsed < this.m_pfStreamDelay) return 0;
-
-    const rem = this.m_pfStreamTarget - this.m_pfStreamSpawned;
-    if (rem <= 0) return 0;
-
-    const due = Math.min(rem, Math.trunc((elapsed - this.m_pfStreamDelay) * this.m_pfStreamRate) + 1 - this.m_pfStreamSpawned);
-    if (due < 1) return 0;
-
-    const { lawnX, lawnY, cellW, cellH, plantCellY, bpxX, bpxY } = cppGetPuffLayout(b);
-    const prof = cppResolvePuffProfile(b, p, null);
-    const props = cppResolvePuffProps(b, p, prof, pProps);
-    void props;
-
-    const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
-    const footX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-    const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8.0 : 0.0);
-
-    const pfAct = (p.actions && p.actions[1] && p.actions[1].projSpec) ? p.actions[1] : null;
-    const pfSpec = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
-    const pfSo = (pfSpec && pfSpec.spawnOffset) || [24.0, -25.0];
-    const sx = footX + Number(pfSo[0] || 24.0) * bpxX;
-    const sy = footY + Number(pfSo[1] || -25.0) * bpxY;
-    const baseSpd = ((pfSpec && pfSpec.speed) ? pfSpec.speed * bpxX : p.projSpeed) || (300.0 * bpxX);
-    const pfDmg = Number(
-      (prof && prof.floatStats && (prof.floatStats.ActionDamagePF ?? prof.floatStats.ActionDamagePlantfood)) ??
-      p.pfDamage ??
-      (pfSpec && pfSpec.baseDamage) ??
-      10
-    );
-
-    let spawned = 0;
-    for (let i = 0; i < due; i++) {
-      const k = this.m_pfStreamSpawned;
-      this.m_pfStreamSpawned = k + 1;
-      const depthOffPx = 5.0 * Math.sin(10.0 * k) * bpxY;
-      // sub_7d7d1c (0x7d8120) -> sub_14ceebc (0x14ceebc): MT19937 uniform [1.0, 1.7] horizontal speed multiplier
-      const spdScale = 1.0 + Math.random() * 0.7;
-      const pr = b._makeProjectileFromPlant(p, sx, sy, p.row, baseSpd * spdScale, 0.0, 1.0, pfSpec);
-      if (pr) {
-        pr.y += depthOffPx;
-        pr.startY = (typeof pr.startY === "number" ? pr.startY : sy) + depthOffPx;
-        pr.groundY = (typeof pr.groundY === "number" ? pr.groundY : footY) + depthOffPx;
-        pr.dmg = pfDmg;
-        pr._isPfShot = true;
-        if (Array.isArray(b.projectiles)) {
-          b.projectiles.push(pr);
-        }
-        spawned += 1;
-      }
-    }
+  fireAttack(board = null, _pProps = null) {
+    const p=cppResolvePuffPlant(this),b=board||p?.m_board;
+    if(!p||!b||!this._pfActive)return 0;
+    const due=nativePeaShotsDue(b.time,this.m_pfStreamStartTime,this.m_pfStreamDelay,
+      this.m_pfStreamRate,this.m_pfStreamTarget,this.m_pfStreamSpawned);
+    let spawned=0;
+    for(let i=0;i<due;i++)if(spawnNativePeaPlantfoodShot(b,p,1,this.m_pfStreamSpawned++))spawned++;
     return spawned;
   }
 

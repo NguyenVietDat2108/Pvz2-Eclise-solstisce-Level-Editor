@@ -1,3 +1,5 @@
+import { reflectNativeProjectile48 } from "../projectiles/NativeProjectileReflection.mjs";
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 // ZombieDarkJuggler.mjs
 // libPVZ2.so ZombieDarkJuggler (vtable 0x23cdcc8, 213 slots).
@@ -197,21 +199,21 @@ export class ZombieDarkJuggler extends Zombie {
     const lawnY = Number(S.LAWN_Y) || 107.36;
     const plantCellY = Number(S.PLANT_CELL_Y) || (52.0 / 76.0);
     const bpxY = cellH / 76.0;
-    const boardX = 200.0 + (this.x - lawnX) / b2p;
-    const rowY = lawnY + (Number(this.row) + plantCellY) * cellH;
+    const pt=zombieGroundPoint(b,this),boardX=pt.x;
+    const rowY=lawnY+(pt.y-160)*bpxY;
     // af7260 rewrites the original Projectile in place (no constructor).
     // 67afc0..67b3cc registers mask0x1cf = ground/air/dying zombies,
     // griditems, normal+tall plants and ground; low plants are bit0x20.
     const launched=pr;
     Object.assign(launched,{enemyShot:!this.hypnotized,m_teamFlags:this.hypnotized?1:2,
-      ownerPlant:null,ownerZombie:this,instigator:this,hitSet:new Set(),age:0,row:this.row,
+      ownerPlant:null,ownerZombie:this,instigator:this,hitSet:new Set(),row:this.row,
       collisionFlags:["ground_zombies","off_ground_zombies","dying_zombies","griditems","normal_plants","tall_plants","ground"],
       _hasExplicitCFlags:true,_nativeCollisionMask:463,_nativeBaseMotion:true,
       x:this.x,startX:this.x,y:rowY,startY:rowY,groundY:rowY,
       vx:vx*b2p,vy:vy*bpxY,ax:Number(la.x||0)*b2p,ay:Number(la.y||0)*bpxY,
       vzBoard:vz,azBoard:Number(la.z||0),zHeight:Math.max(0,h)*bpxY,zHeightPx:Math.max(0,h)*bpxY,
       // Native position is full XYZ, even for a previously horizontal shot.
-      boardX,boardY:222.0+Number(this.row)*76.0,boardZ:h,
+      boardX,boardY:pt.y,boardZ:h,
       vxBoard:vx,vyBoard:vy,axBoard:Number(la.x||0),ayBoard:Number(la.y||0),
     });
     // The native default prop launches vertically from Z=-30; weak
@@ -221,8 +223,11 @@ export class ZombieDarkJuggler extends Zombie {
     launched._true3DLob=verticalOrBallistic;
     launched._cppLaunchedUp=verticalOrBallistic&&vz>0&&Number(la.z||0)===0;
     launched._isBallisticArc=false;
-    launched.homingTarget=null;launched._homingSnapTo=null;launched.targetLaneY=null;
+    launched._homingSnapTo=null;launched.targetLaneY=null;
     launched._threepeaterDecel=0;
+    // Native virtual48 is class-specific, called after velocity/team/owner
+    // mutation, not delayed until a future movement frame.
+    reflectNativeProjectile48(launched);
 
     if(!b.projectiles.includes(launched))b.projectiles.push(launched);
   }

@@ -1,3 +1,4 @@
+import { nativeGumPlantPayload,applyNativeGum,nativeGumHealth,canNativeGumTarget } from "../zombies/NativeGum.mjs";
 // PlantGumnut.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGumnut.
 // RTTI Inheritance: PlantGumnut -> PlantFramework -> Sexy::RtObject
@@ -62,25 +63,7 @@ function cppBuildTriggerRectBoard(board, p) {
 }
 
 function cppComputeGumBarrierHp(board, p, zombie, props, prof) {
-  // sub_fabbf8 (0xfabbf8): (BaseGumHealth + sub_c4074c(zombie) * (ZombieGumHealthPercent / 100.0f)) * scale
-  if (board && typeof board._h4_computeGumnutBarrierHp === "function") {
-    return board._h4_computeGumnutBarrierHp(p, zombie, props, prof);
-  }
-  const baseGum = Number(
-    (prof && prof.suffixStats && prof.suffixStats.BaseGumHealth) ??
-    props.BaseGumHealth ??
-    3000.0
-  );
-  const pctGum = Number(
-    (prof && prof.suffixStats && (prof.suffixStats.Gumnut_ZombieGumHealth ?? prof.suffixStats.ZombieGumHealthPercent)) ??
-    props.ZombieGumHealthPercent ??
-    150.0
-  );
-  const zTotalHp = Math.max(
-    1,
-    Number(zombie.hp || 0) + Number(zombie.helmHp || 0) + Number(zombie.shieldHp || 0)
-  );
-  return Math.max(100, baseGum + zTotalHp * (pctGum / 100.0));
+  return nativeGumHealth(zombie,nativeGumPlantPayload(board,p,props,prof));
 }
 
 function cppPickWeightedIdleClip(props) {
@@ -173,14 +156,7 @@ export class PlantGumnut extends PlantFramework {
     let gummedCount = 0;
     for (let i = 0; i < overlapping.length; i++) {
       const victim = overlapping[i];
-      const gumHpVal = cppComputeGumBarrierHp(board, p, victim, props, prof);
-      if (typeof board._applyZombieCondition === "function") {
-        board._applyZombieCondition(victim, "gummed", gumHpVal);
-      } else {
-        victim.gumHp = gumHpVal;
-        victim.maxGumHp = Math.max(Number(victim.maxGumHp || 0), gumHpVal);
-        victim.gumTimer = 999;
-      }
+      if(!applyNativeGum(board,victim,nativeGumPlantPayload(board,p,props,prof)))continue;
       if (Array.isArray(board.splats)) {
         const zVisR = typeof victim.visualRow === "number" ? victim.visualRow : victim.row;
         board.splats.push({
@@ -309,18 +285,7 @@ export class PlantGumnut extends PlantFramework {
 
   // PlantGumnut::vfunc_110 @ 0xfab9a4
   canTriggerAbilityNow(zombie = null, _board = null) {
-    // 0xfab9a4: filters out pets/hypnotized, conditions 1/3/58(gummed)/41/13, flying, ZombieGeneralBase (sub_b6eac8), dying (sub_c3e430), & ZombieZombossMech (sub_adcdfc)
-    if (!zombie || Number(zombie.hp || 0) <= 0) return 0;
-    if (zombie.hypnotized || zombie.isPlantTeam || zombie.isPetActor || zombie.isUnderDancerPiano) return 0;
-    if (zombie.bleedingOut || zombie.mowedDown || zombie._thymeWarp || zombie._citronTossed) return 0;
-    if (Number(zombie.gumHp || 0) > 0 || zombie.isGumObstacle || zombie.isStatueObstacle) return 0;
-    if (zombie.flying || zombie.isSpawnedFlying) return 0;
-    if (zombie.isGeneralActor || zombie.isZombossMech || zombie.isBoss) return 0;
-    const chain = Array.isArray(zombie.classChain) ? zombie.classChain : [];
-    if (chain.includes("ZombieGeneralBase") || chain.includes("ZombieZombossMech") || chain.includes("ZombieGum")) {
-      return 0;
-    }
-    return 1;
+    return Number(canNativeGumTarget(_board??zombie?.m_board,zombie));
   }
 
   // PlantGumnut::vfunc_116 @ 0xfab040

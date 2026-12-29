@@ -7,8 +7,7 @@ import { design, WORLD_KEY } from "../static/objective_workshop/designer.mjs";
 import { projectDraft, latestOnly } from "../static/objective_workshop/maker_draft.mjs";
 import { DATA } from "../static/objective_workshop/difficulty_data.mjs";
 import { analyze } from "../static/objective_workshop/difficulty.mjs";
-import { ideasFor, applyIdea, validateIdea, modSamples } from "../static/objective_workshop/ideas.mjs";
-import { makeIndex, levelStats, listObjectives } from "../static/objective_workshop/level.js";
+import { makeIndex, levelStats } from "../static/objective_workshop/level.js";
 import { makerView, resetMaker, setup, maker } from "../static/objective_workshop/maker_ui.js";
 
 const ids = ["future","future_armor1","future_armor2","future_imp","future_jetpack","future_shield","future_gargantuar"];
@@ -148,12 +147,16 @@ test("Build a level: select, author, shuffle, review, then build the reviewed st
     assert.equal(maker().review.plan[i].count,maker().plan[i].count);
     assert.deepEqual(open,{previous:true});
     const survive=maker().review;
-    const goalIndex=maker().ideas.findIndex(it=>it.drafts.some(d=>d.kind==="defeat"||d.kind==="combo"));
-    if(goalIndex>=0) {
+    const goalIndex=maker().ideas.findIndex(it=>it.id!=="");
+    assert.ok(goalIndex>=0,"no challenge fits this world");
+    {
       action("data-goal",goalIndex).onclick();
       await until(()=>maker().review || maker().reviewError);
       assert.ok(maker().review,"objective error: "+maker().reviewError);
       assert.ok(maker().review.state!==survive.state);
+      assert.equal(maker().challenge,maker().ideas[goalIndex].id);
+      assert.ok(maker().review.state.challenges);
+      assert.notDeepEqual(maker().review.plan,survive.plan,"a challenge brings its own waves");
       action("data-goal",-1).onclick(); await until(()=>maker().review);
       assert.deepEqual(maker().review.plan,survive.plan);
     }
@@ -198,35 +201,6 @@ test("a specific variant survives roster selection, receives an isolated debut a
   assert.ok(p.plan.at(-1).zombies.some(z=>z.id===variant));
   assert.equal(d.supports.length,0);
 });
-test("mod objective combinations are adapted as whole contracts without changing authored waves", async () => {
-  const cat={...catalog,zombies:catalog.zombies.map(z=>({...z,typeName:z.id==="future_jetpack"?"FutureJetpackExact":z.id})),gridItems:[{id:"gravestone_future"}]};
-  const st={meta:{stage:"FutureStage",mowers:"FutureMowers"},lawn:{plants:[],gridItems:Array.from({length:6},(_,i)=>({id:"gravestone_future",row:i%5,col:5+Math.floor(i/5)}))},seedBank:{mode:"chooser"},challenges:{extraObjectives:[]},
-    waves:Array.from({length:5},()=>({actions:[{objclass:"SpawnZombiesJitteredWaveActionProps",zombies:[{id:"future_jetpack",count:3},{id:"future",count:5}]}]}))};
-  const idx=makeIndex(st,cat), ctx={idx,state:st,stats:levelStats(st,cat,idx),zName:x=>x,gName:x=>x,percentile:48};
-  const mod={name:"future-test",drafts:[{kind:"defeat",targets:["FutureJetpackExact"],count:999},{kind:"saveMowers"}]};
-  const bad={name:"wrong",drafts:[{kind:"timer",count:1},{kind:"defeat",targets:["FutureJetpackExact"]}]};
-  const ideas=ideasFor(ctx,[bad,mod]);
-  assert.ok(ideas.length);assert.equal(ideas[0].origin,"future-test");
-  assert.equal(ideas[0].drafts[0].targets[0],"FutureJetpackExact");assert.ok(ideas[0].drafts[0].count<15);
-  assert.ok(ideas.every(x=>x.drafts.every(d=>d.kind!=="timer")));
-  const waves=JSON.stringify(st.waves),lawn=JSON.stringify(st.lawn);
-  assert.equal(validateIdea(ctx,ideas[0]),true);applyIdea(ctx,ideas[0]);
-  assert.equal(JSON.stringify(st.waves),waves);assert.equal(JSON.stringify(st.lawn),lawn);
-  assert.deepEqual(listObjectives(st).map(o=>o.kind).sort(),["defeat","saveMowers"]);
-  assert.equal(validateIdea(ctx,ideas[0]),false);
-});
-test("borrow samples from actual installed level list, bounded to twelve and matching stage", async()=>{
-  const seen=[];
-  const modStage="UniqueTestStage";
-  const samples=await modSamples(modStage,async url=>{
-    seen.push(url);
-    if(url==="/api/levels/list")return {json:async()=>({obb:Array.from({length:40},(_,i)=>({path:"uniqueTest"+i+".json"}))})};
-    return {ok:true,json:async()=>({state:{meta:{stage:modStage},challenges:{saveMowersChallenge:true,extraObjectives:[]}}})};
-  });
-  assert.equal(seen.length,13);assert.equal(samples.length,12);
-  assert.ok(samples.every(s=>s.drafts[0].kind==="saveMowers"));
-});
-
 test("all ten campaign-world synthetic rosters keep complete wave schedules at every supported length",()=>{
  for(const [group,key] of Object.entries(WORLD_KEY)){
   const ids=DATA.worlds[key].zombies.map(z=>z[0]);
@@ -244,14 +218,4 @@ test("all ten campaign-world synthetic rosters keep complete wave schedules at e
    }
   }
  }
-});
-
-test("explicit potion target uses installed initial grid objects, never invents extra supply or a timer",()=>{
- const cat={...catalog,gridItems:[{id:"zombiepotion_speed",gridClass:"GridItemZombiePotion"},{id:"zombiepotion_1",gridClass:"GridItemZombiePotion"}]};
- const st={meta:{stage:"FutureStage",mowers:"FutureMowers"},lawn:{gridItems:[{id:"zombiepotion_speed"},{id:"zombiepotion_1"},{id:"zombiepotion_1"}]},challenges:{},waves:[{actions:[{objclass:"SpawnZombiesJitteredWaveActionProps",zombies:[{id:"future",count:10}]}]}]};
- const idx=makeIndex(st,cat),ctx={idx,state:st,stats:levelStats(st,cat,idx),zName:x=>x,gName:x=>x};
- const mod={name:"potion challenge",drafts:[{kind:"destroy",targets:["zombiepotion"],count:500}]};
- const ideas=ideasFor(ctx,[mod]);assert.equal(ideas[0].origin,mod.name);
- const d=ideas[0].drafts[0];assert.equal(d.targets[0],"zombiepotion");assert.ok(d.count>=1&&d.count<=3);
- applyIdea(ctx,ideas[0]);assert.equal(st.lawn.gridItems.length,3);assert.equal(st.waves.length,1);
 });

@@ -13,7 +13,7 @@ import { startTour } from "./tour.js";
 import { gameIcon } from "../game_icons.mjs";
 import { canMeasure, levelKey, measureLevel } from "./measure.js";
 import { clock, levelsFor } from "./dice.js";
-import { applyIdea, ideasFor, modSamples, objectiveEvidence, validateIdea } from "./ideas.mjs";
+import { applyIdea, ideasFor, linesOf, validateIdea } from "./ideas.mjs";
 import { makerView, readyBox, resetMaker, setup as setupMaker } from "./maker_ui.js";
 import { missingParts } from "./maker.js";
 import { borrowView, setup as setupBorrow } from "./borrow.js";
@@ -812,23 +812,14 @@ function applyRecipe(r) {
 }
 
 // ------------------------------------------------------------------ idea dice
-let ideaRevision=0, ideaOffset=0;
-async function rollIdeas() {
-  const mine=++ideaRevision, st=state(), stage=st.meta?.stage||"";
-  const snapshot=levelKey(st);
-  ui.ideas=ideasFor(recipeCtx(),[],ideaOffset);
-  ui.ideaLoading=true;
-  render();
-  const samples=await modSamples(stage);
-  if(mine!==ideaRevision)return;
-  ui.ideaLoading=false;
-  if(st!==state() || snapshot!==levelKey(state())){ui.ideas=null;render();return;}
-  ui.ideas=ideasFor(recipeCtx(),samples,ideaOffset++);
+let ideaOffset=0;
+function rollIdeas() {
+  ui.ideas=ideasFor(recipeCtx(),ideaOffset++);
   render();
 }
 function diceBox() {
   if (!ui.ideas) {
-    return el("div", { class: "obw-dice" }, el("span", {}, el("b", {}, L("Thiết kế mục tiêu", "Design objectives")), " ", L("Đọc màn hiện tại và đề xuất bộ mục tiêu có căn cứ. Không tự đổi đợt zombie.", "Read the current level and propose grounded objectives. No automatic wave changes.")), btn([gameIcon("ideas"), L("Cho tôi ý tưởng", "Give me ideas")], rollIdeas, "go", { "data-id": "roll" }));
+    return el("div", { class: "obw-dice" }, el("span", {}, el("b", {}, L("Thiết kế mục tiêu", "Design objectives")), " ", L("Tìm thử thách mà các đợt hiện tại thật sự làm khó người chơi. Không có thì xưởng nói không có.", "Finds the challenges these waves really make hard. If there is none, it says so.")), btn([gameIcon("ideas"), L("Cho tôi ý tưởng", "Give me ideas")], rollIdeas, "go", { "data-id": "roll" }));
   }
   const nm=names(),ctx=recipeCtx();
   const apply=it=>{
@@ -840,19 +831,18 @@ function diceBox() {
   };
   const cards=ui.ideas.map((it,i)=>el("div",{class:"obw-idea obw-contract","data-idea":i},
     el("div",{class:"obw-rec-h"},gameIcon(it.icon),el("b",{},it.title)),
-    el("p",{class:"obw-dim"},it.note),
+    linesOf(it).map(([label,text])=>el("p",{class:"obw-dim"},el("b",{},label,": "),text)),
     it.drafts.map((d,j)=>el("div",{class:"obw-contract-rule"},
       el("b",{},gameIcon(KIND[d.kind].icon)," ",describe(d,nm)),
       el("span",{class:"obw-dim"},KIND[d.kind].type==="limit"?L("THUA NGAY nếu phạm","LOSE if broken"):L("PHẢI đạt khi kết thúc màn","REQUIRED by level end")),
-      el("p",{},objectiveEvidence(ctx,d)),
       KIND[d.kind].counts?.map(t=>el("small",{},L("Tính: ","Counts: "),P(t))),
       KIND[d.kind].ignores?.map(t=>el("small",{},L("Không tính: ","Excludes: "),P(t))),
       ui.ideaAdjust===i&&!KIND[d.kind].flag?el("label",{},L("Chỉ tiêu: ","Threshold: "),el("input",{type:"number",min:KIND[d.kind].zero?0:1,step:KIND[d.kind].step||1,value:d.count,"data-idea-amount":j,onchange:e=>{if(e.target.value!==""&&Number.isFinite(Number(e.target.value))){d.count=Number(e.target.value);render();}}})):null)),
     el("div",{class:"obw-dim"},L("Thắng còn cần điều kiện thắng sẵn của màn. Không tự thêm zombie, vật cản hay đổi thời gian.", "The level's existing win rules still apply. No automatic zombies, objects or timing changes.")),
     el("div",{class:"obw-fixes"},btn(L("Gắn bộ này","Apply this set"),()=>apply(it),"sm go",{"data-apply-idea":i,disabled:!validateIdea(ctx,it)}),btn(ui.ideaAdjust===i?L("Xong","Done"):L("Xem và chỉnh","Look and adjust"),()=>{ui.ideaAdjust=ui.ideaAdjust===i?-1:i;render();},"sm",{"data-adjust-idea":i}))));
   return el("div",{class:"obw-ideas"},
-    el("div",{class:"obw-dice"},el("span",{},el("b",{},L("Bộ mục tiêu cho màn hiện tại","Objective sets for this level")),ui.ideaLoading?L(" · Đang tìm mẫu từ mod…"," · Checking mod examples…"):""),btn(L("Ý tưởng khác","More ideas"),()=>{ui.ideaAdjust=-1;rollIdeas();},"",{"data-id":"roll"})),
-    cards.length?el("div",{class:"obw-recs"},cards):el("p",{class:"obw-have warn"},L("Không có bộ mục tiêu phù hợp với số liệu hiện tại (có thể chưa có đợt, có timer hoặc các mục tiêu đã tồn tại). Hãy dựng màn hoặc chọn mục tiêu thủ công.", "No compatible objective set for this level (empty waves, a timer or existing objectives). Build waves or choose a manual objective.")),
+    el("div",{class:"obw-dice"},el("span",{},el("b",{},L("Bộ mục tiêu cho màn hiện tại","Objective sets for this level")),null),btn(L("Ý tưởng khác","More ideas"),()=>{ui.ideaAdjust=-1;rollIdeas();},"",{"data-id":"roll"})),
+    cards.length?el("div",{class:"obw-recs"},cards):el("p",{class:"obw-have warn"},L("Với các đợt hiện tại thì mục tiêu nào gắn vào cũng thừa: cứ thắng là đạt. Muốn có thử thách thật, sang tab Dựng màn chọn thử thách trước, các đợt sẽ được xếp quanh nó.", "On these waves any goal would be decoration: winning reaches it anyway. For a real challenge pick one in Build a level first; the waves are then built around it.")),
     el("div",{class:"obw-sub"},el("b",{},L("Mẫu có sẵn","Ready-made"))));
 }
 

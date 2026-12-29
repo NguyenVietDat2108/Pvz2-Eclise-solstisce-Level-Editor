@@ -27,6 +27,7 @@ globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({})
 await import("../static/engine/SolsticeBootstrap.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
 const { stepZombies } = await import("../static/engine/zombies/ZombiePipeline.mjs");
+const {stepDeferredActions}=await import("../static/engine/board/DeferredActions.mjs");
 const { ensureUpdateCaches } = await import("../static/engine/core/UpdateCaches.mjs");
 const { ZOMBIE_STATE } = await import("../static/engine/core/CppCores.mjs");
 
@@ -70,6 +71,7 @@ function addGrid(board, destroyed = false) {
 }
 function riseAndCheck(board) {
   board._executeWaveEvent(action);
+  stepDeferredActions(board,1/60);
   assert.equal(board.zombies.length, 1, "the grid action must create a zombie");
   const z = board.zombies[0];
   assert.equal(z.cppState(), ZOMBIE_STATE.RISE_FROM_GROUND);

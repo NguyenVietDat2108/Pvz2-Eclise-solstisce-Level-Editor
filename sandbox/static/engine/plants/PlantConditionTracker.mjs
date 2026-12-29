@@ -7,6 +7,7 @@ const MAX=PLANT_CONDITION_MAX_TIME, f=Math.fround;
 const NAMES=Object.freeze({rapidfire:0,squidified:1,sheeped:2,damageflash:3,plantfoodflash:4,highlighted:5,
  icecubed:6,froststage1:7,froststage2:8,notfiring:9,stunnedbyzombielove:10,shadowboosted:11,
  supershadowboosted:12,swapping:13,lifted_off:14,pvineboosted1:17,pvineboosted2:18,pvineboosted3:19,
+ sauced:16,groupicecubed:20,groupsquidified:21,groupsheeped:22,groupsauced:24,
  chill:26,flashing:27,shrunken:28,shrinking:29});
 // Native callback dispatch 0x1c2c28c / 0x1c2c2ec.
 const ATTACHMENT=Object.freeze({1:"planttarget_squid",6:"planttarget_iceblock",16:"planttarget_sauce"});
@@ -18,6 +19,15 @@ export function nativePlantConditionId(id) {
  if(typeof id==='number'&&Number.isInteger(id)&&id>=0&&id<46)return id;
  return -1;
 }
+// Snowie 0x9cc54..0x9cd10: first matching ExtraPlantProps.ConditionImmunities
+// entry (float Percent, enum Condition) scales duration, not eventDelay.
+export function nativePlantConditionDurationFactor(owner,id){
+ const list=owner?.extraProps?.ConditionImmunities??owner?.extraProps?.conditionImmunities;
+ if(Array.isArray(list))for(const e of list){
+  if(nativePlantConditionId(e?.Condition??e?.condition)===id)return f(Number(e.Percent??e.percent??0));
+ }
+ return 1;
+}
 export class PlantConditionTracker {
  constructor(owner=null) {
   this.owner=owner; this.now=0;
@@ -28,9 +38,10 @@ export class PlantConditionTracker {
  has(id){id=nativePlantConditionId(id);return id>=0&&!!this.flags[id];}
  hasCondition(id){return this.has(id);}
  setCondition(id,duration,eventDelay=0,data=0){return this.apply(id,duration,eventDelay,data);}
- apply(id,duration,eventDelay=0,data=0) {
+ applyBuiltin(id,duration,eventDelay=0,data=0){return this.apply(id,duration,eventDelay,data,true);}
+ apply(id,duration,eventDelay=0,data=0,builtin=false) {
   id=nativePlantConditionId(id);if(id<0)return false;
-  const r=this.records[id],d=f(duration),now=f(this.now);
+  const r=this.records[id],d=builtin?f(duration):f(f(duration)*nativePlantConditionDurationFactor(this.owner,id)),now=f(this.now);
   // Plant wrapper 0x1271688 updates nonzero data before duration comparison.
   if(f(data)!==0&&Number.isFinite(data)){r.additionalValue=f(data);this.dirty=true;}
   if(!(d>0))return false;
@@ -140,6 +151,12 @@ export function plantConditionTracker(board,p) {
 export function nativePlantShadowPowered(board,p){const t=plantConditionTracker(board,p);return !!(t?.has(11)||t?.has(12));}
 export function hasNativePlantCondition(board,p,id){return !!plantConditionTracker(board,p)?.has(id);}
 export function nativePlantLaunchInterval(board,p,seconds){return f(f(seconds)/(plantConditionTracker(board,p)?.plantRateFactor??1));}
+// Plant::scheduleNextAction 0x12714fc samples once, divides by +0xac,
+ // then multiplies by framework v19. Only Peanut/BowlingBulb override the
+ // ordinary interval factor among these verified projectile classes.
+export function nativePlantResampleLaunch(board,p,secondsMin,secondsMax,frameworkFactor=1){
+ return f(nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,secondsMin,secondsMax))*f(frameworkFactor));
+}
 // Plant::sub_1272260 at 0x12722c4..0x12722d4 constructs a
 // direct DamageInfo amount from signed integer Action.Damage * +0x1cc.
 // This is distinct from projectile +0x1d8.

@@ -2,7 +2,7 @@ import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "..
 import {gridToBoardY} from "../core/BoardCoordinates.mjs";
 import { nativePlantMatchesMint, nativeMintEffectiveMask } from "./NativeMintRegions.mjs";
 import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, hasNativePlantCondition, plantConditionTracker, nativeConditionRadiusContains } from "./PlantConditionTracker.mjs";
-import { nativeFloatRange } from "../core/NativeRandom.mjs";
+import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
@@ -1653,11 +1653,12 @@ export function installPlantFrameworkRuntime() {
       if (!rawEp) return null;
       const canShovel = rawEp.CanShovel !== undefined ? Boolean(rawEp.CanShovel) : (rawEp.canShovel !== undefined ? Boolean(rawEp.canShovel) : true);
       const canPlantfood = rawEp.CanPlantfood !== undefined ? Boolean(rawEp.CanPlantfood) : (rawEp.canPlantfood !== undefined ? Boolean(rawEp.canPlantfood) : true);
-      const countsToPlantLoss = rawEp.CountsToPlantLoss !== undefined ? Boolean(rawEp.CountsToPlantLoss) : (rawEp.countsToPlantLoss !== undefined ? Boolean(rawEp.countsToPlantLoss) : true);
+      // Snowie ExtraPlantProps constructor 0x51370/0x513e0/0x513c8.
+      const countsToPlantLoss = rawEp.CountsToPlantLoss !== undefined ? Boolean(rawEp.CountsToPlantLoss) : (rawEp.countsToPlantLoss !== undefined ? Boolean(rawEp.countsToPlantLoss) : false);
       const isVisible = rawEp.IsVisible !== undefined ? Boolean(rawEp.IsVisible) : (rawEp.isVisible !== undefined ? Boolean(rawEp.isVisible) : true);
       const hasShadow = rawEp.HasShadow !== undefined ? Boolean(rawEp.HasShadow) : (rawEp.hasShadow !== undefined ? Boolean(rawEp.hasShadow) : true);
-      const canSink = rawEp.CanSink !== undefined ? Boolean(rawEp.CanSink) : (rawEp.canSink !== undefined ? Boolean(rawEp.canSink) : true);
-      const canBob = rawEp.CanBob !== undefined ? Boolean(rawEp.CanBob) : (rawEp.canBob !== undefined ? Boolean(rawEp.canBob) : false);
+      const canSink = rawEp.CanSink !== undefined ? Boolean(rawEp.CanSink) : (rawEp.canSink !== undefined ? Boolean(rawEp.canSink) : false);
+      const canBob = rawEp.CanBob !== undefined ? Boolean(rawEp.CanBob) : (rawEp.canBob !== undefined ? Boolean(rawEp.canBob) : true);
       return Object.assign({}, rawEp, {
         CanShovel: canShovel,
         canShovel,
@@ -3275,14 +3276,7 @@ export function installPlantFrameworkRuntime() {
           const twoHeads = stg < 2;
           plant.peanutDamageStage = stg;
           plant.peanutActiveHeads = twoHeads ? 2 : 1;
-          const degArr = [
-            Number(tierProps.FirstDegradeRate || 0),
-            Number(tierProps.SecondDegradeRate || 0),
-            Number(tierProps.ThirdDegradeRate || 0),
-            Number(tierProps.FourthDegradeRate || 0),
-          ];
-          const degM = degArr[stg] > 0 ? degArr[stg] : (twoHeads ? 1.0 : 2.0);
-          plant.fireInterval = (plant.baseFireInterval || 0.7) * degM;
+
         };
         plant._nativeWriteBodyHp=value=>{peanutHpVal=Number(value);syncPeanutHeadState();};
         plant._nativeTransformDamage=amount=>{
@@ -4960,6 +4954,16 @@ export function installPlantFrameworkRuntime() {
     },
 
     _activateSinglePlantPF(p, fromPowerTile = false) {
+      const result=this._activateSinglePlantPFNativeBody(p,fromPowerTile);
+      // Plant PF acceptance 0x1278800..0x12788f0 writes tracker flag4
+      // directly from PlantPropertySheet+0x5c (default .75); bypass Snowie
+      // ConditionImmunities, which only intercepts the normal apply hook.
+      if(p&&(p.pfTimer>0||p.pfActive||p.isInPlantFoodState))
+        plantConditionTracker(this,p).applyBuiltin(4,Number(this._h4_getPlantTierProps?.(p)?.PlantFoodShineTime??.75));
+      return result;
+    },
+
+    _activateSinglePlantPFNativeBody(p, fromPowerTile = false) {
       if (!p) return;
       if (p.extraProps && (p.extraProps.CanPlantfood === false || p.extraProps.canPlantfood === false)) return;
       const pam = this._getPam("plant", p.id);
@@ -7569,14 +7573,20 @@ export function installPlantFrameworkRuntime() {
         const bpxYS = CELL_H / 76.0;
         const sFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
         const chillActS = (p.actions && p.actions[1]) || null;
-        const chillDurS = Math.max(3.0, Number((chillActS && chillActS.ChillDuration) || 20.0));
-        const chillCondS = this._h2_condName(0);
-        if (chillCondS) {
+        const chillDurS = Number(chillActS?.ChillDuration??0);
+        const chillCondS = 0;
+        if (chillDurS>0) {
           for (let zi = 0; zi < this.zombies.length; zi++) {
             const sz = this.zombies[zi];
-            if (!sz || sz.hp <= 0 || sz.hypnotized || sz.isUnderDancerPiano || sz._thymeWarp) continue;
-            if (sz.row === p.row && sz.x >= cx - 10) {
-              this._applyZombieCondition(sz, chillCondS, chillDurS);
+            // ec7bb4..ec7c88: native grid footprint (plant column,
+            // plant row, board width, one row), then opposite team bits.
+            if (!sz) continue;
+            const team=sz.cppTeamFlags?.()??(sz.hypnotized?1:2);
+            const plantTeam=p.m_teamFlags??1;
+            if(!((plantTeam&1&&team&2)||(plantTeam&2&&team&1)))continue;
+            const col=Math.floor((sz.x-LAWN_X)/CELL_W),ext=sz.getGridExtents?.()??{mX:1,mY:1};
+            if(col<p.col+COLS&&col+ext.mX>p.col&&sz.row<p.row+1&&sz.row+ext.mY>p.row){
+              this._applyZombieCondition(sz, chillCondS, chillDurS,{attacker:p});
             }
           }
         }
@@ -7587,7 +7597,7 @@ export function installPlantFrameworkRuntime() {
         const onDurS = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 33.0 / 30.0) : (33.0 / 30.0);
         const oneLoopS = (rigApi && pam && rigApi.getClipDuration) ? Math.max(0.1, rigApi.getClipDuration(pam, "plantfood", 13.0 / 30.0)) : (13.0 / 30.0);
         const offDurS = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 9.0 / 30.0) : (9.0 / 30.0);
-        const pfDurS = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 3.0));
+        const pfDurS = Math.max(0,Number(tierProps.PlantFoodDurationSeconds??p.pfDuration??0));
         // m_plant +0x18/+0x1c is the logical grid origin (gridY * 76 + 222), 10 BU below the plant draw baseline
         const fxOriginX = cx - 110.0 * BOARD_TO_PX;
         const fxOriginY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + 62.0 / 76.0) * CELL_H - 115.0 * bpxYS;
@@ -7611,6 +7621,7 @@ export function installPlantFrameworkRuntime() {
           fn: () => {
             if (!this._h2_hasItem(this.plants, p)) return;
             if (isOwnSnowPea && typeof p.m_framework.onPlantFoodEnded === "function") {
+              p.m_framework.fireAttack?.(this);
               p.m_framework.onPlantFoodEnded(this, { fxOriginX, fxOriginY, fxOffDurS });
               return;
             }
@@ -7660,17 +7671,6 @@ export function installPlantFrameworkRuntime() {
               }
             },
           });
-          for (let sk = 0; sk < pfCntS; sk++) {
-            this.pendingAmbushActions.push({
-              rem: onDurS + ((sk + 1) / pfCntS) * pfDurS,
-              fn: () => {
-                if (!this._h2_hasItem(this.plants, p) || !p.m_framework) return;
-                if (typeof p.m_framework.fireAttack === "function") {
-                  p.m_framework.fireAttack(this, sk, { pfSpec: customSpecS, pfSpd: pfSpdS, pfSo: pfSoS });
-                }
-              },
-            });
-          }
         }
         p.pfTimer = onDurS + pfDurS + offDurS;
         p.pfAnimClip = "plantfood_on";
@@ -7686,7 +7686,7 @@ export function installPlantFrameworkRuntime() {
         };
         p.pfStreamRem = 0;
         if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
-        for (let k = 0; k < pfCntS; k++) {
+        for (let k = 0; !isOwnSnowPea && k < pfCntS; k++) {
           const depthOffBuS = Math.sin(k * 10.0) * 5.0;
           p.pendingBurstQueue.push({
             delay: onDurS + ((k + 1) * pfDurS) / pfCntS,
@@ -12667,7 +12667,7 @@ export function installPlantFrameworkRuntime() {
           customShotSpec = p.m_framework.onPlantDying(this, tierProps, prof);
         } else if (Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {
           const freezeChance = Number((prof && prof.suffixStats.PercentChanceOfFreezingPea) ?? tierProps.PercentChanceOfFreezingPea ?? 0);
-          if (freezeChance > 0 && Math.random() * 100 < freezeChance) {
+          if (freezeChance > nativeIntRange(this,0,100)) {
             customShotSpec = p.actions[2].projSpec;
           }
         }
@@ -12676,7 +12676,7 @@ export function installPlantFrameworkRuntime() {
           customShotSpec = p.m_framework.onPlantDying(this, tierProps, prof);
         } else if (Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {
           const plasmaChance = Number((prof && prof.suffixStats.PercentChanceOfPlasmaPea) ?? tierProps.PercentChanceOfPlasmaPea ?? 0);
-          if (plasmaChance > 0 && Math.random() * 100 < plasmaChance) {
+          if (plasmaChance > nativeIntRange(this,0,100)) {
             customShotSpec = p.actions[2].projSpec;
           }
         }
@@ -15034,15 +15034,6 @@ export function installPlantFrameworkRuntime() {
           } else if (stSp.elapsed < stSp.onDur + stSp.loopDur) {
             p.pfAnimClip = "plantfood";
             p.pfAnimTime = (stSp.elapsed - stSp.onDur) % stSp.oneLoopDur;
-            if (stSp.chillCond) {
-              for (let zi = 0; zi < this.zombies.length; zi++) {
-                const sz = this.zombies[zi];
-                if (!sz || sz.hp <= 0 || sz.hypnotized || sz.isUnderDancerPiano || sz._thymeWarp) continue;
-                if (sz.row === p.row && sz.x >= footX - 10) {
-                  this._applyZombieCondition(sz, stSp.chillCond, stSp.chillDur);
-                }
-              }
-            }
           } else if (stSp.elapsed < stSp.onDur + stSp.loopDur + stSp.offDur) {
             p.pfAnimClip = "plantfood_off";
             p.pfAnimTime = stSp.elapsed - (stSp.onDur + stSp.loopDur);

@@ -316,3 +316,128 @@ for(const cpp of [false,true]){
   assert.equal(nativeProjectileCull(at(500),at(500,800.1),box),true);
  });
 }
+
+const {prepareNativeRollingImpact,stepNativeRollingBoundary,isNativeRollingProjectile}=await import("../static/engine/projectiles/BouncingAndRollingProjectile.mjs");
+const {TumbleweedProjectile}=await import("../static/engine/projectiles/TumbleweedProjectile.mjs");
+const {prepareCactusImpact,completeCactusImpact}=await import("../static/engine/projectiles/CactusProjectile.mjs");
+const {canGumnutProjectileHit,applyGumnutProjectileImpact}=await import("../static/engine/projectiles/GumnutPlantfoodProjectile.mjs");
+const {spawnTurkeyProjectilePayload}=await import("../static/engine/projectiles/TurkeypultProjectile.mjs");
+
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": rolling native v35 uses actual ground row, native angle and one initial draw; boundary never clamps",()=>{
+  const b=battle(cpp),{BOARD_TO_PX:u,CELL_H:h,LAWN_Y:y}=window.PvZ2ApkShared;
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  const p={projClassName:"BowlingBulbProjectile",vx:80*u,vy:0,groundY:y-16,hitSet:new Set(["old"])};
+  const z={row:3,posY:222+76};
+  assert.equal(prepareNativeRollingImpact(b,p,z,{BounceAngleInRadians:Math.PI/4,BounceAngleInDegrees:90}),true);
+  assert.equal(p._bbLastRow,1);assert.equal(draws,1);
+  assert.ok(Math.abs(p.vx/u-56.56854)<1e-4);assert.ok(Math.abs(p.vy/(h/76)+56.56854)<1e-4);
+  assert.equal(p.hitSet.size,0);
+  assert.equal(prepareNativeRollingImpact(b,p,{row:2,posY:z.posY},{}),false);
+  assert.equal(draws,1);
+  const oldVY=p.vy;assert.equal(prepareNativeRollingImpact(b,p,{row:2,posY:222+76*2},{}),true);
+  assert.equal(p.vy,-oldVY);assert.equal(draws,1);
+  p.vy=-10;p.hitSet.add(z);stepNativeRollingBoundary(p,y,h);
+  assert.equal(p.vy,10);assert.equal(p.groundY,y-16);assert.equal(p.hitSet.size,1);
+  assert.equal(isNativeRollingProjectile({projClassName:"CactusProjectile",bowlingBounce:true}),false);
+ });
+ test(mode+": Tumbleweed v41 uses the same stream for zero chance and applies fixed stored stun",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(440),false);
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x40000000};
+  const p={m_tumbleKnockbackChance:0,m_tumbleKnockbackDistance:10,m_tumbleStunChance:1,m_tumbleStunDuration:3};
+  TumbleweedProjectile.prototype.onGroundOrTargetImpact.call(p,z,b,{TossChance:[0]});
+  assert.equal(draws,3);assert.equal(z.stunTimer,3);
+  // A successful toss consumes only the first draw and starts native state 8.
+  TumbleweedProjectile.prototype.onGroundOrTargetImpact.call(p,z,b,{TossChance:[1]});
+  assert.equal(draws,4);assert.ok(z._flick);assert.ok(b.zombies.includes(z));
+  assert.equal(z._flick.x1,1290);assert.equal(z._flick.z1,150);
+ });
+ test(mode+": Cactus v35 draws before base and subtracts after on a successful hit, including negative chance",()=>{
+  const b=battle(cpp);let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  const p={},fields={InitialPierceChance:10,PierceChanceReductionPerHit:15};
+  const first=prepareCactusImpact(b,p,fields);assert.equal(first,true);
+  assert.equal(p.pierceChanceCur,10);assert.equal(completeCactusImpact(p,fields,first),false);
+  assert.equal(p.pierceChanceCur,-5);
+  assert.equal(completeCactusImpact(p,fields,prepareCactusImpact(b,p,fields)),true);
+  assert.equal(draws,2);assert.equal(p.pierceChanceCur,-5);
+ });
+ test(mode+": Gumnut native v41 rejects ground/disabled actor and accepts actually struck eligible target",()=>{
+  const b=battle(cpp),z=b.spawnZombie("test_z",2,b._boardToScreenX(430),false);
+  const p={gumHpVal:600,targetZombieGum:z};
+  assert.equal(applyGumnutProjectileImpact(b,p,null),false);
+  b._applyZombieCondition(z,1,3);assert.equal(canGumnutProjectileHit(b,z),false);
+  b._applyZombieCondition=()=>{throw Error("ineligible target applied gum")};
+  assert.equal(applyGumnutProjectileImpact(b,p,z),false);
+  const b2=battle(cpp),hit=b2.spawnZombie("test_z",2,b2._boardToScreenX(440),false);
+  const hits=[];b2._applyZombieCondition=(...a)=>hits.push(a);
+  assert.equal(applyGumnutProjectileImpact(b2,{gumHpVal:700,targetZombieGum:hit},hit),true);
+  assert.deepEqual(hits[0].slice(0,3),[hit,58,700]);
+ });
+ test(mode+": Turkey payload respects stored type/level, actual XYZ and dead owner, exactly once",()=>{
+  const b=battle(cpp),calls=[];
+  const spawn=b.spawnZombie.bind(b);
+  b.spawnZombie=(...a)=>{calls.push(a);return spawn(...a)};
+  const p={_true3DLob:true,boardX:431,boardY:327,boardZ:27,m_turkeyType:"test_z",m_turkeyLevel:4,sourceTags:["testfamily"],resistancePiercing:.2};
+  const tk=spawnTurkeyProjectilePayload(b,p);
+  assert.ok(tk);assert.equal(calls.length,1);assert.equal(calls[0][4].zombieLevel,4);
+  assert.equal(tk.m_teamFlags,1);assert.equal(tk.boardZ,27);assert.equal(tk.canTriggerWin,false);assert.equal(tk.masteryResistancePiercing,.2);
+  assert.deepEqual(tk.families,["testfamily"]);
+  assert.equal(spawnTurkeyProjectilePayload(b,p),null);assert.equal(calls.length,1);
+ });
+}
+
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": live Cactus can pierce GridItem after native damage v35, then consume on next actor",()=>{
+  const b=battle(cpp),row=2;
+  b.spawnGridItem("test_g",4,row);
+  const g=b.gridItems[0],gr=g.getCollisionRect(b);
+  const {CELL_H:h,BOARD_TO_PX:u}=window.PvZ2ApkShared;
+  const gy=b._boardToScreenY(222+76*row), py=b._boardToScreenY(gr.mY+gr.mHeight/2);
+  let draws=0;b._nativeRandomUint32=()=>{draws++;return 0};
+  const original=g.applyDamage.bind(g), calls=[];
+  g.applyDamage=(info,board)=>{calls.push(info);return original(info,board)};
+  const p={_h4Hydrated:true,projClassName:"CactusProjectile",
+    projFields:{InitialPierceChance:100,PierceChanceReductionPerHit:100},
+    x:b._boardToScreenX(gr.mX-15),y:py,groundY:gy,row,
+    vx:25*u*60,vy:0,dmg:30,damageFlags:["no_sound"],ownerPlant:{id:"cactus"},
+    collisionFlags:["griditems","ground_zombies"],collisionRect:{mX:-3,mY:-5,mWidth:6,mHeight:10},hitSet:new Set()};
+  const before=g.hp;b.projectiles.push(p);
+  stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(g.hp,before-30);assert.equal(calls.length,1);
+  assert.equal(calls[0].attacker,p.ownerPlant);assert.equal(draws,1);
+  assert.ok(b.projectiles.includes(p));assert.equal(p.pierceChanceCur,0);
+ });
+ test(mode+": Gumnut downward true3D ground contact does not apply gum to preferred but noncolliding zombie",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(600),false);
+  const p={_h4Hydrated:true,projClassName:"GumnutPlantfoodProjectile",gumShot:true,
+    projFields:{},x:b._boardToScreenX(430),y:b._boardToScreenY(by),groundY:b._boardToScreenY(by),row,
+    _true3DLob:true,lob:true,boardX:430,boardY:by,boardZ:2,vxBoard:0,vyBoard:0,vzBoard:-180,azBoard:0,
+    targetZombieGum:z,gumHpVal:500,collisionFlags:["ground","ground_zombies","off_ground_zombies"],
+    collisionRect:{mX:-5,mY:-6,mWidth:10,mHeight:12},hitSet:new Set()};
+  b.projectiles.push(p);stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(z.gumHp,0);assert.ok(b.projectiles.includes(p));
+ });
+}
+
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Bowling native v53 counts direct kill once, v49 counts secondary splash kill once",()=>{
+  const b=battle(cpp),row=2,by=222+76*row;
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(430),false);
+  const nearby=b.spawnZombie("test_z",row,b._boardToScreenX(475),false);
+  const {BOARD_TO_PX:u,CELL_H:h}=window.PvZ2ApkShared;
+  const p={_h4Hydrated:true,projClassName:"BowlingBulbProjectile",projFields:{DiesOnImpact:false,HitsUntilFirstAward:20},
+    _bbProjInited:true,m_hitsUntilAward:20,m_zombiesKilledCount:8, x:b._boardToScreenX(390),y:b._boardToScreenY(by-32),
+    groundY:b._boardToScreenY(by),row,vx:3000*u,vy:0,dmg:1000,splash:1000,splashRadius:2,rawSplashR:2,
+    diesOnImpact:false,collisionFlags:["ground_zombies"],collisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10},hitSet:new Set()};
+  b._nativeRandomUint32=()=>0;
+  b.projectiles.push(p);
+  stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(p.m_zombiesKilledCount,10);
+  assert.equal(p._bullyForYouAchievementReported,true);
+  assert.equal(p.m_hitsUntilAward,19);
+ });
+}

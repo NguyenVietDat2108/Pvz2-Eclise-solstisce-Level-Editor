@@ -1,3 +1,4 @@
+import { nativeLinearFloatRange, nativeIntRange } from "../core/NativeRandom.mjs";
 /**
  * ZombiePirateCannon.mjs
  * Pure ES6 implementation of libPVZ2.so ZombiePirateCannon.
@@ -113,25 +114,19 @@ export class ZombiePirateCannon extends Zombie {
     const spanBoardX = (colMax - colMin) * 64.0;
 
     for (let i = 0; i < spawnCount; i++) {
-      const uCol = Math.random(); // sub_bc7544 (0xbc7544) sub_14ceebc MT19937 uniform ExplosionImpTargetColumnMin..ExplosionImpTargetColumnMax
-      const targetBoardX = minTargetBoardX + uCol * spanBoardX;
-      const landScreenX = typeof b._h4_boardToScreenX === "function"
-        ? b._h4_boardToScreenX(targetBoardX)
-        : (lawnX + ((targetBoardX - 200.0) / 64.0) * cellW);
-      const dstRow = Math.floor(Math.random() * rows); // sub_bc7544 (0xbc7544) sub_14ceebc sub_5ccfd0 MT19937 uniform_int [0, 4]
-      const uTime = Math.random() * 2.0 - 1.0; // sub_bc7544 (0xbc7544) sub_14ceebc MT19937 uniform [-1, 1] ExplosionImpLaunchTimeVariance
-      const flightDur = Math.max(0.25, baseLaunchTime + uTime * launchTimeVar);
-      const arc = typeof b._h4_makeTosserLaunchArc === "function"
-        ? b._h4_makeTosserLaunchArc(barrelScreenX, landScreenX, 69.0, 0.0, launchHeightBu, flightDur, srcRow, dstRow)
-        : null;
-      if (typeof b.spawnZombie === "function") {
-        b.spawnZombie(impId, dstRow, barrelScreenX, false, {
-          visualRow: srcRow,
-          zHeightBoard: 69.0,
-          launchLiftY: 69.0 * (cellH / 76.0),
-          launchArc: arc,
-        });
-      }
+      // bc7730 allocates child before the three targeting draws at
+      // bc77b8, bc7870 and bc789c. Preserve constructor RNG ordering.
+      const child=b.spawnZombie?.(impId,srcRow,barrelScreenX,false,{
+        visualRow:srcRow,zHeightBoard:69.0,launchLiftY:69.0*(cellH/76.0)
+      });
+      if(!child)continue;
+      const f=Math.fround,targetBoardX=f(minTargetBoardX+nativeLinearFloatRange(b,0,spanBoardX));
+      const landScreenX=typeof b._h4_boardToScreenX==="function"?b._h4_boardToScreenX(targetBoardX):lawnX+((targetBoardX-200)/64)*cellW;
+      const dstRow=nativeIntRange(b,0,4);
+      const uTime=nativeLinearFloatRange(b,-1,1);
+      const flightDur=f(f(baseLaunchTime)+f(uTime*f(launchTimeVar)));
+      const arc=typeof b._h4_makeTosserLaunchArc==="function"?b._h4_makeTosserLaunchArc(barrelScreenX,landScreenX,69,0,launchHeightBu,flightDur,srcRow,dstRow):null;
+      child.row=dstRow;child.visualRow=srcRow;child.launchArc=arc;
     }
   }
 
@@ -231,9 +226,9 @@ export class ZombiePirateCannon extends Zombie {
     this.m_startBoardX = startBoardX; // 0xbc7a2c f32_44c
     this.m_startBoardY = startBoardY; // 0xbc7a2c f32_450
     this.m_startBoardZ = startBoardZ; // 0xbc7a2c f32_454
-    const u = 0.75 + Math.random() * 0.1; // ZombiePirateCannon::vfunc_49 (0xbc7a2c) sub_14ceebc MT19937 uniform [0.75, 0.85]
+    const u = Math.fround(.75 + nativeLinearFloatRange(b,0,.1)); // 0xbc7b1c..3c, literal .1
     // 0xbc7a2c computes the roll target, independent of the spawn cell.
-    this.m_targetBoardX = 744.0 + u * 64.0; // 0xbc7a2c f32_458 = 792.0..798.4 BU
+    this.m_targetBoardX = Math.fround(744 + Math.fround(u * 64)); // 0xbc7a2c f32_458 = 792.0..798.4 BU
     this.m_targetBoardY = startBoardY; // 0xbc7a2c f32_45c
     this.m_targetBoardZ = startBoardZ; // 0xbc7a2c f32_460
     this.m_outOfAmmoDeath = false; // 0xbc7a2c u8_468 = 0
@@ -458,26 +453,21 @@ export class ZombiePirateCannon extends Zombie {
       const barrelScreenX = typeof b._h4_boardToScreenX === "function"
         ? b._h4_boardToScreenX(startBoardX)
         : (lawnX + ((startBoardX - 200.0) / 64.0) * cellW);
-      const rng = Math.random(); // ZombiePirateCannon::vfunc_210 (0xbc8454) sub_14ceebc MT19937 uniform vs ChanceImpFallsInWater
+      const row=Number(this.row??2);
+      const child=b.spawnZombie?.(impId,row,barrelScreenX,false,{zHeightBoard:37,launchLiftY:37*(cellH/76)});
+      const rng = nativeLinearFloatRange(b,0,1); // 0xbc858c..8658
       const chanceWater = Number(props.ChanceImpFallsInWater ?? 0.0); // +0x23c
-      const isDryShot = rng > chanceWater;
+      const isDryShot = rng > Math.fround(chanceWater);
       const landBoardX = isDryShot ? 504.0 : 568.0;
       const landScreenX = typeof b._h4_boardToScreenX === "function"
         ? b._h4_boardToScreenX(landBoardX)
         : (lawnX + ((landBoardX - 200.0) / 64.0) * cellW);
       const shotHeightBu = Math.max(1.0, Number(props.ImpShotHeight ?? 95.0));
       const shotTime = Math.max(0.2, Number(props.ImpShotTime ?? 0.85)); // +0x248
-      const row = Number(this.row ?? 2);
       const arc = typeof b._h4_makeTosserLaunchArc === "function"
         ? b._h4_makeTosserLaunchArc(barrelScreenX, landScreenX, 37.0, 0.0, shotHeightBu, shotTime, row, row)
         : null;
-      if (typeof b.spawnZombie === "function") {
-        b.spawnZombie(impId, row, barrelScreenX, false, {
-          zHeightBoard: 37.0,
-          launchLiftY: 37.0 * (cellH / 76.0),
-          launchArc: arc,
-        });
-      }
+      if(child)child.launchArc=arc;
     }
 
     // 0xbc8454: m_ammoRemaining -= 1

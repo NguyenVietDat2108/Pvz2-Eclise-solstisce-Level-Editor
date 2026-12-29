@@ -2714,14 +2714,14 @@ export class Zombie extends BoardEntity {
   // "plantfoodoverlay" effect while it has one (its slot lookup vfunc_12 answers other than -1; sub_6622f0 @
   // 0x6622f0 restarts it, sub_661b1c @ 0x661b1c plays it); "Play_Chomp_Soft" plays (sub_10b0608 @ 0x10b0608)
   // whenever TimeMgr m_curTime has passed m_nextChewSoundTime (+0x1a8), which then moves a second ahead.
-  updateStateWinning() {
+  updateStateWinning(presentationNow = null) {
     const effects = this.m_attachedEffects;
     if (effects && Object.prototype.hasOwnProperty.call(effects, "plantfoodoverlay")) {
       const overlay = effects.plantfoodoverlay;
       overlay.restarts = (Number(overlay.restarts) || 0) + 1;
     }
     const board = this.m_board;
-    const now = this.cppTime();
+    const now = Number.isFinite(presentationNow?.presentationTime) ? presentationNow.presentationTime : this.cppTime();
     if (now > (Number(this._cppNextChewSoundTime) || 0)) {
       if (board && typeof board._playSfx === "function") board._playSfx("Play_Chomp_Soft");
       this._cppNextChewSoundTime = now + 1.0;

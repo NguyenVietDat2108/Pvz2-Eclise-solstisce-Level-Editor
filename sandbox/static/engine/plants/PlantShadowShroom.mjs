@@ -8,6 +8,9 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./PlantFramework.mjs";
+import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
+import { nativePlantShadowPowered } from "./PlantConditionTracker.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 function cppResolveShadowShroomPoisonStats(board, p, prof, tierProps) {
   const cat = (board && board.plantMap) ? board.plantMap.get(String((p && p.id) || "").toLowerCase()) : null;
@@ -16,45 +19,24 @@ function cppResolveShadowShroomPoisonStats(board, p, prof, tierProps) {
     : null);
   const tp = tierProps || (resolvedProf && resolvedProf.tierProps) || (board && typeof board._h4_getPlantTierProps === "function" ? board._h4_getPlantTierProps(p) : null) || {};
   const suf = (resolvedProf && resolvedProf.suffixStats) || {};
-  const poisonDps = Number(suf.PoisonDPS ?? tp.PoisonDPS ?? 30);
-  const poisonDur = Number(suf.PoisonDuration ?? tp.PoisonDuration ?? 30);
-  const cannotBePoisoned = Array.isArray(tp.CannotBePoisoned) ? tp.CannotBePoisoned : [
-    "future_protector",
-    "iz_shield",
-    "disco_mech",
-    "football_mech",
-    "mech_cone",
-    "amber",
-    "amber_blue",
-    "amber_template1",
-    "amber_template2",
-    "amber_template3",
-  ];
+  // ShadowShroomProps constructor e932b0 loads 100.0f,10.0f, and
+  // e932c8/e932cc initializes the default exclusion vector empty.
+  const poisonDps = Number(suf.PoisonDPS ?? tp.PoisonDPS ?? 100);
+  const poisonDur = Number(suf.PoisonDuration ?? tp.PoisonDuration ?? 10);
+  const cannotBePoisoned = Array.isArray(tp.CannotBePoisoned) ? tp.CannotBePoisoned : [];
   return { poisonDps, poisonDur, cannotBePoisoned };
 }
 
 function cppIsZombieImmuneToShadowShroomPoison(board, z, cannotBePoisoned) {
-  // sub_e93ab0 @ 0xe93ab0: checks CannotBePoisoned TypeName exclusion list and condition immunity (zombie_statue)
-  if (!z || z.hypnotized || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown || !(z.hp > 0)) {
-    return true;
-  }
-  if (z.isStatue || z.isStatueObstacle || z.isGumObstacle) {
-    return true;
-  }
-  const zid = String(z.id || "").toLowerCase();
-  const zty = String(z.typeName || "").toLowerCase();
+  // e93ab0 tests only the authored type-name exclusion vector.
+  if (!z) return true;
+  const zty = String(z.typeName ?? z.id ?? "");
   if (Array.isArray(cannotBePoisoned)) {
     for (let i = 0; i < cannotBePoisoned.length; i++) {
-      const ex = String(cannotBePoisoned[i] || "").toLowerCase();
-      if (ex && (ex === zid || ex === zty)) {
+      const ex = String(cannotBePoisoned[i] || "");
+      if (ex === zty) {
         return true;
       }
-    }
-  } else if (cannotBePoisoned && board && typeof board._h4_evalRestrictionSet === "function") {
-    const zm = typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(z) : null;
-    const zChain = (zm && zm.classChain) || z.classChain || [];
-    if (board._h4_evalRestrictionSet(cannotBePoisoned, [z.id, z.typeName], zChain)) {
-      return true;
     }
   }
   return false;
@@ -63,20 +45,16 @@ function cppIsZombieImmuneToShadowShroomPoison(board, z, cannotBePoisoned) {
 function cppSpawnShadowShroomSplatEffect(board, p) {
   // sub_e93c64 @ 0xe93c64: spawns POPANIM_EFFECTS_SHADOWSHROOM_SPLAT_EFFECT at (posX - 100, posY - 105) playing "animation"
   if (!board || !p || !Array.isArray(board.splats)) return;
-  const lawnX = Number(board.LAWN_X ?? 200);
-  const lawnY = Number(board.LAWN_Y ?? 150);
-  const cellW = Number(board.CELL_W ?? 81.92);
-  const cellH = Number(board.CELL_H ?? 97.28);
+  const {LAWN_X:lawnX,LAWN_Y:lawnY,CELL_W:cellW,CELL_H:cellH}=syncSharedViewport();
   const bpxX = cellW / 64.0;
   const bpxY = cellH / 76.0;
-  const plantCellY = Number(board.PLANT_CELL_Y ?? 0.78);
+  const plantCellY = 62/76;
   const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
   const footX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-  const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0);
+  const footY = lawnY + (effRow + plantCellY) * cellH;
   const splatPam = "POPANIM_EFFECTS_SHADOWSHROOM_SPLAT_EFFECT";
-  if (typeof board._getPam === "function") {
-    board._getPam("popanim", splatPam);
-  }
+  const pam=board._getPam?.("popanim",splatPam);
+  const dur=globalThis.SolsticeAnimRig?.getClipDuration?.(pam,"animation",.75,{oneShot:true})??.75;
   board.splats.push({
     pam: splatPam,
     clip: "animation",
@@ -86,29 +64,45 @@ function cppSpawnShadowShroomSplatEffect(board, p) {
     y: footY - 105.0 * bpxY,
     scale: 1.0,
     elapsed: 0,
-    dur: 0.75,
+    dur,
   });
 }
 
-function cppApplyShadowShroomPoison(board, z, poisonDps, poisonDur, isShadowPowered) {
+function cppApplyShadowShroomPoison(board, p, z, poisonDps, poisonDur, isShadowPowered) {
   // sub_e93e70 @ 0xe93e70: applies condition 45 (poisoned) for PoisonDuration at PoisonDPS;
   // when shadow-powered (conditions 11 or 12), also applies condition 46 (contagiouspoison)
   if (!board || !z || typeof board._applyZombieCondition !== "function") return;
-  const poisonTok = typeof board._h2_condName === "function" ? (board._h2_condName(45) || "poisoned") : "poisoned";
-  board._applyZombieCondition(z, poisonTok, poisonDur, {
-    poisonDps,
-    contagionFx: Boolean(isShadowPowered),
-  });
+  // e93e90..e93ee8 carries the actual source plant into both conditions,
+  // and contagion condition 46's additionalDataValue is zero.
+  board._applyZombieCondition(z,45,poisonDur,{attacker:p,additionalDataValue:poisonDps});
   if (isShadowPowered) {
-    const contTok = typeof board._h2_condName === "function" ? board._h2_condName(46) : "contagiouspoison";
-    if (contTok) {
-      board._applyZombieCondition(z, contTok, poisonDur, {
-        poisonDps,
-        contagionFx: true,
-      });
-    }
-    z.contagionPoisonTimer = Math.max(Number(z.contagionPoisonTimer || 0), poisonDur);
+    board._applyZombieCondition(z,46,poisonDur,{attacker:p,additionalDataValue:0});
   }
+}
+
+function poison45(board,z) {
+  const tracker=zombieConditions(board,z), key=board._h3_ensureZombieEngineIndex().condValueToName.get(45)||"45";
+  if(tracker) {
+    tracker.syncLegacyWrites();
+    if(!tracker.has(45))return null;
+    const r=tracker.conditions[45];
+    return {remaining:Math.max(0,r.endTime-Number(board.time||0)),dps:r.additionalDataValue,
+      remove(){tracker.remove(45);tracker.publish();}};
+  }
+  const ac=z.activeConditions,record=ac instanceof Map?ac.get(key):ac?.[key];
+  const remaining=board._h3_readActiveCondValue(ac,key);
+  if(!(remaining>0))return null;
+  return {remaining,dps:Number(record?.additionalDataValue??z.poisonDps??0),remove(){
+    board._h3_writeActiveCondValue(ac,key,0);
+    const index=board._h3_ensureZombieEngineIndex();
+    const k46=index.condValueToName.get(46)||"46",k47=index.condValueToName.get(47)||"47";
+    const rec47=ac instanceof Map?ac.get(k47):ac?.[k47];
+    // c420d0 -> c4bc48 removal callback also strips contagion (46).
+    board._h3_writeActiveCondValue(ac,k46,0);
+    z.poisonTimer=Math.max(board._h3_readActiveCondValue(ac,k46),board._h3_readActiveCondValue(ac,k47));
+    z.contagionPoisonTimer=board._h3_readActiveCondValue(ac,k46);
+    z.poisonDps=Number(rec47?.additionalDataValue??0);
+  }};
 }
 
 export class PlantShadowShroom extends PlantFramework {
@@ -235,8 +229,8 @@ export class PlantShadowShroom extends PlantFramework {
       return 0;
     }
     cppSpawnShadowShroomSplatEffect(board, p);
-    const isPowered = Boolean(this.getRenderSortOffset() && p.shadowPowered);
-    cppApplyShadowShroomPoison(board, attackerZombie, stats.poisonDps, stats.poisonDur, isPowered);
+    const isPowered = nativePlantShadowPowered(board,p);
+    cppApplyShadowShroomPoison(board,p, attackerZombie, stats.poisonDps, stats.poisonDur, isPowered);
     return 1;
   }
 
@@ -244,7 +238,7 @@ export class PlantShadowShroom extends PlantFramework {
   onPlantAnimEvent(board = null, eventName = "", prof = null, tierProps = null) {
     // 0xe9407c: on "use_action" while m_plantState == 5, iterates all enemy board zombies:
     // if already poisoned (condition 45), deals instant burst damage = poisonDps * remainingTime
-    // with flags 0x21 (bypass_shield, no_flash) and clears condition 45 (sub_c420d0);
+    // with zero flags and null attacker, and clears condition 45 (sub_c420d0);
     // otherwise applies condition 45 (poisoned) for PoisonDuration at PoisonDPS
     const p = this.m_plant || this.plant;
     if (!board || !p || this.m_plantState !== 5 || String(eventName || "") !== "use_action") {
@@ -255,23 +249,20 @@ export class PlantShadowShroom extends PlantFramework {
     const zombies = Array.isArray(board.zombies) ? board.zombies.slice() : [];
     for (let i = 0; i < zombies.length; i++) {
       const pz = zombies[i];
-      if (cppIsZombieImmuneToShadowShroomPoison(board, pz, stats.cannotBePoisoned)) {
-        continue;
-      }
-      if ((pz.poisonTimer || 0) > 0) {
-        const effDps = Number(pz.poisonDps || stats.poisonDps);
-        const remBurst = effDps * Number(pz.poisonTimer);
-        pz.poisonTimer = 0;
-        pz.contagionPoisonTimer = 0;
-        if (typeof board._h3_writeActiveCondValue === "function" && pz.activeConditions) {
-          board._h3_writeActiveCondValue(pz.activeConditions, "poisoned", 0);
-          board._h3_writeActiveCondValue(pz.activeConditions, "contagiouspoison", 0);
-        }
-        if (remBurst > 0 && typeof board._damageZombie === "function") {
-          board._damageZombie(pz, remBurst, true, [], false, { damageFlags: ["bypass_shield", "bypass_armor", "no_flash"] });
-        }
+      // e94148..e9416c: enemy team, not dying, bits 12 and 25 clear.
+      // The normal-bite CannotBePoisoned list is NOT consulted by PF.
+      if (!pz||!((pz.cppTeamFlags?.()??(pz.hypnotized?1:2))&2)||
+          !(pz.hp>0)||[3,4,5,6,7,8,14].includes(pz.cppState?.())||
+          (Number(pz._cppFlags170||0)&0x02001000))continue;
+      const rec=poison45(board,pz);
+      if (rec) {
+        // e941d4 computes (condition45.absoluteExpiry - now)*data;
+        // attacker=null and zero-initialized DamageInfo flags. Remove 45,
+        // whose native removal callback also strips contagion 46.
+        board._damageZombie(pz,Math.fround(Math.fround(rec.remaining)*rec.dps),false,[],false,{damageFlags:[]});
+        rec.remove();
       } else {
-        cppApplyShadowShroomPoison(board, pz, stats.poisonDps, stats.poisonDur, false);
+        cppApplyShadowShroomPoison(board,p,pz,stats.poisonDps,stats.poisonDur,false);
       }
     }
     return true;

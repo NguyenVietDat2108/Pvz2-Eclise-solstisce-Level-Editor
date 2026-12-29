@@ -1,3 +1,4 @@
+import { getBoardRigClock } from "./BoardOutcome.mjs";
 import { nativeSharkRenderTime } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
 import { BOARD_SPACE, DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
@@ -1290,13 +1291,11 @@ export function installBoardRender() {
         _blendEntity &&
         typeof _blendEntity === "object"
       );
-      // Sexy::PopAnim::UpdateF (0x7491d0): advance blend using monotonic battle sim clock (this.time)
-      // during battle (always stepped in BoardUpdate::step and paused cleanly on pause), falling back to this.animTime in setup/chooser.
-      const blendClockNow = (this.mode === "battle" && typeof this.time === "number" && Number.isFinite(this.time) && this.time > 0)
-        ? this.time
-        : (Number.isFinite(this.animTime) ? this.animTime : 0);
+      // Sexy::PopAnim::UpdateF (0x7491d0): the presentation keeps updating after the board freezes.
+      // A distinct render serial separates repeated paused/outro frames from same-frame vine/layer passes.
+      const blendClockNow = getBoardRigClock(this);
       const blendState = canTrackRigBlend
-        ? rigApi._resolveBlendState(_blendEntity, pam, clipName, elapsedSec, blendClockNow)
+        ? rigApi._resolveBlendState(_blendEntity, pam, clipName, elapsedSec, blendClockNow, this._renderFrameSerial)
         : null;
       let matchedFrom = null;
       let blendW = 1.0;
@@ -1441,7 +1440,7 @@ export function installBoardRender() {
       }
       ctx.restore();
       if (committedPoses && committedPoses.length > 0) {
-        rigApi._commitRenderedPoses(_blendEntity, pam, committedPoses, blendClockNow);
+        rigApi._commitRenderedPoses(_blendEntity, pam, committedPoses, blendClockNow, this._renderFrameSerial);
       }
       return drewAny;
     },
@@ -2036,6 +2035,7 @@ export function installBoardRender() {
     },
 
     render() {
+      this._renderFrameSerial = (this._renderFrameSerial || 0) + 1;
       if (typeof this._h2_restoreCrushCappedPlants === "function") {
         this._h2_restoreCrushCappedPlants();
       }
@@ -2657,6 +2657,10 @@ export function installBoardRender() {
               if(pose.oneShot)gBlend={_isOneShotSplat:true,_noRigBlend:true};
             }
           }
+          if(!isSetupGround&&g._nativeHazardPose) {
+            const pose=g._nativeHazardPose;gClip=pose.clip;gTime=pose.time;
+            if(pose.oneShot)gBlend={_isOneShotSplat:true,_noRigBlend:true};
+          }
           const gRawOd = (g.obb && g.obb.props && g.obb.props.objdata) || {};
           const rawGroundOff = isHatStandBucket
             ? { x: 86, y: 129 }
@@ -3129,7 +3133,7 @@ export function installBoardRender() {
             const dyingGrid = !isSetupStanding && g._dying ? g._dying : null;
             const nativeButterPose=!isSetupStanding&&meta?.isButter?butterGridPose(g,this):null;
             const nativeTargetingPose=!isSetupStanding&&(meta?.isHealerStaff||meta?.isEntityTargeting)?entityTargetingPose(g):null;
-            const nativeGridPose=nativeButterPose||nativeTargetingPose;
+            const nativeGridPose=nativeButterPose||nativeTargetingPose||(!isSetupStanding?g._nativeHazardPose:null);
             const gClip = dyingGrid ? dyingGrid.clip : nativeGridPose ? nativeGridPose.clip : (isStandingHatCone || isStandingHatBucket)
               ? ((g._triggered && this.mode !== "setup") ? "bouldertile_down" : "bouldertile_up")
               : (lilyIdle ? lilyIdle.clip
@@ -7111,6 +7115,7 @@ export function installBoardRender() {
                 z._childRigBlendHandles[crKey] = { _rigPlayLoop: true };
               }
               crHandle = z._childRigBlendHandles[crKey];
+              crHandle._noRigBlend = Boolean(z._noRigBlend);
             }
             if (this._drawPamRig(ctx, cr.pam, cr.clip, zTime, pamDrawX, drawYActual, zScale * zPamBaseScaleY, zAlpha, cFilter, zPamAnisoX * zFlipX, resolvedParentAnc, 0, zTint, crHandle)) {
               drewZ = true;

@@ -8,6 +8,7 @@ import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
 import { hasCI } from "../core/RtidHelpers.mjs";
 import { recordLostPlant } from "../plants/LostPlants.mjs";
+import { captureObjectiveLossRecovery } from "../board/BoardOutcome.mjs";
 
 // "No more than N" objectives (sun spent, plants lost, plants at once) hold with N = 0 too: the first one fails the
 // level (0xd51774, 0x133c878). An objective the level does not have is null.
@@ -93,6 +94,7 @@ export function resolveDestroyGridCount(sim, targetGridType) {
 
 export function triggerObjectiveFail(sim, headline, detailReason, focusPoint = null) {
   if (sim.outcome || sim.endLevelBag) return; // once the reward is thrown the level is already won
+  sim._objectiveLossRecovery = captureObjectiveLossRecovery(sim);
   sim.challengeFailedReason = detailReason || headline || "Objective failed!";
   sim.loseZombie = null;
   sim.loseElapsed = 0;

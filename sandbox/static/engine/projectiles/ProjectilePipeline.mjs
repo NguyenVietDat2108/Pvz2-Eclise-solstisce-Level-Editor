@@ -30,6 +30,12 @@ import { DamageInfo,parseDamageFlags } from "../core/CombatTypes.mjs";
 import { frostUnitsFromDamageFlags } from "../plants/PlantFrostNative.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { AkeeProjectile } from "./AkeeProjectile.mjs";
+import { isNativeRollingProjectile, nativeRollingTargetRow, prepareNativeRollingImpact, stepNativeRollingBoundary } from "./BouncingAndRollingProjectile.mjs";
+import { TumbleweedProjectile } from "./TumbleweedProjectile.mjs";
+import { BowlingBulbProjectile } from "./BowlingBulbProjectile.mjs";
+import { applyGumnutProjectileImpact } from "./GumnutPlantfoodProjectile.mjs";
+import { spawnTurkeyProjectilePayload } from "./TurkeypultProjectile.mjs";
+import { prepareCactusImpact,completeCactusImpact } from "./CactusProjectile.mjs";
 import { SapflingProjectile } from "./SapflingProjectile.mjs";
 import { throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, applySnowieAnimPrefix, snowieClipName } from "../core/SnowieActionEventSubsystem.mjs";
@@ -143,32 +149,6 @@ export function sweptStraightProjectileGridHit(sim, pr, grid, prevX) {
   const left = Math.min(x0, x1) + Number(shot.mX);
   const right = Math.max(x0, x1) + Number(shot.mX) + width;
   return left < rect.mX + rect.mWidth && right > rect.mX;
-}
-
-// BouncingAndRollingProjectile::vfunc_35 (0xca859c), used by BowlingBulbProjectile: the first hit turns the bulb to
-// +/- BounceAngle off the lane, every later hit reverses its vertical direction, the top and bottom rows always turn
-// inward. The caller skips every target in m_lastRowHit (+0x174, starts at -1). There is no bounce limit.
-function bounceBowlingBulb(pr, row, pFields) {
-  const { ROWS } = syncSharedViewport();
-  pr._bbLastRow = row;
-  let vy = Number(pr.vy || 0);
-  if (vy === 0) {
-    // the engine reflects "BounceAngleInRadians" (constructor default pi/4); the mod's "BounceAngleInDegrees" is ignored
-    const ang = Number(pFields.BounceAngleInRadians ?? Math.PI / 4);
-    const outward = Number(pFields.BounceOutwardTendency ?? 0.5);
-    // chance of heading toward row 0: BounceOutwardTendency from row 1, the rest from row 3, even elsewhere
-    const upChance = row === 1 ? outward : row === 3 ? 1 - outward : 0.5;
-    const vx = Number(pr.vx || 0);
-    pr.vx = Math.cos(ang) * vx;
-    vy = Math.sin(ang) * Math.abs(vx) * (Math.random() <= upChance ? -1 : 1);
-  } else {
-    vy = -vy;
-  }
-  if (row <= 0) vy = Math.abs(vy);
-  else if (row >= ROWS - 1) vy = -Math.abs(vy);
-  pr.vy = vy;
-  pr.multiRowDiag = true;
-  if (pr.hitSet) pr.hitSet.clear();
 }
 
 // AkeeProjectile (0xe7fbe4): retarget nearest unhit zombie or destructible GridItem in m_rowBeingFiredAt
@@ -404,6 +384,8 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
         // The native splash payload strips lobbed, but does not fabricate bit 2.
         // In particular RomanShield's v114 depends on the original flag mask.
         sim._damageZombie(oz, sDmg, hasCI(splashFlags, "bypass_shield") || hasCI(splashFlags, "bypass_armor"), pr.conds, pr.fire, sDmg <= 0 ? { ...splashOpts, noFlash: true } : splashOpts);
+        if(pr.projClassName==="BowlingBulbProjectile"||pr.projObjClass==="BowlingBulbProjectileProps")
+          BowlingBulbProjectile.prototype.onProjectileDestroyed.call(pr,oz,sim);
         if (oz.hp <= 0) {
           trySpawnSporeshroomFromKill(sim, pr, oz);
         }
@@ -733,6 +715,13 @@ export function stepProjectiles(sim, dt, caches) {
     if(pr._snowieDestroyed){sim.projectiles.splice(i,1);continue;}
     hydrateProjectileRuntime(sim, pr, caches);
     const pFields = pr.projFields || {};
+    const nativeRolling=isNativeRollingProjectile(pr);
+    const nativeBowling=pr.projClassName==="BowlingBulbProjectile"||pr.projObjClass==="BowlingBulbProjectileProps";
+    if(nativeBowling&&!pr._bbProjInited)BowlingBulbProjectile.prototype.onPostImpact.call(pr,pFields);
+    const nativeTumble=pr.projClassName==="TumbleweedProjectile"||pr.projObjClass==="TumbleweedProjectileProps";
+    const nativeGum=pr.projClassName==="GumnutPlantfoodProjectile";
+    const nativeTurkey=pr.projClassName==="TurkeypultProjectile";
+    const nativeCactus=pr.projClassName==="CactusProjectile"||pr.projObjClass==="CactusProjectileProps";
     if (pr.projObjClass === "PoisonPeashooterPlantFoodProjectileProps" || pr.projClassName === "PlantPoisonPeashooterPlantFoodProjectile") {
       // Native handleVirtualRealObjectStepVariant17 calls the poison-tile helper
       // before base motion. ProjectilePropertySheet +0x170 is CollisionRect.mX.
@@ -1456,24 +1445,8 @@ export function stepProjectiles(sim, dt, caches) {
             continue;
           }
         }
-      } else if (pr.bowlingBounce && !pr.isTumbleweed) {
-        // BouncingAndRollingProjectile::vfunc_40 (0xca887c): row = floor((y - 160) / 76); above row 0 or below row 4
-        // the vertical speed is turned back into the lawn. The ground line here equals the engine y (52/76 row anchor).
-        if ((pr.groundY < LAWN_Y && pr.vy < 0) || (pr.groundY >= LAWN_Y + ROWS * CELL_H && pr.vy > 0)) pr.vy = -pr.vy;
-      } else if (pr.isTumbleweed && pr.vy !== 0) {
-        const topGroundY = LAWN_Y + 0.45 * CELL_H;
-        const botGroundY = LAWN_Y + (ROWS - 0.20) * CELL_H;
-        if (pr.groundY <= topGroundY && pr.vy < 0) {
-          pr.groundY = topGroundY;
-          pr.y = pr.groundY - (pr.zHeightPx || 0);
-          pr.vy = -pr.vy;
-          pr.hitSet.clear();
-        } else if (pr.groundY >= botGroundY && pr.vy > 0) {
-          pr.groundY = botGroundY;
-          pr.y = pr.groundY - (pr.zHeightPx || 0);
-          pr.vy = -pr.vy;
-          pr.hitSet.clear();
-        }
+      } else if (nativeRolling) {
+        stepNativeRollingBoundary(pr,LAWN_Y,CELL_H);
       }
     }
 
@@ -1684,7 +1657,7 @@ export function stepProjectiles(sim, dt, caches) {
       continue;
     }
     // Vertical Z ground-impact check for non-lobbed z-falling projectiles (Trap buffs, Sandbag, Dandelion PF, Medusa traps)
-    if (!pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact && !(cMask.allowGroundZ || cMask.allowFlyingZ || cMask.allowGrid)) {
+    if (!nativeGum && !pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact && !(cMask.allowGroundZ || cMask.allowFlyingZ || cMask.allowGrid)) {
       if(pr.projClassName==="PepperpultPlantfoodProjectile")
         PepperpultPlantfoodProjectile.prototype.onLobbedGroundImpact.call(pr,sim);
       if (pr.projClassName === "SandbagProjectile" || pr.projObjClass === "SandbagProjectileProps") {
@@ -2272,6 +2245,7 @@ export function stepProjectiles(sim, dt, caches) {
     let skipLegacyGrids = false;
     for (const candidate of candidates) {
       if (candidate.grid) {
+        if(nativeGum)continue;
         if (skipLegacyGrids) continue;
         const g = candidate.entity;
         if (akeeLock && g !== akeeLock) continue;
@@ -2288,7 +2262,7 @@ export function stepProjectiles(sim, dt, caches) {
           if (pr.bloomIgnoredSet && pr.bloomIgnoredSet.has(g)) continue;
         }
         if (shouldSnowieIgnoreEntity(pr, "GridItem", g.id)) continue;
-        if (pr.bowlingBounce && g.row === pr._bbLastRow) continue;
+        if (nativeRolling && nativeRollingTargetRow(sim,g) === pr._bbLastRow) continue;
         // a row-wide rect (the sheep stone) is met wherever the shot is
         const wide = laneWideGridSpan(sim, g);
         const gx = wide
@@ -2332,6 +2306,8 @@ export function stepProjectiles(sim, dt, caches) {
           Math.abs(z.x - pr.x) >= 30
         ));
         if (hitGrid && lobLowEnoughForGrid && noUnhitZombieAtGrid) {
+          if(nativeRolling&&!prepareNativeRollingImpact(sim,pr,g,pFields))continue;
+          const cactusPierces=nativeCactus?prepareCactusImpact(sim,pr,pFields):false;
           pr.hitSet.add(g);
           const chompD = Number(pr.chompDamage || pFields.DamagePerChomp || 0);
           const isBloomingGrid = Boolean(pr.projClassName === "BloomingHeartsProjectile" || pr.projObjClass === "BloomingHeartsProjectileProps");
@@ -2349,9 +2325,10 @@ export function stepProjectiles(sim, dt, caches) {
             pr._tempImpactClip = prevGSt <= 0 ? "animation_sm" : (prevGSt < maxStG ? "animation_med" : "animation_lrg");
           }
           if (hidden) damageOffLawnGridEntry(sim,hidden,gDmg);
-          else g.hp -= gDmg;
+          else damageGridItem(sim,g,gDmg,{source:projectileDamageSource(sim,pr).attacker??pr.ownerZombie,damageFlags:pr.damageFlags});
           execSnowieProjectileActions(sim,pr,"Collision",g,"griditem");
-          if (!pr.pierce && (pr.splash ?? pr.splashDamage ?? 0) > 0) {
+          if(nativeTumble)TumbleweedProjectile.prototype.onGroundOrTargetImpact.call(pr,g,sim,pFields);
+          if ((!pr.pierce||nativeRolling||nativeCactus) && (pr.splash ?? pr.splashDamage ?? 0) > 0) {
             applySplashDamage(sim, pr, g.row, null, pr.damageFlags || []);
           }
           const gImpactY = pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y;
@@ -2365,9 +2342,7 @@ export function stepProjectiles(sim, dt, caches) {
           if (pr.projClassName === "StickybombRiceProjectile") {
             armStickybombEffect(sim, pr, null, gx, g.row);
           }
-          if (!hidden && g.hp <= 0) {
-            destroyGridItemWithEffects(sim, gi, false);
-          }
+          if(nativeTurkey){spawnTurkeyProjectilePayload(sim,pr);consumedByGrid=true;break;}
           if (pr.akeeBounce) {
             if (!(pr.bounces > 0)) { consumedByGrid=true; break; }
             pr.bounces--;
@@ -2375,23 +2350,12 @@ export function stepProjectiles(sim, dt, caches) {
             consumedByGrid = true;
             break;
           }
-          if (pr.bowlingBounce && !pr.isTumbleweed) {
-            bounceBowlingBulb(pr, g.row, pFields);
-            if (allowNativeSweep) break;
-            skipLegacyGrids = true;
+          if(nativeCactus) {
+            if(completeCactusImpact(pr,pFields,cactusPierces)){consumedByGrid=true;break;}
             continue;
           }
-          if (pr.bounces > 0 && (pr.bowlingBounce || pr.isTumbleweed)) {
-            pr.bounces--;
-            const bounceDeg = Number(pFields.BounceAngleInDegrees || 45);
-            const bounceRad = (bounceDeg * Math.PI) / 180.0;
-            const spdNow = Math.max(40, Math.hypot(pr.vx || 0, pr.vy || 0)) || 295;
-            const dirY = pr.vy !== 0 ? -Math.sign(pr.vy) : (g.row <= 0 ? 1 : g.row >= ROWS - 1 ? -1 : (Math.random() < 0.5 ? -1 : 1));
-            pr.vx = Math.cos(bounceRad) * spdNow;
-            pr.vy = dirY * Math.sin(bounceRad) * spdNow;
-            pr.multiRowDiag = true;
-            if (allowNativeSweep) break;
-            skipLegacyGrids = true;
+          if(nativeRolling) {
+            if(pr.diesOnImpact??pFields.DiesOnImpact??true){consumedByGrid=true;break;}
             continue;
           }
           if (!pr.pierce) {
@@ -2406,7 +2370,7 @@ export function stepProjectiles(sim, dt, caches) {
         if (akeeLock && z !== akeeLock) continue;
         if (!sim.zombies.includes(z)) continue;
         if (!z || z._thymeWarp || z._citronTossed || z.isUnderDancerPiano || z.mowedDown || z.hp <= 0 || z.row < 0 || z.row >= ROWS || pr.hitSet.has(z)) continue;
-        if (pr.bowlingBounce && z.row === pr._bbLastRow) continue;
+        if (nativeRolling && nativeRollingTargetRow(sim,z) === pr._bbLastRow) continue;
         // ZombiePirateParrot::vfunc_208 (0xbcdc14): untargetable while climbing off-screen with stolen plant and returning
         if ((z._parrotUntargetable || z._untargetableByPlants || z.warpInTimer > 0) && !pr.enemyShot) continue; // sub_c4c80c (0xc4c80c) flag 0x40000
         if (z.isGumObstacle && !pr.enemyShot) continue;
@@ -2610,20 +2574,20 @@ export function stepProjectiles(sim, dt, caches) {
             }
           }
 
-          // C++ class cores: the zombie class's vfunc_43 (projectile collision); true = handled (caught / absorbed)
-          if (cppOn && typeof z.vfunc_43 === "function" && z.cppHasCore() && z.vfunc_43(pr, sim)) {
-            consumed = true;
+          // Dark Juggler v43 0xaf76ec is a single native catch dispatch
+          // in both modes. Other CPP classes retain their generic slot.
+          const isJuggler=(z.isJester||hasExact(zChain,"ZombieDarkJuggler"))&&typeof z.canBeHitByProjectile==="function";
+          if(isJuggler ? z.canBeHitByProjectile(pr,sim) : (cppOn&&typeof z.vfunc_43==="function"&&z.cppHasCore()&&z.vfunc_43(pr,sim))) {
+            consumed=true;
             break;
           }
 
-          // ZombieDarkJuggler::vfunc_43 (0xaf76ec), ZombieDarkJuggler::vfunc_124 (0xaf64a4) & ZombieDarkJuggler::vfunc_207 (0xaf6874): strict OBB JuggleableProjectiles + CatchArcDegrees catch and MaxProjectilesToJuggle cap
-          if ((z.isJester || hasExact(zChain, "ZombieDarkJuggler")) && !(cppOn && z.cppIsCoreClass("ZombieDarkJuggler")) && typeof z.canBeHitByProjectile === "function") {
-            if (z.canBeHitByProjectile(pr, sim)) {
-              consumed = true;
-              break;
-            }
+          if(nativeGum) {
+            if(applyGumnutProjectileImpact(sim,pr,z)){consumed=true;break;}
+            continue;
           }
-
+          if(nativeRolling&&!prepareNativeRollingImpact(sim,pr,z,pFields))continue;
+          const cactusPierces=nativeCactus?prepareCactusImpact(sim,pr,pFields):false;
           pr.hitSet.add(z);
 
           // Polymorphic C++ Projectile::vfunc_35_OnPreDamageZombie (PlantDraftodilProjectile, CaulipowerProjectile)
@@ -2976,7 +2940,7 @@ export function stepProjectiles(sim, dt, caches) {
             }
           }
           const kbChance = Number(pr.knockbackChance !== undefined ? pr.knockbackChance : (pFields.KnockbackChance || 0));
-          const shouldKb = !handledByPrimalProjCore && Boolean(pr.knockback || (kbChance > 0 && Math.random() < kbChance));
+          const shouldKb = !nativeTumble && !handledByPrimalProjCore && Boolean(pr.knockback || (kbChance > 0 && Math.random() < kbChance));
           const statueBlocksToss = z.isStatueObstacle && (typeof z.canBePlantTossed === "function" ? !z.canBePlantTossed() : true);
           const canTargetKb = Boolean(
             !blockedByShovel &&
@@ -2990,7 +2954,7 @@ export function stepProjectiles(sim, dt, caches) {
           );
           const didPrimalKb = Boolean(isPrimalPeaProj && shouldKb && canTargetKb);
 
-          if (!handledByPrimalProjCore && !blockedByShovel && pr.stunDur && pr.stunDur > 0 && !didPrimalKb) {
+          if (!nativeTumble && !handledByPrimalProjCore && !blockedByShovel && pr.stunDur && pr.stunDur > 0 && !didPrimalKb) {
             const stunOpts = isPrimalPeaProj
               ? { noStunFx: true }
               : (pr.projClassName === "StunionGasProjectile" ? { stunGasFx: true } : null);
@@ -3049,37 +3013,14 @@ export function stepProjectiles(sim, dt, caches) {
               }
             }
           }
-          if (!blockedByShovel && (pr.projObjClass === "TumbleweedProjectileProps" || pr.projClassName === "TumbleweedProjectile" || pr.isTumbleweed)) {
-            if (typeof pr.onGroundOrTargetImpact === "function") {
-              pr.onGroundOrTargetImpact(z, sim, pFields);
-            } else {
-              const tStunCh = Number(pFields.TumbleStunChance || 0);
-              const tStunDur = sampleRangeVal(pFields.TumbleStunDuration, 0);
-              if (tStunCh > 0 && tStunDur > 0 && Math.random() < tStunCh) {
-                sim._applyZombieCondition(z, "stun", tStunDur);
-              }
-              const rawToss = Array.isArray(pFields.TossChance) ? Number(pFields.TossChance[0] || 0) : Number(pFields.TossChance || 0);
-              if (rawToss > 0 && !z.isBoss && !z.isGarg && !z.isZombossMech && !z.isGeneralActor && Math.random() < rawToss) {
-                sim._dropZombieLootAndScoreOnce(z);
-                const tIdx = sim.zombies.indexOf(z);
-                if (tIdx !== -1) sim.zombies.splice(tIdx, 1);
-              }
-            }
+          if (!blockedByShovel && (pr.projObjClass === "TumbleweedProjectileProps" || pr.projClassName === "TumbleweedProjectile")) {
+            TumbleweedProjectile.prototype.onGroundOrTargetImpact.call(pr,z,sim,pFields);
           }
 
-          // BowlingBulb LootAwardOnHits coin awards (BowlingBulbProjectile::vfunc_53 @ 0xdf7cb4 & BowlingBulbProjectile::vfunc_49 @ 0xdf7f3c)
-          if (typeof pr.applyBounceProjectileProps === "function") {
-            pr.applyBounceProjectileProps(z, sim, pFields, zFootGroundY);
-          } else if (pr._awardLootType && pr._awardNextHits > 0) {
-            pr._awardHitCounter = (pr._awardHitCounter || 0) + 1;
-            if (pr._awardHitCounter >= pr._awardNextHits) {
-              pr._awardNextHits = pr._awardHitCounter + (pr._awardRepeatHits || 2);
-              dropLoot(sim, pr._awardLootType, projectileBoardPoint(sim, pr, zFootGroundY));
-            }
-          }
-          if (typeof pr.onProjectileDestroyed === "function") {
-            pr.onProjectileDestroyed(z, sim);
-          }
+          // Bowling v53 runs after base v41/splash. Only the
+          // secondary splash loop calls v49 (0xca0220).
+          if(!nativeBowling&&typeof pr.onProjectileDestroyed==="function")
+            pr.onProjectileDestroyed(z,sim);
 
           if (!blockedByShovel && isBloomingProj && !pr._bloomingHandledByCore) {
             const addPerSt = Number((pr.projSpecRef && pr.projSpecRef.addDmgPerStack) ?? pFields.AdditionalDamagePerStack ?? 0);
@@ -3096,19 +3037,6 @@ export function stepProjectiles(sim, dt, caches) {
           }
           if (pr.projClassName === "StickybombRiceProjectile" && !blockedByShovel) {
             armStickybombEffect(sim, pr, z, z.x, z.row);
-          }
-          if (pr.projClassName === "TurkeypultProjectile" && pr.ownerPlant) {
-            const ownerProps = getPlantTierProps(sim, pr.ownerPlant);
-            const isPfTurkey = hasCI(baseFlags, "plantfood_effect");
-            const tType = String((isPfTurkey && ownerProps.PlantfoodTurkeyTypeToSpawn) || ownerProps.TurkeyTypeToSpawn || "");
-            if (tType && sim.zombieMap && sim.zombieMap.has(tType.toLowerCase())) {
-              const tk = sim.spawnZombie(tType, z.row, z.x - 18, false);
-              if (tk) {
-                tk.hypnotized = true;
-                tk.walkingRight = true;
-                tk.canTriggerWin = false;
-              }
-            }
           }
           if (pr.projClassName === "TigerGrassProjectile" && !pr._tigerSpawned && pr.ownerPlant) {
             if (typeof pr._onTigerLanded === "function") {
@@ -3137,6 +3065,8 @@ export function stepProjectiles(sim, dt, caches) {
           if ((pr.splash ?? pr.splashDamage ?? 0) > 0 || ((pr.splashRadius || pr.rawSplashR || 0) > 0 && pr.condSpecs && pr.condSpecs.length > 0)) {
             applySplashDamage(sim, pr, z.row, z, baseFlags);
           }
+          if(nativeBowling)BowlingBulbProjectile.prototype.applyBounceProjectileProps.call(pr,z,sim,pFields,zFootGroundY);
+          if(nativeTurkey)spawnTurkeyProjectilePayload(sim,pr);
 
           const sapName = pr.butterItemName || pr.sapItemName || String(pFields.ButterItemName || pFields.SapItemName || "");
           if (pr.sapDrop || sapName) {
@@ -3179,56 +3109,24 @@ export function stepProjectiles(sim, dt, caches) {
             if (typeof pr.onTargetImpact === "function" && pr.onTargetImpact(sim, z, pFields)) {
               consumed = true;
             }
-          } else if (pr.bowlingBounce && !pr.isTumbleweed) {
-            bounceBowlingBulb(pr, z.row, pFields);
+          } else if (nativeTurkey) {
+            consumed=true;
+          } else if(nativeCactus) {
+            consumed=completeCactusImpact(pr,pFields,cactusPierces);
+            if(!consumed)continue;
+          } else if (nativeRolling) {
+            consumed=Boolean(pr.diesOnImpact??pFields.DiesOnImpact??true);
+            if(!consumed)continue;
           } else if (pr.bounces > 0) {
             pr.bounces--;
-            if (pr.bowlingBounce || pr.isTumbleweed) {
-              const bounceDeg = Number(pFields.BounceAngleInDegrees || 45);
-              const bounceRad = (bounceDeg * Math.PI) / 180.0;
-              const outTend = Number(pFields.BounceOutwardTendency ?? 0.5);
-              const spdNow = Math.max(40, Math.hypot(pr.vx || 0, pr.vy || 0)) || 295;
-              let dirY = 1;
-              if (z.row <= 0) dirY = 1;
-              else if (z.row >= ROWS - 1) dirY = -1;
-              else if (pr.vy !== 0) dirY = Math.random() < outTend ? Math.sign(pr.vy) : -Math.sign(pr.vy);
-              else dirY = Math.random() < 0.5 ? -1 : 1;
-              pr.vx = Math.cos(bounceRad) * spdNow;
-              pr.vy = dirY * Math.sin(bounceRad) * spdNow;
-              pr.multiRowDiag = true;
-            } else if (pr.akeeBounce) {
-              if (!bounceAkeeProjectile(sim, pr, pFields, z.row, z.x, z)) {
-                consumed = true;
-              }
+            if (pr.akeeBounce) {
+              if (!bounceAkeeProjectile(sim, pr, pFields, z.row, z.x, z)) consumed=true;
             }
           } else if (pr._citronOrbExploded) {
             consumed = true;
           } else if (pr.pierce && pr.projClassName !== "ElectricPeaPlantfoodProjectile") {
             const pReduce = Number(pr.pierceReduce ?? pFields.PierceChanceReductionPerHit ?? 0);
-            if (pr.projClassName === "CactusProjectile" || pr.projObjClass === "CactusProjectileProps") {
-              // CactusProjectile @ 0xf098f0 (onPostImpact reset) + 0xf09948 (onTargetImpact U_int[0,99] roll before subtracting PierceChanceReductionPerHit)
-              if (typeof pr.onTargetImpact !== "function" && typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {
-                pr.projClassName = "CactusProjectile";
-                globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", sim);
-              }
-              if (typeof pr.onTargetImpact === "function") {
-                if (!pr._cactusPierceInitialized && typeof pr.onPostImpact === "function") {
-                  pr.onPostImpact(pFields);
-                }
-                if (pr.onTargetImpact(z, pFields)) {
-                  consumed = true;
-                }
-              } else {
-                const curChC = Number(pr.pierceChanceCur ?? pFields.InitialPierceChance ?? 0);
-                const rollC = Math.floor(Math.random() * 100);
-                if (curChC > rollC) {
-                  pr.pierceChanceCur = curChC - pReduce;
-                } else {
-                  pr.pierceChanceCur = 0;
-                  consumed = true;
-                }
-              }
-            } else if ((pr.projObjClass === "BowlingBulbProjectileProps" || pr.projClassName === "SnowieProjectile" || pr.projObjClass === "SnowieProjectileProps") && pReduce > 0) {
+            if ((pr.projObjClass === "BowlingBulbProjectileProps" || pr.projClassName === "SnowieProjectile" || pr.projObjClass === "SnowieProjectileProps") && pReduce > 0) {
               const initCh = Number(pr.pierceChanceCur ?? pFields.InitialPierceChance ?? 100);
               const isPercentScale = initCh > 1.0 || pReduce > 1.0;
               pr.pierceChanceCur = Math.max(0, initCh - pReduce);
@@ -3263,7 +3161,7 @@ export function stepProjectiles(sim, dt, caches) {
     // bounced off a parasol this pass: its ground impact and splash are gone with its collision flags
     if (!consumed && pr._parasolBounce) continue;
 
-    if (!consumed && !pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact) {
+    if (!nativeGum && !consumed && !pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact) {
       if ((pr.splash ?? pr.splashDamage ?? 0) > 0 || (pr.splashRadius || pr.rawSplashR || 0) > 0) {
         const gFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["lobbed"];
         if(pr.projClassName!=="ButtercupProjectile"&&pr.projObjClass!=="ButtercupProjectileProps")applySplashDamage(sim, pr, prRow, null, gFlags);
@@ -3289,7 +3187,7 @@ export function stepProjectiles(sim, dt, caches) {
     }
 
     const hitGroundLob = pr._true3DLob && groundRect ? nativeProjectileGroundContact(pr.boardZ, pr.vzBoard, groundRect) : pr._true3DLob ? (pr.boardZ <= 0.0 && pr.vzBoard <= 0.0) : (lobU >= 1.0);
-    if (!consumed && pr.lob && hitGroundLob) {
+    if (!nativeGum && !consumed && pr.lob && hitGroundLob) {
       if(pr.projClassName==="PepperpultPlantfoodProjectile")
         PepperpultPlantfoodProjectile.prototype.onLobbedGroundImpact.call(pr,sim);
       const groundFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["catapult", "lobbed"];
@@ -3328,19 +3226,7 @@ export function stepProjectiles(sim, dt, caches) {
           petrifyZombiesInArea(sim, pr, pr.x, pr.groundY, null, caches);
         }
       }
-      if (pr.projClassName === "TurkeypultProjectile" && pr.ownerPlant) {
-        const ownerPropsTk = getPlantTierProps(sim, pr.ownerPlant);
-        const isPfTurkeyLand = Boolean(pr.isPfShot || hasCI(groundFlags, "plantfood_effect"));
-        const tTypeLand = String((isPfTurkeyLand && ownerPropsTk.PlantfoodTurkeyTypeToSpawn) || ownerPropsTk.TurkeyTypeToSpawn || "");
-        if (tTypeLand && sim.zombieMap && sim.zombieMap.has(tTypeLand.toLowerCase())) {
-          const tkLand = sim.spawnZombie(tTypeLand, pr.row, pr.x, false);
-          if (tkLand) {
-            tkLand.hypnotized = true;
-            tkLand.walkingRight = true;
-            tkLand.canTriggerWin = false;
-          }
-        }
-      }
+      if(nativeTurkey)spawnTurkeyProjectilePayload(sim,pr);
       const sapNameLand = pr.butterItemName || pr.sapItemName || String(pFields.ButterItemName || pFields.SapItemName || "");
       if (pr.sapDrop || sapNameLand) {
         if (pr.projClassName === "SapflingProjectile" || pr.sapDrop) {

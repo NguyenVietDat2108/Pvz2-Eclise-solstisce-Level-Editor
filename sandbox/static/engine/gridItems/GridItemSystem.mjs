@@ -10,6 +10,8 @@ import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelper
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
+import { stepNativeLavaGridItem,stepNativeSeedGridItem } from "./GridItemEffects.mjs";
+import { nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 import { parseDamageFlags } from "../core/CombatTypes.mjs";
 
 import { boardGroundType, BoardGroundType, isTideRegionAtCell, isStagePiratePlankGap } from "../board/BoardTerrain.mjs";
@@ -53,9 +55,11 @@ export function beginGridOverrideFade(sim, g) {
   else if (isClass("GridItemOil")) { clip = g._oil2x ? "animation6" : "animation3"; g._oilClosing = true; }
   else return;
   const pam = g.popAnim && sim._getPam?.("popanim", g.popAnim);
-  const duration = pam?.clips?.[clip] ? Number(globalThis.SolsticeAnimRig?.getClipDuration?.(pam, clip, 0) || 0) : 0;
+  const duration = isClass("GridItemLava")?nativePamStopSpan(pam,clip,String(g.popAnim??"").toUpperCase()==="POPANIM_EFFECTS_LAVAGUAVA_LAVA"?49:0)
+    : pam?.clips?.[clip] ? Number(globalThis.SolsticeAnimRig?.getClipDuration?.(pam, clip, 0) || 0) : 0;
   g._gridOverrideFadeAt = Number(sim.time || 0) + duration;
   g._gridOverrideFadeStart = Number(sim.time || 0);
+  if(isClass("GridItemLava")){g._nativeHazardFadeAt=g._gridOverrideFadeStart;g.lavaState=3;}
 }
 
 // Board's grid placement query invokes slot 42 (+0x150), not planting
@@ -308,66 +312,15 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
       // The live shared schedule already ran in _updateGridItems.
       continue;
     } else if (gm && gm.isLava) {
-      const lavaDps = Number(g.props?.DamagePerSecond ?? gProps.DamagePerSecond ?? 200);
-      const lx = LAWN_X + (g.col + 0.5) * CELL_W;
-      for (const z of sim.zombies) {
-        if (lavaDps > 0 && !z.hypnotized && !sim._isZombieOffGround(z) && z.row === g.row && Math.abs(z.x - lx) < CELL_W * 0.5) {
-          sim._damageZombie(z, lavaDps * dt, true, [], true, { damageFlags: ["fire"] });
-        }
-      }
+      stepNativeLavaGridItem(sim,g,g.props??gProps,dt);
+      continue;
     } else if (gm && gm.isSeeds) {
-      const sxSeed = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
-      const trigRectS = gProps.TriggerRect || { mX: -15, mY: -40, mWidth: 30, mHeight: 60 };
-      const sBoardX = 232.0 + g.col * 64.0;
-      const sBoardRect = {
-        mX: Math.trunc(sBoardX + Number(trigRectS.mX ?? -15)),
-        mY: Math.trunc(222.0 + g.row * 76.0 + Number(trigRectS.mY ?? -40)),
-        mWidth: Math.trunc(Number(trigRectS.mWidth ?? 30)),
-        mHeight: Math.trunc(Number(trigRectS.mHeight ?? 60)),
-      };
-      if (g._seedAttacking) {
-        g._seedAttackElapsed = (g._seedAttackElapsed || 0) + dt;
-        g._seedFuseRem = (g._seedFuseRem || 0) - dt;
-        g._seedAnimRem = (g._seedAnimRem || 0) - dt;
-        if (!g._seedBurstDone && g._seedFuseRem <= 0) {
-          g._seedBurstDone = true;
-          if (typeof sim._playSfx === "function") {
-            sim._playSfx("Play_Plant_Bombegranate_Seed_Attack");
-          }
-          const sDmg = Number(g.seedDamage ?? gProps.SeedDamage ?? 200);
-          for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
-            const z = sim.zombies[zi];
-            if (!z || z.hp <= 0 || z.hypnotized || sim._isZombieOffGround(z) || z.bleedingOut || z.mowedDown || z.row !== g.row) continue;
-            const zHitB = sim._getZombieCollisionRectBoard(z);
-            if (sim._rectsOverlapStrictBoard(sBoardRect, zHitB) || Math.abs(z.x - sxSeed) <= 28 * BOARD_TO_PX) {
-              // GridItemBombegranateSeeds::vfunc_68 (0xf33fe4): DamageInfo flags 0x800 (ash_death) only
-              sim._damageZombie(z, sDmg, false, [], false, { damageFlags: ["ash_death"], explosion: true });
-            }
-          }
-        }
-        if (g._seedAnimRem <= 0) {
-          sim.gridItems.splice(i, 1);
-        }
-        continue;
-      } else if ((g.spawnElapsed || 0) >= 6.0 / 30.0) {
-        const hitSeedZ = sim.zombies.some((z) => {
-          if (!z || z.hp <= 0 || z.hypnotized || sim._isZombieOffGround(z) || z.bleedingOut || z.mowedDown || z.row !== g.row) return false;
-          const zHitB = sim._getZombieCollisionRectBoard(z);
-          return sim._rectsOverlapStrictBoard(sBoardRect, zHitB);
-        });
-        if (hitSeedZ) {
-          g._seedAttacking = true;
-          g._seedAttackElapsed = 0;
-          g._seedBurstDone = false;
-          g._seedFuseRem = 2.0 / 30.0;
-          g._seedAnimRem = 49.0 / 30.0;
-          continue;
-        }
-      }
+      stepNativeSeedGridItem(sim,g,g.props??gProps,dt);
+      continue;
     }
 
     // These classes own their native expiry/fade in _updateGridItems.
-    if (gm && (gm.isWisp || gm.isOil || gm.isPoisonTile || gm.isDusklobberFlower)) continue;
+    if (gm && (gm.isWisp || gm.isOil || gm.isPoisonTile || gm.isDusklobberFlower || gm.isSauceTarget || gm.isSacrificeTile)) continue;
     const lifeLimit = Number(gProps.Lifetime || gProps.EvaporateTimeSeconds || 0);
     if (lifeLimit > 0 && g.timer >= lifeLimit) {
       if (gm && gm.isSauceTarget) sim._destroyGridItemAt(i, null); // plays its death clip first

@@ -146,6 +146,23 @@ for (const cpp of [false, true]) {
     assert.ok(board.zombies.every(z => z.waveIdx === 0));
   });
 
+  test(mode+": base Necromancy queries live handles only at strict absolute deadline and flushes together",()=>{
+    const board=createBoard(cpp);
+    const old=board.spawnGridItem(gridId,4,1);
+    board.runtimeWaves[0].actions=[{objclass:"SpawnZombiesFromGridItemSpawnerProps",objdata:{
+      GridTypes:[gridId],Zombies:[{Type:zombieId},{Type:zombieId}],ZombieSpawnWaitTime:2,
+      SuppressActionIfNoGridItemsFound:true,
+    }}];
+    board.triggerNextWave();assert.equal(board.zombies.length,0);
+    board._destroyGridItemAt(board.gridItems.indexOf(old),null);
+    board.spawnGridItem(gridId,6,2);board.spawnGridItem(gridId,7,3);
+    stepDeferredActions(board,2);assert.equal(board.zombies.length,0);
+    stepDeferredActions(board,.01);assert.equal(board.zombies.length,2);
+    assert.deepEqual(board.zombies.map(z=>z.row).sort(),[2,3]);
+    assert.ok(board.zombies.every(z=>z.waveIdx===0));
+    assert.equal(board.currentWavePlannedHp,400);
+  });
+
   test(mode + ": a base grid spawner with no matching grid does not invent a spawn position", () => {
     const board = createBoard(cpp);
     board.runtimeWaves[0].actions = [{ objclass: "SpawnZombiesFromGridItemSpawnerProps", objdata: {

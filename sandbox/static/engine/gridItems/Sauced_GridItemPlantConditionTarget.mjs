@@ -7,23 +7,34 @@
  */
 import { GridItemPlantConditionTarget } from "./GridItemPlantConditionTarget.mjs";
 
-// libSnowie sub_87358 (0x87358): handles condition 17 ("pvineboosted" removal when LibProps flag +0x1b is set)
-// and condition 29 (applies condition 28 with duration 3.4028e+38f).
-function applyLibSnowieSauceConditionHook(target, conditionId) {
-  if (!target) return false;
-  if (conditionId === 17) {
-    if (typeof target.removeCondition === "function") {
-      target.removeCondition("pvineboosted");
-    }
-    return true;
+import { unionDamageFlags } from "../core/CombatTypes.mjs";
+
+// Native b74608 / b7484c: one aroma pulse per update when now reaches
+// the old absolute deadline. Board query 86f180 rectangle starts at
+// col+1,row, width200, height1 (rodata1bb0170). Apply condition59
+// hungered for 2 seconds to team bit2 targets, then check evaporation.
+export function stepNativeSauceTarget(board,g,props) {
+  if(g._dying)return;
+  if(g._wrappedPlant) {
+    if(!board.plants?.includes(g._wrappedPlant)||g._wrappedPlant.hp<=0)return;
+    g.row=g._wrappedPlant.row;g.col=g._wrappedPlant.col;
   }
-  if (conditionId === 29) {
-    if (typeof target.applyCondition === "function") {
-      target.applyCondition(28, 3.4028e38);
+  const now=Number(board.time??0),created=Number(g._hazardCreatedAt??0);
+  if(!Number.isFinite(g._nativeSauceNextAroma))g._nativeSauceNextAroma=created+1;
+  if(now>=g._nativeSauceNextAroma) {
+    for(const z of [...(board.zombies||[])]) {
+      if(!z||!(Number(z.teamFlags??(z.hypnotized?1:2))&2))continue;
+      const x=Number(z.posX??board._screenToBoardX?.(z.x)),y=Number(z.posY??(222+76*Number(z.visualRow??z.row)));
+      const col=Math.floor((x-200)/64),row=Math.floor((y-160)/76);
+      if(row===g.row&&col>=g.col+1&&col<g.col+201)board._applyZombieCondition?.(z,59,2,{attacker:g,additionalDataValue:0});
     }
-    return true;
+    g._nativeSauceNextAroma+=1;
   }
-  return false;
+  // b746d4 uses slot36 with source=this, amount1 and flag1<<41.
+  if(now>=created+Number(props.EvaporateTimeSeconds??8)) {
+    const i=board.gridItems.indexOf(g);
+    if(i>=0)board._destroyGridItemAt(i,null);
+  }
 }
 
 export class Sauced_GridItemPlantConditionTarget extends GridItemPlantConditionTarget {
@@ -57,36 +68,25 @@ export class Sauced_GridItemPlantConditionTarget extends GridItemPlantConditionT
 
   // Sauced_GridItemPlantConditionTarget::vfunc_29 @ 0xb74608
   updateObject(board, dt) {
-    // 0xb74608: calls base update, ticks every 1.0s when m_curTime >= f32_19c (sub_b7484c).
-    const step = Number(dt || 0);
-    this.m_elapsed += step;
-    if (this.m_elapsed >= this.m_nextTickTime) {
-      this.m_nextTickTime += 1.0;
-      applyLibSnowieSauceConditionHook(this, 17);
-    }
-    return this.m_elapsed;
+    super.updateObject?.(board,dt);
+    stepNativeSauceTarget(board,this,this.props??{});
+
   }
 
   // Sauced_GridItemPlantConditionTarget::vfunc_35 @ 0xb74974
   applyDamage(damageInfo, board) {
-    // 0xb74974: ORs damage flags with 0x80 (128) and delegates to GridItemBreakableTarget::vfunc_35 (0x132a720).
-    // libSnowie sub_87358 (0x87358): checks condition 17 / 29 hooks.
-    const nextInfo = {
-      ...(damageInfo || {}),
-      damageFlags: Number((damageInfo && damageInfo.damageFlags) || 0) | 128,
-    };
-    applyLibSnowieSauceConditionHook(this, Number((damageInfo && damageInfo.conditionId) || 0));
-    if (typeof super.applyDamage === "function") {
-      return super.applyDamage(nextInfo, board);
-    }
-    return Number(nextInfo.damage || 0);
+    // Native copies DamageInfo, ORs no_flash 0x80 and dispatches base.
+    const nextInfo=typeof damageInfo==="number"?{amount:damageInfo,flags:128}:
+      {...(damageInfo??{}),flags:unionDamageFlags(damageInfo?.flags??damageInfo?.damageFlags??0,128)};
+    return super.applyDamage(nextInfo,board);
+
   }
 
   // Sauced_GridItemPlantConditionTarget::vfunc_61 @ 0xb7441c
   setupAnimRig(board) {
     // 0xb7441c: sets f32_19c = curTime + 1.0f, f32_1a0 = curTime + EvaporateTimeSeconds (8s default from OBB).
     const props = (this.props || (this.catalogRecord && this.catalogRecord.objdata) || {});
-    const evap = Number(props.EvaporateTimeSeconds || 8.0);
+    const evap = Number(props.EvaporateTimeSeconds ?? 8.0);
     this.m_elapsed = 0.0;
     this.m_nextTickTime = 1.0;
     this.m_evaporateTime = evap;

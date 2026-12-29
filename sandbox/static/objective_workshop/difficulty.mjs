@@ -2,7 +2,7 @@
  * Every number here is a design estimate measured against the mod's own campaign levels (difficulty_data.mjs); none
  * of it is an engine value.  threat.mjs reads the level, this file judges it. */
 import { DATA } from "./difficulty_data.mjs";
-import { readLevel } from "./threat.mjs";
+import { depthFactor, readLevel } from "./threat.mjs";
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -30,7 +30,7 @@ export function waveTable(model) {
     };
     for (const s of w.spawns) take(s.family, s.points, s.hp, s.count);
     // zombies already standing on the lawn weigh on the first wave; frozen ones wake up late
-    if (i === 0) for (const z of model.initial) take(z.info.family, z.info.points * (z.iced ? 0.6 : 1), z.info.hp, 1);
+    if (i === 0) for (const z of model.initial) take(z.info.family, z.info.points * depthFactor(z.col) * (z.iced ? 0.6 : 1), z.info.hp, 1);
     const hazard = sum(w.hazards.map((h) => h.points));
     return { index: i, flag: w.flag, threat: threat + hazard, hazard, hp, pf: w.pf, count, families, events: w.events };
   });

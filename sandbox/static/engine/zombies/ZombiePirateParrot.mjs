@@ -794,6 +794,9 @@ export class ZombiePirateParrot extends Zombie {
   // ZombiePirateParrot::vfunc_222 @ 0xbceb50
   burstParrotIntoFeathers(playSound = true) {
     // 0xbceb50: spawn POPANIM_ZOMBIE_ZOMBIE_PIRATE_CAPTAIN_PARROT playing "feather_burst" at getRenderOrder() + 1; if playSound, Play_Bird_Explo
+    // Fatal damage reaches this twice on the C++ cores (cppHandleFatalDamage and the electrocute / ash state enter)
+    if (this._parrotFeatherBurstDone) return true;
+    this._parrotFeatherBurstDone = true;
     const b = this.m_board;
     const order = this.getRenderOrder() + 1;
     if (b && Array.isArray(b.splats)) {

@@ -452,7 +452,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
   cppQueueCakeActionDef(defObj) {
     if (!defObj || !defObj.objclass) return false;
     const f = this.cppNormalizeCakeActionFields(defObj.fields, defObj.objclass);
-    const norm = { alias: defObj.alias || "", objclass: defObj.objclass, fields: f };
+    const norm = { alias: defObj.alias || "", objclass: defObj.objclass, fields: f, def: defObj.def };
     this.m_pendingPhaseAfter = String(f.PhaseAfter || "");
     const isInvuln = f.Invulnerable === true || String(f.Invulnerable || "").toLowerCase() === "true";
     if (isInvuln) {
@@ -547,11 +547,55 @@ export class ZombieCakeTank extends ZombieGeneralBase {
           z.walkingRight = false;
         }
       };
+    } else if (oc === "ZombieDropZombiesOnBoardActionDefinition") {
+      // ZombieDropZombiesOnBoardActionHandler::vfunc_16 (0x148a0c0): RampUpAnimation once (LoopingAnimation when it is empty)
+      // with "onAnimationDone", drop at TimeBeforeSpawn; vfunc_17 (0x148a490) plays DropAudioEvent on the first update.
+      // UNVERIFIED: whether the action may end before the drop is due; it waits for both here.
+      const field = (key) => (norm.def && typeof norm.def.getField === "function") ? norm.def.getField(key) : f[key];
+      h.cppStart = () => {
+        const z = h.cppZombie();
+        if (!z) { h.cppFinish(); return; }
+        h._dropIn = Math.max(0, Number(field("TimeBeforeSpawn")) || 0);
+        h._dropAnimDone = false;
+        h._dropSoundDone = false;
+        const anim = String(field("RampUpAnimation") || field("LoopingAnimation") || "");
+        const pam = z.cppPam();
+        const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+        if (anim && pam && api && typeof api.hasClip === "function" && api.hasClip(pam, anim)) {
+          z.cppPlayAnim(anim, "once", () => { h._dropAnimDone = true; });
+        } else {
+          h._dropAnimDone = true;
+        }
+      };
+      h.cppUpdate = () => {
+        const z = h.cppZombie();
+        if (!z || h.cppIsDone()) return;
+        const b = z.m_board;
+        if (!h._dropSoundDone) {
+          h._dropSoundDone = true;
+          const sfx = String(field("DropAudioEvent") || "");
+          if (sfx && b && typeof b._playSfx === "function") b._playSfx(sfx);
+        }
+        if (h._dropIn !== null) {
+          h._dropIn -= Number(z._lastCakeStepDt) > 0 ? Number(z._lastCakeStepDt) : 1 / 60;
+          if (h._dropIn > 0) return;
+          h._dropIn = null;
+          if (b && norm.def && typeof b._r4_spawnDroppedZombies === "function") b._r4_spawnDroppedZombies(z, norm.def, oc);
+        }
+        if (h._dropAnimDone) h.cppFinish();
+      };
+      h.cppEnd = () => {};
     } else if (oc === "ZombieDropActionDefinition") {
       h.cppStart = () => {
         const z = h.cppZombie();
         if (!z) { h.cppFinish(); return; }
         const b = z.m_board;
+        // ZombieDropActionHandler::vfunc_16 (0xa71ac8): AwardDrop, e.g. the next phase of the boss
+        const award = norm.def && typeof norm.def.getField === "function" ? norm.def.getField("AwardDrop") : f.AwardDrop;
+        if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && award && b && typeof b._r4_executeDropProps === "function") {
+          const dropDef = b._h3_resolveActionDef(award);
+          if (dropDef) b._r4_executeDropProps(z, dropDef);
+        }
         const fxPam = String(f.EffectPam || f.EffectPopAnim || "");
         if (fxPam && b && Array.isArray(b.splats)) {
           if (typeof b._getPam === "function") b._getPam("popanim", fxPam);

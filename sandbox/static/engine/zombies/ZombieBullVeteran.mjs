@@ -104,17 +104,14 @@ export class ZombieBullVeteran extends ZombieBull {
 
     if (runAgainDelay > 0) {
       const stepDt = Number.isFinite(Number(dt)) && Number(dt) > 0 ? Number(dt) : 0;
-      const walkElapsed = this.cppIsCoreClass("ZombieBull")
-        ? Number(this.m_cppStateTime || 0)
-        : (Number(this._bullWalkElapsed || 0) + stepDt);
+      // Pawing, the lead-in and the jump back run on smashTimer / _pendingWindupAction of the old runtime on both
+      // engines, so the class does not enter the core states 17 and 20 (the core would hold the frame for good)
+      const walkElapsed = Number(this._bullWalkElapsed || 0) + stepDt;
       this._bullWalkElapsed = walkElapsed;
 
       // sub_c4ff3c(this) > props->BullRunAgainDelay -> sub_c3d428(this, 17, 0) (ZS_BULL_Pawing)
       if (walkElapsed > runAgainDelay) {
         this._bullWalkElapsed = 0;
-        if (this.cppIsCoreClass("ZombieBull")) {
-          return this.cppSetState(17, false);
-        }
         const pam = b && typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
         const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
         const stampDur = (rig && pam && typeof rig.hasClip === "function" && rig.hasClip(pam, "bull stamp"))
@@ -208,10 +205,6 @@ export class ZombieBullVeteran extends ZombieBull {
       this._bullPendingChargeAfterSmash = false;
       this._bullWalkElapsed = 0;
       this._bullRechargeRem = 999;
-
-      if (this.cppIsCoreClass("ZombieBull")) {
-        return this.cppSetState(20, false);
-      }
 
       const pam = b && typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
       const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;

@@ -349,8 +349,11 @@ export class ZombieModernAllStar extends Zombie {
     this.m_speedScale = runScale;
     this.tackled = false;
     this.lostTackleCharge = false;
+    // The ground track moves the zombie and drives the "run" clip (pickZombieLocomotionClip while !tackled): a second
+    // clip cursor of the core would be measured against the ground cursor and throw the zombie across the lawn.
     if (isCppEngineActive()) {
-      this.cppPlayAnim("run", "loop");
+      this.cppStopAnim();
+      this._gsActive = false;
     }
   }
 

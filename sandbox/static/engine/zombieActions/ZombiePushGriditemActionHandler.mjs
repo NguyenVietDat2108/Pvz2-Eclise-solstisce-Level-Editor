@@ -89,12 +89,36 @@ export class ZombiePushGriditemActionHandler extends ZombieActionHandler {
       handler: this,
     };
     if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.cppPlayAnim === "function") {
-      z.cppPlayAnim("push", "once", () => {
-        z.trogPushState = null;
-        this.m_done = true;
-      });
+      // ZombieWithPushingActionAnimRig: the walk loop in progress runs to its end in place, onAnimContinued (0xced8dc) then
+      // plays "push". cppStepWalkOut below advances that loop.
+      this._walkingOut = true;
     }
     return true;
+  }
+
+  // The rest of the walk loop before the push clip (C++ cores; the old runtime does the same in its "walkloop" phase)
+  cppStepWalkOut(z, b) {
+    const L = window.PvZ2ApkShared;
+    const api = window.SolsticeAnimRig;
+    const pam = z.cppPam();
+    const hadWalk = Boolean(z._gsActive && typeof z.walkAnimTime === "number");
+    const before = hadWalk ? z.walkAnimTime : 0;
+    const pxPerSec = Number(z.speed || 0) * L.CELL_W;
+    if (pxPerSec > 0 && api && pam) {
+      const keepX = z.x;
+      api.stepZombieRootMotion(b, z, pam, pxPerSec, Number(z._cppStepDt) || 0, L.PAM_SCALE);
+      z.x = keepX;
+    }
+    const dur = api && pam && z._gsActive && z.walkClipName ? api.getClipDuration(pam, z.walkClipName, 0) : 0;
+    const looped = hadWalk && dur > 0
+      && (z.walkAnimTime < before || Math.floor(z.walkAnimTime / dur) > Math.floor(before / dur));
+    if (dur > 0 && !looped) return;
+    this._walkingOut = false;
+    if (z.trogPushState) z.trogPushState.phase = "push";
+    z.cppPlayAnim("push", "once", () => {
+      z.trogPushState = null;
+      this.m_done = true;
+    });
   }
 
   // ZombiePushGriditemActionHandler::vfunc_17 @ 0xcecc30
@@ -123,6 +147,7 @@ export class ZombiePushGriditemActionHandler extends ZombieActionHandler {
       }
       return false;
     }
+    if (this._walkingOut) this.cppStepWalkOut(z, b);
     return true;
   }
 }

@@ -329,6 +329,7 @@ export class ZombieEightiesArcade extends ZombieWithPushingAction {
       this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
     }
     const sdt = dt * spdFactor;
+    this._cppStepDt = sdt;
     this.m_cppStateTime = (this.m_cppStateTime || 0) + sdt;
     this.cppAdvanceAnim(sdt);
     const st = this.cppState();

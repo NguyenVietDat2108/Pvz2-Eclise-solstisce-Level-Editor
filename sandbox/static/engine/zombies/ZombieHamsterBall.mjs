@@ -683,8 +683,10 @@ export class ZombieHamsterBall extends Zombie {
       const stepDt = dt > 0 ? dt : (this._hbLastStepDt > 0 ? this._hbLastStepDt : 1 / 60);
       const cellW = Number((b && b.CELL_W) || 98.304);
       const dirSign = (this.walkingRight || this.hypnotized) ? 1.0 : -1.0;
-      // ZombieHamsterBall::vfunc_208 (0xb6d468): step horizontal board position by ground_swatch track delta * rollSpeed
-      this.x = Number(this.x || 0) + dirSign * rollSpeed * (30.833333 / 64.0) * cellW * stepDt;
+      // ZombieHamsterBall::vfunc_208 (0xb6d468): m_position.x -= rollSpeed * condition speed multiplier (tracker +0x38) per
+      // update; no ground track is read. The step is taken as cells per second, like the old runtime does.
+      // UNVERIFIED: the update rate of the board in the engine (60 Hz would give 0.94 of this speed).
+      this.x = Number(this.x || 0) + dirSign * rollSpeed * cellW * stepDt;
     }
     return rollSpeed;
   }

@@ -50,7 +50,11 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
   let st=z._nativeGroundCursor;
   const cellW=f(Number(sim.CELL_W??98.304)),buToPx=f(cellW/64);
   if(!(buToPx>0))return false;
-  if(!z._gsActive||!st||st.pam!==pam||st.clip!==actual||z.walkClipName!==actual){
+  // The rig plays one clip at a time: when another one (a toss, a smash) took it over since the last step, the walk
+  // starts again (vfunc_33 -> 9dc50c -> Play). Going on from the old frame would measure the new clock against it and
+  // throw the zombie back by most of a stride.
+  const taken=!!st?.owned&&!nativeRigPlayback(z,pam,actual);
+  if(!z._gsActive||!st||taken||st.pam!==pam||st.clip!==actual||z.walkClipName!==actual){
     // v33 8dc580 -> 9dc50c -> 1545378: initial direct Play, no
     // Math.random clock stagger for an actual authored rig.
     st={pam,clip:actual,frame:f(c.start),start:c.start,ws,end,token:{},wrapCount:0};
@@ -58,6 +62,7 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
     z._gsActive=true;z.walkClipName=actual;
     z._ccSkipBlendOnce=true;
     advanceNativeRigSamples(sim,z,pam,actual,0,st.token);
+    st.owned=!!nativeRigPlayback(z,pam,actual);
     if(z.soundOnWalk&&!z.m_animRig?.m_authoritative)
       sim._playSfx?.(z.soundOnWalk,(z.x-Number(sim.LAWN_X??457))/cellW);
   }

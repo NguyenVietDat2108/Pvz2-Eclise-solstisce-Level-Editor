@@ -7,7 +7,6 @@
  */
 import { ZombieGargantuar } from "./ZombieGargantuar.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
-import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 
@@ -113,14 +112,9 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
     if (ev === "cannon_fire") return super.onPopAnimEvent(cmd, _arg, _frame);
     const isSmashEvent = ev === "smash_left" || ev === "smash_righ" || (ev.length >= 10 && ev.slice(0, 10) === "smash_righ");
     if (isSmashEvent && !this._boardAlreadySquished) {
-      const b = this.m_board;
-      const eatVictim = this.cppEatTarget();
-      if (b && eatVictim && eatVictim.hp > 0 && typeof b._squishPlant === "function") {
-        const props = this.cppResolveEightiesGargProps();
-        // ZOMBIEPROPERTIES.json ZombieEightiesGargantuar SmashDamage = 999999
-        const smashDmg = Number(this.smashDamage || props.SmashDamage || 1500);
-        smashPlantStack(b, eatVictim.col, eatVictim.row, (p) => b._squishPlant(p, this, smashDmg)); // sub_1337020
-      }
+      // The parent's slot (0xb30cc0) looks for the plant, zombie or potion in reach by itself; the smash state holds no
+      // eat target, so asking for one left only the shock wave's damage.
+      super.onPopAnimEvent(cmd, _arg, _frame);
     }
     if (this.m_isJamming && isSmashEvent) {
       this.cppSpawnShockWave();
@@ -244,15 +238,12 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
   cppStartArbitrarySmashState() {
     this._cppArbitrarySmashActive = true;
     this.cppSetState(ZS_GARGANTUAR_SMASHING, false);
-    this.cppPlayAnim("eat", "once", () => {
-      if (!this._cppArbitrarySmashActive || this.cppState() !== ZS_GARGANTUAR_SMASHING) return;
-      this.cppPlayAnim("smash_left", "once", () => {
-        this._cppArbitrarySmashActive = false;
-        this.cppStopAnim();
-        if (this.cppState() === ZS_GARGANTUAR_SMASHING) {
-          this.cppSetState(ZOMBIE_STATE.WALK, false);
-        }
-      });
+    this.cppPlaySequence("eat", "smash_left", () => {
+      this._cppArbitrarySmashActive = false;
+      this.cppStopAnim();
+      if (this.cppState() === ZS_GARGANTUAR_SMASHING) {
+        this.cppSetState(ZOMBIE_STATE.WALK, false);
+      }
     });
     return true;
   }

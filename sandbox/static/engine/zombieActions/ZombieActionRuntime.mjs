@@ -1141,6 +1141,64 @@ export function installZombieActionRuntime() {
       return spawnedAny;
     },
 
+    // The drop itself of ZombieDropZombiesOnBoardActionHandler (sub_148a694 @ 0x148a694), shared with the C++ cores
+    _r4_spawnDroppedZombies(z, def, oc) {
+      const names = def.getField("ZombieNames") || def.getField("SpawnZombieTypes") || [];
+      const rawMin = def.getField("MinSpawn");
+      const minS = rawMin !== undefined ? Math.max(0, Number(rawMin)) : (Array.isArray(names) && names.length ? 1 : 0);
+      const rawMax = def.getField("MaxSpawn");
+      const maxS = rawMax !== undefined ? Math.max(minS, Number(rawMax)) : minS;
+      const count = minS + Math.floor(Math.random() * (maxS - minS + 1));
+      if (Array.isArray(names) && names.length && count > 0) {
+        const region = def.getField("ValidSpawningRegion");
+        const rawCS = Number(def.getField("ColumnStart") ?? 5);
+        const rawCE = Number(def.getField("ColumnEnd") ?? 8);
+        const colA = Math.min(rawCS, rawCE);
+        const colB = Math.max(rawCS, rawCE);
+        const cLo = region && typeof region.mX === "number"
+          ? clamp(region.mX, 0, COLS - 1)
+          : clamp((colA > 0 ? colA - 1 : 0), 0, COLS - 1);
+        const regMax = region && typeof region.mWidth === "number"
+          ? (cLo + Math.max(0, region.mWidth - 1))
+          : (colB > 0 ? colB - 1 : COLS - 1);
+        const cHi = clamp(regMax, cLo, COLS - 1);
+        const rawFall = Number(def.getField("ZombieFallTime") ?? 0.9);
+        const fallT = rawFall > 0 ? Math.max(0.15, rawFall) : 0;
+        const rise = !!def.getField("RiseFromGround") || oc === "ZombossSummonActionDefinition";
+        const centerInst = !!def.getField("CenterOnInstigator");
+        const weights = def.getField("ZombieWeights");
+        for (let k = 0; k < count; k++) {
+          let rawZ = names[Math.floor(Math.random() * names.length)];
+          if (Array.isArray(weights) && weights.length === names.length) {
+            const totW = weights.reduce((s, w) => s + Math.max(0, Number(w || 0)), 0);
+            if (totW > 0) {
+              let roll = Math.random() * totW;
+              for (let wi = 0; wi < names.length; wi++) {
+                roll -= Math.max(0, Number(weights[wi] || 0));
+                if (roll <= 0) { rawZ = names[wi]; break; }
+              }
+            }
+          }
+          const parsed = this._h3_parseRtid(rawZ);
+          const spawnAlias = parsed ? parsed.alias : String(rawZ || "");
+          if (!spawnAlias) continue;
+          const col = centerInst
+            ? clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1)
+            : (cLo + Math.floor(Math.random() * (cHi - cLo + 1)));
+          const spawnRow = centerInst ? clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) : -1;
+          const spawnX = centerInst ? z.x : (LAWN_X + (col + 0.5) * CELL_W);
+          const sz = this.spawnZombie(spawnAlias, spawnRow, spawnX, false, centerInst ? { instigatorRef: z, colBounds: [cLo, cHi] } : null);
+          if (sz) {
+            if (rise) sz.riseTimer = 0.75;
+            else if (fallT > 0) {
+              sz.airDropDur = fallT;
+              sz.airDropTimer = fallT;
+            }
+          }
+        }
+      }
+    },
+
     _r4_executeSingleActionState(z, actState) {
       if (!z || !actState || !actState.def) return false;
       // ZombieActionHandler::vfunc_16 @ 0x1493a40 (startAction)
@@ -1221,60 +1279,7 @@ export function installZombieActionRuntime() {
         if (dropSfx && typeof this._playSfx === "function") {
           this._playSfx(dropSfx, (z.x - LAWN_X) / CELL_W);
         }
-        const names = def.getField("ZombieNames") || def.getField("SpawnZombieTypes") || [];
-        const rawMin = def.getField("MinSpawn");
-        const minS = rawMin !== undefined ? Math.max(0, Number(rawMin)) : (Array.isArray(names) && names.length ? 1 : 0);
-        const rawMax = def.getField("MaxSpawn");
-        const maxS = rawMax !== undefined ? Math.max(minS, Number(rawMax)) : minS;
-        const count = minS + Math.floor(Math.random() * (maxS - minS + 1));
-        if (Array.isArray(names) && names.length && count > 0) {
-          const region = def.getField("ValidSpawningRegion");
-          const rawCS = Number(def.getField("ColumnStart") ?? 5);
-          const rawCE = Number(def.getField("ColumnEnd") ?? 8);
-          const colA = Math.min(rawCS, rawCE);
-          const colB = Math.max(rawCS, rawCE);
-          const cLo = region && typeof region.mX === "number"
-            ? clamp(region.mX, 0, COLS - 1)
-            : clamp((colA > 0 ? colA - 1 : 0), 0, COLS - 1);
-          const regMax = region && typeof region.mWidth === "number"
-            ? (cLo + Math.max(0, region.mWidth - 1))
-            : (colB > 0 ? colB - 1 : COLS - 1);
-          const cHi = clamp(regMax, cLo, COLS - 1);
-          const rawFall = Number(def.getField("ZombieFallTime") ?? 0.9);
-          const fallT = rawFall > 0 ? Math.max(0.15, rawFall) : 0;
-          const rise = !!def.getField("RiseFromGround") || oc === "ZombossSummonActionDefinition";
-          const centerInst = !!def.getField("CenterOnInstigator");
-          const weights = def.getField("ZombieWeights");
-          for (let k = 0; k < count; k++) {
-            let rawZ = names[Math.floor(Math.random() * names.length)];
-            if (Array.isArray(weights) && weights.length === names.length) {
-              const totW = weights.reduce((s, w) => s + Math.max(0, Number(w || 0)), 0);
-              if (totW > 0) {
-                let roll = Math.random() * totW;
-                for (let wi = 0; wi < names.length; wi++) {
-                  roll -= Math.max(0, Number(weights[wi] || 0));
-                  if (roll <= 0) { rawZ = names[wi]; break; }
-                }
-              }
-            }
-            const parsed = this._h3_parseRtid(rawZ);
-            const spawnAlias = parsed ? parsed.alias : String(rawZ || "");
-            if (!spawnAlias) continue;
-            const col = centerInst
-              ? clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1)
-              : (cLo + Math.floor(Math.random() * (cHi - cLo + 1)));
-            const spawnRow = centerInst ? clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) : -1;
-            const spawnX = centerInst ? z.x : (LAWN_X + (col + 0.5) * CELL_W);
-            const sz = this.spawnZombie(spawnAlias, spawnRow, spawnX, false, centerInst ? { instigatorRef: z, colBounds: [cLo, cHi] } : null);
-            if (sz) {
-              if (rise) sz.riseTimer = 0.75;
-              else if (fallT > 0) {
-                sz.airDropDur = fallT;
-                sz.airDropTimer = fallT;
-              }
-            }
-          }
-        }
+        this._r4_spawnDroppedZombies(z, def, oc);
         advancePhase();
         actState.cooldown = Math.max(1.2, this._h3_rollValueRange(def.getField("SpawnCooldownTime") ?? def.getField("TimeBeforeSpawn"), z.isGeneralActor ? 2.5 : 8.5));
         return true;
@@ -2630,9 +2635,15 @@ export function installZombieActionRuntime() {
 
       // 7. ZombiePirateParrot::vfunc_205 (0xbcd8bc), vfunc_208 (0xbcdc14), vfunc_211 (0xbce020) & ZombieCarnieDove:
       // smooth 2D diagonal flight -> carry hover (PlantLiftingWaitTime) -> vertical 300 BU/s skyward plant lift-off -> 2D return flight
-      if (chainSet.has("ZombiePirateParrot") && !chainSet.has("ZombieCarnieDove") && typeof z.cppStep === "function") {
-        if (!(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn)) {
+      // The C++ cores step ZombieCarnieDove too (it inherits the parrot states 204..221); stepping it here as well would
+      // make it fly twice as fast.
+      const parrotCores = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+      if (chainSet.has("ZombiePirateParrot") && (parrotCores || !chainSet.has("ZombieCarnieDove")) && typeof z.cppStep === "function") {
+        if (!parrotCores) {
           z.cppStep(dt, spdFactor, this);
+        } else if (z.isDove && !z._doveWingFlapStarted) {
+          z._doveWingFlapStarted = true; // same start as in the old dove block below
+          if (typeof this._playSfx === "function") this._playSfx("Play_Parrot_WingFlap");
         }
         return true;
       }

@@ -9,13 +9,9 @@ import { stepDeferredActions } from "./DeferredActions.mjs";
 import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
-<<<<<<< Updated upstream
 import { stepSunBeanSubsystem } from "../plants/PlantSunBean.mjs";
-import { flushNativePlantDamageDeaths } from "../boardEntities/PlantGroup.mjs";
-=======
 import { flushNativePlantDamageDeaths, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
->>>>>>> Stashed changes
 import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
 import { stepZombies } from "../zombies/ZombiePipeline.mjs";
 import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";

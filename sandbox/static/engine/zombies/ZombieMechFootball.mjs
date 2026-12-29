@@ -66,8 +66,8 @@ export class ZombieMechFootball extends ZombieMech {
         for (const other of b.zombies) {
           if (!other || other === this || !(other.hp > 0) || other.bleedingOut || other.dyingHeadless || other.hypnotized) continue;
           if (other.row !== this.row) continue;
-          if (atk && typeof b._getZombieHitRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function") {
-            if (b._rectsOverlapStrictBoard(atk, b._getZombieHitRectBoard(other))) {
+          if (atk && typeof b._getZombieCollisionRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function") {
+            if (b._rectsOverlapStrictBoard(atk, b._getZombieCollisionRectBoard(other))) {
               return { kind: "zombie", entity: other };
             }
           } else if (Math.abs(Number(other.x) - Number(this.x)) <= cellW * 0.85) {

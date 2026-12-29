@@ -92,8 +92,8 @@ function cppZombieOverlapsActionRect(board, p, z, rectSpec) {
     mHeight: Number(rectSpec.mHeight || 0),
   };
   let zBox = null;
-  if (board && typeof board._h4_getZombieHitRectBoard === "function") {
-    zBox = board._h4_getZombieHitRectBoard(z);
+  if (board && typeof board._getZombieCollisionRectBoard === "function") {
+    zBox = board._getZombieCollisionRectBoard(z);
   }
   if (!zBox || typeof zBox.mWidth !== "number") {
     const zBx = 200.0 + ((Number(z.x || 0) - lawnX) / cellW) * 64.0;

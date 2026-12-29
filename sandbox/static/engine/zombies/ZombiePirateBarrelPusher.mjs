@@ -196,8 +196,13 @@ export class ZombiePirateBarrelPusher extends Zombie {
     this.cppSyncBarrelPosition(board || this.m_board);
   }
 
-  // ZombiePirateBarrelPusher::vfunc_71 @ 0xbc5904
-  onConditionApplied(condEnumVal, board, condName) {
+  // ZombiePirateBarrelPusher::vfunc_71 @ 0xbc5904. The board passes (board, id, duration, name), cppTrackConditions
+  // (id, board, name).
+  onConditionApplied(a, b2, c, d) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    const condEnumVal = boardFirst ? b2 : a;
+    const board = boardFirst ? a : b2;
+    const condName = boardFirst ? d : c;
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
     }

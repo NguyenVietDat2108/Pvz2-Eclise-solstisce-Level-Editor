@@ -791,7 +791,9 @@ export function installBoard() {
       const s2 = z.walkingRight ? -1.0 : 1.0;
       const mX = Math.trunc((posX - halfW) + s2 * rawMx);
       const baseTop = ((posY - posZ) - rawH) + rawMy;
-      const shrinkMult = z.shrunken ? clamp(Number(z.shrunkenScale ?? 0.5), 0.25, 1.0) : 1.0;
+      // sub_679190: the tracker's height scale is 0.5 once shrunken. Writers of a shrink set z.shrunk (some
+      // z.shrunken as well). The engine eases the scale in while shrinking (sub_67a040); here it applies at once.
+      const shrinkMult = (z.shrunk || z.shrunken) ? clamp(Number(z.shrunkenScale ?? 0.5), 0.25, 1.0) : 1.0;
       const dh = rawH - shrinkMult * rawH;
       const mY = Math.trunc(dh + Math.trunc(baseTop));
       const mHeight = Math.trunc(rawH - dh);

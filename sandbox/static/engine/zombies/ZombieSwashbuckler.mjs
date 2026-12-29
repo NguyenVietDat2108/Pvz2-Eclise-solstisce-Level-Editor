@@ -109,14 +109,12 @@ export class ZombieSwashbuckler extends Zombie {
   // Syncs mid-swing immobilizing condition immunity & deferred shrink with live runtime timers (0xbd3e6c)
   cppSyncSwingingConditions() {
     if (!this.isSwingingOnRope()) return;
-    if ((Number(this.freezeTimer) || 0) > 0) {
-      this.onConditionApplied(2);
-    }
     if ((Number(this.butterTimer) || 0) > 0) {
       this.onConditionApplied(3);
     }
+    // stun (2) and dazeystunned (56) share this timer; freeze is not one of the ids vfunc_71 takes off
     if ((Number(this.stunTimer) || 0) > 0) {
-      this.onConditionApplied(56);
+      this.onConditionApplied(2);
     }
     const shrunkActive = Boolean(
       this.shrunk ||
@@ -148,14 +146,7 @@ export class ZombieSwashbuckler extends Zombie {
       this.swingState = null;
     }
     this.cppStopAnim();
-    if (this.m_shrinkOnLanding) {
-      this.m_shrinkOnLanding = false;
-      if (board && typeof board._applyZombieCondition === "function") {
-        board._applyZombieCondition(this, "shrunk", 999999);
-      } else if (this.conditions && typeof this.conditions.applyCondition === "function") {
-        this.conditions.applyCondition(ZombieCondition.SHRUNK, 999999);
-      }
-    }
+    this.cppApplyShrinkOnLanding(board);
     if (this.m_deathOnLanding) {
       this.m_deathOnLanding = false;
       this.hp = 0;
@@ -163,6 +154,17 @@ export class ZombieSwashbuckler extends Zombie {
       return;
     }
     this.cppSetState(ZOMBIE_STATE.WALK);
+  }
+
+  // the shrink vfunc_71 put off while swinging (m_shrinkOnLanding), applied once on the ground
+  cppApplyShrinkOnLanding(board) {
+    if (!this.m_shrinkOnLanding) return;
+    this.m_shrinkOnLanding = false;
+    if (board && typeof board._applyZombieCondition === "function") {
+      board._applyZombieCondition(this, "shrunk", 999999);
+    } else if (this.conditions && typeof this.conditions.applyCondition === "function") {
+      this.conditions.applyCondition(ZombieCondition.SHRUNK, 999999);
+    }
   }
 
   // RMethod callback "onSwingFailAnimDone" bound by slot 210 (0xbd3050)
@@ -333,42 +335,32 @@ export class ZombieSwashbuckler extends Zombie {
     return true;
   }
 
-  // ZombieSwashbuckler::vfunc_71 @ 0xbd3e6c
-  onConditionApplied(cond) {
-    // Strips freeze (2), butter (3), and stun (56) while swinging; defers shrink (43/44) to m_shrinkOnLanding (u8_44b).
-    if (!this.isSwingingOnRope()) return this;
-    const c = Number(cond);
-    const board = this.m_board;
+  // ZombieSwashbuckler::vfunc_71 @ 0xbd3e6c: while swinging, stun (2), butter (3) and dazeystunned (56) are taken
+  // off again; shrinking / shrunken (43, 44) too, and put off to the landing (m_shrinkOnLanding). false rejects a
+  // condition here; the board passes (board, id), the swing step (id).
+  onConditionApplied(a, b) {
+    if (!this.isSwingingOnRope()) return true;
+    const c = Number(a && typeof a === "object" ? b : a);
     if (c === 2 || c === 56 || c === 3) {
-      // sub_c420d0 (0xc420d0): clear immobilizing condition while swinging on rope
-      if (c === 2) {
-        this.freezeTimer = 0;
-        if (this.speedCondTimers) this.speedCondTimers.freeze = 0;
-      } else if (c === 3) {
+      if (c === 3) {
         this.butterTimer = 0;
         if (this.speedCondTimers) this.speedCondTimers.butter = 0;
-      } else if (c === 56) {
+      } else {
         this.stunTimer = 0;
         if (this.speedCondTimers) this.speedCondTimers.stun = 0;
       }
-      if (board && typeof board._r4_clearZombieConditionEnum === "function") {
-        board._r4_clearZombieConditionEnum(this, c);
-      }
-      return this;
+      return false;
     }
     if (c === 43 || c === 44) {
-      // Defer Shrinking Violet (43/44) until rope release / landing (u8_44b = 1)
       this.shrunk = false;
-      if (board && typeof board._r4_clearZombieConditionEnum === "function") {
-        board._r4_clearZombieConditionEnum(this, 43);
-        board._r4_clearZombieConditionEnum(this, 44);
-      }
+      this.shrunken = false;
       if (this.conditions && typeof this.conditions.removeCondition === "function") {
         this.conditions.removeCondition(ZombieCondition.SHRUNK);
       }
       this.m_shrinkOnLanding = true;
+      return false;
     }
-    return this;
+    return true;
   }
 
   // ZombieSwashbuckler::vfunc_74 @ 0xbd351c

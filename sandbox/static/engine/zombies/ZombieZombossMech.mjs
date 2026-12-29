@@ -741,7 +741,7 @@ export class ZombieZombossMech extends ZombieWithActions {
       this.stunTimer = 0;
       this.stunnedTimer = 0;
       if (this.conditions && this.conditions.stun) this.conditions.stun = 0;
-      this.onConditionApplied("stun", extDur);
+      this.cppStunFromTimer(extDur);
     } else if (extDur <= 0) {
       this._handledExtStun = false;
     }
@@ -872,27 +872,35 @@ export class ZombieZombossMech extends ZombieWithActions {
     return STATE_PRE_INTRO;
   }
 
-  // ZombieZombossMech::vfunc_71 @ 0xb5ccd0
-  onConditionApplied(conditionId, duration = 0) {
+  // ZombieZombossMech::vfunc_71 @ 0xb5ccd0. The engine runs it once a condition has landed and takes back or
+  // swaps the ones a boss does not keep; returning false rejects them here. The board passes (board, id), the
+  // IceAge class hook (id, board).
+  onConditionApplied(a, b) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    const board = (boardFirst ? a : b) || this.m_board;
+    const cond = Number(boardFirst ? b : a);
     this.cppEnsureMechFields();
-    const rawLabel = (conditionId && typeof conditionId === "object")
-      ? String(conditionId.name || conditionId.type || conditionId.id || conditionId.condition || "")
-      : String(conditionId ?? "");
-    const key = rawLabel.toLowerCase();
-    const durVal = (conditionId && typeof conditionId === "object")
-      ? Number(conditionId.dur ?? conditionId.duration ?? duration ?? 1.2)
-      : Number(duration || 1.2);
-    const shrinkImmune = this.isImmuneToShrink();
-    const hypnoImmune = this.isImmuneToHypnosis();
-    const cmdImmune = this.isCommandImmune();
-    if ((key === "shrink" && shrinkImmune) || (key === "hypnotized" && (hypnoImmune || cmdImmune))) {
+    // ZombossStage +0x10 / +0x14 (ZombossStage_buildSymbols_0xb58080) of the live stage
+    const stage = (Array.isArray(this.zombossStages) && this.zombossStages[Number(this.zombossStageIdx) || 0]) || {};
+    const chilledFromFrozen = Number(stage.ChilledDurationFromFrozen || 0);
+    const slowFromStun = Number(stage.SlowDurationFromStun || 0);
+    const swapFor = (id, dur) => {
+      if (dur > 0 && typeof board?._applyZombieCondition === "function") board._applyZombieCondition(this, id, dur);
       return false;
-    }
-    const isChill = key === "chill" || (ZombieCondition && conditionId === ZombieCondition.chill);
-    if (isChill) {
-      this.m_conditions.add(2);
-      return false;
-    }
+    };
+    // freeze (1) and iceblocked (57) turn into chill (0) for the stage's ChilledDurationFromFrozen
+    if (cond === 1 || cond === 57) return swapFor(0, chilledFromFrozen);
+    // stun (2) and dazeystunned (56) turn into speeddown3 (38) / stalled (35), only on a stage with a slow duration
+    if (cond === 2) return slowFromStun > 0 ? swapFor(38, slowFromStun) : true;
+    if (cond === 56) return slowFromStun > 0 ? swapFor(35, slowFromStun) : true;
+    // butter (3), poisoned (45), contagiouspoison (47), hungered (59) and stickybombed (61) are taken off
+    return !(cond === 3 || cond === 45 || cond === 47 || cond === 59 || cond === 61);
+  }
+
+  // A stun held on the boss as a timer (cppSyncExternalStun) plays the boss's own stun state
+  cppStunFromTimer(duration) {
+    this.cppEnsureMechFields();
+    const durVal = Number(duration || 1.2);
     this.stunTimer = 0;
     this.stunnedTimer = 0;
     if (this.conditions && this.conditions.stun) this.conditions.stun = 0;

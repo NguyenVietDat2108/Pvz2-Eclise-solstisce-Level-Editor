@@ -109,7 +109,7 @@ export class ZombieBeachSurfer extends Zombie {
       if (Array.isArray(b.zombies)) {
         for (const oz of b.zombies) {
           if (!oz || oz === this || !(oz.hp > 0) || oz.hypnotized || oz.walkingRight || oz.row !== row) continue;
-          const hz = typeof b._getZombieHitRectBoard === "function" ? b._getZombieHitRectBoard(oz) : null;
+          const hz = typeof b._getZombieCollisionRectBoard === "function" ? b._getZombieCollisionRectBoard(oz) : null;
           if (hz && b._rectsOverlapStrictBoard(atk, hz)) return oz;
         }
       }

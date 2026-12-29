@@ -5,7 +5,7 @@
  * Binary VTable: 0x23fb1f8 (216 virtual slots)
  * Bound Solstice Entities: pharaoh_dot, pharaoh_dot_back, barrel_basic_spawner, barrel_basic_killer, barrel_cone_spawner, barrel_cone_killer, barrel_bucket_spawner, barrel_bucket_killer, barrel_cannon_spawner, barrel_cannon_killer
  */
-import { ZombieGeneralBase } from "./ZombieGeneralBase.mjs";
+import { ZombieGeneralBase, GENERAL_RETREAT_IMMUNE_CONDITIONS, readGeneralPhase } from "./ZombieGeneralBase.mjs";
 import {
   ZombieInstantTargetAttackActionDefinition,
   hasHelmetArmorFlag64,
@@ -19,35 +19,6 @@ const CAESAR_PROMOTABLE_ROMAN_TYPES = new Set([
   "roman_armor3",
   "roman_armor4",
 ]);
-
-// Per ZombieGeneralCaesar::vfunc_71 (0xb711d0): unconditionally cleared condition IDs (1=chill, 57=gummed, 59=petrified; omits 2=freeze and 56)
-const COND_CHILL = 1;
-const COND_HYPNOTIZED = 9;
-const COND_GUMMED = 57;
-const COND_PETRIFIED = 59;
-
-// Per ZombieGeneralBase::vfunc_71 (0xb6f6a8) / g_data_0x257c480: conditions cleared during RetreatInjured (5) / Dying (6) phases
-const RETREAT_PHASE_CLEAR_CONDITIONS = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 19, 20, 41, 43, 56, 57, 58, 59,
-]);
-
-const CONDITION_NAME_TO_ID = Object.freeze({
-  chill: COND_CHILL,
-  freeze: 2,
-  stun: 3,
-  stalled: 4,
-  butter: 5,
-  buttered: 5,
-  sapped: 6,
-  poisoned: 7,
-  hypnotized: COND_HYPNOTIZED,
-  shrinking: 19,
-  shrunken: 20,
-  dazeystunned: 41,
-  stickybombed: 43,
-  gummed: COND_GUMMED,
-  petrified: COND_PETRIFIED,
-});
 
 function resolveBoard(zombie, maybeBoard) {
   if (maybeBoard && typeof maybeBoard === "object" && Array.isArray(maybeBoard.zombies)) {
@@ -97,77 +68,6 @@ function isExcludedCandidate(excludeList, cand) {
   if (typeof excludeList.has === "function") return excludeList.has(cand);
   if (Array.isArray(excludeList)) return excludeList.includes(cand);
   return false;
-}
-
-function normalizeConditionId(cond) {
-  if (typeof cond === "number" && Number.isFinite(cond)) return cond | 0;
-  const key = String(cond || "").trim().toLowerCase();
-  return Object.prototype.hasOwnProperty.call(CONDITION_NAME_TO_ID, key) ? CONDITION_NAME_TO_ID[key] : -1;
-}
-
-// sub_c420d0 @ 0xc420d0: clears an active condition from the zombie
-function clearConditionOnZombie(zombie, condId) {
-  if (!zombie || typeof zombie !== "object") return false;
-  if (zombie._activeConditions && typeof zombie._activeConditions === "object") {
-    delete zombie._activeConditions[condId];
-  }
-  if (condId === COND_CHILL) {
-    zombie._caesarChillTimerVal = 0;
-    if (!zombie._caesarCondGuardInstalled) zombie.chillTimer = 0;
-  } else if (condId === 2) {
-    zombie.freezeTimer = 0;
-  } else if (condId === 3 || condId === 41) {
-    zombie.stunTimer = 0;
-  } else if (condId === 4) {
-    zombie.stallTimer = 0;
-  } else if (condId === 5) {
-    zombie.butterTimer = 0;
-  } else if (condId === 6) {
-    zombie.sapTimer = 0;
-  } else if (condId === COND_GUMMED) {
-    zombie._caesarGummedTimerVal = 0;
-    if (!zombie._caesarCondGuardInstalled) zombie.gummedTimer = 0;
-  } else if (condId === COND_PETRIFIED) {
-    zombie._caesarPetrifiedTimerVal = 0;
-    if (!zombie._caesarCondGuardInstalled) zombie.petrifiedTimer = 0;
-  }
-  return true;
-}
-
-function isRetreatOrDyingPhase(zombie) {
-  const gp = Number(zombie._generalPhaseId);
-  if (Number.isFinite(gp) && ((gp - 5) >>> 0) <= 1) return true;
-  const ap = String(zombie.actionPhase || "");
-  return ap === "RetreatInjured" || ap === "Dying";
-}
-
-function installCaesarConditionGuards(zombie, board) {
-  if (!zombie || zombie._caesarCondGuardInstalled) return;
-  zombie._caesarCondGuardInstalled = true;
-  zombie._caesarChillTimerVal = Number(zombie.chillTimer) || 0;
-  zombie._caesarGummedTimerVal = Number(zombie.gummedTimer) || 0;
-  zombie._caesarPetrifiedTimerVal = Number(zombie.petrifiedTimer) || 0;
-
-  const bindTimerProp = (propName, backingKey, condId) => {
-    Object.defineProperty(zombie, propName, {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return this[backingKey] || 0;
-      },
-      set(val) {
-        const num = Number(val) || 0;
-        this[backingKey] = num;
-        if (num > 0 && typeof this.onConditionApplied === "function") {
-          this.onConditionApplied(condId, resolveBoard(this, board));
-        }
-      },
-    });
-  };
-
-  bindTimerProp("chillTimer", "_caesarChillTimerVal", COND_CHILL);
-  bindTimerProp("gummedTimer", "_caesarGummedTimerVal", COND_GUMMED);
-  bindTimerProp("petrifiedTimer", "_caesarPetrifiedTimerVal", COND_PETRIFIED);
 }
 
 function bindCaesarInstantTargetActions(zombie) {
@@ -318,19 +218,16 @@ export class ZombieGeneralCaesar extends ZombieGeneralBase {
     return !hasHelmetArmorFlag64(target);
   }
 
-  // ZombieGeneralCaesar::vfunc_71 @ 0xb711d0
-  onConditionApplied(cond, maybeBoard) {
-    // 0xb711d0: clears chill (1), gummed (57), and petrified (59) immediately via sub_c420d0 (0xc420d0),
-    // omitting freeze (2) and 56; during RetreatInjured (5) / Dying (6), clears retreat-blocked conditions
-    resolveBoard(this, maybeBoard);
-    const condId = normalizeConditionId(cond);
-    if (condId === COND_CHILL || condId === COND_GUMMED || condId === COND_PETRIFIED) {
-      return clearConditionOnZombie(this, condId);
-    }
-    if (isRetreatOrDyingPhase(this) && RETREAT_PHASE_CLEAR_CONDITIONS.has(condId)) {
-      return clearConditionOnZombie(this, condId);
-    }
-    return false;
+  // ZombieGeneralCaesar::vfunc_71 @ 0xb711d0: freeze (1), iceblocked (57) and hungered (59) are taken off again,
+  // and while retreating (phase 5) or dying (6) so are the ids of GENERAL_RETREAT_IMMUNE_CONDITIONS; false rejects
+  // them here. The other conditions stay. The board passes (board, id), other callers (id, board).
+  onConditionApplied(a, b) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    resolveBoard(this, boardFirst ? a : b);
+    const cid = Number(boardFirst ? b : a);
+    if (cid === 1 || cid === 57 || cid === 59) return false;
+    const phase = readGeneralPhase(this);
+    return !((phase === 5 || phase === 6) && GENERAL_RETREAT_IMMUNE_CONDITIONS.has(cid));
   }
 
   // ZombieGeneralCaesar::vfunc_81 @ 0xc07eb8
@@ -356,7 +253,6 @@ export class ZombieGeneralCaesar extends ZombieGeneralBase {
     this._cppFlickAndKnockbackFlags = this.getFlickAndKnockbackFlags();
     this._cppElectrocuteEffectPam = this.getElectrocuteEffectPam();
     this._cppAshEffectPam = this.getAshEffectPam();
-    installCaesarConditionGuards(this, board);
     bindCaesarInstantTargetActions(this);
   }
 

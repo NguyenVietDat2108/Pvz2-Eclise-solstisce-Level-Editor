@@ -15,13 +15,9 @@ import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } 
 const FLT_MAX = 3.4028235e38;
 const GENERAL_DEATH_STRIP_FLAGS = 0x81400; // 529408 in sub_b6f81c
 const GENERAL_BASE_IMMUNE_CONDITIONS = new Set([1, 2, 56, 57, 59]);
-// Phase 5/6 extra condition immunities (from ZombieGeneralBase::vfunc_71 @ 0xb6f6a8)
-const GENERAL_DEATH_EXTRA_IMMUNE_CONDITIONS = new Set([
-  1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-  21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37,
-  38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
-  55, 56, 57, 58, 59, 60, 61, 62, 63, 71,
-]);
+// Also refused while retreating (phase 5) or dying (phase 6): the id list sub_5651ec @ 0x5651ec builds at
+// g_data_0x257c480, read by ZombieGeneralBase::vfunc_71 @ 0xb6f6a8 and ZombieGeneralCaesar::vfunc_71 @ 0xb711d0
+export const GENERAL_RETREAT_IMMUNE_CONDITIONS = new Set([0, 1, 2, 3, 35, 45, 46, 47, 52, 56, 57]);
 
 function readPropsObjdata(entity) {
   return (entity && entity.obb && entity.obb.props && entity.obb.props.objdata) || (entity && entity.props) || {};
@@ -34,7 +30,7 @@ function getCurrentTime(board, entity) {
   return 0;
 }
 
-function readGeneralPhase(entity) {
+export function readGeneralPhase(entity) {
   if (!entity) return 0;
   const phase = nativeActionPhaseId(entity.actionPhase);
   if (entity.actionPhase != null && phase != null) return phase;
@@ -204,16 +200,19 @@ export class ZombieGeneralBase extends ZombieWithActions {
     return;
   }
 
-  // ZombieGeneralBase::vfunc_71 @ 0xb6f6a8
-  onConditionApplied(conditionId, board) {
-    const cid = Number(conditionId);
+  // ZombieGeneralBase::vfunc_71 @ 0xb6f6a8: a refused condition is taken off again (sub_c420d0); false rejects
+  // it here. The board passes (board, id), other callers (id, board).
+  onConditionApplied(a, b) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    const board = boardFirst ? a : b;
+    const cid = Number(boardFirst ? b : a);
     const phase = readGeneralPhase(this);
     // Strip immune conditions; also respects libSnowie sub_9d9b0 / sub_9d8e8 for condition 71
     if (GENERAL_BASE_IMMUNE_CONDITIONS.has(cid)) {
       stripConditionWithSnowieHook(this, cid, board);
       return false;
     }
-    if ((phase === 5 || phase === 6) && GENERAL_DEATH_EXTRA_IMMUNE_CONDITIONS.has(cid)) {
+    if ((phase === 5 || phase === 6) && GENERAL_RETREAT_IMMUNE_CONDITIONS.has(cid)) {
       stripConditionWithSnowieHook(this, cid, board);
       return false;
     }

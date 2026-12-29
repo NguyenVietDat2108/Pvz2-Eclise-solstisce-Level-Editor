@@ -251,30 +251,21 @@ export class ZombiePirateBarrel extends Zombie {
     return this.cppSetState(17);
   }
 
-  // ZombiePirateBarrel::vfunc_71 @ 0xbc2250
-  onConditionApplied(condEnumVal, durationSec = 0, board = null, condName = "") {
-    const b = board || this.m_board;
-    const cLow = String(condName || "").toLowerCase();
-    let cond = typeof condEnumVal === "number" ? condEnumVal : -1;
-    if (cond < 0) {
-      if (cLow === "chill" || cLow === "chilled") cond = 0;
-      else if (cLow === "freeze") cond = 1;
-      else if (cLow === "butter") cond = 3;
-      else if (cLow === "stalled") cond = 32;
-      else if (cLow === "sapped") cond = 35;
-    }
+  // ZombiePirateBarrel::vfunc_71 @ 0xbc2250: chill (0), freeze (1), sapped (32) and stalled (35) are passed on to
+  // the pusher (+1104) for the time left (sub_c40cc0); butter (3) is taken off the barrel (sub_c420d0), so false
+  // rejects it here. The board passes (board, id, duration), updateObject (id, duration, board).
+  onConditionApplied(a, b2, c) {
+    const boardFirst = Boolean(a && typeof a === "object");
+    const cond = Number(boardFirst ? b2 : a);
+    const b = (boardFirst ? a : c) || this.m_board;
     const pusher = this._barrelPusher;
-    // Forward chill (0), freeze (1), stalled (32), and sapped (35) onto m_myPusher (+1104) via sub_c40cc0
     if (pusher && pusher.hp > 0 && !pusher.bleedingOut && (cond === 0 || cond === 1 || cond === 32 || cond === 35)) {
-      const dur = Math.max(0, Number(durationSec) || 0);
-      if (dur > 0 && b && typeof b._applyZombieCondition === "function") {
-        const key = cond === 1 ? "freeze" : (cond === 32 ? "stalled" : (cond === 35 ? "sapped" : "chill"));
-        b._applyZombieCondition(pusher, key, dur);
-      }
+      const dur = Math.max(0, Number(boardFirst ? c : b2) || 0);
+      if (dur > 0 && b && typeof b._applyZombieCondition === "function") b._applyZombieCondition(pusher, cond, dur);
     }
-    // Strip butter (3) immediately via sub_c420d0(this, 3)
-    if (cond === 3 || cLow === "butter") {
+    if (cond === 3) {
       this.butterTimer = 0;
+      return false;
     }
     return true;
   }

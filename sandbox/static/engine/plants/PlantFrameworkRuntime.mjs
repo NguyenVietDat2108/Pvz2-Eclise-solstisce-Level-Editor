@@ -3,6 +3,7 @@ import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 import { planPlantDuplicates } from "./PlantDuplication.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
+import { PlantAkee } from "./PlantAkee.mjs";
 import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown, selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
 
 let _installPlantFrameworkRuntime_done = false;
@@ -3280,6 +3281,12 @@ export function installPlantFrameworkRuntime() {
           const degM = degArr[stg] > 0 ? degArr[stg] : (twoHeads ? 1.0 : 2.0);
           plant.fireInterval = (plant.baseFireInterval || 0.7) * degM;
         };
+        plant._nativeWriteBodyHp=value=>{peanutHpVal=Number(value);syncPeanutHeadState();};
+        plant._nativeTransformDamage=amount=>{
+          ensurePeanutFwInit();inPeanutArmorSync=true;
+          try{return plant.m_framework.getWeaponSpawnOffset(amount,simSelf,tierProps);}
+          finally{inPeanutArmorSync=false;}
+        };
         Object.defineProperty(plant, "hp", {
           configurable: true,
           enumerable: true,
@@ -3359,6 +3366,9 @@ export function installPlantFrameworkRuntime() {
       if (this._h2_hasItem(fwChain, "PlantElectricCurrant")) {
         const simSelf = this;
         let currantHpVal = plant.hp;
+        // v77 e5e290 needs an actual EATING DamageInfo source, not nearby
+        // zombies selected by a generic HP write.
+        plant._nativeWriteBodyHp=value=>{currantHpVal=Number(value);};
         Object.defineProperty(plant, "hp", {
           configurable: true,
           enumerable: true,
@@ -8594,56 +8604,9 @@ export function installPlantFrameworkRuntime() {
           elapsed: 0,
         };
         const fireAkeeVolley = () => {
-          if (!this._h2_hasItem(this.plants, p) || !pfSpecA) return;
-          // PlantAkee::vfunc_16 @ 0xe81378 & PlantAkee::vfunc_40 @ 0xe80918
-          if (p.m_framework && typeof p.m_framework.setupPlantAnimRig === "function") {
-            p.m_framework.isInstantOrSingleUsePlant();
-            p.m_framework.setupPlantAnimRig(this, prof, tierProps);
-            return;
-          }
-          let launchedAny = false;
-          for (let rr = 0; rr < ROWS; rr++) {
-            const laneZ = this.zombies
-              .filter((z) => z && z.hp > 0 && !z._thymeWarp && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row === rr && z.x >= LAWN_X)
-              .sort((a, b) => a.x - b.x)[0];
-            const laneG = !laneZ
-              ? this.gridItems
-                .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === rr)
-                .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))
-                .sort((a, b) => a.x - b.x)[0]
-              : null;
-            const rowTgt = laneZ || laneG;
-            if (!rowTgt) continue;
-            launchedAny = true;
-            const shotSpecA = Object.assign({}, pfSpecA, {
-              baseDamage: pfBaseDmgA,
-              splashDamage: pfSplashDmgA,
-              _bounces: pfBouncesA,
-              _zHeight: startZA,
-              _launchProps: Object.assign({}, p.pfLaunchProps || { lobHeight: 350, timeOfFlight: 1.0 }, { fireOnlyForward: false }),
-              _isPfShot: true,
-            });
-            const prA = this._makeProjectileFromPlant(p, cx + pfSoA[0] * BOARD_TO_PX, aFootY, rr, 300, 0, 1.0, shotSpecA, rowTgt);
-            prA.akeeBounce = true;
-            prA.bounces = pfBouncesA;
-            prA.shakeBoardOnSplash = false;
-            this.projectiles.push(prA);
-          }
-          if (!launchedAny) {
-            const fbTgt = { isGridTarget: true, x: LAWN_X + 5.5 * CELL_W, row: p.row, speed: 0, eating: true };
-            const shotSpecA = Object.assign({}, pfSpecA, {
-              baseDamage: pfBaseDmgA,
-              splashDamage: pfSplashDmgA,
-              _bounces: pfBouncesA,
-              _zHeight: startZA,
-              _isPfShot: true,
-            });
-            const prA = this._makeProjectileFromPlant(p, cx + pfSoA[0] * BOARD_TO_PX, aFootY, p.row, 300, 0, 1.0, shotSpecA, fbTgt);
-            prA.akeeBounce = true;
-            prA.bounces = pfBouncesA;
-            prA.shakeBoardOnSplash = false;
-            this.projectiles.push(prA);
-          }
+          if (!this._h2_hasItem(this.plants,p) || !pfSpecA) return;
+          const fw=p.m_framework||new PlantAkee(p);
+          PlantAkee.prototype.setupPlantAnimRig.call(fw,this,prof,tierProps);
         };
         for (let v = 0; v < playCntA; v++) {
           this.pendingAmbushActions.push({ rem: v * oneClipA + useSpecSecA, fn: fireAkeeVolley });
@@ -12886,9 +12849,9 @@ export function installPlantFrameworkRuntime() {
         vineDmgMult = Number(fwMultPv || (pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
       }
 
-      if (this._h2_hasItem(fwChain, "PlantAkee") && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
-        // PlantAkee::vfunc_18 @ 0xe80920: spawns AkeeProjectile with bounce count & ±10% lob jitter
-        return Boolean(p.m_framework.onPlantDying(this, targetObj, prof, tierProps, { usePx, usePy, baseSpd, vineDmgMult, customShotSpec }));
+      if (this._h2_hasItem(fwChain,"PlantAkee")) {
+        const fw=p.m_framework||new PlantAkee(p);
+        return Boolean(PlantAkee.prototype.onPlantDying.call(fw,this,targetObj,prof,tierProps,{usePx,usePy,baseSpd,vineDmgMult,customShotSpec}));
       }
       const firstPr = this._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, vineDmgMult, customShotSpec, targetObj);
       if (isPeapodShot && !firstPr.lob) {

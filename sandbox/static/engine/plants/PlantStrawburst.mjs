@@ -92,6 +92,7 @@ function cppInstallStrawburstDamageHooks(self, p, board) {
   }
   Object.defineProperty(p, "_strawburstHpHooked", { value: true, configurable: true });
   let curHp = Number(p.hp ?? p.maxHp ?? 300);
+  self._nativeWriteBodyHp=value=>{curHp=Number(value);};
   let prevSquishLen = (board && Array.isArray(board.squishedPlants)) ? board.squishedPlants.length : 0;
 
   Object.defineProperty(p, "hp", {
@@ -512,6 +513,19 @@ export class PlantStrawburst extends PlantFramework {
       return 0;
     }
     return 1;
+  }
+
+  // f0394c: states 1/13 consume incoming damage and start detonation;
+  // explicit FATAL invokes the action immediately rather than waiting for
+  // animation use_action. Preserve one payload when the clip later ends.
+  cppTransformStrawburstDamage(board,amount,flags) {
+    if(this.m_state!==1&&this.m_state!==13)return amount;
+    cppEnterStrawburstSelfDestruct(this,board);
+    if((flags&1)&&!this.m_animEventFired){
+      this.m_animEventFired=true;
+      cppExecuteStrawburstActionPayload(this,board);
+    }
+    return 0;
   }
 
   // PlantStrawburst::vfunc_81 @ 0xf039bc

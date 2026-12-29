@@ -2022,7 +2022,7 @@ export function installWaveManagerModule() {
     },
 
     spawnDino(rawDinoType, row = 2, opts = null) {
-      const r = clamp(Number(row ?? 2), 0, ROWS - 1);
+      const r = opts?.snowieSpawn ? Number(row ?? 0) : clamp(Number(row ?? 2), 0, ROWS - 1);
       const wantCharm = Boolean(opts && opts.charmed);
       const dinoSpec = this._h3_resolveDinoSpec(rawDinoType, opts && opts.waveDuration);
       if (!Array.isArray(this.activeDinos)) this.activeDinos = [];
@@ -2038,7 +2038,7 @@ export function installWaveManagerModule() {
       }
 
       // Replace any existing active dinosaur occupying this exact lane so two dinosaurs do not stack on top of each other
-      for (let di = this.activeDinos.length - 1; di >= 0; di--) {
+      for (let di = opts?.snowieSpawn ? -1 : this.activeDinos.length - 1; di >= 0; di--) {
         if (this.activeDinos[di] && this.activeDinos[di].row === r) {
           const oldDn = this.activeDinos[di];
           if (typeof oldDn.cppDropHeldZombie === "function") oldDn.cppDropHeldZombie();
@@ -2053,7 +2053,8 @@ export function installWaveManagerModule() {
       const cCls = dinoSpec.creatureClass || "";
       const sheet = dinoSpec.sheet || {};
       // sub_aaf94c: a dinosaur starts up to 39 units further right (the Pterodactyl places itself)
-      const startX = this._resolveDinoHomeScreenX(cCls) + (cCls === "DinosaurRaptor" ? Math.floor(Math.random() * 40) * (CELL_W / 64) : 0);
+      const nativeInitialX = this._resolveDinoHomeScreenX(cCls) + (cCls === "DinosaurRaptor" ? Math.floor(Math.random() * 40) * (CELL_W / 64) : 0);
+      const startX = opts?.snowiePoint?.x ?? nativeInitialX;
       // Start T. Rex at frame 0 so PAM_v44 use_action footstep tremors (f0,4,8,12,16,20,24,28) shake the lawn before f29 burst!
       const initPhaseElapsed = 0;
       const initStegoPhase = cCls === "DinosaurStegosaurus"
@@ -2087,6 +2088,7 @@ export function installWaveManagerModule() {
         _actionsUsed: 0,
         _actionCd: 0,
       };
+      if (opts?.snowiePoint) { dn.boardY = opts.snowiePoint.y; dn.boardZ = opts.snowiePoint.z; }
       this.activeDinos.push(dn);
       return dn;
     },

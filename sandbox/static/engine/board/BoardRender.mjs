@@ -3197,7 +3197,7 @@ export function installBoardRender() {
                       : (gLowClip === "flash"
                           ? Math.max(0, Number(g._speakerFlashElapsed || 0))
                           : (gLowClip === "blast"
-                              ? Math.max(0, (7.0 / 30.0) - Number(g._speakerBlastTimer || 0))
+                              ? Math.max(0, (6.0 / 30.0) - Number(g._speakerBlastTimer || 0))
                               : (gLowClip === "heal"
                                   ? Math.max(0, (45.0 / 30.0) - Number(g._staffHealTimer || 0))
                                   : (gLowClip === "rattle"

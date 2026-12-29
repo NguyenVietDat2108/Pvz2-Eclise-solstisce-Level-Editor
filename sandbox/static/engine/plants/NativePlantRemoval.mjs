@@ -1,6 +1,16 @@
+import { writeNativePlantBodyHp } from "./PlantDamageHooks.mjs";
+
+function runVerifiedDeathHook(board,plant,flags){
+  const fw=plant.m_framework||plant.framework;
+  if(!fw)return;
+  const has=name=>plant.frameworkChain?.includes(name)||plant.plantFramework===name;
+  if(has("PlantSolarSage"))fw.stopPlantLoopingAudio?.(Math.floor(flags/(2**38))%2,board);
+  else if(has("PlantElectricCurrant")||has("PlantGraveBuster")||has("PlantHolonut"))fw.stopPlantLoopingAudio?.(board);
+}
+
 /** Native Plant::Die sub_1273244. Logical removal is synchronous: guard
- * +c3, set death flags +b0, zero HP +a4, dispatch v31 (caller owns any
- * class-specific hook), notify on-board listeners, invalidate the actor
+ * +c3, set death flags +b0, zero HP +a4, dispatch v31 for verified classes,
+ * notify on-board listeners, invalidate the actor
  * through sub_8aeb28. Rendering/deallocation must not keep a live cell.
  * A per-board event ledger lets the objective pass see losses even when a
  * plant was created and removed within the same snapshot interval.
@@ -9,11 +19,12 @@ export function removePlantDirect(board,plant,{flags=0,countLoss=true,graveyard=
   if(!board||!plant||plant._nativePlantRemoval||!board.plants.includes(plant))return false;
   const rec={plant,flags:Number(flags)||0,countLoss:Boolean(countLoss),graveyard:Boolean(graveyard)};
   plant._nativePlantRemoval={flags:rec.flags,countLoss:rec.countLoss,graveyard:rec.graveyard};
-  plant.hp=0;plant.isDead=true;
+  writeNativePlantBodyHp(plant,0);plant.isDead=true;
   // Existing framework wrappers have different JS signatures for v31.
-  // A traced caller can supply its actual death callback, rather than call
-  // a misleading semantic alias with fabricated arguments.
+  // Explicit caller dispatch wins; invalidate-only actors (e.g. FanPull's
+  // TangleKelp 0xada358 -> 0x8aeb28) never perform Plant::Die.
   if(typeof onDeath==="function")onDeath(plant,rec.flags);
+  else if(rec.countLoss)runVerifiedDeathHook(board,plant,rec.flags);
   if(!countLoss)plant._notALoss=true;
   const idx=board.plants.indexOf(plant);
   if(idx>=0)board.plants.splice(idx,1);

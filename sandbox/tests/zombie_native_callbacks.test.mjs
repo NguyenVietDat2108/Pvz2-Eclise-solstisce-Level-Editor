@@ -321,6 +321,8 @@ for (const cpp of [false,true]) test((cpp?"cpp":"default")+": native IceAge boss
   b.state.runtimeModules=[{objclass:"GlacierModuleProperties",objdata:{GlacierType:glacierId}}];
   b.gridItems=Array.from({length:5},(_,row)=>({id:glacierId,col:5,row}));
   b.gridItems.push({id:glacierId,col:4,row:3});
+  const victim={id:"test",hp:100,pfTimer:10,col:4,row:4},other={id:"test",hp:100,col:3,row:4},pad={id:"lilypad",hp:100,col:4,row:4,isPad:true};
+  b.plants=[victim,other,pad];
   let spawned=[];
   b.spawnGridItem=(id,col,row)=>{spawned.push([id,col,row]); b.gridItems.push({id,col,row});};
   const mk=(count,events=[])=>({fps:30,start:0,end:count-1,count,events});
@@ -336,6 +338,8 @@ for (const cpp of [false,true]) test((cpp?"cpp":"default")+": native IceAge boss
   const tick=dt=>{b._w5c_stepSnowiePamPlayback(z,clipPam,dt);b._h3_stepZombieActions(z,dt);};
   tick(2.3);assert.equal(spawned.length,0);
   tick(.1);assert.deepEqual(spawned,[[glacierId,4,4]]);
+  assert.equal(b.plants.includes(victim),false,"native Glacier directly removes active-PF plant before spawning");
+  assert.equal(b.plants.includes(other),true);assert.equal(b.plants.includes(pad),true);
   tick(.5);assert.equal(spawned.length,1,"skip extant glacier row3");
   tick(1.1);assert.deepEqual(spawned.map(v=>v.slice(1)),[[4,4],[4,2],[4,1],[4,0]]);
   assert.ok(z._b06ActiveHandler,"wait through animation STOP");
@@ -439,4 +443,56 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Shark launch
   tick(.24);assert.equal(b.plants[0].hp,120);
   tick(.02);assert.equal(b.plants[0].hp,0);
   assert.equal(b.plants[1].hp,150);assert.equal(b.plants[2].hp,200);
+});
+
+import { stepNativeFanPull,releaseNativeFanPull } from "../static/engine/zombieActions/ZombossFanPullNative.mjs";
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Fan pulls whole plant groups by one cell, respects occupants and PF, moves zombie in BU and releases control",()=>{
+  const b=boardFor(cpp),boss=b.spawnZombie("getter_basic",2,xAt(6));boss.isZombossMech=true;
+  const z=b.spawnZombie("getter_basic",2,xAt(3)),outside=b.spawnZombie("getter_basic",0,xAt(3));
+  const p1={id:"test",row:2,col:3,hp:300},p2={id:"vine",row:2,col:3,hp:100,isVine:true};
+  const blocked={id:"test",row:1,col:2,hp:100},pf={id:"test",row:1,col:3,hp:100,pfTimer:10};
+  b.plants=[p1,p2,blocked,pf];
+  const d={BasePullTimePerGridSquare:.05,AdditionalPullTimePerLinearDistanceFromFan:0,AdditionalPullTimePerSquaredDistanceFromFan:.015};
+  const h={board:b,m_zombie:boss,m_definition:d,m_suctionActive:true};
+  stepNativeFanPull(h,.1);
+  assert.equal(p1.col,4);assert.equal(p2.col,4);
+  assert.ok(Math.abs(p1._relocation.dur-.29)<1e-6);
+  assert.equal(p2._relocation.dur,p1._relocation.dur);
+  assert.equal(blocked.col,2);assert.equal(pf.col,3);
+  const expected=424+64/.29*.1;
+  assert.ok(Math.abs(b._screenToBoardX(z.x)-expected)<1e-4);
+  assert.equal(outside.x,xAt(3));
+  assert.equal(z._cppFlags170&0x800400,0x800400);
+  assert.equal(z._nativeFanPullOwner,h);
+  releaseNativeFanPull(h);
+  assert.equal(z._cppFlags170&0x800400,0);assert.equal(z._nativeFanPullOwner,null);
+  assert.equal(b._r4_hasZombieConditionEnum(z,2),false);
+});
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Fan contact is fatal v36 damage at bossCol+1; Kelp at bossCol sacrifices only that plant",()=>{
+  const b=boardFor(cpp),boss=b.spawnZombie("getter_basic",2,xAt(6));boss.isZombossMech=true;
+  const victim=b.spawnZombie("getter_basic",2,xAt(7));
+  const p={id:"test",hp:100,col:7,row:2},pf={id:"test",hp:100,pfTimer:10,col:7,row:1};
+  b.plants=[p,pf];
+  const h={board:b,m_zombie:boss,m_definition:{},m_suctionActive:true,endAction(){this.m_suctionActive=false;releaseNativeFanPull(this);},cppFinish(){this.done=true;}};
+  stepNativeFanPull(h,.01);
+  assert.ok(victim.hp<=0||!b.zombies.includes(victim));
+  assert.equal(p.hp,0);assert.equal(pf.hp,100);
+  const kelp={id:"tanglekelp",hp:100,col:6,row:2},other={id:"tanglekelp",hp:100,col:6,row:0};
+  b.plants.push(kelp,other);
+  stepNativeFanPull(h,.01);
+  assert.equal(b.plants.includes(kelp),false);assert.equal(b.plants.includes(other),true);
+  assert.equal(boss.m_zombossState,26);assert.equal(h.done,true);
+});
+
+import { stepFrostWinds } from "../static/engine/anim/EffectsSystem.mjs";
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native FrostWind deadline .5 and two +64 cold-unit hits; group exclusion and PF gates",()=>{
+  const b=boardFor(cpp);const p={id:"test",hp:100,col:1,row:2},immune={id:"immune",hp:100,col:2,row:2,isVine:true},inner={id:"test",hp:100,col:2,row:2};
+  const pf={id:"pf",hp:100,pfTimer:9,col:3,row:2},outside={id:"test",hp:100,col:1,row:3};
+  b.plants=[p,immune,inner,pf,outside];b.frostExcludeSet=new Set(["immune"]);
+  const wind=()=>b.activeFrostWinds.push({row:2,delay:0,elapsed:0,dur:3,applied:false});
+  wind();stepFrostWinds(b,.49);assert.equal(p._nativeFrostUnits,undefined);
+  stepFrostWinds(b,.01);assert.equal(p._nativeFrostUnits,150);assert.equal(p.frostStage,1);
+  assert.equal(inner._nativeFrostUnits,undefined);assert.equal(pf._nativeFrostUnits,undefined);
+  assert.equal(outside._nativeFrostUnits,undefined);
+  wind();stepFrostWinds(b,.5);assert.equal(p._nativeFrostUnits,350);assert.equal(p.frostStage,3);
 });

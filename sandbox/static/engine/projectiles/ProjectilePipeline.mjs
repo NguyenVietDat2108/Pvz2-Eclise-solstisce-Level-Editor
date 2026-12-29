@@ -10,7 +10,7 @@ import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, ge
 import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../zombies/ConditionsSystem.mjs";
-import { destroyGridItemWithEffects, isBiteableObstacleGridItem, gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
+import { destroyGridItemWithEffects, damageGridItem, isBiteableObstacleGridItem, gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
 import { layPoisonTrailCell } from "../gridItems/GridItemEffects.mjs";
 import { SEGMENT_HIT_TOP_BU } from "../gridItems/ProtectorShieldSystem.mjs";
 import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../plants/PlantAbilitiesSystem.mjs";
@@ -19,13 +19,16 @@ import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 import { HelpdeskLaptopProjectile } from "./HelpdeskLaptopProjectile.mjs";
 import { ShockWaveProjectile } from "./ShockWaveProjectile.mjs";
+import { RomanBallistaProjectile } from "./RomanBallistaProjectile.mjs";
+import { SpeakerProjectile } from "./SpeakerProjectile.mjs";
 import { BoulderProjectile } from "./BoulderProjectile.mjs";
 import { PlantGroup, snowiePlantGroupMembers, applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
+import { DamageInfo } from "../core/CombatTypes.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { AkeeProjectile } from "./AkeeProjectile.mjs";
 import { SapflingProjectile } from "./SapflingProjectile.mjs";
 import { throwPlantsOut } from "../gridItems/PortalSystem.mjs";
-import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam } from "../core/SnowieActionEventSubsystem.mjs";
+import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, applySnowieAnimPrefix, snowieClipName } from "../core/SnowieActionEventSubsystem.mjs";
 import { addOffLawnGridItem, offLawnGridRect, damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
@@ -552,7 +555,6 @@ export function spawnActionGridItem(sim, type, col, row, ignoreLayers, displaceP
 }
 
 export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, targetKind, targetMembers = null) {
-  const { BOARD_TO_PX, CELL_W, CELL_H, LAWN_X, LAWN_Y, COLS, ROWS } = syncSharedViewport();
   if (!pr || !Array.isArray(pr.entitiesToSpawn) || !pr.entitiesToSpawn.length) return;
   const wantTrig = String(triggerOn || "Collision").toLowerCase();
   const group = targetKind === "plant" || targetEntity instanceof PlantGroup;
@@ -561,7 +563,7 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
   const members = group ? (targetMembers ?? snowiePlantGroupMembers(sim,targetEntity)) : [targetEntity];
   for (const act of pr.entitiesToSpawn) {
     if (!act || String(act.ActivateOn||"Collision").toLowerCase() !== wantTrig) continue;
-    const command=String(act.ActionType||"").toLowerCase(), args=parseSnowieActionArgs(act.ActionArgs||"");
+    const command=String(act.ActionType||"").toLowerCase();
     // b16c4 Owner resolves the projectile's instigator weak handle; Project
     // and Target don't accidentally inherit that actor's Include/HP guards.
     const actionOwner=act.ActionOwner ?? (targetEntity?"Target":"Projectile");
@@ -571,59 +573,160 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
       if(!owner)continue;
       const kind=owner===pr?"projectile":group&&members.includes(owner)?"plant":sim.plants?.includes(owner)||owner.plantFramework?"plant":
         sim.zombies?.includes(owner)||owner.zombieClass?"zombie":sim.gridItems?.includes(owner)||targetKind==="griditem"?"griditem":targetKind||"";
-      const at=owner===pr?projectileBoardPoint(sim,pr):{
-        x:Number.isFinite(owner.x)?sim._screenToBoardX(owner.x):232+Number(owner.col||0)*64,
-        y:222+Number(owner.visualRow??owner.row??0)*76,z:Number(owner.zHeightBoard||0),
-      };
-      if(owner===pr&&Number.isFinite(pr.boardZ))at.z=pr.boardZ;
-      else if(owner===pr&&Number.isFinite(pr.zHeight))at.z=pr.zHeight/(CELL_H/76);
-      if(!snowieActionGuards(sim,owner,kind,args,at))continue;
-      if(applySnowieBoardAction(sim,command,args))continue;
-      const type=String(args.get("Type")??"");
-      if(applySnowieActionState(sim,owner,command,type))continue;
-      const spot=snowieActionPosition(at,args), onGrid=snowieFlag(args,"OffsetByGrid");
-      const q=onGrid?{x:232+spot.col*64,y:222+spot.row*76,z:0}:spot;
-      const team=snowieSpawnTeam(owner,kind,args);
-      if(command==="spawn_zombie"&&type&&sim.zombieMap?.has(type.toLowerCase())) {
-        const row=Math.floor((q.y-160)/76), sx=LAWN_X+(q.x-200)*BOARD_TO_PX;
-        const z=sim.spawnZombie(type,row,sx,false,{allowOffLawnRow:row<0||row>=ROWS});
-        if(z){if(!onGrid){z.visualRow=(q.y-222)/76;z.zHeightBoard=q.z;}applySnowieSpawnTeam(z,team,"zombie");}
-      } else if(command==="spawn_plant"&&type&&sim.plantMap?.has(type.toLowerCase())) {
-        if(spot.col>=0&&spot.col<COLS&&spot.row>=0&&spot.row<ROWS){
-          const prior=new Set(sim.plants);
-          if(sim.spawnPlant(type,spot.col,spot.row,1,false,false,!snowieFlag(args,"IgnoreGridLayers"),true))
-            applySnowieSpawnTeam(sim.plants.find(p=>!prior.has(p)),team,"plant");
-        }
-      } else if((command==="spawn_grid"||command==="spawn_griditem")&&type) {
-        const g=spawnActionGridItem(sim,type,spot.col,spot.row,snowieFlag(args,"IgnoreGridLayers"),snowieFlag(args,"DisplacePlant"));
-        if(g)applySnowieSpawnTeam(g,team,"griditem");
-      } else if(command==="spawn_collectable"&&type) {
-        spawnLawnCollectable(sim,type,q);
-      } else if(command==="spawn_projectile"&&type&&typeof sim._h2_buildProjectileSpec==="function") {
-        const spec=sim._h2_buildProjectileSpec(type);
-        if(spec){
-          const tx=LAWN_X+(q.x-200)*BOARD_TO_PX,groundY=LAWN_Y+(q.y-160)*(CELL_H/76),h=q.z*(CELL_H/76);
-          const row=Math.floor((q.y-160)/76);
-          // aefa0 / 0xaae5b4: null instigator, actual signed property-sheet
-          // velocities, and only afterwards parent/team flag assignment.
-          const next=sim._makeProjectileFromPlant(null,tx,groundY-h,row,Number(spec.speed||0)*BOARD_TO_PX,Number(spec.velY||0)*(CELL_H/76),1,{...spec,_groundY:groundY,_zHeight:h});
-          applySnowieSpawnTeam(next,team,"projectile");sim.projectiles.push(next);
-        }
-      } else if(command==="die"||command==="destroy") {
-        if(kind==="zombie") {
-          if(command==="die")sim._damageZombie?.(owner,owner.hp,false,[],false,{damageFlags:["fatal"]});
-          else {const i=sim.zombies.indexOf(owner);if(i>=0)sim.zombies.splice(i,1);owner.hp=0;owner.lootDropped=true;}
-        } else if(kind==="plant") removePlantDirect(sim,owner,{graveyard:command==="die"});
-        else if(owner===pr)pr._snowieDestroyed=true;
-      } else if(kind==="zombie"&&(command==="play_anim"||command==="loop_anim")&&type){
-        sim._w5c_startSnowiePamPlayback?.(owner,type,command==="loop_anim");
-      } else if(kind==="zombie"&&command==="set_render_layer") {
-        const layer=parseInt(args.get("Value"),10);if(!Number.isNaN(layer))owner._pamRenderLayer=layer;
-      } else if(kind==="zombie"&&(command==="set_invisible"||command==="set_visible")) {
-        owner._untargetableByPlants=command==="set_invisible";
-      }
+      execSnowieActorAction(sim,owner,kind,command,act.ActionArgs || "");
     }
   }
+}
+
+// Common Snowie script interpreter entry. The Plant/Zombie animation hooks
+// have one owner, unlike Projectile ActionOwner:Target PlantGroup expansion.
+// Coordinates are the live RealObject position, not its drawing pivot.
+export function execSnowieActorAction(sim, owner, kind, command, rawArgs) {
+  const { BOARD_TO_PX,CELL_W,CELL_H,LAWN_X,LAWN_Y,COLS,ROWS }=syncSharedViewport();
+  if(!owner)return false;
+  if(command==="transform" && kind==="zombie") {
+    // The verified zombie transform path also preserves armor/conditions/
+    // frame and owns its removal. Pass a single action; guards run once.
+    sim._w5c_execEntityArmorActions?.(owner,{entitiesToSpawn:[{ActionType:command,ActionArgs:rawArgs,ActivateOn:"AnimEvent"}]},"AnimEvent");
+    return !sim.zombies?.includes(owner);
+  }
+  const args=parseSnowieActionArgs(rawArgs);
+  const at=kind==="projectile"?projectileBoardPoint(sim,owner):{
+    x:Number.isFinite(owner.worldX)?sim._screenToBoardX(owner.worldX):Number.isFinite(owner.x)?sim._screenToBoardX(owner.x):232+Number(owner.col||0)*64,
+    y:222+Number(owner._relocRowPos??owner.cartRef?.rowPos??owner.visualRow??owner.row??0)*76,
+    z:Number(owner.zHeightBoard??owner.boardZ??(owner._relocLiftPx||0)/(CELL_H/76)),
+  };
+  if(kind==="projectile"&&Number.isFinite(owner.boardZ))at.z=owner.boardZ;
+  else if(kind==="projectile"&&Number.isFinite(owner.zHeight))at.z=owner.zHeight/(CELL_H/76);
+  if(!snowieActionGuards(sim,owner,kind,args,at))return false;
+  if(applySnowieBoardAction(sim,command,args))return false;
+  const type=String(args.get("Type")??"");
+  if(applySnowieActionState(sim,owner,command,type) || applySnowieAnimPrefix(sim,owner,kind,command,type))return false;
+  const spot=snowieActionPosition(at,args), onGrid=snowieFlag(args,"OffsetByGrid");
+  const q=onGrid?{x:232+spot.col*64,y:222+spot.row*76,z:0}:spot;
+  const team=snowieSpawnTeam(owner,kind,args);
+  if(command==="transform" && (kind==="plant" || kind==="projectile")) {
+    const t=args.get("TransformArgs");
+    if(!Array.isArray(t)||t.length<2)return false;
+    const [dest,id]=t;
+    // 0x41b30 and 0x42c80 compute old cell before branching.
+    // Plant→Zombie initially spawns at the original XYZ (41e58), then
+    // 41f98 moves to the resolved world offset. Projectile transform
+    // uses original XYZ (42e54) even when mX/mY/mZ were provided.
+    const oldCell={col:Math.floor((at.x-200)/64),row:Math.floor((at.y-160)/76)};
+    const loc=kind==="projectile"?at:spot;
+    let made=null;
+    if(dest==="Zombie"&&sim.zombieMap?.has(id.toLowerCase())) {
+      const row=Math.floor((loc.y-160)/76);
+      made=sim.spawnZombie(id,row,LAWN_X+(loc.x-200)*BOARD_TO_PX,false,{allowOffLawnRow:row<0||row>=ROWS});
+      if(made){
+        made.visualRow=(loc.y-222)/76;made.zHeightBoard=loc.z;
+        applySnowieSpawnTeam(made,team,"zombie");
+        // Plant::hp +a4 is copied to *both* Zombie +178/+17c.
+        if(kind==="plant"&&t.includes("KeepHP"))made.maxHp=made.hp=Number(owner.hp);
+      }
+    } else if(dest==="Plant"&&sim.plantMap?.has(id.toLowerCase())) {
+      const prior=new Set(sim.plants);
+      if(sim.spawnPlant(id,oldCell.col,oldCell.row,1,false,false,false,true)) {
+        made=sim.plants.find(p=>!prior.has(p));
+        applySnowieSpawnTeam(made,team,"plant");
+        if(made&&kind==="plant"&&t.includes("KeepHP"))made.hp=Number(owner.hp);
+        // 0x42090..0x420d0 copies active PLANT records only.
+        // If a live numeric tracker is present, forward exact duration/data.
+        if(made&&kind==="plant"&&t.includes("KeepConditions")) {
+          const src=owner.m_conditionTracker||owner.conditions;
+          const next=made.m_conditionTracker||made.conditions;
+          if(src?.flags && src.conditions && next?.apply) {
+            for(let i=0;i<src.flags.length;i++)if(src.flags[i]) {
+              const c=src.conditions[i];next.apply(i,c.endTime-c.startTime,c.additionalDataValue);
+              if(next.conditions?.[i])next.conditions[i].eventTime=c.eventTime;
+            }
+          } else (sim._snowieUnresolvedTransforms??=new Set()).add("PlantKeepConditions");
+        }
+      }
+    } else if(dest==="Grid") {
+      made=spawnActionGridItem(sim,id,oldCell.col,oldCell.row,true,false);
+      if(made){
+        applySnowieSpawnTeam(made,team,"griditem");
+        if(kind==="plant"&&t.includes("KeepHP"))made.maxHp=made.hp=Number(owner.hp);
+      }
+    } else if(dest==="Creature") {
+      made=sim._w5c_spawnSnowieCreature?.(id,loc,false,team);
+    } else if(dest==="Collectable") {
+      made=spawnLawnCollectable(sim,id,loc);
+    } else if(dest==="Projectile") {
+      const spec=sim._h2_buildProjectileSpec?.(id);
+      if(spec) {
+        const px=LAWN_X+(loc.x-200)*BOARD_TO_PX,gy=LAWN_Y+(loc.y-160)*(CELL_H/76),h=loc.z*(CELL_H/76);
+        made=sim._makeProjectileFromPlant(null,px,gy-h,Math.floor((loc.y-160)/76),Number(spec.speed||0)*BOARD_TO_PX,Number(spec.velY||0)*(CELL_H/76),1,{...spec,_groundY:gy,_zHeight:h});
+        applySnowieSpawnTeam(made,team,"projectile");sim.projectiles.push(made);
+      }
+    }
+    // Transform always invalidates the old actor through 8aeb28, not
+    // Plant::Die (no carrot burial, loss notification or v31). Refuse
+    // invalid/unresolved type assets rather than reproducing null deref.
+    if(!made){(sim._snowieUnresolvedTransforms??=new Set()).add(kind+":"+dest+":"+id);return false;}
+    if(kind==="plant")return removePlantDirect(sim,owner,{graveyard:false,countLoss:false});
+    owner._snowieDestroyed=true;return true;
+  }
+  if(command==="spawn_zombie"&&type&&sim.zombieMap?.has(type.toLowerCase())) {
+    const row=Math.floor((q.y-160)/76), sx=LAWN_X+(q.x-200)*BOARD_TO_PX;
+    const z=sim.spawnZombie(type,row,sx,false,{allowOffLawnRow:row<0||row>=ROWS});
+    if(z){if(!onGrid){z.visualRow=(q.y-222)/76;z.zHeightBoard=q.z;}applySnowieSpawnTeam(z,team,"zombie");}
+  } else if(command==="spawn_plant"&&type&&sim.plantMap?.has(type.toLowerCase())) {
+    if(spot.col>=0&&spot.col<COLS&&spot.row>=0&&spot.row<ROWS){
+      const prior=new Set(sim.plants);
+      if(sim.spawnPlant(type,spot.col,spot.row,1,false,false,!snowieFlag(args,"IgnoreGridLayers"),true))
+        applySnowieSpawnTeam(sim.plants.find(p=>!prior.has(p)),team,"plant");
+    }
+  } else if((command==="spawn_grid"||command==="spawn_griditem")&&type) {
+    const g=spawnActionGridItem(sim,type,spot.col,spot.row,snowieFlag(args,"IgnoreGridLayers"),snowieFlag(args,"DisplacePlant"));
+    if(g)applySnowieSpawnTeam(g,team,"griditem");
+  } else if(command==="spawn_creature"&&type) {
+    sim._w5c_spawnSnowieCreature?.(type,spot,onGrid,team);
+  } else if(kind==="zombie"&&command==="apply_armor") {
+    sim._w5c_applySnowieArmor?.(owner,type);
+  } else if(kind==="zombie"&&command==="set_plantfood") {
+    sim._w5c_setSnowiePlantFood?.(owner);
+  } else if(command==="spawn_collectable"&&type) {
+    spawnLawnCollectable(sim,type,q);
+  } else if(command==="spawn_projectile"&&type&&typeof sim._h2_buildProjectileSpec==="function") {
+    const spec=sim._h2_buildProjectileSpec(type);
+    if(spec){
+      const tx=LAWN_X+(q.x-200)*BOARD_TO_PX,groundY=LAWN_Y+(q.y-160)*(CELL_H/76),h=q.z*(CELL_H/76);
+      const row=Math.floor((q.y-160)/76);
+      // aefa0 / 0xaae5b4: null instigator, actual signed property-sheet
+      // velocities, and only afterwards parent/team flag assignment.
+      const next=sim._makeProjectileFromPlant(null,tx,groundY-h,row,Number(spec.speed||0)*BOARD_TO_PX,Number(spec.velY||0)*(CELL_H/76),1,{...spec,_groundY:groundY,_zHeight:h});
+      applySnowieSpawnTeam(next,team,"projectile");sim.projectiles.push(next);
+    }
+  } else if(command==="die"||command==="destroy") {
+    if(kind==="zombie") {
+      if(command==="die")sim._damageZombie?.(owner,owner.hp,false,[],false,{damageFlags:["fatal"]});
+      else {const i=sim.zombies.indexOf(owner);if(i>=0)sim.zombies.splice(i,1);owner.hp=0;owner.lootDropped=true;}
+    } else if(kind==="plant") removePlantDirect(sim,owner,{graveyard:command==="die",countLoss:command==="die"});
+    else if(kind==="projectile")owner._snowieDestroyed=true;
+    else if(kind==="griditem" && command==="destroy") {
+      // RealObject invalidation 0x8aeb28, no GridItem damage/death
+      // animation callbacks; simply withdraw the live actor.
+      const i=sim.gridItems.indexOf(owner);if(i>=0)sim.gridItems.splice(i,1);
+      owner.hp=0;owner.removed=true;
+    }
+  } else if(kind==="plant"&&(command==="play_anim"||command==="loop_anim")&&type){
+    const clip=snowieClipName(owner,type), loop=command==="loop_anim";
+    owner._snowiePlantPamPlayback={clip,loop,time:0,fired:new Set()};
+    owner.m_animRig?.playAnim?.(clip,loop?"loop":"once",0,true,true);
+  } else if(kind==="zombie"&&(command==="play_anim"||command==="loop_anim")&&type){
+    sim._w5c_startSnowiePamPlayback?.(owner,type,command==="loop_anim");
+  } else if(kind==="zombie"&&command==="set_render_layer") {
+    owner._pamRenderLayer=parseInt(args.get("Value"),10)|0;
+  } else if(kind==="zombie"&&(command==="set_invisible"||command==="set_visible")) {
+    owner._untargetableByPlants=command==="set_invisible";
+  }
+  if(kind==="plant")return !sim.plants?.includes(owner);
+  if(kind==="zombie")return !sim.zombies?.includes(owner);
+  if(kind==="griditem")return !sim.gridItems?.includes(owner);
+  return !!owner._snowieDestroyed;
 }
 
 export function stepProjectiles(sim, dt, caches) {
@@ -1627,6 +1730,41 @@ export function stepProjectiles(sim, dt, caches) {
       }
       continue;
     }
+    if(pr.projClassName==="SpeakerProjectile" || pr.projectileClass==="SpeakerProjectile") {
+      // Native v51 single mask vector and v35 fixed-left action. Keep group
+      // identity instead of separate +/-34 screen pixel lane ray branches.
+      const now=nativeProjectilePosition(sim,pr),sweep=nativeSweptProjectileRect(nativePrev,now,groundRect);
+      if(sweep) {
+        const rowOf=y=>clamp(Math.floor((y-160)/76),0,ROWS-1);
+        const first=Math.min(rowOf(nativePrev.groundY),rowOf(now.groundY)),last=Math.max(rowOf(nativePrev.groundY),rowOf(now.groundY));
+        const candidates=[];
+        if(cMask.allowGroundZ||cMask.allowFlyingZ)for(const z of sim.zombies) {
+          if(!z||z.hp<=0||z._flick||z.mowedDown)continue;
+          const fly=Boolean(z.flying||z.isSpawnedFlying);if(fly?!cMask.allowFlyingZ:!cMask.allowGroundZ)continue;
+          candidates.push({entity:z,rect:sim._getZombieCollisionRectBoard(z),row:z.row,height:z.getGridExtents?.()?.mY??1});
+        }
+        if(cMask.allowGrid)for(const g of sim.gridItems)if(g&&g.hp>0)candidates.push({entity:g,rect:g.getCollisionRect?.(sim),row:g.row,height:gridHeight(g)});
+        if(cMask.allowNormalPlants||cMask.allowLowPlants||cMask.allowTallPlants) {
+          const seen=new Set();
+          for(const p of sim.plants) {
+            if(!p||p.hp<=0)continue;
+            const key=p.col+":"+p.row;if(seen.has(key))continue;seen.add(key);
+            const group=PlantGroup.atCell(sim,p.col,p.row),members=group?.plantsSortedByLayer()||[];
+            if(!members.length||!group.canBeHitByProjectile(pr))continue;
+            const lastPlant=members[members.length-1];
+            candidates.push({entity:group,rect:sim._getPlantCollisionRectBoard(lastPlant),row:p.row,height:lastPlant.gridHeight??1});
+          }
+        }
+        const dir=pr.m_collideLeftToRight??pr.collideLeftToRight??true;
+        candidates.sort((a,b)=>dir?(a.rect?.mX??0)-(b.rect?.mX??0):(b.rect?.mX??0)-(a.rect?.mX??0));
+        let done=false;
+        for(const c of candidates)if(c.rect&&nativeSweptRectMatches(sweep,c.rect,first,last,c.row,c.height)) {
+          if(SpeakerProjectile.prototype.onTargetImpact.call(pr,sim,c.entity)){done=true;break;}
+        }
+        if(done||nativeProjectileCull(nativePrev,now,groundRect))sim.projectiles.splice(i,1);
+        continue;
+      }
+    }
     // Dual-team plant collision (BoulderProjectile, SpeakerProjectile, etc.)
     if (pr.dualTeamShot && !pr.enemyShot && (cMask.allowNormalPlants || cMask.allowTallPlants || cMask.allowLowPlants)) {
       if (!pr._isBoulder || pr._boulderRolling) {
@@ -1686,6 +1824,46 @@ export function stepProjectiles(sim, dt, caches) {
       }
       if (pr.octoSquid && pr._true3DLob) {
         if (stepSquidCollision(sim, pr, caches)) sim.projectiles.splice(i, 1);
+        continue;
+      }
+      if(pr.romanBallistaVase || pr.projClassName==="RomanBallistaProjectile") {
+        // Roman v41 spawns from its live owner on actual hit/ground contact;
+        // v35 damages just one eligible board entity via v47. Null ground
+        // contact must not damage every plant in an arbitrary target cell.
+        const now=nativeProjectilePosition(sim,pr),sweep=nativeSweptProjectileRect(nativePrev,now,groundRect);
+        let primary=null;
+        if(sweep) {
+          const rowOf=y=>clamp(Math.floor((y-160)/76),0,ROWS-1);
+          const first=Math.min(rowOf(nativePrev.groundY),rowOf(now.groundY)),last=Math.max(rowOf(nativePrev.groundY),rowOf(now.groundY));
+          const candidates=[];
+          if(cMask.allowGrid)for(const g of sim.gridItems)if(g&&g.destructible&&g.hp>0&&targetTeamMatches(pr,g))candidates.push({entity:g,rect:g.getCollisionRect?.(sim),row:g.row,height:gridHeight(g),grid:true});
+          const cells=new Set();
+          for(const p of sim.plants) {
+            if(!p||p.hp<=0)continue;
+            const key=p.col+":"+p.row;if(cells.has(key))continue;cells.add(key);
+            const group=PlantGroup.atCell(sim,p.col,p.row),members=group?.plantsSortedByLayer()||[];
+            if(!members.length||!group.canBeHitByProjectile(pr))continue;
+            const matches=members.some(m=>{const fw=m.frameworkChain||[],low=m.isPad||fw.includes("PlantSpikeweed")||fw.includes("PlantIceweed"),tall=m.blocksFlying||fw.includes("PlantTallnut");return low?cMask.allowLowPlants:tall?cMask.allowTallPlants:cMask.allowNormalPlants;});
+            if(!matches)continue;
+            const lastPlant=members[members.length-1];
+            candidates.push({entity:group,rect:sim._getPlantCollisionRectBoard(lastPlant),row:p.row,height:lastPlant.gridHeight??1});
+          }
+          const dir=pr.m_collideLeftToRight??pr.collideLeftToRight??true;
+          candidates.sort((a,b)=>dir?(a.rect?.mX??0)-(b.rect?.mX??0):(b.rect?.mX??0)-(a.rect?.mX??0));
+          primary=candidates.find(c=>c.rect&&nativeSweptRectMatches(sweep,c.rect,first,last,c.row,c.height))??null;
+        }
+        const touch=pr._true3DLob&&groundRect?nativeProjectileGroundContact(pr.boardZ,pr.vzBoard,groundRect):pr.lob?pr.age>=(pr.flightTime||1):groundContact;
+        if(primary||touch) {
+          if(primary) {
+            const info=new DamageInfo({amount:pr.dmg??pFields.BaseDamage??0,flags:pr.damageFlags??pFields.DamageFlags??[],
+              attacker:pr.ownerZombie??pr.instigator??null,conditions:pr.condSpecs,sourceTags:pr.sourceTags,resistancePiercing:pr.resistancePiercing});
+            if(primary.grid)damageGridItem(sim,primary.entity,info.amount,{flags:info.flags,source:info.attacker,conditions:info.conditions});
+            else applyPlantDamageInfo(sim,primary.entity,info);
+          }
+          RomanBallistaProjectile.prototype.onGroundOrTargetImpact.call(pr,sim,primary?.entity??null);
+          spawnProjectileImpactSplat(sim,pr,pr.x,pr.lob?pr.y-(pr.zHeight||0):pr.y,null);
+          sim.projectiles.splice(i,1);
+        } else if(sweep&&nativeProjectileCull(nativePrev,now,groundRect))sim.projectiles.splice(i,1);
         continue;
       }
       if(pr.helpdeskLaptop || pr.projClassName==="HelpdeskLaptopProjectile") {
@@ -1784,41 +1962,6 @@ export function stepProjectiles(sim, dt, caches) {
                 dur: 40.0 / 30.0,
               });
               if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Egypt_TombRaiser_Grave_Rise", gc);
-            }
-            sim.projectiles.splice(i, 1);
-            continue;
-          }
-        } else if (pr.romanBallistaVase || pr.projClassName === "RomanBallistaProjectile") {
-          if (pr.age >= (pr.flightTime || 1.0)) {
-            // RomanBallistaProjectile::vfunc_41 (0xbe7fb4): deal 1750 BaseDamage on landing, play POPANIM_VASEBREAKER_VASE_BROWN "break2", and spawn weighted Roman zombie
-            const landColV = typeof pr.targetCol === "number" ? clamp(pr.targetCol, 0, COLS - 1) : clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1);
-            const landXScreen = LAWN_X + (landColV + 0.5) * CELL_W;
-            const landYScreen = LAWN_Y + (prRow + ZOMBIE_CELL_Y) * CELL_H;
-            const vDmg = Math.max(100, Number(pr.dmg ?? 1750));
-            for (let pi = sim.plants.length - 1; pi >= 0; pi--) {
-              const vp = sim.plants[pi];
-              if (!vp || vp.hp <= 0 || vp.row !== prRow || vp.col !== landColV || vp.invulnerable || vp.isMint) continue;
-              sim._damagePlantFromEat(pr.ownerZombie || null, vp, vDmg);
-            }
-            const brkPam = pr.impactPam || "POPANIM_VASEBREAKER_VASE_BROWN";
-            sim._getPam("popanim", brkPam);
-            sim.splats.push({
-              pam: brkPam,
-              clip: pr.impactClip || "break2",
-              x: landXScreen,
-              y: landYScreen,
-              scale: 0.95,
-              elapsed: 0,
-              dur: 0.95,
-            });
-            const spawnZId = String(pr.vaseSpawnZombieId || "");
-            if (spawnZId && sim.zombieMap && sim.zombieMap.has(spawnZId.toLowerCase())) {
-              const szV = sim.spawnZombie(spawnZId, prRow, landXScreen, false);
-              if (szV && !szV.flying && sim._checkZombieWaterDropDrown(szV)) {
-                sim._dropZombieLootAndScoreOnce(szV);
-                const rIdxV = sim.zombies.indexOf(szV);
-                if (rIdxV !== -1) sim.zombies.splice(rIdxV, 1);
-              }
             }
             sim.projectiles.splice(i, 1);
             continue;
@@ -1990,7 +2133,13 @@ export function stepProjectiles(sim, dt, caches) {
           }
         }
       }
-      if (pr.x < -60 || pr.x > Math.max(sim.canvas.width + 80, maxCullScreenX)) sim.projectiles.splice(i, 1);
+      // Enemy and trap actors use the same stock c9e850 bounds, after
+      // collision. Actual off-board launch positions can be valid (e.g.
+      // BlackBug X850 + CollisionRect.mX -20 == native left limit 830).
+      const enemyNow=nativeProjectilePosition(sim,pr);
+      if (groundRect && nativePrev && enemyNow) {
+        if (!cMask.collideNone && nativeProjectileCull(nativePrev,enemyNow,groundRect)) sim.projectiles.splice(i,1);
+      } else if(pr.x < -60 || pr.x > Math.max(sim.canvas.width + 80,maxCullScreenX)) sim.projectiles.splice(i,1);
       continue;
     }
 
@@ -3328,7 +3477,7 @@ export function stepProjectiles(sim, dt, caches) {
     const outLeft = LAWN_X - 640;
     const outRight = Math.max(sim.canvas.width + 640, maxCullScreenX + 560);
     const enteringDusk = pr._duskFlowerBomb && pr.age < pr.flightTime;
-    const baseCull=allowNativeSweep && !pr._offLawnNativeActor && !enteringDusk;
+    const baseCull=allowNativeSweep && !enteringDusk;
     const nativeGone=baseCull && nativeProjectileCull(nativePrev,nativeNow,cRect);
     const cullLeft = !baseCull && pr.x < outLeft && (pr.vx || 0) <= 0;
     const cullRight = !baseCull && pr.x > outRight && (pr.vx || 0) >= 0;

@@ -184,6 +184,49 @@ not certified by the common port. All 1,415 PAMs were inspected, but not all
 comparisons. These are explicit residuals, not a blanket parity claim.
 
 
+
+### Remaining specialized handlers (next native pass)
+
+Rechecked live dispatch in both engine modes against the original ARM64
+bodies and the supplied assets. The current S-6 alias remains t450;
+the old t495 duplicate is intentionally untouched.
+
+| Branch | Newly verified behavior |
+| --- | --- |
+| Beach Fan | Native scan (0xad96f8, 0xad9f1c, 0xada658) iterates the real row/cell entity groups. Every living PlantGroup member must pass the PF/relocation/framework movement gate; native 0x13388a8, 0x1338eb8, 0x1271b1c mode4 moves membership immediately and uses height0, duration `base + linear*d + quad*d²` divided by the boss condition animation factor. No guessed damage or water-fling at completion. Native zombie enrollment sets 0x800400; 0xadb1b4 uses raw time delta and X movement 64/(same polynomial), clamped to the contact point. Contact dispatches v36 0x100102 (HP-copy adds bit0); release 0xadaa0c clears condition 2 and native flags. Tangle Kelp at the boss column directly invalidates the plant and enters boss state26; the next column has a separate fatal contact. |
+| Wind / Glacier / Rift | Wind 0x67aa34 starts a +.5s deadline; 0x67aae0 scans mask34 over nine cells and calls PlantGroup v35 twice with 0x08000000, not a fixed "add two stages". The raw 0x9a1078 accumulator adds64, crosses 100-unit boundaries and snaps to stage*100+50 (stage1=150 then stage3=350 from successive clean winds); group cold/PF gates apply. Glacier 0x10cf9b4 → 0x1336b30 directly calls Plant::Die flags1 for nonnegative-height members, bypassing the ordinary damage PF veto, then marks spawned grid team2 (0x10cfa08). The named RiftBeachDiveActionDefinition has no matching implementation/RTTI in either supplied engine lib; do not silently substitute regular BeachDive. |
+| Plant v77 / v31 | Nonbite DamageInfo routes raw v77 transforms independently of the legacy bite path. Wallnut/Blockoli shield overflow (0xe20d3c / 0x100c99c), Endurian shield (0xe8379c), ExplodeONut lethal/shield-break (0xf2ebd0), Holonut lethal downed at HP1 (0xe4da08), Guacodile byte+0x11 bit0 (flag8 NOT flag0, 0xdf8e24), Parsnip FATAL gate (0xf3cadc), GhostPepper HP1/state16 (0xedd964), Kiwi accumulator and Strawburst state branch are routed through their species handlers. Direct body writes do not invoke old JS proximity/crush setters. Native v31 cleanup for Currant 0xe60130, GraveBuster 0xe2a980, Holonut 0xe4e5c8 and SolarSage 0xfe9b74 with shovel bit38. Invalidation-only paths do not call Plant::Die or count a loss. |
+| Plant PAM Snowie | Actual package PlantType binds egg_raps_spawner to POPANIM_ZOMBIE_ZOMBIE_DUMMY_TUMBLEWEED, not the separately present EGG_RAPS_SPAWNER.PAM. Original root attack's absolute frame4 is its label start/relative frame0, with use_action then a Snowie transform guarded by Include. The action's dummy projectile has zero damage/velocity, no collision flags or EntitiesToSpawn and .01s lifetime. The actual frame script now executes from the simulation loop even when rendering is absent, with a compact fallback only for that identified resource. 0x41b30/0x41e44 creates the specified zombie, 0x41f98 writes resolved XYZ, 0x41fa8 calls 0x8aeb28 (invalidate, no Plant::Die). KeepHP copies plant current HP into both new zombie HP fields. Loaded idle spawn/destroy PAM is also handled without name-based spawning. |
+| Other Snowie actions/guards | Chance 0x3bc74 → 0x1557f98 rejects native MT result modulo integer N == 0; 0 skips the draw (not percentage). Converter maps separate exact Plant 0x461d8 and Zombie 0x467bc names; negated names paradoxically re-query the full string (sentinels 26/-1) without native bounds check, so unsafe queries fail closed with diagnostic rather than inventing NOT. OnWater 0xae93c -> 0xaade34 checks flag2 region at raw XY, including off-lawn extent, ignores Z. Prefix 0x40fb8/0x41204 inserts once per live owner and removes by weak owner; 0x9d43c concatenates exact strings at rig play. Apply_armor 0x40f08 creates a fresh armor from the reflected alias (0xc3ee98); KeepArmor 0x427a8 creates fresh armor property instances, not old HP; set_plantfood 0x40f2c passes 1 and obeys feature-5 gate, not Value. Plant/projectile single-owner scripts share native position and transform/death dispatch; supported creature spawn uses exact known CreatureType, not an editor lane replacement. |
+| AKEE / cull | Initial normal 0xe80d7c and PF 0xe814ec paths use the actual 3D solution (0xca2d50): ordinary H/T jitter is one-sided +0..10%, PF H +0..100%, T +0..15%; PF chooses a live target per row and stores its weak handle, no empty-row shot. Zombie v89 0xc4dfe4 consumes the ground-swatch delta cache populated from actual PAM (0x8dd258/0x1345a80), v90 uses predicted X and native collision-rect-derived height; normal fallback +600 and zombie-only +32 guard. Authored BlackBug original X850 + mX−20 gives X830, exact stock right cull boundary. Removed blanket off-lawn cull exception. |
+| Speaker / Roman vase | Zomboss Speaker native v71 0xd9cb10 launches ZombossSpeakerShockWaveDefault from authored flash frame131 (relative95/30), actual zero-base-damage class SpeakerProjectile with team3/property-sheet collision flags and signed speed, not 400+ arbitrary ray damage. Raw jump table state5 flash reaches STOP136 and d9ce48 returns state2 idle; state4 independent blast (6/30 to STOP) scans the two preceding cells, uses SonicDamageAmount with exact phatbeet exemption. Speaker projectile class impact applies its native knockback path. Roman vase v41 0xbe7fb4 resolves live weak owner at impact, reads integer weights via 0xc169d0/0x5fb0a4 and spawns at projectile XY; no eager selection or duplicate invented plant bite. |
+| Tent / Arcade / Tide | Tent setup 0xba77b4..77e8 chooses first delay in [0,sampled interval], subsequent deadline increments the previous deadline (0xba7f10..28), exact signed offset and one spawn/update; no invented minimum/cap/rise. Cabinet state setter 0x9ceef4: 1/4→2 while supported jam, after 2s state3 with InitialPause; disable 2/3→4 then 1 after 2s. Native 0x9cf968..9cf99c checks active combat and col<=8, 0x9cfe44/48 sets next deadline now+sampled interval; 0x9cffd8 move lock uses strict elapsed check. Tide flag2 point region (0x80c594 / 0xaad2c0) includes x/y left/top, excludes right/bottom, raw region expands margins −200/+400; absent module sentinel tideCol=99 does not create water. |
+
+This closes the named Fan movement, AKEE initial projectile, stock cull,
+and actual unhandled Plant PAM script gaps from the preceding pass. It
+does **not** claim whole-engine identity. Still explicitly uncertified:
+
+- Native Fan special Surfer surfboard-stripping path, exact custom Snowie
+  plant v61 override/condition13 equivalence; Frost mixed-producer/thaw
+  accumulator and Glacier visual/subsystem attachment 0x10cfc34; Shark
+  visual movement curve. Rift class implementation absent.
+- Other individual v77/v31 branches or legacy bite/PF weapon sequences,
+  particularly Strawburst's inner lethal splash allocation 0xf0203c →
+  0xaae5b4 and RedStinger's initial filler action0 and PF loop duration
+  source. No guessed cooldown or arbitrary weapon damage is added.
+- Generic Snowie `use_action_with_index` native 0x40ba0→0xae7dc→
+  0x1276144 identified, but all class-specific v27 spawn-offset/action
+  overrides are not yet certified. It does not occur in the supplied
+  actual PAM or package actions. Plant KeepConditions requires native
+  tracker records, and unsafe/unrecognized condition enum queries are
+  explicitly diagnosed.
+- Native v89 cache scaling/clip transitions have no executable APK frame
+  comparison; simulator randomness follows native ranges/comparisons, not
+  a synchronized game MT19937 seed. Unsupported terrain 0/4 writers,
+  FutureClone/FutureShift, and Troglobite +0x524/528 reader remain explicit
+  missing traces rather than invented behavior.
+
+
 ## Verification
 
 From the repository root:
@@ -230,3 +273,9 @@ Specialized pass: **428/428** integrated repository tests passed (51 additional
 regressions over PR #23), both default and CPP smoke checks clean. Original
 PAM archive inventory: 1,415/1,415 decoded, 88 distinct commands; no game
 assets or private package fixtures included.
+
+Remaining-specialized pass: **477/477** repository Node tests passed (49
+additional regressions over PR #24), both headless smoke modes clean.
+Targeted traces were verified in both modes, including real supplied PAM
+metadata. No private input archive, raw extracted asset or game binary
+is included. The remaining limitations above still apply.

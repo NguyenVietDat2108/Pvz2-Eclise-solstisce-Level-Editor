@@ -98,6 +98,7 @@ function cppHasSmashingGargantuarOnRow(board, row) {
 function cppBindEndurianDamageHooks(self, board, p) {
   if (!p || p._cppEndurianHpBound) return;
   let endurianHpVal = Number(p.hp ?? p.maxHp ?? 3000);
+  self._nativeWriteBodyHp=value=>{endurianHpVal=Number(value);};
   let pfArmorVal = Number(p.pfArmorHp ?? 0);
   Object.defineProperty(p, "_cppEndurianHpBound", {
     value: true,

@@ -15,6 +15,7 @@ import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 import { DamageFlags, parseDamageFlags, unionDamageFlags } from "../core/CombatTypes.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
+import { transformPlantDamage,writeNativePlantBodyHp } from "../plants/PlantDamageHooks.mjs";
 
 const ENTITY_TYPE_MASK_PLANT_GROUP = 32;
 
@@ -61,10 +62,10 @@ export function applyPlantDamageInfo(board, plant, info) {
   }
   if (!(Math.fround(amount) >= Math.fround(.001))) return 0;
   let damage = Math.fround(amount);
-  if (fw?.cppAbsorbDamage) damage = Math.fround(fw.cppAbsorbDamage(board,damage,attacker,flags));
+  damage=Math.fround(transformPlantDamage(board,plant,damage,attacker,flags));
   if (!(damage > 0)) return 0;
   flashDamagedPlant(plant);
-  plant.hp = Math.fround(Math.fround(before) - damage);
+  writeNativePlantBodyHp(plant,Math.fround(Math.fround(before) - damage));
   plant.lastDamageFlags = flags;
   plant.regenTimer = 0;
   if (plant.hp <= 0 && board) (board._nativeDamagePlantDeaths ??= new Set()).add(plant);

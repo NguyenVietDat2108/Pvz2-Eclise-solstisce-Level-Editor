@@ -3,6 +3,7 @@
  * Mirrors libPVZ2.so & libSnowie.so Sexy::RtObject / Sexy::RtClass / BoardEntity
  * ============================================================================ */
 import { installNativeConstantsOnPrototype } from "./NativeSlotDispatch.mjs";
+import { snowieClipName } from "./SnowieActionEventSubsystem.mjs";
 let _installSexyRtObject_done = false;
 export function installSexyRtObject() {
   if (_installSexyRtObject_done) return;
@@ -311,8 +312,8 @@ export function installSexyRtObject() {
       }
     }
 
-    playAnim(clipName, playMode = "loop", startOffset = 0, authoritative = false) {
-      const nextClip = String(clipName || "");
+    playAnim(clipName, playMode = "loop", startOffset = 0, authoritative = false, resolvedName = false) {
+      const nextClip = String(resolvedName ? clipName || "" : snowieClipName(this.m_owner,clipName || ""));
       const nextMode = playMode === "once" ? "once" : "loop";
       if (this.m_curClip !== nextClip || this.m_playMode !== nextMode || nextMode === "once") {
         this.m_firedEvents.clear();

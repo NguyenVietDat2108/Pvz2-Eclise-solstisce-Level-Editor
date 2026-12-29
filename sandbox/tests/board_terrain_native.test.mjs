@@ -65,7 +65,7 @@ function spawnWave(b, random, displace, col, row) {
     },
   });
 }
-import { BoardGroundType, boardGroundType, isTideRegionAtCell, gridGroundEffectAllowed } from "../static/engine/board/BoardTerrain.mjs";
+import { BoardGroundType, boardGroundType, isTideRegionAtCell, isTideRegionAtPoint, gridGroundEffectAllowed } from "../static/engine/board/BoardTerrain.mjs";
 for(const cpp of [false,true]){
  const mode=cpp?"cpp":"default";
  test(mode+": native terrain writers and distinct per-use enum predicates",()=>{
@@ -152,3 +152,15 @@ for(const cpp of [false,true]){
    assert.equal(gridItemCellOk(b,2,1,true),true);
  });
 }
+
+test("native tide rectangle point query keeps raw XY, including off-lawn margins",()=>{
+  const sim={tideCol:6.5,COLS:9,ROWS:5}; // x=616, y=-40, width=976, height=780
+  assert.equal(isTideRegionAtPoint(sim,615.999,222,0),false);
+  assert.equal(isTideRegionAtPoint(sim,616,-40,500),true);
+  assert.equal(isTideRegionAtPoint(sim,616,-40.001,0),false);
+  assert.equal(isTideRegionAtPoint(sim,1591.999,739.999,0),true);
+  assert.equal(isTideRegionAtPoint(sim,1592,222,0),false);
+  assert.equal(isTideRegionAtPoint(sim,616,740,0),false);
+  assert.equal(isTideRegionAtPoint({tideCol:99,COLS:9,ROWS:5},6600,222,0),false,"no phantom region on non-tide board");
+  assert.equal(isTideRegionAtPoint({tideCol:9,COLS:9,ROWS:5},776,222,0),true,"registered zero-level tide still extends offshore");
+});

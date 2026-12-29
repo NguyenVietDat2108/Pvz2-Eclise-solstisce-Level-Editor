@@ -310,3 +310,133 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Ra refund em
   tick(.2);assert.equal(h.cppIsDone(),true);
   assert.equal(b.zombies.length,1);assert.equal(b.projectiles.length,1);
 });
+
+for (const cpp of [false,true]) test((cpp?"cpp":"default")+": native IceAge boss staged commands create adjacent winds and glaciers one at a time",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
+  const glacierId="zomboss_iceage_glacier_block_battlez";
+  const types=[{id:"zomboss_iceage_glacier_block"},{id:glacierId}];
+  const index=b._h3_ensureZombieEngineIndex();
+  index.gridByClass.set("ZombossIceAgeGlacierBlock",types);
+  b.state ??={};
+  b.state.runtimeModules=[{objclass:"GlacierModuleProperties",objdata:{GlacierType:glacierId}}];
+  b.gridItems=Array.from({length:5},(_,row)=>({id:glacierId,col:5,row}));
+  b.gridItems.push({id:glacierId,col:4,row:3});
+  let spawned=[];
+  b.spawnGridItem=(id,col,row)=>{spawned.push([id,col,row]); b.gridItems.push({id,col,row});};
+  const mk=(count,events=[])=>({fps:30,start:0,end:count-1,count,events});
+  const clipPam={fps:30,frames:Array.from({length:189},()=>[]),clips:{
+    glacier_column_2:mk(189,[71,85,97,107,117].map(f=>[f,f/30,"submerged",""])),
+    wind_3:mk(85,[[24,.8,"submerged",""]]),
+  }};
+  const windPam={fps:30,frames:Array.from({length:77},()=>[]),clips:{animation:mk(77)}};
+  b._getPam=(kind)=>kind==="popanim"?windPam:clipPam;
+  const def=oc=>({objclass:oc,getField:()=>undefined});
+  b._r4_executeSingleActionState(z,{def:def("ZombossSpawnGlacierColumnActionDefinition")});
+  assert.equal(z._snowiePamPlayback.clip,"glacier_column_2");
+  const tick=dt=>{b._w5c_stepSnowiePamPlayback(z,clipPam,dt);b._h3_stepZombieActions(z,dt);};
+  tick(2.3);assert.equal(spawned.length,0);
+  tick(.1);assert.deepEqual(spawned,[[glacierId,4,4]]);
+  tick(.5);assert.equal(spawned.length,1,"skip extant glacier row3");
+  tick(1.1);assert.deepEqual(spawned.map(v=>v.slice(1)),[[4,4],[4,2],[4,1],[4,0]]);
+  assert.ok(z._b06ActiveHandler,"wait through animation STOP");
+  tick(3);assert.equal(z._b06ActiveHandler,null);
+  const oldRandom=Math.random;
+  try{Math.random=()=>.625;b._r4_executeSingleActionState(z,{def:def("ZombossFreezingWindRowActionDefinition")});}
+  finally{Math.random=oldRandom;}
+  assert.equal(z._snowiePamPlayback.clip,"wind_3");
+  tick(.79);assert.equal(b.activeFrostWinds.length,0);
+  tick(.02);assert.deepEqual(b.activeFrostWinds.map(w=>w.row),[2,3]);
+  assert.ok(z._b06ActiveHandler);
+  tick(2.5);assert.equal(z._b06ActiveHandler,null);
+});
+
+for (const cpp of [false,true]) for (const id of ["native_pirate_boss","native_lostcity_boss"]) test((cpp?"cpp":"default")+": "+id+" landing stun checks native footprint PlantFood only",()=>{
+  const b=boardFor(cpp);b.state={zombossConfig:{reservedCols:2,deathCol:5,deathRow:4}};
+  const mk=(count)=>({fps:10,start:0,end:count-1,count,events:[]});
+  const pam={fps:10,frames:Array.from({length:12},()=>[]),clips:{jump_start:mk(6),float_up:mk(6),jump_mid:mk(6),jump_land:mk(8),float_down:mk(8),intro:mk(5),idle:mk(6),stun_start:mk(3),stun_loop:mk(4),stun_end:mk(3)}};
+  b._getPam=()=>pam;
+  const z=b.spawnZombie(id,2,xAt(6));z.getGridExtents=()=>({mX:2,mY:2});
+  z.cppStep(.01,1,b);b.time+=.01;
+  const oldRandom=Math.random;
+  try{Math.random=()=>.75;z.cppStartRetreatJump(21,b);}finally{Math.random=oldRandom;}
+  b.plants=[{col:6,row:4,hp:100,pfTimer:9},{col:7,row:3,hp:100,pfTimer:0}];
+  const tick=dt=>{b.time+=dt;z.cppStep(dt,1,b);};
+  tick(.25);tick(.25);tick(.5);tick(.5);tick(.5);tick(.51);
+  assert.equal(z.m_zombossState,17,"active PF left of native footprint does not stun");
+  b.plants[1].pfTimer=9;tick(.1);
+  assert.equal(z.m_zombossState,22);
+  assert.equal(z.m_nativeJump,null);
+});
+
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Beach dive holds submerge clip + configured delay before adjacent-cell emerge and footprint crush",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
+  z.getGridExtents=()=>({mX:1,mY:1});
+  z.zombossStages=[{MinColumn:6,MaxColumn:7}];
+  b.plants=[{col:6,row:3,hp:100},{col:2,row:1,hp:100}];
+  const crushed=[];
+  b._squishPlant=p=>crushed.push(p);
+  z.cppSetSubmergedState=flag=>z.m_isSubmerged=flag;
+  const mk=(count,events)=>({fps:30,start:0,end:count-1,count,events});
+  const pam={fps:30,frames:Array.from({length:51},()=>[]),clips:{
+    submerge:mk(51,[[23,23/30,"submerged",""]]),
+    emerge:mk(48,[[5,5/30,"emerged",""]]),
+  }};
+  b._getPam=()=>pam;
+  const fields={SubmergedDuration:1.0,PreferSquashChance:1};
+  const def={objclass:"ZombossBeachDiveActionDefinition",getField:k=>fields[k]};
+  const oldRandom=Math.random;
+  try{Math.random=()=>0;b._r4_executeSingleActionState(z,{def});}finally{Math.random=oldRandom;}
+  const tick=dt=>{b.time+=dt;b._w5c_stepSnowiePamPlayback(z,pam,dt);b._h3_stepZombieActions(z,dt);};
+  tick(.7);assert.notEqual(z.m_isSubmerged,true);assert.equal(z.row,2);
+  tick(.1);assert.equal(z.m_isSubmerged,true);assert.equal(z.row,2);
+  tick(.9);assert.equal(z.row,2);
+  tick(.9);assert.equal(z.row,2);
+  tick(.11);assert.equal(z.row,3,"target chosen among adjacent same-column cells containing plants");
+  assert.equal(z.x,xAt(6));assert.deepEqual(crushed,[b.plants[0]]);assert.equal(z.m_isSubmerged,true);
+  tick(.18);assert.equal(z.m_isSubmerged,false);
+  assert.ok(z._b06ActiveHandler);
+  tick(1.5);assert.equal(z._b06ActiveHandler,null);
+});
+
+import { stepNativeSharkMinions } from "../static/engine/zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Fan stage starts suction only after STOP, strict PF threshold, and waits through suction_off",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));z.isZombossMech=true;
+  const mk=count=>({fps:30,start:0,end:count-1,count,events:[]});
+  const pam={fps:30,frames:Array.from({length:75},()=>[]),clips:{suction_on:mk(64),suction_loop:mk(60),suction_off:mk(75)}};
+  b._getPam=()=>pam;
+  const fields={FanDuration:4,PlantfoodDamageToInterrupt:100};
+  const def={objclass:"ZombossFanPullActionDefinition",getField:k=>fields[k]};
+  b.plants=[{col:5,row:2,hp:999}];
+  b._r4_executeSingleActionState(z,{def});
+  const tick=dt=>{b.time+=dt;b._w5c_stepSnowiePamPlayback(z,pam,dt);b._h3_stepZombieActions(z,dt);};
+  tick(2);assert.equal(z.m_isWindEffectEnabled,false);
+  tick(.11);assert.equal(z.m_isWindEffectEnabled,true);
+  // 0xb5bc5c: live unscaled PF damage accumulated strictly greater than threshold.
+  b._damageZombie(z,100,false,[],false,{damageFlags:["plantfood_effect"]});
+  assert.equal(z.m_plantfoodDamageAccum,100);
+  tick(3.99);assert.equal(z.m_isWindEffectEnabled,true);
+  tick(.02);assert.equal(z.m_isWindEffectEnabled,false);assert.equal(z._snowiePamPlayback.clip,"suction_off");
+  assert.equal(b.plants[0].hp,999,"no fabricated 2500 instant bite");
+  tick(2.5);assert.equal(z._b06ActiveHandler,null);
+});
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Shark launch requests distinct eligible minions, delays exact splash until submerge STOP + configured wait",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
+  z.m_sharkMinions=[1,2,3].map(row=>({row,state:"SHARKMINION_Idle",hidden:false,clock:3.9,params:{DelayFromSubmergeToAttack:.25,AppearanceMaxRandomDelay:.5,AppearanceMotionDuration:1.5}}));
+  b.plants=[{col:2,row:1,hp:120},{col:3,row:1,hp:150,pfTimer:4},{col:4,row:2,hp:200}];
+  const mk=count=>({fps:30,start:0,end:count-1,count,events:[]});
+  const bossPam={fps:30,frames:Array.from({length:90},()=>[]),clips:{spawn:mk(90)}};
+  const sharkPam={fps:30,frames:Array.from({length:120},()=>[]),clips:{idle:mk(120),submerge:mk(81),attack:mk(64),walk:mk(60)}};
+  b._getPam=kind=>kind==="popanim"?sharkPam:bossPam;
+  const def={objclass:"ZombossSharkMinionAttackActionDefinition",getField:k=>k==="SharksToLaunch"?1:undefined};
+  const oldRandom=Math.random;
+  try{Math.random=()=>0;b._r4_executeSingleActionState(z,{def});}finally{Math.random=oldRandom;}
+  assert.equal(z.m_sharkMinions.filter(s=>s.attackApproved).length,1);
+  assert.equal(b.plants[0].hp,120);
+  const tick=dt=>{b.time+=dt;stepNativeSharkMinions(b,z,dt);b._w5c_stepSnowiePamPlayback(z,bossPam,dt);b._h3_stepZombieActions(z,dt);};
+  tick(.1);assert.equal(z.m_sharkMinions[0].state,"SHARKMINION_Submerging");
+  tick(2.7);assert.equal(z.m_sharkMinions[0].state,"SHARKMINION_Attacking");
+  assert.equal(b.plants[0].hp,120);
+  tick(.24);assert.equal(b.plants[0].hp,120);
+  tick(.02);assert.equal(b.plants[0].hp,0);
+  assert.equal(b.plants[1].hp,150);assert.equal(b.plants[2].hp,200);
+});

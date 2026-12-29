@@ -4556,6 +4556,12 @@ export function installZombieRuntime() {
       // of the hit; calling the separate cppApplyDamage path would repeat it.
       const info = new DamageInfo({ amount: Math.max(0, Number(amount) || 0), flags: mask,
         ...source, conditions: opts?.condSpecs });
+      // Zomboss v35 @0xb5bc5c..70: unless condition19/20 blocked
+      // the hit, accumulate incoming (unscaled) PF damage from bit12.
+      if(z.isZombossMech && Math.floor(info.flags/DamageFlags.PLANTFOOD_EFFECT)%2===1 &&
+        ![19,20].some(id=>this._r4_hasZombieConditionEnum(z,id) || z.m_conditions?.has?.(id))) {
+        z.m_plantfoodDamageAccum=Math.fround(Math.fround(Number(z.m_plantfoodDamageAccum||0))+Math.fround(info.amount));
+      }
       const scaleSlot = installedCoreSlot(z, ZOMBIE_SLOT.scaleIncomingDamage);
       const scaledInfo = (scaleSlot ? scaleSlot.call(z, info) : z.scaleIncomingDamage?.(info)) || info;
       const flags = damageFlagNames(rawFlags).filter((flag) =>

@@ -7,6 +7,7 @@
  */
 import { Projectile } from "./Projectile.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { activateGridTriggerTileExternal, gridTriggerFootprintOverlaps } from "../gridItems/GridTriggerTileRuntime.mjs";
 
 const LAWN_ORIGIN_X_600 = 200.0;
 const LAWN_ORIGIN_Y_600 = 160.0;
@@ -14,18 +15,7 @@ const CELL_W_600 = 64.0;
 const CELL_H_600 = 76.0;
 const INV_CELL_W_600 = 0.015625;
 
-// C++ sub_a83588 @ 0xa83588: trigger ready GridItemTriggerTile (GridItemProjectileTrap / GridItemGridRegionAreaOfEffectTrap)
-function cppTriggerSandbagTileTrap(board, g, gm) {
-  if (!board || !g || !gm || !gm.isTriggerTrap) return false;
-  if ((g._trapCooldown || 0) > 0) return false;
-  const gProps = gm.props || g.props || {};
-  if (gm.isProjectileTrap) return Boolean(board._activateGridProjectileTrap?.(g,gm,gProps));
-  if (gm.isAoeTrap) return Boolean(board._activateGridRegionTrap?.(g,gProps));
-  // Other TriggerTile subclasses have their own v69/v72 behavior.
-  if (typeof g.tryActivateTriggerTile === "function") return Boolean(g.tryActivateTriggerTile(board));
-  return false;
-}
-
+// Native SandbagProjectile -> GridItemTriggerTile slot69: empty target vector.
 export class SandbagProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -76,10 +66,10 @@ export class SandbagProjectile extends Projectile {
     const grids = Array.isArray(board.gridItems) ? board.gridItems : [];
     for (let gi = grids.length - 1; gi >= 0; gi--) {
       const g = grids[gi];
-      if (!g || g.col < minCol || g.col > maxCol || g.row < minRow || g.row > maxRow) continue;
+      if (!g || !gridTriggerFootprintOverlaps(g,minCol,maxCol,minRow,maxRow)) continue;
       const gm = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(g) : null;
       if (gm && gm.isTriggerTrap) {
-        cppTriggerSandbagTileTrap(board, g, gm);
+        activateGridTriggerTileExternal(board,g,gm);
       } else if (impactDmg > 0 && g.destructible && g.hp > 0 && !g._linkedShieldPool) {
         g.hp -= impactDmg;
         if (g.hp <= 0) {
@@ -87,6 +77,14 @@ export class SandbagProjectile extends Projectile {
           else if (typeof board._destroyGridItemAt === "function") board._destroyGridItemAt(gi, {});
         }
       }
+    }
+
+    // Board native query includes hidden grid items in the same footprint.
+    // The hidden objective owns their damage; external trigger callbacks
+    // are shared for all classes here, including non-projectile AoE.
+    for (const {item,meta} of board.offLawnItems||[]) {
+      if (meta?.isTriggerTrap && gridTriggerFootprintOverlaps(item,minCol,maxCol,minRow,maxRow))
+        activateGridTriggerTileExternal(board,item,meta);
     }
 
     // 2. Damage non-Spikeweed (sub_adcdfc @ 0xadcdfc) plants and overlapping zombies when BaseDamage > 0

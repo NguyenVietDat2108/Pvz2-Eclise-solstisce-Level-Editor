@@ -10,6 +10,10 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
 import { Projectile } from "./Projectile.mjs";
+import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
+import { damageGridItem } from "../gridItems/GridItemSystem.mjs";
+import { zombieConditions, resolveZombieCondition } from "../zombies/ZombieConditionTracker.mjs";
+import { DamageInfo, parseDamageFlags } from "../core/CombatTypes.mjs";
 
 const LAWN_ORIGIN_X_600 = 200.0;
 const LAWN_ORIGIN_Y_600 = 160.0;
@@ -104,7 +108,7 @@ function cppIsZombossMechEntity(target) {
 function cppIsPlantOrGroupEntity(target, board) {
   if (!target || typeof target !== "object") return false;
   if (typeof target.isKindOf === "function" && (target.isKindOf("PlantGroup") || target.isKindOf("Plant"))) return true;
-  if (Array.isArray(target.frameworkChain)) return true;
+  if (typeof target.livePlants === "function" || Array.isArray(target.frameworkChain)) return true;
   return Boolean(board && Array.isArray(board.plants) && board.plants.includes(target));
 }
 
@@ -176,11 +180,18 @@ function cppOnZombieConditionClearedSnowie87458(zombie, condId = 0) {
 // clears non-persistent conditions (preserving IDs 14..19, 27, 44), sets ZS_FlickedOff kinematics (speed 400.0f, gravity -1120.0f),
 // and deals BoulderProjectileProps BaseDamage (99999, DamageFlags ["rolling", "bypass_shield"]).
 function cppFlingZombieByBoulder(self, board, zombie, props, vp) {
-  for (let cid = 0; cid < 76; cid++) {
-    if (PERSISTENT_FLING_COND_IDS.has(cid)) continue;
-    if (zombie.conditions && zombie.conditions[cid]) {
-      zombie.conditions[cid] = 0;
-      cppOnZombieConditionClearedSnowie87458(zombie, cid);
+  const tracker=zombieConditions(board,zombie);
+  if(tracker) tracker.clearExcept(id=>PERSISTENT_FLING_COND_IDS.has(id));
+  else if(board?._h3_ensureZombieEngineIndex) {
+    const index=board._h3_ensureZombieEngineIndex();
+    for(const store of [zombie.activeConditions,zombie.speedCondTimers]) {
+      if(!store)continue;
+      for(const key of store instanceof Map?[...store.keys()]:Object.keys(store)) {
+        const id=resolveZombieCondition(index,key);
+        if(id===null||PERSISTENT_FLING_COND_IDS.has(id))continue;
+        if(store instanceof Map)store.delete(key);else delete store[key];
+        cppOnZombieConditionClearedSnowie87458(zombie,id);
+      }
     }
   }
   if (zombie._zombieSunEffect) {
@@ -213,10 +224,10 @@ function cppFlingZombieByBoulder(self, board, zombie, props, vp) {
 // ZombieGargantuar::vfunc_96 (0xb53ef0) also lets a shrunk gargantuar go; ZombieGeneralBase (0xbffad8) and
 // ZombieZombossMech (0xc079d8) return 0.
 function cppZombieCanBeFlickedOff(z, board) {
+  if (typeof z.canBeFlickedOff==="function") return Boolean(z.canBeFlickedOff(board));
   if (z.hypnotized || z.isAlliedZomboid) return false;
-  const zm = getZombieMeta(board, z);
-  if (!(zm && zm.props && zm.props.CanBeFlickedOff === false)) return true;
-  return typeof z.isHeavyGargantuar === "function" && Boolean(z.isHeavyGargantuar(board));
+  const zm=getZombieMeta(board,z);
+  return zm?.props?.CanBeFlickedOff!==false;
 }
 
 // libSnowie sub_827d0 @ 0x827d0 (inline hook replacing sub_1274888 @ 0x1274888):
@@ -238,9 +249,11 @@ function cppCanPlantBeDamagedSnowie827d0(plant, board) {
 
 // sub_13388a8 (0x13388a8) -> sub_9e84dc (0x9e84dc) + sub_1279f70 (0x1279f70) + libSnowie sub_827d0 (0x827d0)
 function cppCanBoulderFlingPlantGroup(plant, board) {
-  if (!plant || plant.isPad || plant.instantFuse > 0 || !board || typeof board._h4_pushPlantStack !== "function") return false;
-  if (plant._boulderBouncing) return false;
-  return cppCanPlantBeDamagedSnowie827d0(plant, board);
+  if (!plant || !board || typeof board._h4_pushPlantStack !== "function") return false;
+  const members=plant.livePlants?.() ?? [plant];
+  // sub_13388a8 walks every weak member, any rejection aborts.
+  return members.length>0 && members.every(p=>!p.isPad && !(p.instantFuse>0) && !p._boulderBouncing &&
+    cppCanPlantBeDamagedSnowie827d0(p,board));
 }
 
 // sub_9e8f44 (0x9e8f44) -> sub_9e92f0 (0x9e92f0) -> sub_9e8cd8 / sub_9e9c28 / sub_9e8e04 / sub_9e8528 / sub_1271b1c (0x1271b1c):
@@ -248,11 +261,12 @@ function cppCanBoulderFlingPlantGroup(plant, board) {
 // column along pushDir (or off-lawn removal when no open cell exists).
 function cppFlingPlantByBoulder(self, board, plant, props, vp) {
   const bBox = cppGetBoulderCollisionBox600p(self, props, vp);
-  const pBox = cppGetTargetCollisionBox600p(plant, board, vp);
+  const members=plant.livePlants?.();
+  const pBox=cppGetTargetCollisionBox600p(members?.[members.length-1] ?? plant,board,vp);
   // 0x1235fb8: +1 (right) when the plant's centre is right of the boulder's, else -1 (0x2513098 / 0x2513094)
   const pushDir = pBox.mX + pBox.mWidth * 0.5 > bBox.mX + bBox.mWidth * 0.5 ? 1 : -1;
   // sub_9e8f44: the whole stack hops to the next free cell that way, or flies off the lawn (the Punk's push)
-  board._h4_pushPlantStack(plant, pushDir, null);
+  board._h4_pushPlantStack(plant.outermostPlant?.() ?? plant, pushDir, null);
   return 1;
 }
 
@@ -302,6 +316,12 @@ export class BoulderProjectile extends Projectile {
     if (rollingState < 1) {
       return 0;
     }
+    // sub_628734 @ 628734: actual target row anchor from floor((y-160)/76),
+    // plus virtual GridExtents.mY. It does not compare visual lane centers.
+    const targetRow=typeof targetEntity?.visualRow==="number" ? Math.floor(targetEntity.visualRow+62/76) : Number(targetEntity?.row);
+    const extent=Number(targetEntity?.getGridExtents?.()?.mY ?? targetEntity?.gridExtents?.mY ?? targetEntity?.gridHeight ?? 1);
+    const shotRow=Number(this.row ?? 0);
+    if (!Number.isFinite(targetRow) || targetRow<shotRow || targetRow+1-Math.max(1,extent)>shotRow) return 0;
     if (!cppCanBoulderCollideTarget(this, targetEntity)) {
       return 0;
     }
@@ -327,12 +347,24 @@ export class BoulderProjectile extends Projectile {
         cppFlingPlantByBoulder(this, b, targetEntity, props, vp);
       } else if (!isMech) {
         // 0x1236038: non-Zomboss fallback direct damage / squish
-        const dmg = Math.max(1, Number(this.dmg ?? props.BaseDamage ?? 99999));
-        if (isZombie && b && typeof b._damageZombie === "function") {
-          const flags = Array.isArray(props.DamageFlags) && props.DamageFlags.length ? props.DamageFlags : ["rolling", "bypass_shield"];
-          b._damageZombie(targetEntity, dmg, true, [], false, { damageFlags: flags });
-        } else if (isPlant && b && typeof b._squishPlant === "function") {
-          b._squishPlant(targetEntity, null, dmg);
+        // v47 (0x1236044) dispatches ordinary projectile DamageInfo, not
+        // a fabricated squish or forced shield bypass. Source/conditions are
+        // the projectile's current payload.
+        const dmg=Number(this.dmg ?? props.BaseDamage ?? 0);
+        const flags=this.damageFlags ?? props.DamageFlags ?? [];
+        const opts={damageFlags:flags,attacker:this.ownerPlant??this.instigator??null,sourceTags:this.sourceTags,
+          resistancePiercing:this.resistancePiercing,condSpecs:this.condSpecs};
+        if (isZombie && b && typeof b._damageZombie==="function") {
+          b._damageZombie(targetEntity,dmg,Boolean(parseDamageFlags(flags)&4),this.conds||[],false,opts);
+        } else if (isPlant) {
+          // Nonbite receiver, preserving plant armour without firing bite
+          // callbacks or treating this as a garg crush.
+          const plant=targetEntity.outermostPlant?.() ?? targetEntity;
+          const info=new DamageInfo({amount:dmg,flags,attacker:opts.attacker,sourceTags:opts.sourceTags,
+            resistancePiercing:opts.resistancePiercing,conditions:this.condSpecs});
+          applyPlantDamageInfo(b,targetEntity.outermostPlant ? targetEntity : plant,info);
+        } else if (b?.gridItems?.includes(targetEntity)) {
+          damageGridItem(b,targetEntity,dmg,{flags,source:opts.attacker,conditions:this.condSpecs});
         }
       }
     }
@@ -342,7 +374,7 @@ export class BoulderProjectile extends Projectile {
     if (typeof this.onGroundOrTargetImpact === "function") {
       this.onGroundOrTargetImpact(b, targetEntity);
     }
-    return 1;
+    return Number(props.DiesOnImpact ?? this.diesOnImpact ?? true) ? 1 : 0;
   }
 
   // BoulderProjectile::vfunc_36 @ 0x12361c8
@@ -354,13 +386,13 @@ export class BoulderProjectile extends Projectile {
     const props = cppResolveBoulderProps(this);
     const vp = cppGetViewportMetrics(b);
 
-    const bounceThreshold = Math.max(0.0, Number(props.BounceThreshold ?? 0.0));
-    const bounceElasticity = Math.max(0.0, Number(props.BounceElasticity ?? 0.0));
+    const bounceThreshold = Math.max(0.0, Number(props.BounceThreshold ?? .005));
+    const bounceElasticity = Math.max(0.0, Number(props.BounceElasticity ?? .3));
     const rv = props.RollingVelocity || { x: 0, y: 0, z: 0 };
 
     let vzBu = typeof this.vz === "number" ? (this.vz / vp.bpxY) : 0.0;
     if (Math.abs(vzBu) <= bounceThreshold) {
-      this.az = 0;
+      this.ax = this.ay = this.az = 0; // 1236284-88 clears all three acceleration components
       vzBu = 0.0;
     }
 
@@ -375,13 +407,9 @@ export class BoulderProjectile extends Projectile {
       const rvxPx = Number(rv.x || 0) * vp.bpxX;
       const rvyPx = Number(rv.y || 0) * vp.bpxY;
       const rvzBu = Number(rv.z || 0);
-      // Avoid double-adding RollingVelocity if BoardUpdate kinematics already seeded vx/vy on the same touchdown tick
-      if (Math.abs(Number(this.vx || 0)) < 1e-3 && rvxPx !== 0) {
-        this.vx = rvxPx;
-      }
-      if (Math.abs(Number(this.vy || 0)) < 1e-3 && rvyPx !== 0) {
-        this.vy = rvyPx;
-      }
+      // 12362fc adds the rolling vector to the existing velocity once.
+      this.vx = Number(this.vx || 0) + rvxPx;
+      this.vy = Number(this.vy || 0) + rvyPx;
       vzBu += rvzBu;
       this.multiRowDiag = Math.abs(Number(this.vy || 0)) > 1;
       this.pierce = props.DiesOnImpact === false || this.diesOnImpact === false || Boolean(this.pierce);
@@ -390,7 +418,7 @@ export class BoulderProjectile extends Projectile {
     this.vz = -(vzBu * bounceElasticity) * vp.bpxY;
     // Projectile::vfunc_36 (0xc9fd7c): play ImpactSoundEvent if configured and return diesOnImpact flag
     cppPlayBoulderImpactSound(this, b, props, vp);
-    return (props.DiesOnImpact === true) ? 1 : 0;
+    return Number(props.DiesOnImpact ?? this.diesOnImpact ?? true) ? 1 : 0;
   }
 
   // BoulderProjectile::vfunc_39 @ 0x1235c8c

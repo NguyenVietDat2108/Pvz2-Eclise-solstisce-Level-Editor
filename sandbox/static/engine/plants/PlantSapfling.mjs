@@ -6,7 +6,8 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { gridGroundEffectAllowed } from "../board/BoardTerrain.mjs";
-import { gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { gridToBoardY, plantDrawBoardY } from "../core/BoardCoordinates.mjs";
+import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
 
 function cppResolvePlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -53,15 +54,21 @@ function cppIsPlantFoodActive(self) {
   return Boolean(p && Number(p.pfTimer || 0) > 0);
 }
 
-function cppLaunchSapflingPinecone(board, p, spec, sx, sy, startZPx, launchProps, targetObj, targetBoardX, targetBoardY, isPfShot) {
+function cppLaunchSapflingPinecone(board, p, spec, sx, sy, startZPx, launchProps, targetObj, targetBoardX, targetBoardY, isPfShot, targetBoardZ=0) {
   // sub_ee52dc (0xee52dc) & 0xee4f6c: spawns SapflingProjectile via sub_1276144 (0x1276144), computes lobbed arc
   // via sub_ca2ae4 (0xca2ae4), and writes target coordinates (+0x174..+0x17c) onto SapflingProjectile.
+  const {lawnX,lawnY,cellW,cellH,boardToPx,bpxY}=cppGetLayoutMetrics();
+  const sourceRow=p.cartRef?.rowPos ?? p.row;
+  const startBoardX=board._screenToBoardX(sx), startBoardY=plantDrawBoardY(sourceRow), startBoardZ=startZPx/bpxY;
+  const groundY=lawnY+(startBoardY-160)*bpxY;
   const shotSpec = Object.assign({}, spec || {}, {
     className: "SapflingProjectile",
     projectileClass: "SapflingProjectile",
     _zHeight: startZPx,
     _launchProps: launchProps,
     _isPfShot: Boolean(isPfShot),
+    _forceLob:true,
+    _groundY:groundY,
   });
   const dstRow = targetObj && typeof targetObj.row === "number" ? targetObj.row : p.row;
   const pr = board._makeProjectileFromPlant(p, sx, sy, dstRow, 300, 0, 1.0, shotSpec, targetObj);
@@ -69,7 +76,21 @@ function cppLaunchSapflingPinecone(board, p, spec, sx, sy, startZPx, launchProps
   pr.projectileClass = "SapflingProjectile";
   pr.sapTargetBoardX = targetBoardX;
   pr.sapTargetBoardY = targetBoardY;
-  pr.sapTargetBoardZ = 0.0;
+  pr.sapTargetBoardZ = targetBoardZ;
+  // Native sub_ca2ae4 @ ca2c90..ca2d28 samples launch height and time
+  // independently. It uses min(H-startZ,H-targetZ), with the native
+  // denominator T/2 - T*T/8 (not the generic sandbox apex heuristic).
+  const vary=(base,variance)=>{const span=base*variance;return base+Math.min(0,span)+Math.abs(span)*Math.random();};
+  const height=vary(launchProps.lobHeight,launchProps.lobHeightVar);
+  const time=vary(launchProps.timeOfFlight,launchProps.timeOfFlightVar);
+  const ax=-(Math.min(height-startBoardZ,height-targetBoardZ))/(time*0.5-time*time*0.125);
+  const vx=(targetBoardX-startBoardX)/time,vy=(targetBoardY-startBoardY)/time;
+  const vz=(targetBoardZ-startBoardZ)/time-0.5*time*ax;
+  Object.assign(pr,{_true3DLob:true,boardX:startBoardX,boardY:startBoardY,boardZ:startBoardZ,
+    vxBoard:vx,vyBoard:vy,vzBoard:vz,azBoard:ax,flightTime:time,
+    vx:vx*boardToPx,vy:vy*bpxY,dzDt:vz*bpxY,groundY,y:groundY,startY:groundY,
+    lobEndX:lawnX+(targetBoardX-200)*boardToPx,lobEndY:lawnY+(targetBoardY-160)*bpxY,
+    lobTargetZ:null});
   if (isPfShot) {
     pr.isPfShot = true;
     pr.sapItemName = pr.sapItemName || "plantfoodsap";
@@ -148,14 +169,14 @@ export class PlantSapfling extends PlantFramework {
         if (!this.canTriggerAbilityNow(z, b, props)) continue;
         const x=b._screenToBoardX(z.x), y=gridToBoardY(typeof z.visualRow === "number" ? z.visualRow : z.row);
         const c=Math.floor((x-200)/64), r=Math.floor((y-160)/76);
-        if (cellMap.has(`${c},${r}`)) zCands.push({z,c,r,x,y});
+        if (cellMap.has(`${c},${r}`)) zCands.push({z,c,r,x,y,height:Number(z.zHeightBoard||0)});
       }
     }
     cppShuffleArrayInPlace(zCands);
 
     let fired = 0;
     for (let i = 0; i < zCands.length && fired < totalCount; i++) {
-      const {z,c,r,x,y}=zCands[i];
+      const {z,c,r,x,y,height}=zCands[i];
       const key = `${c},${r}`;
       if (!cellMap.has(key)) continue;
       cellMap.delete(key);
@@ -171,7 +192,7 @@ export class PlantSapfling extends PlantFramework {
         speed: 0,
         eating: true,
       };
-      cppLaunchSapflingPinecone(b, p, pfSpec, sx, footY, startZPx, pfLaunchProps, tgt, targetBoardX, targetBoardY, true);
+      cppLaunchSapflingPinecone(b, p, pfSpec, sx, footY, startZPx, pfLaunchProps, tgt, targetBoardX, targetBoardY, true,height);
       fired += 1;
     }
 
@@ -197,6 +218,26 @@ export class PlantSapfling extends PlantFramework {
     }
 
     return fired;
+  }
+
+  // Native v112 (7c80f0) = score 1, flags 1; base v21/v23
+  // (7c8100/7c8268) queries the action rectangle and chooses greatest
+  // negative collision-left score (first equal stays). No sap-grid ranking.
+  cppPickSapTarget(board,props=null,footX=null) {
+    const p=cppResolvePlant(this), b=board || p?.m_board;
+    if(!p||!b)return null;
+    const px=b._screenToBoardX(footX??p.worldX??(cppGetLayoutMetrics().lawnX+(p.col+0.5)*cppGetLayoutMetrics().cellW));
+    const py=plantDrawBoardY(p.cartRef?.rowPos??p.row);
+    const rect={mX:Math.trunc(px),mY:Math.trunc(py-64),mWidth:800,mHeight:64};
+    let best=null,left=Infinity;
+    for(const z of b.zombies||[]) {
+      if(z.row!==p.row || !this.canTriggerAbilityNow(z,b,props) || !b._h2_isZombieAllowedForPlant(z,p))continue;
+      if(b._screenToBoardX(z.x)>plantTargetingXThreshold(b))continue;
+      const hit=b._getZombieCollisionRectBoard(z);
+      if(!b._rectsOverlapStrictBoard(rect,hit)||hit.mX>=left)continue;
+      best=z;left=hit.mX;
+    }
+    return best;
   }
 
   // PlantSapfling::vfunc_18 @ 0xee4f6c
@@ -228,27 +269,7 @@ export class PlantSapfling extends PlantFramework {
     const footY = (ctx && typeof ctx.footY === "number")
       ? ctx.footY
       : (lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0));
-    const minAimX = footX - 36.0;
-
-    const gridIdx = (ctx && ctx.gridIdx) || (typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null);
-    const sapCands = (b.zombies || [])
-      .filter((z) => {
-        if (!this.canTriggerAbilityNow(z, b, props)) return false;
-        return z.row === p.row && z.x > minAimX && z.x <= lawnX + 8.95 * cellW;
-      })
-      .sort((a, z2) => a.x - z2.x);
-
-    const unsappedCand = sapCands.find((z) => {
-      const zc = Math.max(0, Math.min(cols - 1, Math.floor((z.x - lawnX) / cellW)));
-      return !(b.gridItems || []).some((g) => {
-        if (!g || g.col !== zc || g.row !== p.row) return false;
-        const gm = gridIdx && gridIdx.byId && gridIdx.byId.get(String(g.id || "").toLowerCase());
-        const idLow = String(g.id || "").toLowerCase();
-        return Boolean((gm && gm.isSap) || idLow === "sap" || idLow === "plantfoodsap");
-      });
-    });
-    const targetZ = unsappedCand || sapCands[0] || null;
-    if (!targetZ) return 0;
+    const targetZ=this.cppPickSapTarget(b,props,footX);
 
     const normLpRaw = props.NormalLaunchProps || {};
     const normTof = Number(normLpRaw.TimeOfFlight ?? 1.2);
@@ -272,17 +293,23 @@ export class PlantSapfling extends PlantFramework {
 
     // PLANTPROPERTIES.json SapflingDefault AmountToAimLeftOfZombie (0.33) -> -0.33 * 64.0 = -21.12 BU
     const plantBoardX = 200.0 + ((footX - lawnX) / cellW) * 64.0;
-    const leadSpeedPx = typeof b._estimateZombieLeadSpeedPx === "function" ? b._estimateZombieLeadSpeedPx(targetZ) : 0.0;
-    const leadDir = (targetZ.hypnotized || targetZ.walkingRight) ? 1.0 : -1.0;
-    const predictedBoardX = 200.0 + (((targetZ.x + leadDir * leadSpeedPx * normTof) - lawnX) / cellW) * 64.0;
     const aimLeftBu = Number(props.AmountToAimLeftOfZombie ?? 0.33) * 64.0;
-    let targetBoardX = predictedBoardX - aimLeftBu;
-    if (targetBoardX < plantBoardX) {
-      targetBoardX = plantBoardX + 32.0;
+    // If the target disappeared since triggering, ee5088 uses the raw
+    // 600 BU fallback (not no-shot). Otherwise zombie v90 c4d6e0 computes
+    // predicted rect center X, actual Y, and rect-relative Z.
+    let targetBoardX=plantBoardX+600,targetBoardY=plantDrawBoardY(effRow),targetBoardZ=0;
+    if(targetZ) {
+      const rect=b._getZombieCollisionRectBoard(targetZ);
+      const ahead=targetZ.getPointAhead?.(normTof);
+      const deltaX=Number.isFinite(ahead?.x)&&Number.isFinite(targetZ.boardX)?ahead.x-targetZ.boardX:0;
+      const deltaY=Number.isFinite(ahead?.y)&&Number.isFinite(targetZ.boardY)?ahead.y-targetZ.boardY:0;
+      targetBoardX=Math.trunc(rect.mX+deltaX)+Math.trunc(rect.mWidth/2)-aimLeftBu;
+      if(targetBoardX<plantBoardX)targetBoardX=plantBoardX+32;
+      targetBoardY=gridToBoardY(targetZ.visualRow??targetZ.row);
+      const third=Math.fround(0.33333298563957214);
+      targetBoardZ=targetBoardY-(Math.trunc(rect.mY+deltaY)+rect.mHeight*third);
     }
-    const targetBoardY = 160.0 + p.row * 76.0 + 62.0;
-
-    return cppLaunchSapflingPinecone(b, p, spec, sx, sy, startZPx, normLaunchProps, targetZ, targetBoardX, targetBoardY, false);
+    return cppLaunchSapflingPinecone(b,p,spec,sx,sy,startZPx,normLaunchProps,targetZ,targetBoardX,targetBoardY,false,targetBoardZ);
   }
 
   // PlantSapfling::vfunc_24 @ 0x101c0d4

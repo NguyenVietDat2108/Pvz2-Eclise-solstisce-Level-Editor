@@ -1,4 +1,6 @@
 /* APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs) */
+import { HelpdeskLaptopProjectile } from "./HelpdeskLaptopProjectile.mjs";
+import { ShockWaveProjectile } from "./ShockWaveProjectile.mjs";
 import { findSquidPlant, wrapPlantWithSquid } from "./SquidProjectile.mjs";
 let _installProjectileRuntime_done = false;
 export function installProjectileRuntime() {
@@ -117,75 +119,20 @@ export function installProjectileRuntime() {
       },
     });
 
-    // HelpdeskLaptopProjectile: 800 AoE laptop explosion on flight completion
+    // Native class callbacks are the only implementation; legacy vtable
+    // names dispatch to them, not an independent AoE/bite approximation.
     Reg.defineVirtualMethods("HelpdeskLaptopProjectile", "Projectile", {
-      vfunc_36_OnFlightComplete(board, prRow) {
-        if (this.age < (this.flightTime || 0.85)) return false;
-        const landCol = clamp(Math.floor((this.x - LAWN_X) / CELL_W), 0, COLS - 1);
-        const expPam = this.impactPam || "POPANIM_EFFECTS_ZOMBIE_CORPORATE_HELPDESK_LAPTOP_EXPLODE";
-        board._getPam("popanim", expPam);
-        if (typeof board._playSfx === "function") board._playSfx("Play_Zomb_ZCorp_HelpDesk_Laptop_Impact");
-        board.splats.push({
-          pam: expPam,
-          clip: this.impactClip || "animation",
-          x: LAWN_X + (landCol + 0.5) * CELL_W,
-          y: LAWN_Y + (prRow + PLANT_CELL_Y) * CELL_H,
-          scale: 1.0,
-          elapsed: 0,
-          dur: 25.0 / 30.0,
-        });
-        const radSpan = Math.max(1, Math.floor(Number(this.splashRadiusCols ?? 2) * 0.5));
-        const expDmg = Math.max(200, Number(this.dmg || 800));
-        for (let pi = board.plants.length - 1; pi >= 0; pi--) {
-          const hp = board.plants[pi];
-          if (!hp || hp.hp <= 0 || hp.invulnerable || hp.isMint || hp.instantFuse > 0) continue;
-          if (Math.abs(hp.row - prRow) <= radSpan && Math.abs(hp.col - landCol) <= radSpan) {
-            board._damagePlantFromEat(null, hp, expDmg);
-          }
-        }
-        return true;
+      vfunc_36_OnFlightComplete(board, prRow, caches) {
+        const box=this.collisionRect??this.collisionRectBoard??this.projFields?.CollisionRect;
+        if(this._true3DLob && box) {
+          if(!(this.vzBoard<0 && this.boardZ<=Number(box.mY??0)+Number(box.mHeight??0)))return false;
+        } else if(this.age<(this.flightTime||.85))return false;
+        return HelpdeskLaptopProjectile.prototype.onFlightComplete.call(this,board,prRow,caches);
       },
     });
-
-    // ShockWaveProjectile::vfunc_35 (0xb31d64): detonate GridItemBombegranateSeeds and smash frontline plant
     Reg.defineVirtualMethods("ShockWaveProjectile", "Projectile", {
-      vfunc_35_OnImpact(board, prRow) {
-        for (let sgi = 0; sgi < board.gridItems.length; sgi++) {
-          const sg = board.gridItems[sgi];
-          if (!sg || sg.row !== prRow || sg.hp <= 0 || sg._seedAttacking) continue;
-          const sgm = board._h4_getGridMeta(sg);
-          if (sgm && sgm.isSeeds && Math.abs((LAWN_X + (sg.col + 0.5) * CELL_W) - this.x) < 30) {
-            sg._seedAttacking = true;
-            sg._seedAttackElapsed = 0;
-          }
-        }
-        const hitSonicP = board.plants
-          .filter((p) => p && p.row === prRow && !p.isPad && p.hp > 0 && p.instantFuse <= 0 && !p.invulnerable && !p.isMint && Math.abs((LAWN_X + (p.col + 0.5) * CELL_W) - this.x) < 30)
-          .sort((a, b) => b.col - a.col)[0];
-        if (hitSonicP) {
-          const hx = LAWN_X + (hitSonicP.col + 0.5) * CELL_W;
-          const hy = LAWN_Y + (prRow + 62.0 / 76.0) * CELL_H;
-          board._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-          board.splats.push({
-            pam: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT",
-            clip: "animation",
-            pamAnchor: [195.0, 195.0],
-            pamAnchorInPamUnits: true,
-            x: hx,
-            y: hy,
-            scale: (CELL_H / 152.0) / 0.78,
-            elapsed: 0,
-            dur: 18.0 / 30.0,
-          });
-          const spm = board._h4_getPlantMeta(hitSonicP);
-          const spFw = (spm && spm.frameworkChain) || [];
-          const spProps = board._h4_getPlantTierProps(hitSonicP);
-          const hasCap = Number(hitSonicP.maxInstantCrushDamage || hitSonicP.plantSmashDamage || spProps.SmashDamage || 0) > 0 || board._h4_hasExact(spFw, "PlantSpikerock") || board._h4_hasExact(spFw, "PlantEscapeRoot");
-          if (hasCap) board._squishPlant(hitSonicP, this.ownerZombie || null, Number(this.dmg || 999999));
-          else board._damagePlantFromEat(this.ownerZombie || null, hitSonicP, Number(this.dmg || 999999));
-          return true;
-        }
-        return false;
+      vfunc_35_OnImpact(board,prRow,caches) {
+        return ShockWaveProjectile.prototype.onTargetImpact.call(this,board,prRow,caches);
       },
     });
 

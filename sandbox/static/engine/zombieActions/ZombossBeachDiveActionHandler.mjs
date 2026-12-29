@@ -7,6 +7,25 @@
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { ZombossBeachDiveActionDefinition } from "./ZombossBeachDiveActionDefinition.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { canZombieUseLane } from "../board/SpawnLanes.mjs";
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
+import { currentNativeZombossStage,nativeZombossFootprintPlants } from "./ZombossJumpMotion.mjs";
+
+export function pickNativeBeachDiveTarget(board,z,def,rng=Math.random) {
+  const pt=zombieGroundPoint(board,z);
+  const col=Math.floor((pt.x-200)/64),row=Math.floor((pt.y-160)/76);
+  const stage=currentNativeZombossStage(z);
+  // 0xad6478 calls 0xad6908(z,1,0): row-1,row+1 only. The
+  // helper 0xb5c9e0 additionally checks lane eligibility and stage bounds.
+  let cells=[{col,row:row-1},{col,row:row+1}].filter(c=>
+    c.col>=Number(stage.MinColumn??6) && c.col<=Number(stage.MaxColumn??7) &&
+    c.col<(board.COLS??globalThis.PvZ2ApkShared.COLS) && canZombieUseLane(board,c.row,z.id));
+  if(rng()<Number(readActionField(def,"PreferSquashChance",1))) {
+    const occupied=cells.filter(c=>nativeZombossFootprintPlants(board,z,c).length);
+    if(occupied.length) cells=occupied;
+  }
+  return cells.length?cells[Math.floor(rng()*cells.length)]:null;
+}
 
 function readActionField(defObj, name, fallback = undefined) {
   if (defObj && typeof defObj.getField === "function") {
@@ -41,63 +60,62 @@ export class ZombossBeachDiveActionHandler extends ZombieActionHandler {
     this.m_done = false;
   }
 
-  // ZombossBeachDiveActionHandler::vfunc_16 @ 0xad73d0
-  startAction(board, zombie, actionState) {
-    const def = (actionState && actionState.def) || this.m_definition || this;
-    const z = zombie || this.m_zombie || null;
-    this.m_done = false;
-    this.m_submerged = true;
-    this.m_emerging = false;
-    this.m_submergedDuration = Math.max(0.1, Number(readActionField(def, "SubmergedDuration", this.m_submergedDuration || 1.0)));
-    this.m_preferSquashChance = Number(readActionField(def, "PreferSquashChance", this.m_preferSquashChance ?? 1));
-    // vfunc_16 @ 0xad73d0 sets emergeTime (+0x30) = FLT_MAX (0x7f7fffff) until onSubmergeAnimDone fires
-    this.m_emergeTime = Number.MAX_VALUE;
-    const rows = (board && Number(board.rows)) || 5;
-    // ZombossBeachDive selects a target row/col (prefers squash when chance roll succeeds)
-    const preferSquash = Math.random() < this.m_preferSquashChance; // ZOMBIEACTIONS.json PreferSquashChance
-    let targetRow = Math.floor(Math.random() * rows);
-    if (preferSquash && board && Array.isArray(board.plants) && board.plants.length > 0) {
-      const p = board.plants[Math.floor(Math.random() * board.plants.length)];
-      if (p && Number.isFinite(Number(p.row))) targetRow = Number(p.row);
-    }
-    this.m_targetRow = targetRow;
-    if (z) {
-      z._beachDiveAnimEvent = "onSubmergeAnimDone";
-      z._beachDiveSubmerged = true;
-    }
+  // v16 @0xad73d0: no deadline until onSubmergeAnimDone (0xad7720).
+  startAction(board,zombie,actionState) {
+    const z=zombie || this.cppZombie();
+    const b=board?.zombies?board:z?.m_board;
+    if(!b || !z) return false;
+    this.m_zombie=z;this.board=b;this.m_done=false;
+    const def=this.m_definition || actionState?.def;
+    const target=actionState?.targetCell ?? pickNativeBeachDiveTarget(b,z,def);
+    if(!target) {this.cppFinish();return false;}
+    this.m_targetCol=target.col;this.m_targetRow=target.row;
+    this.m_submergedDuration=Number(readActionField(def,"SubmergedDuration",1));
+    this.m_emergeTime=Number.MAX_VALUE;
+    this.phase="load";
+    this.updateAction(0);
     return true;
   }
 
-  // ZombossBeachDiveActionHandler::vfunc_17 @ 0xad7758
-  updateAction(board, zombie, dt, actionState) {
-    const z = zombie || this.m_zombie || null;
-    const stepDt = Number.isFinite(Number(dt)) ? Math.max(0, Number(dt)) : 0;
-    const now = Number((z && z.time) || (board && board.time) || 0);
-    // vfunc_17 @ 0xad7758 checks zombie->m_animTime (+0x508) >= this->m_emergeTime (+0x30)
-    if (this.m_submerged && !this.m_emerging) {
-      if (this.m_emergeTime === Number.MAX_VALUE) {
-        this.m_emergeTime = now + this.m_submergedDuration;
-      }
-      if (now + stepDt >= this.m_emergeTime) {
-        this.m_emergeTime = Number.MAX_VALUE; // 0x7f7fffff
-        this.m_submerged = false;
-        this.m_emerging = true;
-        if (z) {
-          // Grid position formula from 0xad7758: x = (col << 6) + 232, y = (row * 76) + 222
-          z.row = this.m_targetRow;
-          z.visualRow = this.m_targetRow;
-          z._beachDiveTargetX = (this.m_targetCol * 64) + 232;
-          z._beachDiveTargetY = (this.m_targetRow * 76) + 222;
-          z._beachDiveSubmerged = false;
-          z._beachDiveAnimEvent = "onEmergeAnimDone";
-        }
-        this.m_done = true;
-        this.cppFinish();
-        return true;
-      }
-    }
-    return false;
+  onActionAnimEvent(ev) {
+    // Main Beach PAM: submerged at frame23, emerged at frame5.
+    if(ev==="submerged") this.m_zombie.cppSetSubmergedState?.(true);
+    if(ev==="emerged") this.m_zombie.cppSetSubmergedState?.(false);
   }
+
+  // 0xad7758: after the deadline, move to the stored grid center, play
+  // emerge, query/crush footprint; only the emerge callback finishes.
+  updateAction() {
+    if(this.m_done) return;
+    const z=this.m_zombie,b=this.board;
+    if(this.phase==="load") {
+      const pam=z.cppPam?.(),api=globalThis.SolsticeAnimRig;
+      if(!api?.hasClip?.(pam,"submerge") || !api.hasClip(pam,"emerge")) return;
+      this.phase="submerge";
+      b._w5c_startSnowiePamPlayback(z,"submerge",false,()=>{
+        this.phase="waiting";
+        this.m_emergeTime=Number(b.time)+this.m_submergedDuration;
+      },this);
+      return;
+    }
+    if(this.phase!=="waiting" || Number(b.time)<this.m_emergeTime) return;
+    this.phase="emerge";this.m_emergeTime=Number.MAX_VALUE;
+    z.boardX=232+this.m_targetCol*64;
+    z.boardY=222+this.m_targetRow*76;
+    z.boardZ=z.zHeightBoard=z.f32_20=0;
+    z.x=b._boardToScreenX(z.boardX);
+    z.row=z.visualRow=this.m_targetRow;
+    z.m_gridCol=this.m_targetCol;
+    b._w5c_startSnowiePamPlayback(z,"emerge",false,()=>this.cppFinish(),this);
+    // 0xad7b24 -> 0x12796dc calls the plant framework crush virtual.
+    // No invented fixed damage; the existing crush route owns per-plant caps.
+    for(const plant of nativeZombossFootprintPlants(b,z)) b._squishPlant?.(plant,z,Infinity);
+  }
+
+  endAction() {
+    if(this.m_zombie?._snowiePamPlayback?.actionHandler===this) this.m_zombie.cppStopAnim?.();
+  }
+
 }
 
 if (typeof globalThis !== "undefined") {

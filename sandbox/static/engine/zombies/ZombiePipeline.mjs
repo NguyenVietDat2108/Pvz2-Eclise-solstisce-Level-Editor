@@ -4,6 +4,7 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
+import { nativeSliderTargets } from "../gridItems/GridTriggerTileRuntime.mjs";
 import { findPotionInReach } from "../gridItems/GridItemZombiePotion.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ZOMBIE_DEATH_FX_BY_CLASS } from "./ZombieDeathFx.mjs";
@@ -4227,18 +4228,17 @@ export function stepZombies(sim, dt, ch, caches) {
       if (z.stormOutroTimer <= 0) z.stormKind = null;
     }
 
-    // GridItemSliderTile lane deflection (read Direction from OBB GridItemSliderTileProps)
-    // GridItemSliderTile::vfunc_70 (0x10b2d50) & ZombieChicken::vfunc_84 (0xae806c): ZombieWeasel AffectedBySliders = false exempts from slider deflection
-    if (!sim._isZombieOffGround(z) && !(hasExact(zChain, "ZombieWeasel") && (typeof z.getCritterReleaseFlag !== "function" || !z.getCritterReleaseFlag(sim))) && z.slideCooldown <= 0 && zCol >= 0 && zCol < COLS) {
-      const slider = sim.gridItems.find((g) => {
-        if (g.col !== zCol || g.row !== z.row) return false;
-        const gm = getGridMeta(sim, g);
-        return Boolean(gm && gm.isSlider);
-      });
-      // GridItemSliderTileProps TriggerRect {mX: -15, mWidth: 30} -> ±24px around tile center triggers briskly on contact
-      if (slider && Math.abs(z.x - (LAWN_X + (zCol + 0.5) * CELL_W)) <= 24) {
+    // Slider vfunc70 @ 0x10b2d50: native rectangle, row footprint,
+    // integer entity point, vfunc84 and slot72 state/flight filters.
+    if ((z.slideCooldown || 0) <= 0) {
+      for (const slider of sim.gridItems) {
         const sm = getGridMeta(sim, slider);
-        sim._slideZombieOnSliderTile(z, slider, (sm && sm.props) || {});
+        if (!sm?.isSlider || slider._dying) continue;
+        const props = slider.props || sm.props || {};
+        if (nativeSliderTargets(sim, slider, props, [z]).length) {
+          sim._slideZombieOnSliderTile(z, slider, props);
+          if ((z.slideCooldown || 0) > 0) break;
+        }
       }
     }
 

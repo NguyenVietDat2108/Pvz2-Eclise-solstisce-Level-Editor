@@ -36,12 +36,17 @@ export function recordLostPlant(sim, p) {
   const lost = sim.deadPlantGraveyard;
   if (!Array.isArray(lost)) return;
   const ownAt = lost.findIndex((rec) => at(rec, p.col, p.row) && rec.id === p.id);
+  const nativeFlags=p._nativePlantRemoval?.flags;
+  // sub_127c344 loads Plant+0xb4, the fifth byte of the 64-bit
+  // death flags at +0xb0. Its 0xe8 mask is bits 35/37/38/39.
+  // sub_e42c24 simply ignores such deaths (no revival record).
+  if(typeof nativeFlags==="number" && (Math.floor(nativeFlags/2**32)&0xe8))return;
   if (p._diesForGood) {
     if (ownAt !== -1) lost.splice(ownAt, 1);
     return;
   }
   // a hit that kills records the plant itself, so a used-up kind without a record used itself up
-  if (ownAt === -1 && USED_UP.has(frameworkOf(p))) return;
+  if (nativeFlags===undefined && ownAt === -1 && USED_UP.has(frameworkOf(p))) return;
   if (!canComeBack(sim, p)) return;
   for (let i = lost.length - 1; i >= 0; i--) if (at(lost[i], p.col, p.row)) lost.splice(i, 1);
   lost.push({ col: p.col, row: p.row, id: p.id, tier: p.tier || 1 });

@@ -7,6 +7,8 @@
  * Inherited libSnowie Override Note: Projectile::vfunc_52 @ 0xca160c -> libSnowie sub_97930
  */
 import { installCppCores } from "../core/CppCores.mjs";
+import { PlantGroup, applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
+import { DamageInfo } from "../core/CombatTypes.mjs";
 import { Projectile } from "./Projectile.mjs";
 
 function clampGridIndex(v, lo, hi) {
@@ -24,33 +26,15 @@ function resolveHelpdeskLandingCell(proj, board, prRow) {
   const cols = Math.max(1, Number((board && board.COLS) ?? shared.COLS ?? 9));
   const rows = Math.max(1, Number((board && board.ROWS) ?? shared.ROWS ?? 5));
 
-  let rawCol = 0;
-  if (typeof proj.lobEndX === "number" && Number.isFinite(proj.lobEndX)) {
-    rawCol = Math.floor((proj.lobEndX - lawnX) / cellW);
-  } else if (typeof proj.x === "number" && Number.isFinite(proj.x)) {
-    rawCol = Math.floor((proj.x - lawnX) / cellW);
-  } else {
-    const bx = Number(proj.boardX ?? 232.0);
-    rawCol = Math.floor((bx - 200.0) / 64.0);
-  }
-
-  let rawRow = 0;
-  if (typeof prRow === "number" && Number.isFinite(prRow)) {
-    rawRow = Math.round(prRow);
-  } else if (typeof proj.row === "number" && Number.isFinite(proj.row)) {
-    rawRow = Math.round(proj.row);
-  } else if (typeof proj.lobEndY === "number" && Number.isFinite(proj.lobEndY)) {
-    rawRow = Math.floor((proj.lobEndY - lawnY) / cellH);
-  } else if (typeof proj.y === "number" && Number.isFinite(proj.y)) {
-    rawRow = Math.floor((proj.y - lawnY) / cellH);
-  } else {
-    const by = Number(proj.boardY ?? 212.0);
-    rawRow = Math.floor((by - 160.0) / 76.0);
-  }
-
+  const bx=Number(proj.boardX ?? board?._screenToBoardX?.(proj.x) ?? 200+(Number(proj.x)-lawnX)*64/cellW);
+  const by=Number(proj.boardY ?? board?._screenToBoardY?.(proj.groundY ?? proj.y) ?? 160+(Number(proj.groundY??proj.y)-lawnY)*76/cellH);
+  const rawCol=Math.floor((bx-200)/64),rawRow=Math.floor((by-160)/76);
+  // sub_9b1718 returns (-1,-1) when either cell is outside the lawn,
+  // rather than redirecting an off-board landing to an edge plant.
+  const valid=rawCol>=0&&rawCol<cols&&rawRow>=0&&rawRow<rows;
   return {
-    col: clampGridIndex(rawCol, 0, cols - 1),
-    row: clampGridIndex(rawRow, 0, rows - 1),
+    col: valid?rawCol:-1,
+    row: valid?rawRow:-1,
     lawnX,
     lawnY,
     cellW,
@@ -105,33 +89,14 @@ function runHelpdeskBaseFlightCompleteFx(proj, board, land) {
 // build DamageInfo (PROJECTILETYPES.json HelpdeskLaptop BaseDamage = 1000, DamageFlags = ["lobbed", "catapult"])
 // and apply it to the PlantGroup (entity mask 32) occupying single landing cell (col, row).
 function applyHelpdeskLandingCellDamage(proj, board, col, row) {
-  if (!board || !Array.isArray(board.plants)) return;
-  const raw = (proj && proj.rawProps) || {};
-  // PROJECTILETYPES.json HelpdeskLaptop BaseDamage = 1000
-  const baseDmg = Number(raw.BaseDamage ?? 1000);
-  const cellPlants = [];
-  for (let i = 0; i < board.plants.length; i++) {
-    const p = board.plants[i];
-    if (!p || p.hp <= 0 || p.row !== row || p.col !== col) continue;
-    if (p.invulnerable || p.isMint || (p.instantFuse || 0) > 0) continue;
-    cellPlants.push(p);
-  }
-  if (!cellPlants.length) return;
-
-  // PlantGroup::vfunc_35 (sub_133566c @ 0x133566c, sub_13357a8 @ 0x13357a8 PlantsSortedByLayer):
-  // protective vine/armor layer absorbs first, then primary occupant, then platform pad if exposed alone.
-  cellPlants.sort((a, b) => {
-    const rankA = (a.isVine || a.isArmorPlant) ? 0 : (!a.isPad ? 1 : 2);
-    const rankB = (b.isVine || b.isArmorPlant) ? 0 : (!b.isPad ? 1 : 2);
-    return rankA - rankB;
-  });
-
-  const primaryVictim = cellPlants[0];
-  if (typeof board._damagePlantFromEat === "function") {
-    board._damagePlantFromEat(proj.ownerZombie || proj.ownerEntity || null, primaryVictim, baseDmg);
-  } else {
-    primaryVictim.hp = Math.max(0, Number(primaryVictim.hp || 0) - baseDmg);
-  }
+  if(!board||col<0||row<0)return;
+  const group=PlantGroup.atCell(board,col,row);
+  if(!group)return;
+  const raw=proj.projFields ?? proj.rawProps ?? {};
+  const info=new DamageInfo({amount:Number(proj.dmg??raw.BaseDamage??0),flags:proj.damageFlags??raw.DamageFlags??[],
+    attacker:proj.ownerZombie??proj.ownerEntity??proj.instigator??null,conditions:proj.condSpecs,
+    sourceTags:proj.sourceTags,resistancePiercing:proj.resistancePiercing});
+  applyPlantDamageInfo(board,group,info);
 }
 
 export class HelpdeskLaptopProjectile extends Projectile {
@@ -156,9 +121,6 @@ export class HelpdeskLaptopProjectile extends Projectile {
     // filters for PlantGroup (sub_133566c @ 0x133566c), invokes BoardEntity::applyDamage, and returns 1.
     // Inherited rig setup slot Projectile::vfunc_52 (0xca160c) uses libSnowie sub_97930 on the mod runtime.
     void caches;
-    if (typeof this.age === "number" && this.age < Number(this.flightTime || 0.85)) {
-      return false;
-    }
     const activeBoard = (board && Array.isArray(board.plants)) ? board : (this.m_board || null);
     const land = resolveHelpdeskLandingCell(this, activeBoard, prRow);
     runHelpdeskBaseFlightCompleteFx(this, activeBoard, land);

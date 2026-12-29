@@ -7,7 +7,7 @@
  */
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
-import { pickNativeZombossJumpTarget, nativeZombossJumpFields, createNativeZombossJump, updateNativeZombossJump } from "./ZombossJumpMotion.mjs";
+import { pickNativeZombossJumpTarget, nativeZombossJumpFields, createNativeZombossJump, updateNativeZombossJump, nativeZombossLandingStunGate, startNativeZombossLandingStun } from "./ZombossJumpMotion.mjs";
 import { ZombossJumpActionDefinition } from "./ZombossJumpActionDefinition.mjs";
 
 export class ZombossJumpActionHandler extends ZombieActionHandler {
@@ -75,6 +75,11 @@ export class ZombossJumpActionHandler extends ZombieActionHandler {
       this.m_phase="land";
       this.m_jumpMidAir=false;
       b._w5c_startSnowiePamPlayback(z,this.clips[2],false);
+    }
+    if (phase.landStarted && nativeZombossLandingStunGate(b,z)) {
+      startNativeZombossLandingStun(b,z);
+      this.cppFinish();
+      return;
     }
     if (phase.done) this.cppFinish();
   }

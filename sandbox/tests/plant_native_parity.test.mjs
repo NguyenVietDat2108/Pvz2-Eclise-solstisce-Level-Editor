@@ -32,6 +32,9 @@ const { isGridBackedPlant } = await import("../static/engine/plants/PlantGridBac
 const { throwPlantsOut } = await import("../static/engine/gridItems/PortalSystem.mjs");
 const { planPlantDuplicates } = await import("../static/engine/plants/PlantDuplication.mjs");
 const { SapflingProjectile } = await import("../static/engine/projectiles/SapflingProjectile.mjs");
+const { removePlantDirect }=await import("../static/engine/plants/NativePlantRemoval.mjs");
+const { stepPlantLosses }=await import("../static/engine/levelModules/ChallengeSystem.mjs");
+const { redStingerAttackFallbackEvents }=await import("../static/engine/plants/PlantRedStinger.mjs");
 const { squishPlant } = await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
 
 const rectangularAction = { Type: "projectile", TriggerType: "rect", RectTriggerRange: { mX: 0, mY: -70, mWidth: 10, mHeight: 20 }, InitialMinCooldownTime: 1, CooldownTimeMin: 2, CooldownTimeMax: 3, Damage: 100 };
@@ -50,6 +53,7 @@ const plantRecords = [
   { id:"test_chili_dup",framework:"PlantChilibean",props:{},actions:[] },
   { id:"test_mine_dup",framework:"PlantPotatomine",props:{},actions:[] },
   { id:"test_sapfling",framework:"PlantSapfling",props:{PlantfoodPineconeCount:20,PlantfoodLaunchProps:{LobHeight:500,TimeOfFlight:1.5}},actions:[] },
+  { id:"redstinger",framework:"PlantRedStinger",props:{},actions:[] },
   { id:"test_pumpkin",framework:"PlantPumpkin",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id:"test_murk",framework:"PlantMurkadamia",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]},MurkArmorMax:200,MurkArmorInitial:100,MurkReflectionDamage:0.5},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
@@ -111,6 +115,39 @@ function spawnZombie(board,x,row=2) {
 
 for (const cpp of [false,true]) {
   const mode = cpp ? "cpp" : "default";
+  test(mode+": RedStinger callbacks fire once per actual command and laser open does not damage",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"redstinger",3,2),fw=p.m_framework;
+    const spec={speed:300,baseDamage:10};
+    const prof={locationData:[{RightmostColumn:-1,Hitpoints:300},{RightmostColumn:8,Hitpoints:300}],actions:[{projSpec:spec},{projSpec:spec,Damage:10,CooldownTimeMin:2,CooldownTimeMax:2},{Damage:20}],tierProps:{}};
+    assert.deepEqual(redStingerAttackFallbackEvents(p,"attack2"),[{cmd:"use_attack",timeSec:26/30},{cmd:"use_attack",timeSec:35/30}]);
+    assert.deepEqual(redStingerAttackFallbackEvents({id:"draftodil"},"attack2"),[{cmd:"use_action",timeSec:22/30},{cmd:"use_attack",timeSec:22/30}]);
+    assert.equal(fw.onPlantAnimEvent(b,"use_attack",prof),1);
+    assert.equal(b.projectiles.length,1);
+    assert.equal(p.pendingBurstQueue?.length||0,0);
+    assert.equal(fw.onPlantAnimEvent(b,"use_attack",prof),1);assert.equal(b.projectiles.length,2);
+    const z=spawnZombie(b,440,2);let pulses=0;
+    b._damageZombie=()=>{pulses++;};
+    p.redStingerPfState={elapsed:0,isLaserMode:true,startDur:68/30,fireLaserAt:50/30,loopClipDur:18/30,beamDur:24,endDur:1,pulseDmg:20,beamStarted:false};
+    p.pfTimer=26;
+    b.time=2;fw.updatePlantAbility(b,50/30+.01,null,1,prof);
+    assert.equal(p.redStingerPfState.beamStarted,true);assert.equal(pulses,0);
+    b.time=3;fw.updatePlantAbility(b,18/30,null,1,prof);assert.equal(pulses,1);
+    b.time=4;fw.updatePlantAbility(b,18/30,null,1,prof);assert.equal(pulses,2);
+  });
+  test(mode+": native removal notifies once even for actor spawned and removed between snapshots",()=>{
+    const b=makeBoard(cpp);stepPlantLosses(b);
+    const p=spawnPlant(b,"test_pea",2,2);let hook=0;
+    assert.equal(removePlantDirect(b,p,{flags:0,onDeath:()=>hook++}),true);
+    assert.equal(removePlantDirect(b,p,{onDeath:()=>hook++}),false);
+    assert.equal(p.hp,0);assert.equal(b.plants.includes(p),false);assert.equal(hook,1);
+    assert.equal(b.canPlacePlant(p.id,2,2,1),true);
+    stepPlantLosses(b);assert.equal(b.plantsLostCount,1);
+    const q=spawnPlant(b,"test_pea",2,2);stepPlantLosses(b);
+    removePlantDirect(b,q,{flags:2**35});stepPlantLosses(b);
+    assert.equal(b.plantsLostCount,2);stepPlantLosses(b);assert.equal(b.plantsLostCount,2);
+    const r=spawnPlant(b,"test_pea",2,2);removePlantDirect(b,r,{countLoss:false});stepPlantLosses(b);
+    assert.equal(b.plantsLostCount,2);
+  });
   test(mode+": native Pumpkin shield is separate and initializes empty; PF, bite and smash use correct state",()=>{
     const b=makeBoard(cpp), p=spawnPlant(b,"test_pumpkin",2,2), fw=p.m_framework;
     assert.equal(p.hp,300);
@@ -173,6 +210,30 @@ for (const cpp of [false,true]) {
     SapflingProjectile.prototype.onFlightComplete.call(pr,b,0);
     assert.equal(b.gridItems.length,1);
   });
+  test(mode+": Sapfling normal uses native rect-left rank, native saved 3D target and vanished-target fallback",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_sapfling",2,2),fw=p.m_framework;
+    const z1=spawnZombie(b,400,2),z2=spawnZombie(b,440,2);
+    b.spawnGridItem("test_sap",3,2);
+    assert.equal(fw.cppPickSapTarget(b),z1);
+    const spec={className:"SapflingProjectile",sapItemName:"test_sap",_forceLob:true};
+    const rect=b._getZombieCollisionRectBoard(z1),ahead=z1.getPointAhead?.(1.2);
+    const deltaX=Number.isFinite(ahead?.x)&&Number.isFinite(z1.boardX)?ahead.x-z1.boardX:0;
+    const shot=fw.onPlantDying(b,0,{p,spec});
+    assert.ok(shot);
+    assert.ok(Math.abs(shot.sapTargetBoardX-(Math.trunc(rect.mX+deltaX)+Math.trunc(rect.mWidth/2)-.33*64))<1e-5);
+    assert.ok(shot.sapTargetBoardZ>0);
+    const T=shot.flightTime;
+    assert.ok(Math.abs(shot.boardX+shot.vxBoard*T-shot.sapTargetBoardX)<1e-6);
+    assert.ok(Math.abs(shot.boardY+shot.vyBoard*T-shot.sapTargetBoardY)<1e-6);
+    assert.ok(Math.abs(shot.boardZ+shot.vzBoard*T+.5*shot.azBoard*T*T-shot.sapTargetBoardZ)<1e-6);
+    assert.ok(Math.abs(shot.azBoard+Math.min(500-shot.boardZ,500-shot.sapTargetBoardZ)/(.5*T-.125*T*T))<1e-6);
+    b.zombies.length=0;
+    const dropped=fw.onPlantDying(b,0,{p,spec});
+    assert.ok(dropped);
+    assert.equal(dropped.sapTargetBoardX,232+2*64+600);
+    assert.equal(dropped.sapTargetBoardY,212+2*76);
+    assert.equal(dropped.sapTargetBoardZ,0);
+  });
   test(mode + ": native duplicator chooses first nonempty range per shuffled row, never outside ranges", ()=>{
     const b=makeBoard(cpp), chili=spawnPlant(b,"test_chili_dup",3,2);
     spawnPlant(b,"test_pea",6,2);
@@ -181,15 +242,29 @@ for (const cpp of [false,true]) {
     const original=Math.random;
     try {
       Math.random=()=>0.75;
+      assert.deepEqual(planPlantDuplicates(b,chili,chili.id,5,[{leftColumn:6,rightColumn:6}]).map(c=>c[1]).sort(),[0,1,3,4]);
       const p=chili.m_framework.onPlantAnimEvent("use_action",b,{prof:{duplicatorProps:props}});
       assert.equal(p.openCells.length,5);
       assert.equal(new Set(p.openCells.map(c=>c[1])).size,5);
       for(const [c,r] of p.openCells) assert.equal(c,r===2?1:6);
-      assert.deepEqual(planPlantDuplicates(b,chili,chili.id,5,[{leftColumn:6,rightColumn:6}]).map(c=>c[1]).sort(),[0,1,3,4]);
-      const mine=spawnPlant(b,"test_mine_dup",3,3);
-      const q=mine.m_framework.onPlantAnimEvent("use_action",b,{prof:{duplicatorProps:props}});
+      const beans=chili.m_framework.m_PFSpawnedBeans;
+      assert.equal(beans.length,5);
+      for(const clone of beans) {assert.ok(b.plants.includes(clone));assert.equal(clone.relocating,true);assert.equal(b.canPlacePlant(chili.id,clone.col,clone.row,1),false);}
+      b.plants.splice(b.plants.indexOf(chili),1);
+      for(let i=0;i<30;i++)stepBoard(b,1/60);
+      assert.ok(beans.every(clone=>clone._relocLiftPx>0&&clone.relocating));
+      for(let i=0;i<32;i++)stepBoard(b,1/60);
+      assert.ok(beans.every(clone=>b.plants.includes(clone)&&!clone.relocating&&clone._pfCloneLanded));
+      const b2=makeBoard(cpp), mine=spawnPlant(b2,"test_mine_dup",3,3);
+      spawnPlant(b2,"test_pea",6,2);
+      const q=mine.m_framework.onPlantAnimEvent("use_action",b2,{prof:{duplicatorProps:props}});
       assert.equal(q.openCells.length,5);
       for(const [c,r] of q.openCells) assert.equal(c,r===2?1:6);
+      const mines=mine.m_framework.m_PFSpawnedMines;
+      assert.equal(mines.length,5);
+      assert.ok(mines.every(clone=>clone.relocating&&clone.m_framework.m_state===13));
+      for(let i=0;i<62;i++)stepBoard(b2,1/60);
+      assert.ok(mines.every(clone=>b2.plants.includes(clone)&&!clone.relocating&&clone.armed));
     } finally {Math.random=original;}
   });
   test(mode+": absent PlantAction cooldown fields take native constructor defaults",()=>{

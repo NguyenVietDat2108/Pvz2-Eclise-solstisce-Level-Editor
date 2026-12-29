@@ -179,10 +179,11 @@ for(const cpp of [false,true]){
    const def={InitialVelocity:[{Min:-400,Max:-500},0,0],InitialAcceleration:[0,0,0]};
    b._h3_resolveProjectileDef=a=>{assert.equal(a,"ZombossSpeakerShockWaveDefault");return {getField:k=>def[k]};};
    b._h2_buildProjectileSpec=a=>({projAlias:a,className:"SpeakerProjectile",baseDamage:0,hasExplicitVisual:true,
-     diesOnImpact:false,collisionFlags:["ground","plants","ground_zombies","off_ground_zombies"],collisionRect:{mX:-10,mY:-10,mWidth:20,mHeight:20}});
+     diesOnImpact:false,collisionFlags:["ground","plants","ground_zombies","off_ground_zombies"],collisionRect:{mX:-10,mY:-10,mWidth:20,mHeight:20},nativeInitFields:def});
+   let draws=0;b._nativeRandomUint32=()=>{draws++;return 0x40000000;};
    g.playSpeakerStateAnimation(5,b);
    b._updateGridItems(94/30);assert.equal(b.projectiles.length,0);
-   b._updateGridItems(2/30);assert.equal(b.projectiles.length,1);
+   b._updateGridItems(2/30);assert.equal(b.projectiles.length,1);assert.equal(draws,16);
    const pr=b.projectiles[0],unit=window.PvZ2ApkShared.BOARD_TO_PX;
    assert.equal(pr.projClassName,"SpeakerProjectile");assert.equal(pr.dmg,0);
    assert.equal(pr.m_teamFlags,3);assert.equal(pr.pierce,true);

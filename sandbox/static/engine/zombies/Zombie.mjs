@@ -20,6 +20,7 @@ import {
   gridToBoardX,
   gridToBoardY,
 } from "../core/BoardCoordinates.mjs";
+import { pickNativeRangedPlantTarget } from "../plants/NativePlantTargeting.mjs";
 import { BoardEntity } from "../core/BoardEntity.mjs";
 import {
   ConditionTracker,
@@ -924,41 +925,13 @@ export class Zombie extends BoardEntity {
     return t && t.hp > 0 ? t : null;
   }
 
-  // sub_c41478 @ 0xc41478 (plant target of ranged zombie abilities): the plant in the attack rect when there is one
-  // (vfunc_108 is a PlantGroup); otherwise every targetable plant on the board (Zombie::vfunc_119 @ 0xbfe688 returns an
-  // empty rect -> sub_86e940 whole-board search) that is not in <exclude> and is ahead of the zombie (plant x <= zombie
-  // x) or overlaps its attack rect, sorted by EntityFinder::BoardEntitySorter_Closest_WeightNewRows::vfunc_2 @
-  // 0x871234 from the zombie's grid cell: rows holding no excluded entity first (sub_8710cc), then the smaller row
-  // distance, then the smaller column distance.
-  cppFindPlantTarget(exclude = []) {
-    const eat = this.cppEatTarget();
-    if (eat) return eat;
-    const b = this.m_board;
-    if (!b || !Array.isArray(b.plants)) return null;
-    const lawnX = Number(b.LAWN_X);
-    const cellW = Number(b.CELL_W);
-    const ex = new Set(exclude);
-    const exRows = new Set(exclude.filter(Boolean).map((p) => p.row));
-    const zCol = Math.floor((this.x - lawnX) / cellW);
-    const zRow = Number(this.row);
-    const atk = typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
-    const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (p.col + 0.5) * cellW);
-    const cands = b.plants.filter((p) => {
-      if (!p || !(p.hp > 0) || ex.has(p)) return false;
-      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
-      if (plantX(p) <= this.x) return true;
-      return Boolean(atk && typeof b._getPlantCollisionRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function"
-        && b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p)));
-    });
-    cands.sort((a, c) => {
-      const aNew = !exRows.has(a.row);
-      const cNew = !exRows.has(c.row);
-      if (aNew !== cNew) return aNew ? -1 : 1;
-      const dr = Math.abs(a.row - zRow) - Math.abs(c.row - zRow);
-      if (dr !== 0) return dr;
-      return Math.abs(a.col - zCol) - Math.abs(c.col - zCol);
-    });
-    return cands[0] || null;
+  // 0xc41478 returns an existing v108 PlantGroup immediately. The
+  // free query enumerates one group per cell and honours forcedTarget+1e8;
+  // excluded/history entities weight their rows (0x8710cc/871234), not
+  // individual exclusion. A group ahead passes; behind requires overlap
+  // with group v20 0x13394d0, whose result is the LAST weak member rect.
+  cppFindPlantTarget(history = []) {
+    return pickNativeRangedPlantTarget(this.m_board,this,history);
   }
 
   // ---------------------------------------------------------------------------------------------------------------

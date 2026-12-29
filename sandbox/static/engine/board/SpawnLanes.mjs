@@ -4,6 +4,8 @@
  * lane?), sub_aaf0a8 (0xaaf0a8, weights and pick) and sub_14a3ed8 (0x14a3ed8, random pick that favours the lanes which waited longest).
  */
 import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
+const f=Math.fround;
 
 const WEIGHT_DURING_MOWER_IMMUNITY = 0.01;
 const MIN_SHARE = 1e-6;
@@ -39,22 +41,24 @@ export function canZombieUseLane(board, row, zombieId) {
 }
 
 function laneWeight(board, row, immunity, cooldown) {
-  const since = Number(board.time || 0) - Number((board.mowerStartTimes && board.mowerStartTimes[row]) || 0);
+  const since = f(f(Number(board.time||0))-f(Number(board.mowerStartTimes?.[row]||0)));
   if (since <= 0) return 1.0;
   if (since < immunity) return WEIGHT_DURING_MOWER_IMMUNITY;
   if (since >= cooldown) return 1.0;
-  return since / (cooldown || since);
+  return f(since / (cooldown || since));
 }
 
-function adjustedShare(share, last, secondLast) {
-  if (share < MIN_SHARE) return 0;
-  const expected = 1.0 / share;
-  const factor1 = 1.0 + ((last + 1.0 - expected) / expected) * 2.0;
-  const factor2 = 1.0 + ((secondLast + 1.0 - expected * 2.0) / (expected * 2.0)) * 2.0;
-  return share * Math.min(MAX_FACTOR, Math.max(MIN_FACTOR, factor1 * 0.75 + factor2 * 0.25));
+function adjustedShare(share,last,secondLast) {
+  // 14a3f6c..fa4: f32 reciprocity, independent subtract/add/divide,
+  // paired weights .75/.25 then f32 sum/clamp. No double approximation.
+  if(share<f(MIN_SHARE))return 0;
+  const e=f(1/share),e2=f(e+e);
+  const factor=(last,expected)=>f(f(f(f(f(last+1)-expected)/expected)*2)+1);
+  const combined=f(f(factor(last,e)*.75)+f(factor(secondLast,e2)*.25));
+  return f(share*Math.max(f(MIN_FACTOR),Math.min(MAX_FACTOR,combined)));
 }
 
-export function pickLaneForZombie(board, zombieId) {
+export function pickLaneForZombie(board, zombieId, rng=null) {
   const { ROWS } = syncSharedViewport();
   if (!Array.isArray(board._spawnLanes) || board._spawnLanes.length !== ROWS) {
     board._spawnLanes = Array.from({ length: ROWS }, () => ({ weight: 0, last: 0, secondLast: 0 }));
@@ -64,24 +68,21 @@ export function pickLaneForZombie(board, zombieId) {
   let total = 0;
   for (let row = 0; row < ROWS; row++) {
     lanes[row].weight = canZombieUseLane(board, row, zombieId) ? laneWeight(board, row, immunity, cooldown) : 0;
-    total += lanes[row].weight;
+    total=f(total+f(lanes[row].weight));
   }
-  if (total <= 0) return Math.floor(Math.random() * ROWS); // the game logs "No valid row to add zombie" here
-
-  const shares = lanes.map((lane) => adjustedShare(lane.weight / total, lane.last, lane.secondLast));
-  const target = Math.random() * shares.reduce((sum, share) => sum + share, 0);
-  let picked = 0;
-  for (let sum = 0; picked < ROWS - 1; picked++) {
-    sum += shares[picked];
-    if (target <= sum) break;
+  const inv=f(1/total);
+  const shares=lanes.map(lane=>adjustedShare(f(inv*f(lane.weight)),lane.last,lane.secondLast));
+  const sumWeight=shares.reduce((sum,w)=>f(sum+w),0);
+  // 14a3fbc calls supplied legacy MTRand 155806c, otherwise falls
+  // through to rolling MT float path 14a4090. In the native all-zero
+  // undefined distribution, the cumulative comparisons are unordered,
+  // fall through to final row, still consuming the draw.
+  const target=rng?f(rng.legacy31()/2147483647*sumWeight):nativeFloatRange(board,0,sumWeight);
+  let picked=0;
+  for(let sum=0;picked<ROWS-1;picked++) {
+    sum=f(sum+shares[picked]);if(target<=sum)break;
   }
-  for (const lane of lanes) {
-    if (lane.weight > 0) {
-      lane.last += 1.0;
-      lane.secondLast += 1.0;
-    }
-  }
-  lanes[picked].secondLast = lanes[picked].last;
-  lanes[picked].last = 0;
+  for(const lane of lanes)if(lane.weight>0){lane.last=f(lane.last+1);lane.secondLast=f(lane.secondLast+1);}
+  lanes[picked].secondLast=lanes[picked].last;lanes[picked].last=0;
   return picked;
 }

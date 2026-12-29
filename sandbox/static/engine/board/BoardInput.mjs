@@ -1,3 +1,4 @@
+import { activeNativeSproutWave, awaitingNativeSproutPlacement, tapNativeSproutCell, nativeSproutShovelPermission, refundNativeSproutShovel } from "../levelModules/SproutWaveRuntime.mjs";
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
 import { HUD_SHIFT_LEFT, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
@@ -65,8 +66,11 @@ export function installBoardInput() {
     },
 
     _tryShovelSweepCell(col, row) {
+      const sproutPermission=nativeSproutShovelPermission(this,col,row);
+      if(sproutPermission===false)return false;
       if (this._canShovelPlantAt(col, row)) {
         this.digAt(col, row, false);
+        if(sproutPermission===true)refundNativeSproutShovel(this,col,row);
         this._shovelScoopTimer = 0.18;
         return true;
       }
@@ -1054,6 +1058,12 @@ export function installBoardInput() {
           return;
         }
 
+        // Native SproutPlantingWaveAction's pointer event runs before normal
+        // board placement. Shovel proceeds through the ordinary handler only
+        // for recorded locations (the sweep helper refunds exactly once).
+        if(activeNativeSproutWave(this)&&this.toolMode!=="shovel"&&c.valid) {
+          if(tapNativeSproutCell(this,c.col,c.row)||awaitingNativeSproutPlacement(this))return;
+        }
         // 6. Minecart Touch/Mouse Drag or Tap-on-Rail Slide
         const activeSandboxBr = this.godSandbox && this.hooks.getActiveBrush ? this.hooks.getActiveBrush() : null;
         if (this.selectedSeedIdx === -1 && this.toolMode === null && !activeSandboxBr) {

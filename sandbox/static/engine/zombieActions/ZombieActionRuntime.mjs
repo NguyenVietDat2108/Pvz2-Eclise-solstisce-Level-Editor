@@ -8,7 +8,12 @@ import { ZombieSpawnActionHandler, spawnActionCanStart } from "./ZombieSpawnActi
 import { ZombossFanPullActionHandler } from "./ZombossFanPullActionHandler.mjs";
 import { ZombossSharkMinionAttackActionHandler, stepNativeSharkMinions } from "./ZombossSharkMinionAttackActionHandler.mjs";
 import { ZombossBeachDiveActionHandler } from "./ZombossBeachDiveActionHandler.mjs";
+import { ZombossEightiesSwapJamActionHandler } from "./ZombossEightiesSwapJamActionHandler.mjs";
+import { ZombossEightiesFireSpeakerRayActionHandler } from "./ZombossEightiesFireSpeakerRayActionHandler.mjs";
+import { ZombossEightiesDropSpeakerActionHandler } from "./ZombossEightiesDropSpeakerActionHandler.mjs";
+import { ZombossDropZombieActionHandler } from "./ZombossDropZombieActionHandler.mjs";
 import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
+import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
 import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierColumnActionHandler.mjs";
 import { ZombossFreezingWindRowActionHandler } from "./ZombossFreezingWindRowActionHandler.mjs";
@@ -1140,7 +1145,7 @@ export function installZombieActionRuntime() {
       const oc = def.objclass;
       // Actions with an explicit native active runner below must have a single
       // owner, never start the cached placeholder as well.
-      const explicitRunner=oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
+      const explicitRunner=["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc) || oc==="ZombossEightiesSwapJamActionDefinition" || oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
         oc==="ZombossSpawnGlacierColumnActionDefinition" || oc==="ZombossFreezingWindRowActionDefinition" ||
         oc==="ZombossBeachDiveActionDefinition" || oc==="ZombossFanPullActionDefinition" || oc==="ZombossSharkMinionAttackActionDefinition";
       if (!explicitRunner && actState.handler && typeof actState.handler.startAction === "function") {
@@ -1191,7 +1196,14 @@ export function installZombieActionRuntime() {
         this._playSfx(startSfx, (z.x - LAWN_X) / CELL_W);
       }
 
-      if (oc === "ZombieDropZombiesOnBoardActionDefinition" || oc === "ZombossSpawnActionDefinition" || oc === "ZombossSummonActionDefinition" || oc === "ZombossDropZombieActionDefinition") {
+      if (oc === "ZombossDropZombieActionDefinition") {
+        const h=new ZombossDropZombieActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        z._b06ActiveHandler=h;z._b06HandlerDoneAdvance=advancePhase;
+        return true;
+      }
+
+      if (oc === "ZombieDropZombiesOnBoardActionDefinition" || oc === "ZombossSpawnActionDefinition" || oc === "ZombossSummonActionDefinition") {
         if (oc === "ZombieDropZombiesOnBoardActionDefinition") {
           // ZombieDropZombiesOnBoardActionDefinition::vfunc_13 @ 0x148994c, vfunc_15 @ 0x148977c; ZombieDropZombiesOnBoardActionHandler::vfunc_16 @ 0x148a0c0
           // libSnowie overrides: sub_abb580 -> libSnowie sub_8799c @ 0x8799c; sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04
@@ -1569,25 +1581,25 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombieWalkActionDefinition" || oc === "ZombossWalkActionDefinition" || oc === "ZombossDarkWalkActionDefinition" || oc === "ZombossDinoWalkActionDefinition") {
-        // ZombieWalkActionDefinition::vfunc_15 @ 0x1057598, ZombieWalkActionHandler::vfunc_16 @ 0x1057d44, ZombieWalkActionHandler::vfunc_17 @ 0x10581f0, ZombieWalkActionHandler::vfunc_18 @ 0x10585d8
-        if (oc === "ZombieWalkActionDefinition") {
-          if (typeof globalThis.__pvz2PromoteActionDef === "function") globalThis.__pvz2PromoteActionDef(def);
-          actState.handler?.updateAction?.(this, z, 0, actState);
+      if (["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc)) {
+        const h=new ZombossWalkActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        z._b06ActiveHandler=h;z._b06HandlerDoneAdvance=advancePhase;
+        return true;
+      }
+
+      if (oc === "ZombieWalkActionDefinition") {
+        // ZombieWalkActionDefinition::vfunc_15 @ 0x1057598, ZombieWalkActionHandler::vfunc_16 @ 0x1057d44
+        globalThis.__pvz2PromoteActionDef?.(def);
+        actState.handler?.updateAction?.(this,z,0,actState);
+        const stopCol=def.getField("StopAtColumn");
+        if(typeof stopCol==="number"&&Number.isFinite(stopCol)){
+          const stopX=LAWN_X+(clamp(stopCol,0,COLS-1)+.5)*CELL_W;
+          if(z.x>stopX)z.x=stopX;
+        }else if(def.getField("WalkBackwards")){
+          z.x=Math.min(LAWN_X+(COLS-.5)*CELL_W,z.x+CELL_W);
         }
-        const stopCol = def.getField("StopAtColumn");
-        if (typeof stopCol === "number" && Number.isFinite(stopCol)) {
-          const stopX = LAWN_X + (clamp(stopCol, 0, COLS - 1) + 0.5) * CELL_W;
-          if (z.x > stopX) z.x = stopX;
-        } else if (def.getField("WalkBackwards")) {
-          z.x = Math.min(LAWN_X + (COLS - 0.5) * CELL_W, z.x + CELL_W);
-        }
-        if ((oc === "ZombossWalkActionDefinition" || oc === "ZombossDarkWalkActionDefinition" || oc === "ZombossDinoWalkActionDefinition") && Math.random() < Number(def.getField("WalkVerticalChance") ?? 0.65)) {
-          z.row = clamp(z.row + (Math.random() < 0.5 ? -1 : 1), 0, ROWS - 1);
-          z.visualRow = z.row;
-        }
-        advancePhase();
-        actState.cooldown = 4.5;
+        advancePhase();actState.cooldown=4.5;
         return true;
       }
 
@@ -1772,51 +1784,23 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombossEightiesDropSpeakerActionDefinition") {
-        const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
-        const spkMeta = gridIdx && gridIdx.speakerZombossMeta;
-        if (spkMeta) {
-          const minC = clamp(Number(def.getField("FireMinColumn") ?? 4), 0, COLS - 2);
-          const maxC = clamp(Number(def.getField("FireMaxColumn") ?? 6), minC, COLS - 2);
-          const col = minC + Math.floor(Math.random() * (maxC - minC + 1));
-          const row = Math.floor(Math.random() * ROWS);
-          this.spawnGridItem(spkMeta.id, col, row);
-        }
-        if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Zomboss_Eighties_SpeakerLand");
-        actState.cooldown = 9.5;
+        const h=new ZombossEightiesDropSpeakerActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        z._b06ActiveHandler=h;z._b06HandlerDoneAdvance=advancePhase;
         return true;
       }
 
       if (oc === "ZombossEightiesFireSpeakerRayActionDefinition") {
-        // 0xd9c228: native Zomboss speaker only, enters state5 flash.
-        // Actual 101-frame PAM reaches STOP at frame100; sounds are authored
-        // on flash95 / blast0, never fired prematurely here.
-        const gridIdx=typeof this._h2_ensureGridIndex==="function"?this._h2_ensureGridIndex():null;
-        this._getPam("popanim","POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE");
-        this._getPam("popanim","POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-        for(const g of this.gridItems) {
-          const gm=gridIdx?.byId.get(String(g.id||"").toLowerCase());
-          if(!(g.hp>0) || !(gm?.classChain?.includes("GridItemSpeakerZomboss")||gm?.gridClass==="GridItemSpeakerZomboss") ||
-            (g._speakerFlashTimer||0)>0 || (g._speakerBlastTimer||0)>0)continue;
-          g._speakerFlashTimer=100/30;g._speakerFlashElapsed=0;
-          g._speakerOwnerZombie=z;
-          g.playSpeakerStateAnimation?.(5,this);
-        }
-        actState.cooldown=8.5;
+        const h=new ZombossEightiesFireSpeakerRayActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        advancePhase();
         return true;
       }
 
       if (oc === "ZombossEightiesSwapJamActionDefinition") {
-        if (typeof this._r4_findMusicalJamModuleData === "function" && typeof this._r4_applyMusicalJam === "function") {
-          const jamOd = this._r4_findMusicalJamModuleData();
-          const jamKeys = Object.keys(jamOd.JamsToMusicSwitches || {});
-          if (jamKeys.length) {
-            const candidates = jamKeys.filter((jk) => jk !== this.activeJam);
-            const pick = (candidates.length ? candidates : jamKeys)[Math.floor(Math.random() * (candidates.length || jamKeys.length))];
-            this._r4_applyMusicalJam(pick);
-          }
-        }
-        actState.cooldown = 12.0;
-        return true;
+        const h=new ZombossEightiesSwapJamActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        advancePhase();return true;
       }
 
       if (oc === "ZombossFanPullActionDefinition" || oc === "ZombossSharkMinionAttackActionDefinition") {
@@ -2525,10 +2509,6 @@ export function installZombieActionRuntime() {
           return true;
         }
         if (boomboxPulseDur > 0) {
-          const stunDur = boomboxPulseDur;
-          const radPx = Math.max(0, Number(zProps.PlantFreezeRadius ?? 800) * BOARD_TO_PX);
-          const exclSet = zProps.PlantBoomRestrictionSet || null;
-          const prevJamBeforeBoom = typeof z._boomboxPrevJam === "string" ? z._boomboxPrevJam : (this.activeJam || "");
           z.eating = false;
           z._gsActive = false;
           z.smashClip = "";
@@ -2542,19 +2522,7 @@ export function installZombieActionRuntime() {
           } else if (typeof this._r4_applyMusicalJam === "function") {
             this._r4_applyMusicalJam(jamTarget);
           }
-          for (let pi = 0; pi < this.plants.length; pi++) {
-            const p = this.plants[pi];
-            if (!p || p.hp <= 0 || p.isPad || p.isMint || p.invulnerable) continue;
-            if (exclSet && !this._h3_checkStringRestrictionSet(exclSet, p.id)) continue;
-            const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-            const py = LAWN_Y + (p.row + 0.5) * CELL_H;
-            const zy = LAWN_Y + (z.row + 0.5) * CELL_H;
-            if (Math.hypot(px - z.x, py - zy) <= radPx) {
-              p.stunTimer = Math.max(p.stunTimer || 0, stunDur);
-              p._boomboxStunTimer = Math.max(p._boomboxStunTimer || 0, stunDur);
-              p._boomboxOwner = z;
-            }
-          }
+          // Native class already pulsed its collected weak refs (0xb2b664).
           return true;
         }
       }

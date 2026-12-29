@@ -9,15 +9,7 @@
  * them before the compiled slot table.
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
-
-// Non-slot helper for PlantAnimRig_Puffshroom::sub_e0f44c @ 0xe0f44c
-function pickWeightedPuffshroomIdleClip(stage) {
-  const suffix = (stage | 0) + 1;
-  // C++ sub_e0f44c builds weighted entries: idle_stage%d (80) and idle2_stage%d (20), then sub_5c8bd0 picks randomly.
-  const totalWeight = 80 + 20;
-  const roll = Math.random() * totalWeight;
-  return roll < 80 ? `idle_stage${suffix}` : `idle2_stage${suffix}`;
-}
+import { nativePuffIdleConfig,nativeIdleClipFromCallback } from "../NativeWeightedRigIdle.mjs";
 
 // Inline-hooked helper sub_9dbce4 -> libSnowie sub_9d714 @ 0x9d714
 function dispatchSnowieClipPlay9d714(rig, clipName, loopFlag, delegate) {
@@ -72,8 +64,8 @@ export class PlantAnimRig_Puffshroom extends PlantAnimRig {
     if (state !== 1) {
       this._pendingState = 1;
     }
-    const stage = this._stage ?? stateCtx?.entity?.stage ?? 0;
-    const clipName = pickWeightedPuffshroomIdleClip(stage);
+    const stage = (stateCtx?.entity??this.m_owner)?.zoyStage??((this._stage??stateCtx?.entity?.stage??0)+1);
+    const clipName = nativeIdleClipFromCallback(this,stateCtx,nativePuffIdleConfig(stage),pam);
     const idx = dispatchSnowieClipPlay9d714(this, clipName, 0, pam ?? null);
     return idx !== -1;
   }

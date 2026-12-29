@@ -6,6 +6,9 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
+import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
+import { plantTargetingXThreshold } from "../plants/PlantCombatQueries.mjs";
+import { gridToBoardY } from "../core/BoardCoordinates.mjs";
 
 function cppGetLayoutMetrics() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
@@ -33,10 +36,10 @@ function cppIsLockedTargetStillValid(board, proj, targetZ) {
   if (targetZ._chiliBeanVictim || Number(targetZ._chiliBeanStunTimer || 0) > 0 || Number(targetZ._flatulenceTimer || 0) > 0) {
     return false;
   }
-  const ownerPlant = proj && proj.ownerPlant ? proj.ownerPlant : null;
-  if (typeof board._isValidCaulipowerTarget === "function") {
-    return Boolean(board._isValidCaulipowerTarget(ownerPlant, targetZ, null));
-  }
+  // 0xc56a54 mask0x209 is the native board threshold/death gate;
+  // the already-locked target is not re-tested against plant restrictions.
+  if(board._screenToBoardX(targetZ.x)>plantTargetingXThreshold(board))return false;
+
   return true;
 }
 
@@ -64,11 +67,10 @@ export class CaulipowerProjectile extends Projectile {
       this._caulipowerTarget = null;
       targetZ = null;
       const ownerPlant = this.ownerPlant || null;
-      if (ownerPlant && ownerPlant.m_framework && typeof ownerPlant.m_framework.findWeaponTargets === "function") {
-        targetZ = ownerPlant.m_framework.findWeaponTargets(board, null, null);
-      } else if (board && typeof board._pickWeightedCaulipowerTarget === "function") {
-        targetZ = board._pickWeightedCaulipowerTarget(ownerPlant, null, null);
+      if(ownerPlant&&board?.plants?.includes(ownerPlant)&&ownerPlant.m_framework?.findWeaponTargets){
+        targetZ=ownerPlant.m_framework.findWeaponTargets(board,null,null);
       }
+
       this._caulipowerTarget = targetZ || null;
     }
 
@@ -78,36 +80,19 @@ export class CaulipowerProjectile extends Projectile {
       return 0;
     }
 
-    const { lawnY, cellH, boardToPx, plantCellY, zombieCellY } = cppGetLayoutMetrics();
-    const visRow = typeof targetZ.visualRow === "number" ? targetZ.visualRow : Number(targetZ.row || 0);
-    const tgtY = lawnY + (visRow + zombieCellY) * cellH - 42.0;
-    const tgtGroundPlaneY = lawnY + (visRow + plantCellY) * cellH;
-    const dx = Number(targetZ.x || 0) - Number(this.x || 0);
-    const dy = tgtY - Number(this.y || 0);
+    // f49c40 uses raw target position X/Y, NOT the rendered hit point.
+    // f49cc0 computes magnitude of all XYZ velocities; f49d20 then
+    // invokes base motion using native acceleration/velocity scales.
+    const f=Math.fround,{boardToPx,cellH}=cppGetLayoutMetrics(),sy=cellH/76;
+    const dx=f(Number(targetZ.posX??board._screenToBoardX(targetZ.x))-board._screenToBoardX(this.x));
+    const dy=f(Number(targetZ.posY??gridToBoardY(targetZ.visualRow??targetZ.row))-board._screenToBoardY(this.groundY));
+    let ang=Math.abs(dx)<f(.001)?(dy<0?f(-Math.PI/2):f(Math.PI/2)):f(Math.atan2(-dy,dx));
+    if(Math.abs(ang)>f(Math.PI))ang=f(ang-Math.sign(ang)*f(2*Math.PI));
+    const vx=f((this.vx||0)/boardToPx),vy=f((this.vy||0)/sy),vz=f((this.vz||0)/sy);
+    const mag=f(Math.sqrt(f(f(f(vx*vx)+f(vy*vy))+f(vz*vz))));
+    this.f32_d8=ang;this.vx=f(Math.cos(ang)*mag)*boardToPx;this.vy=f(-Math.sin(ang)*mag)*sy;this.vz=0;
+    this._nativeBaseMotion=true;
 
-    // 0xf49c48..0xf49cac: exact 0.001f X-threshold and [-pi, pi] wraparound (6.2831855f)
-    let ang = 0.0;
-    if (Math.abs(dx) < 0.001) {
-      ang = dy < 0.0 ? (Math.PI * 0.5) : (-Math.PI * 0.5);
-    } else {
-      ang = Math.atan2(-dy, dx);
-    }
-    if (Math.abs(ang) > 3.1415927) {
-      ang -= (ang >= 0.0 ? 6.2831855 : -6.2831855);
-    }
-    this.f32_d8 = ang;
-
-    const curSpeed = Math.hypot(Number(this.vx || 0), Number(this.vy || 0)) || Number(this._caulipowerSpeedPx || (250.0 * boardToPx));
-    this._caulipowerSpeedPx = curSpeed;
-    this.vx = curSpeed * Math.cos(ang);
-    this.vy = -curSpeed * Math.sin(ang);
-    this.vz = 0;
-    this.row = targetZ.row;
-    this.visualRow = visRow;
-    this.groundY = Number(this.y || 0) + (tgtGroundPlaneY - tgtY);
-    if (this.rotateToVel) {
-      this.rot = Math.atan2(this.vy, this.vx);
-    }
     return 1;
   }
 
@@ -125,19 +110,18 @@ export class CaulipowerProjectile extends Projectile {
       );
       if (isZombie) {
         const lockedTarget = this._caulipowerTarget || null;
-        if (lockedTarget && targetEntity !== lockedTarget && cppIsLockedTargetStillValid(board, this, lockedTarget)) {
-          return 0;
+        if(targetEntity!==lockedTarget)return 0;
+        // c41d3c: hypnosis then heal-to-floor only when the flag is set,
+        // including explicit 0 percent (no healing, still clears debuffs).
+        if(board&&typeof board._hypnotizeZombie==="function"){
+          board._hypnotizeZombie(targetEntity,0);
+          if(targetEntity.hypnotized&&Boolean(this.u8_171)){
+            targetEntity.hp=Math.max(targetEntity.hp,Math.trunc(Math.fround(Number(targetEntity.maxHp)*Number(this.f32_174??0))));
+            const tracker=zombieConditions(board,targetEntity);
+            if(tracker){for(const id of [45,46,47,49,48])tracker.remove(id);tracker.publish();}
+          }
         }
-        const immuneBit = Boolean(targetEntity.isBoss || targetEntity.isGarg || targetEntity.isZombossMech || targetEntity.isGeneralActor);
-        if (!immuneBit && board && typeof board._hypnotizeZombie === "function") {
-          const healsOnHypno = this.u8_171 !== undefined ? Boolean(this.u8_171) : true;
-          const healPct = healsOnHypno
-            ? (typeof this.f32_174 === "number"
-              ? this.f32_174
-              : (typeof this._caulipowerHealPct === "number" ? this._caulipowerHealPct : 1.0))
-            : 0.0;
-          board._hypnotizeZombie(targetEntity, healPct);
-        }
+
       }
     }
 

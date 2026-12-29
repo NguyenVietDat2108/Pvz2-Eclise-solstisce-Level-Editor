@@ -6,7 +6,7 @@
  * Bound Solstice Entities: SquidDefault
  */
 import { Projectile } from "./Projectile.mjs";
-import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
+import { applyNativePlantWrap, PlantGroup, isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
 
 export class SquidProjectile extends Projectile {
@@ -28,21 +28,15 @@ export class SquidProjectile extends Projectile {
 // tested against the plants of the rows crossed, right-most first. SquidProjectile::vfunc_35 0xacd0ac wraps the plant group on contact (no
 // impact sound). Without a plant to take the squid reaches the ground, where vfunc_36 0xc9fd7c plays ImpactSoundEvent and nothing is left.
 export function wrapPlantWithSquid(board, plant, gridId) {
-  const item = gridId ? board.spawnGridItem(gridId, plant.col, plant.row) : null;
-  if (item) {
-    item.spawnElapsed = 0;
-    item._wrappedPlant = plant;
-  }
-  return item;
+  if(!gridId||!plant)return null;
+  return applyNativePlantWrap(board,plant.col,plant.row,String(gridId).toLowerCase()==="planttarget_sauce");
 }
 
 // sub_1338ae8 (0x1338ae8): a squid takes a cell's plant group only when every plant in it passes Plant::sub_1274910
 // (targetable: not a mint or other refusing type, not hidden, damageable - a tangle kelp dragging a zombie under is not).
 // A lily pad is a grid item in the engine, not part of the group.
 function canSquidTake(board, plant) {
-  return board.plants.every((q) => !q || !(q.hp > 0) || q.col !== plant.col || q.row !== plant.row || isLilyPadPlant(board, q) ||
-    (!(q.m_framework && typeof q.m_framework.isPlantUntargetableLow === "function" && q.m_framework.isPlantUntargetableLow(board)) &&
-      (typeof board._isPlantTargetable !== "function" || board._isPlantTargetable(q, true))));
+  return Boolean(PlantGroup.atCell(board,plant.col,plant.row)?.canBeSelectedByZombieAbility());
 }
 
 // the plant a squid can take on a tile: not a lily pad, and none already wrapped there

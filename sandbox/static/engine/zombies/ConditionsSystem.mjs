@@ -1,3 +1,4 @@
+import { nativeClipName,nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 /**
  * ConditionsSystem.mjs
  * Zombie Conditions & Status Effects — Condition enum resolution, freeze/chill/butter/stun ticks, Chili Bean flatulence, Medusa petrification, Spore-shroom conversion, and Stickybomb arming.
@@ -10,7 +11,9 @@ import { parseCollisionMask } from "../core/Collision2D.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { evalRestrictionSet, hasCI, hasExact } from "../core/RtidHelpers.mjs";
 import { chiliFamilyResistance } from "../plants/PlantChilibean.mjs";
-import { destroyGridItemWithEffects } from "../gridItems/GridItemSystem.mjs";
+import { destroyGridItemWithEffects,damageGridItem } from "../gridItems/GridItemSystem.mjs";
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
+import { gridToBoardY } from "../core/BoardCoordinates.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
 
 export function resolveCondEnum(sim, rawKey) {
@@ -598,162 +601,90 @@ export function trySpawnSporeshroomFromKill(sim, pr, z) {
   return true;
 }
 
-export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
-  const { CELL_H, CELL_W, LAWN_X, LAWN_Y, PLANT_CELL_Y, ZOMBIE_CELL_Y } = syncSharedViewport();
-  const ownerPlant = pr && pr.ownerPlant;
-  const ownerProps = ownerPlant ? getPlantTierProps(sim, ownerPlant) : {};
-  const pcatRice = (ownerPlant && sim.plantMap) ? sim.plantMap.get(String(ownerPlant.id || "").toLowerCase()) : null;
-  const profRice = (pcatRice && typeof sim._h2_resolvePlantTierProfile === "function")
-    ? sim._h2_resolvePlantTierProfile(pcatRice, ownerPlant.tier || 1)
-    : null;
-  const sStats = (profRice && profRice.suffixStats) || {};
-  const isPfBomb = Boolean((pr && pr.isPfShot) || (ownerPlant && (ownerPlant.pfTimer || 0) > 0));
-  const riceDmg = Math.max(
-    1,
-    Number(
-      (isPfBomb
-        ? (sStats.PlantfoodCreatedBombBaseDamage ?? ownerProps.PlantfoodCreatedBombBaseDamage)
-        : (sStats.CreatedBombBaseDamage ?? ownerProps.CreatedBombBaseDamage)) ?? 20
-    )
-  ) * Math.max(1.0, Number((ownerPlant && ownerPlant._mintDmgMult) || 1.0));
-  const riceTimer = Math.max(
-    0.05,
-    Number(
-      (isPfBomb
-        ? (sStats.PlantfoodCreatedBombTimer ?? ownerProps.PlantfoodCreatedBombTimer)
-        : (sStats.CreatedBombTimer ?? ownerProps.CreatedBombTimer)) ?? 3.0
-    )
-  );
-  const riceRad = Math.max(
-    0.5,
-    Number(
-      (isPfBomb
-        ? (sStats.PlantfoodCreatedBombExplodeRadius ?? ownerProps.PlantfoodCreatedBombExplodeRadius)
-        : (sStats.CreatedBombExplodeRadius ?? ownerProps.CreatedBombExplodeRadius)) ?? 1.5
-    )
-  );
-  const propMult = Math.max(
-    0,
-    Number(
-      (isPfBomb
-        ? (sStats.PlantfoodCreatedBombPropagationMultiplier ?? ownerProps.PlantfoodCreatedBombPropagationMultiplier)
-        : (sStats.CreatedBombPropagationMultiplier ?? ownerProps.CreatedBombPropagationMultiplier)) ?? 0.15
-    )
-  );
-
-  sim._getPam("popanim", "POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
-  const attachY = LAWN_Y + (landRow + ZOMBIE_CELL_Y) * CELL_H - (targetZombie ? 38 : 14);
-  sim.splats.push({
-    pam: "POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",
-    clip: "animation",
-    x: landX,
-    y: attachY,
-    scale: 1.0,
-    elapsed: 0,
-    dur: 16.0 / 30.0,
-  });
-
-  const detonateArea = (bx, br, baseTotalDmg, radTiles, propBonus, directZombie, dmgScale) => {
-    const effScale = dmgScale > 0 ? dmgScale : 1.0;
-    const finalDmg = baseTotalDmg * effScale;
-    const rowLim = radTiles >= 2.5 ? 2 : (radTiles >= 1.0 ? 1 : 0);
-    const radPx = radTiles * CELL_W;
-    sim.splats.push({
-      pam: "POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",
-      clip: "animation5",
-      x: bx,
-      y: LAWN_Y + (br + ZOMBIE_CELL_Y) * CELL_H - 36,
-      scale: radTiles >= 2.5 ? 1.55 : 1.0,
-      elapsed: 0,
-      dur: 28.0 / 30.0,
-    });
-    const chainZombies = [];
-    const liveDirect = Boolean(directZombie && directZombie.hp > 0 && !directZombie._thymeWarp && hasExact(sim.zombies, directZombie));
-    for (let zi2 = sim.zombies.length - 1; zi2 >= 0; zi2--) {
-      const oz = sim.zombies[zi2];
-      if (!oz || oz._thymeWarp || oz.hypnotized || oz.bleedingOut || oz.mowedDown || oz.isUnderDancerPiano || oz.hp <= 0) continue;
-      const ozRow = Math.round(typeof oz.visualRow === "number" ? oz.visualRow : oz.row);
-      if ((oz === directZombie && liveDirect) || (Math.abs(ozRow - br) <= rowLim && Math.abs(oz.x - bx) <= radPx)) {
-        sim._damageZombie(oz, finalDmg, true, [], false, { damageFlags: ["catapult", "bypass_shield"] });
-        if (oz !== directZombie && Array.isArray(oz._stickyBombs) && oz._stickyBombs.some((sb) => sb && !sb.detonated)) {
-          chainZombies.push(oz);
-        }
-      }
-    }
-    for (let gi2 = sim.gridItems.length - 1; gi2 >= 0; gi2--) {
-      const g = sim.gridItems[gi2];
-      if (!g || !g.destructible || g.hp <= 0) continue;
-      const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
-      if (Math.abs(g.row - br) <= rowLim && Math.abs(gx - bx) <= radPx) {
-        g.hp -= finalDmg;
-        if (g.hp <= 0) {
-          destroyGridItemWithEffects(sim, gi2, false);
-        }
-      }
-    }
-    const nextScale = effScale * (1.0 + propBonus);
-    for (let ci = 0; ci < chainZombies.length; ci++) {
-      const cz = chainZombies[ci];
-      if (!Array.isArray(cz._stickyBombs)) continue;
-      for (let sbi = 0; sbi < cz._stickyBombs.length; sbi++) {
-        const sb = cz._stickyBombs[sbi];
-        if (sb && !sb.detonated && typeof sb.detonateNow === "function") {
-          sb.detonateNow(nextScale);
-        }
-      }
-    }
-  };
-
-  if (targetZombie) {
-    if (!targetZombie.isZomboss && !targetZombie.isZombossMech && typeof sim._applyZombieCondition === "function") {
-      const stickyCondName = typeof sim._h2_condName === "function" ? (sim._h2_condName(61) || "stickybombed") : "stickybombed";
-      sim._applyZombieCondition(targetZombie, stickyCondName, riceTimer);
-    }
-    if (!Array.isArray(targetZombie._stickyBombs)) targetZombie._stickyBombs = [];
-    const activeBomb = targetZombie._stickyBombs.find((b) => b && !b.detonated && (b.stacks || 1) < 3);
-    if (activeBomb) {
-      activeBomb.stacks = (activeBomb.stacks || 1) + 1;
-      activeBomb.totalDmg += riceDmg;
-      activeBomb.rad = Math.max(activeBomb.rad || 1.5, riceRad);
-      activeBomb.propMult = Math.max(activeBomb.propMult || 0, propMult);
-    } else if (targetZombie._stickyBombs.filter((b) => b && !b.detonated).length < 3) {
-      const targetRef = targetZombie;
-      const bombRec = { stacks: 1, totalDmg: riceDmg, rad: riceRad, propMult, detonated: false, pendingObj: null, detonateNow: null };
-      const runDetonate = (dmgScale = 1.0) => {
-        if (bombRec.detonated) return;
-        bombRec.detonated = true;
-        if (bombRec.pendingObj) bombRec.pendingObj.rem = -1;
-        const bx = (targetRef && typeof targetRef.x === "number") ? targetRef.x : landX;
-        const br = (targetRef && typeof targetRef.row === "number") ? Math.round(targetRef.visualRow ?? targetRef.row) : landRow;
-        detonateArea(bx, br, bombRec.totalDmg, bombRec.rad, bombRec.propMult, targetRef, dmgScale);
-      };
-      bombRec.detonateNow = runDetonate;
-      const pendingObj = { rem: riceTimer, fn: () => runDetonate(1.0) };
-      bombRec.pendingObj = pendingObj;
-      targetZombie._stickyBombs.push(bombRec);
-      sim.pendingAmbushActions.push(pendingObj);
-    }
-  } else {
-    const groundSplat = {
-      pam: "POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",
-      clip: "animation2",
-      loop: true,
-      x: landX,
-      y: LAWN_Y + (landRow + PLANT_CELL_Y) * CELL_H - 10,
-      scale: 0.95,
-      elapsed: 0,
-      dur: riceTimer,
-    };
-    sim.splats.push(groundSplat);
-    let groundDetonated = false;
-    sim.pendingAmbushActions.push({
-      rem: riceTimer,
-      fn: () => {
-        if (groundDetonated) return;
-        groundDetonated = true;
-        groundSplat.elapsed = groundSplat.dur + 1;
-        detonateArea(landX, landRow, riceDmg, riceRad, propMult, null, 1.0);
-      },
-    });
+// StickybombBomb fcbb78: first creates ONE named "bomb" component
+// playing animation, then 1230928/1230b0c schedules the stack loop at
+// FLT_MAX; a subsequent accepted stack invokes 661c00 mode2 with the
+// new animation3/animation4. Neither starts on the global canvas clock.
+export function nativeStickybombVisualPose(bomb,pam,now){
+  if(!bomb?.nativeBomb||bomb.detonated||!pam?.clips)return null;
+  const age=Math.max(0,Number(now)-Number(bomb.createdAt));
+  const loop="animation"+(Math.min(3,Math.max(1,bomb.stacks))+1);
+  if(bomb.visualChangedAt!==undefined){
+    const clip=nativeClipName(pam,loop);
+    return clip?{clip,t:Math.max(0,Number(now)-bomb.visualChangedAt),forceLoop:true}:null;
   }
+  const start=nativeClipName(pam,"animation");
+  const dur=nativeRigStopSeconds(pam,start);
+  if(start&&(dur===null||age<dur))return{clip:start,t:age,forceOneShot:true};
+  const clip=nativeClipName(pam,loop);
+  return clip?{clip,t:Math.max(0,age-(dur??0)),forceLoop:true}:null;
+}
+
+// Native StickybombRiceProjectile::v41 fccfb8 -> fccfe4 only
+// attaches to a zombie. StickybombBomb fcbb78 owns one active actor per
+// zombie, fcc048 tests now>deadline, and fcc4b8 detonates/propagates.
+function armNativeStickybombEffect(sim,pr,z,landX,landRow){
+  if(!z)return; // fcd018/fcd034 -> fcd464: ground/grid no attached bomb
+  // Projectile constructor fcccdc..fccd20 initializes four floats
+  // from 1bf7cc0. Raw/script-created rice without a plant action uses
+  // these, never the owner's later Plant Food state or synthetic values.
+  const payload=pr.nativeStickybombPayload??{timer:5,radius:1,damage:100,propagation:Math.fround(.1)},f=Math.fround;
+  z._stickyBombs??=[];
+  const active=z._stickyBombs.find(b=>b&&!b.detonated);
+  if(active){
+    // fcbbb4..fcbc64 adds base damage when stage<=2. No timer/radius
+    // or propagation refresh for subsequent stages (fcbecca returns).
+    if(active.stacks<3){active.stacks++;active.totalDmg=f(f(active.totalDmg)+f(payload.damage));active.visualChangedAt=f(sim.time);}
+    return;
+  }
+  const mech=Boolean(z.isZombossMech||z.classChain?.includes("ZombieZombossMech"));
+  if(!mech)sim._applyZombieCondition?.(z,sim._h2_condName?.(61)||"stickybombed",3.4028234663852886e38);
+  const now=f(sim.time),bomb={createdAt:now,sourceTags:Array.from(pr.sourceTags??pr.plantFamilies??pr.ownerPlant?.families??[]),resistancePiercing:Number(pr.resistancePiercing??pr.resistancePiercingOverride??pr.ownerPlant?.masteryResistancePiercing??0),stacks:1,totalDmg:f(payload.damage),rad:f(payload.radius),propMult:f(payload.propagation),propagationStage:0,detonated:false,pendingObj:null,detonateNow:null,nativeBomb:true};
+  const {LAWN_Y,CELL_H,ZOMBIE_CELL_Y}=syncSharedViewport();
+  sim._getPam?.("popanim","POPANIM_EFFECTS_STICKYBOMB_EXPLOSION");
+  // Initial animation belongs to the attached bomb component, not a detached world splat.
+  function detonate(){
+    if(bomb.detonated)return;bomb.detonated=true;
+    if(bomb.pendingObj){bomb.pendingObj.nativeDeadline=-1;bomb.pendingObj.rem=-1;}
+    // Native explosion center is attached actor position (+18/+1c).
+    // If weak owner was invalidated, the attached actor no longer exists.
+    if(!sim.zombies.includes(z))return;
+    sim._removeZombieConditionEnum?.(z,61);
+    const x=sim._screenToBoardX(z.x),y=Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row));
+    const radius=f(Math.sqrt(bomb.rad)*64);
+    const overlaps=r=>{
+      if(!r||!(radius>=0))return false;
+      const hw=r.mWidth*.5,hh=r.mHeight*.5,dx=Math.abs(r.mX+hw-x),dy=Math.abs(r.mY+hh-y);
+      if(dx>hw+radius||dy>hh+radius)return false;
+      return dx<=hw||dy<=hh||(dx-hw)**2+(dy-hh)**2<=radius*radius;
+    };
+    // fcc598..fcc5ec: totalDmg + totalDmg*propagationStage*propMult,
+    // native flag bit11 ('ash_death'), not fabricated catapult/bypass.
+    const damage=f(f(bomb.totalDmg)+f(f(f(bomb.totalDmg)*f(bomb.propagationStage))*f(bomb.propMult)));
+    const hitZ=(sim.zombies||[]).filter(o=>o&&(Number(o.cppTeamFlags?.()??(o.hypnotized?1:2))&2)&&overlaps(sim._getZombieCollisionRectBoard(o)));
+    const hitG=(sim.gridItems||[]).filter(g=>g&&(Number(g.m_teamFlags??g.teamFlags??2)&2)&&overlaps(g.getCollisionRect?.(sim)));
+    const src={attacker:pr.ownerPlant??null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]};
+    for(const o of hitZ){
+      sim._damageZombie(o,damage,false,[],false,src);
+      const other=o._stickyBombs?.find(b=>b&&b!==bomb&&!b.detonated);
+      if(!other||!other.nativeBomb)continue;
+      // fcc898 draws U(.18,.22) from gameplay RNG once per other bomb.
+      // fcc8ec shortens current deadline, fcc940 increments chain depth
+      // to min(parent stage+1,5), never immediate recursive explosion.
+      const delay=nativeFloatRange(sim,.18,.22),at=f(f(sim.time)+delay);
+      if(other.pendingObj.nativeDeadline>at){other.pendingObj.nativeDeadline=at;other.pendingObj.rem=f(at-f(sim.time));}
+      if(other.propagationStage<=bomb.propagationStage)other.propagationStage=Math.min(5,bomb.propagationStage+1);
+    }
+    for(const g of hitG)damageGridItem(sim,g,damage,{source:pr.ownerPlant??null,sourceTags:bomb.sourceTags,resistancePiercing:bomb.resistancePiercing,damageFlags:["ash_death"]});
+    sim.splats.push({pam:"POPANIM_EFFECTS_STICKYBOMB_EXPLOSION",clip:"animation5",x:z.x,y:LAWN_Y+((z.visualRow??z.row)+ZOMBIE_CELL_Y)*CELL_H-36,scale:1,elapsed:0,dur:28/30});
+  }
+  bomb.detonateNow=detonate;
+  const deadline=mech?now:f(now+f(payload.timer));
+  const pending={nativeDeadline:deadline,rem:f(deadline-now),strictDeadline:true,nativeWeakZombieOwner:z,fn:detonate};
+  bomb.pendingObj=pending;z._stickyBombs.push(bomb);sim.pendingAmbushActions.push(pending);
+}
+
+export function armStickybombEffect(sim, pr, targetZombie, landX, landRow) {
+  if(!pr)return;
+  return armNativeStickybombEffect(sim,pr,targetZombie,landX,landRow);
 }

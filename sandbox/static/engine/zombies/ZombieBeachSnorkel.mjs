@@ -7,10 +7,12 @@
  */
 import { Zombie, DamageFlags, DamageInfo } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { nativeSnorkelDepthOffset } from "./NativeSnorkelDepthOffset.mjs";
+import { isTideRegionAtPoint } from "../board/BoardTerrain.mjs";
 
 const SNORKEL_SUBMERGE_OFFSET_BU = -33.0; // sub_acd9c4 (0xacd9c4), sub_acdd58 (0xacdd58), sub_ace170 (0xace170)
 const SNORKEL_LERP_DURATION_SEC = 0.5; // ZombieBeachSnorkel::vfunc_32 (0xacea94), vfunc_208 (0xace41c), ZombieAnimRig_BeachSnorkel::vfunc_28 (0xacf94c)
-const SNORKEL_OFFSET_TIME_UNSET = 3.4028235e38; // ZombieAnimRig_BeachSnorkel::vfunc_21 (0xacf938): 0x7f7fffff
+const SNORKEL_OFFSET_TIME_UNSET = Math.fround(3.4028234663852886e38); // ZombieAnimRig_BeachSnorkel::vfunc_21 (0xacf938): 0x7f7fffff
 const STATE_SNORKEL_SUBMERGE = 16; // sub_acd25c (0xacd25c): ZS_SNORKEL_Submerge
 const STATE_SNORKEL_EMERGE = 17; // sub_acd25c (0xacd25c): ZS_SNORKEL_Emerge
 const SUBMERGED_BYPASS_FLAG_MASK = (1 << 22) | (1 << 24); // sub_ace620 (0xace620): catapult | hits_submerged
@@ -41,19 +43,10 @@ function _resolveSnorkelProps(z, board = null, explicitProps = null) {
 
 // sub_c4f7a0 (0xc4f7a0) -> sub_10b0428 (0x10b0428): grounded (m_position.z <= 0, !(flags_170 & 0x40)) and tile has tide water
 function _canSubmergeAtCurrentPosition(z, board = null) {
-  const b = _resolveBoard(z, board);
-  if (!b) return false;
-  if (Number(z.boardZ || z.zHeight || 0) > 0.0) return false;
-  if (z._isAirborne || z.launchArc || Number(z.airDropDuration || 0) > 0) return false;
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-  const cols = Number.isFinite(Number(b.COLS)) ? Number(b.COLS) : Number(shared.COLS || 9);
-  const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 457.0);
-  const cellW = Number.isFinite(Number(b.CELL_W)) ? Number(b.CELL_W) : Number(shared.CELL_W || 84);
-  if (typeof b.tideCol !== "number" || !(b.tideCol < cols)) return false;
-  const zScreenX = typeof z.x === "number"
-    ? z.x
-    : (typeof b._boardToScreenX === "function" ? b._boardToScreenX(z.boardX) : z.boardX);
-  return Number(zScreenX) >= lawnX + b.tideCol * cellW + 14;
+  const b=_resolveBoard(z,board);if(!b)return false;
+  if(Number(z.posZ??z.boardZ??z.zHeight??0)>0||z.cppZombieFlag?.(6)||z._isAirborne||z.launchArc)return false;
+  const x=Number(z.posX??b._screenToBoardX(z.x)),y=Number(z.posY??222+76*(z.visualRow??z.row));
+  return isTideRegionAtPoint(b,x,y);
 }
 
 // sub_acd9c4 (0xacd9c4): immediately snap startingOffset (+0x298) and targetOffset (+0x29c) to -33.0 or 0.0 and reset offsetChangeTime (+0x2a0) = 0
@@ -191,30 +184,9 @@ export class ZombieBeachSnorkel extends Zombie {
     if (typeof this._snorkelStartingOffset !== "number") {
       _snapSubmergeRigOffset(this, Boolean(this.m_isSubmerged));
     }
-    const startOff = Number(this._snorkelStartingOffset || 0.0);
-    const targetOff = Number(this._snorkelTargetOffset || 0.0);
-    const changeTime = typeof this._snorkelOffsetChangeTime === "number"
-      ? this._snorkelOffsetChangeTime
-      : SNORKEL_OFFSET_TIME_UNSET;
-    const curTime = Number((b && b.time) || (typeof this.cppTime === "function" ? this.cppTime() : 0) || 0);
-
-    let offset = targetOff;
-    if (changeTime < SNORKEL_OFFSET_TIME_UNSET) {
-      const endTime = changeTime + SNORKEL_LERP_DURATION_SEC; // s9 = s8 + 0.5f (0xacea94)
-      const span = endTime - changeTime;
-      if (Math.abs(span) >= 0.001) {
-        const u = (curTime - changeTime) / span;
-        if (u <= 0.0) {
-          offset = startOff;
-        } else if (u < 1.0) {
-          // sub_7ca638(3) @ 0xaceb54: smooth ease curve over (0, 1)
-          const eased = u * u * (3.0 - 2.0 * u);
-          offset = startOff + eased * (targetOff - startOff);
-        } else {
-          offset = targetOff;
-        }
-      }
-    }
+    const changeTime=Number(this._snorkelOffsetChangeTime??SNORKEL_OFFSET_TIME_UNSET);
+    const curTime=Number(b?.time??this.cppTime?.()??0);
+    const offset=nativeSnorkelDepthOffset(this,b);
 
     // ZombieAnimRig_BeachSnorkel::vfunc_28 (0xacf94c): fire onSubmergeAnimFinished once 0.5s lerp finishes
     if (this._snorkelOnLerpDone === "onSubmergeAnimFinished") {

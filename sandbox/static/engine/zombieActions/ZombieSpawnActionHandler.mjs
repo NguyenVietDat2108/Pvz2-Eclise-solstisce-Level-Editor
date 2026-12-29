@@ -10,6 +10,7 @@
  * A clip without "use_action" (such as Solstice ra's throw_start, which only has PlaySample + spawn_projectile)
  * does not spawn SpawnZombieType.
  */
+import { nativePlantAbilityEligible, nativePlantIsLilyPad } from "../plants/NativePlantTargeting.mjs";
 import { nativeLegacyModulo } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
@@ -34,7 +35,7 @@ export function spawnActionCandidates(definition, zombie) {
   const zy = typeof zombie.posY === "number" ? zombie.posY : Number(zombie.y || 0);
   const zz = typeof zombie.posZ === "number" ? zombie.posZ : 0;
   const list = b.plants.filter((p) => p && p.hp > 0
-    && (typeof b._isPlantTargetable !== "function" || b._isPlantTargetable(p))
+    && !nativePlantIsLilyPad(b,p) && nativePlantAbilityEligible(b,p)
     && !exclude.has(String(p.id || "").toLowerCase()));
   list.sort((a, c) => {
     const ax = typeof a.posX === "number" ? a.posX : Number(a.worldX || 0);

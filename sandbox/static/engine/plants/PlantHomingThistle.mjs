@@ -71,12 +71,12 @@ function cppBindLeafOverrideTarget(board, leaf, targetEntity) {
   leaf.f32_184 ??= Number(leaf._snowieBornTime??board?.time??0);
 }
 
-function cppSpawnAngledThistleLeaf(fw,board,plant,actionIdx,slotOffset,spec,props) {
+function cppSpawnRawThistleLeaf(board,plant,actionIdx,spec) {
   // ee0478 -> Plant::FireIndexedProjectile 1276144, then raw projectile
   // velocity length and heading rotation at ee0530..ee058c. No artificial
   // constant speed, PF damage fallback, or lifetime override.
   const a=plant.actions?.[actionIdx];if(!a||!spec)return null;
-  const f=Math.fround,{BOARD_TO_PX,CELL_H}=syncSharedViewport(),sy=CELL_H/76;
+  const f=Math.fround;
   const so=a.SpawnOffset??{},scale=f(Number(plant.baseScale??1));
   const x=plant.worldX!=null?board._screenToBoardX(plant.worldX):gridToBoardX(plant.col);
   const y=gridToBoardY(plant.cartRef?.rowPos??plant.row);
@@ -88,7 +88,12 @@ function cppSpawnAngledThistleLeaf(fw,board,plant,actionIdx,slotOffset,spec,prop
   const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(x+f(Number(so.x??0)*scale)),y,z:f(-Number(so.y??0)*scale)},plant,{
     spec,amount:damage!==0?damage:undefined,splash:splash!==0?splash:undefined,stun:stun!==0?stun:undefined,velocityMagnitude:a.XVelocityOverride??0,
   });
-  if(!pr)return null;
+  return pr;
+}
+
+function cppSpawnAngledThistleLeaf(fw,board,plant,actionIdx,slotOffset,spec,props) {
+  const pr=cppSpawnRawThistleLeaf(board,plant,actionIdx,spec);if(!pr)return null;
+  const f=Math.fround,{BOARD_TO_PX,CELL_H}=syncSharedViewport(),sy=CELL_H/76;
   const vx=f(pr.vx/BOARD_TO_PX),vy=f(pr.vy/sy),vz=f(Number(pr.vz??0)/sy);
   const speed=f(Math.sqrt(f(f(f(vx*vx)+f(vy*vy))+f(vz*vz))));
   // ee0540 int slotDegrees * index; native angle +d8 = degrees*pi/180.
@@ -159,7 +164,7 @@ export class PlantHomingThistle extends PlantFramework {
         this.i32_20 += 1;
         this.i32_24 += 1;
         // ee02cc..ee0310 resolves the weak actor reference, or binds null.
-        // Its later projectile update owns re-acquisition, not the firing action.
+        // No substitution at fire time; projectile flies unbound.
         const chosenTgt = candidateTgt && b.zombies.includes(candidateTgt) ? candidateTgt : null;
         const pr = cppSpawnAngledThistleLeaf(this,b,p,1,slotIndex,basePfSpec,props);
         if(!pr)return 0;cppBindLeafOverrideTarget(b,pr,chosenTgt);
@@ -174,47 +179,21 @@ export class PlantHomingThistle extends PlantFramework {
       return 1;
     }
 
-    // Normal attack (action 0): sub_1276144 (0x1276144) + sub_1272590 (0x1272590) + sub_ee05e8 (0xee05e8)
-    const normSpec = (ctx && ctx.spec) || (Array.isArray(p.actions) && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
-    if (!normSpec) return 0;
-    if (!this.u8_10 || !cppIsValidThistleZombieTarget(b, this._lockedTarget)) {
-      // sub_1272590 (0x1272590): zombies first (vfunc_21), then a grid item (vfunc_24) when no zombie is a target
-      // resolveFireTarget is a plain class method (not a slot), so it is not copied onto the live instance's class
-      const found = cppIsValidThistleZombieTarget(b, targetArg) ? targetArg : PlantHomingThistle.prototype.resolveFireTarget.call(this, b, footX);
-      if (found) {
-        this._lockedTarget = found;
-        this.u8_10 = 1;
-      }
+    // ee0314..ee03c8: allocate the indexed projectile FIRST, then
+    // select a target only if the frame-local weak lock was unset.
+    // A missing/invalidated weak target binds null, never prevents the
+    // already requested animation event from firing. Native 1273d28
+    // dispatches framework v34 at the common per-plant frame update.
+    const normSpec=(ctx&&ctx.spec)||p.actions?.[0]?.projSpec||p.projectileSpec;
+    const pr=cppSpawnRawThistleLeaf(b,p,0,normSpec);if(!pr)return 0;
+    if(!this.u8_10){
+      const found=cppIsValidThistleZombieTarget(b,targetArg)?targetArg:PlantHomingThistle.prototype.resolveFireTarget.call(this,b,footX);
+      this._lockedTarget=found??null;if(found)this.u8_10=1;
     }
-    const t = (cppIsValidThistleZombieTarget(b, this._lockedTarget) || cppIsLiveGridTarget(this._lockedTarget)) ? this._lockedTarget : null;
-    if (!t) return 0;
-
-    const leafBoardSpd = Number((normSpec && normSpec.speed) || p.projBoardSpeed || 333);
-    const projSpdPx = (ctx && typeof ctx.projSpd === "number" && ctx.projSpd > 0)
-      ? ctx.projSpd
-      : (leafBoardSpd * boardToPx);
-    const so0 = (normSpec && normSpec.spawnOffset) || [35, -25];
-    const px = (ctx && typeof ctx.px === "number") ? ctx.px : (footX + Number(so0[0] ?? 35) * boardToPx);
-    const py = (ctx && typeof ctx.py === "number") ? ctx.py : (footY + Number(so0[1] ?? -25) * bpxY);
-    const pr = b._makeProjectileFromPlant(p, px, py, p.row, projSpdPx, 0, 1.0, normSpec);
-    pr.projectileClass = "HomingThistleLeaf";
-    pr.projClassName = "HomingThistleLeaf";
-    if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-      window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", b);
-    }
-    pr.groundY = footY;
-    pr.zHeight = Math.max(0, footY - py);
-    pr.zHeightPx = pr.zHeight;
-    pr.isHomingLeaf = true;
-    pr.f32_d8 = 0.0;
-    pr.homingAngle = 0.0;
-    pr.rot = 0.0;
-    pr.homingSpeed = projSpdPx;
-    pr.homingBoardSpeed = leafBoardSpd;
-    pr.maxLifetime = Number((normSpec && normSpec.lifetime) || 2.0);
-    cppBindLeafOverrideTarget(b, pr, t);
-    b.projectiles.push(pr);
-    this.onPlantStateReset();
+    const t=this._lockedTarget;
+    const resolved=t&&(t.isGridTarget?b.gridItems.includes(t.gridItem):b.zombies.includes(t))?t:null;
+    cppBindLeafOverrideTarget(b,pr,resolved);
+    pr.f32_d8=0;pr.homingAngle=0;pr.rot=0;
     return 1;
   }
 

@@ -7,7 +7,7 @@
  * Imp Porter drops) get a PlantGroup back from sub_133566c (0x133566c). The group passes each query on to its plants:
  *   takeDamage        -> the outermost plant only (sub_13357a8 PlantsSortedByLayer: armor/vine, then normal, then pad)
  *   takeSplashDamage  -> v36 fatal-copy damage to every plant in the cell
- *   canReceiveDamage / canBeHitByProjectile -> true when any plant says so
+ *   canBeHitByProjectile -> native group v41: first member, skip only +0x129; v21 separately matches any member height
  *   getElevationHeight -> the highest plant
  *   getEntityTypeMask -> 32
  */
@@ -17,7 +17,8 @@ import { DamageFlags, parseDamageFlags, unionDamageFlags } from "../core/CombatT
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { transformPlantDamage,writeNativePlantBodyHp,hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs";
 
-import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
+import { nativePlantCollisionPassThrough, nativePlantProjectileEligible, nativePlantMatchesCollisionMask, nativePlantAbilityEligible } from "../plants/NativePlantTargeting.mjs";
+import { PLANT_CONDITION_MAX_TIME, plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { frostUnitsFromDamageFlags, applyNativePlantTemperature } from "../plants/PlantFrostNative.mjs";
 
 const ENTITY_TYPE_MASK_PLANT_GROUP = 32;
@@ -98,6 +99,38 @@ export function snowiePlantGroupMembers(board, plant) {
   const ordered = group.plantsSortedByLayer();
   const livingPlants = ordered.filter(p => !isLilyPadPlant(board,p));
   return livingPlants.length ? livingPlants : ordered;
+}
+
+// Roman Imp 0xbe04b0 -> PlantGroup 0x13399f8. Every member must
+// permit framework v104 (0x1279f10), then first gets condition15
+// and remaining members get group condition23 (0x1339adc/133753c).
+export function applyNativePlantGroupCondition(board,col,row,id,duration,eventDelay=0){
+ const group=PlantGroup.atCell(board,col,row);
+ if(!group?.canBeSelectedByZombieAbility())return null;
+ const members=group.plantsSortedByLayer().filter(p=>!isLilyPadPlant(board,p));
+ if(!members.length||members.some(p=>{
+  const fw=p.m_framework??p.framework;
+  // Stock v104 0x7ca10c and BrambleBush 0x10117dc return true;
+  // EscapeRoot 0xf23cc8 negates Plant condition flag13 (0x1279f70).
+  if((p.frameworkChain??[]).includes("PlantEscapeRoot"))return plantConditionTracker(board,p).has(13);
+  return typeof fw?.canPlantSwapWithTarget==="function"&&!fw.canPlantSwapWithTarget(null,board);
+ }))return null;
+ const secondary=({1:21,2:22,6:20,15:23,16:24})[id];
+ if(secondary===undefined)return null;
+ const primary=plantConditionTracker(board,members[0]);
+ primary.groupConditionMembers.set(id,members.slice(1));
+ primary.apply(id,duration,eventDelay);
+ for(const member of members.slice(1))plantConditionTracker(board,member).apply(secondary,duration,eventDelay);
+ return primary;
+}
+export function applyNativeRomanNet(board,col,row,duration){
+ return Boolean(applyNativePlantGroupCondition(board,col,row,15,duration));
+}
+// Collision handlers acd104/b73bb8 call group13399f8 with FLT_MAX
+// and .5s eventDelay; grid attachment originates on first member only.
+export function applyNativePlantWrap(board,col,row,sauce=false){
+ const id=sauce?16:1;
+ return applyNativePlantGroupCondition(board,col,row,id,PLANT_CONDITION_MAX_TIME,.5)?.attachments.get(id)??null;
 }
 
 export class PlantGroup extends BoardEntity {
@@ -185,12 +218,29 @@ export class PlantGroup extends BoardEntity {
     return this.livePlants().some((p) => (typeof p.canReceiveDamage === "function" ? p.canReceiveDamage() : !p.invulnerable));
   }
 
-  canBeHitByProjectile(projectile = null) {
-    const b = this.m_board;
-    return this.livePlants().some((p) => {
-      if (typeof p.canBeHitByProjectile === "function") return Boolean(p.canBeHitByProjectile(projectile));
-      return !(b && typeof b._isPlantTargetable === "function") || b._isPlantTargetable(p);
-    });
+  // 0x1338ae8 requires every weak Plant member to pass 0x1274910.
+  // GridItemLilyPad is not in that native vector.
+  canBeSelectedByZombieAbility() {
+    const b=this.m_board;
+    const members=this.livePlants().filter(q=>!isLilyPadPlant(b,q));
+    return members.length>0&&members.every(q=>nativePlantAbilityEligible(b,q));
+  }
+
+  canBeHitByProjectile(projectile = null, mask = null) {
+    const b=this.m_board;
+    // 0x1337cf8 v21 takes the OR of each Plant v21's height bit.
+    // 0x1337b04→1337b78 v41 walks the raw outer-first weak vector:
+    // return the first eligible member; an ordinary disabled outer
+    // member blocks the cell, only +0x129 permits advancing the scan.
+    const all=this.plantsSortedByLayer();
+    const live=all.filter(q=>!isLilyPadPlant(b,q));
+    const members=live.length?live:all;
+    if(!members.some(p=>nativePlantMatchesCollisionMask(b,p,mask)))return false;
+    for(const p of members){
+      if(nativePlantProjectileEligible(b,p))return true;
+      if(!nativePlantCollisionPassThrough(p))return false;
+    }
+    return false;
   }
 
   spawnHitEffect(info) {

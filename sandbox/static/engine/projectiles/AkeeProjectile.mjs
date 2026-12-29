@@ -118,7 +118,10 @@ export class AkeeProjectile extends Projectile {
       this.hitSet.add(hitEntity);
     }
 
-    AkeeProjectile.prototype.spawnImpactSplashEffects.call(this,board,fields);
+    // Live pipeline already ran the v50 builder before base damage.
+    // Standalone class callers retain the explicit v50 dispatch.
+    if(this._nativeAkeeDamageInfoBuilt)this._nativeAkeeDamageInfoBuilt=false;
+    else AkeeProjectile.prototype.spawnImpactSplashEffects.call(this,board,fields);
 
     const mult=Number(this.m_reductionRatio);
     this.m_targetingRadius *= mult; // e819fc-e81a08, before candidate query
@@ -177,7 +180,7 @@ export class AkeeProjectile extends Projectile {
     const redAmt = typeof fields.DamageReductionAmountPerBounce === "number"
       ? fields.DamageReductionAmountPerBounce
       : Number(this._damageReductionPerBounce ?? 0);
-    this.dmg = Number(this.dmg || 0) - redAmt;
+    this.dmg = Math.fround(Math.fround(Number(this.dmg || 0)) - Math.fround(redAmt));
     return this.dmg;
   }
 }

@@ -60,6 +60,7 @@ EXTRA_PACKAGES = (
     ("toolPackets", "TOOLPACKETS.json"),
     ("plantFamilyTypes", "PLANTFAMILYTYPES.json"),
     ("levelMutatorModules", "LEVELMUTATORMODULES.json"),
+    ("levelMutatorTables", "LEVELMUTATORTABLES.json"),
     ("levelScoringRules", "LEVELSCORINGRULES.json"),
     ("zombieSwapLists", "ZOMBIESWAPLISTS.json"),
     ("zombieSwapProperties", "ZOMBIESWAPPROPERTIES.json"),
@@ -1313,6 +1314,17 @@ def build_full_catalog():
     rules = {"_src": {}}
     _sheet_values(ctx, ps, ps_idx, CLS_GAME_SHEET, GAME_SHEET_KEYS, rules, meta)
     _sheet_values(ctx, ps, ps_idx, CLS_BOARD_SHEET, BOARD_SHEET_KEYS, rules, meta)
+    # PVZLiveConfig is a separate package, not a PropertySheet. Export only
+    # feature booleans needed by native wave difficulty selection.
+    live_cfg, live_idx = ctx.records("LIVECONFIG.json")
+    if live_cfg is not None:
+        for idx in live_idx:
+            obj = live_cfg.objects[idx]
+            if obj.get("objclass") == "PVZLiveConfig":
+                toggles = (obj.get("objdata") or {}).get("Toggles", [])
+                rules["liveFeatureToggles"] = {t["Key"]: bool(t["Enabled"]) for t in toggles if t.get("Key") in ("DynamicDifficulty", "DynamicDifficultyNormalize") and isinstance(t.get("Enabled"), bool)}
+                ctx.exported["LIVECONFIG.json"] = 1
+                break
     rules["libProps"] = _lib_properties(ctx, ps, ps_idx, meta)
     rules["extraProps"] = _extra_properties(ctx, ps, ps_idx, plants, zombies, meta)
     rules["introModules"] = {v["id"]: v for v in intros}

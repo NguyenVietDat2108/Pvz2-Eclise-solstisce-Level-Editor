@@ -93,7 +93,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
     // 0xb3b7e8 & ZombossEightiesSwapJamActionHandler (0xb3aa34): broadcast StageJamOrder[idx] via sub_8cd8f4 (0x8cd8f4) & select ZombossAnimOrder[idx % N]
     const { board: b, stageJamOrder, animOrder } = this.cppResolveEightiesContext(board);
     const idx = Math.max(0, Number(stageIndex || 0));
-    const jamName = stageJamOrder.length ? String(stageJamOrder[Math.min(idx, stageJamOrder.length - 1)] || "") : "";
+    const jamName = stageJamOrder.length ? String(stageJamOrder[idx % stageJamOrder.length] || "") : "";
     if (jamName) {
       this.m_activeEightiesJam = jamName;
       if (b && typeof b._r4_applyMusicalJam === "function") {
@@ -572,7 +572,7 @@ if (typeof queueMicrotask === "function") {
     if (typeof bp._h3_stepZombieActions === "function") {
       const origActions = bp._h3_stepZombieActions;
       bp._h3_stepZombieActions = function (z, ...rest) {
-        if (isEightiesMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21) {
+        if (isEightiesMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21 && !z._b06ActiveHandler) {
           return false;
         }
         return origActions.call(this, z, ...rest);

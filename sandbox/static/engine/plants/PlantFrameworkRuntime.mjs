@@ -1,3 +1,8 @@
+import { syncNativePlantDamagePhase } from "../anim/NativePlantDamagePhase.mjs";
+import {resolveNativeHollyProps,spawnNativeHollyStrike,queueNativeHollyPf} from "./NativeHollyLauncher.mjs";
+import {nativeCaulipowerCandidate} from "./PlantCaulipower.mjs";
+import { pickNativeSproutType } from "./PlantSprout.mjs";
+import {spawnNativeMissileToeStrike,beginNativeMissileToeFiring} from "./PlantMissileToe.mjs";
 import { nativeGumPlantPayload,applyNativeGum } from "../zombies/NativeGum.mjs";
 import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import {gridToBoardY} from "../core/BoardCoordinates.mjs";
@@ -6860,10 +6865,8 @@ export function installPlantFrameworkRuntime() {
         p.pfArmorHp = shieldHp;
         p.pfArmor = true;
         p.pfHelmet = true;
-        if (this._h2_hasItem(fwChain, "PlantExplodeONut") && p.m_framework && typeof p.m_framework.isPlantInSpecialRecovery === "function") {
-          // PlantExplodeONut::vfunc_56 @ 0xf2f244: resets blink step and plays Play_Plant_ExplodeONut_Blink_Reset + POPANIM_EFFECTS_EXPLODEONUT_BLINK
-          p.m_framework.isPlantInSpecialRecovery(this, true);
-        }
+        // PF healing re-evaluates body damage stage immediately (0x12746c0).
+        syncNativePlantDamagePhase(this,p,pam);
         if (
           !this._h2_hasItem(fwChain, "PlantBlockoli") &&
           pam && pam.clips && pam.clips.plantfood_on && rigApi && rigApi.getClipDuration
@@ -7067,19 +7070,7 @@ export function installPlantFrameworkRuntime() {
         p._pfClipSeq = [{ clip: "plantfood", dur: pfDurHk, loop: false }];
         p.pfTimer = pfDurHk;
         p.pfElapsed = 0;
-        const count = Math.max(1, Number((prof && prof.suffixStats.NumPlantFoodRockets) ?? tierProps.NumPlantfoodRockets ?? 2));
-        const hkFireSlots = [22.0 / 30.0, 32.0 / 30.0, 41.0 / 30.0];
-        const liveTargets = this.zombies.filter((z) => !z.isUnderDancerPiano && !z.hypnotized && z.hp > 0 && z.row >= 0 && z.row < ROWS);
-        for (let k = 0; k < count; k++) {
-          const tgt = liveTargets.length ? liveTargets[k % liveTargets.length] : null;
-          const tx = tgt ? tgt.x : LAWN_X + (4.5 + (k % 3) * 1.0) * CELL_W;
-          const tr = tgt ? tgt.row : clamp(p.row + (k === 0 ? 0 : (k % 2 === 1 ? -1 : 1)), 0, ROWS - 1);
-          const fireAtHk = hkFireSlots[Math.min(hkFireSlots.length - 1, k)] + (k >= hkFireSlots.length ? (k - hkFireSlots.length + 1) * 0.25 : 0);
-          this.pendingAmbushActions.push({
-            rem: fireAtHk,
-            fn: () => this._launchArtilleryStrike(p, tx, LAWN_Y + (tr + ZOMBIE_CELL_Y) * CELL_H - 18, tr, true),
-          });
-        }
+        queueNativeHollyPf(this,p,tierProps);
       } else if (this._h2_hasItem(fwChain, "PlantBanana") || this._h2_hasItem(fwChain, "PlantMissileToe")) {
         const isBananaFw = this._h2_hasItem(fwChain, "PlantBanana");
         if (isBananaFw && Array.isArray(fwChain) && fwChain[0] === "PlantBanana" && p.m_framework) {
@@ -7115,7 +7106,8 @@ export function installPlantFrameworkRuntime() {
           p.m_framework.activatePlantFood(this, prof, tierProps);
           if (Array.isArray(this.pendingAmbushActions) && typeof p.m_framework.onPlantFoodEnded === "function") {
             this.pendingAmbushActions.push({
-              rem: Math.max(0.05, Number(p.pfTimer || (99.0 / 30.0))),
+              rem: Number(p.pfTimer),
+              nativeDeadline:Math.fround(Math.fround(this.time)+Math.fround(p.pfTimer)),
               fn: () => {
                 if (this.plants.includes(p) && p.m_framework && typeof p.m_framework.onPlantFoodEnded === "function") {
                   p.m_framework.onPlantFoodEnded(this);
@@ -11003,16 +10995,8 @@ export function installPlantFrameworkRuntime() {
         return !p.hiding && this.zombies.some((z) => targetableZ(z) && !z.flying && z.row === p.row && (footX - z.x) >= 12 && (footX - z.x) <= 132);
       }
       if (this._h2_hasItem(fwChain, "PlantCaulipower")) {
-        const pcatCp = this.plantMap ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
-        const profCp = pcatCp ? this._h2_resolvePlantTierProfile(pcatCp, p.tier || 1) : null;
-        const noHypno = (profCp && profCp.tierProps && profCp.tierProps.CannotBeHypnotized) || null;
-        return this.zombies.some((z) => {
-          if (!targetableZ(z) || z._thymeWarp || z.isGarg || z.isPiano || z.isZombossMech || z.isGeneralActor || z.isGumObstacle || z.isStatueObstacle || z.isCannon || z.isPetActor) return false;
-          if (z.x > LAWN_X + 8.75 * CELL_W) return false;
-          if (!this._h2_isZombieAllowedForPlant(z, p)) return false;
-          if (noHypno && !this._h2_evalListSpec(noHypno, [z.id, z.typeName], z.classChain)) return false;
-          return true;
-        });
+        const props=this._h4_getPlantTierProps(p)||{};
+        return this.zombies.some(z=>nativeCaulipowerCandidate(this,p,z,props));
       }
       if (this._h2_hasItem(fwChain, "PlantElectricBlueberry")) {
         // PlantElectricBlueberry::vfunc_33 @ 0xf0a650 & vfunc_110 @ 0xf0af00: allow updatePlantExpiration to filter ZombieGeneralBase and encased targets
@@ -13158,82 +13142,15 @@ export function installPlantFrameworkRuntime() {
           p.reloadTimer = 0;
           p.hollyRechargeTimer = 0;
         }
-        const hSpec = isPf ? (p.pfProjectileSpec || p.projectileSpec) : p.projectileSpec;
-        const hPam = (hSpec && hSpec.pam) || "POPANIM_EFFECTS_HOLLY_PROJECTILE";
-        const hHitPam = (hSpec && hSpec.impactPam) || "POPANIM_EFFECTS_HOLLY_PROJECTILE";
-        this._getPam("popanim", hPam);
-        this._getPam("popanim", hHitPam);
-        const dstCol = clamp(Math.floor((targetX - LAWN_X) / CELL_W), 0, COLS - 1);
-        const dstRow = clamp(targetRow, 0, ROWS - 1);
-        const dstX = LAWN_X + (dstCol + 0.5) * CELL_W;
-        const dstY = LAWN_Y + (dstRow + ZOMBIE_CELL_Y) * CELL_H - 18;
-        let barrierId = String((hSpec && hSpec.shieldType) || (isPf ? "hollybarrierleafplantfood" : "hollybarrierleaf"));
-        if (!barrierId && this.plantMap) {
-          this.plantMap.forEach((candCat) => {
-            if (!barrierId && candCat && candCat.propsClass === "HollyBarrierLeafProps") {
-              barrierId = candCat.id;
-            }
-          });
-        }
-        const rawHollyProps = (p.plantCat && p.plantCat.obb && p.plantCat.obb.props && p.plantCat.obb.props.objdata) || {};
-        const barrierHp = Number(isPf ? (rawHollyProps.BarrierLeafHitpointsPF ?? rawHollyProps.BarrierLeafHitpoints ?? 600) : (rawHollyProps.BarrierLeafHitpoints ?? 600));
-        const barrierDmg = Number(isPf ? (rawHollyProps.BarrierLeafDamagePF ?? rawHollyProps.BarrierLeafDamage ?? 5) : (rawHollyProps.BarrierLeafDamage ?? 5));
-        const hollyFootY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-        const flightTimeSec = 0.72;
-        const shotSpecHolly = Object.assign({}, hSpec || {}, {
-          baseDamage: 0,
-          splashDamage: 0,
-          collisionFlags: ["ground"],
-          _forceLob: true,
-          _zHeight: 36 * (CELL_H / 76.0),
-          _launchProps: { lobHeight: 280, timeOfFlight: flightTimeSec, fireOnlyForward: false },
-        });
-        const hPr = this._makeProjectileFromPlant(p, LAWN_X + (p.col + 0.5) * CELL_W, hollyFootY, dstRow, 320, 0, 1.0, shotSpecHolly, {
-          isGridTarget: true,
-          x: dstX,
-          row: dstRow,
-          speed: 0,
-          eating: true,
-        });
-        void dstY;
-        hPr.projClassName = "HollyKnightLeaf";
-        hPr.pamId = hPam;
-        hPr.impactPam = hHitPam;
-        hPr.dmg = 0;
-        hPr.splash = 0;
-        hPr.collisionFlags = ["ground"];
-        hPr.hitsGroundZombies = false;
-        hPr.hitsFlyingZombies = false;
-        hPr.hitsGridItems = false;
-        hPr.spawnPlantOnLand = "";
-        hPr.spawnPlantCol = dstCol;
-        hPr.spawnPlantRow = dstRow;
-        hPr.spawnPlantHp = barrierHp;
-        hPr.spawnPlantDmg = barrierDmg;
-        hPr._hollyShieldType = barrierId;
-        hPr._isHollyBarrierShot = true;
-        hPr._isHollyPfShot = Boolean(isPf);
-        hPr.knockback = false;
-        if (launcher && typeof launcher.configureProjectile === "function") {
-          launcher.configureProjectile(hPr, isPf);
-        }
-        if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-          window.PvZ2Apk.RtClassRegistry.promoteEntity(hPr, "Projectile", this);
-        }
-        this.projectiles.push(hPr);
-        if (Array.isArray(this.pendingAmbushActions)) {
-          this.pendingAmbushActions.push({
-            rem: flightTimeSec,
-            fn: () => {
-              if (typeof hPr.onFlightComplete === "function") {
-                hPr.onFlightComplete(this, dstCol, dstRow);
-              }
-              const pIdx = this.projectiles.indexOf(hPr);
-              if (pIdx !== -1) {
-                this.projectiles.splice(pIdx, 1);
-              }
-            },
-          });
+        const dstCol=clamp(Math.floor((targetX-LAWN_X)/CELL_W),0,COLS-1),dstRow=clamp(targetRow,0,ROWS-1);
+        const props=resolveNativeHollyProps(this,p);
+        if(isPf)spawnNativeHollyStrike(this,p,dstCol,dstRow,true,props);
+        else {
+          // 817038..817050 stores current time + FireTime in a
+          // PlantLauncherSubSystem request, normal callback is immediate.
+          const fireTime=Math.fround(Number(props.FireTime??1));
+          (this.pendingAmbushActions??=[]).push({rem:fireTime,nativeDeadline:Math.fround(Math.fround(this.time)+fireTime),
+            fn:()=>spawnNativeHollyStrike(this,p,dstCol,dstRow,false,props)});
         }
         return;
       }
@@ -13266,12 +13183,12 @@ export function installPlantFrameworkRuntime() {
         const specClipDur = (rigHelper && artRigPam && rigHelper.getClipDuration)
           ? rigHelper.getClipDuration(artRigPam, "special", 1.35)
           : Math.max(1.05, fireDelay);
-        this._triggerPlantAttackAnim(p, Math.max(specClipDur, fireDelay), "special");
+        this._triggerPlantAttackAnim(p, isFrostStrike?specClipDur:Math.max(specClipDur, fireDelay), "special");
         p.reloadTimer = Math.max(3.0, Number(p.fireInterval || 20.0));
         p.reloadElapsed = 0;
         if (isFrostStrike) {
           // sub_f35e9c (0xf35e9c) case 10 (state 11): enters firing state 11; PAM special frame 1 plays PlaySample
-          p._mtState = 11;
+          beginNativeMissileToeFiring(p,this,specClipDur);
           p.isAiming = false;
         }
       }
@@ -13295,7 +13212,12 @@ export function installPlantFrameworkRuntime() {
         : [];
       const initBoardZ = Math.max(240.0, -Number(strikeSo.y ?? -600));
 
+      // Native MissileToe launcher uses the reflected base projectile,
+      // including constructor RNG/velocity, actual ground collision and
+      // condition vector. Keep legacy sky-strike only for other classes.
+      const capturedAction=p.actions?.[0],capturedSpec=capturedAction?.projSpec??spec;
       const spawnWarhead = () => {
+        if(isFrostStrike){spawnNativeMissileToeStrike(this,p,strikeCol,strikeRow,tierProps,capturedAction,capturedSpec);return;}
         const vzBoard = -(400.0 + Math.random() * 100.0);
         const azBoard = -(30.0 + Math.random() * 20.0);
         const zPx = initBoardZ * bpxYStrike;
@@ -13375,11 +13297,12 @@ export function installPlantFrameworkRuntime() {
       };
 
       const reticleCirclePx = (strikeRad >= 10 ? strikeRad : Math.sqrt(strikeRad)) * CELL_W;
-      if (fireDelay > 0.02 && Array.isArray(this.pendingAmbushActions)) {
+      if (((isFrostStrike&&!isPf)||fireDelay > 0.02) && Array.isArray(this.pendingAmbushActions)) {
         const retPam = isFrostStrike ? "POPANIM_EFFECTS_MISSILE_TOE_RETICLE" : "POPANIM_EFFECTS_BANANA_RETICLE";
         if (isFrostStrike) this._getPam("popanim", retPam);
         this.pendingAmbushActions.push({
           rem: fireDelay,
+          ...(isFrostStrike?{nativeDeadline:Math.fround(Math.fround(this.time)+Math.fround(fireDelay))}:{}),
           elapsed: 0,
           isArtilleryReticle: false,
           targetX: adjTargetX,
@@ -13431,7 +13354,7 @@ export function installPlantFrameworkRuntime() {
       return isFallbackBasic ? "normal" : "other";
     },
 
-    _pickWeightedBlueberryTarget(p, prof, tierProps, excludeSet = null) {
+    _pickWeightedBlueberryTarget(p, prof, tierProps, excludeSet = null, cloud=null) {
       const pcat = p ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
       const tierNum = Math.max(1, Number((p && p.tier) || (prof && prof.tier) || 1));
       const useProf = (prof && Number(prof.tier) === tierNum)
@@ -13439,6 +13362,8 @@ export function installPlantFrameworkRuntime() {
         : (pcat ? this._h2_resolvePlantTierProfile(pcat, tierNum) : prof);
       const useTp = (useProf && useProf.tierProps) || tierProps || {};
       const cands = this.zombies.filter((z) => {
+        if(!z)return false;
+        if(cloud){const team=cloud.teamFlags,zt=z.cppTeamFlags?.()??(z.hypnotized?1:2);if(!((team&1&&zt&2)||(team&2&&zt&1)))return false;}
         if (!z || z.isUnderDancerPiano || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isGumObstacle || (typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(this) : z.isPetActor)) return false; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (z.isGeneralActor || z.isZombossMech) return false;
         // PlantElectricBlueberry::vfunc_110 @ 0xf0af00 -> sub_b6eac8 (exclude ZombieGeneralBase)
@@ -13448,41 +13373,26 @@ export function installPlantFrameworkRuntime() {
         return p ? this._h2_isZombieAllowedForPlant(z, p) : true;
       });
       if (!cands.length) return null;
-      const wNormal = Number((useProf && useProf.suffixStats && useProf.suffixStats.WeightTargetNormalZombie) ?? useTp.WeightTargetNormalZombie ?? 1);
-      const wOther = Number((useProf && useProf.suffixStats && useProf.suffixStats.WeightTargetOtherZombie) ?? useTp.WeightTargetOtherZombie ?? 1);
-      const wGarg = Number((useProf && useProf.suffixStats && useProf.suffixStats.WeightTargetGargantuarZombie) ?? useTp.WeightTargetGargantuarZombie ?? 1);
-      let totalW = 0;
-      const weights = cands.map((z) => {
-        const grp = this._h2_classifyZombieTargetGroup(z);
-        const rawW = grp === "garg" ? wGarg : (grp === "normal" ? wNormal : wOther);
-        const w = Math.max(0.0, Number.isFinite(rawW) ? rawW : 1.0);
-        totalW += w;
-        return w;
-      });
-      if (totalW <= 0) {
-        return cands[Math.floor(Math.random() * cands.length)] || cands[0];
+      const wNormal = Number(cloud?.targetWeights?.[0] ?? (useProf && useProf.suffixStats && useProf.suffixStats.WeightTargetNormalZombie) ?? useTp.WeightTargetNormalZombie ?? 1);
+      const wOther = Number(cloud?.targetWeights?.[2] ?? (useProf && useProf.suffixStats && useProf.suffixStats.WeightTargetOtherZombie) ?? useTp.WeightTargetOtherZombie ?? 1);
+      const wGarg = Number(cloud?.targetWeights?.[1] ?? (useProf && useProf.suffixStats && useProf.suffixStats.WeightTargetGargantuarZombie) ?? useTp.WeightTargetGargantuarZombie ?? 1);
+      // BlueberryZapCloud v51 f0d5b0..f0d88c chooses one of three
+      // non-empty weighted buckets, then one actor uniformly within it.
+      const buckets=[[],[],[]];
+      for(const z of cands){const group=this._h2_classifyZombieTargetGroup(z);buckets[group==="normal"?0:group==="garg"?1:2].push(z);}
+      const weights=[wNormal,wGarg,wOther].map((w,i)=>buckets[i].length?Math.max(0,Math.trunc(w)):0);
+      const total=weights.reduce((a,b)=>a+b,0);
+      if(total<=0)return null; // raw distribution range would be invalid
+      let roll=nativeIntRange(this,0,total-1);
+      for(let i=0;i<3;i++){
+        if(roll<weights[i])return buckets[i][nativeIntRange(this,0,buckets[i].length-1)];
+        roll-=weights[i];
       }
-      let roll = Math.random() * totalW;
-      for (let i = 0; i < cands.length; i++) {
-        roll -= weights[i];
-        if (roll <= 0) return cands[i];
-      }
-      return cands[cands.length - 1] || cands[0];
+      return null;
     },
 
-    _isValidCaulipowerTarget(p, z, tierProps = null) {
-      if (!z || !this.zombies || !this.zombies.includes(z)) return false;
-      if (z.isUnderDancerPiano || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isGarg || z.isPiano || z.isZombossMech || z.isGeneralActor || z.isGumObstacle || z.isStatueObstacle || z.isCannon || z.isPetActor) {
-        return false;
-      }
-      if (z.hp <= 0 || z.row < 0 || z.row >= ROWS || z.x > LAWN_X + 8.75 * CELL_W) return false;
-      if (p && !this._h2_isZombieAllowedForPlant(z, p)) return false;
-      const pcat = p && this.plantMap ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
-      const prof = pcat ? this._h2_resolvePlantTierProfile(pcat, (p && p.tier) || 1) : null;
-      const tp = tierProps || (prof && prof.tierProps) || (pcat && pcat.obb && pcat.obb.props && pcat.obb.props.objdata) || {};
-      const noHypno = tp.CannotBeHypnotized || null;
-      if (noHypno && !this._h2_evalListSpec(noHypno, [z.id, z.typeName], z.classChain)) return false;
-      return true;
+    _isValidCaulipowerTarget(p,z,tierProps=null) {
+      return nativeCaulipowerCandidate(this,p,z,tierProps??(p?this._h4_getPlantTierProps(p):{}));
     },
 
     _pickWeightedCaulipowerTarget(p, prof = null, tierProps = null) {
@@ -13678,8 +13588,8 @@ export function installPlantFrameworkRuntime() {
       const pcat = p ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
       const prof = pcat ? this._h2_resolvePlantTierProfile(pcat, (p && p.tier) || 1) : null;
       const tp = (prof && prof.tierProps) || (pcat && pcat.obb && pcat.obb.props && pcat.obb.props.objdata) || {};
-      const tgt = initialTarget || this._pickWeightedBlueberryTarget(p, prof, tp);
-      if (!tgt) return false;
+      // f0a990 configures actor and source reference only; a479ac acquires later.
+      const tgt=null;
       this._getPam("popanim", "POPANIM_EFFECTS_ELECTRICBLUEBERRY_CLOUD_PROJECTILE");
       this._getPam("popanim", "POPANIM_EFFECTS_LIGHTNINGREED_HIT");
       const actEb = (p && p.actions && p.actions[isPf ? 1 : 0]) || (p && p.actions && p.actions[0]) || null;
@@ -13689,7 +13599,7 @@ export function installPlantFrameworkRuntime() {
       // Exact 600p Board ground entity origin (232 + col*64, 222 + row*76) per pvz2-solstice-coordinate-converter
       const originX = (p && p.worldX) ?? (LAWN_X + (((p && p.col) || 0) + 0.5) * CELL_W);
       const originY = LAWN_Y + (((p && p.row) || 0) + 62.0 / 76.0) * CELL_H;
-      const rawBuSpd = Math.max(50, Number(isPf ? (tp.PlantFoodCloudSpeed ?? 500) : (tp.NormalCloudSpeed ?? 500)));
+      const rawBuSpd = Math.fround(Number(isPf ? (tp.PlantFoodCloudSpeed ?? 500) : (tp.NormalCloudSpeed ?? 500)));
       // True OBB 600p Board Space cloud speed (PlantFoodCloudSpeed = 500 BU/s, NormalCloudSpeed = 500 BU/s)
       const travelSpdPx = rawBuSpd * bpxX;
       // Solstice OBB ElectricBlueberryDefault + CloudBase::vfunc_53 (0xa48308):
@@ -13708,9 +13618,11 @@ export function installPlantFrameworkRuntime() {
         speedPx: travelSpdPx,
         boltDmg: cycleBoltDmg,
         resistDmg: cycleResistDmg,
-        attackCd: Math.max(0.25, Number(isPf ? (tp.PlantFoodAttackCooldown ?? 1.0) : (tp.NormalAttackCooldown ?? 1.0))),
-        // the first target already spent one of the LightningTargets (CloudBase sub_a479ac)
-        targetsRem: Math.max(1, Number(isPf ? (tp.PlantFoodLightningTargets ?? 13) : (tp.NormalLightningTargets ?? 1))) - 1,
+        attackCd: Math.fround(Number(isPf ? (tp.PlantFoodAttackCooldown ?? 1.0) : (tp.NormalAttackCooldown ?? 1.0))),
+        // First acquisition is deferred to CloudBase sub_a479ac.
+        targetsRem: Math.trunc(Number(isPf ? (tp.PlantFoodLightningTargets ?? 13) : (tp.NormalLightningTargets ?? 1))),
+        targetWeights:[tp.WeightTargetNormalZombie??1,tp.WeightTargetGargantuarZombie??1,tp.WeightTargetOtherZombie??1].map(x=>Math.trunc(Number(x))),
+        teamFlags:Number(p?.m_teamFlags??p?.teamFlags??1),
         target: tgt,
         phase: "start",
         phaseElapsed: 0,
@@ -14408,31 +14320,7 @@ export function installPlantFrameworkRuntime() {
     },
 
     _h2_pickSproutGerminationPlant(p, tierProps) {
-      const weightsByCol = tierProps && Array.isArray(tierProps.PlantWeights) ? tierProps.PlantWeights : null;
-      if (!weightsByCol || !weightsByCol.length) return "";
-      const colIdx = clamp(Number((p && p.col) ?? 0), 0, weightsByCol.length - 1);
-      const bucket = weightsByCol[colIdx];
-      if (!Array.isArray(bucket)) {
-        return bucket && bucket.PlantTypeName ? String(bucket.PlantTypeName) : "";
-      }
-      let totalW = 0;
-      for (let i = 0; i < bucket.length; i++) {
-        const w = Number(bucket[i] && bucket[i].Weight);
-        if (w > 0) totalW += w;
-      }
-      if (totalW <= 0) {
-        return (bucket[0] && bucket[0].PlantTypeName) ? String(bucket[0].PlantTypeName) : "";
-      }
-      let r = Math.random() * totalW;
-      for (let i = 0; i < bucket.length; i++) {
-        const entry = bucket[i];
-        const w = Number(entry && entry.Weight);
-        if (w <= 0) continue;
-        r -= w;
-        if (r <= 0) return entry.PlantTypeName ? String(entry.PlantTypeName) : "";
-      }
-      const last = bucket[bucket.length - 1];
-      return (last && last.PlantTypeName) ? String(last.PlantTypeName) : "";
+      return pickNativeSproutType(this,p,p?._nativeSproutWeights??tierProps?.PlantWeights);
     },
 
     _h2_fireReincarnationPuff(p, puffAct, footX, footY) {

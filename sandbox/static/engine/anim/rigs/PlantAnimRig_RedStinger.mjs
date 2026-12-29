@@ -9,21 +9,7 @@
  * them before the compiled slot table.
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
-
-// Module-level helper: deterministic/RNG weighted clip picker (C++ sub_e2e5bc)
-function pickWeightedClip(pool) {
-  if (!Array.isArray(pool) || pool.length === 0) return "";
-  let total = 0;
-  for (const item of pool) total += item.weight;
-  if (total <= 0) return pool[0].clip;
-  // Matches libPVZ2 weighted random selection (uniform draw in [0, total))
-  let r = Math.random() * total;
-  for (const item of pool) {
-    r -= item.weight;
-    if (r < 0) return item.clip;
-  }
-  return pool[pool.length - 1].clip;
-}
+import { nativeRedStingerIdleConfig,nativeIdleClipFromCallback } from "../NativeWeightedRigIdle.mjs";
 
 function readRigStateInt(stateCtx, key, fallback = 0) {
   if (!stateCtx) return fallback;
@@ -57,27 +43,11 @@ export class PlantAnimRig_RedStinger extends PlantAnimRig {
 
   // PlantAnimRig_RedStinger::vfunc_33 @ 0xe7e7f0
   playPlantDamageOrStageIdleAnim(stateCtx, pam) {
-    const form = readRigStateInt(stateCtx, "stingerForm", 0);
-    const dmgTier = readRigStateInt(stateCtx, "damageTier", 0);
-    let pool;
-    if (form === 0) {
-      pool = [
-        { clip: "idle1_1", weight: 20 },
-        { clip: "idle1_2", weight: 10 },
-      ];
-    } else if (form === 1) {
-      pool = [
-        { clip: "idle2_1", weight: 20 },
-        { clip: "idle2_2", weight: 10 },
-      ];
-    } else if (form === 2) {
-      const prefix = dmgTier === 1 ? "dmg1_" : dmgTier === 2 ? "dmg2_" : dmgTier === 3 ? "dmg3_" : "";
-      pool = [{ clip: `${prefix}idle3_1`, weight: 20 }];
-    } else {
-      pool = [{ clip: "idle1_1", weight: 20 }];
-    }
-    const clip = pickWeightedClip(pool);
-    return playRigClip(this, stateCtx, clip, { loop: true, hook: "libSnowie sub_9d714" });
+    const entity=stateCtx?.entity??this.m_owner;
+    const form=entity?.redStingerLocState??readRigStateInt(stateCtx,"stingerForm",0);
+    const damage=entity?._nativeDamageStage??readRigStateInt(stateCtx,"damageTier",0);
+    const clip=nativeIdleClipFromCallback(this,stateCtx,nativeRedStingerIdleConfig(form,damage),pam);
+    return playRigClip(this,stateCtx,clip,{loop:false,hook:"libSnowie sub_9d714"});
   }
 
   // PlantAnimRig_RedStinger::vfunc_34 @ 0xe7eda4

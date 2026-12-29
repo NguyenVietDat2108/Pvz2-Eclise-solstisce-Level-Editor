@@ -6,6 +6,11 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
+import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -61,9 +66,7 @@ function cppCannotBeHypnotized(board, p, z, props) {
   // sub_f48ba8 (0xf48ba8): checks RestrictionSet CannotBeHypnotized (+504 via sub_1365c88 @ 0x1365c88)
   // and Zombie::vfunc_99() (can-be-hypnotized capability)
   if (!z) return true;
-  if (z.isBoss || z.isZombossMech || z.isGeneralActor || z.isPiano || z.isGumObstacle || z.isStatueObstacle || z.isCannon || z.isPetActor) {
-    return true;
-  }
+  if (typeof z.canBeHypnotized==="function"&&!z.canBeHypnotized())return true;
   const noHypno = props && props.CannotBeHypnotized ? props.CannotBeHypnotized : null;
   if (noHypno && board && typeof board._h2_evalListSpec === "function") {
     if (!board._h2_evalListSpec(noHypno, [z.id, z.typeName], z.classChain)) {
@@ -89,28 +92,27 @@ function cppCannotBeHypnotized(board, p, z, props) {
   return false;
 }
 
-function cppResetAttackCooldown(board, p, prof, props, isPostPlantFood) {
-  // PlantFramework::vfunc_48 (0x7c8bd0): samples action recharge cooldown from Actions[0] CooldownTimeMin..CooldownTimeMax
-  if (!p) return 0;
-  const act0 = (Array.isArray(p.actions) && p.actions[0]) || (Array.isArray(props.Actions) && props.Actions[0]) || {};
-  const fMin = Number(p.fireIntervalMin ?? act0.CooldownTimeMin ?? props.NormalAttackCooldown ?? 12.0);
-  const fMax = Math.max(fMin, Number(p.fireIntervalMax ?? act0.CooldownTimeMax ?? fMin));
-  // PLANTLEVELS.json caulipower ActionCooldownMin / ActionCooldownMax uniform range via sub_14ceebc (0x14ceebc)
-  const sampled = fMax > fMin && fMin > 0
-    ? (fMin + Math.random() * (fMax - fMin))
-    : Math.max(1.0, Number(isPostPlantFood ? (p.fireInterval || props.PlantFoodAttackCooldown || 12.0) : (p.fireInterval || 9.0)));
-  if (isPostPlantFood || typeof p.fireTimer !== "number" || p.fireTimer <= 0) {
-    p._lastFireRechargeDur = Math.max(1.0, sampled);
-    p.fireTimer = sampled;
-  }
-  if (prof && typeof prof.healPct === "number" && typeof p.healPct !== "number") {
-    p.healPct = prof.healPct;
-  }
-  if (board && typeof board._getPam === "function") {
-    board._getPam("popanim", "POPANIM_EFFECTS_CAULIPOWER_PROJECTILE");
-    board._getPam("popanim", "POPANIM_EFFECTS_HYPNO_ZOMBIE_EFFECT");
-  }
+// 7c8bd0 sets Plant state 9 and starts an anim rig; it does not
+// sample or write the weapon timestamp. Common native launch timer owns
+// the initial pair and the PF-end re-arm.
+function cppResetAttackCooldown(board,p,prof,props,isPostPlantFood){
+  if(!p)return 0;p._cauliFrameworkState=9;
+  if(prof&&typeof prof.healPct==="number"&&typeof p.healPct!=="number")p.healPct=prof.healPct;
+  board?._getPam?.("popanim","POPANIM_EFFECTS_CAULIPOWER_PROJECTILE");
+  board?._getPam?.("popanim","POPANIM_EFFECTS_HYPNO_ZOMBIE_EFFECT");
   return p.fireTimer;
+}
+
+export function nativeCaulipowerCandidate(board,p,z,props){
+  if(!z||!board?.zombies?.includes(z))return false;
+  const team=Number(p?.m_teamFlags??p?.teamFlags??1),zt=Number(z.cppTeamFlags?.()??(z.hypnotized?1:2));
+  if(!((team&1&&zt&2)||(team&2&&zt&1))||zt&1)return false;
+  const st=Number(z.cppState?.()??z.m_cppState??0);
+  if(st>=3&&st<15&&((0x83f>>>(st-3))&1))return false;
+  if((st|1)===11&&!(z.hp>0))return false;
+  if(board._screenToBoardX(z.x)>plantTargetingXThreshold(board)||[31,34,60].some(c=>z.cppHasCondition?.(c)))return false;
+  if(cppIsChiliBeanDoomedVictim(z)||cppCannotBeHypnotized(board,p,z,props))return false;
+  return true;
 }
 
 function cppSelectWeightedZombieTarget(self, board, prof, tierProps) {
@@ -128,19 +130,9 @@ function cppSelectWeightedZombieTarget(self, board, prof, tierProps) {
     : null);
   const props = cppResolveCaulipowerProps(b, p, useProf, tierProps);
   const tracked = cppEnsureTrackedPfTargets(self);
-  const { lawnX, cellW, rows } = cppGetLayoutMetrics();
-  const maxBoardX = lawnX + 8.95 * cellW;
-
-  const buckets = [[], [], []];
-  for (let i = 0; i < b.zombies.length; i++) {
-    const z = b.zombies[i];
-    if (!z || Number(z.hp || 0) <= 0) continue;
-    // sub_c3e258 (0xc3e258) & team/state exclusions
-    if (z.hypnotized || z.isPlantTeam || z._thymeWarp || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown) continue;
-    if (Number(z.row) < 0 || Number(z.row) >= rows || Number(z.x) > maxBoardX) continue;
-    if (cppIsChiliBeanDoomedVictim(z)) continue;
-    if (tracked.length > 0 && tracked.includes(z)) continue;
-    if (cppCannotBeHypnotized(b, p, z, props)) continue;
+  const buckets=[[],[],[]];
+  for(const z of b.zombies){
+    if(!nativeCaulipowerCandidate(b,p,z,props)||tracked.includes(z))continue;
 
     let bucketIdx = 2;
     if (typeof b._h2_classifyZombieTargetGroup === "function") {
@@ -168,19 +160,13 @@ function cppSelectWeightedZombieTarget(self, board, prof, tierProps) {
       totalWeight += rawWeights[bi];
     }
   }
-  if (activeBuckets.length === 0 || totalWeight <= 0) {
-    for (let bi = 0; bi < 3; bi++) {
-      if (buckets[bi].length > 0) {
-        // sub_14ceebc (0x14ceebc) + sub_5ccfd0 (0x5ccfd0): uniform_int_distribution(0, bucketSize - 1)
-        const fallbackIdx = Math.floor(Math.random() * buckets[bi].length);
-        return buckets[bi][fallbackIdx] || buckets[bi][0];
-      }
-    }
-    return null;
-  }
+  // f478fc..f47ae4 retains populated categories and uses total
+  // weight for an inclusive integer distribution. Zero total is not a
+  // valid authored distribution; never fabricate a fallback victim.
+  if(activeBuckets.length===0||totalWeight<=0)return null;
 
   // 0xf47b10..0xf47b60: sub_14ceebc (0x14ceebc) + sub_5ccfd0 (0x5ccfd0) uniform_int_distribution(0, totalWeight - 1)
-  const weightRoll = Math.floor(Math.random() * totalWeight);
+  const weightRoll = nativeIntRange(b,0,totalWeight-1);
   let chosenBucketIdx = activeBuckets[0].bucketIdx;
   let accum = 0;
   for (let k = 0; k < activeBuckets.length; k++) {
@@ -192,7 +178,7 @@ function cppSelectWeightedZombieTarget(self, board, prof, tierProps) {
   }
   const chosenList = buckets[chosenBucketIdx];
   // 0xf47b78..0xf47b94: sub_14ceebc (0x14ceebc) + sub_5ccfd0 (0x5ccfd0) uniform_int_distribution(0, chosenList.length - 1)
-  const itemIdx = Math.floor(Math.random() * chosenList.length);
+  const itemIdx = nativeIntRange(b,0,chosenList.length-1);
   return chosenList[itemIdx] || chosenList[0] || null;
 }
 
@@ -252,91 +238,25 @@ export class PlantCaulipower extends PlantFramework {
     const tierProps = (ctx && ctx.tierProps) || null;
     const props = cppResolveCaulipowerProps(b, p, prof, tierProps);
 
-    let pickZ = targetZombie || p._lockedCauliTarget || null;
-    p._lockedCauliTarget = null;
-    if (!pickZ || Number(pickZ.hp || 0) <= 0 || pickZ.hypnotized || !Array.isArray(b.zombies) || !b.zombies.includes(pickZ) || cppCannotBeHypnotized(b, p, pickZ, props)) {
-      pickZ = this.findWeaponTargets(b, prof, props);
-    }
-    if (!pickZ) {
-      p.fireTimer = Math.min(Number(p.fireTimer || 0.25), 0.25);
-      return null;
-    }
+    // f488fc allocates the indexed sheet even if the passed weak
+    // target is null. f48970 binds that weak target (v40 re-acquires
+    // next update if needed), f48af4 shifts native X/Y, not height.
+    const pickZ=targetZombie??p._lockedCauliTarget??null;p._lockedCauliTarget=null;
+    const a=p.actions?.[actionIdx],spec=a?.projSpec??p.projectileSpec;if(!a||!spec)return null;
+    const f=Math.fround,sc=f(Number(p.baseScale??1)),so=a.SpawnOffset??{};
+    const start={x:f((p.worldX!=null?b._screenToBoardX(p.worldX):gridToBoardX(p.col))+f(Number(so.x??0)*sc)),y:gridToBoardY(p.cartRef?.rowPos??p.row),z:f(-Number(so.y??0)*sc)};
+    const alias=a._projAlias??b._h2_parseRtidAlias?.(String(a.Projectile??""))??spec.projAlias;
+    const dmg=Math.trunc(f(nativePlantDamageMultiplier(b,p)*f(Number(a.Damage??0)))),splash=Math.trunc(Number(a.SplashDamage??0));
+    p._nativeActionIndex=actionIdx;
+    const prCp=spawnNativeProjectileFromSheet(b,alias,start,p,{spec,amount:dmg!==0?dmg:undefined,splash:splash!==0?splash:undefined,velocityMagnitude:a.XVelocityOverride??0});
+    if(!prCp)return null;
+    const {boardToPx,bpxY}=cppGetLayoutMetrics(),off=spec.initialPositionOffset??{x:0,y:-60};
+    prCp.x+=Number(off.x??0)*boardToPx;prCp.startX=prCp.x;
+    prCp.groundY+=Number(off.y??0)*bpxY;prCp.y=prCp.groundY-prCp.zHeight;prCp.startY=prCp.y;
+    prCp.hypno=true;prCp.multiRowDiag=true;prCp._caulipowerTarget=pickZ;
+    prCp.u8_171=Number(props.HealsOnHypnosis!==false);
+    prCp.f32_174=Number(props.HypnotismHealPercentage??0);prCp._caulipowerHealPct=prCp.f32_174;
 
-    const { lawnX, lawnY, cellW, cellH, boardToPx, plantCellY, zombieCellY, bpxY } = cppGetLayoutMetrics();
-    const effRowPos = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
-    const footX = (ctx && typeof ctx.footX === "number") ? ctx.footX : (p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW));
-    const footY = (ctx && typeof ctx.footY === "number") ? ctx.footY : (lawnY + (effRowPos + plantCellY) * cellH - (p.cartRef ? 8 : 0));
-
-    const actEntry = (Array.isArray(p.actions) && p.actions[Number(actionIdx || 0)]) || (Array.isArray(p.actions) && p.actions[0]) || null;
-    const cpBaseSpec = (actEntry && actEntry.projSpec) || p.projectileSpec || (typeof b._h2_buildProjectileSpec === "function" ? b._h2_buildProjectileSpec("CaulipowerProjectileDefault") : null);
-    if (typeof b._getPam === "function") {
-      if (cpBaseSpec && cpBaseSpec.pam) b._getPam("popanim", cpBaseSpec.pam);
-      if (cpBaseSpec && cpBaseSpec.impactPam) b._getPam("popanim", cpBaseSpec.impactPam);
-      b._getPam("popanim", "POPANIM_EFFECTS_HYPNO_ZOMBIE_EFFECT");
-    }
-
-    // PROJECTILETYPES.json CaulipowerProjectileDefault InitialPositionOffset (0, -60) via sub_f48af4 (0xf48af4)
-    const cpSx = footX;
-    const cpSy = footY - 60.0 * bpxY;
-    const cpSpec = Object.assign({}, cpBaseSpec || {}, {
-      className: "CaulipowerProjectile",
-      projectileClass: "CaulipowerProjectile",
-      _groundY: footY,
-      _zHeight: footY - cpSy,
-      _noAutoScatter: true,
-    });
-    const cpSpd = Number((cpBaseSpec && cpBaseSpec.speed) || 250.0) * boardToPx;
-    const tgtVisRow = typeof pickZ.visualRow === "number" ? pickZ.visualRow : Number(pickZ.row || 0);
-    const tgtHitY = lawnY + (tgtVisRow + zombieCellY) * cellH - 42.0;
-    const dxCp = Number(pickZ.x || 0) - cpSx;
-    const dyCp = tgtHitY - cpSy;
-    const distCp = Math.max(1.0, Math.hypot(dxCp, dyCp));
-
-    const prCp = b._makeProjectileFromPlant(
-      p,
-      cpSx,
-      cpSy,
-      pickZ.row,
-      (dxCp / distCp) * cpSpd,
-      (dyCp / distCp) * cpSpd,
-      1.0,
-      cpSpec,
-      pickZ
-    );
-    prCp.projClassName = "CaulipowerProjectile";
-    if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-      window.PvZ2Apk.RtClassRegistry.promoteEntity(prCp, "Projectile", b);
-    }
-    prCp.y = cpSy;
-    prCp.groundY = cpSy + (lawnY + (tgtVisRow + plantCellY) * cellH - tgtHitY);
-    prCp.zHeight = 0;
-    prCp.zHeightPx = 0;
-    prCp.vz = 0;
-    prCp.az = 0;
-    prCp.lob = false;
-    prCp.multiRowDiag = true;
-    prCp.hypno = true;
-    prCp.pamId = (cpBaseSpec && cpBaseSpec.pam) || "POPANIM_EFFECTS_CAULIPOWER_PROJECTILE";
-    prCp.attachedPam = prCp.pamId;
-    prCp.clipName = "animation";
-    prCp.impactPam = (cpBaseSpec && cpBaseSpec.impactPam) || "POPANIM_EFFECTS_CAULIPOWER_PROJECTILE";
-    prCp.impactClip = "animation2";
-    prCp.impactSound = (cpBaseSpec && cpBaseSpec.impactSound) || "Play_Plant_CauliPower_Transform";
-    prCp._caulipowerTarget = pickZ;
-    prCp._caulipowerOriginX = cpSx;
-    prCp._caulipowerOriginY = cpSy;
-    prCp._caulipowerSpeedPx = cpSpd;
-    // 0xf48994..0xf489a0: copies HealsOnHypnosis (+0x1e0 -> +0x171) and tier Caulipower_HealPercentage / HypnotismHealPercentage (+0x1e4 -> +0x174)
-    const healsFlag = props.HealsOnHypnosis !== false ? 1 : 0;
-    const tierHealPct = typeof p.healPct === "number"
-      ? p.healPct
-      : (healsFlag && Number(props.HypnotismHealPercentage ?? 0) <= 0 ? 1.0 : Number(props.HypnotismHealPercentage ?? 1.0));
-    prCp.u8_171 = healsFlag;
-    prCp.f32_174 = tierHealPct;
-    prCp._caulipowerHealPct = tierHealPct;
-    if (Array.isArray(b.projectiles)) {
-      b.projectiles.push(prCp);
-    }
     return prCp;
   }
 

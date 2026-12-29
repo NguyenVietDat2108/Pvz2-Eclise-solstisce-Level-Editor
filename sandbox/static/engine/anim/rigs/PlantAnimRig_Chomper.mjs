@@ -9,6 +9,7 @@
  * them before the compiled slot table.
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
+import { nativeIdleClipFromCallback } from "../NativeWeightedRigIdle.mjs";
 
 const CHOMPER_WEIGHTED_IDLES = Object.freeze([
   Object.freeze({ clip: "idle", weight: 49 }),
@@ -16,16 +17,6 @@ const CHOMPER_WEIGHTED_IDLES = Object.freeze([
   Object.freeze({ clip: "idle3", weight: 3 }),
   Object.freeze({ clip: "idle4", weight: 1 }),
 ]);
-
-function pickWeightedChomperIdle() {
-  // C++ RNG weighted table at 0x25870d8: total weight 49+47+3+1 = 100
-  let roll = Math.random() * 100;
-  for (const entry of CHOMPER_WEIGHTED_IDLES) {
-    if (roll < entry.weight) return entry.clip;
-    roll -= entry.weight;
-  }
-  return "idle";
-}
 
 function playChomperViaSnowie(rig, clipName) {
   // libSnowie sub_9d714 overrides libPVZ2 sub_9dbce4
@@ -48,8 +39,7 @@ export class PlantAnimRig_Chomper extends PlantAnimRig {
 
   // PlantAnimRig_Chomper::vfunc_33 @ 0xedb2f8
   playPlantDamageOrStageIdleAnim(stateCtx) {
-    void stateCtx;
-    const clip = pickWeightedChomperIdle();
+    const clip = nativeIdleClipFromCallback(this,stateCtx,{weights:CHOMPER_WEIGHTED_IDLES.map(e=>[e.clip,e.weight])});
     const res = playChomperViaSnowie(this, clip);
     this._chomperClipHandle = res;
     return res !== -1;

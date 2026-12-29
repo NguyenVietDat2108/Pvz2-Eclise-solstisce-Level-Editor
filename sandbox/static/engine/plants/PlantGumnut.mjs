@@ -1,3 +1,4 @@
+import { stepNativeGumnutIdle } from "../anim/NativeWeightedRigIdle.mjs";
 import { nativeGumPlantPayload,applyNativeGum,nativeGumHealth,canNativeGumTarget } from "../zombies/NativeGum.mjs";
 // PlantGumnut.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGumnut.
@@ -64,20 +65,6 @@ function cppBuildTriggerRectBoard(board, p) {
 
 function cppComputeGumBarrierHp(board, p, zombie, props, prof) {
   return nativeGumHealth(zombie,nativeGumPlantPayload(board,p,props,prof));
-}
-
-function cppPickWeightedIdleClip(props) {
-  const wObj = (props && props.IdleAnimationWeights) || { idle: 10, idle2: 9, idle3: 1 };
-  const entries = Object.entries(wObj).filter(([, w]) => Number(w) > 0);
-  if (!entries.length) return "idle";
-  const tot = entries.reduce((acc, [, w]) => acc + Number(w), 0);
-  // PLANTPROPERTIES.json GumnutDefault IdleAnimationWeights ({idle: 10, idle2: 9, idle3: 1})
-  let roll = Math.random() * tot;
-  for (let i = 0; i < entries.length; i++) {
-    roll -= Number(entries[i][1]);
-    if (roll <= 0) return entries[i][0];
-  }
-  return entries[0][0];
 }
 
 export class PlantGumnut extends PlantFramework {
@@ -215,19 +202,7 @@ export class PlantGumnut extends PlantFramework {
       return 1;
     }
 
-    if (!p._gumnutIdleClip) {
-      p._gumnutIdleClip = cppPickWeightedIdleClip(props);
-      p._gumnutIdleElapsed = 0;
-    } else {
-      const idleDur = (rigGm && pamGm && typeof rigGm.getClipDuration === "function")
-        ? rigGm.getClipDuration(pamGm, p._gumnutIdleClip, 1.3333)
-        : 1.3333;
-      p._gumnutIdleElapsed = Number(p._gumnutIdleElapsed || 0) + stepDt;
-      if (p._gumnutIdleElapsed >= idleDur) {
-        p._gumnutIdleElapsed -= idleDur;
-        p._gumnutIdleClip = cppPickWeightedIdleClip(props);
-      }
-    }
+    stepNativeGumnutIdle(board,p,pamGm,props,stepDt);
 
     if (!this.isInstantOrSingleUsePlant()) {
       return 1;

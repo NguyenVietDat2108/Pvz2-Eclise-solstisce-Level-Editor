@@ -4,6 +4,7 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { stepLawnItems } from "../collectables/LawnCoins.mjs";
@@ -16,6 +17,35 @@ export function stepSeedBankOrConveyor(sim, dt) {
     }
   }
   if (sim.conveyorPool) sim._stepConveyorBelt(dt);
+}
+
+// Board ab5ae8..ab5bd8 uses authored lawn rect and two global uniform
+// integer draws. Reuse this exact distribution for sky module and wave.
+export function spawnNativeSkyCollectable(sim,caches,sunBombMode=false) {
+  const {CELL_H,CELL_W,COLS,ROWS,LAWN_X,LAWN_Y}=syncSharedViewport();
+  const x=LAWN_X+(60+nativeIntRange(sim,0,COLS*64-249))*CELL_W/64;
+  const targetY=LAWN_Y+(140+nativeIntRange(sim,0,ROWS*76-201))*CELL_H/76;
+  const type=sim.skyCollectableType??"sun";
+  const id=sunBombMode&&type==="sun"?"sun_bomb":type;
+  const spec=sim._h2_ensureCollectableIndex?.().byId?.get(String(id).toLowerCase());
+  if(spec?.objclass==="CollectableSunType"||spec?.objclass==="CollectableSunBombType") {
+    return sim._spawnSunOrb(x,LAWN_Y-36,spec.sunValue,targetY,spec.objclass==="CollectableSunBombType",{produced:false,collectableSpec:spec});
+  }
+  if(type==="sun"&&!spec)return sim._spawnSunOrb(x,LAWN_Y-36,caches?.collectables?.defaultSunVal??50,targetY,sunBombMode,{produced:false});
+  return null;
+}
+export function beginNativeSunWave(board,amount) {
+  const s={amount:Number(amount)|0,dropped:0,last:null};(board._nativeSunWaves??=[]).push(s);return s;
+}
+export function stepNativeSunWaves(board,caches) {
+  const now=Math.fround(board.time??0);
+  for(const s of board._nativeSunWaves??[]) {
+    if(s.dropped>=s.amount)continue;
+    // 1301910 first update drops once, then strictly >last+0.1, fixed
+    // integer credit 50 independent of collectable denomination.
+    if(s.last!==null&&!(now>Math.fround(s.last+Math.fround(.1))))continue;
+    spawnNativeSkyCollectable(board,caches,false);s.dropped+=50;s.last=now;
+  }
 }
 
 export function stepSunAndCollectables(sim, dt, ch, caches) {
@@ -32,20 +62,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
       const rawNext = (sim.skySunBaseInterval || 3.0) + randRange + sim.skySunDropCount * (sim.skySunIncPerSun ?? 0.25);
       sim.skySunInterval = Math.min(sim.skySunMaxInterval || 18.0, rawNext);
       sim.skySunTimer = sim.skySunInterval;
-      const x = LAWN_X + (0.7 + Math.random() * 7.6) * CELL_W;
-      const targetY = LAWN_Y + (0.6 + Math.random() * 3.8) * CELL_H;
-      // Snowie set_sky_collectable writes Board+0x3c0. Resolve that exact
-      // CollectableType rather than search already-fallen suns or spawn a
-      // normal sun of the same value with different PAM/lifetime.
-      const type = sim.skyCollectableType ?? "sun";
-      const id = sunBombMode && type === "sun" ? "sun_bomb" : type;
-      const spec = sim._h2_ensureCollectableIndex?.().byId?.get(String(id).toLowerCase());
-      if (spec?.objclass === "CollectableSunType" || spec?.objclass === "CollectableSunBombType") {
-        sim._spawnSunOrb(x, LAWN_Y-36, spec.sunValue, targetY, spec.objclass==="CollectableSunBombType",{produced:false,collectableSpec:spec});
-      } else if(type==="sun"&&!spec) {
-        // The ordinary native default remains available to bare headless fixtures.
-        sim._spawnSunOrb(x, LAWN_Y-36,caches.collectables.defaultSunVal,targetY,sunBombMode,{produced:false});
-      }
+      spawnNativeSkyCollectable(sim,caches,sunBombMode);
     }
   }
 

@@ -1,3 +1,4 @@
+import { recordNativeVisualCondition } from "./NativeZombieVisualScale.mjs";
 import { NATIVE_GUM_FOREVER } from "./NativeGum.mjs";
 import { startNativeCritterStream } from "./NativeCritterStreams.mjs";
 import { nativeWizardDefinition,beginNativeWizardLegacyCast } from "./NativeWizard.mjs";
@@ -9,7 +10,7 @@ import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { rememberLastZombie } from "../collectables/RewardBag.mjs";
-import { assignZombieLoot, dropZombieLoot } from "../levelModules/LootTable.mjs";
+import { assignZombieLoot, dropZombieLoot, initNativeZombossLoot } from "../levelModules/LootTable.mjs";
 import { conditionChallengeProps } from "../levelModules/ChallengeSystem.mjs";
 import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
@@ -3069,6 +3070,7 @@ export function installZombieRuntime() {
       if (isGeneralCaesar && typeof z.setupFromProps === "function" && !z._cppSetupDone) {
         z.setupFromProps(this);
       }
+      if(z.isZombossMech)initNativeZombossLoot(this,z);
       assignZombieLoot(this, z);
       // Zombie +0x1a4, the wave a zombie came with (WaveManager adds up the current wave's health by it, sub_1405e70)
       if (this.m_waveSpawn) {
@@ -4022,14 +4024,6 @@ export function installZombieRuntime() {
         if (typeof this._r4_popBoomboxJamOverride === "function") {
           this._r4_popBoomboxJamOverride();
         }
-        if (!(this._boomboxOverrideDepth > 0) && Array.isArray(this.plants)) {
-          for (const bp of this.plants) {
-            if (bp && (bp._boomboxStunTimer || 0) > 0) {
-              if ((bp.stunTimer || 0) <= bp._boomboxStunTimer + 0.1) bp.stunTimer = 0;
-              bp._boomboxStunTimer = 0;
-            }
-          }
-        }
       }
     },
 
@@ -4184,6 +4178,7 @@ export function installZombieRuntime() {
       } else if (filter && !filter()) {
         return;
       }
+      if(!tracker)recordNativeVisualCondition(this,z,condEnumVal,dur,opts?.additionalDataValue??opts?.poisonDps);
       const ac = tracker ? null : z.activeConditions;
       const bKey = idx.condValueToName.get(3) || "butter";
       if (z.isProspector) {
@@ -5105,14 +5100,6 @@ export function installZombieRuntime() {
           z._pendingWalkAction = null;
           if (typeof this._r4_popBoomboxJamOverride === "function") {
             this._r4_popBoomboxJamOverride();
-          }
-          if (!(this._boomboxOverrideDepth > 0) && Array.isArray(this.plants)) {
-            for (const bp of this.plants) {
-              if (bp && (bp._boomboxStunTimer || 0) > 0) {
-                if ((bp.stunTimer || 0) <= bp._boomboxStunTimer + 0.1) bp.stunTimer = 0;
-                bp._boomboxStunTimer = 0;
-              }
-            }
           }
         }
         // ZombieMech::vfunc_12 (0xb47bcc): destroy attached m_stunDamageEffect (POPANIM_EFFECTS_EMPEACH_DAMAGE at this + 1104) on death/removal

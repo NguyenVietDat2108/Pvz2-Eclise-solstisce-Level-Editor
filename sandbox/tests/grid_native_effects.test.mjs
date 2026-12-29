@@ -430,3 +430,105 @@ for(const cpp of [false,true]) test((cpp?'cpp':'default')+': runtime WaveManager
  assert.equal(offsets[1],180);
  assert.equal(b._nativeWaveMt.drawCount,3);
 });
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native Sprout wave holds for first manual placement, refunds tracked cell, expires strictly and germinates at STOP',async()=>{
+ const b=createBoard(cpp), {activeNativeSproutWave,tapNativeSproutCell,nativeSproutShovelPermission,awaitingNativeSproutPlacement,stepNativeSproutWaves}=await import('../static/engine/levelModules/SproutWaveRuntime.mjs');
+ const make=(id,framework,props)=>({id,name:id,typeName:id,plantFramework:framework,frameworkChain:[framework,'PlantFramework'],typeClassChain:['PlantType'],propsClass:id==='sprout'?'SproutProps':'PlantPropertySheet',hp:300,cost:0,tiers:[{tier:1,hp:300,cost:0,cooldown:1}],actions:[],obb:{type:{objdata:{TypeName:id}},props:{objdata:{Hitpoints:300,Actions:[],...props}}}});
+ const stockWeights=Array.from({length:9},()=>[{TypeName:'stock',PlantTypeName:'stock',Weight:99}]);
+ for(const rec of [make('sprout','PlantSprout',{TimeToGerminate:1,PlantWeights:stockWeights}),make('a','PlantFramework',{}),make('b','PlantFramework',{}),make('stock','PlantFramework',{})]) b.plantMap.set(rec.id,rec);
+ b._getPam=(kind,id)=>id==='sprout'?{labels:[[0,'idle'],[10,'transition']],stopFrames:[9,25],mainSpriteFps:30}:null;
+ const weights=Array.from({length:9},()=>[{TypeName:'a',PlantTypeName:'a',Weight:1},{TypeName:'b',PlantTypeName:'b',Weight:2},{TypeName:'duplicate_b',PlantTypeName:'b',Weight:1}]);
+ b._h3_executeRawWaveAction({objclass:'SproutPlantingWaveActionProps',fields:{WaveSproutCount:1,WaveDuration:2,PlantWeights:weights}},{plannedHp:0});
+ const state=activeNativeSproutWave(b);assert.ok(state);assert.equal(b.plants.length,0);
+ const t=b.time;stepBoard(b,.5);assert.equal(b.time,t);assert.ok(awaitingNativeSproutPlacement(b));
+ assert.equal(tapNativeSproutCell(b,0,0),true);const p=b.plants[0];assert.equal(p.id,'sprout');assert.equal(state.remaining,0);
+ assert.deepEqual(p._nativeSproutWeights,weights);assert.equal(p.m_framework?.constructor.name,'PlantSprout');assert.equal(nativeSproutShovelPermission(b,0,0),true);assert.equal(nativeSproutShovelPermission(b,1,0),false);
+ assert.equal(b._tryShovelSweepCell(0,0),true);assert.equal(state.remaining,1);assert.equal(nativeSproutShovelPermission(b,0,0),false);
+ assert.equal(tapNativeSproutCell(b,1,0),true);const q=b.plants.find(p=>p.id==='sprout');assert.ok(q);
+ const rng=[3];b._nativeRandomUint32=()=>rng.shift();
+ // Use live Plant core updates; transition only begins on update AFTER strict deadline.
+ b.time=t+1;q.m_framework.updatePlantAbility(b,1,{TimeToGerminate:1});assert.equal(q.m_framework.i32_18,10);
+ b.time=t+1.01;q.m_framework.updatePlantAbility(b,.01,{TimeToGerminate:1});assert.equal(q.m_framework.i32_18,11);assert.equal(rng.length,1);
+ b.time=t+1.02;q.m_framework.updatePlantAbility(b,.01,{TimeToGerminate:1});assert.equal(q._sproutTransitionElapsed,0);assert.equal(rng.length,1);
+ b.time=t+1.51;q.m_framework.updatePlantAbility(b,.49,{TimeToGerminate:1});assert.equal(rng.length,1);
+ b.time=t+1.53;q.m_framework.updatePlantAbility(b,.02,{TimeToGerminate:1});assert.equal(rng.length,0);const germinated=b.plants.find(p=>p.id==='b');assert.ok(germinated);assert.equal(germinated._nativeSproutScalingDuration,.5);
+ const {nativeSproutScale}=await import('../static/engine/plants/PlantSprout.mjs');
+ assert.ok(nativeSproutScale(b,germinated)<1e-10);
+ const end=germinated._nativeSproutScalingEndTime;b.time=end-.25;assert.equal(nativeSproutScale(b,germinated),.25);
+ b.time=end;assert.equal(nativeSproutScale(b,germinated),1);
+ b.time=t+2;stepNativeSproutWaves(b);assert.equal(state.done,false);b.time=t+2.01;stepNativeSproutWaves(b);assert.equal(state.done,true);assert.equal(activeNativeSproutWave(b),null);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native jitter wave plantfood author order eligibility, dynamic zero override, shared runtime row draw',async()=>{
+ const b=createBoard(cpp),{pickLaneForZombie}=await import('../static/engine/board/SpawnLanes.mjs');
+ const ok=structuredClone(zRecord);ok.id='test_pf';ok.typeName='test_pf';ok.obb.type.objdata.TypeName='test_pf';ok.obb.props.objdata.CanSpawnPlantFood=true;b.zombieMap.set('test_pf',ok);
+ const a={objclass:'SpawnZombiesJitteredWaveActionProps',fields:{AdditionalPlantfood:1,DynamicPlantfood:[4,0,4]},zombies:[{id:'test_enemy',row:2},{id:'test_pf',row:2},{id:'test_pf',row:2}]};
+ const rng={n:0,legacy31(){this.n++;return 0;}};b._nativeWaveMt=rng;
+ b._executeWaveEvent(a);
+ assert.deepEqual(b.zombies.map(z=>[z.id,z.hasPf]),[['test_enemy',false],['test_pf',true],['test_pf',false]]);
+ assert.equal(rng.n,3,'only jitter modulo draws, no PF shuffle');
+ b.hooks={...b.hooks,nativeDynamicDifficultyIndex:1};assert.equal(b._h3_resolveJitterPlantfoodCount(a.fields),0);
+ delete b.hooks.nativeDynamicDifficultyIndex;
+ b._spawnLanes=null;const rowRng={n:0,legacy31(){this.n++;return 1073741824;}};
+ assert.equal(pickLaneForZombie(b,'test_enemy',rowRng),2);
+ assert.equal(rowRng.n,1);assert.equal(b._spawnLanes[2].last,0);assert.equal(b._spawnLanes[2].secondLast,1);
+ const tracker={prev:2};assert.equal(b._h3_resolveStatefulRow('prev',tracker,'test_enemy',rowRng),2);assert.equal(b._h3_resolveStatefulRow(8,tracker,'test_enemy',rowRng),0);assert.equal(rowRng.n,1);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Storm and Hamster authored PF is independent of additional count',()=>{
+ const b=createBoard(cpp),entries=[{id:'test_enemy',hasPlantfood:true},{id:'test_enemy'},{id:'test_enemy',hasPlantfood:true},{id:'test_enemy'},{id:'test_enemy'}];
+ assert.deepEqual([...b._h3_nativeStormPfIndices(entries,2)],[0,1,2,3]);
+ assert.deepEqual([...b._h3_nativeStormPfIndices(entries,0)],[0,2]);
+ assert.deepEqual([...b._h3_nativeStormPfIndices(entries,1,[{HasPlantfood:false},{HasPlantfood:true}])],[0,1,2]);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': native dynamic difficulty follows supplied live feature flags and profile signed index',()=>{
+ const b=createBoard(cpp),fields={AdditionalPlantfood:9,DynamicPlantfood:[0,1,2,3,4,5]};
+ assert.equal(b._h3_resolveJitterPlantfoodCount(fields),3);
+ b.hooks={...b.hooks,nativeLiveFeatureToggles:{DynamicDifficulty:false,DynamicDifficultyNormalize:true}};assert.equal(b._h3_resolveJitterPlantfoodCount(fields),9);
+ b.hooks.nativeLiveFeatureToggles.DynamicDifficulty=true;b.hooks.nativeLiveFeatureToggles.DynamicDifficultyNormalize=false;b.hooks.nativePlayerInfo={dli:{l:2}};assert.equal(b._h3_resolveJitterPlantfoodCount(fields),1);
+});
+
+test('native sprout timer sector only after first placement, strict remaining fraction',async()=>{
+ const {beginNativeSproutWave,nativeSproutOverlayFraction,drawNativeSproutOverlay}=await import('../static/engine/levelModules/SproutWaveRuntime.mjs');
+ const b=createBoard(false);const s=beginNativeSproutWave(b,{WaveDuration:4,WaveSproutCount:1});assert.equal(nativeSproutOverlayFraction(b),null);
+ s.startedAt=0;b.time=2;assert.equal(nativeSproutOverlayFraction(b),.5);
+ const points=[];const ctx={save(){},restore(){},beginPath(){},rect(...x){points.push(x)},clip(){},moveTo(...x){points.push(x)},lineTo(...x){points.push(x)},closePath(){},fill(){}};
+ drawNativeSproutOverlay(b,ctx);assert.ok(points.length>=18);assert.equal(ctx.fillStyle,'rgba(0,125,0,0.25098039215686274)');
+ b.time=4;assert.equal(nativeSproutOverlayFraction(b),0);
+});
+
+test('native Storm selector consumes two legacy draws per actor, no shuffle stream',()=>{
+ const b=createBoard(false),draws=[1,3,0,1,0,0];b._nativeWaveMt={legacy31:()=>draws.shift()};
+ assert.deepEqual(b._h3_pickStormCells(3,2,3,2),[{row:1,col:3},{row:0,col:3},{row:0,col:2}]);assert.equal(draws.length,0);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Raid native one row draw per actor and grouped street spawn',()=>{
+ const b=createBoard(cpp),z=structuredClone(zRecord);z.id=z.typeName=z.obb.type.objdata.TypeName='swashbuckler';b.zombieMap.set('swashbuckler',z);
+ const draws=[2,0,1],events=[];b._nativeWaveMt={legacy31:()=>draws.shift()};b.spawnZombie=(...args)=>events.push(args);
+ b._executeWaveEvent({objclass:'RaidingPartyZombieSpawnerProps',fields:{SwashbucklerCount:3,GroupSize:2,TimeBetweenGroups:1,TimeBeforeFullSpawn:9}});
+ assert.equal(draws.length,0);assert.deepEqual(events.map(e=>e[1]),[2,0]);assert.ok(events.every(e=>e[2]===b._boardToScreenX(860)));assert.equal(b.pendingAmbushActions.length,1);
+ b.pendingAmbushActions[0].fn();assert.deepEqual(events.map(e=>e[1]),[2,0,3]);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Hamster native two target draws, authored inner type and bitwise behavior assignment',()=>{
+ const b=createBoard(cpp),draws=[0,1,0,2],actors=[];b._nativeWaveMt={legacy31:()=>draws.shift()};
+ b.spawnZombie=(id,row,x,hasPf)=>{const z={id,row,x,hasPf,classChain:['ZombieHamsterBall']};actors.push(z);return z;};
+ b._executeWaveEvent({objclass:'HamsterZombieSpawnerProps',fields:{GroupSize:2,AdditionalPlantfood:1,ColumnStart:2,ColumnEnd:4,Zombies:[{Type:'RTID(test_enemy@ZombieTypes)',HasPlantfood:true,Behavior:2,SpeedBeforeImpact:9,ZombieInsideBallType:'RTID(test_enemy@ZombieTypes)'},{Type:'RTID(test_enemy@ZombieTypes)',HasPlantfood:false,Behavior:1,SpeedBeforeImpact:6,ZombieInsideBallType:'RTID(test_enemy@ZombieTypes)'}]}});
+ assert.equal(draws.length,0);assert.equal(actors.length,2);assert.deepEqual(actors.map(z=>[z.row,z.hasPf,z.m_baseSpeed,z.m_behaviorMode,z.m_zombieInsideBallType]),[[0,true,9,0,'test_enemy'],[1,true,6,0,'test_enemy']]);assert.ok(actors.every(z=>z.x===b._boardToScreenX(860)));
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Sun wave exact one drop per strict 0.1 update and board position integer sampling',async()=>{
+ const b=createBoard(cpp),{stepNativeSunWaves}=await import('../static/engine/levelModules/EconomySystem.mjs'),{LAWN_X,LAWN_Y,CELL_W,CELL_H}=globalThis.PvZ2ApkShared;
+ const draws=[0,0,1,2],drops=[];b._nativeRandomUint32=()=>draws.shift();b._spawnSunOrb=(...a)=>drops.push(a);
+ b._executeWaveEvent({objclass:'SunDropperWaveActionProps',fields:{SunAmountToDrop:51}});assert.equal(drops.length,0);
+ b.time=0;stepNativeSunWaves(b,{});assert.equal(drops.length,1);assert.equal(drops[0][0],LAWN_X+60*CELL_W/64);assert.equal(drops[0][3],LAWN_Y+140*CELL_H/76);
+ b.time=.1;stepNativeSunWaves(b,{});assert.equal(drops.length,1);b.time=.101;stepNativeSunWaves(b,{});assert.equal(drops.length,2);assert.equal(b._nativeSunWaves[0].dropped,100);assert.equal(draws.length,0);
+ b.time=2;stepNativeSunWaves(b,{});assert.equal(drops.length,2);
+});
+
+for(const cpp of [false,true]) test((cpp?'cpp':'default')+': Ground spawner native exclusive columns and immediate actor group',()=>{
+ const b=createBoard(cpp),draws=[4,5],spawns=[];b._nativeWaveMt={legacy31:()=>draws.shift()};b._spawnRisingZombie=(...a)=>spawns.push(a);
+ b._executeWaveEvent({objclass:'SpawnZombiesFromGroundSpawnerProps',fields:{ColumnStart:2,ColumnEnd:5},zombies:[{id:'test_enemy',row:1},{id:'test_enemy',row:2}]});
+ assert.deepEqual(spawns.map(a=>a.slice(0,3)),[['test_enemy',3,0],['test_enemy',4,1]]);assert.equal(draws.length,0);assert.equal(b.pendingAmbushActions.length,0);
+});

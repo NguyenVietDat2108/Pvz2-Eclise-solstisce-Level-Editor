@@ -6,6 +6,9 @@
  * Bound Solstice Entities: tigergrass
  */
 import { installCppCores } from "../core/CppCores.mjs";
+import {spawnNativeProjectileFromSheet} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativeBoardRowActive} from "../board/BoardTerrain.mjs";
+import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 function cppResolvePlantEntity(self) {
@@ -147,75 +150,36 @@ function cppSetTigerGrassStage(self, nextStage, p, props) {
   }
 }
 
-function cppFindLaneTriggerTarget(self, board, p, actionIndex, props) {
-  // sub_1272590 (0x1272590) + sub_ffa6e0 (0xffa6e0): scans Actions[actionIndex].RectTriggerRange
-  // ({mX: 0, mY: 0, mWidth: 4, mHeight: 1} tiles) for target types enabled by getInitialFrameworkState() (6 = 2 | 4)
-  if (!board || !p) {
-    return null;
-  }
-  const { lawnX, cellW } = cppGetLayoutMetrics();
-  const actions = Array.isArray(props.Actions) ? props.Actions : (Array.isArray(p.actions) ? p.actions : []);
-  const act = actions[actionIndex] || actions[1] || null;
-  const rect = (act && act.RectTriggerRange) || { mX: 0, mY: 0, mWidth: 4, mHeight: 1 };
-  const plantX = Number(p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW));
-  const minX = plantX + Number(rect.mX ?? 0) * cellW;
-  const maxX = minX + Math.max(1.0, Number(rect.mWidth ?? 4)) * cellW;
-  const mask = self.getInitialFrameworkState();
-
-  let bestZombie = null;
-  let bestZDist = Infinity;
-  if ((mask & 2) !== 0 && Array.isArray(board.zombies)) {
-    for (let i = 0; i < board.zombies.length; i++) {
-      const z = board.zombies[i];
-      if (!z || Number(z.row) !== Number(p.row)) {
-        continue;
-      }
-      if (!self.canTriggerAbilityNow(z, board, props)) {
-        continue;
-      }
-      const zx = Number(z.x || 0);
-      if (zx >= minX - 18.0 && zx <= maxX) {
-        const dist = Math.max(0, zx - plantX);
-        if (dist < bestZDist) {
-          bestZDist = dist;
-          bestZombie = z;
-        }
-      }
+function cppFindLaneTriggerTarget(self,board,p,actionIndex,props){
+  if(!board||!p)return null;
+  const act=(props.Actions??p.actions??[])[actionIndex],rr=act?.RectTriggerRange;
+  if(!rr)return null;
+  // Inherited v21/v23 (7c8100/7c8268) and v74/v75
+  // 7c8e60/7c9038: grid rows and actual hit rectangle.
+  const origin=nativePlantGroundPoint(board,p);
+  const grid={mX:p.col+Number(rr.mX??0),mY:p.row+Number(rr.mY??0),mWidth:Number(rr.mWidth??0),mHeight:Number(rr.mHeight??0)};
+  const rect={mX:Math.trunc(origin.x)+64*Number(rr.mX??0),mY:Math.trunc(origin.y-64)+76*Number(rr.mY??0),mWidth:grid.mWidth*64,mHeight:64+76*grid.mHeight};
+  const overlaps=(a,b)=>a&&b&&a.mX<b.mX+b.mWidth&&a.mX+a.mWidth>b.mX&&a.mY<b.mY+b.mHeight&&a.mY+a.mHeight>b.mY;
+  const footprint=(obj,col,row)=>{const ext=obj.getGridExtents?.()??obj.gridExtents??{mX:1,mY:1};const h=Number(ext.mY??1);return {mX:col,mY:row+1-h,mWidth:Number(ext.mX??1),mHeight:h};};
+  let best=null,min=Infinity;
+  for(let row=grid.mY;row<grid.mY+grid.mHeight;row++){
+    if(!nativeBoardRowActive(board,row))continue;
+    for(const z of board.zombies??[]){
+      if(!self.canTriggerAbilityNow(z,board,props))continue;
+      const fp=footprint(z,Math.floor((Number(z.posX??board._screenToBoardX(z.x))-200)/64),Number(z.row));
+      if(row<fp.mY||row>=fp.mY+fp.mHeight)continue;
+      const hit=board._getZombieCollisionRectBoard(z);
+      if(overlaps(rect,hit)&&Math.trunc(hit.mX)<min){min=Math.trunc(hit.mX);best=z;}
     }
   }
-  if (bestZombie) {
-    return { kind: "zombie", entity: bestZombie, x: Number(bestZombie.x || (plantX + cellW)) };
+  if(best)return {kind:"zombie",entity:best,x:best.x};
+  // Inherited v24: independent grid footprint minimum column.
+  min=9;best=null;
+  for(const g of board.gridItems??[]){
+    if(!(g.isCrushableOrActiveObstacle?.()??(g.destructible&&g.hasDirectHitRect!==false))||g.col>=min)continue;
+    if(overlaps(grid,footprint(g,g.col,g.row))){min=g.col;best=g;}
   }
-
-  let bestGrid = null;
-  let bestGDist = Infinity;
-  if ((mask & 4) !== 0 && Array.isArray(board.gridItems)) {
-    for (let i = 0; i < board.gridItems.length; i++) {
-      const g = board.gridItems[i];
-      if (!g || Number(g.row) !== Number(p.row) || Number(g.hp || 0) <= 0) {
-        continue;
-      }
-      const okGrid = typeof board._h4_isBiteableObstacleGridItem === "function"
-        ? board._h4_isBiteableObstacleGridItem(g)
-        : Boolean((g.destructible && g.hasDirectHitRect !== false) && !g._linkedShieldPool);
-      if (!okGrid) {
-        continue;
-      }
-      const gx = Number(g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW));
-      if (gx >= minX - 12.0 && gx <= maxX) {
-        const dist = Math.max(0, gx - plantX);
-        if (dist < bestGDist) {
-          bestGDist = dist;
-          bestGrid = g;
-        }
-      }
-    }
-  }
-  if (bestGrid) {
-    const gx = Number(bestGrid.worldX ?? (lawnX + (Number(bestGrid.col || 0) + 0.5) * cellW));
-    return { kind: "grid", entity: bestGrid, x: gx };
-  }
-  return null;
+  return best?{kind:"grid",entity:best,x:best.worldX}:null;
 }
 
 function cppHasActiveTigerOut(self, board) {
@@ -300,44 +264,16 @@ function cppHandleTigerProjectileLanded(self, board, pr, hitZombie) {
   }
   const props = cppResolveTigerGrassProps(board, p, null);
   const tType = String(props.TigerTypeToSpawn || "tigergrass_tiger");
-  const { lawnX, cellW } = cppGetLayoutMetrics();
-  const minSpawnX = lawnX + 0.5 * cellW;
-  const maxSpawnX = lawnX + 7.8 * cellW;
-  let landedHitZ = hitZombie || null;
-  if (!landedHitZ && pr._targetZombie && self.canTriggerAbilityNow(pr._targetZombie, board, props) && Array.isArray(board.zombies) && board.zombies.includes(pr._targetZombie)) {
-    landedHitZ = pr._targetZombie;
-  }
-  if (!landedHitZ && Array.isArray(board.zombies)) {
-    const refX = Number(pr.x || (lawnX + (p.col + 1.0) * cellW));
-    landedHitZ = board.zombies
-      .filter((oz) => oz && Number(oz.row) === Number(p.row) && self.canTriggerAbilityNow(oz, board, props) && Math.abs(Number(oz.x || 0) - refX) <= 72.0)
-      .sort((a, b) => Math.abs(Number(a.x || 0) - refX) - Math.abs(Number(b.x || 0) - refX))[0] || null;
-  }
-  const rawSpawnX = landedHitZ ? (Number(landedHitZ.x || pr.x) - 16.0) : Number(pr.x || (lawnX + (p.col + 1.0) * cellW));
-  const spawnX = Math.max(minSpawnX, Math.min(maxSpawnX, rawSpawnX));
-  const pounceDmg = Math.max(0, Number(pr._tigerPounceDmg ?? 120));
-
-  if (landedHitZ && Number(landedHitZ.hp || 0) > 0 && typeof board._damageZombie === "function") {
-    board._damageZombie(landedHitZ, pounceDmg, true, [], false, { damageFlags: ["bypass_shield"] });
-  } else if (pr._targetGridItem && Array.isArray(board.gridItems)) {
-    const gIdx = board.gridItems.indexOf(pr._targetGridItem);
-    if (gIdx !== -1 && Number(pr._targetGridItem.hp || 0) > 0) {
-      pr._targetGridItem.hp -= pounceDmg;
-      if (pr._targetGridItem.hp <= 0) {
-        if (typeof board._h4_destroyGridItemWithEffects === "function") {
-          board._h4_destroyGridItemWithEffects(gIdx, false);
-        } else {
-          board.gridItems.splice(gIdx, 1);
-        }
-      }
-    }
-  }
-
+  // ffece0 -> ffe7e8 copies the projectile's current xyz verbatim after
+  // base v41. No nearby target search, displacement or second damage.
+  const spawnX=Number(pr.x);
+  const spawnRow=Number(pr.row);
+  if(!Number.isFinite(spawnX)||!Number.isFinite(spawnRow))return;
   if (tType && board.zombieMap && board.zombieMap.has(tType.toLowerCase()) && typeof board.spawnZombie === "function") {
     if (self.m_activeTiger && Array.isArray(board.zombies) && board.zombies.includes(self.m_activeTiger)) {
       return;
     }
-    const tg = board.spawnZombie(tType, p.row, spawnX, false);
+    const tg = board.spawnZombie(tType, spawnRow, spawnX, false);
     if (tg) {
       const carriedHp = Math.max(1, Number(pr._carriedTigerHp ?? self.m_tigerHp ?? 525));
       const carriedMaxHp = Math.max(carriedHp, Number(pr._carriedTigerMaxHp ?? cppComputeTigerMaxHp(self, props)));
@@ -349,8 +285,7 @@ function cppHandleTigerProjectileLanded(self, board, pr, hitZombie) {
       tg.hp = carriedHp;
       tg.maxHp = carriedMaxHp;
       tg.eatDps = swipeDmg;
-      tg.speed = 0.55;
-      tg._tigerBaseSpeed = 0.55;
+      tg._tigerBaseSpeed = tg.speed;
       tg._tigerHoldX = spawnX;
       tg._tigerPounced = true;
       tg._tigerOwner = self;
@@ -359,7 +294,7 @@ function cppHandleTigerProjectileLanded(self, board, pr, hitZombie) {
       tg._tigerGrowthStage = Number(pr._tigerStage || self.m_stage);
       tg.m_currentGrowthStage = tg._tigerGrowthStage;
       if (typeof tg.isPlantTeamZomboid === "function") {
-        tg.isPlantTeamZomboid(["bypass_shield"], swipeDmg);
+        tg.isPlantTeamZomboid(pr.damageFlags??[], swipeDmg);
       }
       tg._tigerStage = Number(pr._tigerStage || self.m_stage);
       tg._tigerScale = tg._tigerStage === 3 ? 1.28 : (tg._tigerStage === 2 ? 1.14 : 1.0);
@@ -379,17 +314,6 @@ function cppStepActiveTigerLifecycle(self, board, p, dt, props) {
   const homeX = Number(p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW));
   const homeY = lawnY + (Number(p.row || 0) + plantCellY) * cellH;
 
-  if (Number(self.m_returnTimer || 0) > 0) {
-    self.m_returnTimer = Math.max(0, Number(self.m_returnTimer) - dt);
-    if (self.m_returnTimer <= 0) {
-      const maxHp = cppComputeTigerMaxHp(self, props);
-      self.m_tigerHp = Math.max(1, Math.min(maxHp, Number(self.m_returnHp || maxHp)));
-      self.m_returnHp = 0;
-      cppEnterTigerGrassState(self, 5, board, props);
-    }
-    return;
-  }
-
   const tg = self.m_activeTiger;
   if (!tg) {
     return;
@@ -398,26 +322,30 @@ function cppStepActiveTigerLifecycle(self, board, p, dt, props) {
   if (!aliveOnBoard) {
     const pouncedBackAlive = Boolean(tg._tigerDespawned && !tg._tigerDieEntered && Number(tg.hp || 0) > 0);
     if (pouncedBackAlive) {
-      const tigerProps = cppResolveTigerCreatureProps(board);
-      const returnFlight = Math.max(
-        0.2,
-        Number((tigerProps.TigerLaunchProps && tigerProps.TigerLaunchProps.TimeOfFlight) ?? 0.7)
-      );
-      self.m_returnHp = Math.max(1, Number(tg.hp || self.m_tigerHp || 1));
-      self.m_activeTiger = null;
-      if (typeof board._makeProjectileFromPlant === "function" && Array.isArray(board.projectiles)) {
-        const backSpec = typeof board._h2_buildProjectileSpec === "function"
-          ? board._h2_buildProjectileSpec("TigerPounceBack")
-          : null;
-        if (backSpec) {
-          const bpr = board._makeProjectileFromPlant(p, Number(tg.x || homeX), homeY - 18.0, p.row, -260, 0, 0, backSpec);
-          bpr.dmg = 0;
-          bpr.maxLifetime = returnFlight;
-          bpr._tigerSpawned = true;
-          board.projectiles.push(bpr);
+      const tigerProps=cppResolveTigerCreatureProps(board);
+      self.m_returnHp=Math.max(1,Number(tg.hp));
+      self.m_activeTiger=null;
+      const backSpec=board._h2_buildProjectileSpec?.("TigerPounceBack");
+      if(backSpec&&board._makeProjectileFromPlant){
+        // b8567c..b856f8 starts from current tiger projected position
+        // plus authored offset, at Z0, targets owner grid-center XYZ.
+        const off=tigerProps.TigerSpawnOffset??{x:-25,y:-30};
+        const start={x:Number(tg.posX??board._screenToBoardX(tg.x))+Number(off.x??0),
+          y:Number(tg.posY??(222+76*tg.row))-Number(tg.posZ??0)+Number(off.y??0),z:0};
+        const target={x:232+64*p.col,y:222+76*p.row,z:0};
+        const bpr=board._makeProjectileFromPlant(p,board._boardToScreenX(start.x),board._boardToScreenY(start.y),tg.row,0,0,0,{...backSpec,_nativeRawLaunch:true});
+        if(bpr&&configureNativeLob(board,bpr,start,target,tigerProps.TigerLaunchProps)){
+          bpr.dmg=0;bpr.maxLifetime=0;bpr._nativeTigerReturn=true;bpr._tigerSpawned=true;
+          bpr._onTigerReturn=()=>{
+            if(self.m_activeProjectile===bpr)self.m_activeProjectile=null;
+            self.m_tigerHp=self.m_returnHp;self.m_returnHp=0;
+            cppEnterTigerGrassState(self,5,board,props);
+          };
+          board.projectiles.push(bpr);self.m_activeProjectile=bpr;
         }
       }
-      self.m_returnTimer = returnFlight;
+      // Return completion is the owner-group collision (ffef10/ffeea4),
+      // not a free timer credit if the projectile has not reached it.
       return;
     }
     self.m_activeTiger = null;
@@ -426,90 +354,10 @@ function cppStepActiveTigerLifecycle(self, board, p, dt, props) {
     return;
   }
 
-  tg.eatDps = Math.max(1, Number(self.m_activeTigerSwipeDmg || 40));
+  // The spawned ZombieTigerGrassTiger owns stationary swipe, wait and
+  // pounce-back state (b85818/b853bc/b8543c). No second plant-side
+  // attack, forced movement, or timer-based return.
 
-  if ((self.getInitialFrameworkState() & 4) !== 0 && Array.isArray(board.gridItems)) {
-    for (let gi = board.gridItems.length - 1; gi >= 0; gi--) {
-      const g = board.gridItems[gi];
-      if (!g || Number(g.row) !== Number(tg.row) || Number(g.hp || 0) <= 0) {
-        continue;
-      }
-      const okGrid = typeof board._h4_isBiteableObstacleGridItem === "function"
-        ? board._h4_isBiteableObstacleGridItem(g)
-        : Boolean((g.destructible && g.hasDirectHitRect !== false) && !g._linkedShieldPool);
-      if (!okGrid) {
-        continue;
-      }
-      const gx = Number(g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW));
-      if (Math.abs(gx - Number(tg.x || 0)) <= 42.0) {
-        tg.x = Math.min(Number(tg.x || gx), gx - 18.0);
-        tg._tigerHoldX = tg.x;
-        g.hp -= tg.eatDps * dt;
-        if (g.hp <= 0) {
-          if (typeof board._h4_destroyGridItemWithEffects === "function") {
-            board._h4_destroyGridItemWithEffects(gi, false);
-          } else {
-            board.gridItems.splice(gi, 1);
-          }
-        }
-        self.m_tigerIdleWait = 0;
-        return;
-      }
-    }
-  }
-
-  const maxEngageX = Math.min(lawnX + 8.5 * cellW, homeX + 4.5 * cellW);
-  const hasThreat = cppFindLaneTriggerTarget(self, board, p, 1, props) !== null || (
-    Array.isArray(board.zombies) && board.zombies.some((oz) => (
-      oz &&
-      oz !== tg &&
-      Number(oz.row) === Number(p.row) &&
-      self.canTriggerAbilityNow(oz, board, props) &&
-      Number(oz.x || 0) >= homeX - 24.0 &&
-      Number(oz.x || 0) <= maxEngageX
-    ))
-  );
-
-  if (hasThreat && Number(tg.x || 0) <= lawnX + 8.2 * cellW) {
-    tg.speed = Number(tg._tigerBaseSpeed || 0.55);
-    tg._tigerHoldX = Number(tg.x || homeX);
-    self.m_tigerIdleWait = 0;
-    return;
-  }
-
-  // ZombieTigerGrassTigerDefault: stands waiting in place for TigerWaitTime = 1.5s before leaping back (TigerPounceBack)
-  tg.speed = 0;
-  if (typeof tg._tigerHoldX === "number") {
-    tg.x = Math.min(lawnX + 8.2 * cellW, tg._tigerHoldX);
-  }
-  const tigerProps = cppResolveTigerCreatureProps(board);
-  const waitLimit = Math.max(0.2, Number(tigerProps.TigerWaitTime ?? 1.5));
-  self.m_tigerIdleWait = Number(self.m_tigerIdleWait || 0) + dt;
-  if (self.m_tigerIdleWait >= waitLimit) {
-    const returnFlight = Math.max(
-      0.2,
-      Number((tigerProps.TigerLaunchProps && tigerProps.TigerLaunchProps.TimeOfFlight) ?? 0.7)
-    );
-    self.m_returnHp = Math.max(1, Number(tg.hp || self.m_tigerHp || 1));
-    self.m_activeTiger = null;
-    const zIdx = board.zombies.indexOf(tg);
-    if (zIdx !== -1) {
-      board.zombies.splice(zIdx, 1);
-    }
-    if (typeof board._makeProjectileFromPlant === "function" && Array.isArray(board.projectiles)) {
-      const backSpec = typeof board._h2_buildProjectileSpec === "function"
-        ? board._h2_buildProjectileSpec("TigerPounceBack")
-        : null;
-      if (backSpec) {
-        const bpr = board._makeProjectileFromPlant(p, Number(tg.x || homeX), homeY - 18.0, p.row, -260, 0, 0, backSpec);
-        bpr.dmg = 0;
-        bpr.maxLifetime = returnFlight;
-        bpr._tigerSpawned = true;
-        board.projectiles.push(bpr);
-      }
-    }
-    self.m_returnTimer = returnFlight;
-  }
 }
 
 export class PlantTigerGrass extends PlantFramework {
@@ -600,44 +448,34 @@ export class PlantTigerGrass extends PlantFramework {
     const carriedHp = isPfLaunch
       ? Math.max(1, Number(props.TigerPFHealth ?? 1608))
       : Math.max(1, Number(this.m_tigerHp || cppComputeTigerMaxHp(this, props)));
-    const pounceMult = Math.max(1.0, Number(props.PounceDamageMultiplier ?? 3.0));
+    const pounceMult = Number(props.PounceDamageMultiplier ?? 3.0);
     const hit = cppFindLaneTriggerTarget(this, board, p, actIdx, props);
-    const { lawnX, lawnY, cellW, cellH, boardToPx, plantCellY } = cppGetLayoutMetrics();
-    const plantX = Number(p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW));
-    const footY = lawnY + (Number(p.row || 0) + plantCellY) * cellH;
-    const minLandX = plantX + 32.0 * boardToPx;
-    const targetX = Math.max(minLandX, hit ? Number(hit.x) : minLandX);
-
-    const launchProps = props.NormalLaunchProps || {};
-    const baseTof = Math.max(0.15, Number(launchProps.TimeOfFlight ?? 0.3));
-    const tofVar = Math.max(0, Number(launchProps.TimeOfFlightVariance ?? 0.05));
-    // sub_ca2ae4 (0xca2ae4) -> sub_14ceebc (0x14ceebc): samples TimeOfFlight ± TimeOfFlightVariance from TigerGrassDefault.NormalLaunchProps
-    const flightSec = Math.max(0.12, baseTof + (Math.random() * 2.0 - 1.0) * tofVar);
-
-    const act0 = actions[0] || {};
-    const so = act0.SpawnOffset || { x: 15, y: -50 };
-    const spawnX = plantX + Number(so.x ?? 15) * boardToPx;
-    const spawnY = footY + Number(so.y ?? -50) * (cellH / 76.0) * 0.45;
-    const pActions = Array.isArray(p.actions) ? p.actions : [];
-    const tSpec = (pActions[0] && pActions[0].projSpec)
-      || p.projectileSpec
-      || (typeof board._h2_buildProjectileSpec === "function" ? board._h2_buildProjectileSpec("TigerDefault") : null);
-    const horizSpeed = Math.max(220.0, (targetX - spawnX) / flightSec);
-
-    if (typeof board._makeProjectileFromPlant === "function" && Array.isArray(board.projectiles)) {
-      const lobTarget = hit ? hit.entity : { isGridTarget: true, x: targetX, row: p.row, speed: 0, eating: true };
-      const shotSpec = tSpec
-        ? Object.assign({}, tSpec, {
-            _launchProps: { lobHeight: Math.max(18.0, Number(launchProps.LobHeight ?? 0) + 18.0), timeOfFlight: flightSec },
-          })
-        : null;
-      const tpr = board._makeProjectileFromPlant(p, spawnX, spawnY, p.row, horizSpeed, 0, 1.0, shotSpec, lobTarget);
+    if(!hit)return 1;
+    // ffbab8 / ffbb70 invoke target v90 / v58 at base TOF, then
+    // ffbc30 compares to plant X and substitutes only backward target.
+    const launchProps=props.NormalLaunchProps??{};
+    const anchor=nativePlantGroundPoint(board,p);
+    let target=hit.kind==="zombie"?nativeZombieLobPoint(board,hit.entity,Number(launchProps.TimeOfFlight)):null;
+    if(hit.kind==="grid"){
+      const g=hit.entity,r=g.getCollisionRect?.(board)??g.collisionRectBoard;
+      const y=Number(g.posY??g.boardY??222+76*g.row);
+      if(r)target={x:r.mX+Math.trunc(r.mWidth/2),y,z:Math.fround(y-Math.fround(r.mY+Math.fround(r.mHeight*Math.fround(.33333298563957214))))};
+    }
+    if(!target)return 1;
+    if(target.x<anchor.x)target.x=anchor.x+32;
+    const act0=actions[0]??{},so=act0.SpawnOffset??{},scale=Number(p.baseScale??1);
+    const start={x:Math.fround(anchor.x+Math.fround(Number(so.x??0)*scale)),y:anchor.y,z:Math.fround(-Number(so.y??0)*scale)};
+    const tSpec=p.actions?.[0]?.projSpec??p.projectileSpec??board._h2_buildProjectileSpec?.("TigerDefault");
+    if(tSpec){
+      const tpr=spawnNativeProjectileFromSheet(board,tSpec.projAlias??"TigerDefault",start,p,{spec:tSpec});
+      if(!tpr)return 1;
+      // ca2ae4 takes signed one-sided native MT samples after allocation.
+      if(!configureNativeLob(board,tpr,start,target,launchProps)){board.projectiles.splice(board.projectiles.indexOf(tpr),1);return 1;}
       tpr.projClassName = "TigerGrassProjectile";
       tpr.ownerPlant = p;
-      tpr.dmg = 0;
+      tpr.dmg = Math.fround(Math.fround(swipeDmg)*Math.fround(pounceMult));
       tpr.pierce = false;
-      tpr.maxLifetime = flightSec;
-      tpr.flightTime = flightSec;
+      tpr.maxLifetime = 0;
       tpr._carriedTigerHp = carriedHp;
       tpr._carriedTigerMaxHp = Math.max(carriedHp, cppComputeTigerMaxHp(this, props));
       tpr._tigerSwipeDmg = swipeDmg;
@@ -647,7 +485,6 @@ export class PlantTigerGrass extends PlantFramework {
       tpr._targetZombie = (hit && hit.kind === "zombie") ? hit.entity : null;
       tpr._targetGridItem = (hit && hit.kind === "grid") ? hit.entity : null;
       tpr._onTigerLanded = (bArg, zHit) => cppHandleTigerProjectileLanded(this, bArg, tpr, zHit);
-      board.projectiles.push(tpr);
       this.m_activeProjectile = tpr;
     }
     return 1;
@@ -710,7 +547,9 @@ export class PlantTigerGrass extends PlantFramework {
     } else if (this.m_state === 10 || this.m_state === 11) {
       const isAttackStart = String(this.m_activeClip || "").endsWith("_attack_start");
       if (isAttackStart) {
-        if (!this.m_actionFiredInClip && this.m_clipElapsed >= (3.0 / 30.0)) {
+        const pam=board._getPam?.("plant",p.id);
+        const trigger=globalThis.SolsticeAnimRig?.getClipEventTime?.(pam,this.m_activeClip,["use_action"],3/30)??3/30;
+        if (!this.m_actionFiredInClip && this.m_clipElapsed >= trigger) {
           this.m_actionFiredInClip = true;
           this.onPlantAnimEvent("use_action", board, props);
           this.onPlantDying(board, props);
@@ -821,8 +660,10 @@ export class PlantTigerGrass extends PlantFramework {
     }
     const p = cppResolvePlantEntity(this);
     const props = cppResolveTigerGrassProps(board, p, tierProps);
-    if (props.ZombieExcludeList && board && typeof board._h2_evalListSpec === "function") {
-      if (!board._h2_evalListSpec(props.ZombieExcludeList, [targetZombie.id, targetZombie.typeName], targetZombie.classChain || [])) {
+    if(targetZombie.cppHasCondition?.(11)||board?._r4_hasZombieConditionEnum?.(targetZombie,11))return 0;
+    const exclude=props.ZombiesExcludeList??props.ZombieExcludeList;
+    if (exclude && board && typeof board._h2_evalListSpec === "function") {
+      if (!board._h2_evalListSpec(exclude, [targetZombie.id, targetZombie.typeName], targetZombie.classChain || [])) {
         return 0;
       }
     }

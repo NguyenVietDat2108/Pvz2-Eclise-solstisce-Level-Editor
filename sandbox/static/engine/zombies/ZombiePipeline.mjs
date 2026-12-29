@@ -1,3 +1,5 @@
+import {nativeSporeshroomPlantifySpec} from "../projectiles/NativeSporeshroom.mjs";
+import {fireNativeHelpdeskLaptop} from "./NativeHelpdesk.mjs";
 import {stepNativeInfernoLane} from "../projectiles/NativeInfernoProjectile.mjs";
 import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
 import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
@@ -896,8 +898,9 @@ export function stepZombies(sim, dt, ch, caches) {
         ? { y: deathY + deathSub.lowerPx, tide: { x: z.x, waterY: deathY, sub: deathSub, animOffset: z.animOffset || 0, artScale: z.artScale || 1.0, flip: walkRightZ ? -1.0 : 1.0 } }
         : { y: deathY };
 
-      // Zombie::Die (0xc48678: tbnz w8, #13) -> Zombie::vfunc_150/151 (0xc5369c, 0xc53778):
-      // Spore-shroom shrink-to-zero death state precedes ash, electrocute, and headless bleed-out.
+      // Zombie::Die bit40 -> state14 (0xc5369c,0xc53778).
+      // Legacy death_spawn_sporeshroom is not a registered flag.
+      z._sporeShrinkSpec=nativeSporeshroomPlantifySpec(sim,z);
       if (z._sporeShrinkSpec) {
         // C++ core (?engine=cpp): the plantify state of the ported Zombie (vfunc_150) starts with the old shrink
         cppBeginPlantify(z);
@@ -3052,39 +3055,7 @@ export function stepZombies(sim, dt, ch, caches) {
               if (ar && !ar.helm) ar.dropped = true;
             }
           }
-          const maxGridDist = Math.max(1, Number(zProps.MaxTossGridDistance ?? 3));
-          const zColNow = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
-          const candPlants = sim.plants
-            .filter((p) => p && p.hp > 0 && p.instantFuse <= 0 && !p.invulnerable && !p.isMint && p.col <= zColNow && (zColNow - p.col) <= maxGridDist + 1)
-            .sort((a, b) => {
-              const drA = Math.abs(a.row - z.row);
-              const drB = Math.abs(b.row - z.row);
-              if (drA !== drB) return drA - drB;
-              return b.col - a.col;
-            });
-          const dstCol = candPlants[0] ? candPlants[0].col : clamp(zColNow - Math.min(2, maxGridDist), 0, COLS - 1);
-          const dstRow = candPlants[0] ? candPlants[0].row : z.row;
-          const sx = z.x - 16;
-          const sy = LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H - 42;
-          const ex = LAWN_X + (dstCol + 0.5) * CELL_W;
-          const ey = LAWN_Y + (dstRow + PLANT_CELL_Y) * CELL_H;
-          const ft = Math.max(0.45, Math.min(1.1, Number(zProps.TimeUntilHit ?? 0.8)));
-          sim._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_CORPORATE_HELPDESK_PROJECTILE");
-          sim._getPam("popanim", zProps.DeathExplosionPAM || "POPANIM_EFFECTS_ZOMBIE_CORPORATE_HELPDESK_LAPTOP_EXPLODE");
-          sim.projectiles.push({
-            x: sx, startX: sx, y: sy, startY: sy, zHeight: 0, dzDt: 0,
-            lobEndX: ex, lobEndY: ey, flightTime: ft, peakH: Math.max(76, Number(zProps.ApexHeight || 300) * BOARD_TO_PX * 0.38),
-            row: dstRow, vx: (ex - sx) / ft, vy: (ey - sy) / ft,
-            dmg: Math.max(200, Number(zProps.DeathExplosionDamage ?? 800)),
-            splashRadiusCols: Math.max(1, Number(zProps.DeathExplosionRadius ?? 2)),
-            splash: 0, bounces: 0, pierce: false, lob: true, enemyShot: true, helpdeskLaptop: true,
-            noPeaFallback: true, conds: [],
-            pamId: "POPANIM_EFFECTS_ZOMBIE_CORPORATE_HELPDESK_PROJECTILE",
-            clipName: "animation", renderImg: "",
-            impactPam: zProps.DeathExplosionPAM || "POPANIM_EFFECTS_ZOMBIE_CORPORATE_HELPDESK_LAPTOP_EXPLODE",
-            impactClip: zProps.DeathExplosionAnim || "animation",
-            scale: 0.95, age: 0, rot: 0, spin: -8.0, hitSet: new Set(),
-          });
+          fireNativeHelpdeskLaptop(sim,z,zProps);
         } else if (pwa.kind === "breakdancer_kick" || pwa.kind === "breakdancer_spin_end") {
           // ZombieEightiesBreakDancer::vfunc_204 (0xb2e7f0), sub_b2d818 (0xb2d818) & sub_69f8b4 (0x69f8b4): handled by ZombieEightiesBreakDancer core state machine
         } else if (pwa.kind === "excavator_shovel") {
@@ -3559,6 +3530,11 @@ export function stepZombies(sim, dt, ch, caches) {
           lob: false,
           enemyShot: true,
           snowball: true,
+          projClassName:pf.ClassName,
+          projFields:pf,projectileType:projAl,
+          collisionRect:pf.CollisionRect,
+          groundY:LAWN_Y+(z.row+ZOMBIE_CELL_Y)*CELL_H,
+          m_teamFlags:2,
           // PROJECTILETYPES.json HunterSnowballDefault CollisionFlags ["normal_plants", "tall_plants"]: no grid items, so
           // the snowball never meets a planttarget_iceblock (without them the default mask hit the ice block)
           collisionFlags: Array.isArray(pf.CollisionFlags) ? [...pf.CollisionFlags] : null,

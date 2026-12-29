@@ -8,27 +8,51 @@
 import { ZombieParticleProjectile } from "./ZombieParticleProjectile.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
-const CELL_W_600 = 64.0;
-const CELL_H_600 = 76.0;
-
-// C++ sub_f7fa8c @ 0xf7fa8c: filter candidate zombie for Medusa / Solstice transformation
-function cppCanPetrifyTargetZombie(board, pr, oz, exclSpec, mask) {
-  if (!oz || oz.hp <= 0 || oz.hypnotized || oz.bleedingOut || oz.mowedDown || oz.isUnderDancerPiano) return false;
-  const isFly = Boolean(oz.flying || oz.isSpawnedFlying);
-  if (mask) {
-    if (isFly && !mask.allowFlyingZ) return false;
-    if (!isFly && !mask.allowGroundZ) return false;
-  }
-  if (exclSpec && board && typeof board._h4_evalRestrictionSet === "function") {
-    const zm = typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(oz) : null;
-    const zChain = (zm && zm.classChain) || oz.classChain || [];
-    if (board._h4_evalRestrictionSet(exclSpec, [oz.id, oz.typeName], zChain)) {
-      return false;
-    }
-  }
-  return true;
+import {boxesOverlap600p,gridToBoardY} from "../core/BoardCoordinates.mjs";
+import {plantTargetingXThreshold} from "../plants/PlantCombatQueries.mjs";
+const f=Math.fround;
+export function isNativeMedusa(pr){
+ return pr?.projObjClass==="SnapPeaMedusaProjectileProps"||pr?.projClassName==="SnapPeaMedusaProjectile";
 }
-
+function point(board,e){
+ return {x:f(Number(e.posX??e.boardX??board._screenToBoardX(e.x??e.worldX))),
+  y:f(Number(e.posY??e.boardY??gridToBoardY(e.row))),z:f(Number(e.posZ??e.zHeightBoard??0))};
+}
+function eligible(board,z,excl){
+ const st=Number(z.cppState?.()??(z.bleedingOut?3:1)),at=point(board,z);
+ if(z.isZombieInBleedOutState?.()||st>=3&&st<15&&((0x83f>>>(st-3))&1)||((st|1)===11&&!(z.hp>0)))return false;
+ if(at.x>plantTargetingXThreshold(board)||z.cppFlagByte?.(0x173,1)||z.isStreetPreview)return false;
+ if([3,57,31].some(id=>board._r4_hasZombieConditionEnum?.(z,id)||z.cppHasCondition?.(id)))return false;
+ return !(excl&&board._h4_evalRestrictionSet?.(excl,[z.id,z.typeName],z.classChain??[]));
+}
+export function nativeMedusaConvert(board,pr,hit){
+ // f7f850 runs only AFTER ZombieParticle base v35 returns true;
+ // target's physical XYZ projected to drawing rectangle (Y-Z).
+ if(!hit||(pr.diesOnImpact??pr.projFields?.DiesOnImpact)===false)return 0;
+ const fields=pr.projFields??pr.projSpecRef?.obb?.objdata??{},area=fields.PetrificationArea,type=String(fields.PetrifiedZombieType??"");
+ if(!area||!type)return 0;
+ const at=point(board,hit),r={mX:Math.trunc(f(at.x+Number(area.mX))),mY:Math.trunc(f(f(at.y-at.z)+Number(area.mY))),
+  mWidth:Math.trunc(Number(area.mWidth)),mHeight:Math.trunc(Number(area.mHeight))};
+ const pool=board.zombies.filter(z=>eligible(board,z,fields.CannotBePetrified)&&boxesOverlap600p(r,board._getZombieCollisionRectBoard(z)));
+ let count=0;
+ for(const z of pool){
+  if(!board.zombies.includes(z))continue;
+  const src=point(board,z),hp=f(f(Number(z.maxHp??z.hp))*f(Number(fields.PetrifiedHealthMultiplier??1)));
+  // c42eb0 spawns normal type with zombie team and old XYZ.
+  const next=board.spawnZombie(type,Math.floor((src.y-160)/76),board._boardToScreenX(src.x),false);
+  if(next){
+   next.boardX=src.x;next.boardY=src.y;next.posY=src.y;next.visualRow=(src.y-222)/76;next.zHeightBoard=src.z;
+   if(next.classChain?.includes("ZombieStatue")||next.isKindOf?.("ZombieStatue")){
+    // b80754 writes HP +178 and max +17c directly; no min/clamp.
+    next.hp=next.maxHp=hp;
+   }
+   count++;
+  }
+  // c43030 original Zombie v36 sends instant-fatal + suicide.
+  board._damageZombie(z,0,false,[],false,{damageFlags:["instantly_fatal","suicide"]});
+ }
+ return count;
+}
 export class SnapPeaMedusaProjectile extends ZombieParticleProjectile {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -45,60 +69,7 @@ export class SnapPeaMedusaProjectile extends ZombieParticleProjectile {
 
   // SnapPeaMedusaProjectile::vfunc_35 @ 0xf7f850
   onTargetImpact(board, primaryZ = null, _caches = null, impactGroundY = null) {
-    if (!board || !Array.isArray(board.zombies)) return 0;
-    const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
-    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
-    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
-    const plantCellY = typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.78;
-    const boardToPx = cellW / CELL_W_600;
-    const bpxY = cellH / CELL_H_600;
-
-    const fields = this.projFields || (this.projSpecRef && this.projSpecRef.rawFields) || {};
-    const statueType = String(fields.PetrifiedZombieType || "");
-    if (!statueType) return 0;
-
-    const exclSpec = fields.CannotBePetrified || null;
-    const hpMult = Math.max(0.1, Number(fields.PetrifiedHealthMultiplier ?? 2.0));
-    const area = fields.PetrificationArea || { mX: -120, mY: -120, mWidth: 240, mHeight: 240 };
-
-    const centerX = Number(this.x ?? 0);
-    const centerGroundY = typeof impactGroundY === "number"
-      ? impactGroundY
-      : Number(this.groundY ?? (lawnY + ((this.row || 0) + plantCellY) * cellH));
-
-    const minX = centerX + Number(area.mX ?? -120) * boardToPx;
-    const maxX = minX + Math.max(4.0, Number(area.mWidth ?? 240)) * boardToPx;
-    const minY = centerGroundY + Number(area.mY ?? -120) * bpxY;
-    const maxY = minY + Math.max(4.0, Number(area.mHeight ?? 240)) * bpxY;
-    const mask = typeof board._h4_parseCollisionMask === "function"
-      ? board._h4_parseCollisionMask(this.collisionFlags, Boolean(this._hasExplicitCFlags))
-      : null;
-
-    // sub_86efa4 -> sub_f7fa8c -> sub_c42eb0 (0xc42eb0): convert overlapping qualifying zombies into PetrifiedZombieType
-    for (let zi = board.zombies.length - 1; zi >= 0; zi--) {
-      const oz = board.zombies[zi];
-      if (!cppCanPetrifyTargetZombie(board, this, oz, exclSpec, mask)) continue;
-      const ozVisRow = typeof oz.visualRow === "number" ? oz.visualRow : oz.row;
-      const ozGroundY = lawnY + (ozVisRow + plantCellY) * cellH;
-      const inArea = (oz === primaryZ) || (oz.x >= minX && oz.x <= maxX && ozGroundY >= minY && ozGroundY <= maxY);
-      if (!inArea) continue;
-
-      const zx = oz.x;
-      const zr = oz.row;
-      // 0xf7f850: s8 * s9 = PetrifiedHealthMultiplier * z->m_hp (+0x17c)
-      const prevBodyHp = Math.max(10.0, Number(oz.hp || 0));
-      board.zombies.splice(zi, 1);
-      if (typeof board.spawnZombie === "function") {
-        const spawned = board.spawnZombie(statueType, zr, zx, false);
-        if (spawned && (spawned.isStatue || hpMult !== 1.0)) {
-          const scaledHp = Math.max(spawned.maxHp || 100.0, prevBodyHp * hpMult);
-          spawned.hp = scaledHp;
-          spawned.maxHp = scaledHp;
-        }
-      }
-    }
-    return 1;
+    return nativeMedusaConvert(board,this,primaryZ);
   }
 }
 

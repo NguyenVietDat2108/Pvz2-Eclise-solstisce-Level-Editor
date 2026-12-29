@@ -63,6 +63,7 @@ const plantRecords = [
   { id: "test_pea", framework: "PlantPeashooter", props: {}, actions: [rectangularAction] },
   { id:"test_snowpea",framework:"PlantSnowPea",props:{PlantFoodDurationSeconds:1,PlantFoodProjectileCount:3,PercentChanceOfFreezingPea:100},actions:[{Type:"projectile"},{Type:"special",ChillDuration:7},{Type:"projectile",SecondaryAction:true},{Type:"projectile",SecondaryAction:true}] },
   { id:"test_splitpea",framework:"PlantSplitpea",props:{PlantFoodDurationSeconds:2,PlantFoodForwardProjectileCount:4,PlantFoodBackwardProjectileCount:2},actions:[] },
+  { id:"sporeshroom",framework:"PlantSporeshroom",props:{DuplicatableZombies:{ListType:"excludelist",List:["beghouled_armor1"]}},actions:[] },
   { id:"test_puffshroom",framework:"PlantPuffshroom",props:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:4,ExpirationDuration:100},actions:[] },
   { id:"test_pvine",framework:"PlantPvine",props:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:4},actions:[] },
   { id:"test_xshot",framework:"PlantXShot",props:{PlantFoodDurationSeconds:2,PlantFoodProjectileCount:2,PlantFoodAngleVarianceInDegrees:5,FireHeight:32},actions:[] },
@@ -323,6 +324,48 @@ for (const cpp of [false,true]) {
     assert.equal(nativeEscapeRootMorph(b,{ExplodingPlantWeights:[{PlantTypeName:"potatomine",Weight:100},
       {PlantTypeName:"grapeshot",Weight:2},{PlantTypeName:"potatomine",Weight:2}]}),"grapeshot");
     assert.equal(count,1);
+  });
+  test(mode+": EscapeRoot PF chooses highest surviving radius population and reselects per unwrap STOP",async()=>{
+    const {selectNativeEscapeRootPfCell}=await import("../static/engine/plants/PlantEscapeRoot.mjs");
+    const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",0,0);
+    p.armed=true;p.m_state=11;
+    const spec={RadiusInGridSquareWidths:1,DamageProps:{BaseDamage:100}};
+    b.plantMap.get(p.id).tiers=[{tier:1,powerStats:{EscapeRoot_PotatoMineDamage:{obb:{objdata:{DamageRadius:spec}}}}}];
+    b.canPlacePlant=(_id,c,r)=>r===1&&(c===2||c===5);
+    b._getZombieCollisionRectBoard=z=>({mX:z.posX,mY:z.posY,mWidth:1,mHeight:1});
+    const z=(c)=>({hp:100,row:1,posX:232+64*c,posY:198+76});
+    b.zombies=[z(2),z(5),z(5)];
+    assert.deepEqual(selectNativeEscapeRootPfCell(b,p,1),{col:5,row:1});
+    const blasts=[];b._detonatePotatoMine=q=>{blasts.push([q.col,q.row]);b.zombies=b.zombies.filter(z=>Math.abs(z.posX-(232+64*q.col))>64);};
+    const fw=p.m_framework;
+    assert.ok(fw.cppBeginNativeEscapePf(b,{PlantfoodAttackCount:3},"pf_burrow"));
+    fw.cppStepPlantFood(b,1/30);
+    assert.equal(fw.m_pfSpawnedCount,1);assert.equal(blasts.length,0);
+    assert.equal(p.pfAnimClip,"burrow_idle");
+    assert.equal(b.splats.at(-1).clip,"recover");
+    fw.cppStepPlantFood(b,34/30);
+    assert.deepEqual(blasts,[[5,1]]);assert.equal(fw.m_pfSpawnedCount,2);
+    fw.cppStepPlantFood(b,34/30);
+    assert.deepEqual(blasts,[[5,1],[2,1]]);assert.equal(fw.m_pfSpawnedCount,3);
+    assert.equal(p.pfAnimClip,"recover");
+    fw.cppStepPlantFood(b,34/30);
+    assert.deepEqual(blasts,[[5,1],[2,1],[0,0]]);
+    assert.equal(p.pfTimer,0);assert.equal(p._nativeEscapePF,undefined);assert.equal(p.m_state,10);
+    fw.updatePlantAbility(b,34/30);assert.equal(p.m_state,11);
+  });
+  test(mode+": EscapeRoot PF activates through board and retains source through repeated native STOPs",()=>{
+    const b=makeBoard(cpp);
+    const cat=b.plantMap.get("escaperoot"),spec={RadiusInGridSquareWidths:1,DamageProps:{BaseDamage:100}};
+    cat.obb.props.objdata.PlantfoodAttackCount=2;
+    cat.tiers=[{tier:1,powerStats:{EscapeRoot_PotatoMineDamage:{obb:{objdata:{DamageRadius:spec}}}}}];
+    const p=spawnPlant(b,"escaperoot",0,0);p.armed=true;p.m_state=11;
+    b.canPlacePlant=()=>false;
+    let blasts=0;b._detonatePotatoMine=()=>blasts++;
+    b._activateSinglePlantPF(p);
+    assert.ok(p._nativeEscapePF);assert.equal(p._nativeEscapePF.count,2);
+    for(let i=0;i<220;i++)stepBoard(b,1/60);
+    assert.equal(blasts,2);assert.ok(b.plants.includes(p));assert.equal(p.pfTimer,0);
+    assert.equal(p._nativeEscapePF,undefined);
   });
   test(mode+": Escape Root native condition13 locks both through burrow/unwrap then root recovery",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
@@ -1830,5 +1873,131 @@ for(const cpp of [false,true]){
   stepBoard(b,3/30);
   assert.deepEqual(sounds.filter(s=>["start","flap","fire"].includes(s)),["start","flap","fire"]);
   assert.equal(damage,1);
+ });
+}
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Guacodile PF repeats real PAM STOP and launches exclusively on use_action",()=>{
+  const b=makeBoard(cpp),p=spawnPlant(b,"test_guac",2,2),v=n=>({Min:n,Max:n});
+  const spec={projAlias:"GuacTest",className:"GuacodileProjectile",baseDamage:0,initVelSpec:[v(200),v(0),v(0)],scale:1,_nativePropertySheet:true,chompsPerSecond:5,damagePerChomp:150};
+  p.actions=[{}, {_projAlias:"GuacTest",SpawnOffset:{x:0,y:-35},RectTriggerRange:{mX:-40,mY:-50,mWidth:120,mHeight:60}}];
+  b._h2_buildProjectileSpec=id=>id==="GuacTest"?spec:null;
+  b._nativeRandomUint32=()=>0;
+  const pam={fps:30,main:{frameCount:4,workArea:[0,3]},stopFrames:[3],clips:{plantfood:{start:0,end:3,frameCount:4,stopFrame:3,events:[[1,1/30,"use_action",""]]}},
+    nativeRootBlend:{poses:[[1,0,0,1,0,0,255,255,255,255]]},nativeSpritePlayback:{version:1,root:0,snapshots:[[]],defs:[{fps:30,frames:Array(4).fill(0),workArea:[0,3],stops:[3],commands:{"1":[["use_action",""]]}}]}};
+  b._getPam=()=>pam;
+  const pending=b.pendingAmbushActions.length;
+  p.m_framework.activatePlantFood(b,{PlantFoodPlayCount:2},{pam});
+  assert.equal(b.projectiles.length,0);assert.equal(b.pendingAmbushActions.length,pending);assert.ok(p._nativeGuacPf);
+  p.m_framework.cppStepPlantFood(b,1/30);assert.equal(b.projectiles.length,1);
+  p.m_framework.cppStepPlantFood(b,2/30);assert.equal(b.projectiles.length,1);assert.equal(p._nativeGuacPf.remaining,1);
+  p.m_framework.cppStepPlantFood(b,1/30);assert.equal(b.projectiles.length,2);
+  p.m_framework.cppStepPlantFood(b,2/30);assert.equal(b.projectiles.length,2);assert.equal(p.pfTimer,0);assert.ok(!p._nativeGuacPf);
+  // Same path must be exercised by the live Board step, not just direct JS calls.
+  let launched=0;const make=b._makeProjectileFromPlant.bind(b);
+  b._makeProjectileFromPlant=(...args)=>{launched++;return make(...args);};
+  p.m_framework.activatePlantFood(b,{PlantFoodPlayCount:2},{pam});
+  for(let i=0;i<14;i++)stepBoard(b,1/60);
+  assert.equal(launched,2);assert.equal(p.pfTimer,0);
+});
+
+const {PowerDrinkProjectile}=await import("../static/engine/projectiles/PowerDrinkProjectile.mjs");
+const {nativeMedusaConvert}=await import("../static/engine/projectiles/SnapPeaMedusaProjectile.mjs");
+const {nativePennyShockwaveImpact}=await import("../static/engine/projectiles/PennyPerkShockwaveProjectile.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": PowerDrink applies reflected permanent condition to zombie-team GeneralBase as well",()=>{
+  const b=makeBoard(cpp),z=spawnZombie(b,350,2);
+  z.classChain.push("ZombieGeneralBase");
+  PowerDrinkProjectile.prototype.onTargetImpact.call({},b,z,{ConditionToApply:"potionsuper1"});
+  assert.ok(b._r4_hasZombieConditionEnum(z,20));
+ });
+ test(mode+": Medusa conversion tests projected hit rect and scales maximum HP only on statue",()=>{
+  const b=makeBoard(cpp),z=spawnZombie(b,340,2),far=spawnZombie(b,430,2),immune=spawnZombie(b,365,2);
+  z.hp=20;z.maxHp=100;b._applyZombieCondition(immune,3,10);
+  const spawn=b.spawnZombie.bind(b),created=[];
+  b.spawnZombie=(...args)=>{const next=spawn(...args);next.classChain.push("ZombieStatue");created.push(next);return next;};
+  const pr={projFields:{PetrifiedZombieType:"test_zombie",PetrificationArea:{mX:0,mY:-10,mWidth:10,mHeight:30},PetrifiedHealthMultiplier:2}};
+  assert.equal(nativeMedusaConvert(b,{...pr,diesOnImpact:false},z),0);
+  assert.equal(nativeMedusaConvert(b,pr,z),1);
+  assert.equal(created[0].hp,200);assert.equal(created[0].maxHp,200);
+  assert.ok(b.zombies.includes(far));assert.ok(b.zombies.includes(immune));
+ });
+ test(mode+": Penny shockwave actor distance zero does not teleport; nonzero uses native one-second toss",()=>{
+  const b=makeBoard(cpp),z=spawnZombie(b,350,2),old=z.x;
+  nativePennyShockwaveImpact(b,{},z);assert.equal(z.x,old);assert.equal(z.launchArc??null,null);
+  nativePennyShockwaveImpact(b,{knockbackDistance:50},z);
+  assert.ok(z.launchArc?.nativeProjectileToss);assert.equal(z.launchArc.dur,1);
+  assert.equal(z.launchArc.target.x,400);assert.equal(z.x,old);
+ });
+}
+
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Sporeshroom v35 canonical restriction, marker clear and actual Plantify bit40 only",async()=>{
+  const {prepareNativeSporeshroomHit,finishNativeSporeshroomHit,nativeSporeshroomPlantifySpec}=await import("../static/engine/projectiles/NativeSporeshroom.mjs");
+  const {parseDamageFlags}=await import("../static/engine/core/CombatTypes.mjs");
+  const b=makeBoard(cpp),owner=spawnPlant(b,"test_pea",0,0),z=spawnZombie(b,360,2),target=spawnZombie(b,420,3);
+  target._cppFlags170=0x2000004;target._sporePfTargeted=true;
+  const pr={projClassName:"SporeshroomProjectile",ownerPlant:owner,lobTargetZ:target,
+    damageFlags:["death_spawn_sporeshroom"],_sporeshroomSpawnId:"test_pea",_sporeshroomSpawnTier:3,
+    _sporeshroomDuplicatable:{ListType:"includelist",List:[]}};
+  const eligible=prepareNativeSporeshroomHit(b,pr,z);assert.equal(eligible,true);
+  z.hp=0;z._lastDamageFlags=pr.damageFlags;
+  assert.equal(finishNativeSporeshroomHit(pr,z,eligible),true);
+  assert.equal(target._cppFlags170,4);assert.equal(target._sporePfTargeted,false);
+  assert.ok(z._nativeSporeMarkedForPlantify);
+  assert.equal(parseDamageFlags(["death_spawn_sporeshroom"]),0);
+  assert.equal(nativeSporeshroomPlantifySpec(b,z),null);
+  z._lastDamageFlags=["plantify_on_death"];
+  assert.deepEqual(nativeSporeshroomPlantifySpec(b,z),{spawnId:"sporeshroom",dur:.5});
+  const barred=b.spawnZombie("beghouled_armor1",1,b._boardToScreenX(400),false);
+  assert.equal(prepareNativeSporeshroomHit(b,pr,barred),false);
+  barred.hp=0;barred._lastDamageFlags=["plantify_on_death"];
+  assert.equal(finishNativeSporeshroomHit(pr,barred,false),false);
+  assert.deepEqual(nativeSporeshroomPlantifySpec(b,barred),{spawnId:null,dur:.5});
+ });
+}
+
+for(const cpp of [false,true]){
+ test((cpp?"cpp":"default")+": Sporeshroom live death listener grows canonical plant only after real Plantify completion",async()=>{
+  const {prepareNativeSporeshroomHit,finishNativeSporeshroomHit}=await import("../static/engine/projectiles/NativeSporeshroom.mjs");
+  const b=makeBoard(cpp),pr={projClassName:"SporeshroomProjectile"};
+  const legacy=spawnZombie(b,360,1),native=spawnZombie(b,360,3);
+  for(const [z,flags] of [[legacy,["death_spawn_sporeshroom"]],[native,["plantify_on_death"]]]){
+    const ok=prepareNativeSporeshroomHit(b,pr,z);
+    b._damageZombie(z,5000,true,[],false,{damageFlags:flags});
+    assert.equal(z.hp,0);assert.ok(finishNativeSporeshroomHit(pr,z,ok));
+  }
+  stepBoard(b,1/60);
+  assert.ok(b.dyingZombies.some(z=>z.sporeShrinkDeath&&z.row===3));
+  assert.ok(!b.dyingZombies.some(z=>z.sporeShrinkDeath&&z.row===1));
+  for(let i=0;i<35;i++)stepBoard(b,1/60);
+  assert.ok(b.plants.some(p=>p.id==="sporeshroom"&&p.row===3));
+  assert.ok(!b.plants.some(p=>p.id==="sporeshroom"&&p.row===1));
+ });
+}
+
+const {PennyPerkShockwave,attachNativePennyShockwave,detachNativePennyShockwave}=await import("../static/engine/levelModules/PennyPerkShockwave.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": explicit selected Penny shockwave tier re-arms native clock, emits five authored shots on strict deadline",()=>{
+  const b=makeBoard(cpp),alias="ShockwavePerkProjectileDefault",v=n=>({Min:n,Max:n});
+  const old=b._h2_buildProjectileSpec.bind(b);
+  b._h2_buildProjectileSpec=a=>a===alias?{projAlias:a,className:"PennyPerkShockwaveProjectile",baseDamage:0,initVelSpec:[v(300),v(0),v(0)],initAccSpec:[v(0),v(0),v(0)],collisionFlags:["ground_zombies"],collisionRect:{mX:-10,mY:0,mWidth:20,mHeight:20},scale:1,_nativePropertySheet:true}:old(a);
+  const props={TimesBetweenApplications:[30,28,26],PushBackDistance:[50,60,70]};
+  assert.throws(()=>new PennyPerkShockwave(undefined,props),/Explicit/);
+  const perk=attachNativePennyShockwave(b,new PennyPerkShockwave(2,props));
+  perk.activate();b.time=100;assert.equal(perk.step(b).length,0);
+  perk.onClockEvent18(b);assert.equal(perk.m_nextUpdateTime,126);
+  b.time=126;assert.equal(perk.step(b).length,0);
+  b.time=126.25;const out=perk.step(b);assert.equal(out.length,5);
+  assert.equal(perk.m_nextUpdateTime,152.25);
+  for(let i=0;i<5;i++){
+   const q=out[i];assert.equal(q.m_teamFlags,1);assert.equal(q.mirrored,true);assert.equal(q.m_knockbackDistance,70);
+   assert.ok(Math.abs(b._screenToBoardX(q.x)-200)<1e-4);
+   assert.ok(Math.abs(b._screenToBoardY(q.groundY)-(198+i*76))<1e-4);
+  }
+  b.time=200;assert.equal(perk.step(b).length,5);assert.equal(perk.m_nextUpdateTime,226);
+  perk.onClockEvent19(b);assert.equal(perk.m_nextUpdateTime,226);
+  perk.deactivate();b.time=999;assert.equal(perk.step(b).length,0);detachNativePennyShockwave(b);
  });
 }

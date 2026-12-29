@@ -5,7 +5,9 @@ import {beginNativeGuacodileRush} from "../projectiles/GuacodileProjectile.mjs";
 import {removePlantDirect} from "./NativePlantRemoval.mjs";
 import {snowieOwnerTeam} from "../core/SnowieActionEventSubsystem.mjs";
 import {beginNativeProjectileToss,nativePlantTossEligible} from "../zombies/NativeCannonToss.mjs";
-import {nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
+import {nativeRigStopSeconds,nativeClipName} from "../anim/NativeRigVariants.mjs";
+import {NativeSpritePlayback} from "../pam/NativeSpritePlayback.mjs";
+import {adoptNativeRigPlayback,clearNativeRigSamples,nativePamSampleCommandAllowed} from "../anim/NativeRigSamples.mjs";
 // PlantGuacodile.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGuacodile.
 // RTTI Inheritance: PlantGuacodile -> PlantFramework -> Sexy::RtObject
@@ -126,6 +128,17 @@ function nativeGuacEligible(board,p,z,query,row=-1){
   return !!(zr&&board._rectsOverlapStrictBoard?.(query,zr));
 }
 
+function playNativeGuacPfClip(self,board,p){
+    const st=p._nativeGuacPf;if(!st)return;
+    st.time=0;
+    st.cursor=new NativeSpritePlayback(st.pam,st.start,(cmd,arg)=>{
+      if(!board.plants?.includes(p))return false;
+      if(cmd==="use_action"){self.onPlantDying(board,0,1);return;}
+      if(nativePamSampleCommandAllowed(p,cmd)&&arg)board._playSfx?.(arg,p.col);
+    },{board});
+    adoptNativeRigPlayback(p,st.pam,st.key,st.cursor,0,st);
+  }
+
 export class PlantGuacodile extends PlantFramework {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -213,7 +226,9 @@ export class PlantGuacodile extends PlantFramework {
     const stock=["guacodile","custom_guacodile"].includes(String(p.id).toLowerCase());
     const oneClipDur=(pam?nativeRigStopSeconds(pam,"plantfood"):null)??(stock?DEFAULT_PF_CLIP_DUR_SEC:null);
     const fireEvtSec=rigApi?.getClipEventTime?.(pam,"plantfood",["use_action"],stock?DEFAULT_PF_FIRE_EVENT_SEC:null);
-    if(!(oneClipDur>0)||fireEvtSec==null){
+    const key=nativeClipName(pam,"plantfood"),clip=key&&pam.clips[key];
+    const rawPlay=pam?.nativeSpritePlayback?.version===1&&Number.isInteger(clip?.start);
+    if(!(oneClipDur>0)||(!rawPlay&&fireEvtSec==null)){
       (b._nativeGuacMissingPam??=new Set()).add(String(p.id)+":plantfood");return 1;
     }
 
@@ -222,6 +237,14 @@ export class PlantGuacodile extends PlantFramework {
     p.pfTimer = playCnt * oneClipDur;
     p.pfElapsed = 0;
 
+    if(rawPlay){
+      // Native Plant::1277aec drives repeated actual rig Play/STOP.
+      // Deliver the launch from the real use_action command, not a second
+      // detached wall-clock timer. Raw cursor remains simulation-owned.
+      p._nativeGuacPf={pam,key,start:clip.start,remaining:playCnt,oneClipDur,cursor:null,time:0};
+      playNativeGuacPfClip(this,b,p);
+      return 1;
+    }
     if (Array.isArray(b.pendingAmbushActions)) {
       for (let li = 0; li < playCnt; li++) {
         b.pendingAmbushActions.push({
@@ -240,6 +263,35 @@ export class PlantGuacodile extends PlantFramework {
       });
     }
     return 1;
+  }
+
+  cppStepPlantFood(board,dt){
+    const p=cppResolvePlantEntity(this),st=p?._nativeGuacPf;
+    if(!st)return false;
+    if(!board.plants?.includes(p)){
+      clearNativeRigSamples(p,st);delete p._nativeGuacPf;this.m_pfActive=false;return false;
+    }
+    const fps=Number(st.pam.fps||st.pam.mainSpriteFps||30),factor=plantConditionTracker(board,p)?.animationFactor??1;
+    const frames=Math.fround(Math.fround(dt*factor)*fps),whole=Math.floor(frames);
+    const advance=delta=>{
+      st.cursor.advanceStep(delta,()=>false);
+      if(st.cursor.done){
+        if(--st.remaining<=0){
+          clearNativeRigSamples(p,st);delete p._nativeGuacPf;this.m_pfActive=false;p.pfTimer=0;return false;
+        }
+        playNativeGuacPfClip(this,board,p);
+      }
+      return true;
+    };
+    for(let i=0;i<whole;i++)if(!advance(1))return true;
+    const remainder=Math.fround(frames-whole);
+    if(remainder>0&&!advance(remainder))return true;
+    st.time=st.cursor.relativeSeconds;
+    adoptNativeRigPlayback(p,st.pam,st.key,st.cursor,st.time,st);
+    // Keep PF state live when actual condition-driven animation or
+    // built-in PAM delay postpones STOP beyond the nominal duration.
+    p.pfTimer=Math.max(1/(fps*256),st.remaining*st.oneClipDur-st.time);
+    return true;
   }
 
   // PlantGuacodile::vfunc_66 @ 0xdf9110

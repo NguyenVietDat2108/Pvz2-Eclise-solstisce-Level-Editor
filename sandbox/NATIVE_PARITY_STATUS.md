@@ -1765,7 +1765,7 @@ an original-device execution or a claim of complete APK equivalence.
   renderer does not deliver them a second time. Actual hot/cold
   PAM action frames205/218; deal_damage226/227 is ignored.
 
-### Remaining broader inventory not certified by this pass
+### Intermediate broader inventory before final extension
 
 The original named gap list is addressed above, with explicit external
 inputs for its unavailable native state. This is not a blanket closure
@@ -1778,13 +1778,13 @@ Strawburst 101d1b8/f04fdc, StunionGas e792e8/e794b0, Threepeater eb9d7c,
 TigerGrass ffece0/ffdd4c; other existing ports such as HelpdeskLaptop,
 HunterSnowball, ShockWave, Snowball and Sporeshroom do not gain a
 new claim from this pass. These bodies are present in the binaries,
-not an asset-input blocker; need actual callback/data/live path
-comparison before certifying them. Inferno's native subsystem uses
+not an asset-input blocker; the following final extension records
+what was found by the actual callback/data/live path comparison. Inferno's native subsystem uses
 pointer-key map iteration (browser maps by live board insertion);
 the original address-order trace is needed to establish cross-actor
-arbitration beyond the same-row/MT algorithm, and c4677c named timed
-event listener interactions beyond lane cooldown need an original
-listener/dispatch trace. No assertion of 100% equivalence.
+arbitration beyond the same-row/MT algorithm. The final extension
+below corrects the earlier c4677c interpretation and ports the
+actual absolute resistance gate. No assertion of 100% equivalence.
 
 ### Third-pass verification
 
@@ -1793,3 +1793,193 @@ listener/dispatch trace. No assertion of 100% equivalence.
 **3/3 Python compiler tests passed** and both Default and CPP
 headless smoke returned clean. No user data, private resources,
 game binary, archives, or decoded game frames are committed.
+
+## Final specialized callback inventory extension (same PR)
+
+The previous commit's broader inventory was treated as work, not an
+input blocker. The following additional source/data comparisons are
+in the same PR. Guacodile PF now consumes the actual repeated raw
+sprite Play/STOP cursor (1277aec), launches from use_action only,
+and holds PF state until actual STOP even if a condition or raw
+delay extends the clip. The live Board step regression checks two
+actual launches, no detached duplicate pending timers.
+
+- Active projectile bindings are checked before applying stock class
+  behavior. The supplied plant alias Draftodil is PlantRedStinger
+  with DraftodilDamageDefault/KnockbackDefault PrimalPeashooter
+  projectile class; stock fd981c not used by it. Supplied Dusklobber
+  is PlantHomingThistle/HomingZenDefault, not stock e9d2c8/e9da48
+  launcher. The existence of a sheet or PAM alone is not proof of
+  an active actor binding.
+- Threepeater native v18 actual constructor draw order, authored
+  +/-25 and +/-350 and v40 +/-850 preintegration boundary, not a
+  synthetic lane snap. PF clears Z velocity, OR bit12 and actual
+  three projectiles.
+- PowerDrink b788a4 applies FLT_MAX condition to any zombie-team
+  actor, including GeneralBase; no invented v37 on the target.
+  SnapPeaMedusa f7f850 uses projected physical rect around actual
+  hit entity, strict overlap, exact type/team/street and conditions
+  3/57/31 exclusion. The new actor's HP is adjusted from source
+  maxHP only for actual ZombieStatue RTTI b80754; original fatal and
+  suicide c43030. Native ca065c rejects DiesOnImpact=false rather
+  than performing a detached transform; DiscoDeityTransform is
+  authored non-dying. Strawburst v35 101d1b8 constant0, no ordinary
+  entity hit or consumption; v36 f04fdc invokes ground v41(null).
+- PennyPerkShockwave 5fd4c8 checks not already in ZombieTosser
+  subsystem, v97(0), sets +170 bit27, ca0438 with actor +174
+  displacement, height .5, duration1 and right edge clamp.
+  Constructor 5fd184 initializes +174 to zero, no guessed +96.
+  v41 5fd974 returns true without invalidation. The actual writer
+  5fc964..5fc974 takes tier-indexed PushBackDistance from
+  PennyPerkShockwaveProperties +d0. Supplied RIFT_PERKS contains
+  PushBackDistance 50..140 and interval values 30..20; original
+  selected active perk/tier is needed for an authentic run.
+- Helpdesk Laptop bed9a4 uses native zombie position/scale and
+  target max(0,trunc(gridCol-MaxTossGridDistance)), same row center.
+  Source projected Y + scaled XY offsets, Z0, team2; aae5b4
+  actual reflected sheet, ca2d50(ApexHeight,TimeUntilHit), no
+  fabricated nearest plant, death explosion damage or fixed arc.
+  Actual sheet permits ground/off-ground zombies before ground:
+  inherited v35 c9f50c swept opposing zombie hits, not every nearby
+  actor/ally, and v36 ground uses landing cell/group separately.
+  Existing ShockWave and Snowball actual v35/v47 class routing
+  checked. Snowball v47 7e0094 uses MaxHP+armor maximum or explicit
+  PowerSnow multiplier; original PowerSnow module/profile value
+  is not in user input, not replaced by guessed custom value.
+- StunionGas e792e8/e794b0 native weak hit-once and numeric poison45/
+  DPS and stun2 payload even when BaseDamage0; condition and class
+  gates. Sauce b73b60 class path invokes native 1338ae8/13399f8
+  group condition16 then consumes without requiring visual PAM.
+- Complete private raw marker inventory has 4,333 command instances
+  over 88 exact names in the supplied resources. Compared names
+  not textually present in the live implementation: earlier five
+  zombie markers, deal_damage, laser_off and show_present as above.
+  EscapeRoot go_boom at unwrap300 is ignored by f20630 (only exact
+  start_wrap); do not detonate via this label. smoke_startaaaaa is
+  only in ZOMBIE_DUMMY_ZOYBEAN idle frame0, absent from both binary
+  string tables and no matching PopAnim binding in supplied
+  ZOMBIETYPES. Tutorial glove tap_start/tap_end/swipe2 are real
+  **tutorial/powerup mode** delegates de4b28/de4ba0/de51e8,
+  deb85c/deb88c (including the dedicated swipe flick operation),
+  not ordinary plant/grid/zombie callback strings. Existing sandbox
+  has no actual native tutorial gesture/power-up controller;
+  reproducing a tutorial run requires its mode/state and replay,
+  not blindly firing those commands on general actors.
+- Native HunterSnowball b8d348 -> c9f50c and inherited ca2dc8
+  projected 2D AABB query 86f340/86f5e0/86f68c, PlantGroup v20
+  13394d0 last weak-member rect, v21 OR normal/tall height mask.
+  Native group ctor 1335e74 writes Plant team1, actual hostile team
+  filter, class/sheet/rect/ground preserved; accepted group contacts
+  ordered by v51 leading edge and newest-first registry tie. Existing
+  native frost payload preserved. No custom grid-heal parity claimed:
+  b8d1c4 exact planttarget_iceblock path exists but the supplied
+  Hunter sheet has no griditems collision flag.
+- TigerGrass pounce ffbdde..ffbdec writes stage swipe damage times
+  authored PounceDamageMultiplier to projectile +ec. ffece0 v41 after
+  base impact spawns at actual projectile XYZ; invalid/dead weak
+  owner consumes without spawn, v38 ffe5ec handles dead locked
+  target's actual position. Return v45 ffef10 allows only owning
+  PlantTigerGrass group, native b8567c..b856f8 trajectory. Removed
+  duplicate fake manual plant damage, arbitrary nearby/clamped spawn,
+  artificially forced movement/wait and timer-driven success; the
+  native actor callback owns state/movement in both modes.
+- Stunion 9b47c8 resolves canonical PlantType alias stunion (the
+  supplied Armamint), not arbitrary owner family. 9b4100 scales
+  duration once via original resistance, then passes null source to
+  c40cc0; no duplicate resistance or generic stun.
+- Sporeshroom e402c8 -> e403c4 canonical DuplicatableZombies
+  eligibility before base c9f50c; marks actual dead target via
+  e3f9a8, not splash targets; every v35 exit clears actual
+  Projectile+130 weak target's +170 bit25. The supplied
+  death_spawn_sporeshroom token is unrecognized by both binary
+  string tables and actual reflected DamageTypeFlags (76477c);
+  actual enum plantify_on_death bit40 is separate. Subsystem
+  listener c35754 is emitted only from c53950 Plantify state
+  v151 completion, not generic zombie death/removal. Ordinary
+  death is not forcibly scaled/converted from the legacy token.
+  Real Plantify uses constructor +230 .5f (c137ac/c137dc) and
+  actual canonical sporeshroom tier access, not owner clone/tier.
+- Penny emitter itself also implemented, not merely projectile
+  consumer: native 5fc638 exactly five direct sheet allocations
+  X200/Y198+76*i/Z0, no owner, team1, +e8 mirrored1 and selected
+  PushBackDistance[tier] copied +174. Base TimedEffect activate
+  v14 1374e28 active + next FLT_MAX; v18/v19 13750ec/1375118 rearm
+  via v20 5fcac0 from now+TimesBetweenApplications[tier]. v15
+  strict now>deadline, one batch per due update. Explicit attach
+  of original active instance and its zero-based tier/props;
+  no auto-inferred tier or activation in other levels.
+  Additional external state required to instantiate the exact
+  original run is the selected active shockwave perk instance,
+  tier and its native activation/rearm events.
+- Bloomerang native v29 e277bc (v40 inherited c9f010), e278f4..
+  e27930 integer width/10-BU lookahead query and cap/ignored weak
+  vectors, radius endpoint/dot-product crossing; e27b24..e27b58
+  return clears current hit vector and cap; e27c3c..e27ca8 linear
+  slowdown. e26d28/e276ac actual swept PlantGroup catch,
+  e275b0 suppresses return animation when PF/attack active.
+  PF e27f9c/e283e0 four direct indexed constructors, precise
+  board rect endpoints/authored sin offsets and native MT speed
+  multiplier, no invented pause or duplicate Y integration.
+  Reflected catch uses actual group sweep and excludes PF-active
+  Bloomerang, not a fixed screen-X threshold.
+- Tiger initial targeting now inherited v21/v23/v74/v75 actual
+  board hit rect + grid footprint, nearest hit-rect X, native
+  condition11 and authored ZombiesExcludeList. ff bab8/bb70
+  target v90/v58 prediction at authored base TOF, backward-only
+  +32 clamp, native indexed spawn offset X,0,-Y and ca2ae4 signed
+  height/time samples. Supplied height0 is preserved (no invented
+  18-BU minimum), no fake spawn scale. Actual loaded use_action
+  marker selects attack time; stock known compatibility timing only
+  when raw PAM unavailable.
+- Inferno PF additional confirmed fe585c..fe5890: owner weak
+  reference 7eb048; c4677c calls c4643c -> c46274 and reads the
+  clamped condition resistance factor (multiply matching family
+  ConditionResistance values in original order, add owner mastery
+  resistance piercing, clamp 0..1). Rejects absolute pull if <1.
+  This is the actual CyclonePull Absolute gate, not a missing
+  independent timed-event listener; both-mode regression verifies
+  resistance .5 rejects, source piercing .5 restores eligibility.
+- Bloomerang reflected/IZ path now preserves class-private weak hit
+  history/count through Juggler af7260 reflection; native v48
+  e26d1c sets +1e5 only (generic hitSet reset is not actor history).
+  e26d28 actual mixed swept PlantGroup/grid/zombie ordering,
+  one v47 DamageInfo and one authored impact MT choice for
+  eligible target, cap does not block legitimate catch. Native
+  group identity maps to registry birth ordinal, not each member.
+  Clear class history only at native return, not on reflection.
+- EscapeRoot PF f20630 -> f210c8 selects one valid cell per
+  start_wrap, row outer / column inner scan, native placement
+  eligibility 9bbb04, kind6 86fae0 circle-vs-hitrect, maximum
+  surviving candidates with b043cc shuffle on ties; no matching
+  actor falls back to source cell f21594. Actual supplied
+  ExplodingPlantWeights is only Potatomine weight1 (phase0),
+  row-constrained zombies and same-cell grids, explicit
+  EscapeRoot_PotatoMineDamage profile radius, no inferred
+  hypothetical additional morph phase. f21694 source own cell
+  recover -> unwrap STOP, f21864 offcell
+  EffectObject_TargetPlant recover/unwrap -> f2b868 weak source
+  callback, same native blast f22008 and f223f8 reselect while
+  count<PlantfoodAttackCount. Source loss culls offcell effect with
+  no blast; visual effect clock belongs to source state instead
+  of generic splat timer. Supplied main PAM pf_burrow416
+  start_wrap417, plant_active_burrow87 start_wrap89, recover106
+  STOP140, unwrap300 STOP300 (zero seconds). Uses native
+  stop duration/actual authored command and costume snapshot.
+  Final f223f8 resets count and ends PF immediately; native v42
+  f20f80 normal state10 recover STOP -> 11. Removed fake .52
+  underground wait, four simultaneous nearest-target effects,
+  fake detached clone timers and fake plant damage. Live PF
+  activation and Board step tested in Default and CPP.
+
+### Final integrated verification of the consolidated PR
+
+**1037/1037 JavaScript regressions passed** on the final combined
+source (137 more than the 900-test initial PR33 snapshot), **3/3
+Python compiler tests passed**, both Default and CPP headless
+smoke clean, and git diff --check clean. Every specifically identified
+original evidence gap plus the actual specialized callback inventory
+listed in this document was implemented where applicable or classified
+by the real supplied reflection/binding. Missing original external
+state and custom/unbound mode inputs are explicitly listed above;
+no claim of bit-for-bit original-device parity, no game binaries,
+assets, archives, or decoded frames committed.

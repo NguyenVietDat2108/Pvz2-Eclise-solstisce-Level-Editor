@@ -4,6 +4,7 @@ import {evalEasingCurve,EASING_CURVE} from "../core/EasingCurves.mjs";
 import {nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
 import {nativeRandom32} from "../core/NativeRandom.mjs";
 import {zombieGroundPoint} from "../collectables/LawnCoins.mjs";
+import {getPlantTierProps} from "../core/UpdateCaches.mjs";
 const f=Math.fround, MAX=3.4028234663852886e38;
 const now=b=>f(Number(b.time??0)),fields=p=>p.projFields??p.projSpecRef?.rawObjdata??{};
 export function isNativeInferno(p){return ["InfernoProjectile","InfernoPFProjectile"].includes(p.projClassName)||["InfernoProjectileProps","InfernoPFProjectileProps"].includes(p.projObjClass);}
@@ -90,6 +91,20 @@ export function nativeInfernoAfterBase(b,p,pulse){
 // PF fe552c: half-open integer XY point query at 86efa4/86f110,
 // cap is checked against existing captures + selected vector size.
 // fe57e0 collects per-zombie projectile requests, not instant capture.
+// fe585c resolves actual projectile owner 7eb048, then c4677c
+// uses c4643c/c46274's condition family resistance product plus
+// source v47 mastery piercing. Label "CyclonePull Absolute" is not
+// a guessed per-zombie timer; any resulting factor <1 rejects pull.
+function nativeInfernoAbsolutePullResisted(b,p,z){
+ const owner=p.instigator??p.ownerPlant??null;
+ const tags=owner?.families??owner?.m_families??[];
+ let factor=f(1);
+ for(const r of z.cppMatchingFamilyResistances?.(tags)??[])factor=f(factor*f(Number(r.ConditionResistance??1)));
+ const pierce=f(Number(owner?.masteryResistancePiercing??owner?.props?.MasteryResistancePiercing??(b.plants?.includes(owner)?getPlantTierProps(b,owner)?.MasteryResistancePiercing:undefined)??0));
+ const sum=f(factor+pierce);
+ const condition=sum>0?Math.min(sum,1):0;
+ return condition<1;
+}
 export function nativeInfernoCollectPulls(b,p){
  if(!pf(p)||p._nativeInferno.dissipating)return;
  const s=p._nativeInferno,q=fields(p),r=f(Number(q.CyclonePullSquareRange??0));
@@ -102,6 +117,7 @@ export function nativeInfernoCollectPulls(b,p){
   const at=zombieGroundPoint(b,z),zx=Math.trunc(at.x),zy=Math.trunc(at.y);
   if(zx<left||zx>=left+2*hx||zy<top||zy>=top+2*hy||!nativeInfernoCanCapture(b,p,z))continue;
   selected++;
+  if(nativeInfernoAbsolutePullResisted(b,p,z))continue;
   if(z._nativeInfernoLane||Number(z._nativeInfernoLaneCooldown??-Infinity)>0)continue;
   const all=b._nativeInfernoPullRequests??=new Map(),a=all.get(z)??[];
   a.push(p);all.set(z,a);

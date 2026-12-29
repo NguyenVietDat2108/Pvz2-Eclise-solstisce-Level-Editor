@@ -1,3 +1,4 @@
+import {nativeSporeshroomTier} from "../projectiles/NativeSporeshroom.mjs";
 import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
 import {offLawnGridRect,damageOffLawnGridEntry} from "../board/OffLawnObjective.mjs";
 import { nativeClipName,nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
@@ -512,7 +513,8 @@ export function completeSporeshroomZombieConversion(sim, dz) {
   }
   const sc = rawCol;
   const sr = rawRow;
-  const sTier = spec.spawnTier || 1;
+  if(!spec.spawnId)return false; // plantify smoke without subsystem weak-set member
+  const sTier = nativeSporeshroomTier(sim);
   // PlantSporeshroom conversion (0xe3fb38 -> 0xe3fc9c): suppress seed-packet dirt puff and play "grow" (0xe3fddc)
   const prevSuppressFx = Boolean(sim._suppressNextPlantingFx);
   sim._suppressNextPlantingFx = true;
@@ -552,55 +554,6 @@ export function completeSporeshroomZombieConversion(sim, dz) {
     }
   }
   return okSpawn;
-}
-
-export function trySpawnSporeshroomFromKill(sim, pr, z) {
-  const { CELL_W, COLS, LAWN_X, ROWS } = syncSharedViewport();
-  if (!pr || !z || z.hp > 0 || z.hypnotized || z._sporeshroomSpawnedOnce) return false;
-  const baseFlags = pr.damageFlags || [];
-  const isSporeShot = Boolean(
-    pr._sporeshroomSpawnId ||
-    pr.projClassName === "SporeshroomProjectile" ||
-    hasCI(baseFlags, "death_spawn_sporeshroom")
-  );
-  if (!isSporeShot) return false;
-  const spawnId = pr._sporeshroomSpawnId || (pr.ownerPlant && pr.ownerPlant.id) || "";
-  if (!spawnId || !sim.plantMap || !sim.plantMap.has(String(spawnId).toLowerCase())) return false;
-  const zm = getZombieMeta(sim, z);
-  const zChain = (zm && zm.classChain) || z.classChain || [];
-  if (z.isZombossMech || z.isGeneralActor || hasExact(zChain, "ZombieMech")) return false;
-  const dupSpec = pr._sporeshroomDuplicatable || (pr.ownerPlant && getPlantTierProps(sim, pr.ownerPlant).DuplicatableZombies) || null;
-  if (dupSpec && !evalRestrictionSet(sim, dupSpec, [z.id, z.typeName], zChain)) {
-    return false;
-  }
-  z._sporeshroomSpawnedOnce = true;
-  // SporeshroomProjectile::vfunc_35 (0xe40398): clear bleed-out walk flag so zombie enters shrink death state (0xc48678 -> 0xc53778)
-  z.bleedingOut = false;
-  z.bleedTimer = 0;
-  const sc = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
-  const sr = clamp(Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row), 0, ROWS - 1);
-  const sTier = pr._sporeshroomSpawnTier || (pr.ownerPlant && pr.ownerPlant.tier) || pr.tier || 1;
-  const zProps = (zm && zm.props) || {};
-  const shrinkDur = Number(zProps.SporeShrinkDuration ?? 0.50);
-  sim._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
-  sim._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
-  if (zProps.ExplodesWhenMowed) {
-    return completeSporeshroomZombieConversion(sim, {
-      x: z.x,
-      row: sr,
-      flying: z.flying,
-      isSpawnedFlying: z.isSpawnedFlying,
-      sporeSpec: { spawnId, spawnTier: sTier, col: sc, row: sr },
-    });
-  }
-  z._sporeShrinkSpec = {
-    spawnId,
-    spawnTier: sTier,
-    col: sc,
-    row: sr,
-    dur: shrinkDur > 0.001 ? shrinkDur : 0.50,
-  };
-  return true;
 }
 
 // StickybombBomb fcbb78: first creates ONE named "bomb" component

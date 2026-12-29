@@ -1,3 +1,4 @@
+import {stepNativePennyShockwave} from "../levelModules/PennyPerkShockwave.mjs";
 import {nativePlantGroupRegistryOrder} from "../plants/NativePlantGroupRegistry.mjs";
 import {advanceNativeBossRocket,stepNativeOrbitalFlames} from "../zombieActions/NativeZombossRocket.mjs";
 import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
@@ -153,6 +154,7 @@ export function stepBoard(sim, dt) {
   // 7. Splats & Projectiles (APK_COMPILED_RIGS.board.projectileKinematics Verlet step + ProjectileTypes)
   stepSplats(sim, dt);
   if (sim.outcome) return;
+  stepNativePennyShockwave(sim);
   stepProjectiles(sim, dt, caches);
   if (sim.outcome) return;
 

@@ -3487,6 +3487,7 @@ export function installBoardRender() {
                   maxHp: 1,
                   heads: sp.heads || 1,
                   costumeTag: sp.costumeTag || 0,
+                _erMorphType:sp._erMorphType,
                 },
                 spPam
               )

@@ -1638,14 +1638,14 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_151 @ 0xc53778: state 14 update. m_scale follows the property sheet float at +0x230, which the
-  // reflection table does not name (so it is 0 unless a class sets plantifyScaleSeconds): the scale is 0 when the
+  // reflection table does not name (constructor c137dc writes 0.5f): the scale is 0 when the
   // duration is 0, stays 1 until the shrink starts, eases from 1 to 0 (1 - EASE_OUT of elapsed / duration, curves
   // sub_7ca638 @ 0x7ca638) and is 0 once the time is up. After the duration the mower spawn effect
   // POPANIM_EFFECTS_MOWER_SPAWN plays (sub_c53a48 @ 0xc53a48), listeners of event 0xc35754 hear the zombie and it
   // is removed (sub_8aeb28 @ 0x8aeb28).
   updateStatePlantify() {
     const board = this.m_board;
-    const duration = Number(this.plantifyScaleSeconds) || 0;
+    const duration = Number(this.plantifyScaleSeconds??.5);
     const elapsed = Number(this.m_cppStateTime || 0);
     let scale = 0;
     if (Math.abs(duration) >= 0.001) {

@@ -174,6 +174,7 @@ function cppLaunchPlantFoodMegaSpore(self, board, p) {
   if (curTarget.kind === "zombie") {
     // sub_e418ec (0xe418ec): tags targeted zombie with Sporeshroom PF marker bit
     curTarget.entity._sporePfTargeted = true;
+    curTarget.entity._cppFlags170=(Number(curTarget.entity._cppFlags170)||0)|0x2000000;
     targetArg = curTarget.entity;
   } else {
     const g = curTarget.entity;
@@ -192,7 +193,6 @@ function cppLaunchPlantFoodMegaSpore(self, board, p) {
     _zHeight: startZPx,
     _launchProps: pfLp,
     _isPfShot: true,
-    _sporeshroomSpawnId: p.id,
   });
 
   let proj = null;
@@ -230,7 +230,6 @@ function cppConfigureNormalSporeProjectile(board, p, explicitProj = null) {
   const props = cppResolveSporeshroomProps(board, p, null);
   const rawNormLp = props.NormalLaunchProps || p.normalLaunchProps || {};
   proj._cppSporeConfigured = true;
-  proj._sporeshroomSpawnId = proj._sporeshroomSpawnId || p.id;
   proj._normalLaunchProps = {
     lobHeight: Number(rawNormLp.LobHeight ?? rawNormLp.lobHeight ?? 300),
     lobHeightVar: Number(rawNormLp.LobHeightVariance ?? rawNormLp.lobHeightVar ?? 0.1),

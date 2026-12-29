@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 /**
  * PlantLaserBean.mjs
  * Pure ES6 implementation of libPVZ2.so PlantLaserBean.
@@ -155,7 +156,7 @@ export class PlantLaserBean extends PlantFramework {
       beamFlags.push("bypass_shield");
     }
     const beamCondSpecs = (spec && Array.isArray(spec.conditionSpecs)) ? spec.conditionSpecs : [];
-    const dmg = Number(p.dmg ?? 40);
+    const dmg = nativePlantActionDamage(b,p,p.dmg ?? 40);
 
     // sub_c36fe4 (0xc36fe4) + !sub_c56b90(z, 8197, m_plant) (0xc56b90): pierce all hostile zombies in lane
     if (Array.isArray(b.zombies)) {
@@ -245,9 +246,9 @@ export class PlantLaserBean extends PlantFramework {
     p._pfSweepEndCol = endCol;
 
     const pfSpec = p.pfProjectileSpec || p.projectileSpec || null;
-    const dmgPf = Number(pfBeamDmg) > 0
+    const dmgPf = nativePlantActionDamage(b,p,Number(pfBeamDmg) > 0
       ? Number(pfBeamDmg)
-      : Number((pfActLb && (pfActLb.DamagePF ?? pfActLb.Damage)) ?? p.pfDamage ?? (pfSpec && pfSpec.baseDamage) ?? 1800);
+      : Number((pfActLb && (pfActLb.DamagePF ?? pfActLb.Damage)) ?? p.pfDamage ?? (pfSpec && pfSpec.baseDamage) ?? 1800));
 
     // sub_c36fe4 (0xc36fe4) + !sub_c56b90(z, 8196, m_plant) (0xc56b90) + 0x1000 plantfood_effect flag
     if (Array.isArray(b.zombies)) {

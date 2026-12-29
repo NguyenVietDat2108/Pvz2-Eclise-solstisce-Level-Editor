@@ -8,7 +8,7 @@
  */
 import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
-const CREATURE_TYPE_MASK = 16;
+const CREATURE_TYPE_MASK = 8; // d472a0: mov w0,#8
 const STATE_IDLE = "CRS_Idle";
 const STATE_WALK = "CRS_Walk";
 const STATE_MELEE = "CRS_Melee";

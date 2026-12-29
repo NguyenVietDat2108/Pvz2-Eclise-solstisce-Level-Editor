@@ -51,35 +51,6 @@ function cppResolveParentNoctarineProps(self, board, p) {
   return {};
 }
 
-function cppDetectAmbientShadowSourceForCloud(board, p) {
-  if (!board || !p || !Array.isArray(board.plants)) {
-    return false;
-  }
-  for (let i = 0; i < board.plants.length; i++) {
-    const sp = board.plants[i];
-    if (!sp || sp === p || sp.hp <= 0) continue;
-    const sm = typeof board._h4_getPlantMeta === "function" ? board._h4_getPlantMeta(sp) : null;
-    const chain = (sm && sm.frameworkChain) || sp.frameworkChain || [];
-    if (chain.includes("PlantNoctarineCloud")) continue;
-    if (sm && sm.hasConcealmintProps) return true;
-    const isGloomVine = Boolean((sm && sm.isGloomVineShadow) || chain.includes("PlantGloomVine"));
-    if (isGloomVine && sp.col === p.col && sp.row === p.row) return true;
-    const isMoonSource = Boolean(
-      sp.isShadowAuraSource ||
-      sp.isShadowSource ||
-      (sm && (sm.isShadowSource || sm.hasMoonflowerNeighborProps)) ||
-      String(sp.id || "").toLowerCase() === "moonflower" ||
-      chain.includes("PlantMoonFlower") ||
-      chain.includes("PlantMoonflower") ||
-      chain.includes("PlantConcealmint")
-    );
-    if (isMoonSource && Math.abs(sp.col - p.col) <= 1 && Math.abs(sp.row - p.row) <= 1) {
-      return true;
-    }
-  }
-  return false;
-}
-
 function cppZombieExcludedFromCloud(z, excludeList) {
   // sub_1366d8c (0x1366d8c): checks NoctarineProps.ZombieExcludeList ("ZombieRomanHealer", "ZombieTreasureYeti")
   if (!z) {
@@ -110,21 +81,9 @@ function cppSyncPoweredTilesSubsystem(self, board, registerActive) {
   const rad = self.getPlantAuraCloudRadius(b);
   p._noctarineAuraRadius = rad;
   p._noctarineAuraActive = Boolean(registerActive);
-  if (!Array.isArray(b.plants)) {
-    return 0;
-  }
-  for (let i = 0; i < b.plants.length; i++) {
-    const op = b.plants[i];
-    if (!op || op === p || op.hp <= 0) continue;
-    const pm = typeof b._h4_getPlantMeta === "function" ? b._h4_getPlantMeta(op) : null;
-    if (!pm || !pm.hasShadowProps) continue;
-    if (Math.hypot(op.col - p.col, op.row - p.row) <= rad) {
-      if (registerActive) {
-        op.shadowPowered = true;
-        op.powered = true;
-      }
-    }
-  }
+  // The native powered-tile subsystem owns tile presentation. Actual
+  // plant power is established by ComponentConditionRadius timed pulses,
+  // not by directly setting neighboring plant boolean fields.
   return 1;
 }
 
@@ -217,7 +176,9 @@ export class PlantNoctarineCloud extends PlantFramework {
     const explicitPowered = b && typeof b._pendingNoctarineCloudPowered === "boolean"
       ? b._pendingNoctarineCloudPowered
       : (p && typeof p._noctarinePowered === "boolean" ? p._noctarinePowered : null);
-    this.m_powered = explicitPowered !== null ? explicitPowered : cppDetectAmbientShadowSourceForCloud(b, p);
+    // Parent Noctarine passes the powered byte (0xff0efc/0xff0f6c);
+    // Cloud constructor defaults false, not an ambient proximity search.
+    this.m_powered = explicitPowered !== null ? explicitPowered : false;
     const nocProps = this.m_parentNoctarineProps || {};
     const cloudProps = cppResolveCloudProps(b, p, tierProps);
 

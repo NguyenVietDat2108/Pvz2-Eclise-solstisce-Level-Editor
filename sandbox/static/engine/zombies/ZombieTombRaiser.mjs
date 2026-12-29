@@ -5,6 +5,8 @@
  * Bound Solstice Entities: tomb_raiser, tomb_raiser_template
  */
 import { Zombie } from "./Zombie.mjs";
+import { nativeShuffle } from "../core/NativeRandom.mjs";
+import { nativeProjectileInitSample } from "../projectiles/NativeProjectileInit.mjs";
 import { akeeRetargetTrajectory } from "../projectiles/AkeeProjectile.mjs";
 
 // ZombieTombRaiser state IDs (ZS_Walk = 1 from Zombie sub_c370f4 @ 0xc370f4; class states 16 Waiting, 17 Spawning)
@@ -272,13 +274,9 @@ export class ZombieTombRaiser extends Zombie {
       }
     }
     if (!cand.length) return null;
-    // sub_b043cc (0xb043cc): std::shuffle over candidate grid cells
-    for (let k = cand.length - 1; k > 0; k--) {
-      const j = Math.floor(Math.random() * (k + 1));
-      const tmp = cand[k];
-      cand[k] = cand[j];
-      cand[j] = tmp;
-    }
+    // Native libc++ random_shuffle has its own fixed-default MT stream;
+    // b04428..b04460 proceeds forward, not reverse Fisher-Yates.
+    nativeShuffle(b,cand);
     const fullAmmo = Math.trunc(Number(props.Ammo ?? 5));
     if (this._tombAmmo === fullAmmo && b._tombGraveTileOk(7, this.row) && !isPending(7, this.row)) {
       return { col: 7, row: this.row };
@@ -357,20 +355,18 @@ export class ZombieTombRaiser extends Zombie {
       const centreY=Math.trunc(Math.fround((bounds.mY+Math.trunc(bounds.mHeight/2))/artScale));
       const artCenter=props.ArtCenter??this.artCenter??{x:90,y:125};
       const bx=Math.trunc(Math.fround((this.posX??(200+(this.x-lawnX)/boardToPx))+Math.fround((centreX-Number(artCenter.x))*zScale)));
-      const by=Math.trunc((this.posY??(222+76*zVisRow))-(this.posZ??0));
+      const byBase=Math.trunc((this.posY??(222+76*zVisRow))-(this.posZ??0));
+      // aae5b4 -> c9d028/c9d514/c9daf8 -> base v39 -> ca1bac.
+      // All constructor ranges draw even when equal; the solver replaces
+      // XYZ velocity/acceleration, not the sampled rotation, spin, scale.
+      const init=nativeProjectileInitSample(b,bf);
+      const by=Math.fround(byBase+init.positionYOffset);
       const bz=-Math.trunc(Math.fround((centreY-Number(artCenter.y))*zScale));
       const sx=b._boardToScreenX(bx),sy=b._boardToScreenY(by);
       const tx=232+64*tgt.col,ty=222+76*tgt.row;
       const ex=b._boardToScreenX(tx),ey=b._boardToScreenY(ty);
       const v=akeeRetargetTrajectory({x:bx,y:by,z:bz},{x:tx,y:ty,z:0},BONE_HEIGHT_PARAM_BU,BONE_FLIGHT_TIME_SEC);
       const bpxY=cellH/76;
-      // OBB PROJECTILETYPES.json ZombieBoneDefault InitialAngularVelocity {Min: -5, Max: -2}, InitialScale {Min: 1, Max: 1}
-      const rawSpin = bf.InitialAngularVelocity;
-      const spinMin = typeof rawSpin === "number" ? rawSpin : Number((rawSpin && (rawSpin.Min ?? rawSpin.min)) ?? -5.0);
-      const spinMax = typeof rawSpin === "number" ? rawSpin : Number((rawSpin && (rawSpin.Max ?? rawSpin.max)) ?? -2.0);
-      const spinVal = spinMin + Math.random() * (spinMax - spinMin);
-      const rawScale = bf.InitialScale;
-      const scaleVal = typeof rawScale === "number" ? rawScale : Number((rawScale && (rawScale.Min ?? rawScale.min)) ?? 1.0);
       if (!Array.isArray(this._tombPendingGraves)) this._tombPendingGraves = [];
       this._tombPendingGraves.push({ col: tgt.col, row: tgt.row });
       b.projectiles.push({
@@ -389,7 +385,9 @@ export class ZombieTombRaiser extends Zombie {
         conds: [], pamId: bf.AttachedPAM || "", clipName: "animation",
         renderImg: bf.RenderImage || "IMAGE_ZOMBIE_BONE_PROJECTILE",
         impactPam: bf.ImpactPAM || "", impactClip: "animation",
-        scale: scaleVal > 0 ? scaleVal : 1.0, age: 0, rot: 0, spin: spinVal, hitSet: new Set(),
+        scale:init.scale,age:0,rot:init.rotation,baseRot:init.baseRotation,spin:init.spin,
+        velScaleX:init.sx,velScaleY:init.sy,velScaleZ:init.sz,_nativeProjectileInit:init,_nativeBaseRotation:init.baseRotation,
+        hitSet:new Set(),
       });
     }
     this._tombAmmo = Math.trunc(Number(this._tombAmmo ?? props.Ammo ?? 5)) - 1;

@@ -1,3 +1,7 @@
+import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {spawnNativeProjectileFromSheet} from "../projectiles/NativeProjectileSpawn.mjs";
+import {gridToBoardY} from "../core/BoardCoordinates.mjs";
+import {nativeShuffle} from "../core/NativeRandom.mjs";
 // PlantButtercup.mjs
 // Pure ES6 implementation of libPVZ2.so PlantButtercup.
 // RTTI Inheritance: PlantButtercup -> PlantFramework -> Sexy::RtObject
@@ -56,20 +60,12 @@ function cppIsCellBlockedForButtercup(board, col, row) {
 }
 
 function cppSampleLaunchTiming(launchSpec, defaultLobHeight = 350.0, defaultFlightTime = 1.2) {
-  // sub_ca2ae4 (0xca2ae4): samples LobHeight +/- LobHeightVariance and TimeOfFlight +/- TimeOfFlightVariance
-  const baseLob = Number((launchSpec && (launchSpec.LobHeight ?? launchSpec.lobHeight)) ?? defaultLobHeight);
-  const lobVar = Number((launchSpec && (launchSpec.LobHeightVariance ?? launchSpec.lobHeightVariance)) ?? 0);
-  const baseTof = Number((launchSpec && (launchSpec.TimeOfFlight ?? launchSpec.timeOfFlight)) ?? defaultFlightTime);
-  const tofVar = Number((launchSpec && (launchSpec.TimeOfFlightVariance ?? launchSpec.timeOfFlightVariance)) ?? 0);
-  // sub_ca2ae4 @ 0xca2ae4: RNG variance sampling for lob apex height and time of flight
-  const lobMult = lobVar > 0 ? Math.max(0.25, 1.0 + (Math.random() * 2.0 - 1.0) * Math.min(0.75, lobVar * 0.5)) : 1.0;
-  // sub_ca2ae4 @ 0xca2ae4: RNG variance sampling for time of flight
-  const tofMult = tofVar > 0 ? Math.max(0.35, 1.0 + (Math.random() * 2.0 - 1.0) * tofVar) : 1.0;
-  return {
-    lobHeight: Math.max(80.0, baseLob * lobMult),
-    timeOfFlight: Math.max(0.35, baseTof * tofMult),
-    fireOnlyForward: false,
-  };
+  // Do not pre-sample. Native 0x100475c calls ca2ae4 *after* allocation
+  // and target resolution. Only that call draws H/T variation.
+  return {lobHeight:Number(launchSpec?.LobHeight??launchSpec?.lobHeight??defaultLobHeight),
+    lobHeightVar:Number(launchSpec?.LobHeightVariance??launchSpec?.lobHeightVar??0),
+    timeOfFlight:Number(launchSpec?.TimeOfFlight??launchSpec?.timeOfFlight??defaultFlightTime),
+    timeOfFlightVar:Number(launchSpec?.TimeOfFlightVariance??launchSpec?.timeOfFlightVar??0)};
 }
 
 function cppConfigureButtercupProjectile(self, board, pr, targetX, targetRow, lockedZombie, isPf, props) {
@@ -101,7 +97,7 @@ function cppSpawnButtercupPfShot(self, board, targetZ, dstX, dstRow, prof, tierP
   const pfAct = (p.actions && p.actions[1]) || (resolvedProf && resolvedProf.actions && resolvedProf.actions[1]) || null;
   const pfSpec = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
   if (!pfSpec) return null;
-  const pfDmg = Number((pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : 200));
+  const pfDmg = Number((pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ?? pfSpec.baseDamage ?? 0);
   const pfSo = (pfAct && pfAct.SpawnOffset)
     ? [Number(pfAct.SpawnOffset.x ?? 0), Number(pfAct.SpawnOffset.y ?? -40)]
     : ((pfSpec && pfSpec.spawnOffset) || [0, -40]);
@@ -120,15 +116,15 @@ function cppSpawnButtercupPfShot(self, board, targetZ, dstX, dstRow, prof, tierP
     _launchProps: launchProps,
     _isPfShot: true,
   });
-  const tgtObj = targetZ || { isGridTarget: true, x: dstX, row: dstRow, speed: 0, eating: true };
-  const pr = board._makeProjectileFromPlant(p, cx + pfSo[0] * boardToPx, footY, dstRow, 300, 0, 1.0, shotSpec, tgtObj);
-  pr.dmg = pfDmg;
-  pr.isPfShot = true;
-  pr.butterItemName = String(pfSpec.butterItemName || "plantfoodbutter");
-  cppConfigureButtercupProjectile(self, board, pr, targetZ ? Number(targetZ.x || dstX) : dstX, dstRow, targetZ || null, true, props);
-  if (Array.isArray(board.projectiles)) {
-    board.projectiles.push(pr);
-  }
+  const scale=Number(p.baseScale??1),anchor=nativePlantGroundPoint(board,p);
+  const source={x:anchor.x+pfSo[0]*scale,y:anchor.y,z:-pfSo[1]*scale};
+  const target={x:board._screenToBoardX(dstX),y:gridToBoardY(dstRow),z:0};
+  const pr=spawnNativeProjectileFromSheet(board,shotSpec.projAlias??"",source,p,{spec:shotSpec});
+  if(!pr)return null;
+  source.y=board._screenToBoardY(pr.groundY);
+  configureNativeLob(board,pr,source,target,launchProps);
+  pr.isPfShot=true;pr.butterItemName=String(pfSpec.butterItemName||"plantfoodbutter");
+  cppConfigureButtercupProjectile(self,board,pr,dstX,dstRow,targetZ||null,true,props);
   return pr;
 }
 
@@ -192,12 +188,7 @@ export class PlantButtercup extends PlantFramework {
     }
 
     // sub_b043cc @ 0xb043cc: Fisher-Yates shuffle over candidate target grid cells
-    for (let i = candidateCells.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = candidateCells[i];
-      candidateCells[i] = candidateCells[j];
-      candidateCells[j] = tmp;
-    }
+    nativeShuffle(useBoard,candidateCells);
 
     let launched = 0;
     const zombies = Array.isArray(useBoard.zombies) ? useBoard.zombies : [];
@@ -241,49 +232,34 @@ export class PlantButtercup extends PlantFramework {
     if (!spec) return null;
 
     const launchProps = cppSampleLaunchTiming(props.NormalLaunchProps || p.normalLaunchProps, 350.0, 1.2);
-    const leadPxPerSec = typeof useBoard._estimateZombieLeadSpeedPx === "function"
-      ? useBoard._estimateZombieLeadSpeedPx(targetZombie)
-      : 0;
-    const predictedX = Number(targetZombie.x || (lawnX + (Number(p.col || 0) + 0.5) * cellW)) - leadPxPerSec * launchProps.timeOfFlight;
-    const aimLeftOffsetPx = Number(props.AmountToAimLeftOfZombie ?? 0.33) * cellW;
-    let targetX = predictedX - aimLeftOffsetPx;
-    let targetRow = Math.round(Number(targetZombie.row ?? p.row ?? 0));
-
-    // sub_9b1718 (0x9b1718): if predicted aim cell falls off-grid (-1, -1), fall back to plant's own position
-    const aimCol = Math.floor((targetX - lawnX) / cellW);
-    if (aimCol < 0 || aimCol >= cols || targetRow < 0 || targetRow >= rows) {
-      targetX = lawnX + (Number(p.col || 0) + 0.5) * cellW;
-      targetRow = Math.round(Number(p.row || 0));
-    }
-
+    const anchor=nativePlantGroundPoint(useBoard,p);
+    const target=nativeZombieLobPoint(useBoard,targetZombie,launchProps.timeOfFlight)??{...anchor};
+    target.x=Math.fround(target.x-Math.fround(Number(props.AmountToAimLeftOfZombie??0.33)*64));
+    let targetRow=Math.floor((target.y-160)/76);
+    const aimCol=Math.floor((target.x-200)/64);
+    if(aimCol<0||aimCol>=cols||targetRow<0||targetRow>=rows){Object.assign(target,anchor);targetRow=p.row;}
+    const targetX=useBoard._boardToScreenX(target.x);
     const so = (act && act.SpawnOffset)
       ? [Number(act.SpawnOffset.x ?? 15), Number(act.SpawnOffset.y ?? -95)]
       : ((spec && spec.spawnOffset) || [15, -95]);
     const footX = lawnX + (Number(p.col || 0) + 0.5) * cellW;
     const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
     const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-    const shotDmg = Number((act && act.Damage) ?? p.dmg ?? 100);
+    const shotDmg = Number((act && act.Damage) ?? spec.baseDamage ?? 0);
     const shotSpec = Object.assign({}, spec, {
       baseDamage: shotDmg,
       _forceLob: true,
       _zHeight: Math.max(0, -so[1]) * bpxY,
       _launchProps: launchProps,
     });
-    const aimTarget = {
-      isGridTarget: true,
-      x: targetX,
-      row: targetRow,
-      visualRow: typeof targetZombie.visualRow === "number" ? targetZombie.visualRow : targetRow,
-      speed: 0,
-      eating: true,
-    };
-    const pr = useBoard._makeProjectileFromPlant(p, footX + so[0] * boardToPx, footY, targetRow, 0, 0, 1.0, shotSpec, aimTarget);
-    pr.dmg = shotDmg;
-    pr.butterItemName = String(spec.butterItemName || "butter");
-    cppConfigureButtercupProjectile(this, useBoard, pr, targetX, targetRow, targetZombie, false, props);
-    if (Array.isArray(useBoard.projectiles)) {
-      useBoard.projectiles.push(pr);
-    }
+    const scale=Number(p.baseScale??1);
+    const source={x:anchor.x+so[0]*scale,y:anchor.y,z:-so[1]*scale};
+    const pr=spawnNativeProjectileFromSheet(useBoard,shotSpec.projAlias??"",source,p,{spec:shotSpec});
+    if(!pr)return null;
+    source.y=useBoard._screenToBoardY(pr.groundY);
+    configureNativeLob(useBoard,pr,source,target,launchProps);
+    pr.butterItemName=String(spec.butterItemName||"butter");
+    cppConfigureButtercupProjectile(this,useBoard,pr,targetX,targetRow,targetZombie,false,props);
     return pr;
   }
 

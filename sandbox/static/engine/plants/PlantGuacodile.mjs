@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 // PlantGuacodile.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGuacodile.
 // RTTI Inheritance: PlantGuacodile -> PlantFramework -> Sexy::RtObject
@@ -237,7 +238,7 @@ export class PlantGuacodile extends PlantFramework {
     const rr = (pfAct && pfAct.RectTriggerRange) || { mX: -40, mY: -50, mWidth: 120, mHeight: 60 };
     const minGX = cx + Number(rr.mX ?? -40) * L.BOARD_TO_PX;
     const maxGX = minGX + Number(rr.mWidth ?? 120) * L.BOARD_TO_PX;
-    const tossDmg = Number((pfAct && (pfAct.DamagePF ?? pfAct.Damage)) || (p.pfDamage > 0 ? p.pfDamage : 140));
+    const tossDmg = nativePlantActionDamage(b,p,(pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : 140));
 
     if (Array.isArray(b.zombies)) {
       for (let zi = 0; zi < b.zombies.length; zi++) {

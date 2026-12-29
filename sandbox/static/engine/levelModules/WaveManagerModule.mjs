@@ -1,3 +1,4 @@
+import {nativeShuffle} from "../core/NativeRandom.mjs";
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/DeferredActions.mjs";
@@ -1139,12 +1140,7 @@ export function installWaveManagerModule() {
               if (!cells.includes(c) && gridItemCellOk(this, c.col, c.row, true)) cells.push(c);
             }
           }
-          for (const list of [items, cells]) {
-            for (let i = list.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1)); // std::random_shuffle (sub_d04650, sub_b043cc)
-              [list[i], list[j]] = [list[j], list[i]];
-            }
-          }
+          for (const list of [items,cells]) nativeShuffle(this,list); // sub_d04650 -> b043cc
         }
 
         let cellIdx = 0;

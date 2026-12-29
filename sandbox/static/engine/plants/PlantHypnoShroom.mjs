@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 
 function cppResolveHypnoShroomProps(board, p, getPlantProp = null) {
   // sub_eca8d4 (0xeca8d4): resolves HypnoShroomProps (HealsOnHypnosis, HypnotismHealPercentage, CannotBeHypnotized)
@@ -41,7 +42,7 @@ function cppResolveHypnoShroomProps(board, p, getPlantProp = null) {
 
 function cppIsZombieBlockedFromHypnosis(z, noHypList) {
   // sub_eca3e8 (0xeca3e8) & sub_c4677c (0xc4677c "Hypnoshroom Absolute"): excludes CannotBeHypnotized & boss/piano/mech actors
-  if (!z || z.hypnotized || z.isPiano || z.isUnderDancerPiano || z.isBoss || z.isZombossMech) {
+  if (!z || z.canBeHypnotized?.()===false) {
     return true;
   }
   const zLowId = String(z.id || "").toLowerCase();
@@ -71,17 +72,18 @@ function cppTransformZombieToHypnoGargantuar(board, z, idx = null) {
     });
   }
   const hw = (board.stageInfo && board.stageInfo.prefix) || "";
-  const gargMatch = gargs.find((gz) => gz && gz.homeWorld === hw && gz.isBasicZombie !== false) || gargs[0] || { id: "tutorial_gargantuar" };
-  const gargId = (gargMatch && gargMatch.id) || "tutorial_gargantuar";
+  const gargMatch = gargs.find((gz) => gz && gz.homeWorld === hw && gz.isBasicZombie !== false) || gargs[0];
+  const gargId = gargMatch?.id;
+  if(!gargId)return false;
   const gz = typeof board.spawnZombie === "function" ? board.spawnZombie(gargId, z.row, z.x, false) : null;
   if (gz && typeof board._hypnotizeZombie === "function") {
-    board._hypnotizeZombie(gz, 1.0);
-  }
-  if (Array.isArray(board.zombies)) {
-    const zIdx = board.zombies.indexOf(z);
-    if (zIdx !== -1) {
-      board.zombies.splice(zIdx, 1);
-    }
+    // 0xeca660..0xeca69c copies the original XYZ, then applies 23 and 25.
+    if(z.posX!=null&&z.posY!=null)gz.cppSetBoardPosition?.({x:z.posX,y:z.posY,z:z.posZ??0});
+    board._hypnotizeZombie(gz, 0);
+    board._applyZombieCondition?.(gz,25,3.4028234663852886e38);
+    // 0xeca710 calls v36. Base 0xc46b90 constructs a replacement
+    // DamageInfo with current HP and bit0 FATAL (not a raw actor splice).
+    board._damageZombie?.(z,z.hp,false,[],false,{damageFlags:["fatal"]});
   }
   return Boolean(gz);
 }
@@ -167,7 +169,9 @@ export class PlantHypnoShroom extends PlantFramework {
 
     const info = ctx || {};
     const cfg = cppResolveHypnoShroomProps(board, p, info.getPlantProp);
-    if (cppIsZombieBlockedFromHypnosis(attackerZ, cfg.noHypList)||board._h4_isZombieConditionImmune?.(attackerZ,"Hypnoshroom Absolute")) {
+    let resistance=1;
+    for (const r of attackerZ.cppMatchingFamilyResistances?.(p.families??[])??[]) resistance=Math.fround(resistance*Number(r.ConditionResistance??1));
+    if (cppIsZombieBlockedFromHypnosis(attackerZ, cfg.noHypList)||resistance+Number(p.masteryResistancePiercing??0)<1) {
       return 0;
     }
 
@@ -180,9 +184,15 @@ export class PlantHypnoShroom extends PlantFramework {
       return 1;
     }
 
-    if (!attackerZ.isGarg) {
+    {
       if (typeof board._hypnotizeZombie === "function") {
-        board._hypnotizeZombie(attackerZ, cfg.healPct);
+        // 0xc41e8c: only raise health to a floor, do not add a percentage.
+        board._hypnotizeZombie(attackerZ, 0);
+        if(attackerZ.hypnotized&&cfg.healsOnHypnosis){
+          attackerZ.hp=Math.max(attackerZ.hp,Math.trunc(Math.fround(attackerZ.maxHp*cfg.healPct)));
+          const tracker=zombieConditions(board,attackerZ);
+          if(tracker){for(const id of [45,46,47,49,48])tracker.remove(id);tracker.publish();}
+        }
       }
       if (typeof board._playSfx === "function") {
         board._playSfx("Play_Plant_DarkAges_HypnoShroom_Transform", p.col);

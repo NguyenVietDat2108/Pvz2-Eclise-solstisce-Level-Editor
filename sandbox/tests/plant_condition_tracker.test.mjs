@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PlantConditionTracker, PLANT_CONDITION_MAX_TIME as MAX, plantConditionTracker,
-  hasNativePlantCondition, nativePlantDamageMultiplier, copyNativePlantConditions,
+  hasNativePlantCondition, nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, copyNativePlantConditions,
   tickNativePlantConditions, applySnowieProjectilePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius } from "../static/engine/plants/PlantConditionTracker.mjs";
 import { applyPlantDamageInfo, PlantGroup } from "../static/engine/boardEntities/PlantGroup.mjs";
+import { nativeMintEffectiveMask, nativeMintStatSheets, nativePlantMatchesMint } from "../static/engine/plants/NativeMintRegions.mjs";
 import { DamageFlags } from "../static/engine/core/CombatTypes.mjs";
 
 test("46 native condition flags; rejected shortening keeps times; strict expiration",()=>{
@@ -106,4 +107,31 @@ test("BoostRadius pulses choose one source tier entry, intersect tile rectangle,
  assert.ok(!hasNativePlantCondition(b,north,18));assert.ok(!hasNativePlantCondition(b,other,18));
  b.time=2.5;assert.equal(stepNativePlantBoostRadius(b,owner,props,()=>.2),2);
  b.time=4.6;tickNativePlantConditions(b,a);assert.ok(!hasNativePlantCondition(b,a,18));
+});
+
+test("shadow power is condition11 OR12, not a nearby nominal mint/flower",()=>{
+ const p={id:"nightshade",hp:300,col:1,row:1};
+ const b={time:1,plants:[p,{id:"moonflower",hp:300,col:1,row:1,isShadowAuraSource:true}]};
+ assert.ok(!nativePlantShadowPowered(b,p));
+ const t=plantConditionTracker(b,p);t.apply(11,.2);assert.ok(nativePlantShadowPowered(b,p));
+ t.apply(12,1);b.time=1.3;tickNativePlantConditions(b,p);assert.ok(!t.has(11));assert.ok(nativePlantShadowPowered(b,p));
+ b.time=2.1;tickNativePlantConditions(b,p);assert.ok(!nativePlantShadowPowered(b,p));
+});
+test("native direct and indexed projectile damage are separate condition multipliers",()=>{
+ const b={time:1},p={hp:300};const t=plantConditionTracker(b,p);
+ t.apply(17,5,0,1.5);t.apply(30,5);
+ assert.equal(nativePlantActionDamage(b,p,40),50);
+ assert.equal(nativePlantDamageMultiplier(b,p),1.5);
+ t.apply(28,5);assert.equal(nativePlantActionDamage(b,p,40),20);assert.equal(nativePlantDamageMultiplier(b,p),.5);
+});
+test("mint region requires exact authored level alias, active phase and region containment",()=>{
+ const p={id:"pea",hp:300,col:2,row:1,families:["Appeasemint"]};
+ const mint={id:"appeasemint",hp:100,col:0,row:0,frameworkChain:["PlantAppeasemint"],m_framework:{i32_10:32768,i32_28:11},props:{PowerUpRegion:{mX:1,mY:0,mWidth:3,mHeight:2}}};
+ const b={plants:[p,mint],catalog:{unreferencedRecords:{}}};
+ assert.equal(nativeMintEffectiveMask(b,p),0);assert.ok(!nativePlantMatchesMint(b,p,mint));
+ b.catalog={unreferencedRecords:{"PLANTLEVELS.json":[{objclass:"PlantLevelStats",id:"appeasemint_pea",obb:{aliases:["appeasemint_pea"],objclass:"PlantLevelStats",objdata:{FloatStats:[]}}}]}};
+ assert.equal(nativeMintEffectiveMask(b,p),32768);assert.equal(nativeMintStatSheets(b,p)[0].alias,"appeasemint_pea");
+ assert.ok(nativePlantMatchesMint(b,p,mint));
+ p.col=4;assert.equal(nativeMintEffectiveMask(b,p),0);
+ p.col=2;mint.m_framework.i32_28=12;assert.equal(nativeMintEffectiveMask(b,p),0);
 });

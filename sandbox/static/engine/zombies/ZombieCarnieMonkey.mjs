@@ -1,3 +1,4 @@
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 /**
  * ZombieCarnieMonkey.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieCarnieMonkey.
@@ -131,8 +132,8 @@ export class ZombieCarnieMonkey extends ZombieChicken {
     const props = resolveMonkeyProps(this, b);
     const coinChance = Number(props.PercentageChanceToDropCoin ?? 0);
     // sub_14a4318(0, 100) @ 0xbf4c50 uniform integer RNG roll compared via fcmp >= against ZOMBIEPROPERTIES.json ZombieCarnieMonkeyDefault PercentageChanceToDropCoin
-    const roll = Math.floor(Math.random() * 100);
-    if (coinChance > 0 && coinChance >= roll && b) {
+    const roll = nativeIntRange(b,0,100);
+    if (Math.fround(coinChance) >= roll && b) {
       dropLoot(b, String(props.CoinType || "SilverCoin"), zombieGroundPoint(b, this));
       return 1;
     }

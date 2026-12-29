@@ -5,6 +5,7 @@
 // Bound Solstice Entities: (base / dynamic class)
 
 import { installCppCores } from "../core/CppCores.mjs";
+import { nativePlantMatchesMint } from "./NativeMintRegions.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
 const EMPOWERMINT_FLT_MAX = 3.402823466e38;
@@ -68,13 +69,7 @@ function cppSyncMintPredicateFlags(self, p) {
 function cppPlantMatchesEmpowermintRegion(board, mintPlant, otherPlant) {
   // sub_14658c0 (0x14658c0): checks if board plant belongs to active BoardRegionPowerUp family
   if (!board || !mintPlant || !otherPlant || otherPlant === mintPlant || otherPlant.isMint) return false;
-  if (typeof board._h2_plantMatchesMintFamily === "function") {
-    return Boolean(board._h2_plantMatchesMintFamily(otherPlant, mintPlant));
-  }
-  const fam = String(mintPlant.mintFamily || "").toLowerCase();
-  if (!fam) return false;
-  const pFams = Array.isArray(otherPlant.families) ? otherPlant.families : [];
-  return pFams.some((f) => String(f || "").toLowerCase() === fam);
+  return nativePlantMatchesMint(board,otherPlant,mintPlant);
 }
 
 export class PlantEmpowermint extends PlantFramework {
@@ -327,9 +322,9 @@ export class PlantEmpowermint extends PlantFramework {
         p.mintLifeElapsed = introDur;
         p.mintLifeRem = loopDur + outroDur;
       }
+      this.onEmpowermintBoostStart(board);
       this.applyEmpowermintBoardBuff(board, resolvedProf, props);
       this.clearEmpowermintBoardBuff(board, resolvedProf, props);
-      this.onEmpowermintBoostStart(board);
       return 11;
     }
 

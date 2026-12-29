@@ -9,7 +9,7 @@ import { ensureUpdateCaches, getPlantTierProps, getZombieMeta, zombiePamId } fro
 import { parseCollisionMask } from "../core/Collision2D.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { evalRestrictionSet, hasCI, hasExact } from "../core/RtidHelpers.mjs";
-import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
+import { chiliFamilyResistance } from "../plants/PlantChilibean.mjs";
 import { destroyGridItemWithEffects } from "../gridItems/GridItemSystem.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
 
@@ -49,241 +49,58 @@ export function isImmobilizingEnum(enumVal) {
     enumVal === 57 || enumVal === 58 || enumVal === 67 || enumVal === 68;
 }
 
-export function stepChiliBeanFlatulence(sim, z, zIdx, dt, zProps, zChain, isGargEntity, noLimbsCb) {
-  const { BOARD_TO_PX, CELL_H, LAWN_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
-  if (!z._chiliFlatulence) {
-    const initHold = Math.max(0.05, Number(z.chiliPoisonTimer || 1.40));
-    let fbClipCb = null;
-    let fbTCb = null;
-    const zPamFb = typeof sim._getPam === "function" ? sim._getPam("zombie", z.id) : null;
-    const rigFb = globalThis.SolsticeAnimRig;
-    if (rigFb && typeof rigFb.selectZombieClipAndTime === "function" && zPamFb) {
-      const preFb = rigFb.selectZombieClipAndTime(sim, Object.assign({}, z, { chiliPoisonTimer: 0, _chiliFlatulence: null }), zPamFb);
-      if (preFb && preFb.clip) {
-        fbClipCb = preFb.clip;
-        fbTCb = typeof preFb.t === "number" ? preFb.t : 0;
-      }
-    }
-    if (!fbClipCb) {
-      fbClipCb = z.eating ? "eat" : (z.walkClipName || "eat");
-      fbTCb = typeof z.eatAnimTime === "number"
-        ? z.eatAnimTime
-        : (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0));
-    }
-    z._chiliFlatulence = {
-      state: 0,
-      elapsed: 0,
-      fartElapsed: 0,
-      holdDur: initHold,
-      fartDur: 2.00,
-      armPopAt: 0.33,
-      lethalPopAt: 0.50,
-      armPopped: false,
-      lethalApplied: false,
-      done: false,
-      lockedX: z.x,
-      frozenClip: fbClipCb,
-      frozenT: fbTCb,
-    };
-  }
+export function stepChiliBeanFlatulence(sim, z) {
   const cf = z._chiliFlatulence;
-  z.eating = false;
-  z._wasEating = false;
-  z.smashTimer = 0;
-  z._gsActive = false;
-  if (typeof cf.lockedX === "number" && Number.isFinite(cf.lockedX)) {
-    z.x = cf.lockedX;
+  if (!cf) { z.chiliPoisonTimer=0; return; }
+  const elapsed = cf.elapsed = Math.fround(Math.fround(sim.time || 0) - cf.startAt);
+  const finish = () => { z._chiliFlatulence=null; z.chiliPoisonTimer=0; z._chiliChoking=false; };
+  const state=z.cppState?.() ?? z.m_cppState;
+  if (z.hp<=0 || [3,4,5,6,7,8,14].includes(state) || z.cppHasCondition?.(57)) {
+    finish(); return;
+  }
+  const tags = sim.plantMap?.get("chilibean")?.families ?? cf.sourcePlant?.families ?? [];
+  const piercing = Number(sim._chiliSubSystemPiercing ?? 0);
+  const resist = key => chiliFamilyResistance(z,tags,piercing,key);
+  // Native PlantChilibeanSubSystem::Update 0x9b2f84: strict elapsed comparisons.
+  if (cf.state===0) {
+    z.chiliPoisonTimer=Math.max(.001,2-elapsed);
+    if (!(elapsed>2)) return;
+    cf.state=1; z._chiliChoking=false;
+    z.cppSetState?.(0);
+    sim._playSfx?.("Play_ChiliBean_Fart");
+    const {BOARD_TO_PX,CELL_W,CELL_H,COLS,LAWN_X,LAWN_Y,ZOMBIE_CELL_Y}=syncSharedViewport();
+    const reverse = Number(z.m_facing ?? (z.hypnotized || z.walkingRight ? 1 : 0))!==0;
+    const col = Math.floor((z.x-LAWN_X)/CELL_W), left = reverse ? 0 : col, right=reverse ? col : col+COLS;
+    const pamName="POPANIM_EFFECTS_CHILIBEAN_GAS_ATTACK";
+    const pam=sim._getPam?.("popanim",pamName);
+    const dur=globalThis.SolsticeAnimRig?.getClipDuration?.(pam,"animation",0) ?? 0;
+    if (dur>0) sim.splats.push({pam:pamName,clip:"animation",x:z.x+(reverse?78:-78)*BOARD_TO_PX,
+      y:LAWN_Y+(z.row+ZOMBIE_CELL_Y)*CELL_H-(125+Number(z.zHeightBoard||0))*CELL_H/76,
+      scale:1,flipX:reverse?-1:1,elapsed:0,dur,_fixedDuration:true});
+    let stun=cf.stunDuration;
+    for (const other of sim.zombies) {
+      if (other===z||other.hp<=0||!((other.cppTeamFlags?.() ?? (other.hypnotized?1:2))&2)) continue;
+      if (String(other.typeName||other.id).toLowerCase()==="treasureyeti"||
+          other.isMech||other.isZomboss||other.classChain?.some(c=>c==="ZombieMech"||c==="ZombieZombossMech")||
+          [31,34,60].some(c=>other.cppHasCondition?.(c))) continue;
+      const c=Math.floor((other.x-LAWN_X)/CELL_W), r=Number(other.row);
+      const ext=other.getGridExtents?.() ?? {mX:1,mY:1};
+      if (!(c<right && c+ext.mX>left && r<z.row+1 && r+ext.mY>z.row)) continue;
+      // 0x9b3af4: family condition scaling belongs to the eater, and
+      // mutates the same duration before the next target in board order.
+      stun=Math.fround(stun*resist("ConditionResistance"));
+      if (stun>0) sim._applyZombieCondition(other,2,stun,{stunGasFx:true});
+    }
+    return;
+  }
+  if (!(elapsed>2.5) || ((Number(z._cppFlags170||0)>>>12)&1)) return;
+  finish();
+  if (resist("DamageResistance")<1 || resist("ConditionResistance")<1) {
+    // 0x9b32e4 reads the record's +0x1c piercing float, NOT +0x20 authored damage.
+    z.cppSetState?.(1);
+    sim._damageZombie(z,cf.masteryPiercing,false,[],false,{sourceTags:tags,damageFlags:[]});
   } else {
-    cf.lockedX = z.x;
-  }
-  // Keep z.animClock strictly frozen on the exact eating frame throughout holding (1.40s) and farting (2.00s)!
-
-  const behindSign = (z.hypnotized || z.walkingRight) ? -1 : 1;
-  const chiliDmgVal = Math.max(1800, Number(z.chiliDamage || 8000));
-  const dropPartCb = typeof spawnPartDropGuaranteed === "function"
-    ? (...args) => spawnPartDropGuaranteed(sim, ...args)
-    : sim._spawnZombiePartDrop.bind(sim);
-
-  // State 0: Holding gas while standing still in "idle" (0.00s -> 1.40s, turning CHILI_GAS_GREEN)
-  if (cf.state === 0) {
-    cf.elapsed += dt;
-    // If external non-ash damage killed the zombie while holding gas, release the fart immediately!
-    if (z.hp <= 0 && cf.elapsed < cf.holdDur) {
-      cf.elapsed = cf.holdDur;
-    }
-    z.chiliPoisonTimer = Math.max(0.001, cf.holdDur - cf.elapsed);
-    if (cf.elapsed < cf.holdDur) {
-      return;
-    }
-    cf.state = 1;
-    cf.fartElapsed = Math.max(0, cf.elapsed - cf.holdDur);
-    z._chiliChoking = false;
-    if (typeof sim._playSfx === "function") {
-      sim._playSfx("Play_ChiliBean_Fart");
-    }
-    const bpxYCb = CELL_H / 76.0;
-    const zScaleCb = (z.shrunk ? 0.55 : 1.0) * (z.artScale || 1.0);
-    const zBodyMulCb = isGargEntity ? 1.55 : (z.isImp ? 0.65 : 1.0);
-    // Real-device 30fps video calibration (zf_054/zf_066): pelvis/butt gas jet at -26 BU above footY, zero floating empty-air stun cloud!
-    const cyG = LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H - 26.0 * bpxYCb * zBodyMulCb * zScaleCb;
-    const gasAtkPam = sim._getPam("popanim", "POPANIM_EFFECTS_CHILIBEAN_GAS_ATTACK");
-    sim._getPam("popanim", "POPANIM_EFFECTS_CHILIBEAN_STUN_CLOUD");
-    const rigCbFx = globalThis.SolsticeAnimRig;
-    const gasAtkDur = (rigCbFx && gasAtkPam && rigCbFx.getClipDuration)
-      ? rigCbFx.getClipDuration(gasAtkPam, "animation", 121.0 / 30.0)
-      : (121.0 / 30.0);
-    sim.splats.push({
-      pam: "POPANIM_EFFECTS_CHILIBEAN_GAS_ATTACK",
-      clip: "animation",
-      x: z.x + behindSign * 18.0 * BOARD_TO_PX,
-      y: cyG,
-      scale: 1.0,
-      flipX: behindSign,
-      elapsed: 0,
-      dur: gasAtkDur,
-      _fixedDuration: true,
-    });
-    // Effect_ChilibeanGasCloud (0x9b5230) attaches ONLY to stunned trailing zombies in the ~3-tile gas jet behind z!
-    for (const oz of sim.zombies) {
-      if (
-        oz !== z &&
-        oz.hp > 0 &&
-        Boolean(oz.hypnotized) === Boolean(z.hypnotized) &&
-        !oz.flying &&
-        !oz.isGumObstacle &&
-        oz.row === z.row
-      ) {
-        const relBehindPx = (oz.x - z.x) * behindSign;
-        if (relBehindPx >= -16.0 * BOARD_TO_PX && relBehindPx <= 210.0 * BOARD_TO_PX) {
-          sim._applyZombieCondition(oz, "stun", z.chiliStunDur || 12.0, { stunGasFx: true });
-        }
-      }
-    }
-  } else {
-    cf.fartElapsed += dt;
-  }
-
-  // State 1: Farting while remaining completely stationary in "idle" (0.00s -> 2.00s)
-  z.chiliPoisonTimer = 0.001;
-  const willKill = (z.hp <= 0) || (chiliDmgVal >= z.hp);
-
-  // +0.33s into fart (16.60s in video): outer arm pops off forward
-  if (!cf.armPopped && cf.fartElapsed >= cf.armPopAt) {
-    cf.armPopped = true;
-    if (willKill && !isGargEntity && !noLimbsCb) {
-      const armFracCb = typeof z.armDropFraction === "number" ? z.armDropFraction : Number((zProps && zProps.ArmDropFraction) ?? 0.5);
-      if (armFracCb >= 0 && !z._droppedArmFx && !z.armDropped) {
-        z._droppedArmFx = true;
-        z.armDropped = true;
-        const armDir = -behindSign;
-        dropPartCb(z, "arm", armDir, { vx: armDir * 56, vy: -275, gravity: 1520, customLaunch: true });
-      }
-    }
-  }
-
-  // +0.50s into fart (16.80s in video): 8000 internal stomach damage pops head backward (+ drops helmet),
-  // while headless green zombie REMAINS STANDING STILL IN "idle" for the rest of the 2.00s fart!
-  if (!cf.lethalApplied && cf.fartElapsed >= cf.lethalPopAt) {
-    cf.lethalApplied = true;
-    if (z.hp > 0) {
-      sim._damageZombie(z, chiliDmgVal, true, [], false, { damageFlags: ["bypass_shield", "bypass_armor"], noFlash: true });
-    }
-    if (z.hp <= 0) {
-      z.hp = 0;
-      sim._dropZombieLootAndScoreOnce(z);
-      if (!isGargEntity && !noLimbsCb) {
-        const armFracCb = typeof z.armDropFraction === "number" ? z.armDropFraction : Number((zProps && zProps.ArmDropFraction) ?? 0.5);
-        if (armFracCb >= 0 && !z._droppedArmFx && !z.armDropped) {
-          z._droppedArmFx = true;
-          z.armDropped = true;
-          const armDir = -behindSign;
-          dropPartCb(z, "arm", armDir, { vx: armDir * 56, vy: -275, gravity: 1520, customLaunch: true });
-        }
-        if (!z.skipHeadDropState && !(zProps && zProps.SkipHeadDropState) && !z.headDropped && !z.keepHeadOnDie) {
-          z.headDropped = true;
-          dropPartCb(z, "head", behindSign, { vx: behindSign * 68, vy: -355, gravity: 1520, customLaunch: true });
-        }
-        const armorDirCb = -behindSign;
-        if (Array.isArray(z.armors) && z.armors.length > 0) {
-          let hadDropArmorCb = false;
-          for (const ar of z.armors) {
-            if (!ar.invincible && !ar.broken && ar.hp > 0) {
-              if (ar.droppable !== false) hadDropArmorCb = true;
-              ar.hp = 0;
-              ar.broken = true;
-            }
-          }
-          z.armorHp = 0;
-          if (hadDropArmorCb) {
-            dropPartCb(z, "armor", armorDirCb, { vx: armorDirCb * 58, vy: -265, gravity: 1520, customLaunch: true });
-          }
-        } else if ((z.armorHp || 0) > 0 && !z.invincible) {
-          z.armorHp = 0;
-          dropPartCb(z, "armor", armorDirCb, { vx: armorDirCb * 58, vy: -265, gravity: 1520, customLaunch: true });
-        }
-      }
-      // Gargantuars / limbless vehicles have no headless standing idle, so collapse immediately upon fatal internal blast
-      if (isGargEntity || noLimbsCb || z.skipHeadDropState || (zProps && zProps.SkipHeadDropState)) {
-        cf.fartElapsed = cf.fartDur;
-      }
-    } else {
-      // Surviving Gargantuar / Zomboss (>8000 HP) resumes normal locomotion right after taking the internal gas hit
-      cf.done = true;
-      z._chiliFlatulence = null;
-      z.chiliPoisonTimer = 0;
-      z._chiliChoking = false;
-      return;
-    }
-  }
-
-  // End of 2.00s fart stream (18.35s in video): transition headless green zombie cleanly into dyingZombies "die" collapse!
-  if (cf.fartElapsed >= cf.fartDur) {
-    cf.done = true;
-    z._chiliFlatulence = null;
-    z.chiliPoisonTimer = 0;
-    z._chiliChoking = false;
-    if (z.hp <= 0) {
-      const pamCbZ = sim._getPam("zombie", z.id);
-      const rigCbZ = globalThis.SolsticeAnimRig;
-      z._chiliGasDeath = true;
-      const dieKeyCb = (rigCbZ && pamCbZ && typeof rigCbZ.selectZombieDieClip === "function")
-        ? rigCbZ.selectZombieDieClip(sim, z, pamCbZ)
-        : ((rigCbZ && pamCbZ && rigCbZ.firstExistingClip && rigCbZ.firstExistingClip(pamCbZ, ["die", "death"])) || "die");
-      const dieDurCb = (rigCbZ && pamCbZ && rigCbZ.getClipDuration) ? rigCbZ.getClipDuration(pamCbZ, dieKeyCb, 1.833) : 1.833;
-      const deathRowCb = clamp(Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row), 0, ROWS - 1);
-      clearZombieFatalHeadDropConditions(sim, z, true);
-      const dzCbEntry = {
-        ...z,
-        _isDyingZombie: true,
-        _pamBlend: null,
-        _chiliGasDeath: true,
-        animClock: typeof z.animClock === "number" ? z.animClock : (sim.animTime + (z.animOffset || 0)),
-        row: deathRowCb,
-        dieKey: dieKeyCb,
-        hp: 0,
-        armorHp: 0,
-        butterTimer: 0,
-        stunTimer: 0,
-        freezeTimer: 0,
-        iceBlockTimer: 0,
-        iceBlockCondId: 0,
-        bleedingOut: true,
-        armDropped: Boolean(z.armDropped),
-        headDropped: Boolean(z.headDropped || !isGargEntity),
-        elapsed: 0,
-        dur: dieDurCb,
-        dieClipDur: dieDurCb,
-        fadeDur: 0.50,
-        totalDur: dieDurCb + 0.50,
-        alpha: 1.0,
-      };
-      if (rigCbZ && typeof rigCbZ.transferEntityRigState === "function") {
-        rigCbZ.transferEntityRigState(z, dzCbEntry);
-      }
-      sim.dyingZombies.push(dzCbEntry);
-      const curIdx = sim.zombies[zIdx] === z ? zIdx : sim.zombies.indexOf(z);
-      if (curIdx !== -1) sim.zombies.splice(curIdx, 1);
-    }
+    sim._damageZombie(z,z.hp,false,[],false,{damageFlags:["fatal"],attacker:sim.plants?.includes(cf.sourcePlant)?cf.sourcePlant:null});
   }
 }
 

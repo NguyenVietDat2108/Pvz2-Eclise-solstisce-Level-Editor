@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 /**
  * PlantIceBloom.mjs
  * Pure ES6 implementation of libPVZ2.so PlantIceBloom.
@@ -264,7 +265,7 @@ export class PlantIceBloom extends PlantFramework {
           DieAfterExplode: true,
         });
 
-    const damage = Number(rawAct.Damage ?? (idx === 1 ? 200 : 50));
+    const damage = nativePlantActionDamage(board,p,rawAct.Damage ?? (idx === 1 ? 200 : 50));
     const chillDuration = Number(rawAct.ChillDuration ?? (idx === 1 ? 8 : 6));
     const freezeDuration = Number(rawAct.FreezeDuration ?? (idx === 1 ? 7 : 5));
     const rectRange = (rawAct.TriggerType === "rect" || rawAct.RectTriggerRange)

@@ -1,3 +1,4 @@
+import { hasNativePlantCondition } from "./PlantConditionTracker.mjs";
 /* ============================================================================
  * APK Native Class Unit: Sun-Producing Plant Family
  * Classes: PlantSunflower, PlantTwinSunflower, PlantSunshroom, PlantShineVine,
@@ -110,20 +111,11 @@ export function installPlantSunFamilyRuntime() {
       const capSun = Number((prof && prof.moonflowerMaxSun) || 0);
       if (perNeighbor <= 0 && capSun <= 0) return baseSun;
 
-      let shadowNeighbors = 0;
-      const plants = Array.isArray(board.plants) ? board.plants : [];
-      for (let i = 0; i < plants.length; i++) {
-        const op = plants[i];
-        if (!op || op === plant || op.isMint || (op.instantFuse || 0) > 0) continue;
-        if (Math.abs(op.col - plant.col) <= 1 && Math.abs(op.row - plant.row) <= 1) {
-          if (op.canBeShadowPowered || op.isShadowAuraSource) {
-            shadowNeighbors++;
-          }
-        }
-      }
+      const shadowNeighbors=typeof board._moonflowerCountSunFriends==="function"
+        ? board._moonflowerCountSunFriends(plant,prof?.moonflowerBoostable) : 0;
       const effPer = perNeighbor > 0 ? perNeighbor : 25;
       const effCap = capSun > 0 ? capSun : (baseSun + effPer * 4);
-      if (board._w4bActiveConcealmint) return effCap;
+      if (hasNativePlantCondition(board,plant,12)) return effCap;
       return Math.min(effCap, baseSun + shadowNeighbors * effPer);
     }
 

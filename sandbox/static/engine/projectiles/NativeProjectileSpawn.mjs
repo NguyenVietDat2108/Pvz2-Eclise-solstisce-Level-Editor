@@ -2,7 +2,8 @@
  * 0x1276144. Construct from the exact reflected projectile sheet before
  * class-specific attack handlers alter its position, velocity, or damage.
  */
-import { nativeFloatRange } from "../core/NativeRandom.mjs";
+import { nativeProjectileInitSample } from "./NativeProjectileInit.mjs";
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { nativeSlotInfo } from "../core/NativeSlotDispatch.mjs";
 import { nativePlantDamageMultiplier } from "../plants/PlantConditionTracker.mjs";
@@ -10,9 +11,9 @@ import { applySnowieSpawnTeam, snowieOwnerTeam } from "../core/SnowieActionEvent
 
 const f=Math.fround;
 function sample(board,raw){
-  if(typeof raw==="number")return nativeFloatRange(board,raw,raw);
+  if(typeof raw==="number")return nativeLinearFloatRange(board,raw,raw);
   const lo=f(Number(raw?.Min??raw?.min??raw?.Max??raw?.max??0)),hi=f(Number(raw?.Max??raw?.max??lo));
-  return nativeFloatRange(board,lo,hi);
+  return nativeLinearFloatRange(board,lo,hi);
 }
 export function nativeSheetKinematics(spec,board) {
   // ProjectilePropertySheet ctor 0x5fdf60..0x5fe114 fills all three
@@ -26,7 +27,10 @@ export function spawnNativeProjectileFromSheet(board, type, point, owner=null, o
   if(!spec||!point||!board._makeProjectileFromPlant)return null;
   const {BOARD_TO_PX,CELL_H,LAWN_X,LAWN_Y}=syncSharedViewport();
   const sy=CELL_H/76;
-  const kin=nativeSheetKinematics(spec,board);
+  // Native base allocation samples all 16 fields in constructor order
+  // (including the two overwritten angular values and velocity scale).
+  const init=options.nativeInitSample??nativeProjectileInitSample(board,spec);
+  const kin={vx:init.vx,vy:init.vy,vz:init.vz,ax:init.ax,ay:init.ay,az:init.az};
   const mag=f(Number(options.velocityMagnitude??0));
   // 0x12763c8..0x1276418: scale the entire already sampled XYZ
   // velocity vector by override / |v|, not a replacement X component.
@@ -36,12 +40,13 @@ export function spawnNativeProjectileFromSheet(board, type, point, owner=null, o
     const k=f(mag/length);kin.vx=f(kin.vx*k);kin.vy=f(kin.vy*k);kin.vz=f(kin.vz*k);
   }
   const x=LAWN_X+(point.x-200)*BOARD_TO_PX;
-  const groundY=LAWN_Y+(point.y-160)*sy, h=(point.z??0)*sy;
-  const row=Math.floor((point.y-160)/76);
-  const exact={...spec,_nativeRawLaunch:true,_rawKinematics:kin,_groundY:groundY,_zHeight:h};
+  const nativeY=f(f(point.y)+init.positionYOffset);
+  const groundY=LAWN_Y+(nativeY-160)*sy, h=(point.z??0)*sy;
+  const row=Math.floor((nativeY-160)/76);
+  const exact={...spec,_nativeRawLaunch:true,_rawKinematics:kin,_nativeInitSample:init,_nativeYOffsetApplied:true,_groundY:groundY,_zHeight:h};
   if(options.amount!==undefined)exact.baseDamage=options.amount;
   if(options.splash!==undefined)exact.splashDamage=options.splash;
-  if(options.stun!==undefined){exact.stunMin=options.stun;exact.stunMax=options.stun;}
+  if(options.stun!==undefined){exact.stunMin=options.stun;exact.stunMax=options.stun;exact.nativeStunDuration=options.stun;}
   const pr=board._makeProjectileFromPlant(owner,x,groundY-h,row,kin.vx*BOARD_TO_PX,kin.vy*sy,1,exact);
   if(!pr)return null;
   pr.instigator=owner;

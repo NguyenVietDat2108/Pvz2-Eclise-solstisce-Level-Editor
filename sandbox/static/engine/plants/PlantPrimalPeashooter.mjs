@@ -1,3 +1,4 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 // PlantPrimalPeashooter.mjs
 // Pure ES6 implementation of libPVZ2.so PlantPrimalPeashooter.
 // RTTI Inheritance: PlantPrimalPeashooter -> PlantFramework -> Sexy::RtObject
@@ -81,21 +82,8 @@ function cppFinalizeSpawnedProjectile(board, pr, isPlantFood) {
   return pr;
 }
 
-function cppResolvePvineDamageMultiplier(board, p) {
-  if (!board || !p || p.isVine || !Array.isArray(board.plants)) return 1.0;
-  const pvineHost = board.plants.find(
-    (vp) =>
-      vp &&
-      vp.isVine &&
-      vp.col === p.col &&
-      vp.row === p.row &&
-      Array.isArray(vp.frameworkChain) &&
-      vp.frameworkChain.includes("PlantPvine")
-  );
-  if (!pvineHost || !board.plantMap) return 1.0;
-  const pvCat = board.plantMap.get(String(pvineHost.id || "").toLowerCase());
-  const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-  return Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
+function cppResolvePvineDamageMultiplier(board,p) {
+  return nativePlantDamageMultiplier(board,p);
 }
 
 export class PlantPrimalPeashooter extends PlantFramework {
@@ -263,12 +251,12 @@ export class PlantPrimalPeashooter extends PlantFramework {
     // Default lane shot (primalpeashooter -> PrimalPeashooterPea / PrimalPeashooterProjectile)
     const baseSpd = projSpd || (Number(spec.speed || 360) * boardToPx);
     const vineDmgMult = cppResolvePvineDamageMultiplier(b, p);
-    const pr = b._makeProjectileFromPlant(p, px, py, p.row, baseSpd, 0, vineDmgMult, spec, targetObj);
+    const pr = b._makeProjectileFromPlant(p, px, py, p.row, baseSpd, 0, 1, spec, targetObj, vineDmgMult);
     if (spec.className === "PrimalPeashooterProjectile" || pr.projObjClass === "PrimalPeashooterProjectileProps") {
       pr.projClassName = "PrimalPeashooterProjectile";
     }
     if (ctx && ctx.customShotSpec && Number(ctx.customShotSpec.baseDamage || 0) > 0) {
-      pr.dmg = ctx.customShotSpec.baseDamage * vineDmgMult;
+      // Native condition damage override is produced by _makeProjectileFromPlant.
     }
     return cppFinalizeSpawnedProjectile(b, pr, false);
   }

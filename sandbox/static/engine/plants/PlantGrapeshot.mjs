@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 // PlantGrapeshot.mjs
 // Pure ES6 implementation of libPVZ2.so PlantGrapeshot.
 // RTTI Inheritance: PlantGrapeshot -> PlantFramework -> Sexy::RtObject
@@ -88,7 +89,7 @@ function cppDetonateGrapeshotExplosion(self, board, p, resolvedProf, cx, footY) 
   const { lawnX, cellW } = cppGetGrapeshotLayoutMetrics();
   const tier = Math.max(1, Number(p.tier || (resolvedProf && resolvedProf.tier) || 1));
   const tierFallbackExplode = tier >= 3 ? 340 : (tier === 2 ? 800 : 500);
-  const centerDmg = Number(
+  const centerDmg = nativePlantActionDamage(board,p,
     (resolvedProf && resolvedProf.explodeDamage) ??
     p.explodeDamage ??
     tierFallbackExplode

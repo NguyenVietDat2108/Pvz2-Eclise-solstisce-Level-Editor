@@ -1,3 +1,4 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 // PlantBloomingHearts.mjs
 // Pure ES6 implementation of libPVZ2.so PlantBloomingHearts.
 // RTTI Inheritance: PlantBloomingHearts -> PlantFramework -> Sexy::RtObject
@@ -280,17 +281,7 @@ export class PlantBloomingHearts extends PlantFramework {
       };
     }
 
-    let vineDmgMult = 1.0;
-    if (!p.isVine && Array.isArray(b.plants) && b.plantMap) {
-      const pvineHost = b.plants.find(
-        (vp) => vp && vp.isVine && vp.col === p.col && vp.row === p.row && Array.isArray(vp.frameworkChain) && vp.frameworkChain.includes("PlantPvine")
-      );
-      if (pvineHost) {
-        const pvCat = b.plantMap.get(String(pvineHost.id || "").toLowerCase());
-        const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-        vineDmgMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-      }
-    }
+    const vineDmgMult=nativePlantDamageMultiplier(b,p);
 
     const normalLaunch = Object.assign(
       cppSampleBloomingLobLaunchProps(tierProps, 0.1, 0.1),
@@ -301,7 +292,7 @@ export class PlantBloomingHearts extends PlantFramework {
       _launchProps: normalLaunch,
     });
     const projSpd = Number(p.projSpeed || ((spec.speed || 300) * m.boardToPx));
-    const pr = b._makeProjectileFromPlant(p, px, m.footY, p.row, projSpd, 0, vineDmgMult, shotSpec, targetObj);
+    const pr = b._makeProjectileFromPlant(p, px, m.footY, p.row, projSpd, 0, 1, shotSpec, targetObj, vineDmgMult);
     if (Array.isArray(b.projectiles)) {
       b.projectiles.push(pr);
     }

@@ -26,12 +26,18 @@ function cppResolveChilibeanProps(board, p, tierProps = null) {
   return {};
 }
 
-function cppCanZombieGetChiliFlatulence(attackerZombie, board = null) {
+export function chiliFamilyResistance(z,tags,piercing,key) {
+  let factor=1;
+  const entries=z.cppMatchingFamilyResistances?.(tags) ?? [];
+  for(const r of entries) factor=Math.fround(factor*Number(r[key]??1));
+  return Math.min(1,Math.max(0,Math.fround(factor+Number(piercing||0))));
+}
+function cppCanZombieGetChiliFlatulence(attackerZombie, board = null, plant = null) {
   // sub_9b429c (0x9b429c): excludes mechanical/vehicle/sealed targets from PlantChilibeanSubSystem::ZombieFlatulence:
   // "piano", "future_imp", "birthday_barrel", "pirate_barrel", "treasureyeti", "pharaoh" while sarcophagus (+0x80 > 0) intact,
   // plus RTTI ZombieMech (0xb45e24) and ZombieZombossMech (0xadcdfc);
   // 0xe02c50 -> sub_c4677c (0xc4677c): also excludes targets immune to "ChiliFlatulence Stun Absolute".
-  if (!attackerZombie || attackerZombie.hypnotized) return false;
+  if (!attackerZombie) return false;
   const lowId = String(attackerZombie.id || "").toLowerCase();
   const lowType = String(attackerZombie.typeName || lowId).toLowerCase();
   const blockedTypes = new Set([
@@ -58,18 +64,9 @@ function cppCanZombieGetChiliFlatulence(attackerZombie, board = null) {
   ) {
     return false;
   }
-  const immList = Array.isArray(attackerZombie.conditionImmunities)
-    ? attackerZombie.conditionImmunities
-    : (Array.isArray(attackerZombie.immuneConditions) ? attackerZombie.immuneConditions : []);
-  if (immList.some((tok) => String(tok || "").toLowerCase() === "chiliflatulence stun absolute")) {
-    return false;
-  }
-  if (board && typeof board._h4_isZombieConditionImmune === "function") {
-    if (board._h4_isZombieConditionImmune(attackerZombie, "ChiliFlatulence Stun Absolute")) {
-      return false;
-    }
-  }
-  return true;
+  return chiliFamilyResistance(attackerZombie,plant?.families??[],
+    plant?.masteryResistancePiercing??cppResolveChilibeanProps(board,plant).MasteryResistancePiercing??0,
+    "ConditionResistance")===1;
 }
 
 export class PlantChilibean extends PlantFramework {
@@ -176,7 +173,7 @@ export class PlantChilibean extends PlantFramework {
     const curHp = Number(hpBefore??p.hp??0);
     const dmg = Math.max(0, Number(damageAmount || 0));
     const isFatalBite = curHp >= 0 && curHp - dmg <= 0;
-    if (!isFatalBite || !cppCanZombieGetChiliFlatulence(attackerZombie, b)) {
+    if (!isFatalBite || !cppCanZombieGetChiliFlatulence(attackerZombie, b,p)) {
       return { eligible: false, excludedFromPlantLoss: Boolean(this.getRenderSortOffset()) };
     }
 

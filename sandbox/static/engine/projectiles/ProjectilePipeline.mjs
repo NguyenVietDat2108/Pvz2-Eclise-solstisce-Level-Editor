@@ -1,3 +1,4 @@
+import {nativeProjectileAxisStep} from "./NativeProjectileInit.mjs";
 /**
  * ProjectilePipeline.mjs
  * Projectile Kinematics & Impact Pipeline — A.K.E.E. bounces, projectile runtime hydration, Verlet stepping, splash damage, impact splats, and Snowie projectile actions.
@@ -18,6 +19,7 @@ import { TombraiserProjectile } from "./TombraiserProjectile.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 import { ButtercupProjectile } from "./ButtercupProjectile.mjs";
+import { PepperpultPlantfoodProjectile } from "./PepperpultPlantfoodProjectile.mjs";
 import { HelpdeskLaptopProjectile } from "./HelpdeskLaptopProjectile.mjs";
 import { ShockWaveProjectile } from "./ShockWaveProjectile.mjs";
 import { RomanBallistaProjectile } from "./RomanBallistaProjectile.mjs";
@@ -909,10 +911,23 @@ export function stepProjectiles(sim, dt, caches) {
       }
     } else if (pr.lob) {
       if (pr._true3DLob) {
-        pr.boardX += pr.vxBoard * dt;
-        pr.boardY += pr.vyBoard * dt;
-        pr.boardZ += pr.vzBoard * dt + halfAcc * pr.azBoard * dt * dt;
-        pr.vzBoard += pr.azBoard * dt;
+        if(pr._nativeBaseMotion){
+          const oldX=pr.vxBoard,oldZ=pr.vzBoard;
+          const x=nativeProjectileAxisStep(pr.boardX,oldX,pr.velScaleX??1,pr.axBoard??(pr.ax||0)/BOARD_TO_PX,dt);
+          const y=nativeProjectileAxisStep(pr.boardY,pr.vyBoard,pr.velScaleY??1,pr.ayBoard??(pr.ay||0)/bpxY,dt);
+          const z=nativeProjectileAxisStep(pr.boardZ,oldZ,pr.velScaleZ??1,pr.azBoard||0,dt);
+          pr.boardX=x.position;pr.boardY=y.position;pr.boardZ=z.position;
+          pr.vxBoard=x.velocity;pr.vyBoard=y.velocity;pr.vzBoard=z.velocity;
+          if(pFields.RotateToMatchVelocity??pr.projSpecRef?.rotateToVel){
+            pr._nativeActualRotation=Math.fround(Math.fround(Math.atan2(oldZ,oldX))+Math.fround(pr.baseRot||0));
+            pr.rot=-pr._nativeActualRotation;
+          }
+        }else{
+          pr.boardX += pr.vxBoard * dt;
+          pr.boardY += pr.vyBoard * dt;
+          pr.boardZ += pr.vzBoard * (pr.velScaleZ??1) * dt + halfAcc * pr.azBoard * dt * dt;
+          pr.vzBoard += pr.azBoard * dt;
+        }
         pr.x = LAWN_X + (pr.boardX - 200.0) * BOARD_TO_PX;
         pr.groundY = LAWN_Y + ((pr.boardY - 160.0) / 76.0) * CELL_H;
         pr.y = pr.groundY;
@@ -1116,8 +1131,13 @@ export function stepProjectiles(sim, dt, caches) {
       const vScaleY = typeof pr.velScaleY === "number" ? pr.velScaleY : (pr.velScale ?? 1.0);
       const ax = pr.ax || 0;
       const ay = pr.ay || 0;
-      const stepDx = (pr.vx || 0) * vScaleX * dt + halfAcc * ax * dt * dt;
-      let stepDy = (pr.vy || 0) * vScaleY * dt + halfAcc * ay * dt * dt;
+      const rawMotion=Boolean(pr._nativeBaseMotion&&!pr._homingSnapTo&&!pr._threepeaterDecel&&typeof pr.targetLaneY!=="number");
+      const oldVx=pr.vx||0,oldVz=pr.vz||0;
+      const currentX=sim._screenToBoardX?.(pr.x),currentY=sim._screenToBoardY?.(prevGroundY);
+      const exactX=rawMotion&&Number.isFinite(currentX)?nativeProjectileAxisStep(currentX,oldVx/BOARD_TO_PX,vScaleX,ax/BOARD_TO_PX,dt):null;
+      const exactY=rawMotion&&Number.isFinite(currentY)?nativeProjectileAxisStep(currentY,(pr.vy||0)/bpxY,vScaleY,ay/bpxY,dt):null;
+      const stepDx = exactX?(exactX.position-currentX)*BOARD_TO_PX:(pr.vx || 0) * vScaleX * dt + halfAcc * ax * dt * dt;
+      let stepDy = exactY?(exactY.position-currentY)*bpxY:(pr.vy || 0) * vScaleY * dt + halfAcc * ay * dt * dt;
       let threepeaterFinished = false;
       if (typeof pr._threepeaterDecel === "number" && pr._threepeaterDecel !== 0 && (pr.vy || 0) !== 0) {
         const decel = pr._threepeaterDecel;
@@ -1162,15 +1182,22 @@ export function stepProjectiles(sim, dt, caches) {
           }
         }
       }
-      if (ax !== 0) pr.vx = (pr.vx || 0) + ax * dt;
-      if (ay !== 0) pr.vy = (pr.vy || 0) + ay * dt;
+      if(exactX)pr.vx=exactX.velocity*BOARD_TO_PX;
+      else if (ax !== 0) pr.vx = (pr.vx || 0) + ax * dt;
+      if(exactY)pr.vy=exactY.velocity*bpxY;
+      else if (ay !== 0) pr.vy = (pr.vy || 0) + ay * dt;
       if (pr.vz || pr.az) {
-        const nextZ = (pr.zHeight || 0) + (pr.vz || 0) * dt + halfAcc * (pr.az || 0) * dt * dt;
+        const exactZ=rawMotion?nativeProjectileAxisStep((pr.zHeight||0)/bpxY,oldVz/bpxY,pr.velScaleZ??1,(pr.az||0)/bpxY,dt):null;
+        const nextZ = exactZ?exactZ.position*bpxY:(pr.zHeight || 0) + (pr.vz || 0) * (pr.velScaleZ??1) * dt + halfAcc * (pr.az || 0) * dt * dt;
         pr.zHeight = (pr._offLawnNativeActor || pr._isBoulder || pr._nativeRawLaunch) ? nextZ : Math.max(0, nextZ);
         pr.zHeightPx = pr.zHeight;
         pr.y = pr.groundY - pr.zHeight;
-        pr.vz = (pr.vz || 0) + (pr.az || 0) * dt;
+        pr.vz = exactZ?exactZ.velocity*bpxY:(pr.vz || 0) + (pr.az || 0) * dt;
 
+      }
+      if(rawMotion&&(pFields.RotateToMatchVelocity??pr.projSpecRef?.rotateToVel)){
+        pr._nativeActualRotation=Math.fround(Math.fround(Math.atan2(oldVz/bpxY,oldVx/BOARD_TO_PX))+Math.fround(pr.baseRot||0));
+        pr.rot=-pr._nativeActualRotation;
       }
       if (threepeaterFinished) {
         if (typeof pr.targetLaneY === "number") {
@@ -1658,6 +1685,8 @@ export function stepProjectiles(sim, dt, caches) {
     }
     // Vertical Z ground-impact check for non-lobbed z-falling projectiles (Trap buffs, Sandbag, Dandelion PF, Medusa traps)
     if (!pr.lob && !pr._isBoulder && groundContact && cMask.allowGroundImpact && !(cMask.allowGroundZ || cMask.allowFlyingZ || cMask.allowGrid)) {
+      if(pr.projClassName==="PepperpultPlantfoodProjectile")
+        PepperpultPlantfoodProjectile.prototype.onLobbedGroundImpact.call(pr,sim);
       if (pr.projClassName === "SandbagProjectile" || pr.projObjClass === "SandbagProjectileProps") {
         if (typeof pr.onTargetImpact === "function") pr.onTargetImpact(sim, null, caches);
         if (typeof pr.onFlightComplete === "function") pr.onFlightComplete(sim, prRow, caches);
@@ -3261,6 +3290,8 @@ export function stepProjectiles(sim, dt, caches) {
 
     const hitGroundLob = pr._true3DLob && groundRect ? nativeProjectileGroundContact(pr.boardZ, pr.vzBoard, groundRect) : pr._true3DLob ? (pr.boardZ <= 0.0 && pr.vzBoard <= 0.0) : (lobU >= 1.0);
     if (!consumed && pr.lob && hitGroundLob) {
+      if(pr.projClassName==="PepperpultPlantfoodProjectile")
+        PepperpultPlantfoodProjectile.prototype.onLobbedGroundImpact.call(pr,sim);
       const groundFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["catapult", "lobbed"];
       if (pr.projClassName === "PlantShadowPeashooterBomb") {
         // PlantShadowPeashooterBomb::vfunc_36 @ 0xf6e3d0 -> sub_f6e49c: tier 3 (u8_17c) deals full-board damage; tier 1/2 uses ExplodeRadius 2.1
@@ -3289,36 +3320,6 @@ export function stepProjectiles(sim, dt, caches) {
         }
         if (typeof pr.onGroundOrTargetImpact === "function") pr.onGroundOrTargetImpact(null);
         if (typeof pr.updateObject === "function") pr.updateObject(sim);
-      }
-      if (pr.projClassName === "PepperpultPlantfoodProjectile" && !pr._pepperSecondarySpawned && typeof sim._h2_buildProjectileSpec === "function") {
-        pr._pepperSecondarySpawned = true;
-        const secSpecBase = sim._h2_buildProjectileSpec("PepperpultPlantfoodSecondary");
-        if (secSpecBase) {
-          const impColPp = clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1);
-          const diagDirsPp = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-          for (let di = 0; di < diagDirsPp.length; di++) {
-            const scPp = clamp(impColPp + diagDirsPp[di][0], 0, COLS - 1);
-            const srPp = clamp(pr.row + diagDirsPp[di][1], 0, ROWS - 1);
-            const secTgt = {
-              isGridTarget: true,
-              x: LAWN_X + (scPp + 0.5) * CELL_W + (diagDirsPp[di][0] * 6.0),
-              row: srPp,
-              speed: 0,
-              eating: true,
-            };
-            const secCustom = Object.assign({}, secSpecBase, {
-              baseDamage: 0,
-              splashDamage: Number(secSpecBase.splashDamage ?? 50),
-              _groundY: pr.groundY,
-              _zHeight: 10.0 * bpxY,
-              _launchProps: { lobHeight: 240, timeOfFlight: 0.52, fireOnlyForward: false },
-              _isPfShot: true,
-            });
-            const secPr = sim._makeProjectileFromPlant(pr.ownerPlant || null, pr.x, pr.groundY, srPp, 240, 0, 1.0, secCustom, secTgt);
-            secPr._pepperSecondarySpawned = true;
-            sim.projectiles.push(secPr);
-          }
-        }
       }
       if (pr.projObjClass === "SnapPeaMedusaProjectileProps" || pr.projClassName === "SnapPeaMedusaProjectile") {
         if (typeof pr.onTargetImpact === "function") {

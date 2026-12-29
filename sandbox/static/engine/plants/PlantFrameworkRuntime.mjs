@@ -1,4 +1,7 @@
-import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
+import {gridToBoardY} from "../core/BoardCoordinates.mjs";
+import { nativePlantMatchesMint, nativeMintEffectiveMask } from "./NativeMintRegions.mjs";
+import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, hasNativePlantCondition, plantConditionTracker, nativeConditionRadiusContains } from "./PlantConditionTracker.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
@@ -4436,8 +4439,8 @@ export function installPlantFrameworkRuntime() {
       const centerDmg = isExplodeNut
         ? Number((nutDr2 && nutDr2.DamageProps && nutDr2.DamageProps.BaseDamage) ?? p.explodeDamage ?? p.dmg ?? 1300)
         : isGrapeshot
-          ? Number((prof && prof.explodeDamage) ?? p.explodeDamage ?? p.dmg ?? 500)
-          : Number((prof && prof.damage) ?? p.dmg ?? 1800);
+          ? nativePlantActionDamage(this,p,(prof && prof.explodeDamage) ?? p.explodeDamage ?? p.dmg ?? 500)
+          : nativePlantActionDamage(this,p,(prof && prof.damage) ?? p.dmg ?? 1800);
 
       const radVal = isExplodeNut
         ? Number((nutDr2 && nutDr2.RadiusInGridSquareWidths) || p.explodeRadius || ((p.tier || 1) >= 3 ? 2.6 : 1.6))
@@ -4821,6 +4824,28 @@ export function installPlantFrameworkRuntime() {
       const startBoardX = 200.0 + ((pr.x - LAWN_X) / CELL_W) * 64.0;
       const startBoardY = 160.0 + ((pr.groundY - LAWN_Y) / CELL_H) * 76.0;
       const startBoardZ = Math.max(0.0, (pr.zHeight || 0) / bpxY);
+      // PlantCabbagepult v18 e252ac allocates action projectile then asks
+      // zombie v90 (or grid v58) at the *base* authored TimeOfFlight;
+      // e254c0/cc clamps backward zombie aim to plantX+32; e254dc
+      // missing target means plantX+600 and unchanged Y, Z0.
+      if(p&&(p.frameworkChain?.[0]??p.plantFramework)==="PlantCabbagepult"&&!pr.isPfShot&&!pr.projSpecRef?._isPfShot&&lp){
+        const anchor=nativePlantGroundPoint(this,p);
+        let target=null;
+        if(targetObj&&!targetObj.isGridTarget){
+          target=nativeZombieLobPoint(this,targetObj,lp.timeOfFlight);
+          if(target&&target.x<anchor.x)target.x=anchor.x+32;
+        }else if(targetObj?.isGridTarget){
+          const cellCol=Math.floor((this._screenToBoardX(targetObj.x)-200)/64);
+          const grid=targetObj.ref??this.gridItems?.find(g=>g.col===cellCol&&g.row===targetObj.row&&g.destructible);
+          if(grid){
+            const r=grid.getCollisionRect?.(this)??grid.collisionRectBoard;
+            const y=Number(grid.posY??grid.boardY??gridToBoardY(grid.row));
+            if(r)target={x:r.mX+Math.trunc(r.mWidth/2),y,z:Math.fround(y-Math.fround(r.mY+Math.fround(r.mHeight*Math.fround(.33333298563957214))))};
+          }
+        }
+        target??={x:anchor.x+600,y:anchor.y,z:0};
+        if(configureNativeLob(this,pr,{x:startBoardX,y:startBoardY,z:startBoardZ},target,lp))return;
+      }
 
       const sampleSym = (span) => (span ? ((Math.random() * 2.0 - 1.0) * Math.abs(span)) : 0.0);
       const baseH = Math.max(40.0, Number((lp && lp.lobHeight) || 500.0));
@@ -12097,7 +12122,7 @@ export function installPlantFrameworkRuntime() {
           p.fireIntervalMax = cdMax > 0 ? cdMax : cdMin;
           p.fireInterval = Math.max(0.2, (cdMin + (cdMax > 0 ? cdMax : cdMin)) * 0.5);
         }
-        const pr0 = this._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, rVineMult, zShotSpec);
+        const pr0 = this._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, 1, zShotSpec, null, rVineMult);
         this.projectiles.push(pr0);
         if (shotCnt > 1) {
           if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
@@ -12108,7 +12133,7 @@ export function installPlantFrameworkRuntime() {
             row: p.row,
             vx: rVx,
             vy: 0,
-            dmgMult: rVineMult,
+            dmgMult: 1, nativeConditionDamage: true,
             customSpec: zShotSpec,
           });
         }
@@ -12833,14 +12858,11 @@ export function installPlantFrameworkRuntime() {
         const fw=p.m_framework||new PlantAkee(p);
         return Boolean(PlantAkee.prototype.onPlantDying.call(fw,this,targetObj,prof,tierProps,{usePx,usePy,baseSpd,vineDmgMult,customShotSpec}));
       }
-      const firstPr = this._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, vineDmgMult, customShotSpec, targetObj);
+      const firstPr = this._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, 1, customShotSpec, targetObj, vineDmgMult);
       if (isPeapodShot && !firstPr.lob) {
         firstPr.groundY = footY;
         firstPr.zHeight = Math.max(0, footY - usePy);
         firstPr.zHeightPx = firstPr.zHeight;
-      }
-      if (customShotSpec && customShotSpec.baseDamage > 0) {
-        firstPr.dmg = customShotSpec.baseDamage * vineDmgMult;
       }
       if (this._h2_hasItem(fwChain, "PlantPuffshroom")) {
         if (Array.isArray(fwChain) && fwChain[0] === "PlantPuffshroom" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
@@ -12871,13 +12893,13 @@ export function installPlantFrameworkRuntime() {
             row: p.row,
             vx: baseSpd,
             vy: 0,
-            dmgMult: vineDmgMult,
+            dmgMult: 1, nativeConditionDamage: true,
             customSpec: customShotSpec,
           });
         }
       } else if (shots > 1) {
         for (let s = 1; s < shots; s++) {
-          const extraPr = this._makeProjectileFromPlant(p, px, py, p.row, baseSpd, 0, vineDmgMult, customShotSpec, targetObj);
+          const extraPr = this._makeProjectileFromPlant(p, px, py, p.row, baseSpd, 0, 1, customShotSpec, targetObj, vineDmgMult);
           if (extraPr.lob) extraPr.flightTime += s * 0.08;
           this.projectiles.push(extraPr);
         }
@@ -13886,16 +13908,18 @@ export function installPlantFrameworkRuntime() {
 
     // PlantMoonFlower sub_e8bb9c (0xe8bb9c): friends in the 3x3 block that pass MoonFlowerProps::ShadowBoostable
     _moonflowerCountSunFriends(p, boostable) {
-      if (!p || !Array.isArray(this.plants)) return 0;
-      const rule = boostable || { listType: "includelist", list: ["moonflower"] };
-      let n = 0;
-      for (let si = 0; si < this.plants.length; si++) {
-        const op = this.plants[si];
-        if (!op || op === p || op.isMint || op.dead || op.hp <= 0 || op.instantFuse > 0) continue;
-        if (Math.abs(op.col - p.col) > 1 || Math.abs(op.row - p.row) > 1) continue;
-        const oid = String(op.id || "").toLowerCase();
-        const inList = rule.list.includes(oid);
-        if (rule.listType === "includelist" ? inList : !inList) n++;
+      // 0xe8bb9c queries the live BoostRadius component's PlantGroups.
+      // It starts at -1, counts all allowed unsuspended members incl. owner.
+      const props=this._h4_getPlantTierProps?.(p)??{};
+      const radius=Number(props.BoostRadius?.RadiusInGridSquareWidths);
+      if(!p||!Number.isFinite(radius)||radius<0)return -1;
+      const rule=props.ShadowBoostable??{ListType:boostable?.listType??"excludelist",List:boostable?.list??[]};
+      let n=-1;
+      for(const op of this.plants||[]){
+        if(!op||op.hp<=0||op.removed||op.isPad)continue;
+        if(!nativeConditionRadiusContains(p,op,radius))continue;
+        if(!this._h2_evalListSpec(rule,[op.id,op.typeName],op.frameworkChain??[]))continue;
+        if(!plantConditionTracker(this,op)?.suspended)n++;
       }
       return n;
     },
@@ -13951,7 +13975,7 @@ export function installPlantFrameworkRuntime() {
         const baseSun = Number((prof.sunPowerNormal && prof.sunPowerNormal.Amount) || p.sunAmount || 25);
         const perN = prof.moonflowerSunPerNeighbor > 0 ? prof.moonflowerSunPerNeighbor : 25;
         const capSun = prof.moonflowerMaxSun > 0 ? prof.moonflowerMaxSun : (baseSun + perN * 4);
-        totalVal = this._w4bActiveConcealmint
+        totalVal = hasNativePlantCondition(this,p,12)
           ? capSun
           : Math.min(capSun, baseSun + shadowNeighbors * perN);
       }
@@ -14033,107 +14057,8 @@ export function installPlantFrameworkRuntime() {
     },
 
     _h2_plantMatchesMintFamily(p, mintRef) {
-      if (!p || !mintRef || p.isMint) return false;
-      const mintFw = typeof mintRef === "string"
-        ? mintRef
-        : String(mintRef.mintFramework || this._h2_resolveMintFramework(mintRef.frameworkChain || []));
-      const mintFam = typeof mintRef === "object"
-        ? String(mintRef.mintFamily || "")
-        : "";
-      if (mintFam && Array.isArray(p.families) && this._h2_hasItemCI(p.families, mintFam)) return true;
-      const fw = p.frameworkChain || [];
-      if (mintFw === "PlantReinforcemint") {
-        return (
-          this._h2_hasItem(fw, "PlantWallnut") ||
-          this._h2_hasItem(fw, "PlantPrimalWallnut") ||
-          this._h2_hasItem(fw, "PlantTallnut") ||
-          this._h2_hasItem(fw, "PlantEndurian") ||
-          this._h2_hasItem(fw, "PlantChardGuard") ||
-          this._h2_hasItem(fw, "PlantBlockoli") ||
-          this._h2_hasItem(fw, "PlantHolonut") ||
-          this._h2_hasItem(fw, "PlantInfinut") ||
-          this._h2_hasItem(fw, "PlantPeanut") ||
-          this._h2_hasItem(p.classChain || [], "HollyBarrierLeafProps") ||
-          p.animRigClass === "PlantAnimRig_HollyBarrierLeaf" ||
-          p.multiPlantLayerSlot === "armor"
-        );
-      }
-      if (mintFw === "PlantWintermint") {
-        return Boolean(p.chillDuration > 0 || p.freezeDuration > 0 || this._h2_hasItem(fw, "PlantSnowPea") || this._h2_hasItem(fw, "PlantWinterMelon") || this._h2_hasItem(fw, "PlantMissileToe"));
-      }
-      if (mintFw === "PlantPeppermint") {
-        return Boolean(p.burns || this._isWarmPlant(p.id));
-      }
-      if (mintFw === "PlantConcealmint") {
-        return Boolean(p.canBeShadowPowered || p.isShadowAuraSource);
-      }
-      if (mintFw === "PlantFilamint") {
-        return (
-          this._h2_hasItem(fw, "PlantLightningReed") ||
-          this._h2_hasItem(fw, "PlantElectricPeashooter") ||
-          this._h2_hasItem(fw, "PlantElectricBlueberry") ||
-          this._h2_hasItem(fw, "PlantElectricCurrant") ||
-          this._h2_hasItem(fw, "PlantElectricitea") ||
-          this._h2_hasItem(fw, "PlantCitron") ||
-          this._h2_hasItem(fw, "PlantMagnifyingGrass") ||
-          this._h2_hasItem(fw, "PlantPowerVine")
-        );
-      }
-      if (mintFw === "PlantEnlightenment" || mintFw === "PlantEnlightenmint") {
-        return Boolean(this._h2_hasItem(fw, "PlantSunflower") || this._h2_hasItem(fw, "PlantTwinSunflower") || this._h2_hasItem(fw, "PlantSunshroom") || this._h2_hasItem(fw, "PlantShineVine") || this._h2_hasItem(fw, "PlantToadstool") || this._h2_hasItem(fw, "PlantSolarSage"));
-      }
-      if (mintFw === "PlantSpearmint") {
-        return (
-          this._h2_hasItem(fw, "PlantSpikeweed") ||
-          this._h2_hasItem(fw, "PlantSpikerock") ||
-          this._h2_hasItem(fw, "PlantPokra") ||
-          this._h2_hasItem(fw, "PlantCactus") ||
-          this._h2_hasItem(fw, "PlantLaserBean") ||
-          this._h2_hasItem(fw, "PlantHomingThistle") ||
-          this._h2_hasItem(fw, "PlantDartichoke")
-        );
-      }
-      if (mintFw === "PlantAppeasemint") {
-        return (
-          this._h2_hasItem(fw, "PlantPeashooter") ||
-          this._h2_hasItem(fw, "PlantRepeater") ||
-          this._h2_hasItem(fw, "PlantThreepeater") ||
-          this._h2_hasItem(fw, "PlantSplitpea") ||
-          this._h2_hasItem(fw, "PlantPeapod") ||
-          this._h2_hasItem(fw, "PlantRedStinger") ||
-          this._h2_hasItem(fw, "PlantStarFruit") ||
-          this._h2_hasItem(fw, "PlantXShot") ||
-          this._h2_hasItem(fw, "PlantBowlingBulb") ||
-          this._h2_hasItem(fw, "PlantPvine")
-        );
-      }
-      if (mintFw === "PlantArmamint") {
-        return this._h2_isLobberFramework(fw, p.projectileSpec) || this._h2_hasItem(fw, "PlantCoconutCannon") || this._h2_hasItem(fw, "PlantBanana") || this._h2_hasItem(fw, "PlantArmamintPeashooter");
-      }
-      if (mintFw === "PlantEnforcemint") {
-        return (
-          this._h2_hasItem(fw, "PlantBonkChoy") ||
-          this._h2_hasItem(fw, "PlantSquash") ||
-          this._h2_hasItem(fw, "PlantWasabiWhip") ||
-          this._h2_hasItem(fw, "PlantGuacodile") ||
-          this._h2_hasItem(fw, "PlantChomper") ||
-          this._h2_hasItem(fw, "PlantSnapPea") ||
-          this._h2_hasItem(fw, "PlantHeadbutterLettuce") ||
-          this._h2_hasItem(fw, "PlantTigerGrass") ||
-          this._h2_hasItem(fw, "PlantParsnip")
-        );
-      }
-      if (mintFw === "PlantAilmint") {
-        return Boolean(
-          p.poisons ||
-          this._h2_hasItemCI(fw, "PlantPuffshroom") ||
-          this._h2_hasItemCI(fw, "PlantFumeshroom") ||
-          this._h2_hasItemCI(fw, "PlantSporeshroom") ||
-          this._h2_hasItemCI(fw, "PlantShadowShroom") ||
-          this._h2_hasItemCI(fw, "PlantGooPeashooter")
-        );
-      }
-      return false;
+      // Effective mask at Plant+0x134, not family-tag guesses.
+      return nativePlantMatchesMint(this,p,mintRef);
     },
 
     // PlantEmpowermint::vfunc_86 (0xf59884): a ported Power Mint fires its vfunc_123 on the intro's "use_action"
@@ -14403,7 +14328,6 @@ export function installPlantFrameworkRuntime() {
           }
         }
       } else if (this._h2_hasItem(fwChain, "PlantConcealmint")) {
-        this._w4bActiveConcealmint = Math.max(this._w4bActiveConcealmint || 0, p.mintLifeRem || 8.0);
         const cands = this.zombies
           .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.flying && z.hp > 0)
           .sort((a, b) => (b.hp + (b.armorHp || 0)) - (a.hp + (a.armorHp || 0)));
@@ -14590,21 +14514,9 @@ export function installPlantFrameworkRuntime() {
     },
 
     _w6b_syncShadowPowerOnly() {
-      const concealmintOn = Array.isArray(this.plants) && this.plants.some(
-        (mp) => mp && mp.isMint && (mp.mintLifeRem || 0) > 0 && this._h2_hasItem(mp.frameworkChain || [], "PlantConcealmint")
-      );
-      const shadowAuraSources = Array.isArray(this.plants)
-        ? this.plants.filter((sp) => sp && sp.isShadowAuraSource && (sp.frostStage || 0) < 3 && !(sp.instantFuse > 0))
-        : [];
-      for (let i = 0; i < (this.plants ? this.plants.length : 0); i++) {
-        const p = this.plants[i];
-        if (!p || p.isMint) continue;
-        p.shadowPowered = Boolean(
-          p.canBeShadowPowered && (
-            concealmintOn ||
-            shadowAuraSources.some((ms) => Math.abs(ms.col - p.col) <= 1 && Math.abs(ms.row - p.row) <= 1)
-          )
-        );
+      for(const p of this.plants||[])if(p) {
+        p.shadowPowered=nativePlantShadowPowered(this,p);
+        p.powered=p.shadowPowered;
       }
     },
 
@@ -14674,9 +14586,7 @@ export function installPlantFrameworkRuntime() {
         }
       }
 
-      const activeMints = [];
-      let concealmintActive = false;
-      let enlightenmintActive = false;
+
       for (let i = this.plants.length - 1; i >= 0; i--) {
         const mp = this.plants[i];
         if (!mp) continue;
@@ -14694,11 +14604,7 @@ export function installPlantFrameworkRuntime() {
               continue;
             }
           }
-          activeMints.push(mp);
-          if (this._h2_hasItem(mp.frameworkChain || [], "PlantConcealmint")) concealmintActive = true;
-          if (this._h2_hasItem(mp.frameworkChain || [], "PlantEnlightenment") || this._h2_hasItem(mp.frameworkChain || [], "PlantEnlightenmint")) {
-            enlightenmintActive = true;
-          }
+
           if (this._h2_hasItem(mp.frameworkChain || [], "PlantPeppermint")) {
             // PlantPeppermint::vfunc_36 (0xf5c154) -> sub_f5bdbc (0xf5bdbc) / sub_f5c438 (0xf5c438)
             if (mp.m_framework && typeof mp.m_framework.updatePlantAbility === "function") {
@@ -14716,12 +14622,6 @@ export function installPlantFrameworkRuntime() {
           }
         }
       }
-      this._w4bActiveConcealmint = concealmintActive ? 1.0 : 0;
-
-      const shadowAuraSources = this.plants.filter(
-        (sp) => sp && sp.isShadowAuraSource && (sp.frostStage || 0) < 3 && !(sp.instantFuse > 0)
-      );
-
       for (let i = this.plants.length - 1; i >= 0; i--) {
         const p = this.plants[i];
         if (!p || p.isMint) continue;
@@ -14732,30 +14632,14 @@ export function installPlantFrameworkRuntime() {
           p.dandelionBlowCooldown = Math.max(0, p.dandelionBlowCooldown - dt);
         }
 
-        p.shadowPowered = Boolean(
-          p.canBeShadowPowered && (
-            concealmintActive ||
-            shadowAuraSources.some((ms) => Math.abs(ms.col - p.col) <= 1 && Math.abs(ms.row - p.row) <= 1)
-          )
-        );
-
-        let mintDmgMult = 1.0;
-        let mintRateMult = 1.0;
-        for (let mi = 0; mi < activeMints.length; mi++) {
-          const am = activeMints[mi];
-          if (!am.suppressMintAura && (am.mintFramework || am.mintFamily) && this._h2_plantMatchesMintFamily(p, am)) {
-            mintDmgMult = Math.max(mintDmgMult, 1.65);
-            mintRateMult = Math.max(mintRateMult, 1.45);
-          }
-        }
-        p._mintDmgMult = mintDmgMult;
-        p._mintRateMult = mintRateMult;
-        if (mintRateMult > 1.0 && !frozenSolid && typeof p.fireTimer === "number" && p.fireTimer > 0) {
-          p.fireTimer = Math.max(0, p.fireTimer - dt * (mintRateMult - 1.0));
-        }
-        if (enlightenmintActive && !frozenSolid && typeof p.sunTimer === "number" && p.sunTimer > 0) {
-          p.sunTimer = Math.max(0, p.sunTimer - dt * 0.85);
-        }
+        p.shadowPowered=nativePlantShadowPowered(this,p);
+        p.powered=p.shadowPowered;
+        // Native regions do not supply a generic damage/rate scalar.
+        // The supplied PLANTLEVELS has no mint-prefixed stat sheets.
+        p._nativeMintMask=nativeMintEffectiveMask(this,p);
+        p._mintDmgMult=1;
+        p._mintRateMult=1;
+        const mintRateMult=1;
 
         if (frozenSolid) continue;
 

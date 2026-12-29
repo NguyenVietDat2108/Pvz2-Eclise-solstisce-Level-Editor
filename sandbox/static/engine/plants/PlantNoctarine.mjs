@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 // PlantNoctarine.mjs
 // Pure ES6 implementation of libPVZ2.so PlantNoctarine.
 // RTTI Inheritance: PlantNoctarine -> PlantFramework -> Sexy::RtObject
@@ -191,7 +192,7 @@ function cppDetonateNoctarineAndSpawnClouds(self, board, tierProps = null) {
   }
 
   const act0 = (Array.isArray(props.Actions) && props.Actions[0]) || (Array.isArray(p.actions) && p.actions[0]) || {};
-  const dmgBox = { damage: Number(act0.Damage ?? p.dmg ?? 20) };
+  const dmgBox = { damage: nativePlantActionDamage(b,p,act0.Damage ?? p.dmg ?? 20) };
   self.onPlantPushedZombieContact(p, dmgBox, props);
   const finalDmg = Math.max(0, Number(dmgBox.damage || 0));
   const gasDur = Number(isPowered ? (props.PoweredGasDuration ?? 15.5) : (props.GasDuration ?? 10.5));

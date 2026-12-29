@@ -4,6 +4,7 @@ import {
   NativeMt19937,nativeRandomStream,setNativeRandomSeed,setNativeRandomSnapshot,
   nativeRandom32,nativeRandom31,nativeFloatRange,nativeLinearFloatRange,
   nativeLegacyFloatRange,nativeIntRange,nativeLegacyModulo,
+  nativeShuffle,nativeShuffleStream,setNativeShuffleSnapshot,
 } from "../static/engine/core/NativeRandom.mjs";
 import {parseSnowieActionArgs,snowieChancePass} from "../static/engine/core/SnowieActionEventSubsystem.mjs";
 import {nativeSheetKinematics} from "../static/engine/projectiles/NativeProjectileSpawn.mjs";
@@ -64,6 +65,17 @@ test("native uniform integer uses low bits, rejects out-of-range, skips singleto
   assert.equal(nativeIntRange(b,0,10),7);assert.equal(words.length,0);
   assert.equal(nativeIntRange({_nativeRandomUint32:()=>0xffffffff},-2147483648,2147483647),2147483647);
 });
+test("libc++ 0xb043cc shuffle is forward with separate deterministic seed, rejection and snapshot",()=>{
+  const board={},game=setNativeRandomSeed(board,5489);
+  assert.deepEqual(nativeShuffle(board,[0,1,2,3,4]),[4,3,0,2,1]);
+  assert.equal(nativeShuffleStream(board).drawCount,4);
+  assert.equal(game.drawCount,0,"shuffle never consumes gameplay MT");
+  const snapshot=nativeShuffleStream(board).snapshot(),replay={};setNativeShuffleSnapshot(replay,snapshot);
+  assert.deepEqual(nativeShuffle(board,[0,1,2,3]),nativeShuffle(replay,[0,1,2,3]));
+  const words=[7,4,2,2,1],injected={_nativeShuffleUint32:()=>words.shift()};
+  assert.deepEqual(nativeShuffle(injected,[0,1,2,3,4]),[4,3,0,2,1]);
+  assert.deepEqual(words,[]);assert.deepEqual(nativeShuffle(injected,[42]),[42]);
+});
 test("Snowie chance uses 31-bit remainder, preserves zero draw bypass",()=>{
   const board={};const r=setNativeRandomSeed(board,0);
   assert.equal(snowieChancePass(board,parseSnowieActionArgs("Chance:0")),true);
@@ -92,4 +104,25 @@ test("Fan pulled-plant effect uses native RNG threshold and live XYZ, queues bef
   board._nativeRandomUint32=()=>0x80000000;
   const b=spawnNativeFanPulledEffect(board,plant);
   assert.equal(b.clip,"animation3");assert.equal(board.splats.length,2);
+});
+
+test("base native projectile constructor consumes all 16 rolls in raw order",async()=>{
+ const {nativeProjectileInitSample}=await import("../static/engine/projectiles/NativeProjectileInit.mjs");
+ const r={Min:0,Max:16};let n=0;
+ const b={_nativeRandomUint32:()=>n++*0x10000000};
+ const s=nativeProjectileInitSample(b,{InitialScale:r,InitialAngularVelocity:r,InitialRotation:r,
+   InitialVelocity:[r,r,r],InitialAcceleration:[r,r,r],InitialVelocityScale:[r,r,r],InitialHeight:r});
+ assert.deepEqual(s,{scale:0,setupSpin:1,setupRotation:2,vx:3,vy:4,vz:5,ax:6,ay:7,az:8,sx:9,sy:10,sz:11,
+   baseRotation:12,rotation:13,spin:14,positionYOffset:15});assert.equal(n,16);
+ const zero={};const stream=setNativeRandomSeed(zero,5489),defaults=nativeProjectileInitSample(zero,{});
+ assert.equal(stream.drawCount,16);assert.deepEqual([defaults.vx,defaults.vy,defaults.vz,defaults.ax,defaults.ay,defaults.az],[0,0,0,0,0,0]);
+ assert.deepEqual([defaults.sx,defaults.sy,defaults.sz,defaults.scale],[1,1,1,1]);
+});
+
+test("native base projectile motion velocity scale is independent of acceleration",async()=>{
+ const {nativeProjectileAxisStep}=await import("../static/engine/projectiles/NativeProjectileInit.mjs");
+ assert.deepEqual(nativeProjectileAxisStep(10,3,2,4,.5),{position:13.5,velocity:5});
+ // Zero velocity scale suppresses the linear displacement but neither
+ // the acceleration displacement nor the velocity update (v40 c9f010).
+ assert.deepEqual(nativeProjectileAxisStep(10,3,0,-4,.5),{position:9.5,velocity:1});
 });

@@ -8,16 +8,7 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { BouncingAndRollingProjectile } from "./BouncingAndRollingProjectile.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-
-function cppGetLayoutMetrics() {
-  const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
-  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
-  const cols = Number((shared && shared.COLS) ?? 9);
-  const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
-  return { lawnX, cellW, cellH, cols, boardToPx };
-}
+import { beginNativeProjectileToss } from "../zombies/NativeCannonToss.mjs";
 
 function cppResolveTumbleweedProjectileProps(self, projFields) {
   // sub_7e04c0 @ 0x7e04c0 resolves TumbleweedProjectileProps
@@ -131,41 +122,11 @@ function cppTryTumbleweedKnockback(self, target, board, props) {
   if (roll>kbChance || !(kbDistBu>0))return false;
   if (!cppCanTargetBeKnockedBack(target)) return false;
 
-  const { lawnX, cellW, cellH, cols, boardToPx } = cppGetLayoutMetrics();
-  const kbPx = kbDistBu * boardToPx;
-  const kbTime = Number(props.KnockbackTime ?? 0);
-  const kbHeight = Number(props.KnockbackHeight ?? 0);
-  // sub_6a0ba4 @ 0x6a0ba4 clamps target x + dist against right board bound (776.0f BU)
-  const maxRightPx = board?._boardToScreenX?.(776) ?? (lawnX + 9*cellW);
-  const dstX = Math.max(lawnX, Math.min(maxRightPx, Number(target.x || lawnX) + kbPx));
-
-  if(dstX<=Number(target.x))return false;
-  if (kbTime >= 0.05 && !target.launchArc) {
-    target.eating = false;
-    target.launchArc = {
-      startX: target.x,
-      endX: dstX,
-      startRow: typeof target.visualRow === "number" ? target.visualRow : target.row,
-      endRow: target.row,
-      cTosserHeightBoard: Math.max(0, kbHeight),
-      apexPx: (0.25 * Math.max(0, kbHeight) * kbTime) * (cellH / 76.0),
-      elapsed: 0,
-      dur: kbTime,
-      parabolic: true,
-    };
-  } else {
-    target.x = dstX;
-    if (board && !target.flying && typeof board._checkZombieWaterDropDrown === "function" && board._checkZombieWaterDropDrown(target)) {
-      if (typeof board._dropZombieLootAndScoreOnce === "function") {
-        board._dropZombieLootAndScoreOnce(target);
-      }
-      if (Array.isArray(board.zombies)) {
-        const wIdx = board.zombies.indexOf(target);
-        if (wIdx !== -1) board.zombies.splice(wIdx, 1);
-      }
-    }
-  }
-  return true;
+  // ca0438 resolves the projectile's weak owner; the target's family
+  // condition resistance scales displacement and height, not duration.
+  const owner=board.plants?.includes(self.ownerPlant)?self.ownerPlant:
+    board.zombies?.includes(self.ownerZombie)?self.ownerZombie:null;
+  return beginNativeProjectileToss(board,target,kbDistBu,Number(props.KnockbackHeight??0),Number(props.KnockbackTime??0),owner);
 }
 
 function cppTryTumbleweedStun(self, target, board, props) {

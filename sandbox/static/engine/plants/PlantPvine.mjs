@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePeaShotsDue,spawnNativePeaPlantfoodShot} from "./NativePeaPlantfood.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -304,70 +305,17 @@ export class PlantPvine extends PlantFramework {
   }
 
   // PlantPvine::vfunc_38 @ 0xfe0028
-  fireAttack(board = null, dt = 0, tierProps = null) {
-    // 0xfe0028: steps PeashooterPlantfood streamer (this + 16) via sub_7d7d1c (0x7d7d1c):
-    // after plantfood_start delay (+0x14), emits floor((elapsed - delay) * rate) - shotsFired projectiles up to
-    // PlantFoodProjectileCount (+0xc = 60), offsetting lane depth by sin(shotIdx * 10) * 5 BU and scaling speed by U(1.0, 1.7).
+  fireAttack(board=null,_dt=0,_tierProps=null) {
     cppEnsurePvineFields(this);
-    const p = cppResolvePlantEntity(this);
-    const b = board || (p && p.m_board) || null;
-    if (!p || !b || !this.m_pfActive || typeof b._makeProjectileFromPlant !== "function") {
-      return 0;
-    }
-    this.m_pfElapsed += Math.max(0, Number(dt || 0));
-    const activeSpan = this.m_pfElapsed - this.m_pfStartDelay;
-    if (activeSpan < 0) {
-      return 0;
-    }
-    const props = cppResolvePvineProps(b, p, tierProps);
-    const targetFired = Math.min(this.m_pfTotalShots, Math.floor(activeSpan * this.m_pfRate + 1e-6));
-    const toSpawn = targetFired - this.m_pfShotsFired;
-    if (toSpawn <= 0) {
-      return 0;
-    }
-
-    const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-    const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-    const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 80.0);
-    const cellH = Number((shared && shared.CELL_H) ?? 95.0);
-    const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? 0.75);
-    const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
-    const bpxY = cellH / 76.0;
-
-    const act0 = (Array.isArray(p.actions) && p.actions[0]) || (Array.isArray(props.Actions) && props.Actions[0]) || null;
-    const pfSpec = p.pfProjectileSpec || (act0 && act0.projSpec) || p.projectileSpec || null;
-    const so = (act0 && act0.SpawnOffset)
-      ? [Number(act0.SpawnOffset.x ?? 35), Number(act0.SpawnOffset.y ?? -32)]
-      : ((pfSpec && pfSpec.spawnOffset) || [35, -32]);
-    const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-    const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-    const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-    const sx = footX + so[0] * boardToPx;
-    const sy = footY + so[1] * bpxY;
-    const baseSpdPx = ((pfSpec && pfSpec.speed) ? Number(pfSpec.speed) * boardToPx : Number(p.projSpeed || 320 * boardToPx));
-    const baseDmg = Number((pfSpec && pfSpec.baseDamage) ?? p.dmg ?? 20);
-
-    for (let k = 0; k < toSpawn; k++) {
-      const shotIdx = this.m_pfShotsFired;
-      const depthOffPx = Math.sin(shotIdx * 10.0) * 5.0 * bpxY;
-      const streamPr = b._makeProjectileFromPlant(p, sx, sy, p.row, baseSpdPx, 0, 1.0, pfSpec);
-      if (streamPr) {
-        // sub_7d7d1c (0x7d7d1c): Mersenne Twister speed jitter in [1.0, 1.7] (s14 = 1.0f, s12 = 0.7f)
-        streamPr.vx *= 1.0 + Math.random() * 0.7;
-        streamPr.y += depthOffPx;
-        streamPr.startY += depthOffPx;
-        streamPr.groundY += depthOffPx;
-        streamPr.dmg = baseDmg;
-        b.projectiles.push(streamPr);
-      }
-      this.m_pfShotsFired += 1;
-    }
-    if (this.m_pfShotsFired >= this.m_pfTotalShots && Number(p.pfTimer || 0) <= 0) {
-      this.m_pfActive = false;
-    }
-    return toSpawn;
+    const p=cppResolvePlantEntity(this),b=board||p?.m_board;
+    if(!p||!b||!this.m_pfActive)return 0;
+    const due=nativePeaShotsDue(b.time,this.m_pfStartTime,this.m_pfStartDelay,
+      this.m_pfRate,this.m_pfTotalShots,this.m_pfShotsFired);
+    for(let i=0;i<due;i++)spawnNativePeaPlantfoodShot(b,p,1,this.m_pfShotsFired++);
+    if((p.pfTimer||0)<=0)this.m_pfActive=false;
+    return due;
   }
+  cppStepPlantFood(board,dt){return this.fireAttack(board,dt);}
 
   // PlantPvine::vfunc_40 @ 0xfdfe08
   isInstantOrSingleUsePlant() {
@@ -390,8 +338,8 @@ export class PlantPvine extends PlantFramework {
     if (!this.m_pvineInitialized) {
       this.initPlantFramework(b, null, props);
     }
-    const pfDur = Math.max(0.5, Number(p.pfDuration || props.PlantFoodDurationSeconds || 2.0));
-    const pfCnt = Math.max(1, Math.round(Number(p.pfProjectileCount || props.PlantFoodProjectileCount || 60)));
+    const pfDur = Number(props.PlantFoodDurationSeconds??p.pfDuration??2.0);
+    const pfCnt = Math.max(0, Math.trunc(Number(props.PlantFoodProjectileCount??p.pfProjectileCount??0)));
     const usePam = pam || (typeof b._getPam === "function" ? b._getPam("plant", p.id) : null);
     const api = rigApi || (typeof window !== "undefined" ? window.SolsticeAnimRig : null);
 
@@ -418,8 +366,8 @@ export class PlantPvine extends PlantFramework {
 
     this.m_pfActive = true;
     this.m_pfTotalShots = pfCnt;
-    this.m_pfRate = pfCnt / pfDur;
-    this.m_pfStartTime = Number(b.time || 0);
+    this.m_pfRate = pfDur>0?Math.fround(pfCnt/pfDur):0;
+    this.m_pfStartTime = Math.fround(b.time||0);
     this.m_pfShotsFired = 0;
     this.m_pfStartDelay = stDur;
     this.m_pfElapsed = 0;

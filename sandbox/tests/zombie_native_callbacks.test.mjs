@@ -48,6 +48,7 @@ const ZOMBIES = {
   "native_garg_mech": ["ZombieGargantuarMech","ZombieGargantuar","Zombie","BoardEntity"],
   "native_medusa": ["ZombieRomanMedusa","ZombieIceAgeTroglobite","Zombie","BoardEntity"],
   "native_ballista": ["ZombieRomanBallista","Zombie","BoardEntity"],
+  "native_superfan": ["ZombieModernSuperfanImp","ZombieImp","ZombieBasic","Zombie","BoardEntity"],
   "native_wizard":["ZombieDarkWizard","ZombieWithActions","Zombie","BoardEntity"],
   "native_allstar": ["ZombieModernAllStar","Zombie","BoardEntity"],
   "native_pirate_boss":["ZombieZombossMech_Pirate","ZombieZombossMech","ZombieWithActions","Zombie","BoardEntity"],
@@ -61,6 +62,7 @@ function record(id, chain) {
   if(id==="native_speed_basic")Object.assign(props,{Speed:.16,SpeedVariance:.1});
   if(id==="native_jester")Object.assign(props,{LaunchHeight:{Min:30,Max:30},LaunchVelocity:{x:300,y:0,z:0},LaunchAcceleration:{x:0,y:0,z:0},CatchArcDegrees:120,JuggleableProjectiles:["test_pea"],JuggleLaunchDelay:2,MaxProjectilesToJuggle:1});
   if(id==="native_garg_mech")Object.assign(props,{EyeLaserMinDistance:65,EyeLaserMaxDistance:500,EyeLaserSweepLength:140,EyeLaserWarmUpTime:.5,EyeLaserSweepTime:1,EyeLaserTotalDamage:100});
+  if(id==="native_superfan")Object.assign(props,{MinTriggerColumn:2,MaxTriggerColumn:5});
   if(id==="native_ballista")Object.assign(props,{VaseProjectile:"RTID(RomanTossedVase@ProjectileTypes)",VaseShotHeight:500,VaseShotTime:1,VaseDefaultGridX:3,ChanceImpFallsInWater:.5,VaseTargetLeftmostGridXOffset:-6,VaseTargetRightmostGridXOffset:-2});
   if (id === "native_camel_onehump") Object.assign(props, { SegmentCount: 2, SegmentZombieType: "getter_basic", CamelSegmentOffset: 50 });
   if(id.endsWith("_boss")) props.Stages=[{HitPoints:1000,MinColumn:6,MaxColumn:7,RetreatAction:"RTID(native_jump@ZombieActions)"}];
@@ -758,3 +760,60 @@ for(const cpp of [false,true]){
   assert.equal(z.onEMPStun(),false);b._applyZombieCondition(z,2,.1);assert.equal(z.onEMPStun(),true);assert.notEqual(z.cppState(),18);
  });
 }
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Snowie RedStinger PF direct source rewrites sapped32 into speeddown3 condition38",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
+ const p={id:"redstinger",frameworkChain:["PlantRedStinger"],hp:100,col:2,row:2,pfTimer:3};b.plants=[p];
+ b._applyZombieCondition(z,32,2.5,{attacker:p,additionalDataValue:4});
+ assert.ok(b._r4_hasZombieConditionEnum(z,38));assert.equal(b._r4_hasZombieConditionEnum(z,32),false);
+ p.pfTimer=0;b._applyZombieCondition(z,32,1,{attacker:p});assert.ok(b._r4_hasZombieConditionEnum(z,32));
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Juggler v48 dispatch resets only the native class fields, at release",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_jester",2,xAt(6));
+ let draws=0;b._nativeRandomUint32=()=>{draws++;return 0;};
+ for(const cls of ["BloomerangProjectile","HomingThistleLeaf","DartichokeLeaf","HeathSeekerProjectile","XShotProjectile","Projectile"]){
+  const p={projClassName:cls,rotationRad:2,rot:2,age:1.2,bloomerang:cls==="BloomerangProjectile",homingTarget:z,m_overrideTarget:z,m_lockedTarget:z,m_homingTarget:z};
+  z.cppLaunch(p);assert.equal(p.age,1.2);assert.equal(b.projectiles.at(-1),p);
+  if(cls==="BloomerangProjectile"){assert.equal(p.deflected,true);assert.equal(p.bloomerang,false);assert.equal(p.rotationRad,2);}
+  else if(cls==="Projectile")assert.equal(p.rotationRad,2);
+  else {assert.equal(p.rotationRad,0);if(cls==="HomingThistleLeaf")assert.equal(p.m_overrideTarget,null);if(cls==="DartichokeLeaf")assert.equal(p.m_lockedTarget,null);if(cls==="HeathSeekerProjectile")assert.equal(p.m_homingTarget,null);}
+ }
+ assert.equal(draws,6);
+});
+
+const {beginNativeCannonToss,advanceNativeCannonToss}=await import("../static/engine/zombies/NativeCannonToss.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Cannon child exact XYZ toss enters state16 immediately and lands only below ground while descending",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_imp",2,xAt(7));
+ const p={x:720,y:375,z:37},target={x:504,y:374};
+ assert.equal(beginNativeCannonToss(b,z,p,target,95,.85),true);
+ assert.equal(z.cppState(),16);assert.equal(z.boardX,720);assert.equal(z.boardY,375);assert.equal(z.zHeightBoard,37);assert.equal(z._impArcActive,true);
+ const a=z.launchArc,f=Math.fround,dt=f(.1),vx=a.v.vx,vy=a.v.vy,vz=a.v.vz,az=a.v.az;
+ assert.equal(advanceNativeCannonToss(b,z,.1),false);
+ assert.equal(z.boardX,f(720+f(vx*dt)));assert.equal(z.boardY,f(375+f(vy*dt)));assert.equal(z.zHeightBoard,f(f(37+f(vz*dt))+f(f(f(dt*dt)*.5)*az)));
+ a.p.z=0;a.v.vz=-1;a.v.az=0;assert.equal(advanceNativeCannonToss(b,z,0),false);assert.equal(advanceNativeCannonToss(b,z,.1),true);assert.equal(z.boardX,504);assert.equal(z.boardY,374);assert.equal(z.zHeightBoard,0);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Mech laser attachment follows live owner XYZ and preserves projected query point",()=>{
+ const b=boardFor(cpp),z=b.spawnZombie("native_garg_mech",2,xAt(6));
+ const p={x:400,y:380,z:0},q={x:500,y:380,z:0};
+ z.m_cppState=19;z._laserSweepTarget={startBoard:p,endBoard:q,startX:b._boardToScreenX(p.x),startY:b._boardToScreenY(p.y),endX:b._boardToScreenX(q.x),endY:b._boardToScreenY(q.y)};
+ z.cppOnEyeLaserStartComplete();z.updateObject(.1);
+ assert.ok(Math.abs(z._gargMechLaserState._nativeQueryPoint.x-400)<1e-5);
+ z.x=b._boardToScreenX(b._screenToBoardX(z.x)+64);z.visualRow=3;z.zHeightBoard=10;
+ z.updateObject(.1);const now=z._gargMechLaserState._nativeQueryPoint;
+ assert.ok(Math.abs(now.x-464)<1e-4);assert.equal(now.y,446);
+});
+
+const {NativeBionicRand,nativeLibcRandModulo,setNativeLibcRandomSeed}=await import("../static/engine/core/NativeLibcRandom.mjs");
+test("Bionic libc rand matches Android API21+ published test vector and retains independent modulo draw stream",()=>{
+ const r=new NativeBionicRand(0x01020304);assert.deepEqual(Array.from({length:4},()=>r.rand()),[55436735,1399865117,2032643283,571329216]);
+ const b=boardFor(false),stream=setNativeLibcRandomSeed(b,0x01020304);b._nativeRandomUint32=()=>{throw Error("libc rand cannot consume MT")};
+ assert.equal(nativeLibcRandModulo(b,1),0);assert.equal(nativeLibcRandModulo(b,4),1399865117%4);assert.equal(stream.drawCount,2);
+});
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Superfan spawn uses libc modulo trigger column without consuming the stream twice",()=>{
+ const b=boardFor(cpp);let calls=0;b._nativeLibcRand31=()=>{calls++;return 7;};
+ const z=b.spawnZombie("native_superfan",2,xAt(7));assert.equal(z.m_triggerColumn,5);assert.equal(calls,1);
+ z.updateStateWalk();assert.equal(calls,1);
+});

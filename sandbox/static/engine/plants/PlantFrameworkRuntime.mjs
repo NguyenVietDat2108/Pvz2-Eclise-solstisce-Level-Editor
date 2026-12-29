@@ -1,3 +1,4 @@
+import { nativeGumPlantPayload,applyNativeGum } from "../zombies/NativeGum.mjs";
 import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import {gridToBoardY} from "../core/BoardCoordinates.mjs";
 import { nativePlantMatchesMint, nativeMintEffectiveMask } from "./NativeMintRegions.mjs";
@@ -195,35 +196,8 @@ export function installPlantFrameworkRuntime() {
     // PlantSpringbean::vfunc_36 (0xeb2eb8): 6-state [10..16] crouch, contact bounce, sleep & wake state machine
     Reg.defineVirtualMethods("PlantSpringbean", "PlantFramework", {
       vfunc_36_UpdateAbility(board, dt, pProps, chillRate) {
-        const pHook = this.m_plant;
-        if (pHook && !pHook._sbHpCrushHooked) {
-          pHook._sbHpCrushHooked = true;
-          const origDesc = Object.getOwnPropertyDescriptor(pHook, "hp");
-          let sbHpVal = Number(pHook.hp ?? 300);
-          Object.defineProperty(pHook, "hp", {
-            configurable: true,
-            enumerable: true,
-            get() {
-              return origDesc && typeof origDesc.get === "function" ? origDesc.get.call(this) : sbHpVal;
-            },
-            set(nextVal) {
-              const numNext = Number(nextVal);
-              const prevVal = Number(origDesc && typeof origDesc.get === "function" ? origDesc.get.call(this) : sbHpVal);
-              sbHpVal = numNext;
-              if (origDesc && typeof origDesc.set === "function") {
-                origDesc.set.call(this, numNext);
-              }
-              if (!pHook._sbCrushDispatching && prevVal > 0 && numNext <= 0 && (prevVal - numNext) >= 50 && pHook.m_framework) {
-                const fw = pHook.m_framework;
-                if (typeof fw.isPlantUntargetableLow === "function" && !fw.isPlantUntargetableLow() && typeof fw.isPlantIncapacitated === "function") {
-                  pHook._sbCrushDispatching = true;
-                  fw.isPlantIncapacitated(board);
-                  pHook._sbCrushDispatching = false;
-                }
-              }
-            },
-          });
-        }
+        // Squash is an explicit Plant::v81 dispatch, not inferred from a large
+        // HP decrement. Ordinary damage is handled by the native damage path.
         // The state machine now lives on the external PlantSpringbean class (PlantSpringbean.mjs);
         // run it through updatePlantAbility instead of keeping a second copy in this file.
         if (typeof this.updatePlantAbility === "function") {
@@ -4954,12 +4928,13 @@ export function installPlantFrameworkRuntime() {
     },
 
     _activateSinglePlantPF(p, fromPowerTile = false) {
+      const wasActive=!!(p?.pfTimer>0||p?.pfActive||p?.isInPlantFoodState);
       const result=this._activateSinglePlantPFNativeBody(p,fromPowerTile);
-      // Plant PF acceptance 0x1278800..0x12788f0 writes tracker flag4
-      // directly from PlantPropertySheet+0x5c (default .75); bypass Snowie
-      // ConditionImmunities, which only intercepts the normal apply hook.
-      if(p&&(p.pfTimer>0||p.pfActive||p.isInPlantFoodState))
-        plantConditionTracker(this,p).applyBuiltin(4,Number(this._h4_getPlantTierProps?.(p)?.PlantFoodShineTime??.75));
+      // Stock begin 0x12777e8..0x1277798c sets +0x128 and builtin
+      // shine flag4 with fixed .75 seconds. Property duration is for END.
+      if(p&&!wasActive&&(p.pfTimer>0||p.pfActive||p.isInPlantFoodState)){
+        plantConditionTracker(this,p).applyBuiltin(4,.75);
+      }
       return result;
     },
 
@@ -7401,9 +7376,7 @@ export function installPlantFrameworkRuntime() {
             const startZGm = Math.max(0, -pfSoGm[1]) * bpxYGm;
             for (let ti = 0; ti < cands.length && ti < gumCount; ti++) {
               const tgtZ = cands[ti];
-              const gumHpVal = typeof this._h4_computeGumnutBarrierHp === "function"
-                ? this._h4_computeGumnutBarrierHp(p, tgtZ, tierProps, prof)
-                : Math.max(190, Number(tgtZ.maxHp || 190));
+              const nativeGumPayload=nativeGumPlantPayload(this,p,tierProps,prof);
               if (pfSpecGm) {
                 const shotSpecGm = Object.assign({}, pfSpecGm, {
                   _zHeight: startZGm,
@@ -7412,11 +7385,11 @@ export function installPlantFrameworkRuntime() {
                 });
                 const prGm = this._makeProjectileFromPlant(p, sxGm, gmFootY, tgtZ.row, 300, 0, 1.0, shotSpecGm, tgtZ);
                 prGm.gumShot = true;
-                prGm.gumHpVal = gumHpVal;
+                prGm.nativeGumPayload=nativeGumPayload;
                 prGm.targetZombieGum = tgtZ;
                 this.projectiles.push(prGm);
               } else {
-                this._applyZombieCondition(tgtZ, "gummed", gumHpVal);
+                applyNativeGum(this,tgtZ,nativeGumPayload);
               }
             }
           },

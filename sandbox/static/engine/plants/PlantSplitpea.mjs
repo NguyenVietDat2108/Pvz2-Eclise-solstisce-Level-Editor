@@ -6,6 +6,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePeaShotsDue,spawnNativePeaPlantfoodShot,spawnNativePeaPlantfoodProjectile} from "./NativePeaPlantfood.mjs";
 
 const SPLITPEA_BOARD_LEFT_X = 200.0;
 const SPLITPEA_CELL_W_BU = 64.0;
@@ -105,8 +106,8 @@ function cppIsTargetableRowGridItem(p, g) {
 function cppInitPeaStream(stream, count, durationSec, curTimeSec, delaySec = 0.0) {
   const safeDur = Math.max(0.05, Number(durationSec || 40.0));
   const total = Math.max(0, Math.trunc(Number(count || 0)));
-  stream.rate = total / safeDur;
-  stream.startTime = Number(curTimeSec || 0);
+  stream.rate = Math.fround(total / safeDur);
+  stream.startTime = Math.fround(curTimeSec || 0);
   stream.emitted = 0;
   stream.total = total;
   stream.mirrored = 0;
@@ -204,26 +205,13 @@ function cppSpawnSplitpeaActionProjectile(fw, board, actionIndex, opts = {}) {
 
 function cppStepPeaStream(fw, board, stream, actionIndex, curTimeSec) {
   if (!stream || !(stream.total > 0) || stream.emitted >= stream.total) return 0;
-  const elapsed = Number(curTimeSec || 0) - Number(stream.startTime || 0) - Number(stream.delay || 0);
-  if (elapsed <= 0) return 0;
-  const targetEmitted = Math.min(
-    stream.total,
-    Math.max(0, Math.trunc(elapsed * Number(stream.rate || 0) + 1e-6))
-  );
+  const due=nativePeaShotsDue(curTimeSec,stream.startTime,stream.delay,stream.rate,stream.total,stream.emitted);
   let spawned = 0;
-  while (stream.emitted < targetEmitted) {
+  for(let i=0;i<due;i++) {
     const shotIndex = stream.emitted;
     stream.emitted = shotIndex + 1;
     // sub_7d7d1c (0x7d7d1c) & sub_14ceebc (0x14ceebc): depth wobble 5.0 * sin(10.0 * i) BU and speed multiplier U(1.0, 1.7)
-    const depthBu = Math.sin(shotIndex * 10.0) * 5.0;
-    const velScale = 1.0 + Math.random() * 0.7;
-    cppSpawnSplitpeaActionProjectile(fw, board, actionIndex, {
-      depthBu,
-      speedScale: velScale,
-      reverseDir: Boolean(stream.mirrored),
-      isPf: true,
-    });
-    spawned++;
+    if(spawnNativePeaPlantfoodShot(board,cppGetPlantEntity(fw),actionIndex,shotIndex,Boolean(stream.mirrored)))spawned++;
   }
   return spawned;
 }
@@ -233,13 +221,11 @@ function cppStepSplitpeaPlantFoodInstance(fw, board, dt) {
   const p = cppGetPlantEntity(fw);
   if (!p || !board) return;
   const stepDt = Math.max(0, Number(dt || 0));
-  fw.m_pfClock = Number(fw.m_pfClock || 0) + stepDt;
+  fw.m_pfClock = Math.fround(Math.fround(board.time||0)-fw.m_forwardPlantfood.startTime);
 
   if (fw.m_state === 5) {
     fw.fireAttack(board, null);
-    if (fw.m_pfClock >= fw.m_pfStreamDur - 1e-6) {
-      fw.m_pfClock = Math.max(fw.m_pfClock, fw.m_pfStreamDur + 1e-4);
-      fw.fireAttack(board, null);
+    if (fw.m_pfClock >= fw.m_pfStreamDur) {
       const overDt = Math.max(0, fw.m_pfClock - fw.m_pfStreamDur);
       fw.onPlantFoodEnded(board);
       if (overDt > 0 && fw.m_state === 10) {
@@ -340,7 +326,7 @@ export class PlantSplitpea extends PlantFramework {
   // PlantSplitpea::vfunc_38 @ 0xe00fb8
   fireAttack(board = null, _tierProps = null) {
     cppEnsureSplitpeaState(this);
-    const streamTime = Math.min(Number(this.m_pfClock || 0), Number(this.m_pfStreamDur || 40.0));
+    const streamTime=Math.fround(board.time||0);
     const fwdFired = cppStepPeaStream(this, board, this.m_forwardPlantfood, 3, streamTime);
     const bwdFired = cppStepPeaStream(this, board, this.m_backwardPlantfood, 4, streamTime);
     return fwdFired + bwdFired;
@@ -364,9 +350,9 @@ export class PlantSplitpea extends PlantFramework {
     const pam = (ctx && ctx.pam) || (board && typeof board._getPam === "function" ? board._getPam("plant", p.id) : null);
     const rigApi = (ctx && ctx.rigApi) || (typeof window !== "undefined" ? window.SolsticeAnimRig : null);
 
-    const pfDur = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 40.0));
-    const fwdCnt = Math.max(1, Math.trunc(Number(p.pfProjectileCount || tierProps.PlantFoodForwardProjectileCount || 200)));
-    const bwdCnt = Math.max(1, Math.trunc(Number(p.pfBackwardCount || tierProps.PlantFoodBackwardProjectileCount || 100)));
+    const pfDur = Number(tierProps.PlantFoodDurationSeconds??p.pfDuration??40);
+    const fwdCnt = Math.max(0, Math.trunc(Number(tierProps.PlantFoodForwardProjectileCount??p.pfProjectileCount??0)));
+    const bwdCnt = Math.max(0, Math.trunc(Number(tierProps.PlantFoodBackwardProjectileCount??p.pfBackwardCount??0)));
     const oneLoopDur = rigApi && pam && typeof rigApi.getClipDuration === "function"
       ? rigApi.getClipDuration(pam, "plantfood", 14.0 / 30.0)
       : 14.0 / 30.0;
@@ -385,8 +371,8 @@ export class PlantSplitpea extends PlantFramework {
     this.m_att3Elapsed = 0;
     this.m_pfGiantFired = false;
 
-    cppInitPeaStream(this.m_forwardPlantfood, fwdCnt, pfDur, 0.0, 0.0);
-    cppInitPeaStream(this.m_backwardPlantfood, bwdCnt, pfDur, 0.0, 0.0);
+    cppInitPeaStream(this.m_forwardPlantfood, fwdCnt, pfDur, board.time, 0.0);
+    cppInitPeaStream(this.m_backwardPlantfood, bwdCnt, pfDur, board.time, 0.0);
     cppSetPeaStreamMirrored(this.m_backwardPlantfood, 1);
 
     p.pfHelmet = true;
@@ -489,10 +475,10 @@ export class PlantSplitpea extends PlantFramework {
     if (this.m_state === 10) {
       if (!this.m_pfGiantFired) {
         this.m_pfGiantFired = true;
-        cppSpawnSplitpeaActionProjectile(this, board, 2, {
-          reverseDir: true,
-          isPf: true,
-        });
+        // e01f2c direct actor allocation: leave sheet damage, negate
+        // the sampled X velocity, set PF flag; not another stream shot.
+        const giant=spawnNativePeaPlantfoodProjectile(board,cppGetPlantEntity(this),2);
+        if(giant){giant.mirrored=(giant.velScaleX??1)>0;giant.velScaleX=-(giant.velScaleX??1);}
         if (board && typeof board._playSfx === "function") {
           board._playSfx("Play_Repeater_Cannon_Fire");
         }

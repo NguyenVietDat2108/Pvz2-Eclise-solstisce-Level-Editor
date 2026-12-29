@@ -14,6 +14,7 @@ import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
 import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
 import { butterGridPose } from "../gridItems/GridItemButter.mjs";
 import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
+import { nativeExtraPlantTideLowering } from "../plants/NativePlantWater.mjs";
 import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
@@ -3913,7 +3914,14 @@ export function installBoardRender() {
           const gbVerticalOffPx = isGbPlant
             ? (this.mode === "setup" ? -10.0 : (-12.0 + 152.0 * Math.pow(gbEatProg, 1.05)))
             : 0;
-          const drawPlantY = (isGbPlant ? gbBaseFootY : footY) + (p.squashLiftY || 0) - relocLiftPx + (typeof p._parrotLiftOffsetY === "number" ? p._parrotLiftOffsetY : 0) + plantOffYPx + gbVerticalOffPx;
+          const tideLowerPx=nativeExtraPlantTideLowering(this,p,footX,CELL_H/76);
+          const waterClipY=LAWN_Y+(pRowPos+67/76)*CELL_H+bgNudgeY-(onCartHere?10:0);
+          const withPlantWaterClip=fn=>{
+            if(!(tideLowerPx>0))return fn();
+            ctx.save();ctx.beginPath();ctx.rect(0,-10000,ctx.canvas.width,10000+waterClipY);ctx.clip();
+            try{return fn();}finally{ctx.restore();}
+          };
+          const drawPlantY = tideLowerPx+(isGbPlant ? gbBaseFootY : footY) + (p.squashLiftY || 0) - relocLiftPx + (typeof p._parrotLiftOffsetY === "number" ? p._parrotLiftOffsetY : 0) + plantOffYPx + gbVerticalOffPx;
           let drawPlantAlpha = typeof p.squashAlpha === "number" ? p.squashAlpha : 1.0;
           if (typeof p._imitaterFadeInElapsed === "number") {
             drawPlantAlpha *= clamp(p._imitaterFadeInElapsed / Math.max(0.05, Number(p._imitaterFadeInDur || 0.30)), 0, 1);
@@ -4000,11 +4008,11 @@ export function installBoardRender() {
           // (Zombie::vfunc_44 0xc4d804), so the tentacles and splash cover the zombie they pull under.
           const kelpOverZombies = !p.hideArtOffscreen && Boolean(p._kelpAttackState && p._kelpAttackState.phase === "grab");
           if (kelpOverZombies) {
-            rowFrontDraws.push(() => this._drawPamRig(ctx, pam, clip, t, drawPivotX, drawPivotY, pDrawScale, drawPlantAlpha, pLayerFilter, pScaleXMul, pCustomAnc, relocRot, pTint, p));
+            rowFrontDraws.push(() => withPlantWaterClip(()=>this._drawPamRig(ctx, pam, clip, t, drawPivotX, drawPivotY, pDrawScale, drawPlantAlpha, pLayerFilter, pScaleXMul, pCustomAnc, relocRot, pTint, p)));
           }
           const drewPam = p.hideArtOffscreen || kelpOverZombies
             ? true
-            : this._drawPamRig(ctx, pam, clip, t, drawPivotX, drawPivotY, pDrawScale, drawPlantAlpha, pLayerFilter, pScaleXMul, pCustomAnc, relocRot, pTint, p);
+            : withPlantWaterClip(()=>this._drawPamRig(ctx, pam, clip, t, drawPivotX, drawPivotY, pDrawScale, drawPlantAlpha, pLayerFilter, pScaleXMul, pCustomAnc, relocRot, pTint, p));
           if (!isBackVineOnly && deferredSheepSmokeElapsed >= 0) {
             const shPamEarly = this._getPam("popanim", p._sheepPam || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING");
             const shFilterEarly = rigApi && shPamEarly ? rigApi.buildEffectRigLayerFilter(null, shPamEarly) : null;
@@ -4030,7 +4038,7 @@ export function installBoardRender() {
           }
           if (!p.hideArtOffscreen && drewPam && pfFlashAlpha > 0.01) {
             p._forceAdditivePass = true;
-            this._drawPamRig(ctx, pam, clip, t, footX, drawPlantY, pDrawScale, drawPlantAlpha * pfFlashAlpha, pLayerFilter, pScaleXMul, pCustomAnc, 0, null, p);
+            withPlantWaterClip(()=>this._drawPamRig(ctx, pam, clip, t, footX, drawPlantY, pDrawScale, drawPlantAlpha * pfFlashAlpha, pLayerFilter, pScaleXMul, pCustomAnc, 0, null, p));
             p._forceAdditivePass = false;
           }
           if (applyGbBurrowClip) {
@@ -4160,7 +4168,7 @@ export function installBoardRender() {
               const fitScale = Math.min(86 / pImg.width, 80 / pImg.height);
               const dw = Math.max(12, Math.round(pImg.width * fitScale));
               const dh = Math.max(12, Math.round(pImg.height * fitScale));
-              ctx.drawImage(drawImg, footX - dw * 0.5, footY + 4 - dh, dw, dh);
+              withPlantWaterClip(()=>ctx.drawImage(drawImg, footX - dw * 0.5, footY + tideLowerPx + 4 - dh, dw, dh));
             }
           }
           if (isBackVineOnly) continue;

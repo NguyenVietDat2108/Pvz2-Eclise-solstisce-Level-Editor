@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
 const SPRINGBEAN_WATER_OFFSETS = Object.freeze([
   [0, -1],
@@ -511,14 +512,9 @@ export class PlantSpringbean extends PlantFramework {
     // 0xeb3830: tail-calls sub_1273244(m_plant, 0x1000000000, 0) to destroy Springbean when crushed/rolled over
     const p = cppResolveSpringbeanPlant(this);
     const b = board || (p && p.m_board) || null;
-    if (p && b && Array.isArray(b.plants)) {
-      p.hp = 0;
-      const idx = b.plants.indexOf(p);
-      if (idx !== -1) {
-        b.plants.splice(idx, 1);
-      }
-    }
-    return 1;
+    // Unlike the inherited PlantFramework v81, this override never consults
+    // v87 (bite targetability), v76 (weapon permission), or the current state.
+    return removePlantDirect(b, p, { flags: 0x1000000000 }) ? 1 : 0;
   }
 
   // PlantSpringbean::vfunc_86 @ 0xeb3624
@@ -573,6 +569,11 @@ export class PlantSpringbean extends PlantFramework {
     // reads +0x7d = CanBePlantTossedWeak. PlantSpringbean (0xeb2e1c and the plant food toss at 0xeb36c0) always passes
     // 0, so a zombie with CanBePlantTossedStrong = false (e.g. the Dino Bully) is never bounced, plant food or not.
     void isStrong;
+    // Consult the actual v97(0) where available in either engine mode: a
+    // subclass can veto the toss independently of the reflected property.
+    const native = typeof zombie.cppCall === "function" ? zombie.cppCall(97, 0)
+      : typeof zombie.canBePlantTossed === "function" ? zombie.canBePlantTossed(0) : undefined;
+    if (native !== undefined && !native) return 0;
     const p = cppResolveSpringbeanPlant(this);
     if (board && p && typeof board._h4_isValidSpringbeanTarget === "function") {
       return board._h4_isValidSpringbeanTarget(p, zombie, true) ? 1 : 0;

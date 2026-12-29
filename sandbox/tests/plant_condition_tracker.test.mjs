@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PlantConditionTracker, PLANT_CONDITION_MAX_TIME as MAX, plantConditionTracker,
-  hasNativePlantCondition, nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, copyNativePlantConditions,
+  hasNativePlantCondition, nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, copyNativePlantConditions, nativeReflectedPlantConditionId, nativePlantConditionId,
   tickNativePlantConditions, applySnowieProjectilePlantConditions, nativePlantLaunchInterval, stepNativePlantBoostRadius } from "../static/engine/plants/PlantConditionTracker.mjs";
 import { applyPlantDamageInfo, PlantGroup } from "../static/engine/boardEntities/PlantGroup.mjs";
 import { nativeMintEffectiveMask, nativeMintStatSheets, nativePlantMatchesMint } from "../static/engine/plants/NativeMintRegions.mjs";
@@ -137,7 +137,7 @@ test("mint region requires exact authored level alias, active phase and region c
 });
 
 test("Snowie ConditionImmunities scales only duration, first match and no clamp",()=>{
- const p={extraProps:{ConditionImmunities:[{Condition:"sauced",Percent:.25},{Condition:16,Percent:0},{Condition:28,Percent:0},{Condition:3,Percent:0},{Condition:30,Percent:2}]}};
+ const p={extraProps:{ConditionImmunities:[{Condition:16,Percent:.25},{Condition:16,Percent:0},{Condition:28,Percent:0},{Condition:3,Percent:0},{Condition:30,Percent:2}]}};
  const t=plantConditionTracker({time:10},p);
  assert.equal(t.apply(16,8,3),true);
  assert.equal(t.records[16].endTime,12);
@@ -150,4 +150,15 @@ test("Snowie ConditionImmunities scales only duration, first match and no clamp"
  assert.equal(t.records[3].endTime,10.25);
  assert.ok(t.apply("groupsauced",1));
  assert.ok(t.has(24));
+});
+
+test("grid parser alias names are not reflected PlantConditions enum names",()=>{
+ assert.equal(nativePlantConditionId("groupsauced"),24);
+ assert.equal(nativeReflectedPlantConditionId("groupsauced"),-1);
+ assert.equal(nativeReflectedPlantConditionId("sauced"),-1);
+ assert.equal(nativeReflectedPlantConditionId("chill"),26);
+ assert.equal(nativeReflectedPlantConditionId("flashing"),27);
+ assert.equal(nativeReflectedPlantConditionId("shrunken"),28);
+ assert.equal(nativeReflectedPlantConditionId("shrinking"),29);
+ assert.equal(nativeReflectedPlantConditionId(24),24);
 });

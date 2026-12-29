@@ -69,10 +69,12 @@ const gridCatalog=[
     Type:"damage",TargetArea:"rect",RangeInGridSquares:.7,EntitiesToAffect:["zombie"],TeamsToAffect:["zombies"],Damage:0,SecondsBetweenEffects:0,
     ZConditions:[{Condition:"invincible",Duration:{Min:.3,Max:.3}}]
   }]}),
+  nativeGrid("test_wisp_pam",["GridItemWisp","GridItemAnimation"],{Lifetime:6,PopAnim:"POPANIM_EFFECTS_JACKOLANTERN_WISP"}),
   nativeGrid("test_wisp",["GridItemWisp","GridItemAnimation"],{Lifetime:6}),
   nativeGrid("poison_tile",["PoisonGridItem","GridItemAnimation"],{}),
   nativeGrid("test_sauce",["Sauced_GridItemPlantConditionTarget","GridItemPlantConditionTarget","GridItemBoardEntityConditionTarget","GridItemBreakableTarget","GridItemAnimation"],{Hitpoints:300,EvaporateTimeSeconds:2,PopAnim:"POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT",PopAnimDeathAnim:"animation3"}),
   nativeGrid("test_sacrifice",["GridItemSacrificeTile","GridItemAnimation"],{SunRequirement:125,PopAnim:"TEST_SACRIFICE",SacrificialPlantSpawnList:[{TypeName:"reward",Weight:5}]}),
+  nativeGrid("zombietarget_iceblock",["GridItemZombieConditionTarget","GridItemBoardEntityConditionTarget","GridItemBreakableTarget","GridItemAnimation"],{Hitpoints:500}),
   nativeGrid("test_lava_native",["GridItemLava","GridItemAnimation"],{DamagePerSecond:60,Lifetime:.5,PopAnim:"POPANIM_EFFECTS_LAVAGUAVA_LAVA"}),
   nativeGrid("test_seed_native",["GridItemBombegranateSeeds","GridItemAnimation"],{Hitpoints:300,PopAnim:"POPANIM_PLANT_BOMBEGRANATE",TriggerRect:{mX:-15,mY:-40,mWidth:30,mHeight:60},TriggeringEntityTypes:["zombie","griditem"]}),
   nativeGrid("test_lava",["GridItemLava","GridItemAnimation"],{DamagePerSecond:0,Lifetime:30}),
@@ -334,3 +336,60 @@ for(const cpp of [false,true]) {
    assert.ok(!b.gridItems.includes(g));
  });
 }
+
+
+const {stepNativeWarmingRadius}=await import("../static/engine/gridItems/NativeWarmingRadius.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Lava warming propagation, delayed re-query and repeat",()=>{
+  const b=createBoard(cpp),g=b.spawnGridItem("test_lava_native",2,2,{teamFlags:1});
+  const spec={RadiusInGridSquareWidths:1.5,PulseInitialDelay:.5,PulseCooldown:4,PulsePropagationTime:1,PulseRepeatTimes:2,PulseRepeatDelay:.25,
+    PopAnimEffectName:"POPANIM_EFFECTS_FROSTBITE_HEAT_PLANT",
+    GridItemDamageProps:{BaseDamage:100,DamageFlags:["fire"]},PlantDamageProps:{BaseDamage:0,DamageFlags:["thaw_whole_stage"]}};
+  g.props={...g.props,Lifetime:30,DamagePerSecond:0,WarmingRadius:spec};
+  const ice=b.spawnGridItem("zombietarget_iceblock",3,2,{teamFlags:2});
+  b.time=.49;stepNativeLavaGridItem(b,g,g.props,.49);assert.equal(ice.hp,500);
+  b.time=.5;stepNativeLavaGridItem(b,g,g.props,.01);assert.equal(ice.hp,500);
+  const fx=b.splats.find(s=>s.pam===spec.PopAnimEffectName);assert.ok(fx);assert.equal(fx.dur,49/30);
+  ice.col=8; // actual apply must not reuse the propagation vector
+  const next=b.spawnGridItem("zombietarget_iceblock",2,3,{teamFlags:2});
+  b.time=1.49;stepNativeLavaGridItem(b,g,g.props,.99);assert.equal(next.hp,500);
+  b.time=1.5;stepNativeLavaGridItem(b,g,g.props,.01);assert.equal(next.hp,400);assert.equal(ice.hp,500);
+  b.time=1.75;stepNativeLavaGridItem(b,g,g.props,.25);assert.equal(next.hp,300);
+  const far=b.spawnGridItem("zombietarget_iceblock",4,4,{teamFlags:2}); // true circle excludes remote diagonal
+  assert.equal(far.hp,500);
+  next.col=8;b.time=4.5;stepNativeLavaGridItem(b,g,g.props,2.75);assert.equal(g._nativeWarming.nextApply,Infinity);
+  assert.equal(b.splats.filter(s=>s.pam===spec.PopAnimEffectName).length,1);
+});
+
+
+const {stepWispGridItem}=await import("../static/engine/gridItems/GridItemEffects.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native Wisp chooses birth2 and reselects idle clips at actual STOP",()=>{
+ const b=createBoard(cpp),rolls=[1,1,0],sounds=[];
+ b._nativeRandomUint32=()=>rolls.shift()??0;b._playSfx=s=>sounds.push(s);
+ const g=b.spawnGridItem("test_wisp_pam",2,2,{sourceDamagePerSecond:100,teamFlags:1});
+ assert.equal(g._nativeWispClip,"birth2");
+ b.time=5/30;stepWispGridItem(b,g,g.props,.01);
+ assert.ok(sounds.includes("Play_Plant_JackOLantern_Wisp_Birth_02"));
+ b.time=75/30-.001;stepWispGridItem(b,g,g.props,.01);assert.equal(g._nativeWispClip,"birth2");
+ b.time=75/30;stepWispGridItem(b,g,g.props,.01);assert.equal(g._nativeWispClip,"idle2");
+ b.time=75/30+99/30+.001;stepWispGridItem(b,g,g.props,.01);assert.equal(g._nativeWispClip,"idle");
+ b.time=6.001;stepWispGridItem(b,g,g.props,.01);assert.equal(g._nativeWispClip,"fade");
+ b.time=6.001+1/30+.001;stepWispGridItem(b,g,g.props,.01);assert.ok(sounds.includes("Play_Plant_JackOLantern_Wisp_Fade"));
+ b.time=6.001+29/30+.001;stepWispGridItem(b,g,g.props,.01);assert.ok(!b.gridItems.includes(g));
+ assert.equal(rolls.length,0);
+});
+
+test('portal native initial delay draws twice; weighted selection and shuffle use distinct MT streams', async () => {
+  const { GridItemZombiePortal } = await import('../static/engine/gridItems/GridItemZombiePortal.mjs');
+  const portal = Object.create(GridItemZombiePortal.prototype);
+  Object.defineProperty(portal, 'props', {value:{TimeBetweenSpawns:{Min:4,Max:8},ZombieTypesToSpawn:[{ZombieTypeName:'a',Weight:1},{ZombieTypeName:'b',Weight:3},{ZombieTypeName:'c',Weight:0}],ZombiesToSpawn:2,ZombieSpawnMethod:'Random'}});
+  const draws=[0x80000000,0x40000000,0,3];
+  const board={time:10,_nativeRandomUint32:()=>draws.shift()};
+  portal.setupAnimRig(board);
+  assert.equal(portal.m_nextSpawnTime,11.5);
+  assert.deepEqual(portal.cppBuildSpawnList(board),['a','b']);
+  assert.equal(draws.length,0);
+  portal.props.ZombieSpawnMethod='NonRandomShuffled';
+  const shuffleDraws=[2,0];board._nativeShuffleUint32=()=>shuffleDraws.shift();
+  assert.deepEqual(portal.cppBuildSpawnList(board),['c','b','a']);
+  assert.equal(shuffleDraws.length,0);
+});

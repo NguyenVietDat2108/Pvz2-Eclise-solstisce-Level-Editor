@@ -17,6 +17,7 @@ import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 import { hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs";
 import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
+import { nativePlantIsLilyPad } from "../plants/NativePlantTargeting.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 import { resolveZombieCondition, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
@@ -3549,6 +3550,9 @@ export function installZombieRuntime() {
         // fabricate a second lethal amount or drop the incoming flags.
         return applyPlantDamageInfo(this,targetPlant,{amount:dmg,attacker:z,flags:opts?.damageFlags??(opts?.burn?["fire"]:["eating"]),conditions:opts?.conditions});
       }
+      // Plant::vfunc_35 (0x1278a14) drops every hit while the framework's v87 holds. v61 stays true for a Squash winding up
+      // (0xecf9e8 vs 0xecfb4c, m_state != 4), so a zombie does stop at it, but its bites do nothing. A lily pad is a grid item.
+      if (targetPlant.m_framework?.isPlantUntargetableLow?.(this) && !nativePlantIsLilyPad(this, targetPlant)) return;
       const lethalBite = !(opts && opts.burn);
       const nativeBite=Boolean(parseDamageFlags(opts?.damageFlags??(lethalBite?["eating"]:["fire"]))&DamageFlags.EATING);
       const preBodyHp=Number(targetPlant.hp);

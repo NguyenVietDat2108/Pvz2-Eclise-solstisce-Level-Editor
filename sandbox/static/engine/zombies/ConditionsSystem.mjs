@@ -18,6 +18,7 @@ import { destroyGridItemWithEffects,damageGridItem } from "../gridItems/GridItem
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { gridToBoardY } from "../core/BoardCoordinates.mjs";
 import { zombieConditions } from "./ZombieConditionTracker.mjs";
+import { isEmpStunned } from "./EmpStun.mjs";
 
 export function resolveCondEnum(sim, rawKey) {
   if (typeof rawKey === "number" && Number.isFinite(rawKey)) return rawKey;
@@ -264,15 +265,19 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
   }
   if (!tracker && z.butterTimer > 0) z.butterTimer = Math.max(0, z.butterTimer - dt);
   if (z.stunTimer > 0) {
-    if (!z._wasRigStunned) z._stunElapsed = 0;
+    if (!z._wasRigStunned) { z._stunElapsed = 0; z._stunIsEmp = false; }
     else z._stunElapsed = (z._stunElapsed || 0) + dt;
     z._wasRigStunned = true;
+    if (isEmpStunned(z)) z._stunIsEmp = true;
     if (!tracker) z.stunTimer = Math.max(0, z.stunTimer - dt);
   }
   if (z._wasRigStunned && !(z.stunTimer > 0)) {
+    const endsEmpStun = Boolean(z._stunIsEmp);
     z._wasRigStunned = false;
+    z._stunIsEmp = false;
     z._stunElapsed = 0;
-    if (z.hp > 0 && !z.bleedingOut && (z.freezeTimer || 0) <= 0) {
+    // "stun_end" belongs to the EMP states only (see EmpStun.mjs); an ordinary stun just lets the zombie go on
+    if (endsEmpStun && z.hp > 0 && !z.bleedingOut && (z.freezeTimer || 0) <= 0) {
       const stEndPam = sim._getPam("zombie", typeof zombiePamId === "function" ? zombiePamId(sim, z) : (z.assetId || z.id));
       const stEndRig = globalThis.SolsticeAnimRig;
       if (stEndPam && stEndRig && stEndRig.hasClip && stEndRig.hasClip(stEndPam, "stun_end")) {

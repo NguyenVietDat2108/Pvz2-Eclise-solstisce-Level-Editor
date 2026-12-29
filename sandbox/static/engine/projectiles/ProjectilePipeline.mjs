@@ -2587,7 +2587,12 @@ export function stepProjectiles(sim, boardDt, caches) {
 
           if(nativeIceweed&&!prepareNativeIceweedHit(sim,pr,z,zChain))continue;
           if(nativeGum) {
-            if(applyGumnutProjectileImpact(sim,pr,z)){consumed=true;break;}
+            if(applyGumnutProjectileImpact(sim,pr,z)){
+              // Projectile::vfunc_35 (0xc9f50c) still posts ImpactSoundEvent (sub_c9f570) after this class's own vfunc_41
+              // (0xfac428); the ImpactPAM belongs to the base vfunc_41 (sub_ca0760), which that override never calls.
+              playProjectileImpactSound(sim,pr,pr.x,z);
+              consumed=true;break;
+            }
             continue;
           }
           const grapeZombie=nativeGrape?prepareNativeGrapeImpact(sim,pr,z,pFields):null;

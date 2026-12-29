@@ -6,6 +6,7 @@ import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { GridItemGravestoneSunOnDestruction } from "./GridItemGravestoneSunOnDestruction.mjs";
 import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { boardGroundType, BoardGroundType } from "../board/BoardTerrain.mjs";
+import { startSliderTileAnimation, stepSliderTileAnimation, nativeSliderTargets, nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
   if (_installGridItemRuntime_done) return;
@@ -21,9 +22,9 @@ export function installGridItemRuntime() {
     pam: "POPANIM_EFFECTS_ZOMBOSS_LOSTCITY_FIRE",
     offset: [96, 116],
     area: { dx: 80 - 96, dy: 60 - 116, w: 20, h: 60 },
-    rampUp: 20.0 / 30.0,   // "idle", 20 frames
+    rampUp: 19.0 / 30.0,   // actual PAM idle starts 0, STOP19
     loop: 2.0,             // "idle2" repeated for DurationInSeconds
-    rampDown: 20.0 / 30.0, // "idle3", 20 frames
+    rampDown: 19.0 / 30.0, // actual PAM idle3 starts 60, STOP79
     dps: 1200,
     flags: ["fire", "ash_death", "hits_shield_and_body"],
     startSfx: "Play_LostCity_Trap_Flame_Start",
@@ -893,10 +894,10 @@ export function installGridItemRuntime() {
     // that starts while the tile is idle or playing active_end restarts it (time -> +0x148, state 1 = active_start)
     _slideZombieOnSliderTile(z, g, props) {
       if (!z || !g) return false;
-      if (String(z.typeName || z.id || "").toLowerCase() === "iceage_weasel") return false;
+      if (typeof z.getCritterReleaseFlag === "function" ? !z.getCritterReleaseFlag(this) : String(z.typeName || z.id || "").toLowerCase() === "iceage_weasel") return false;
       const sp = props || {};
       const dir = String(sp.Direction || "").toLowerCase();
-      const toRow = dir === "up" ? z.row - 1 : (dir === "down" ? z.row + 1 : z.row);
+      const toRow = dir === "up" ? g.row - 1 : (dir === "down" ? g.row + 1 : z.row);
       if (toRow === z.row || toRow < 0 || toRow >= ROWS) return false;
       const fromVis = typeof z.visualRow === "number" ? z.visualRow : z.row;
       // GridItemSliderTile::vfunc_70 (0x10b2d50) & ZombieLaneChangingSubsystem::sub_da1cfc (0xda1cfc) ease type 4 (cubic in-out).
@@ -905,10 +906,7 @@ export function installGridItemRuntime() {
       z._laneShift = slideDur > 0 ? { fromRow: fromVis, toRow, elapsed: 0, dur: slideDur, easeInOut: true } : null;
       if (!slideDur) z.visualRow = toRow;
       z.slideCooldown = slideDur + Math.max(0, Number(sp.SlideZombieLaneChangeCooldown ?? 0.1));
-      const now = Number(this.time || 0);
-      if (typeof g._sliderActiveAt !== "number" || now - g._sliderActiveAt >= 0.9) {
-        g._sliderActiveAt = now;
-      }
+      startSliderTileAnimation(this,g);
       return true;
     },
 
@@ -1775,7 +1773,7 @@ export function installGridItemRuntime() {
       if (types.has("griditem")) {
         // Native non-zombie targets pass directly; no pushable-only or
         // self-exclusion check in the slot29 predicates.
-        for (const og of this.gridItems || []) {
+        for (const og of [...(this.gridItems||[]),...(this.offLawnItems||[]).map(e=>e.item)]) {
           if (!og || og._dying || og._r4DestructionHandled || !gridItemOccupiesCell(this,og,og.col,g.row)) continue;
           if (overlaps(og.getCollisionRect?.(this) ?? {mX:200+og.col*64,mY:159+og.row*76,mWidth:64,mHeight:76})) return true;
         }
@@ -1837,24 +1835,25 @@ export function installGridItemRuntime() {
     // Start sound when it appears, Stop sound when "idle3" ends (vfunc_23 0x8f3be8).
     _spawnTrapFire(col, row) {
       if (!Array.isArray(this.trapFires)) this.trapFires = [];
-      this.trapFires.push({ col, row, t: 0 });
-      this._playSfx(TRAP_FIRE.startSfx, col);
+      const pam=this._getPam("popanim",TRAP_FIRE.pam);
+      const rampUp=nativePamStopSpan(pam,"idle",19),rampDown=nativePamStopSpan(pam,"idle3",19);
+      this.trapFires.push({ col, row, t:0,rampUp,rampDown });
+      this._playSfx(TRAP_FIRE.startSfx,col);
       if (!Array.isArray(this.splats)) return;
-      this._getPam("popanim", TRAP_FIRE.pam);
       this.splats.push({
         pam: TRAP_FIRE.pam,
         clip: "idle",
         clipSeq: [
-          { clip: "idle", dur: TRAP_FIRE.rampUp },
+          { clip: "idle", dur: rampUp },
           { clip: "idle2", dur: TRAP_FIRE.loop, loop: true },
-          { clip: "idle3", dur: TRAP_FIRE.rampDown },
+          { clip: "idle3", dur: rampDown },
         ],
         x: LAWN_X + (col + 0.5) * CELL_W,
         y: LAWN_Y + (row + 62.0 / 76.0) * CELL_H,
         pamAnchor: TRAP_FIRE.offset,
         scale: (CELL_H / 152.0) / 0.78,
         elapsed: 0,
-        dur: TRAP_FIRE.rampUp + TRAP_FIRE.loop + TRAP_FIRE.rampDown,
+        dur: rampUp + TRAP_FIRE.loop + rampDown,
         _fixedDuration: true,
       });
     },
@@ -1864,10 +1863,11 @@ export function installGridItemRuntime() {
     _updateTrapFires(dt) {
       const list = this.trapFires;
       if (!Array.isArray(list) || !list.length) return;
-      const end = TRAP_FIRE.rampUp + TRAP_FIRE.loop + TRAP_FIRE.rampDown;
       for (let i = list.length - 1; i >= 0; i--) {
         const f = list[i];
-        const burn = Math.min(f.t + dt, end) - Math.max(f.t, TRAP_FIRE.rampUp);
+        const rampUp=f.rampUp??TRAP_FIRE.rampUp,rampDown=f.rampDown??TRAP_FIRE.rampDown;
+        const end=rampUp+TRAP_FIRE.loop+rampDown;
+        const burn=Math.min(f.t+dt,end)-Math.max(f.t,rampUp);
         f.t += dt;
         if (burn > 0) this._burnTrapFireTile(f.col, f.row, TRAP_FIRE.dps * burn);
         if (f.t >= end) {
@@ -1990,15 +1990,12 @@ export function installGridItemRuntime() {
           }
         }
 
-        // 2. GridItemSliderTile standalone support (when _updateGridItems is invoked directly; ignores flying & ZombieWeasel @ 0x10b2048)
-        if (simStandalone && gm && gm.isSlider && Array.isArray(this.zombies)) {
-          for (let zi = 0; zi < this.zombies.length; zi++) {
-            const z = this.zombies[zi];
-            if (!z || z.hp <= 0 || z.flying || (z.slideCooldown || 0) > 0) continue;
-            if (z.row === g.row && Math.abs(z.x - cx) < 20) {
-              this._slideZombieOnSliderTile(z, g, gProps);
-            }
-          }
+        // Slider visual lifecycle uses native PAM stop frames and the
+        // native 2s active-idle deadline. The standalone test path queries
+        // the same slot70 candidates; ordinary zombie stepping owns lane shifts.
+        if (gm && gm.isSlider) {
+          if (simStandalone) for (const z of nativeSliderTargets(this,g,gProps)) this._slideZombieOnSliderTile(z,g,gProps);
+          stepSliderTileAnimation(this,g);
         }
 
         // 3. GridItemEightiesArcadeCabinet zombie spawning + post-spawn push lock

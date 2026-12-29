@@ -7,7 +7,8 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
-import { planPlantDuplicates } from "./PlantDuplication.mjs";
+import { planPlantDuplicates, launchPlantDuplicate } from "./PlantDuplication.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -42,25 +43,6 @@ function cppResolveExplodeRadiusSpec(board, p, rawProps) {
     damageRadiusProps: dr,
     tierLevel: Math.max(0, Number((p && p.tier) || 1) - 1),
   };
-}
-
-function cppConsumePendingPfLanding(board, p) {
-  if (!board || !p || !Array.isArray(board._pendingPotatoPfLandings)) return null;
-  const now = Number((board.time ?? board.animTime) || 0.0);
-  for (let i = 0; i < board._pendingPotatoPfLandings.length; i++) {
-    const rec = board._pendingPotatoPfLandings[i];
-    if (!rec) continue;
-    if (now > rec.expiresAt) {
-      board._pendingPotatoPfLandings.splice(i, 1);
-      i--;
-      continue;
-    }
-    if (rec.col === p.col && rec.row === p.row) {
-      board._pendingPotatoPfLandings.splice(i, 1);
-      return rec;
-    }
-  }
-  return null;
 }
 
 function cppCountLiveHostileZombies(board) {
@@ -129,11 +111,7 @@ function cppExecuteMineDetonation(self, board, plantIdx = -1) {
     const idx = plantIdx >= 0 ? plantIdx : (Array.isArray(b.plants) ? b.plants.indexOf(p) : -1);
     b._detonatePotatoMine(p, idx);
   } else {
-    p.hp = 0;
-    if (Array.isArray(b.plants)) {
-      const idx = b.plants.indexOf(p);
-      if (idx !== -1) b.plants.splice(idx, 1);
-    }
+    removePlantDirect(b,p,{flags:2**35});
   }
   const afterLive = cppCountLiveHostileZombies(b);
   const killCount = Math.max(0, beforeLive - afterLive);
@@ -191,18 +169,6 @@ export class PlantPotatomine extends PlantFramework {
       this.m_PFSpawnedMines = [];
     }
 
-    const pfLanding = cppConsumePendingPfLanding(b, p);
-    if (pfLanding && p) {
-      p._pfCloneLanded = true;
-      p._playedDirtRiseSfx = true;
-      if (pfLanding.sourceFramework) {
-        if (!Array.isArray(pfLanding.sourceFramework.m_PFSpawnedMines)) {
-          pfLanding.sourceFramework.m_PFSpawnedMines = [];
-        }
-        pfLanding.sourceFramework.m_PFSpawnedMines.push(p);
-      }
-    }
-
     const isOnBoard = Boolean(p && typeof p.col === "number" && p.col >= 0 && typeof p.row === "number" && p.row >= 0);
     const isInstantOrClone = Boolean((p && p._pfCloneLanded) || timeUntilArmed <= 0.0 || !isOnBoard);
 
@@ -233,9 +199,6 @@ export class PlantPotatomine extends PlantFramework {
       p.renderSortOffset = this.getRenderSortOffset();
       if (p._pfCloneLanded || p.zenBoosted) {
         this.abortPlantFoodToNormal(1);
-      }
-      if (pfLanding) {
-        this.onShadowOrNetworkDepowered(b);
       }
     }
     return this.m_explodeRadius.tierLevel;
@@ -460,8 +423,7 @@ export class PlantPotatomine extends PlantFramework {
     const chosen = [];
     for (let i = 0; i < count; i++) {
       const [dc, dr] = openCells[i];
-      chosen.push([dc, dr]);
-      this.spawnPotatoExplosionSpudow({ col: dc, row: dr, plantType }, b);
+      if(this.spawnPotatoExplosionSpudow({ col: dc, row: dr, plantType }, b)) chosen.push([dc, dr]);
     }
 
     return {
@@ -534,26 +496,9 @@ export class PlantPotatomine extends PlantFramework {
     }
     const dstCol = Number(Array.isArray(targetCell) ? targetCell[0] : targetCell.col);
     const dstRow = Number(Array.isArray(targetCell) ? targetCell[1] : targetCell.row);
-    const now = Number((b.time ?? b.animTime) || 0.0);
-    if (!Array.isArray(b._pendingPotatoPfLandings)) {
-      b._pendingPotatoPfLandings = [];
-    }
-    b._pendingPotatoPfLandings.push({
-      col: dstCol,
-      row: dstRow,
-      sourceFramework: this,
-      expiresAt: now + 1.8,
-    });
-
-    return {
-      col: dstCol,
-      row: dstRow,
-      state: 13,
-      durationSec: 1.0,
-      arcHeightBoard: 200.0,
-      airClip: "plantfood3",
-      landClip: "plantfood2",
-    };
+    const clone=launchPlantDuplicate(b,p,dstCol,dstRow,"potato");
+    if(clone) this.m_PFSpawnedMines.push(clone);
+    return clone;
   }
 
   // PlantPotatomine::vfunc_122 @ 0xe24134

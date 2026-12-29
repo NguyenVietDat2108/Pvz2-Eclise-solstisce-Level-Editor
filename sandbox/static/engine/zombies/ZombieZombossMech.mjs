@@ -23,7 +23,6 @@ const DAMAGE_FLAG_PLANTFOOD = 4096;
 const DEFEAT_PHASE_HP_RESERVE = 5000;
 const REASON_BLOCKED_BY_ZOMBOSS = 51;
 const NON_CRUSHABLE_PLANTS = new Set(["iceburg", "spikeweed", "spikerock", "springbean", "empea"]);
-const STUN_EXEMPT_PLANTS = new Set(["springbean", "spikeweed", "spikerock"]);
 
 export class ZombieZombossMech extends ZombieWithActions {
   static binaryMetadata = Object.freeze({
@@ -826,9 +825,8 @@ export class ZombieZombossMech extends ZombieWithActions {
       ? damageInfo
       : Number((damageInfo && (damageInfo.damage ?? damageInfo.amount ?? damageInfo.rawDamage)) || 0);
     const flags = (damageInfo && typeof damageInfo === "object") ? Number(damageInfo.flags || 0) : 0;
-    const srcId = String((damageInfo && damageInfo.source && (damageInfo.source.typeName || damageInfo.source.id)) || "").toLowerCase();
-    if ((flags & DAMAGE_FLAG_PLANTFOOD) !== 0 && !STUN_EXEMPT_PLANTS.has(srcId)) {
-      this.m_plantfoodDamageAccum += rawAmt;
+    if ((flags & DAMAGE_FLAG_PLANTFOOD) !== 0) {
+      this.m_plantfoodDamageAccum = Math.fround(Math.fround(this.m_plantfoodDamageAccum)+Math.fround(rawAmt));
     }
     if (rawAmt <= 0 || this.m_stageHp <= 0) {
       this.cppSetRawHp(this.cppComputeRemainingTotalHp());

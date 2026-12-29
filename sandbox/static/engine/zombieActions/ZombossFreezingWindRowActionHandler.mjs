@@ -26,46 +26,41 @@ export class ZombossFreezingWindRowActionHandler extends ZombieActionHandler {
     this.m_lastAnimEvent = "";
   }
 
-  // ZombossFreezingWindRowActionHandler::vfunc_13 @ 0xb96ea4
-  onActionAnimEvent(eventName, board, zombie, actionState) {
-    // ZombossFreezingWindRowActionHandler::vfunc_13 (0xb96ea4): checks exact "submerged" animation event
-    const evt = String(eventName || "");
-    this.m_lastAnimEvent = evt;
-    if (evt === "submerged" && actionState) {
-      actionState.submergedTriggered = true;
-    }
-    return evt === "submerged";
-  }
-
-  // ZombossFreezingWindRowActionHandler::vfunc_16 @ 0xb96c9c
-  startAction(board, zombie, actionState) {
-    // ZombossFreezingWindRowActionHandler::vfunc_16 (0xb96c9c): picks row in [0, 3] (sub_14a4318(0, 3)) and binds "onFreezeAnimationEnd"
-    this.m_zombie = zombie || this.m_zombie || null;
-    const rngVal = typeof board?.rng === "function" ? board.rng() : 0;
-    this.m_targetRow = Math.max(0, Math.min(3, Math.floor(rngVal * 4)));
-    this.m_lastAnimEvent = "onFreezeAnimationEnd";
-    if (actionState) {
-      actionState.phase = "freezing_wind_row";
-      actionState.targetRow = this.m_targetRow;
-      actionState.endCallback = "onFreezeAnimationEnd";
-    }
-    this.onActionAnimEvent("submerged", board, this.m_zombie, actionState);
+  // 0xb96ea4 -> 0xb96f18 twice: authored submerged command emits
+  // the existing frost effect on the selected row and its successor.
+  onActionAnimEvent(eventName) {
+    if(eventName!=="submerged") return false;
+    const b=this.board;
+    const pam=b._getPam("popanim","POPANIM_EFFECTS_FROSTBITE_CHILL_WIND");
+    const dur=globalThis.SolsticeAnimRig?.getClipDuration?.(pam,"animation",0,{oneShot:true});
+    if(!Number.isFinite(dur) || dur<=0) return false;
+    for(const row of [this.m_targetRow,this.m_targetRow+1])
+      b.activeFrostWinds.push({row,dir:"right",delay:0,elapsed:0,dur,applied:false});
     return true;
   }
 
-  // ZombossFreezingWindRowActionHandler::vfunc_17 @ 0xb96e98
-  updateAction(board, zombie, dt, actionState) {
-    // ZombossFreezingWindRowActionHandler::vfunc_17 (0xb96e98): no-op return in C++
-    if (actionState) actionState.lastDt = Number.isFinite(dt) ? dt : 0;
-    return undefined;
+  // 0xb96c9c: inclusive random integer 0..3, rig plays wind_(row+1).
+  startAction(board,zombie) {
+    this.board=board;this.m_zombie=zombie;this.m_done=false;
+    this.m_targetRow=Math.floor(Math.random()*4);
+    this.clip="wind_"+(this.m_targetRow+1);
+    this.playStarted=false;
+    this.updateAction(0);
+    return true;
   }
 
-  // ZombossFreezingWindRowActionHandler::vfunc_18 @ 0xb96e9c
-  endAction(board, zombie, actionState) {
-    // ZombossFreezingWindRowActionHandler::vfunc_18 (0xb96e9c): no-op return in C++
-    if (actionState) actionState.phase = "freezing_wind_end";
-    return undefined;
+  updateAction() {
+    if(this.m_done || this.playStarted) return;
+    if(!globalThis.SolsticeAnimRig?.hasClip?.(this.m_zombie.cppPam?.(),this.clip)) return;
+    if(!globalThis.SolsticeAnimRig?.hasClip?.(this.board._getPam("popanim","POPANIM_EFFECTS_FROSTBITE_CHILL_WIND"),"animation")) return;
+    this.playStarted=true;
+    this.board._w5c_startSnowiePamPlayback(this.m_zombie,this.clip,false,()=>this.cppFinish(),this);
   }
+
+  endAction() {
+    if(this.m_zombie?._snowiePamPlayback?.actionHandler===this) this.m_zombie.cppStopAnim?.();
+  }
+
 }
 
 if (typeof globalThis !== "undefined") {

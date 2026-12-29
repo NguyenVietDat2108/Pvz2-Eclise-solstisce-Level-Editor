@@ -4,7 +4,7 @@
 // Bound Solstice Entities: zombossmech_lostcity, zombossmech_lostcity2, zombossmech_lostcity_battlez, zombossmech_lostcity_rift, zombossmech_modern_lostcity
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
-import { pickNativeZombossJumpTarget, nativeZombossJumpFields, stageRetreatJumpDefinition, createNativeZombossJump, updateNativeZombossJump } from "../zombieActions/ZombossJumpMotion.mjs";
+import { pickNativeZombossJumpTarget, nativeZombossJumpFields, stageRetreatJumpDefinition, createNativeZombossJump, updateNativeZombossJump, nativeZombossLandingStunGate, startNativeZombossLandingStun, updateNativeZombossLandingStun } from "../zombieActions/ZombossJumpMotion.mjs";
 import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
 export class ZombieZombossMech_LostCity extends ZombieZombossMech {
@@ -369,6 +369,12 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
           this.m_lostCityJumpPhase="float_down";
           this.cppSetAuthoritativeClip(b,"float_down","once");
         }
+        if (p.landStarted && nativeZombossLandingStunGate(b,this)) {
+          this.m_nativeJump=null;
+          this.m_lostCityJumpPhase="";
+          startNativeZombossLandingStun(b,this);
+          return false;
+        }
         if(this.m_lostCityJumpPhase==="float_down" && p.done) {
           this.m_nativeJump=null;
           this.f32_20=this.boardZ=this.zHeightBoard=0;
@@ -390,6 +396,8 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
         this.m_cppState = 21;
         this.cppSetAuthoritativeClip(b, "idle", "loop");
       }
+    } else if (zState === 22 && Number.isFinite(this._nativeLandingStunElapsed)) {
+      updateNativeZombossLandingStun(b,this,stepDt,clipName,clipDone);
     } else if (zState === 23) {
       // State 23 ZombossStageChange update (0xb5fad4):
       // 4.0s stageChangePlaying curve with 5-step blowChunks (0.6666667s steps);

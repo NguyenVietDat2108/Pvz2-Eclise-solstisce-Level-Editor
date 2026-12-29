@@ -1,3 +1,5 @@
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
+
 /** True only for a Plant proxy whose native entity is a GridItem.
  * PlantLilyPad::vfunc_7 (0xdecfa0) creates GridItemLilyPad, synchronizes
  * its HP and removes the temporary Plant (0xded168). The simulator
@@ -20,7 +22,9 @@ export function convertPlantToGridItem(board, plant, gridType) {
   const i = board.plants.indexOf(plant);
   if (i < 0) return null;
   plant._convertedToGridItem = true;
-  board.plants.splice(i, 1);
+  // Snowie calls generic RtObject removal instead of Plant::Die. This is
+  // conversion, not a death event for the temporary Plant shell.
+  removePlantDirect(board,plant,{countLoss:false,graveyard:false});
   return typeof gridType === "string" && gridType
     ? board.spawnGridItemChecked(gridType, plant.col, plant.row)
     : null;

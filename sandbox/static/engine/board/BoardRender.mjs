@@ -9,6 +9,7 @@ import {
 import { syncMoldVisualState } from "../levelModules/ChallengeSystem.mjs";
 import { drawPortalsInRow } from "../gridItems/PortalRender.mjs";
 import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
+import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
 import { drawFlyingItems, drawLawnItems, drawRewardBag } from "../collectables/CollectableRender.mjs";
@@ -2645,22 +2646,11 @@ export function installBoardRender() {
           }
           // GridItemSliderTile states (sub_10b23ec): a slide plays active_start once, active_idle until 2 s after the
           // slide began (vfunc_29: time +0x148 + 2.0), active_end once, then idle again
-          if (meta.chainSet && meta.chainSet.has("GridItemSliderTile") && typeof g._sliderActiveAt === "number" && rigApi && gPam.clips) {
-            const sEl = Number(this.time || 0) - g._sliderActiveAt;
-            const sStartDur = rigApi.getClipDuration(gPam, "active_start", 23.0 / 30.0);
-            const sEndDur = rigApi.getClipDuration(gPam, "active_end", 52.0 / 30.0);
-            const sHoldUntil = Math.max(sStartDur, 0.65);
-            if (sEl >= 0 && sEl < sStartDur) {
-              gClip = "active_start";
-              gTime = sEl;
-              gBlend = { _isOneShotSplat: true, _noRigBlend: true };
-            } else if (sEl >= sStartDur && sEl < sHoldUntil) {
-              gClip = "active_idle";
-              gTime = sEl - sStartDur;
-            } else if (sEl >= sHoldUntil && sEl < sHoldUntil + sEndDur) {
-              gClip = "active_end";
-              gTime = sEl - sHoldUntil;
-              gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+          if (meta.chainSet && meta.chainSet.has("GridItemSliderTile")) {
+            const pose=sliderTilePose(g,Number(this.time||0),gPam);
+            if(pose){
+              gClip=pose.clip;gTime=pose.time;
+              if(pose.oneShot)gBlend={_isOneShotSplat:true,_noRigBlend:true};
             }
           }
           const gRawOd = (g.obb && g.obb.props && g.obb.props.objdata) || {};

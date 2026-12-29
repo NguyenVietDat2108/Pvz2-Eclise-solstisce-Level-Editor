@@ -24,7 +24,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
   const sunCap = Number(sim.maxSunCurrency || (sim.catalog && sim.catalog.solsticeRules && sim.catalog.solsticeRules.maxSunCurrency) || 9900);
   if (sim.sun > sunCap) sim.sun = sunCap;
 
-  if (sim.skySunEnabled || sunBombMode) {
+  if ((sim.skySunEnabled || sunBombMode) && !sim._snowieSundropperDisabled) {
     sim.skySunTimer -= dt;
     if (sim.skySunTimer <= 0) {
       sim.skySunDropCount = (sim.skySunDropCount || 0) + 1;
@@ -34,7 +34,18 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
       sim.skySunTimer = sim.skySunInterval;
       const x = LAWN_X + (0.7 + Math.random() * 7.6) * CELL_W;
       const targetY = LAWN_Y + (0.6 + Math.random() * 3.8) * CELL_H;
-      sim._spawnSunOrb(x, LAWN_Y - 36, caches.collectables.defaultSunVal, targetY, sunBombMode, { produced: false });
+      // Snowie set_sky_collectable writes Board+0x3c0. Resolve that exact
+      // CollectableType rather than search already-fallen suns or spawn a
+      // normal sun of the same value with different PAM/lifetime.
+      const type = sim.skyCollectableType ?? "sun";
+      const id = sunBombMode && type === "sun" ? "sun_bomb" : type;
+      const spec = sim._h2_ensureCollectableIndex?.().byId?.get(String(id).toLowerCase());
+      if (spec?.objclass === "CollectableSunType" || spec?.objclass === "CollectableSunBombType") {
+        sim._spawnSunOrb(x, LAWN_Y-36, spec.sunValue, targetY, spec.objclass==="CollectableSunBombType",{produced:false,collectableSpec:spec});
+      } else if(type==="sun"&&!spec) {
+        // The ordinary native default remains available to bare headless fixtures.
+        sim._spawnSunOrb(x, LAWN_Y-36,caches.collectables.defaultSunVal,targetY,sunBombMode,{produced:false});
+      }
     }
   }
 

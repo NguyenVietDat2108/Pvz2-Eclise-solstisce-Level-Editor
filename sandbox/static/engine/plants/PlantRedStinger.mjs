@@ -7,6 +7,15 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
+// Verified actual 30 FPS PAMs: a callback fires once per command; the
+// RedStinger attack2 contains two distinct commands, not a synthetic burst.
+export function redStingerAttackFallbackEvents(plant,clip) {
+  const id=String(plant?.id||"").toLowerCase();
+  if(/^(?:custom_)?draftodil$/.test(id)&&clip==="attack2")return ["use_action","use_attack"].map(cmd=>({cmd,timeSec:22/30}));
+  if(!/^(?:custom_)?redstinger$/.test(id))return [];
+  return (clip==="attack1"?[11]:clip==="attack2"?[26,35]:[]).map(f=>({cmd:"use_attack",timeSec:f/30}));
+}
+
 function cppClampNumber(val, lo, hi) {
   return val < lo ? lo : (val > hi ? hi : val);
 }
@@ -281,15 +290,15 @@ export class PlantRedStinger extends PlantFramework {
       if (stRs.isLaserMode !== false) {
         if (!stRs.beamStarted && stRs.elapsed >= stRs.fireLaserAt) {
           stRs.beamStarted = true;
-          stRs.pulseAcc = 0;
           this.onPlantAnimEvent(b, "fire_laser", rProf);
-          this.onPlantAnimEvent(b, "use_special", rProf);
-        } else if (stRs.beamStarted && stRs.elapsed < beamEndT) {
-          stRs.pulseAcc += dt;
-          while (stRs.pulseAcc >= stRs.loopClipDur) {
-            stRs.pulseAcc -= stRs.loopClipDur;
-            this.onPlantAnimEvent(b, "use_special", rProf);
-          }
+        }
+        // Original PAM fire_laser at frame 50 creates the beam and
+        // condition; only loop label use_special (offset0, absolute68)
+        // deals damage. Catch up all actually crossed loop commands.
+        if(!Number.isFinite(stRs.nextPulseAt))stRs.nextPulseAt=stRs.startDur+(stRs.loopPulseOffset||0);
+        while(stRs.beamStarted&&stRs.nextPulseAt<=stRs.elapsed&&stRs.nextPulseAt<beamEndT) {
+          this.onPlantAnimEvent(b,"use_special",rProf);
+          stRs.nextPulseAt+=stRs.loopClipDur;
         }
       }
       if (stRs.elapsed < stRs.startDur) {
@@ -396,17 +405,6 @@ export class PlantRedStinger extends PlantFramework {
         }
       }
 
-      const leftMaxCol = (rProf && Array.isArray(rProf.locationData) && rProf.locationData[0] && rProf.locationData[0].RightmostColumn !== undefined)
-        ? Number(rProf.locationData[0].RightmostColumn)
-        : 2;
-      let shotCnt = 1;
-      if (Number(rSpec.speed || 0) > 0 && !p._activeActionEvt) {
-        if (leftMaxCol === 1) {
-          shotCnt = this.m_locState === 1 ? 2 : 1;
-        } else if (pActs[0] && pActs[1] && pActs[0]._projAlias === pActs[1]._projAlias) {
-          shotCnt = this.m_locState === 0 ? 2 : 1;
-        }
-      }
 
       const zDmg = Number(zAct.Damage ?? rSpec.baseDamage ?? p.dmg ?? 30);
       const zShotSpec = Object.assign({}, rSpec, { baseDamage: zDmg });
@@ -421,21 +419,6 @@ export class PlantRedStinger extends PlantFramework {
       const pr0 = b._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, rVineMult, zShotSpec);
       if (Array.isArray(b.projectiles)) {
         b.projectiles.push(pr0);
-      }
-      if (shotCnt > 1) {
-        if (!Array.isArray(p.pendingBurstQueue)) {
-          p.pendingBurstQueue = [];
-        }
-        p.pendingBurstQueue.push({
-          delay: 9.0 / 30.0,
-          dx: clampedX - m.footX,
-          dy: rSpawnY - m.footY,
-          row: p.row,
-          vx: rVx,
-          vy: 0,
-          dmgMult: rVineMult,
-          customSpec: zShotSpec,
-        });
       }
       return 1;
     }

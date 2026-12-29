@@ -7,7 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
-import { planPlantDuplicates } from "./PlantDuplication.mjs";
+import { planPlantDuplicates, launchPlantDuplicate } from "./PlantDuplication.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -24,25 +24,6 @@ function cppResolveChilibeanProps(board, p, tierProps = null) {
     return p.profile.rawProps;
   }
   return {};
-}
-
-function cppConsumePendingChiliPfLanding(board, p) {
-  if (!board || !p || !Array.isArray(board._pendingChiliPfLandings)) return null;
-  const now = Number((board.time ?? board.animTime) || 0.0);
-  for (let i = 0; i < board._pendingChiliPfLandings.length; i++) {
-    const rec = board._pendingChiliPfLandings[i];
-    if (!rec) continue;
-    if (now > rec.expiresAt) {
-      board._pendingChiliPfLandings.splice(i, 1);
-      i--;
-      continue;
-    }
-    if (rec.col === p.col && rec.row === p.row) {
-      board._pendingChiliPfLandings.splice(i, 1);
-      return rec;
-    }
-  }
-  return null;
 }
 
 function cppCanZombieGetChiliFlatulence(attackerZombie, board = null) {
@@ -131,18 +112,6 @@ export class PlantChilibean extends PlantFramework {
       p._chiliExcludedFromPlantLoss = excludedFromLoss;
     }
 
-    const pfLanding = cppConsumePendingChiliPfLanding(b, p);
-    if (pfLanding && p) {
-      p._pfCloneLanded = true;
-      if (pfLanding.sourceFramework) {
-        if (!Array.isArray(pfLanding.sourceFramework.m_PFSpawnedBeans)) {
-          pfLanding.sourceFramework.m_PFSpawnedBeans = [];
-        }
-        pfLanding.sourceFramework.m_PFSpawnedBeans.push(p);
-      }
-      this.abortPlantFoodToNormal(1);
-      this.onShadowOrNetworkDepowered(b);
-    }
     return;
   }
 
@@ -167,8 +136,8 @@ export class PlantChilibean extends PlantFramework {
     const pam = (b && p && typeof b._getPam === "function") ? b._getPam("plant", p.id) : null;
     const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
     const oneDur = (rigApi && pam && pam.clips && pam.clips.plantfood && typeof rigApi.getClipDuration === "function")
-      ? rigApi.getClipDuration(pam, "plantfood", 89.0 / 30.0)
-      : (89.0 / 30.0);
+      ? rigApi.getClipDuration(pam, "plantfood", 88.0 / 30.0,{oneShot:true})
+      : (88.0 / 30.0);
     const totalDur = playCount * oneDur;
     const evtTime = (rigApi && pam && typeof rigApi.getClipEventTime === "function")
       ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 59.0 / 30.0)
@@ -255,8 +224,7 @@ export class PlantChilibean extends PlantFramework {
     const chosen = [];
     for (let i = 0; i < count; i++) {
       const [dc, dr] = openCells[i];
-      chosen.push([dc, dr]);
-      this.spawnChiliStunGasEffect({ col: dc, row: dr, plantType }, b);
+      if(this.spawnChiliStunGasEffect({ col: dc, row: dr, plantType }, b)) chosen.push([dc, dr]);
     }
 
     return {
@@ -287,8 +255,8 @@ export class PlantChilibean extends PlantFramework {
       const pam = (b && typeof b._getPam === "function") ? b._getPam("plant", p.id) : null;
       const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
       const landDur = (rigApi && pam && pam.clips && pam.clips.plantfood4 && typeof rigApi.getClipDuration === "function")
-        ? rigApi.getClipDuration(pam, "plantfood4", 30.0 / 30.0)
-        : (30.0 / 30.0);
+        ? rigApi.getClipDuration(pam, "plantfood4", 29.0 / 30.0,{oneShot:true})
+        : (29.0 / 30.0);
       p.spawnAnimTimer = 0;
       p._ccSkipBlendOnce = true;
       p._spawnCustomClip = {
@@ -320,24 +288,9 @@ export class PlantChilibean extends PlantFramework {
     }
     const dstCol = Number(Array.isArray(targetCell) ? targetCell[0] : targetCell.col);
     const dstRow = Number(Array.isArray(targetCell) ? targetCell[1] : targetCell.row);
-    const now = Number((b.time ?? b.animTime) || 0.0);
-    if (!Array.isArray(b._pendingChiliPfLandings)) {
-      b._pendingChiliPfLandings = [];
-    }
-    b._pendingChiliPfLandings.push({
-      col: dstCol,
-      row: dstRow,
-      sourceFramework: this,
-      expiresAt: now + 1.8,
-    });
-    return {
-      col: dstCol,
-      row: dstRow,
-      durationSec: 1.0,
-      arcHeightBoard: 200.0,
-      airClip: "plantfood3",
-      landClip: "plantfood4",
-    };
+    const clone=launchPlantDuplicate(b,p,dstCol,dstRow,"chili");
+    if(clone) this.m_PFSpawnedBeans.push(clone);
+    return clone;
   }
 
   // PlantChilibean::vfunc_122 @ 0xe0349c

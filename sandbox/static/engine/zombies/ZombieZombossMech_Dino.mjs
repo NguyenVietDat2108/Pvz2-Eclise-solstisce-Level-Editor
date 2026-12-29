@@ -77,12 +77,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     if (eventName.length === 10 && eventName === "hit_ground") {
       this.m_hitGroundShakeCount = Number(this.m_hitGroundShakeCount || 0) + 1;
       this.m_lastHitGroundFrame = Number(arg3 || 0);
-      const board = this.m_board || null;
-      if (board) {
-        board.shakeTimer = Math.max(Number(board.shakeTimer || 0), 0.2);
-        board.shakeAmpX = 5;
-        board.shakeAmpY = -5;
-      }
+      this.m_board?._shakeBoard?.(5, -5, 0.2);
       return 1;
     }
     return 0;
@@ -285,9 +280,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
           }
         }
 
-        board.shakeTimer = Math.max(Number(board.shakeTimer || 0), 0.25);
-        board.shakeAmpX = 3;
-        board.shakeAmpY = -4;
+        board._shakeBoard?.(3, -4, 0.25); // the call at 0xb13ac0
       }
     }
 

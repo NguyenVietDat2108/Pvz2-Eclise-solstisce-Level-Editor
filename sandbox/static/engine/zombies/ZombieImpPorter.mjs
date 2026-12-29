@@ -6,6 +6,9 @@
  */
 import { Zombie } from "./Zombie.mjs";
 import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
+import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 
 // sub_ba4d0c (0xba4d0c): StateMachineTableBuilder state 16 ("ZS_IP_SpawnTent")
 const ZS_IP_SPAWN_TENT = 16;
@@ -96,22 +99,9 @@ export class ZombieImpPorter extends Zombie {
         }
         return null;
       }
-      // sub_1337020 (0x1337020) -> sub_127b810 (0x127b810) / sub_12796dc (0x12796dc) + sub_80cf74 (0x80cf74)
-      if (Array.isArray(board.plants)) {
-        for (let pi = board.plants.length - 1; pi >= 0; pi--) {
-          const p = board.plants[pi];
-          if (!p || p.col !== plan.col || p.row !== plan.row || !(p.hp > 0)) continue;
-          if (typeof board._pushOrCrushPlantForGridObstacle === "function") {
-            board._pushOrCrushPlantForGridObstacle(p, plan.col, plan.row);
-          } else if (typeof board._killPlant === "function") {
-            board._killPlant(p);
-          } else {
-            p.hp = 0;
-            p.isDead = true;
-            board.plants.splice(pi, 1);
-          }
-        }
-      }
+      // sub_1337020 (0x1337020) -> sub_127b810 (0x127b810) / sub_12796dc (0x12796dc) + sub_80cf74 (0x80cf74):
+      // the plant stack is crushed like a Gargantuar smash does (PlantFramework vfunc_81)
+      smashPlantStack(board, plan.col, plan.row, (p) => squishPlant(board, p, this, 999999));
       this.cppDestroyLilyPadAtCell(board, plan.col, plan.row);
       return this.cppSpawnGridItemById(board, "backpack", plan.col, plan.row);
     }
@@ -344,15 +334,7 @@ export class ZombieImpPorter extends Zombie {
       for (let pi = board.plants.length - 1; pi >= 0; pi--) {
         const p = board.plants[pi];
         if (!p || p.col !== col || p.row !== row || !(p.hp > 0)) continue;
-        if (typeof board._killPlant === "function") {
-          board._killPlant(p);
-        } else if (typeof board._removePlant === "function") {
-          board._removePlant(p);
-        } else {
-          p.hp = 0;
-          p.isDead = true;
-          board.plants.splice(pi, 1);
-        }
+        removePlantDirect(board, p, { flags: 1 }); // sub_1336b30 passes 1 to Plant::Die (sub_1273244)
       }
     }
     this.cppDestroyLilyPadAtCell(board, col, row);

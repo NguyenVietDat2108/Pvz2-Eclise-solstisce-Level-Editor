@@ -151,11 +151,17 @@ export function spawnPartDropGuaranteed(sim, z, kind, dirOverride = 0, opts = nu
 export function stepSplats(sim, dt) {
   if ((sim.boardShakeTimer || 0) > 0) {
     sim.boardShakeTimer = Math.max(0, sim.boardShakeTimer - dt);
+    if (sim.boardShakeTimer === 0) sim.boardShakeMag = 0; // the next shake picks its own amplitude
   }
   const rigApi = globalThis.SolsticeAnimRig;
   for (let i = sim.splats.length - 1; i >= 0; i--) {
     const sp = sim.splats[i];
     if (!sp) continue;
+    if (sp.follow) { // an attached effect (sub_ac4898) keeps its offset from the entity
+      const at = sim._entityFootScreen(sp.follow.entity);
+      sp.x = at.x + sp.follow.dx;
+      sp.y = at.y + sp.follow.dy;
+    }
     if (sp.pam) {
       const loadedPam = sim._getPam("popanim", sp.pam);
       if (loadedPam && !sp._durSyncedFromPam) {

@@ -97,12 +97,12 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
     const board = this.m_board || null;
 
     if (eventName === "intro_roar" || eventName === "hit_ground" || eventName === "intro_flyover") {
-      // sub_abb580 (0xabb580): AnimationController::ShakeBoard (duration 0.2s, amplitude 2.0).
+      // 0xb06424..0xb06580: each event calls ShakeBoard (sub_abb580) with its own x, y, duration
       this.m_introShakeCount = Number(this.m_introShakeCount || 0) + 1;
       this.m_lastShakeFrame = frameIndex;
-      if (board) {
-        board.shakeTimer = Math.max(Number(board.shakeTimer || 0), 0.2);
-      }
+      if (eventName === "intro_roar") board?._shakeBoard?.(6, 3, 0.5);
+      else if (eventName === "hit_ground") board?._shakeBoard?.(5, -5, 0.2);
+      else board?._shakeBoard?.(10, -5, 2.0);
       return 1;
     }
 

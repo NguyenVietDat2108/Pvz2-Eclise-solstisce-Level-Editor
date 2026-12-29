@@ -252,11 +252,11 @@ export class PlantBrambleBush extends PlantFramework {
   stopPlantLoopingAudio(board = null) {
     cppEnsureBrambleFields(this);
     this.releaseTrappedPlantTargets(board);
-    const endAttackSfx = "Play_Plant_Bramblebush_Attack_End";
-    const endPfSfx = "Play_Plant_Bramblebush_Plantfood_End";
-    if (board && typeof board._stopSfx === "function") {
-      board._stopSfx(endAttackSfx);
-      board._stopSfx(endPfSfx);
+    // 0x100ecec posts both events (sub_a38a14): each plays its tail and stops the attack loop
+    if (board && typeof board._playSfx === "function") {
+      const col = Number(cppGetPlant(this)?.col || 0);
+      board._playSfx("Play_Plant_Bramblebush_Attack_End", col);
+      board._playSfx("Play_Plant_Bramblebush_Plantfood_End", col);
     }
     return true;
   }
@@ -551,6 +551,7 @@ export class PlantBrambleBush extends PlantFramework {
       if (!z) continue;
       z._brambleTrappedBy = null;
       z._brambleJitterZ = 0;
+      board?._removeZombieConditionEnum?.(z, 68); // sub_100f35c: sub_c420d0(zombie, 68)
       if (z.hp > 0) {
         z.x += 24.0 * vp.bpx;
       }

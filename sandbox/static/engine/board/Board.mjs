@@ -502,6 +502,47 @@ export function installBoard() {
       return LAWN_X + ((Number(bx || 0) - 200.0) / 64.0) * CELL_W;
     }
 
+    // sub_abb580 (0xabb580): ShakeBoard(m_xAmount, m_yAmount, duration), duration <= 0 -> 0.12 s. The renderer draws
+    // one amplitude, the larger of the two board-unit amounts, not the engine's per-axis curve.
+    _shakeBoard(ampX, ampY, duration = 0) {
+      const mag = Math.max(Math.abs(ampX), Math.abs(ampY)) * (CELL_H / 76.0);
+      this.boardShakeMag = (this.boardShakeTimer || 0) > 0 ? Math.max(this.boardShakeMag || 4.5, mag) : mag;
+      this.boardShakeTimer = Math.max(this.boardShakeTimer || 0, duration > 0 ? duration : 0.12);
+    }
+
+    // Screen point of an entity's m_position on its lane. A plant or grid item sits at (232 + col * 64,
+    // 222 + row * 76); a zombie keeps its own continuous x.
+    _entityFootScreen(e) {
+      const row = Number(e.visualRow ?? e.row ?? 0);
+      return {
+        x: typeof e.x === "number" ? e.x : LAWN_X + (Number(e.col || 0) + 0.5) * CELL_W,
+        y: LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H - Number(e.zHeightBoard || 0) * (CELL_H / 76.0),
+      };
+    }
+
+    // Effect_PopAnim at an entity's m_position plus a board-unit offset, drawn at (x, y - z) (sub_ac46dc). Its anchorUV
+    // is (0, 0) unless the caller centres it (sub_12325f8, 0.5 0.5): the default is set from rodata 0x1c2a010 by
+    // sub_1231ed0, so the stage's top-left is on the point. follow: sub_ac4898 attaches the effect to the entity and the
+    // offset then moves with it.
+    _spawnEffectPam(pam, clip, entity, offX = 0, offY = 0, { centered = false, follow = false } = {}) {
+      this._getPam("popanim", pam);
+      const at = this._entityFootScreen(entity);
+      const dx = offX * (CELL_W / 64.0);
+      const dy = offY * (CELL_H / 76.0);
+      const sp = {
+        pam, clip, x: at.x + dx, y: at.y + dy, scale: (CELL_H / 152.0) / PAM_SCALE,
+        elapsed: 0, dur: 0.1, waitAtlasReady: true, // the duration grows to the clip's own once the PAM is in
+      };
+      if (!centered) {
+        sp.pamAnchor = [0, 0];
+        sp.pamAnchorInPamUnits = true;
+      }
+      // hidden from JSON dumps: the entity links back to the board
+      if (follow) Object.defineProperty(sp, "follow", { value: { entity, dx, dy }, writable: true, configurable: true });
+      this.splats.push(sp);
+      return sp;
+    }
+
     // libSnowie sub_80548 (0x80548), sub_807e8 (0x807e8), sub_af864 (0xaf864), sub_98020 (0x98020), sub_9be9c (0x9be9c):
     // Switches live between default 1.20x camera and Solstice UseLawnZoom 1.15x camera while reprojecting all active entities
     // across 600p Board Space with zero visual jump or hitbox drift.

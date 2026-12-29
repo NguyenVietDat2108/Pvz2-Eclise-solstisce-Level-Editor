@@ -154,16 +154,10 @@ export class ZombieZCorpConsultant extends Zombie {
       acted = true;
     }
 
-    if (acted && b) {
-      // sub_beb2f8 (0xbeb2f8): spawns "POPANIM_EFFECTS_ZOMBIE_CORPORATE_CONSULTANT_EFFECT" clip "animation" at offset (-100, -240)
-      if (typeof b._getPam === "function") {
-        b._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_CORPORATE_CONSULTANT_EFFECT");
-      }
-      const fxX = (typeof this.x === "number" ? this.x : 0) - 100.0;
-      const fxY = (typeof this.y === "number" ? this.y : 160 + curRow * 76 + 62) - 240.0;
-      if (typeof b._spawnPopAnimEffect === "function") {
-        b._spawnPopAnimEffect("POPANIM_EFFECTS_ZOMBIE_CORPORATE_CONSULTANT_EFFECT", fxX, fxY, { clip: "animation" });
-      }
+    if (acted) {
+      // sub_beb2f8 (0xbeb2f8): attaches "POPANIM_EFFECTS_ZOMBIE_CORPORATE_CONSULTANT_EFFECT" clip "animation" to the
+      // zombie at offset (-100, -240), top-left anchored (sub_ac4898)
+      b?._spawnEffectPam?.("POPANIM_EFFECTS_ZOMBIE_CORPORATE_CONSULTANT_EFFECT", "animation", this, -100, -240, { follow: true });
     }
 
     const period = Number(props.TimeBetweenDirectionChanges ?? 5.0); // ZOMBIEPROPERTIES.json ZombieZCorpConsultantDefault TimeBetweenDirectionChanges = 5

@@ -1292,6 +1292,8 @@ export class Zombie extends BoardEntity {
   // (+0x77) drops it at once, NormalDeathWhenMowed (+0x78) dies normally, anything else enters state 7. LIGHTNING
   // (bit 6) when supportsElectrocuteDeath (vfunc_191) accepts it enters state 5, ASH_DEATH (bit 11) when
   // supportsAshDeath (vfunc_192) accepts it state 6, bit 40 state 14, every other hit state 4 (sub_c3d428 @ 0xc3d428).
+  // libSnowie carries a copy that also reads ExtraProps CanBeAshed / CanBeShocked (sub_9b8c0), but nothing in the
+  // library refers to it and the hook table leaves 0xc485ac alone, so those two fields have no effect in the game.
   executeDeath(damageInfo = null) {
     const info = damageInfo || null;
     const bus = this.m_board?.eventBus;

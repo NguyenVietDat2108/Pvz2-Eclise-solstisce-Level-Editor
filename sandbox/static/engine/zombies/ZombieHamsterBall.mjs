@@ -642,6 +642,17 @@ export class ZombieHamsterBall extends Zombie {
     this._hbEnteredRoll = true;
   }
 
+  // ZombieHamsterBall::vfunc_208 @ 0xb6d468: m_position.x -= rollSpeed * condition speed multiplier (tracker +0x38), in
+  // board units (64 per cell), once per LawnApp update (0x955db0). It reads neither the frame time nor a ground track,
+  // so on a device the speed follows the frame rate; the sandbox takes 60 updates per second.
+  // The caller's time step carries the condition multiplier.
+  // UNVERIFIED: the frame rate of the user's device (TimeMgr 0x111af38 measures it, no constant sets it).
+  cppRollPixelsPerSecond(board, rollSpeed) {
+    const cellW = Number((board && board.CELL_W) || 98.304);
+    const dirSign = (this.walkingRight || this.hypnotized) ? 1.0 : -1.0;
+    return dirSign * rollSpeed * 60 * (cellW / 64);
+  }
+
   // ZombieHamsterBall::vfunc_208 @ 0xb6d468
   updateStateBarrelRoll(board = null, dt = 0, zPropsOverride = null) {
     const b = board || this.m_board;
@@ -681,12 +692,7 @@ export class ZombieHamsterBall extends Zombie {
     const cppOn = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
     if (cppOn && rollSpeed > 0) {
       const stepDt = dt > 0 ? dt : (this._hbLastStepDt > 0 ? this._hbLastStepDt : 1 / 60);
-      const cellW = Number((b && b.CELL_W) || 98.304);
-      const dirSign = (this.walkingRight || this.hypnotized) ? 1.0 : -1.0;
-      // ZombieHamsterBall::vfunc_208 (0xb6d468): m_position.x -= rollSpeed * condition speed multiplier (tracker +0x38) per
-      // update; no ground track is read. The step is taken as cells per second, like the old runtime does.
-      // UNVERIFIED: the update rate of the board in the engine (60 Hz would give 0.94 of this speed).
-      this.x = Number(this.x || 0) + dirSign * rollSpeed * cellW * stepDt;
+      this.x = Number(this.x || 0) + this.cppRollPixelsPerSecond(b, rollSpeed) * stepDt;
     }
     return rollSpeed;
   }

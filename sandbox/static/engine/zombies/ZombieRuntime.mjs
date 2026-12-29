@@ -669,17 +669,6 @@ export function installZombieRuntime() {
             return origActions.call(this, z, dt, spdFactor, ...rest);
           };
         }
-        if (typeof bp._h4_spawnProjectileImpactSplat === "function") {
-          const origSplat = bp._h4_spawnProjectileImpactSplat;
-          bp._h4_spawnProjectileImpactSplat = function (pr, ix, iy, hitEntity, ...rest) {
-            const out = origSplat.call(this, pr, ix, iy, hitEntity, ...rest);
-            const owner = pr && pr._lostCityZombossOwner;
-            if (owner && isLostCityMech(owner) && typeof owner.onZombossPhaseTransitionStart === "function") {
-              owner.onZombossPhaseTransitionStart({ col: pr.targetCol, row: pr.targetRow, x: ix, y: iy }, this);
-            }
-            return out;
-          };
-        }
         if (typeof bp._h4_stepZombies === "function") {
           const origStepZombies = bp._h4_stepZombies;
           bp._h4_stepZombies = function (dt, ...rest) {
@@ -5116,12 +5105,23 @@ export function installZombieRuntime() {
           z.onRemovedFromBoardForGameObject(this);
         }
         z._empDeactivated = false;
-        const ep = z.extraProps || null;
-        const canBeShocked = !(ep && (ep.CanBeShocked === false || ep.canBeShocked === false));
-        const canBeAshed = !(ep && (ep.CanBeAshed === false || ep.canBeAshed === false));
-        if (isZapFlag && canBeShocked) {
+        // ExtraProps CanBeShocked / CanBeAshed (only the pharaoh sets them) are read by libSnowie sub_9b8c0 alone, which
+        // nothing calls: Zombie::vfunc_74 (0xc485ac) gives the pharaoh the electrocute and ash deaths like any other
+        // ZombiePirateCannon::vfunc_74 (0xbc89b4) and ZombieRomanBallista::vfunc_74 (0xbe7594) enter state 4 whatever the
+        // damage flags say: neither class has an ash or an electrocute death
+        // ZombieLostCityLostPilot::vfunc_191 (0xbadd64) / vfunc_192 (0xbadd84) refuse both while it hangs from the parachute
+        const pilotHangs = z.classChain?.includes("ZombieLostCityLostPilot")
+          && Boolean(z._isHanging || (z.parachutePhase && !z._parachuteLanded));
+        const onlyDies = Boolean(pilotHangs || z.classChain?.includes("ZombiePirateCannon") || z.classChain?.includes("ZombieRomanBallista"));
+        // sub_c450bc (mask 0x30000002842): a lightning (bit 6) or ash (bit 11) blow never starts ZS_BleedingOut, whichever
+        // death state the zombie then takes
+        z._fatalBlowSkipsBleed = Boolean(isZapFlag || isAshFlag);
+        if (onlyDies) {
+          z.zapDeath = false;
+          z.ashDeath = false;
+        } else if (isZapFlag) {
           z.zapDeath = true;
-        } else if (isAshFlag && canBeAshed && !isFatalFlag && !isNoBleedFlag) {
+        } else if (isAshFlag && !isFatalFlag && !isNoBleedFlag) {
           z.ashDeath = true;
         }
         if (!z._playedDeathSfx && typeof this._playSfx === "function") {
@@ -5136,6 +5136,14 @@ export function installZombieRuntime() {
               : (z.ashDeath ? z.soundOnAsh : z.soundOnDeath);
             // C++ core (?engine=cpp): the ported enter handler already played the electrocute / ash sound (_cppDeathSfx)
             if (deathSfx && !z._cppDeathSfx) this._playSfx(deathSfx, zPanCol);
+          }
+          // ZombieStiltWalker::vfunc_115 (0xbfc8c4): stilts broken by the killing blow still start
+          // STILT_ZOMBIE_FALL_STAGE1, and starting a clip runs its first-frame commands (0x15452b0). That frame carries
+          // this sound (PAM ZOMBIE_CARNIE_STILT_WALKER). The old runtime never draws the clip of a dead zombie; the
+          // C++ core starts it itself.
+          if (z.isStiltwalker && z.smashClip === "stilt_zombie_fall_stage1" && !(z.smashElapsed > 0)
+            && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn)) {
+            this._playSfx("Play_Zomb_Carnival_StiltWalker_Die", zPanCol);
           }
           if (z.isPiano && !z.isUnderDancerPiano) {
             this._playSfx("Stop_MainTheme", zPanCol);
@@ -5821,7 +5829,9 @@ export function installZombieRuntime() {
       // ZombieCarnieDove::vfunc_185 (0xbf8db8 -> vfunc_222 @ 0xbf8dc8) & ZombiePirateParrot::vfunc_12 (0xbcd5a0)
       if (z.isDove) {
         if (typeof z.onDeathCleanup === "function") z.onDeathCleanup(this);
-        if (typeof this._playSfx === "function") this._playSfx("Stop_Parrot_WingFlap");
+        // once: ZombiePirateParrot::vfunc_12 of the C++ core plays it too, before or after this
+        if (typeof this._playSfx === "function" && !z._stoppedWingFlapSfx) this._playSfx("Stop_Parrot_WingFlap");
+        z._stoppedWingFlapSfx = true;
       }
       for (const sp of this.plants) {
         if (sp.sheepedBy === z) {

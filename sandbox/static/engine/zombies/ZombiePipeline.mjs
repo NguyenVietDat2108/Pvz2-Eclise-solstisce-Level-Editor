@@ -821,10 +821,8 @@ export function stepZombies(sim, dt, ch, caches) {
       if ((z.isCannon || hasExact(zChain, "ZombiePirateCannon")) && !z._cannonDeathHandled && typeof z.executeDeath === "function") {
         z.executeDeath(z._lastDamagerPlant || null, sim); // ZombiePirateCannon::vfunc_74 (0xbc89b4) -> vfunc_197 (0xbc73f8)
       }
-      const canBeAshed = !(zExtraProps && (zExtraProps.canBeAshed === false || zExtraProps.CanBeAshed === false));
-      const canBeShocked = !(zExtraProps && (zExtraProps.canBeShocked === false || zExtraProps.CanBeShocked === false));
-      const isZapDeath = Boolean(z.zapDeath && canBeShocked);
-      const isAshDeath = Boolean(z.ashDeath && canBeAshed && !z._instantFatalKill && !z._noBleedOnDeath);
+      const isZapDeath = Boolean(z.zapDeath);
+      const isAshDeath = Boolean(z.ashDeath && !z._instantFatalKill && !z._noBleedOnDeath);
 
       // Sec. 1.5 & Sec. 1.6: instantly_fatal & no_bleed_on_death
       if (z._noBleedOnDeath && !z._instantFatalKill && !z._chompedKill && !z._vaporizeImmediate) {
@@ -857,6 +855,7 @@ export function stepZombies(sim, dt, ch, caches) {
       const isStiltsUp = (z.isStiltwalker || hasExact(zChain, "ZombieStiltWalker")) && !z.stiltsLost;
       const isBalloonFly = (z.isBalloon || hasExact(zChain, "ZombieBalloon")) && !z.balloonPopped;
       const isGargZ = Boolean(z.isGarg || hasExact(zChain, "ZombieGargantuar"));
+      // libSnowie sub_9b2cc / sub_9b5bc: an empty AshAnim / ShockAnim keeps the effect of the zombie's class
       const customAshPam = zExtraProps && (zExtraProps.ashAnim || zExtraProps.AshAnim);
       const customShockPam = zExtraProps && (zExtraProps.shockAnim || zExtraProps.ShockAnim);
       // Zombie::vfunc_190 / vfunc_189 of the zombie's engine class (ZOMBIE_DEATH_FX_BY_CLASS)
@@ -868,12 +867,13 @@ export function stepZombies(sim, dt, ch, caches) {
       // Zombie::vfunc_189 @ 0xbbcb88 (getShockEffectPam) & Zombie::vfunc_190 @ 0xbbcc78 (getAshEffectPam)
       const vtableAshPam = typeof z.getAshEffectPam === "function" ? z.getAshEffectPam(sim) : "POPANIM_EFFECTS_ZOMBIE_ASH";
       const vtableShockPam = typeof z.getShockEffectPam === "function" ? z.getShockEffectPam(sim) : "POPANIM_EFFECTS_ZOMBIE_SHOCK";
-      const ashPam = customAshPam != null ? customAshPam : (fxForceGroundDefault ? "POPANIM_EFFECTS_ZOMBIE_ASH" : (fxPair ? fxPair[1] : vtableAshPam));
-      const fxShockPam = customShockPam != null ? customShockPam : (fxForceGroundDefault ? "POPANIM_EFFECTS_ZOMBIE_SHOCK" : (fxPair ? fxPair[0] : vtableShockPam));
+      const ashPam = customAshPam ? customAshPam : (fxForceGroundDefault ? "POPANIM_EFFECTS_ZOMBIE_ASH" : (fxPair ? fxPair[1] : vtableAshPam));
+      const fxShockPam = customShockPam ? customShockPam : (fxForceGroundDefault ? "POPANIM_EFFECTS_ZOMBIE_SHOCK" : (fxPair ? fxPair[0] : vtableShockPam));
 
       const artCenter = zProps.ArtCenter || { x: 90, y: 125 };
       const burnOff = zProps.ArtCenterBurnEffectOffset || { x: 0, y: 0 };
-      const hideAshOffscreen = (
+      // ZombiePirateParrot::vfunc_172 (0xbcee74) / vfunc_173 (0xbcef20), the dove's too: feathers only, no shock or ash effect
+      const hideAshOffscreen = hasExact(zChain, "ZombiePirateParrot") || (
         Math.abs(Number(artCenter.x || 0)) > 2000 ||
         Math.abs(Number(artCenter.y || 0)) > 2000 ||
         Math.abs(Number(burnOff.x || 0)) > 900 ||
@@ -1063,8 +1063,18 @@ export function stepZombies(sim, dt, ch, caches) {
       // Normal death: ZS_BleedingOut (state 3) until Zombie::vfunc_77 (0xc4ced8) reads 1.5 s of state time, scaled by the
       // condition speed (its update vfunc_130 0xc51930 then dies) -> ZS_Die full clip + 0.50s linear alpha fade
       const canDropHead = typeof z.vfunc_117_CanDropHead === "function" ? z.vfunc_117_CanDropHead() : !z.skipHeadDropState;
+      // ZombieLostCityLostPilot::vfunc_179 (0xbaed6c): a pilot still on the parachute enters ZS_LP_HangBleed (hang_die at
+      // once) instead of the 1.5 s of ZS_BleedingOut. sub_c450bc then drops the head and the arm for it as well.
+      const hangBleed = hasExact(zChain, "ZombieLostCityLostPilot")
+        && (cppOn ? Boolean(z.cppIsFlyingOrHanging?.()) : Boolean(z.parachutePhase && !z._parachuteLanded));
+      if (hangBleed && !z._fatalBlowSkipsBleed && !z.headDropped) {
+        z.headDropped = true;
+        spawnPartDropGuaranteed(sim, z, "head");
+      }
       const skipBleedWalk = Boolean(
         !canDropHead ||
+        hangBleed ||
+        z._fatalBlowSkipsBleed ||
         z._forceCollapseDie ||
         z.skipHeadDropState ||
         zProps.SkipHeadDropState ||
@@ -6023,7 +6033,10 @@ export function stepZombies(sim, dt, ch, caches) {
       if (pxPerSec > 0 && !z._nativeIceweedPushed && !(isStandaloneBarrelPre && z._barrelPushed && z._barrelPusher && z._barrelPusher.hp > 0 && sim.zombies.includes(z._barrelPusher))) {
         // While pushed by ZombiePirateBarrelPusher (sub_bc4dc0), barrel X is driven exclusively by pusher.x - 39 BU (eliminates 1-frame jitter!)
         const rigApi = globalThis.SolsticeAnimRig;
-        if (rigApi && rigApi.stepZombieRootMotion && !(isBallMode || isAirBarrelMode || isStandaloneBarrelPre)) {
+        if (isHamsterClassPre && !z.ballBroken && typeof z.cppRollPixelsPerSecond === "function") {
+          // ZombieHamsterBall::vfunc_208 (0xb6d468) moves by its speed alone, without the ground track of the clip
+          z.x += z.cppRollPixelsPerSecond(sim, z.speed) * spdFactor * dt;
+        } else if (rigApi && rigApi.stepZombieRootMotion && !(isBallMode || isAirBarrelMode || isStandaloneBarrelPre)) {
           rigApi.stepZombieRootMotion(sim, z, sim._getPam("zombie", zombiePamId(sim, z)), pxPerSec, dt, PAM_SCALE);
         } else {
           z.x += (z.walkingRight ? 1 : -1) * pxPerSec * dt;

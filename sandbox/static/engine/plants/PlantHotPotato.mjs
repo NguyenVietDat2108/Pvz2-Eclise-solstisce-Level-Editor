@@ -1,3 +1,4 @@
+import { setNativeFrostStage } from "./PlantFrostNative.mjs";
 // PlantHotPotato.mjs
 // Pure ES6 implementation of libPVZ2.so PlantHotPotato.
 // RTTI Inheritance: PlantHotPotato -> PlantFramework -> Sexy::RtObject
@@ -192,7 +193,7 @@ function cppFinishMeltingTarget(board, p, pProps) {
       const tp = board.plants[pi];
       if (tp && tp !== p && tp.col === p.col && tp.row === p.row && Number(tp.frostStage || 0) > 0) {
         tp.encasedIceRef = null;
-        tp.frostStage = 0;
+        setNativeFrostStage(tp,0);
         tp.thawProgress = 0;
       }
     }
@@ -253,7 +254,7 @@ export class PlantHotPotato extends PlantFramework {
     if (!p) return 0;
     p._hotPotatoMelting = true;
     p._hotPotatoExpired = false;
-    p.frostStage = 0;
+    setNativeFrostStage(p,0);
     p.frozenFlag = false;
 
     const hpInit = (b && typeof b._resolveHotPotatoTargetSpec === "function")
@@ -303,7 +304,7 @@ export class PlantHotPotato extends PlantFramework {
 
     const props = cppResolveHotPotatoProps(b, p, pProps);
     p._hotPotatoMelting = true;
-    p.frostStage = 0;
+    setNativeFrostStage(p,0);
     p.frozenFlag = false;
     p._untargetableByEat = this.canBeTargetedByZombieEat() === 0;
     p._invulnerableToZombies = this.canBeDamagedByZombies() === 0;

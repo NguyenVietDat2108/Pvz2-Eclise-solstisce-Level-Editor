@@ -6491,6 +6491,46 @@ export function installPopAnimRig() {
     return res;
   }
 
+  const _nativeGroundFrameCache = new WeakMap();
+  // Gameplay named-layer query 0x9df948 reads trunc(current authored frame),
+  // not the renderer's fractional pose. Its result is missing if the named
+  // sprite is not present at that frame; no merged alias or hold-last sample.
+  function _nativeGroundFrames(pam, clipObj, trackName) {
+    if (Array.isArray(clipObj?.groundX)) return clipObj.groundX;
+    if (!pam || !clipObj || !Array.isArray(pam.frames)) return null;
+    let cache=_nativeGroundFrameCache.get(pam);
+    if (!cache) _nativeGroundFrameCache.set(pam,cache=new WeakMap());
+    let byName=cache.get(clipObj);
+    if (!byName) cache.set(clipObj,byName=new Map());
+    const name=typeof trackName==='string'?trackName:trackName?.value??'ground_swatch';
+    if (byName.has(name)) return byName.get(name);
+    const sprites=new Set(_getLayerSpriteMap(pam)?.exact.get(name)||[]);
+    const start=Number(clipObj.start)||0,count=_getClipFrameCount(pam,clipObj);
+    const frames=Array.from({length:count},(_,i)=>{
+      for(const dc of pam.frames[start+i]||[]) {
+        const chain=pam.chains?.[dc[8]];
+        if ((Array.isArray(chain)&&chain.some(s=>sprites.has(s)))||sprites.has(dc[10])) return dc[5];
+      }
+      return null;
+    });
+    byName.set(name,frames);
+    return frames;
+  }
+
+  function _nativeGroundReach(z,pam,clipObj,trackName,oldFrame,newFrame,changed) {
+    const frames=_nativeGroundFrames(pam,clipObj,trackName);
+    const prev=frames?.[Math.trunc(oldFrame)],next=frames?.[Math.trunc(newFrame)];
+    // Raw 8dd1e0/8dd268: absent before sample clears. Changed animation
+    // label or backwards current absolute frame retains prior cache (8dd26c).
+    if (!Number.isFinite(prev)) { z._cppReach268=0;return; }
+    if (changed||newFrame<oldFrame) return;
+    if (!Number.isFinite(next)) { z._cppReach268=0;return; }
+    // The solstice-pam/2 source matrices are authored in 1200p (2 units/BU).
+    // Native 9dfb50 applies rig scale, 6d0e2c divides art-space scale: no viewport/zoom dependence.
+    const scale=(Number(z.artScale)||1)*(z.shrunk?(z.shrunkenScale??0.5):1)*0.5;
+    z._cppReach268=Math.fround(Math.fround(next*scale)-Math.fround(prev*scale));
+  }
+
   function _sampleGroundXAt(gx, fps, timeSec, loopFrames) {
     const n = gx.length;
     if (n < 2) return { cycle: 0, val: gx[0] || 0 };
@@ -6557,6 +6597,7 @@ export function installPopAnimRig() {
     // Keep surfer in surf_idle while z._isSurfingWater is still active until BoardUpdate starts surf_transition
     const inWater = tideCol < 9 && (z.x >= lawnX + tideCol * cellW + 14 || Boolean(z._isSurfingWater && !z.droppedSurfboard));
     if (inWater) {
+      z._cppReach268 = 0;
       z._gsActive = false;
       z.x += walkDir * targetPxPerSec * dt;
       return;
@@ -6577,6 +6618,7 @@ export function installPopAnimRig() {
     const totalPamDx = (gx[gx.length - 1] + (typeof gx.wrapStep === "number" ? gx.wrapStep : 0)) - gx[0];
     const totalScreenDx = Math.abs(totalPamDx) * effScale;
     if (totalScreenDx < 3.0) {
+      z._cppReach268 = 0;
       z._gsActive = false;
       z.x += walkDir * targetPxPerSec * dt;
       return;
@@ -6594,8 +6636,8 @@ export function installPopAnimRig() {
     // wave actors then remain alive too long and prevent WaveManager's remaining-health threshold from firing.
     const animRate = (targetPxPerSec * clipDur) / totalScreenDx;
 
+    const changed=!!z.walkClipName&&z.walkClipName!==picked.clip;
     if (!z._gsActive || z.walkClipName !== picked.clip || typeof z.walkAnimTime !== "number") {
-      z._cppReach268 = 0;
       const firstSpawnSeed = !z._gsSeededOnce;
       z._gsSeededOnce = true;
       z._gsActive = true;
@@ -6606,18 +6648,16 @@ export function installPopAnimRig() {
       z.walkAnimTime = firstSpawnSeed ? ((z.animOffset || 0) % Math.max(0.1, clipDur)) : 0.0;
     }
 
-    const prevSample = _sampleGroundXAt(gx, fps, z.walkAnimTime, loopFrames);
+    const oldTime=z.walkAnimTime;
+    const prevSample = _sampleGroundXAt(gx, fps, oldTime, loopFrames);
     z.walkAnimTime += dt * animRate;
     const nextSample = _sampleGroundXAt(gx, fps, z.walkAnimTime, loopFrames);
 
     const cycleDiff = nextSample.cycle - prevSample.cycle;
-    // Native rig callbacks 8dd258 / 1345a80 store the current-minus-
-    // prior named ground-swatch X, when the same animation advances without
-    // wrapping. v89 multiplies that cached board-space delta by -64.
-    if (cycleDiff===0) {
-      const viewportBoardToPx=(window.PvZ2ApkShared?.BOARD_TO_PX ?? cellW/64);
-      z._cppReach268=Math.fround((nextSample.val-prevSample.val)*effScale/viewportBoardToPx);
-    }
+    const oldFrame=Math.fround(oldTime*fps-prevSample.cycle*loopFrames);
+    const newFrame=Math.fround(z.walkAnimTime*fps-nextSample.cycle*loopFrames);
+    const groundName=z.groundTrackName??z.cppProps?.()?.GroundTrackName??'ground_swatch';
+    _nativeGroundReach(z,zpam,clipObj,groundName,oldFrame,newFrame,changed);
     const pamDelta = (nextSample.val - prevSample.val) + cycleDiff * totalPamDx;
     const sign = totalPamDx >= 0 ? 1.0 : -1.0;
     const movePx = Math.max(0, pamDelta * sign * effScale);

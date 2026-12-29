@@ -1,4 +1,5 @@
 /* APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs) */
+import { TombraiserProjectile } from "./TombraiserProjectile.mjs";
 import { RomanBallistaProjectile } from "./RomanBallistaProjectile.mjs";
 import { HelpdeskLaptopProjectile } from "./HelpdeskLaptopProjectile.mjs";
 import { ShockWaveProjectile } from "./ShockWaveProjectile.mjs";
@@ -40,46 +41,14 @@ export function installProjectileRuntime() {
       },
     });
 
-    // TombraiserProjectile::vfunc_36: spawn gravestone_egypt + POPANIM_EFFECTS_ZOMBIE_EGYPT_TOMBRAISER_BONE_HIT on valid tile
-    Reg.defineVirtualMethods("TombraiserProjectile", "Projectile", {
-      vfunc_36_OnFlightComplete(board, prRow, caches) {
-        if (this.age < (this.flightTime || 0.75)) return false;
-        const gc = typeof this.tombTargetCol === "number" ? this.tombTargetCol : clamp(Math.floor((this.x - LAWN_X) / CELL_W), 0, COLS - 1);
-        const gr = typeof this.tombTargetRow === "number" ? this.tombTargetRow : prRow;
-        const owner = this.tombOwner;
-        if (owner && Array.isArray(owner._tombPendingGraves)) {
-          const pIdx = owner._tombPendingGraves.findIndex((pg) => pg.col === gc && pg.row === gr);
-          if (pIdx >= 0) owner._tombPendingGraves.splice(pIdx, 1);
-        }
-        if (board._tombGraveTileOk(gc, gr)) {
-          const gIdx = board._h2_ensureGridIndex();
-          const graveId = (gIdx && gIdx.byId && gIdx.byId.has("gravestone_egypt")) ? "gravestone_egypt" : (caches && caches.defaultGravestoneId);
-          if (graveId) {
-            // TombraiserProjectile::vfunc_36 (0xb22ef8) -> GridItemGravestone::sub_1267674(grave, 0.0f) & sub_1267240 (1.0s rise)
-            const spawnedGrave = board.spawnGridItem(graveId, gc, gr);
-            if (spawnedGrave) {
-              spawnedGrave._tombRising = true;
-              spawnedGrave.spawnElapsed = 0;
-            }
-          }
-          // TombraiserProjectile::vfunc_36 (0xb22ef8): POPANIM_EFFECTS_ZOMBIE_EGYPT_TOMBRAISER_BONE_HIT (40f @ 30fps) at (col*64+232, row*76+192)
-          // sub_12325f8 (0x12325f8): mOrigin=(0.5, 0.5) = [195.0, 195.0] PAM
-          const hitPam = "POPANIM_EFFECTS_ZOMBIE_EGYPT_TOMBRAISER_BONE_HIT";
-          board._getPam("popanim", hitPam);
-          board.splats.push({
-            pam: hitPam,
-            clip: "animation",
-            x: LAWN_X + (gc + 0.5) * CELL_W,
-            y: LAWN_Y + (gr + (32.0 / 76.0)) * CELL_H,
-            pamAnchor: [195.0, 195.0],
-            pamAnchorInPamUnits: true,
-            scale: (CELL_H / 152.0) / PAM_SCALE,
-            elapsed: 0,
-            dur: 40.0 / 30.0,
-          });
-          if (typeof board._playSfx === "function") board._playSfx("Play_Zomb_Egypt_TombRaiser_Grave_Rise", gc);
-        }
-        return true;
+    // Tombraiser v36: actual ground-contact timing and stored target cell.
+    Reg.defineVirtualMethods("TombraiserProjectile","Projectile",{
+      vfunc_36_OnFlightComplete(board) {
+        const box=this.collisionRect??this.collisionRectBoard??this.projFields?.CollisionRect;
+        if(this._true3DLob&&box) {
+          if(!(this.vzBoard<0&&this.boardZ<=Number(box.mY??0)+Number(box.mHeight??0)))return false;
+        } else if(this.age<(this.flightTime||.75))return false;
+        return TombraiserProjectile.prototype.onLobbedGroundImpact.call(this,board);
       },
     });
 
@@ -699,7 +668,10 @@ export function installProjectileRuntime() {
       const _ownerLaunchElevBu = (p && typeof this.getTileElevationBu === "function")
         ? Number(this.getTileElevationBu(p.col, p.row) || 0)
         : 0;
-      const fwChain = (p && p.frameworkChain) || [];
+      const rawLaunch = Boolean(customSpec?._nativeRawLaunch);
+      // A direct 0xaae5b4 allocation has no PlantFramework-specific
+      // launch decision. Class-owned projectile updates still run.
+      const fwChain = rawLaunch ? [] : (p && p.frameworkChain) || [];
       const isKernel = this._h2_hasItem(fwChain, "PlantKernelpult");
       const isButter = isKernel && !!p.nextIsButter;
 
@@ -757,7 +729,7 @@ export function installProjectileRuntime() {
       const isStarFruit = this._h2_hasItem(fwChain, "PlantStarFruit");
       const isXShot = this._h2_hasItem(fwChain, "PlantXShot") || clsName === "XShotProjectile";
       const isMultiDir = isXShot || isStarFruit;
-      const isLob = !isBloomerang && !isBowling && !isHoming && !isMultiDir && (
+      const isLob = !rawLaunch && !isBloomerang && !isBowling && !isHoming && !isMultiDir && (
         Boolean(customSpec && customSpec._forceLob) ||
         isDuskProj ||
         this._h2_isLobberFramework(fwChain, spec)
@@ -782,10 +754,10 @@ export function installProjectileRuntime() {
       // type from PROJECTILETYPES keeps exactly its own value (FireFlyJarProjectile has none). Only hand-made
       // sandbox specs, which name no OBB type, fall back to the pea splat.
       const isObbProjectileType = Boolean(projAlias && this.catalog && this.catalog.projectiles && this.catalog.projectiles[projAlias]);
-      if (!impactPam && !isObbProjectileType && !isPierce && !isSapfling && !isBowling && !isSpriteLessHelper) {
+      if (!rawLaunch && !impactPam && !isObbProjectileType && !isPierce && !isSapfling && !isBowling && !isSpriteLessHelper) {
         impactPam = "POPANIM_EFFECTS_T_SPLAT_PEA";
       }
-      if (!pamId && !renderImg && !isPierce && !isSapfling && !isSpriteLessHelper) {
+      if (!rawLaunch && !pamId && !renderImg && !isPierce && !isSapfling && !isSpriteLessHelper) {
         pamId = "POPANIM_EFFECTS_T_PEA_PROJECTILE";
         pamAnchor = [112.5, 111.5];
       }
@@ -936,14 +908,16 @@ export function installProjectileRuntime() {
         )
       );
       const isInfernoTornado = this._h2_hasItem(fwChain, "PlantInferno") || clsName === "InfernoProjectile" || clsName === "InfernoPFProjectile";
-      const isFireShot = Boolean(
+      const isFireShot = rawLaunch
+        ? Boolean(this._h2_hasItemCI(dmgFlags,"fire") || this._h2_hasItemCI(dmgFlags,"ash_death"))
+        : Boolean(
         this._h2_hasItemCI(dmgFlags, "fire") ||
         this._h2_hasItemCI(dmgFlags, "ash_death") ||
         this._h2_hasItem(fwChain, "PlantFirePeashooter") ||
         this._h2_hasItem(fwChain, "PlantPepperpult") ||
         isInfernoTornado
       );
-      if (isFireShot && !this._h2_hasItemCI(dmgFlags, "fire")) {
+      if (!rawLaunch && isFireShot && !this._h2_hasItemCI(dmgFlags, "fire")) {
         dmgFlags.push("fire");
       }
       if (
@@ -970,8 +944,8 @@ export function installProjectileRuntime() {
       } else {
         rawShotDmg = Number((spec && spec.baseDamage) ?? 0);
       }
-      const mintMult = (p && typeof p._mintDmgMult === "number" && p._mintDmgMult > 0) ? p._mintDmgMult : 1.0;
-      const cactusMult = (p && p.cactusPfBoosted && !(customSpec && p.actions && p.actions[1] && customSpec === p.actions[1].projSpec)) ? 1.5 : 1.0;
+      const mintMult = (!rawLaunch && p && typeof p._mintDmgMult === "number" && p._mintDmgMult > 0) ? p._mintDmgMult : 1.0;
+      const cactusMult = (!rawLaunch && p && p.cactusPfBoosted && !(customSpec && p.actions && p.actions[1] && customSpec === p.actions[1].projSpec)) ? 1.5 : 1.0;
       const baseShotDmg = rawShotDmg * dmgMult * mintMult * cactusMult;
 
       const rawSplashDmg = customSpec
@@ -1017,7 +991,17 @@ export function installProjectileRuntime() {
       let scatterDiag = false;
       let isBallisticArc = false;
       let projStartY = py;
-      if (!isLob && !isHoming && !isMultiDir && spec && spec.initVelSpec && !(customSpec && customSpec._noAutoScatter)) {
+      if (rawLaunch) {
+        // Kinematics sampled exactly once by the raw factory. Preserve
+        // signed Z, velocity and acceleration, including explicit zero.
+        const k=spec._rawKinematics;
+        effVx=k.vx*BOARD_TO_PX;
+        vy=k.vy*bpxYProj;initVz=k.vz*bpxYProj;
+        initAx=k.ax*BOARD_TO_PX;initAy=k.ay*bpxYProj;initAz=k.az*bpxYProj;
+        projStartY=groundYDefault-initZHeight;
+        scatterDiag=k.vy!==0||k.ay!==0;
+        isBallisticArc=k.vz!==0||k.az!==0;
+      } else if (!isLob && !isHoming && !isMultiDir && spec && spec.initVelSpec && !(customSpec && customSpec._noAutoScatter)) {
         const kin = this._sampleProjKinematics(spec);
         initAx = kin.ax * BOARD_TO_PX;
         initAy = kin.ay * bpxYProj;
@@ -1062,6 +1046,7 @@ export function installProjectileRuntime() {
       if (p && typeof this._setPlantLevelSwitch === "function") this._setPlantLevelSwitch(plantTier);
 
       const pr = {
+        _snowieBornTime:Math.fround(this.time||0),
         ownerPlant: p,
         tier: plantTier,
         projAlias,
@@ -1075,6 +1060,7 @@ export function installProjectileRuntime() {
         zHeight: initZHeight,
         zHeightPx: initZHeight,
         _isBallisticArc: isBallisticArc,
+        _nativeRawLaunch:rawLaunch,
         dzDt: 0,
         lobEndX,
         lobEndY,
@@ -1149,7 +1135,7 @@ export function installProjectileRuntime() {
           !this._h2_hasItem(fwChain, "PlantAkee")
         ),
         invisibleProj: Boolean(spec && spec.invisibleProj),
-        noPeaFallback: Boolean(isSpriteLessHelper || isSapfling || (spec && spec.invisibleProj)),
+        noPeaFallback: Boolean((rawLaunch&&!pamId&&!renderImg)||isSpriteLessHelper || isSapfling || (spec && spec.invisibleProj)),
         noFlipX: Boolean(isStarFruit || isXShot || isHoming || hasSpinSpec),
         sapDrop: isSapfling,
         sapItemName: (spec && spec.sapItemName) || "",
@@ -1239,7 +1225,7 @@ export function installProjectileRuntime() {
         }
       }
 
-      if (!pr.lob && effVx > 0 && Array.isArray(this.plants) && this.plants.length > 0) {
+      if (!rawLaunch && !pr.lob && effVx > 0 && Array.isArray(this.plants) && this.plants.length > 0) {
         const spawnCol = Math.floor((px - LAWN_X) / CELL_W);
         const ownerCol = p && typeof p.col === "number" ? p.col : spawnCol;
         for (let ti = 0; ti < this.plants.length; ti++) {
@@ -1251,7 +1237,7 @@ export function installProjectileRuntime() {
           }
         }
       }
-      if (!pr._torchConverted && !pr.lob && effVx > 0) {
+      if (!rawLaunch && !pr._torchConverted && !pr.lob && effVx > 0) {
         const simSelf = this;
         let manualConvFlag = false;
         Object.defineProperty(pr, "_torchConverted", {

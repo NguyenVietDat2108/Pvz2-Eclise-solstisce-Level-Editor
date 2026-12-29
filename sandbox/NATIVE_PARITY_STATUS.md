@@ -194,10 +194,10 @@ the old t495 duplicate is intentionally untouched.
 | Branch | Newly verified behavior |
 | --- | --- |
 | Beach Fan | Native scan (0xad96f8, 0xad9f1c, 0xada658) iterates the real row/cell entity groups. Every living PlantGroup member must pass the PF/relocation/framework movement gate; native 0x13388a8, 0x1338eb8, 0x1271b1c mode4 moves membership immediately and uses height0, duration `base + linear*d + quad*d²` divided by the boss condition animation factor. No guessed damage or water-fling at completion. Native zombie enrollment sets 0x800400; 0xadb1b4 uses raw time delta and X movement 64/(same polynomial), clamped to the contact point. Contact dispatches v36 0x100102 (HP-copy adds bit0); release 0xadaa0c clears condition 2 and native flags. Tangle Kelp at the boss column directly invalidates the plant and enters boss state26; the next column has a separate fatal contact. |
-| Wind / Glacier / Rift | Wind 0x67aa34 starts a +.5s deadline; 0x67aae0 scans mask34 over nine cells and calls PlantGroup v35 twice with 0x08000000, not a fixed "add two stages". The raw 0x9a1078 accumulator adds64, crosses 100-unit boundaries and snaps to stage*100+50 (stage1=150 then stage3=350 from successive clean winds); group cold/PF gates apply. Glacier 0x10cf9b4 → 0x1336b30 directly calls Plant::Die flags1 for nonnegative-height members, bypassing the ordinary damage PF veto, then marks spawned grid team2 (0x10cfa08). The named RiftBeachDiveActionDefinition has no matching implementation/RTTI in either supplied engine lib; do not silently substitute regular BeachDive. |
+| Wind / Glacier / Rift | Wind 0x67aa34 starts a +.5s deadline; 0x67aae0 scans mask34 over nine cells and calls PlantGroup v35 twice with 0x08000000, not a fixed "add two stages". The later final trace corrects the earlier reading of 0x9a1078: immediate 0x64 is decimal 100, not 64. Each wind makes two +100 calls through the group temperature/PF gates; see the signed accumulator below. Glacier 0x10cf9b4 → 0x1336b30 directly calls Plant::Die flags1 for nonnegative-height members, bypassing the ordinary damage PF veto, then marks spawned grid team2 (0x10cfa08). The named RiftBeachDiveActionDefinition has no matching implementation/RTTI in either supplied engine lib; do not silently substitute regular BeachDive. |
 | Plant v77 / v31 | Nonbite DamageInfo routes raw v77 transforms independently of the legacy bite path. Wallnut/Blockoli shield overflow (0xe20d3c / 0x100c99c), Endurian shield (0xe8379c), ExplodeONut lethal/shield-break (0xf2ebd0), Holonut lethal downed at HP1 (0xe4da08), Guacodile byte+0x11 bit0 (flag8 NOT flag0, 0xdf8e24), Parsnip FATAL gate (0xf3cadc), GhostPepper HP1/state16 (0xedd964), Kiwi accumulator and Strawburst state branch are routed through their species handlers. Direct body writes do not invoke old JS proximity/crush setters. Native v31 cleanup for Currant 0xe60130, GraveBuster 0xe2a980, Holonut 0xe4e5c8 and SolarSage 0xfe9b74 with shovel bit38. Invalidation-only paths do not call Plant::Die or count a loss. |
 | Plant PAM Snowie | Actual package PlantType binds egg_raps_spawner to POPANIM_ZOMBIE_ZOMBIE_DUMMY_TUMBLEWEED, not the separately present EGG_RAPS_SPAWNER.PAM. Original root attack's absolute frame4 is its label start/relative frame0, with use_action then a Snowie transform guarded by Include. The action's dummy projectile has zero damage/velocity, no collision flags or EntitiesToSpawn and .01s lifetime. The actual frame script now executes from the simulation loop even when rendering is absent, with a compact fallback only for that identified resource. 0x41b30/0x41e44 creates the specified zombie, 0x41f98 writes resolved XYZ, 0x41fa8 calls 0x8aeb28 (invalidate, no Plant::Die). KeepHP copies plant current HP into both new zombie HP fields. Loaded idle spawn/destroy PAM is also handled without name-based spawning. |
-| Other Snowie actions/guards | Chance 0x3bc74 → 0x1557f98 rejects native MT result modulo integer N == 0; 0 skips the draw (not percentage). Converter maps separate exact Plant 0x461d8 and Zombie 0x467bc names; negated names paradoxically re-query the full string (sentinels 26/-1) without native bounds check, so unsafe queries fail closed with diagnostic rather than inventing NOT. OnWater 0xae93c -> 0xaade34 checks flag2 region at raw XY, including off-lawn extent, ignores Z. Prefix 0x40fb8/0x41204 inserts once per live owner and removes by weak owner; 0x9d43c concatenates exact strings at rig play. Apply_armor 0x40f08 creates a fresh armor from the reflected alias (0xc3ee98); KeepArmor 0x427a8 creates fresh armor property instances, not old HP; set_plantfood 0x40f2c passes 1 and obeys feature-5 gate, not Value. Plant/projectile single-owner scripts share native position and transform/death dispatch; supported creature spawn uses exact known CreatureType, not an editor lane replacement. |
+| Other Snowie actions/guards | Chance 0x3bc74 → 0x1557f98 rejects native MT result modulo integer N == 0; 0 skips the draw (not percentage). Converter maps separate exact Plant 0x461d8 and Zombie 0x467bc names; negated names re-query the full string. The subsequent trace established that Plant sentinel26 is actually a valid Snowie condition (chilled), because the mod expands the tracker to 46; Zombie fallback −1 remains an invalid query and fails closed. OnWater 0xae93c -> 0xaade34 checks flag2 region at raw XY, including off-lawn extent, ignores Z. Prefix 0x40fb8/0x41204 inserts once per live owner and removes by weak owner; 0x9d43c concatenates exact strings at rig play. Apply_armor 0x40f08 creates a fresh armor from the reflected alias (0xc3ee98); KeepArmor 0x427a8 creates fresh armor property instances, not old HP; set_plantfood 0x40f2c passes 1 and obeys feature-5 gate, not Value. Plant/projectile single-owner scripts share native position and transform/death dispatch; supported creature spawn uses exact known CreatureType, not an editor lane replacement. |
 | AKEE / cull | Initial normal 0xe80d7c and PF 0xe814ec paths use the actual 3D solution (0xca2d50): ordinary H/T jitter is one-sided +0..10%, PF H +0..100%, T +0..15%; PF chooses a live target per row and stores its weak handle, no empty-row shot. Zombie v89 0xc4dfe4 consumes the ground-swatch delta cache populated from actual PAM (0x8dd258/0x1345a80), v90 uses predicted X and native collision-rect-derived height; normal fallback +600 and zombie-only +32 guard. Authored BlackBug original X850 + mX−20 gives X830, exact stock right cull boundary. Removed blanket off-lawn cull exception. |
 | Speaker / Roman vase | Zomboss Speaker native v71 0xd9cb10 launches ZombossSpeakerShockWaveDefault from authored flash frame131 (relative95/30), actual zero-base-damage class SpeakerProjectile with team3/property-sheet collision flags and signed speed, not 400+ arbitrary ray damage. Raw jump table state5 flash reaches STOP136 and d9ce48 returns state2 idle; state4 independent blast (6/30 to STOP) scans the two preceding cells, uses SonicDamageAmount with exact phatbeet exemption. Speaker projectile class impact applies its native knockback path. Roman vase v41 0xbe7fb4 resolves live weak owner at impact, reads integer weights via 0xc169d0/0x5fb0a4 and spawns at projectile XY; no eager selection or duplicate invented plant bite. |
 | Tent / Arcade / Tide | Tent setup 0xba77b4..77e8 chooses first delay in [0,sampled interval], subsequent deadline increments the previous deadline (0xba7f10..28), exact signed offset and one spawn/update; no invented minimum/cap/rise. Cabinet state setter 0x9ceef4: 1/4→2 while supported jam, after 2s state3 with InitialPause; disable 2/3→4 then 1 after 2s. Native 0x9cf968..9cf99c checks active combat and col<=8, 0x9cfe44/48 sets next deadline now+sampled interval; 0x9cffd8 move lock uses strict elapsed check. Tide flag2 point region (0x80c594 / 0xaad2c0) includes x/y left/top, excludes right/bottom, raw region expands margins −200/+400; absent module sentinel tideCol=99 does not create water. |
@@ -206,26 +206,50 @@ This closes the named Fan movement, AKEE initial projectile, stock cull,
 and actual unhandled Plant PAM script gaps from the preceding pass. It
 does **not** claim whole-engine identity. Still explicitly uncertified:
 
-- Native Fan special Surfer surfboard-stripping path, exact custom Snowie
-  plant v61 override/condition13 equivalence; Frost mixed-producer/thaw
-  accumulator and Glacier visual/subsystem attachment 0x10cfc34; Shark
-  visual movement curve. Rift class implementation absent.
-- Other individual v77/v31 branches or legacy bite/PF weapon sequences,
-  particularly Strawburst's inner lethal splash allocation 0xf0203c →
-  0xaae5b4 and RedStinger's initial filler action0 and PF loop duration
-  source. No guessed cooldown or arbitrary weapon damage is added.
-- Generic Snowie `use_action_with_index` native 0x40ba0→0xae7dc→
-  0x1276144 identified, but all class-specific v27 spawn-offset/action
-  overrides are not yet certified. It does not occur in the supplied
-  actual PAM or package actions. Plant KeepConditions requires native
-  tracker records, and unsafe/unrecognized condition enum queries are
-  explicitly diagnosed.
+- Fan Surfer, Snowie plant v61/condition13, mixed thermal accumulator, Glacier
+  attachment and Shark movement were subsequently traced below. Rift class
+  implementation remains absent.
+- Strawburst lethal splash and RedStinger cooldown/PF duration were subsequently
+  traced below; class-specific sequences outside the traced branches may
+  still need native comparison.
+- Generic Snowie `use_action_with_index`, the v27 offsets and Plant
+  KeepConditions now have the traced implementations below. The indexed
+  verb does not occur in the supplied actual PAM or package actions.
 - Native v89 cache scaling/clip transitions have no executable APK frame
   comparison; simulator randomness follows native ranges/comparisons, not
-  a synchronized game MT19937 seed. Unsupported terrain 0/4 writers,
-  FutureClone/FutureShift, and Troglobite +0x524/528 reader remain explicit
-  missing traces rather than invented behavior.
+  a synchronized game MT19937 seed. Unsupported terrain 0/4 writers and FutureClone/FutureShift remain explicit
+  missing traces rather than invented behavior. The subsequent Troglobite
+  trace establishes an achievement-only reader.
 
+
+### Final trace of the previously identified remaining branches
+
+The current S-6 is t450. The following paths were independently checked
+against the raw ARM64 bodies; the original supplied properties/PAMs were
+read locally only. This is a static native translation plus headless
+behavior verification, not a simultaneous native APK execution trace.
+
+| Branch | Evidence and correction |
+| --- | --- |
+| Fan Surfer / Snowie extra plant flags | 0xad26b4 strips both named Surfboard and SurfboardSurfing armor entries, clears the shield/rig bit, and emits the authored weighted particles instead of dropping a new board. ExtraPlantProps +0x9b is IsVisible from the reflected extra map (+0x63), overriding framework v61 only when that entry exists. Condition13 is swapping, not an invented relocation clock. |
+| Mixed cold and thaw / Glacier | Raw immediate 0x64 is decimal 100. PlantGroup v35 0x13372f8 gates the signed thermal accumulator through group member exclusion, frozen-solid and owner PF/v87 0x127bc7c; FrostWind makes two calls. Cold/hot producers share the signed 0x9a1078 stage accumulator, thermal-only zero damage still dispatches the normal path, and stage3 applies group condition20. Glacier 0x10cfc34 chooses the authored weighted ZombieSpawnData column entry (including empty entries); 0x10cfed8 attaches the death-spawn component with type and rise=false, not an immediate spawn. |
+| Shark / Troglobite | Shore Mech state4 travels linearly from native X744 to 744−64*SubmergeMotionDistanceInTiles over the authored interval; state2 moves 872→744 with native random-delay bounds. Intro absent boss row, submerged owner-row gate, auto-spawn bit +0x158 and emerge/cleanup state transitions follow the raw path. Troglobite Board +0x524/+0x528 only feed 0xab40a8/0xab40b0/0xab41d8: min col >=5 and flag award ice_blockade achievement. No gameplay reader was found. |
+| Strawburst / RedStinger | 0xf0394c fatal v77 uses the ordinary stage explosion without entering state13; 0xf0203c allocates the actual stage projectile (base0, splash200/400/900). Nonfatal uses state13 and the direct v96 bit35 death branch. Actual PLANTLEVELS FloatStats ActionCooldownMin/Max subtype 0 give 2.6500001..2.75 across levels; stat distributor nodes 0x1203024/0x1203478 write index*0x78+0x24/+0x28 before 0x1270420 first action selection. Remove fake .8 override. Plant::StartPlantFood 0x1277aec/0x1277ed8 uses authored intro plus 24s; 40 RedStinger pulses, destroy beam before outro, no repeated sap. |
+| Plant conditions | Snowie hook 0x98600 extends native tracker from 26 to 46. Condition records retain start/end/event clocks and additional value; expiry and raw copy use the original native duration and event clock. +0x48 damage multiplier returns first active Pvine17–19 data, overridden by shrunk28 = .5. Actual chilled26, flash27, shrunk28, shrinking29, rate30–38 stay distinct. Snowie projectile hook 0xb132c→0xb14e8 applies each reflected PlantConditionEntry (enum, sampled duration min/max) to the first PlantGroup member after base collision, without a fabricated damage/PF gate. Plant condition string fallback26 is valid chilled; Zombie −1 is invalid. |
+| Raw Snowie actions / projectile allocation | The indexed verb (0x40ba0→0xae7dc→0x1276144) assigns the action index and directly resolves its projectile property sheet; v27 base 0x7c8760 scaled (x,0,−y), EscapeRoot override 0xf205e8 adds native swap vector. 0xaae5b4 and ctor 0x5fdf60 initialize actual sampled signed XYZ velocity and acceleration, with absent pairs zero. 0x12763c8..0x1276418 normalizes the entire sampled vector for nonzero override. Native condition-scaled integer damage, independent nonzero splash/stun overrides and raw owner/team apply. Script spawn and cross-entity transforms share this actual allocation, rather than regular weapon or fabricated 320 speed; TimeAlive compares f32 board time minus actor birth. |
+| Native rig ground cache / Buttercup | v89 0x9df948 reads the discrete truncated root frame's named layer matrix, not a fabricated interpolated delta; native PAM art units are .5 board scale, independent of camera size. 0x8dd230 preserves cache on clip changes/backwards frame; 0x1545b70 blends only during actual transition. Buttercup native ground-only hit 0x1006b84→0x100733c updates grid and weak target immediately; GridItemButter 0x1009b58 board mask2 uses all eligible entities in the cell footprint, checks condition3 and stored DamageInfo, current native team/family/flags/resistance. Fresh state1 from clip0 STOP12, refresh 2→3, fade clip3 STOP44. No radius or single-target substitute. |
+| Grid EntityTargeting / HealerStaff | 0xa1a82c starts at (lastUsedAction+1)%count, scans overdue slots in cyclic order and skips empty target sets without consuming their deadlines. Exactly one accepted action per update; only that slot advances. 0xa1c1b8 starts the named action animation, 0xa1bcac re-queries at use_action and 0xa1c1b0 clears it at completion. Staff override 0xbdd6c4 filters wounded on-board zombies with X<=staff, class/type exclusions. Actual Roman staff heal root57→71 use_action→STOP101 (14/30,44/30), IZ grave 2→STOP2. The separate off-lawn objective path was not rewritten without an independent trace. |
+| Tombraiser | Bone action 0xb2418c stores the resolved cell, 0xb241c8 invokes trajectory 0xca2d50 with H250/T1.5; 0xb22ef8 validates the stored cell via 0xaa2d10 and creates the grave there. Bone is native ground-only, not an age-triggered grave or dynamically moving target. |
+
+Remaining distinctions are explicit: untraced legacy bite species (ChiliBean, HypnoShroom, SolarSage and similar) and RedStinger PF target/flag selection are not asserted exact; native rig transition snapshot blending,
+nested affine sprite/hand-bounds rendering, Shark IntroPan pose and exact
+particle render attachment have no replay comparison; some framework-specific
+condition callbacks and rate-factor consumers lack verified matching
+implementation. Terrain 0/4 writers and Rift/FutureClone/FutureShift
+implementations are absent from the supplied binaries. The original game
+RNG stream is not synchronized. These are not substitutes for independently
+recording and comparing a native APK run; the common and named specialized
+branches above are tested, but whole-engine identity is not certified.
 
 ## Verification
 
@@ -279,3 +303,11 @@ additional regressions over PR #24), both headless smoke modes clean.
 Targeted traces were verified in both modes, including real supplied PAM
 metadata. No private input archive, raw extracted asset or game binary
 is included. The remaining limitations above still apply.
+
+Final named-trace pass: **517/517** repository Node tests passed (40
+additional regressions over PR #25), default and CPP headless smoke
+checks clean. The supplied RedStinger tier-property fixture also passed
+2/2 at RNG .5 (initial 1.375s; cooldown range 2.6500001..2.75; relocation
+preserves countdown). The final pass closes the named gameplay branches
+described above and records residual evidence gaps explicitly. No input
+archive, original art, extracted package data or native binary is included.

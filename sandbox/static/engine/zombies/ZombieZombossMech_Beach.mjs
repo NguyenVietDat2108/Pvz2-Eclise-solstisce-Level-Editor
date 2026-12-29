@@ -78,19 +78,17 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
   cppInitSharkMinions() {
     this.cppEnsureBeachFields();
     const p = this.obb?.props?.objdata || this.props || (this.catalogRecord && this.catalogRecord.props) || {};
-    const params = p.MinionParameters || {
-      AppearanceMaxRandomDelay: 0.5,
-      AppearanceMotionDuration: 1.5,
-      DelayFromSubmergeToAttack: 0.25,
-      SubmergeMotionDistanceInTiles: 1.5,
-      SubmergeMotionDuration: 2,
+    const params = {
+      AppearanceMaxRandomDelay:0,AppearanceMotionDuration:0,DelayFromSubmergeToAttack:0,
+      SubmergeMotionDistanceInTiles:0,SubmergeMotionDuration:0,
+      ...(p.MinionParameters||{}),
     };
     this.m_sharkMinions = [];
     for (let row = 0; row < 5; row++) {
       this.m_sharkMinions.push({
         row,
-        state: "SHARKMINION_Idle",
-        hidden: false,
+        state: "SHARKMINION_IntroPan",
+        hidden: true,autoSpawnApproved:false,clock:0,
         params,
       });
     }
@@ -107,9 +105,13 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
       this.m_conditions.delete(19);
     }
     const mechRow = Number(this.row ?? 2);
-    for (const shark of this.m_sharkMinions) {
-      if (shark.row === mechRow || shark.row === mechRow - 1) {
-        shark.hidden = !flag;
+    // 0xaddba0 -> 0x99da7c/0x99da88 addresses exactly current row.
+    // Disable forcibly hides states2..4, but state5 attack completes.
+    const shark=this.m_sharkMinions[mechRow];
+    if(shark) {
+      shark.autoSpawnApproved=flag;
+      if(!flag&&["SHARKMINION_Appearing","SHARKMINION_Idle","SHARKMINION_Submerging"].includes(shark.state)) {
+        shark.hidden=true;shark.state="SHARKMINION_Hidden";shark.clip=null;shark.clock=0;shark.attackApproved=false;shark.motion=null;
       }
     }
   }
@@ -309,7 +311,8 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
     super.enterStateZombossIntro();
     const mechRow = Number(this.row ?? 2);
     for (const shark of this.m_sharkMinions) {
-      shark.hidden = shark.row !== mechRow;
+      // 0xadf1fc loops all rows except current boss row, setting +158.
+      shark.autoSpawnApproved=shark.row!==mechRow;
     }
   }
 

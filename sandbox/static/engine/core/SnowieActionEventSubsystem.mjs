@@ -1,4 +1,5 @@
 import { isTideRegionAtPoint } from "../board/BoardTerrain.mjs";
+import { hasNativePlantCondition } from "../plants/PlantConditionTracker.mjs";
 /**
  * libSnowie ActionEventSubSystem, registered by sub_3dbd8; state storage
  * and command guards from sub_3b878 (0x3bf6c..0x3c238).
@@ -118,15 +119,21 @@ export function applySnowieSpawnTeam(actor,flags,kind) {
 }
 
 function numericGuard(args,key,value,compare,integer=false) {
-  if (!args.has(key)) return true;
-  const raw = String(args.get(key));
-  const negate = raw.startsWith("!");
-  // 0x4030c/0x404f0: string-to-int/float consumes a numeric prefix,
-  // compares the supplied threshold to the native value, and can negate.
-  const n = integer ? parseInt(negate ? raw.slice(1) : raw,10) : parseFloat(negate ? raw.slice(1) : raw);
-  const ok = compare(Number.isNaN(n) ? 0 : n,value);
+  // 0x4030c/0x404f0 look in the STRING map only, and absent/empty
+  // strings skip comparison. Integer uses stoi directly (no ! branch).
+  const raw = args.get(key);
+  if (typeof raw !== "string" || !raw.length) return true;
+  // 0x40580..0x40694 searches for ASCII ! anywhere, removes the first
+  // character, then negates the float comparison. An invalid stof/stoi
+  // would throw in native; do not silently substitute zero.
+  const negate = !integer && raw.includes("!");
+  const str = negate ? raw.slice(1) : raw;
+  const n = integer ? parseInt(str,10) : Math.fround(parseFloat(str));
+  if(Number.isNaN(n))return false;
+  const ok = compare(n,integer?value:Math.fround(value));
   return negate ? !ok : ok;
 }
+
 function zombieNativeDead(z) {
   // Native helper 0xc3e204 returns true in state 3..8 or 14; states
   // 10/11 only when HP <= 0. Legacy actors mirror these states as flags.
@@ -161,40 +168,31 @@ export function snowieConditionId(kind,name) {
 }
 
 function conditionPresent(board,owner,kind,id,name) {
-  const tracker = owner.m_conditionTracker || owner.conditions;
-  if (tracker?.flags && id >= 0 && id < tracker.flags.length) return !!tracker.flags[id];
-  if (kind === "zombie" && board._r4_hasZombieConditionEnum) {
-    if (id === 27 && owner.hasPf) return true;
+  if(kind==="plant")return hasNativePlantCondition(board,owner,id);
+  const tracker=owner.m_conditionTracker||owner.conditions;
+  if(tracker?.flags && id>=0 && id<tracker.flags.length)return !!tracker.flags[id];
+  if(kind==="zombie"&&board._r4_hasZombieConditionEnum){
+    if(id===27&&owner.hasPf)return true;
     return board._r4_hasZombieConditionEnum(owner,id);
   }
-  if (typeof tracker?.has === "function") return tracker.has(id);
-  if (typeof tracker?.hasCondition === "function") return tracker.hasCondition(name);
-  // Live Plant actors do not yet all own a numeric condition tracker. These
-  // existing state fields are the explicit mirrors of their native conditions.
-  if (kind === "plant") {
-    if (id === 1) return !!owner.squidTarget;
-    if (id === 2) return !!owner.sheepedBy || !!owner.isWizardSheep;
-    if (id === 6) return Number(owner.frostStage) === 3;
-    if (id === 7) return Number(owner.frostStage) === 1;
-    if (id === 8) return Number(owner.frostStage) === 2;
-  }
+  if(typeof tracker?.has==="function")return tracker.has(id);
+  if(typeof tracker?.hasCondition==="function")return tracker.hasCondition(name);
   return false;
 }
 function conditionGuard(board,owner,kind,rawName) {
-  const name = String(rawName);
-  const neg = name.startsWith("!");
-  const stripped = neg ? name.slice(1) : name;
-  const id = snowieConditionId(kind,stripped);
-  // 0x3f3d0..0x3f450/0x3fca0..0x3fd20 perform BOTH checks
-  // for a negated entry: stripped absence and then full-string presence.
-  // The second converter returns sentinel 26 / -1, and native indexes the
-  // condition byte array without a bound check. Never invent a valid
-  // logical NOT result for this unsafe native access.
-  if (neg || id < 0 || (kind === "plant" && id === 26)) {
-    (board._snowieInvalidConditionQueries ??= new Set()).add(kind+":"+name);
-    return false;
+  const name=String(rawName),neg=name.startsWith("!");
+  const stripped=neg?name.slice(1):name,id=snowieConditionId(kind,stripped);
+  // 0x3f3d0..0x3f450 and 0x3fca0..0x3fd20 perform BOTH
+  // predicates for !name: stripped absence followed by full-string
+  // presence. Snowie hook 0x98600 expands the PLANT tracker from 26
+  // to 46 bytes, so converter fallback 26 is a REAL chill flag.
+  // Zombie converter -1 still indexes outside its tracked array.
+  const negativePass=!neg||!conditionPresent(board,owner,kind,id,stripped);
+  const actual=snowieConditionId(kind,name);
+  if(actual<0||id<0){
+    (board._snowieInvalidConditionQueries??=new Set()).add(kind+":"+name);return false;
   }
-  return conditionPresent(board,owner,kind,id,stripped);
+  return negativePass&&conditionPresent(board,owner,kind,actual,name);
 }
 
 // Chance isn't a percentage. Native 0x3bc74..0x3bcac uses
@@ -203,7 +201,11 @@ function conditionGuard(board,owner,kind,rawName) {
 // A simulator-supplied RNG may provide the native draw; the editor's
 // default random source is converted to the same [0,2^31) domain.
 export function snowieChancePass(board,args) {
-  const n = parseInt(String(args.get("Chance") ?? "0"),10) | 0;
+  const raw=args.get("Chance");
+  if(typeof raw!=="string"||!raw.length)return true;
+  const parsed=parseInt(raw,10);
+  if(!Number.isFinite(parsed)||parsed>2147483647||parsed< -2147483648)return false;
+  const n=parsed|0;
   if (!n) return true;
   const r = (typeof board._snowieRandom31 === "function" ? board._snowieRandom31() : Math.floor(Math.random()*0x80000000)) & 0x7fffffff;
   // s32 return is moved through w1, zero-extending to unsigned x1.
@@ -242,7 +244,7 @@ export function snowieActionGuards(board,owner,kind,args,at) {
   const lt = (a,b)=>a<b, gt=(a,b)=>a>b, eq=(a,b)=>a===b;
   for (const [key,val,cmp,int] of [["PastXLocation",gx,lt,true],["BeforeXLocation",gx,gt,true],
       ["OnXLocation",gx,eq,true],["PastYLocation",gy,lt,true],["BeforeYLocation",gy,gt,true],
-      ["OnYLocation",gy,eq,true],["TimeAlive",Number(owner._aliveSec ?? owner.age ?? 0),lt,false],
+      ["OnYLocation",gy,eq,true],["TimeAlive",Number.isFinite(owner._snowieBornTime) ? Math.fround(Math.fround(board.time||0)-owner._snowieBornTime) : Number(owner._aliveSec ?? owner.age ?? 0),lt,false],
       ["PastLocation",at.x,lt,false],["BeforeLocation",at.x,gt,false],["HasSun",Number(board.sun||0),(a,b)=>a<=b,true]]) {
     if (!numericGuard(args,key,val,cmp,int)) return false;
   }

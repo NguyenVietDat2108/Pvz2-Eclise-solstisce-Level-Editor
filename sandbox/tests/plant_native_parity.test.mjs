@@ -67,6 +67,7 @@ const plantRecords = [
   { id:"egg_raps_spawner",framework:"PlantTumbleweed",type:{PopAnim:"POPANIM_ZOMBIE_ZOMBIE_DUMMY_TUMBLEWEED"},props:{Hitpoints:1,IsConsumable:true,IsInstant:true,PlantGridType:"ground"},actions:[{Type:"projectile",Projectile:"RTID(DummyProjectile@ProjectileTypes)",InitialMinCooldownTime:0}] },
   { id:"test_guac",framework:"PlantGuacodile",props:{},actions:[] },
   { id:"test_parsnip",framework:"PlantParsnip",props:{},actions:[] },
+  { id:"test_strawburst",framework:"PlantStrawburst",props:{},actions:[] },
   { id:"test_explodenut",framework:"PlantExplodeONut",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
@@ -151,12 +152,35 @@ for (const cpp of [false,true]) {
     k.m_framework.initPlantFramework(b,null,{});const before=k.m_framework.m_damageTaken||0;
     assert.equal(applyPlantDamageInfo(b,k,{amount:40,flags:["shooter"]}),40);assert.equal(k.m_framework.m_damageTaken,before+40);
   });
+  test(mode+": verified native v77 bite bridge preserves real damage, flags and HP without legacy double absorption",()=>{
+    const b=makeBoard(cpp),z=spawnZombie(b,400,1),wall=spawnPlant(b,"test_wallnut",1,1),parsnip=spawnPlant(b,"test_parsnip",2,1),guac=spawnPlant(b,"test_guac",3,1);
+    wall.pfArmorHp=30;wall.pfArmor=true;
+    b._damagePlantFromEat(z,wall,50);assert.equal(wall.hp,280);assert.equal(wall.pfArmorHp,0);assert.equal(wall.lastDamageFlags,2**16);
+    b._damagePlantFromEat(z,parsnip,999);assert.equal(parsnip.hp,300);assert.equal(parsnip.rushedOnce,true);
+    b._damagePlantFromEat(z,guac,20,{damageFlags:["eating","no_death_spawns"]});assert.equal(guac.hp,280);assert.equal(Boolean(guac.rushing),false);
+  });
   test(mode+": ExplodeONut native shield transition triggers one burst, direct removal does not invoke v77",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"test_explodenut",1,1);p.pfArmorHp=100;p.pfArmor=true;
     let bursts=0;b._executeInstantPlant=()=>bursts++;
     assert.equal(applyPlantDamageInfo(b,p,{amount:20,flags:["shooter"]}),0);assert.equal(bursts,0);
     assert.equal(applyPlantDamageInfo(b,p,{amount:100,flags:["shooter"]}),20);assert.equal(p.hp,280);assert.equal(bursts,1);
     removePlantDirect(b,p,{flags:2**38});assert.equal(p.hp,0);assert.equal(bursts,1);
+  });
+  test(mode+": Strawburst FATAL calls actual stage-offset projectile ground impact without entering detonation state",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_strawburst",2,2),fw=p.m_framework;
+    const normal=[1,2,3].map(n=>({projSpec:{baseDamage:0,impactPam:"POPANIM_EFFECTS_STRAWBURST_PROJECTILES",impactClips:[`impact${n}`]}}));
+    const destruct=[200,400,900].map((d,i)=>({projSpec:{baseDamage:0,splashDamage:d,splashRadius:i?2.1:1.1,damageFlags:[],collisionFlags:["griditems","ground_zombies","off_ground_zombies","ground"]}}));
+    p.actions=[...normal,...destruct];fw.m_stage=1;fw.m_state=1;
+    const z=spawnZombie(b,360,2),before=z.hp,other=spawnZombie(b,360,0);
+    let created=null,source=null;const make=b._makeProjectileFromPlant.bind(b),damage=b._damageZombie.bind(b);
+    b._makeProjectileFromPlant=(...args)=>{created=make(...args);return created;};
+    b._damageZombie=(...args)=>{source=args[5];return damage(...args);};
+    assert.equal(applyPlantDamageInfo(b,p,{amount:999,flags:["fatal"]}),0);
+    assert.equal(fw.m_state,1);assert.equal(p.hp,300);assert.equal(created.ownerPlant,p);assert.equal(created.zHeight,0);assert.equal(created.splash,400);assert.deepEqual(created.damageFlags,[]);
+    assert.equal(z.hp,before-400);assert.equal(source.attacker,p);assert.deepEqual(source.damageFlags,[]);
+    assert.equal(b.projectiles.includes(created),false);assert.equal(b.splats.some(s=>s.clip==="impact2"&&s.dur===35/30),true);
+    assert.equal(applyPlantDamageInfo(b,p,{amount:20,flags:["shooter"]}),0);assert.equal(fw.m_state,13);
+    fw.syncPlantAnimRigClips("stage2_explode",b);assert.equal(b.plants.includes(p),false);assert.equal(p._nativePlantRemoval.flags,2**35);
   });
   test(mode+": RedStinger callbacks fire once per actual command and laser open does not damage",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"redstinger",3,2),fw=p.m_framework;
@@ -170,12 +194,29 @@ for (const cpp of [false,true]) {
     assert.equal(fw.onPlantAnimEvent(b,"use_attack",prof),1);assert.equal(b.projectiles.length,2);
     const z=spawnZombie(b,440,2);let pulses=0;
     b._damageZombie=()=>{pulses++;};
-    p.redStingerPfState={elapsed:0,isLaserMode:true,startDur:68/30,fireLaserAt:50/30,loopClipDur:18/30,beamDur:24,endDur:1,pulseDmg:20,beamStarted:false};
+    p.redStingerPfState={elapsed:0,isLaserMode:true,startDur:68/30,fireLaserAt:50/30,loopClipDur:18/30,beamDur:24,endDur:1,endClip:"end_plantfood2",pulseDmg:20,beamStarted:false};
     p.pfTimer=26;
     b.time=2;fw.updatePlantAbility(b,50/30+.01,null,1,prof);
     assert.equal(p.redStingerPfState.beamStarted,true);assert.equal(pulses,0);
     b.time=3;fw.updatePlantAbility(b,18/30,null,1,prof);assert.equal(pulses,1);
     b.time=4;fw.updatePlantAbility(b,18/30,null,1,prof);assert.equal(pulses,2);
+    const st=p.redStingerPfState,deadline=st.startDur+st.beamDur;
+    b.time=30;fw.updatePlantAbility(b,deadline-st.elapsed+0.1,null,1,prof);
+    assert.equal(pulses,40);assert.equal(p.pfTimer,0);assert.equal(p.redStingerPfState,null);assert.equal(fw.m_plantfoodEffect,null);
+    assert.equal(p._spawnCustomClip.clip,"end_plantfood2");
+  });
+  test(mode+": RedStinger native first-action cooldown uses PLANTLEVELS subtype0 overwrite, not the filler or fixed .8",()=>{
+    const b=makeBoard(cpp),cat=b.plantMap.get("redstinger");
+    const actions=[{Type:"projectile",Projectile:"RTID(StingerDefault@ProjectileTypes)",InitialMinCooldownTime:0,CooldownTimeMin:999999,CooldownTimeMax:999999},{Type:"projectile",Projectile:"RTID(StingerDefault@ProjectileTypes)",InitialMinCooldownTime:0,CooldownTimeMin:2.65,CooldownTimeMax:2.75},{Type:"special",SecondaryAction:true,Damage:120}];
+    cat.obb.props.objdata.Actions=actions;cat.actions=actions;
+    cat.levels={float:[{stat:{Name:"ActionCooldownMin",SubType:"0"},byTier:{1:2.6500001}},{stat:{Name:"ActionCooldownMax",SubType:"0"},byTier:{1:2.75}}]};
+    const rand=Math.random;Math.random=()=>.5;
+    try{
+      const p=spawnPlant(b,"redstinger",3,2);
+      assert.equal(p.actions[0].CooldownTimeMin,2.6500001);assert.equal(p.actions[0].CooldownTimeMax,2.75);
+      assert.equal(p.fireTimer,1.375);assert.equal(p.fireIntervalMin,2.6500001);assert.equal(p.fireIntervalMax,2.75);
+      const t=p.fireTimer;p.col=1;p.m_framework.updatePlantAbility(b,0);assert.equal(p.fireTimer,t);assert.equal(p.fireIntervalMax,2.75);
+    }finally{Math.random=rand;}
   });
   test(mode+": native removal notifies once even for actor spawned and removed between snapshots",()=>{
     const b=makeBoard(cpp);stepPlantLosses(b);

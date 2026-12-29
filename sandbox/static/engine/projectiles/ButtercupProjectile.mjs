@@ -5,6 +5,9 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
+import { isTideRegionAtCell } from "../board/BoardTerrain.mjs";
+import { configureButterGridItem } from "../gridItems/GridItemButter.mjs";
+import { parseDamageFlags } from "../core/CombatTypes.mjs";
 
 function cppGetButtercupProjLayout() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
@@ -27,23 +30,9 @@ function cppIsLockedZombieEligibleForDirectButter(board, z) {
 }
 
 function cppHasBlockingSliderOrWater(board, col, row) {
-  // sub_ee6cb8 (0xee6cb8 GridItemSliderTile check) & sub_aa3074 (0xaa3074 blocked tile check)
-  if (!board) return false;
-  if (typeof board.tideCol === "number" && col >= board.tideCol) {
-    const hasPad = Array.isArray(board.plants) && board.plants.some((op) => op && op.col === col && op.row === row && op.isPad);
-    if (!hasPad) return true;
-  }
-  if (Array.isArray(board.gridItems)) {
-    for (let i = 0; i < board.gridItems.length; i++) {
-      const gi = board.gridItems[i];
-      if (!gi || gi.col !== col || gi.row !== row) continue;
-      const gCls = String(gi.gridClass || gi.cppClass || "");
-      if (gCls === "GridItemSliderTile" || String(gi.id || "").toLowerCase().includes("slider")) {
-        return true;
-      }
-    }
-  }
-  return false;
+  // 0x1006b24 checks exact SliderTile; 0xaa3074 queries water region flag2 at cell centre.
+  return isTideRegionAtCell(board,col,row)||(board.gridItems||[]).some(g=>g&&g.col===col&&g.row===row&&
+    (g.gridClass==='GridItemSliderTile'||g.classChain?.includes('GridItemSliderTile')));
 }
 
 export class ButtercupProjectile extends Projectile {
@@ -82,70 +71,35 @@ export class ButtercupProjectile extends Projectile {
       : Number(isPf ? (ownerProps.PFButterConditionDuration ?? 10.0) : (ownerProps.ButterConditionDuration ?? 5.0));
     const dmgAmt = Number(this.dmg ?? this.damage ?? (isPf ? 200 : 100));
 
-    const targetX = Number(
-      (impactZombie && impactZombie.x)
-      ?? (this.m_TargetPosition && this.m_TargetPosition.x)
-      ?? this.lobEndX
-      ?? this.x
-      ?? lawnX
-    );
-    const targetRow = Math.min(
-      rows - 1,
-      Math.max(0, Math.round(Number((impactZombie && impactZombie.row) ?? (this.m_TargetPosition && this.m_TargetPosition.row) ?? this.row ?? 0)))
-    );
-    const col = Math.floor((targetX - lawnX) / cellW);
-    const pFields = (this.projSpecRef && this.projSpecRef.obb && this.projSpecRef.obb.objdata) || this.rawProps || {};
-    const butterId = String(this.butterItemName || pFields.ButterItemName || (isPf ? "plantfoodbutter" : "butter"));
-
-    if (col >= 0 && col < cols && targetRow >= 0 && targetRow < rows && !cppHasBlockingSliderOrWater(useBoard, col, targetRow)) {
-      let butterGi = Array.isArray(useBoard.gridItems)
-        ? useBoard.gridItems.find((g) => g && g.col === col && g.row === targetRow && (g.gridClass === "GridItemButter" || /butter/i.test(String(g.id || ""))))
-        : null;
-      if (butterGi) {
-        // sub_100733c (0x100733c): refresh existing GridItemButter puddle lifetime, damage, and condition duration
-        butterGi.lifetimeRem = Math.max(Number(butterGi.lifetimeRem || 0), butterLifetime);
-        butterGi.butterDamage = dmgAmt;
-        butterGi.butterConditionDuration = butterCondDur;
-      } else if (useBoard.gridMap && useBoard.gridMap.has(butterId.toLowerCase()) && typeof useBoard.spawnGridItem === "function") {
-        // sub_aa230c + sub_1007400 (0x1007400): spawn ButterItemName ("butter" or "plantfoodbutter") and initialize GridItemButter parameters
-        useBoard.spawnGridItemChecked(butterId, col, targetRow);
-        butterGi = Array.isArray(useBoard.gridItems)
-          ? useBoard.gridItems.find((g) => g && g.col === col && g.row === targetRow && /butter/i.test(String(g.id || "")))
-          : null;
-        if (butterGi) {
-          butterGi.lifetimeRem = butterLifetime;
-          butterGi.butterDamage = dmgAmt;
-          butterGi.butterConditionDuration = butterCondDur;
-        }
-      }
-      if (!impactZombie && dmgAmt > 0 && typeof useBoard._h4_applySplashDamage === "function") {
-        const groundFlags = flags.length ? [...flags] : ["catapult", "lobbed"];
-        useBoard._h4_applySplashDamage(
-          Object.assign({}, this, { splash: dmgAmt, splashRadius: Math.max(1.0, Number(this.splashRadius || 1.0)) }),
-          targetRow,
-          null,
-          groundFlags
-        );
-      }
-      const zombies = Array.isArray(useBoard.zombies) ? useBoard.zombies : [];
-      for (let zi = 0; zi < zombies.length; zi++) {
-        const oz = zombies[zi];
-        if (!oz || Number(oz.hp || 0) <= 0 || oz.hypnotized || oz.flying || oz.isSpawnedFlying) continue;
-        if (oz.row === targetRow && Math.abs(Number(oz.x || 0) - targetX) <= cellW * 0.65) {
-          if (typeof useBoard._applyZombieCondition === "function") {
-            useBoard._applyZombieCondition(oz, "butter", butterCondDur);
-          }
-        }
-      }
-    } else {
-      const directTarget = impactZombie || this.m_lockedZombie || this.lobTargetZ || null;
-      if (cppIsLockedZombieEligibleForDirectButter(useBoard, directTarget)) {
-        if (dmgAmt > 0 && !impactZombie && typeof useBoard._damageZombie === "function") {
-          useBoard._damageZombie(directTarget, dmgAmt, true, [], false, { damageFlags: ["lobbed", "catapult"] });
-        }
-        if (typeof useBoard._applyZombieCondition === "function") {
-          useBoard._applyZombieCondition(directTarget, "butter", butterCondDur);
-        }
+    // Stored target vector (+174/+178) is fixed at launch. A moving weak
+    // zombie does not change the destination cell (0x1006b08 -> 0x9b1718).
+    const target=this.m_TargetPosition;
+    const targetX=Number(target?.x??this.lobEndX);
+    const targetRow=Number(target?.row??this.targetRow??this.row);
+    const col=Math.floor((targetX-lawnX)/cellW);
+    if(!Number.isInteger(col)||col<0||col>=cols||!Number.isInteger(targetRow)||targetRow<0||targetRow>=rows) return 1;
+    const pFields=(this.projSpecRef?.obb?.objdata)||this.rawProps||this.projFields||{};
+    const butterId=String(this.butterItemName||pFields.ButterItemName||"");
+    const weak=this.m_lockedZombie??this.lobTargetZ??null;
+    const directTarget=(useBoard.zombies||[]).includes(weak)?weak:null;
+    const nativeFlags=parseDamageFlags(this.damageFlags??pFields.DamageFlags??[]);
+    const resistance=Number(this.resistancePiercing??this.resistancePiercingOverride??ownerPlant?.masteryResistancePiercing??0);
+    if(!cppHasBlockingSliderOrWater(useBoard,col,targetRow)) {
+      let butterGi=(useBoard.gridItems||[]).find(g=>g&&g.col===col&&g.row===targetRow&&
+        (g.gridClass==='GridItemButter'||g.classChain?.includes('GridItemButter')));
+      const refresh=Boolean(butterGi);
+      if(!butterGi&&butterId) butterGi=useBoard.spawnGridItem?.(butterId,col,targetRow);
+      if(butterGi) configureButterGridItem(useBoard,butterGi,{damage:dmgAmt,lifetime:butterLifetime,
+        conditionDuration:butterCondDur,resistancePiercing:resistance,damageFlags:nativeFlags,
+        source:ownerPlant,targetZombie:directTarget,teamFlags:this.m_teamFlags??this.teamFlags??(ownerPlant?.hypnotized?2:1),refresh});
+    } else if(cppIsLockedZombieEligibleForDirectButter(useBoard,directTarget)) {
+      // 0x1006d34 -> 0x1006a00 checks opposing live target. Native constructs
+      // DamageInfo and adds condition3 only; no cell splash or nearby scan.
+      const team=Number(this.m_teamFlags??this.teamFlags??1),other=Number(directTarget.cppTeamFlags?.()??directTarget.teamFlags??2);
+      if((team&1&&other&2)||(team&2&&other&1)) {
+        const opts={damageFlags:nativeFlags,attacker:ownerPlant,sourceTags:this.sourceTags??ownerPlant?.families,resistancePiercing:resistance};
+        useBoard._damageZombie?.(directTarget,dmgAmt,false,[],false,opts);
+        useBoard._applyZombieCondition?.(directTarget,"butter",butterCondDur,opts);
       }
     }
 

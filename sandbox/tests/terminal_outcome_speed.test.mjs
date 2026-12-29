@@ -122,6 +122,35 @@ test("a native long Garg winning animation starts at frame zero, reaches its STO
   assert.equal(api._resolveBlendState(z,b.pam,"eat",.2,0,1),null);
 });
 
+// The real Gargantuar rigs: "eat" has no STOP, the next one ends the label after it.
+function windupPamFixture() {
+  const p = pamFixture();
+  p.drawCallLayout = Array(12).fill(null).concat("object"); // compiled PAM marker: native frame-only draw
+  p.stopFrames = [159]; p.main = { workArea: [0,159], frameCount: 160 };
+  p.clips.eat = { fps:30, start:30,end:67,frameCount:38,hasStop:false,stopFrame:null };
+  p.clips.smash = { fps:30, start:68,end:159,frameCount:92,hasStop:true,stopFrame:159 };
+  return p;
+}
+for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: a Garg whose eat has no STOP lands the whole blow on both kinds of loss`, () => {
+  const b = createBoard(cpp); b.pam = windupPamFixture();
+  const z = b.spawnZombie("test_garg",2,600), evaluator = new PamClipEvaluator({rigApi: api});
+  const get = (t) => {
+    b.loseElapsed = t;
+    const s = api.selectZombieClipAndTime(b,z,b.pam);
+    return evaluator.evaluate(b.pam,s.clip,s.t,null,z)?.[0]?.[5];
+  };
+  beginBrainsLoss(b,z);
+  near(get(0),30); near(get(38/30),68); near(get(129/30),159); near(get(130/30),30);
+  b.outcome = null; b.loseZombie = null;
+  z.smashClip="eat"; z.smashTimer=3; z.smashElapsed=0;
+  if (cpp) { z.cppPlayAnim("eat","once"); z.m_animRig.m_curTime=0; }
+  triggerObjectiveFail(b,"Failed","Protected plant lost");
+  const r=b._objectiveLossRecovery.get(z);
+  assert.equal(r.nativeWorkArea,true);
+  near(r.stop,(159-b.pam.clips[r.clip].start)/30);
+  near(get(20),159);
+});
+
 for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: objective-loss Garg completes the current authored smash without gameplay`, () => {
   const b = createBoard(cpp), z = b.spawnZombie("test_garg",2,600);
   assert.ok(z.isGarg);

@@ -355,7 +355,8 @@ export class PlantMissileToe extends PlantFramework {
     // vector's remaining count (f373c4), then erases original entries.
     const copy=liveTargets.slice();let copySize=copy.length;
     const predict=(z,k)=>{
-      const at=z.getPointAhead(Math.fround(pfFireStep*(k+1)));
+      // Only the C++ zombie cores carry vfunc_89; without them aim at the zombie itself, as the Holly Barrier launcher does
+      const at=z.getPointAhead?.(Math.fround(pfFireStep*(k+1)))??{x:Number(z.posX??board._screenToBoardX(z.x)),y:Number(z.posY??gridToBoardY(z.row))};
       const c=boardToColumn(Math.fround(at.x)),r=boardToRow(Math.fround(at.y));
       return c>=0&&c<cols&&r>=0&&r<rows?{c,r}:null;
     };

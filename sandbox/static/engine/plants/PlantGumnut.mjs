@@ -168,6 +168,8 @@ export class PlantGumnut extends PlantFramework {
     if (!board || !p || Number(p.hp || 0) <= 0) return 0;
     if (!this._placedInit) {
       this.onPlantPlaced();
+      // The gum's PopAnim posts Play_Plant_GumNut_Block on frame 1: load it with the plant, not when the gum already plays
+      board._getPam?.("zombie", String(pProps?.GumZombieType || "gum"));
     }
     p._renderSortOffset = this.getRenderSortOffset();
     if (Number(p.pfTimer || 0) > 0) {

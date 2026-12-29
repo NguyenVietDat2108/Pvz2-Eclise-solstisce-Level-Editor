@@ -619,7 +619,8 @@ export function installPlantFrameworkRuntime() {
                 } else if (nm.indexOf("CooldownMax") !== -1) {
                   act.CooldownTimeMax = sub.value;
                 } else if (nm.indexOf("Velocity") !== -1) {
-                  act.XVelocity = sub.value;
+                  // PlantStatDistributorNode_AttackXVelocity::vfunc_2 (0x1202ad0): action +0x34 = XVelocityOverride
+                  act.XVelocity = act.XVelocityOverride = sub.value;
                 } else if (nm.indexOf("StunDuration") !== -1) {
                   act.StunDuration = sub.value;
                 } else if (nm.indexOf("ChillDuration") !== -1) {
@@ -714,7 +715,9 @@ export function installPlantFrameworkRuntime() {
               } else if (kind === "ActionDamage" || sName.indexOf("ActionDamage") !== -1) {
                 act.Damage = val;
               } else if (kind === "ActionXVelocity" || sName.indexOf("ActionXVelocity") === 0 || sName === "Almanac_BulbVelocity") {
-                act.XVelocity = val;
+                // PlantStatDistributorNode_AttackXVelocity::vfunc_2 (0x1202ad0) writes the value to action +0x34,
+                // the XVelocityOverride that Plant::FireIndexedProjectile (0x1276144) scales the launch velocity to.
+                act.XVelocity = act.XVelocityOverride = val;
               } else if (kind === "ActionCooldownMin" || sName.indexOf("ActionCooldownMin") !== -1) {
                 act.CooldownTimeMin = val;
               } else if (kind === "ActionCooldownMax" || sName.indexOf("ActionCooldownMax") !== -1) {
@@ -4945,7 +4948,7 @@ export function installPlantFrameworkRuntime() {
     _activateSinglePlantPF(p, fromPowerTile = false) {
       const wasActive=!!(p?.pfTimer>0||p?.pfActive||p?.isInPlantFoodState);
       const result=this._activateSinglePlantPFNativeBody(p,fromPowerTile);
-      // Stock begin 0x12777e8..0x1277798c sets +0x128 and builtin
+      // Stock begin 0x12777e8..0x127798c sets +0x128 and builtin
       // shine flag4 with fixed .75 seconds. Property duration is for END.
       if(p&&!wasActive&&(p.pfTimer>0||p.pfActive||p.isInPlantFoodState)){
         plantConditionTracker(this,p).applyBuiltin(4,.75);

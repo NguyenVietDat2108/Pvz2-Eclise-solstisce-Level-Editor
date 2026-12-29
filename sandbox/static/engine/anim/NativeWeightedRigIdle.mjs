@@ -291,8 +291,18 @@ export function nativeCyclingPlantIdlePose(p,pam,now){
   const clip=st?.active&&(!st.nativeStock||restingPlant(p,st.policy))&&clipName(pam,st.clip);
   return clip?{clip,t:Math.max(0,now-st.start),forceOneShot:true,nativeWorkArea:true}:null;
 }
+// States in which the plant plays a clip of its own (see selectPlantClipAndTime in PopAnimRig.mjs). A rig's v33 idle
+// schedule only runs in the resting state, so it must never cover one of these, whatever the plant's damage stage is:
+// Endurian (states 10/11/12, PlantEndurian::vfunc_36 0xe8240c) kept hitting while its damaged idle was drawn.
+function playsOwnClip(p){
+  return Boolean((p._endurianPhase&&p._endurianPhase!=="idle")||p._endurianAttackRem>0||
+    p._parsnipRushState||p._mineSwellState||p._celeryAttackEndRem>0||p._kelpAttackState||p._thymeWarpState||p._hurriState||
+    p._powerLilyState||p._chomperState||p._guacRushState||p._puffVanishing||p.squashState||p.zoyTransitionClip||
+    p._spawnCustomClip?.timer>0||p._armorBreakOffTimer>0||p._potatomineRecoverTimer>0||p._erRecoverTimer>0||
+    p.growAnimTimer>0||p.burpTimer>0||p.chewTimer>0||p.imitaterMorphRem>0||p._mtState===13||p._mtState===14);
+}
 function restingPlant(p,config={}){
-  return (p.reloadTimer||0)<=0&&(p.attackAnimTimer||0)<=0&&(p.pfTimer||0)<=0&&
+  return !playsOwnClip(p)&&(p.reloadTimer||0)<=0&&(p.attackAnimTimer||0)<=0&&(p.pfTimer||0)<=0&&
     (p.spawnAnimTimer||0)<=0&&(config.allowUnarmed||p.armed!==false)&&(config.allowCooldown||!p.isCoolingDown)&&!p.isReloading&&!p.isChewing&&!p.chewing&&
     (config.allowHidden||!p.hiding)&&!p.cactusDucked&&(config.allowDowned||!p.downed)&&!p.relocating&&!p.rushing&&!p._snowiePlantPamPlayback&&
     !p._gumnutTriggered&&!p._stalliaTriggered&&!p._stunionTriggered&&!(p.instantFuse>0)&&

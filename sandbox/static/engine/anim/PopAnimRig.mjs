@@ -1,4 +1,5 @@
 import {nativePumpkinArmorIndex} from "./NativeStockIdlePlan.mjs";
+import { isEmpStunned } from "../zombies/EmpStun.mjs";
 import {nativeRigPlayback} from "./NativeRigSamples.mjs";
 import {stepNativeGroundMotion,clearNativeGroundMotion} from "./NativeGroundMotion.mjs";
 import { nativePlantDamagePhase } from "./NativePlantDamagePhase.mjs";
@@ -6845,8 +6846,8 @@ export function installPopAnimRig() {
       return { clip: firstExistingClip(zpam, [...rigIdleClips, "idle"]) || "idle", t: z.stormElapsed || 0, forceLoop: true };
     }
     if ((z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (z.isStationaryActor && ((z.gumTimer || 0) > 0 || (z.gumHp || 0) > 0))) {
-      // ZombieAnimRig_FutureProtector::vfunc_68 (0xb484d8) & ZombieTreasureYeti: stun_start -> stun_idle / stun_loop
-      if ((z.stunTimer || 0) > 0 && (hasClip(zpam, "stun_idle") || hasClip(zpam, "stun_loop"))) {
+      // EMP states only (see EmpStun.mjs): stun_start -> stun_idle / stun_loop. An ordinary stun holds the current pose.
+      if ((z.stunTimer || 0) > 0 && isEmpStunned(z) && (hasClip(zpam, "stun_idle") || hasClip(zpam, "stun_loop"))) {
         const stEl = typeof z._stunElapsed === "number" ? z._stunElapsed : 99;
         const stStartDur = hasClip(zpam, "stun_start") ? getClipDuration(zpam, "stun_start", 46.0 / 30.0) : 0;
         if (stStartDur > 0 && stEl < stStartDur) {

@@ -55,7 +55,9 @@ export class SandbagProjectile extends Projectile {
     const y600 = LAWN_ORIGIN_Y_600 + (((yScreen - lawnY) / cellH) * CELL_H_600);
 
     const centerCol = Math.floor((x600 - LAWN_ORIGIN_X_600) * INV_CELL_W_600);
-    const centerRow = typeof prRow === "number" ? prRow : Math.floor((y600 - LAWN_ORIGIN_Y_600) / CELL_H_600);
+    // 0x7eac28 floors the position itself and does not clamp it to the lawn: hidden traps also stand in rows 5 and up.
+    const landedRow = Math.floor((y600 - LAWN_ORIGIN_Y_600) / CELL_H_600);
+    const centerRow = typeof prRow === "number" && landedRow >= 0 && landedRow < 5 ? prRow : landedRow;
     const minCol = centerCol - radX;
     const maxCol = centerCol + radX;
     const minRow = centerRow - radY;

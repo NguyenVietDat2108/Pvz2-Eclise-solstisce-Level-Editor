@@ -113,6 +113,9 @@ function adopt(sim, source) {
     damagePhases: meta.damagePhases, destructible:meta.destructible,
     timer:0,_hazardCreatedAt:Number(sim.time||0),spawnElapsed:10, animOffset:0,
   };
+  // sub_8065b4 reads the actor's own sheet. A slot like custom_spend_N gets that sheet from the level, so its
+  // HitRectOffsetX must not come from the catalog record of the type (the DARK2 meter never filled).
+  Object.defineProperty(item, "m_props", { value: item.props, writable: true, configurable: true, enumerable: false });
   const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
   item.gridExtents = ctor.prototype.getGridExtents?.call(item) ?? item.props.GridExtents ?? { mX: 1, mY: 1 };
   // Read native slot20 geometry without creating a second actor / listeners.

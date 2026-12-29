@@ -1,4 +1,5 @@
 import {noteNativeGridBirth} from "./NativeGridRegistry.mjs";
+import { groundImageOf } from "../projectiles/GroundImageRender.mjs";
 import {noteNativePlantGroupBirth} from "../plants/NativePlantGroupRegistry.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { setNativeFrostStage } from "../plants/PlantFrostNative.mjs";
@@ -1212,6 +1213,12 @@ export function installGridItemRuntime() {
         ...(extra && extra.vaseCollectableId ? { vaseCollectableId: extra.vaseCollectableId } : {}),
         ...(extra && extra.vaseColorKind ? { vaseColorKind: extra.vaseColorKind } : {}),
       };
+      // The custom_spend_N slots get their property sheet from the level (sub_8065b4 reads the actor's own sheet).
+      if (gm.gridClass === "GridItem_HealerStaff") {
+        Object.defineProperty(item, "m_props", { value: mergedItemProps, writable: true, configurable: true, enumerable: false });
+        // A hit rect moved off the lawn is not a target of the row; splash still finds it by its rect.
+        if (Math.abs(Number(mergedItemProps.HitRectOffsetX || 0)) >= 1000) item.hasDirectHitRect = false;
+      }
       noteNativeGridBirth(this,item);
       if (gm.isVase) {
         const vKind = (extra && extra.vaseColorKind) || "normal";
@@ -1630,6 +1637,8 @@ export function installGridItemRuntime() {
         : "animation";
       if (attPam) this._getPam("popanim", attPam);
       if (renderImg) this._getImg(`/api/asset/sprite/${renderImg}.png`);
+      const groundImg = groundImageOf(name => projDef.getField(name));
+      if (groundImg) this._getImg(`/api/asset/ui/${groundImg}.png`);
       if (impactPam) this._getPam("popanim", impactPam);
       // the trap's projectile looks like any other one of its type: AttachedPAMAnimationToPlay, InitialScale, RenderColor
       const lookSpec = typeof this._h2_buildProjectileSpec === "function"
@@ -1696,6 +1705,9 @@ export function installGridItemRuntime() {
         enemyShot: targetsPlants && !targetsZombies,
         dualTeamShot: targetsPlants && targetsZombies,
         trapShot: true,
+        // GridItemProjectileTrap sets its own team flags to 3 and v72 (0x12a3424) copies them to the shot. Only a script
+        // carrier hands them on (what it spawns takes its team), so other trap shots keep the enemyShot view.
+        ...(projDef.objclass === "SnowieProjectileProps" ? { m_teamFlags: 3, pierceList: projDef.getField("Pierces") === true } : {}),
         _offLawnNativeActor: true,
         ...(lifeTime > 0 ? { maxLifetime: lifeTime } : {}),
         _hasExplicitCFlags: true,
@@ -1716,6 +1728,7 @@ export function installGridItemRuntime() {
         renderTint: (lookSpec && lookSpec.renderTint) || null,
         renderAlpha: lookSpec && typeof lookSpec.renderAlpha === "number" ? lookSpec.renderAlpha : 1.0,
         renderImg,
+        ...(groundImg ? { groundImg } : {}),
         impactPam,
         impactClip,
         impactClips,

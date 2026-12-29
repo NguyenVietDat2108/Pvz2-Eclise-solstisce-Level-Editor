@@ -55,7 +55,7 @@ from level_codec import (
     validate_level_json,
 )
 from obb_assets import LAWN_RECT, ObbAssetManager
-from obb_catalog import build_full_catalog, list_available_levels, parse_rtid
+from obb_catalog import MINIGAMES_DIR, build_full_catalog, list_available_levels, parse_rtid
 
 
 def _get_cache_version() -> str:
@@ -3945,7 +3945,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
         if path == "/api/levels/load":
             src = (qs.get("source") or ["workspace"])[0]
             rel = (qs.get("path") or [""])[0].replace("\\", "/").lstrip("/")
-            base = ROOT_DIR if src == "workspace" else OBB_LEVELS_DIR
+            base = {"workspace": ROOT_DIR, "minigame": MINIGAMES_DIR}.get(src, OBB_LEVELS_DIR)
             full = os.path.normpath(os.path.join(base, rel))
             if not full.startswith(os.path.normpath(base)) or not os.path.isfile(full):
                 self._send_json({"error": f"Không tìm thấy file: {rel}"}, 404)

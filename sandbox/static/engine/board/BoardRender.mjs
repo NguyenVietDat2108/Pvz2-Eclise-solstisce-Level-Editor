@@ -25,6 +25,7 @@ import { nativeExtraPlantTideLowering, nativePlantWaterBobBU, nativeLilyPadWater
 import { nativePlantConditionEffectPose, plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
+import { drawGroundImages } from "../projectiles/GroundImageRender.mjs";
 import { drawFlyingItems, drawLawnItems, drawRewardBag,drawPlantfoodPickups } from "../collectables/CollectableRender.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
@@ -2172,6 +2173,9 @@ export function installBoardRender() {
           this._drawPamRig(ctx, waveBigPam, "wave_crash", this.activeTideWave.elapsed, crashX, waveCenterY, wbScaleMul, 0.96, waveFilter, wbAnisoX, [195.0, 195.0], 0, null, { _isOneShotSplat: true });
         }
       }
+
+      // 2a. A backdrop that a shot carries as its shadow (layer 300002)
+      drawGroundImages(this, ctx);
 
       // ground ambushes: the cells they come up on, and the columns of an ambush spread over several
       if (this.mode === "setup") {

@@ -81,6 +81,24 @@ The **Custom / Tự chế** editor separates the suggested stock-relative price 
 
 Design evidence: the supplied Solstice PACKAGES archive contained 1,513 readable level documents and 18,826 jittered walking spawn action records. 16,975 contained explicitly numbered rows and 14,987 covered multiple rows, so a whole-wave composition is not evidence of a single formation. Native objective examples include GOLDCAPTURE (gold-tile income), COWBOY13 (spending holdout), BEACH_NIGHT4 (sun production), EGYPT_NIGHT13 (protected plants), and EPIC_CITRON5 (wave-triggered conveyor changes). These are references, not shipped game levels. Cost coefficients and pairing rules remain design estimates rather than a native formula or an Android playtest.
 
+## Minigame: Rise of the Lawn
+
+A sun battle through four ages, in the spirit of Age of Empires. Nothing falls from the sky: zombies carry the sun (25 for an ordinary one, 50 to 100 for an armoured or special one, 250 for a Gargantuar), and it pays for plants, upgrades and the next age.
+
+| Age | World | Tap the sun battery | Opens |
+|---|---|---|---|
+| Stone | Jurassic Marsh | start | Peashooter, Wall-nut |
+| Tool | Ancient Egypt | 1 x 250 sun | Power Vine, Potato Mine, Repeater |
+| Bronze | Lost City | 2 x 250 sun | Cabbage-pult, Tall-nut |
+| Iron | Dark Ages | 4 x 250 sun | Pea Pod |
+
+The battery under the lawn fills with every tap. When an age is paid for, its research runs for 15 to 25 seconds; then the background, the cards and the zombies of the coming waves change, while plants, zombies, sun and the wave stay as they are. **Plant a Power Vine over a unit to upgrade it in its cell**: Peashooter to Repeater (Tool), Repeater to Threepeater, Wall-nut to Tall-nut and Cabbage-pult to Melon-pult (Bronze), Melon-pult to Winter Melon (Iron). A damaged unit keeps the hit points it has, and a vine that is too early waits for its age. There are 24 waves.
+
+- **In the editor:** **Mở màn... / Open level...**, tab **Minigame có sẵn / Built-in minigames**, then play it.
+- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or copy `sandbox/minigames/rise_of_the_lawn.json` to `Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, and start the custom level on the world map.
+
+The file is generated: change `sandbox/minigames/build_rise_of_the_lawn.py` (prices, waves, upgrades) and run it. So far it has only been played on the headless engine, not on a phone.
+
 ## Updates
 
 An installed copy looks at this repository's `master` branch each time it starts. When there is a newer commit it
@@ -118,6 +136,7 @@ working tree; commit and push them so that installed copies can update to later 
 | `sandbox/static/` | editor UI, and the ES6 engine in `static/engine/` (map: [`docs/ENGINE_MASTER_MAP_EN.md`](docs/ENGINE_MASTER_MAP_EN.md), [Vietnamese](docs/ENGINE_MASTER_MAP_VIE.md)) |
 | `sandbox/static/intro/` | the intro film of the first start |
 | `sandbox/prepare_data.py` | builds the game data from an OBB and an APK |
+| `sandbox/minigames/` | levels that ship with the editor, and the scripts that write them |
 | `sandbox/updater.py` | updates installed copies from GitHub |
 | `sandbox/data/` | tables worked out from the native libraries, used when preparing data |
 | `sandbox/app/` | Windows launcher and installer, Linux/macOS setup, packaging |

@@ -1474,6 +1474,9 @@ def build_full_catalog():
     return catalog
 
 
+MINIGAMES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "minigames")  # levels that ship with the editor
+
+
 def list_available_levels():
     ws_levels = []
     for fp in sorted(glob.glob(os.path.join(ROOT_DIR, "*.json"))):
@@ -1490,7 +1493,9 @@ def list_available_levels():
             rel = os.path.relpath(fp, obb_levels_dir).replace("\\", "/")
             obb_levels.append({"path": rel, "name": rel[:-5]})
 
-    return {"workspace": ws_levels, "obb": obb_levels}
+    minigames = [{"path": os.path.basename(fp), "name": os.path.basename(fp)[:-5], "size": os.path.getsize(fp)}
+                 for fp in sorted(glob.glob(os.path.join(MINIGAMES_DIR, "*.json")))]
+    return {"workspace": ws_levels, "obb": obb_levels, "minigame": minigames}
 
 
 if __name__ == "__main__":

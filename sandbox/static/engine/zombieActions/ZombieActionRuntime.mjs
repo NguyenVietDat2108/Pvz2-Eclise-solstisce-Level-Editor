@@ -1213,6 +1213,10 @@ export function installZombieActionRuntime() {
           globalThis.__pvz2PromoteActionDef?.(def);
           def.preloadReferencedResources?.(this);
         }
+        // UNVERIFIED: EffectTypeToShow (effectobject_planeshadow, Lost City Zomboss parachute drops) is not drawn. The
+        // handler creates it when the action starts, TimeBeforeSpawn before the drop (0x148a490), and
+        // EffectObject_StretchedScrollingImage::vfunc_24 (0x66e674) sweeps it left to right; the rig size it is placed
+        // by (vfunc_16 0x123320c) is not resolved, so its height on the board is unknown.
         const dropSfx = String(def.getField("DropAudioEvent") || "");
         if (dropSfx && typeof this._playSfx === "function") {
           this._playSfx(dropSfx, (z.x - LAWN_X) / CELL_W);

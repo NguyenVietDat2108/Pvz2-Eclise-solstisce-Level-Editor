@@ -8,6 +8,8 @@
 import { ZombieGargantuar } from "./ZombieGargantuar.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
+import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 
 // ZombieGargantuar state registered by sub_b53900 (0xb53900):
 //   16 -> ZS_Gargantuar_Smashing
@@ -152,7 +154,7 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
     const props = this.cppResolveEightiesGargProps();
     // ZOMBIEPROPERTIES.json ZombieEightiesGargantuar ShockWaveSpawnOffset = {x: -50, y: -20}
     const spOff = props.ShockWaveSpawnOffset || { x: -50, y: -20 };
-    const caches = typeof b._h4_ensureUpdateCaches === "function" ? b._h4_ensureUpdateCaches() : null;
+    const caches = ensureUpdateCaches(b);
     const swRec = caches && caches.projByAlias ? caches.projByAlias.get("shockwavedefault") : null;
     const swFields = (swRec && swRec.fields) || {};
     const attOff = swFields.AttachedPAMOffset || { x: -100.5, y: -97.0 };
@@ -171,8 +173,8 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
     const dir = allied ? 1.0 : -1.0;
     const sx = (this.x || 0) + (allied ? -Number(spOff.x ?? -50) : Number(spOff.x ?? -50)) * boardToPx;
     const sy = lawnY + (Number(this.row || 0) + zombieCellY) * cellH + Number(spOff.y ?? -20) * (cellH / 76.0);
-    // PROJECTILES.json ShockWaveDefault InitialVelocity = 250, BaseDamage = 600
-    const speedBu = Number(swFields.InitialVelocity ?? 250.0);
+    // PROJECTILETYPES.json ShockWaveDefault InitialVelocity[0] = {Min: -200, Max: -300}, BaseDamage = 600
+    const speedBu = Math.abs(sampleRangeVal(swFields.InitialVelocity?.[0], -250.0));
     const proj = {
       x: sx,
       startX: sx,

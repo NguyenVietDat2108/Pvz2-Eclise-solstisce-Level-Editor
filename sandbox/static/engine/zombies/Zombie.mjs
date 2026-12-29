@@ -826,6 +826,21 @@ export class Zombie extends BoardEntity {
     }
   }
 
+  // Zombie init sub_c3b740 dispatches slot 169 (setupFromProps) on the zombie while building it (blr at 0xc3bed4), and
+  // the board spawn sub_aae9f0 runs that init (0xaaedc0) before any spawner gets the zombie: slot 169 always precedes
+  // the spawner's slot 49. Run after the spawn hook, it would clear the flags, deadlines and state the hook just set.
+  cppSetupOnce() {
+    if (this._cppSetupDone || !this.cppHasCore()) return;
+    this._cppSetupDone = true;
+    this.cppCall(ZOMBIE_SLOT.setupFromProps);
+  }
+
+  // spawnZombie calls this before the spawn hook. A class with its own cppStep (Zomboss mechs, parrots ...) keeps
+  // running its setup from there, as before.
+  cppSetupAtSpawn() {
+    if (this.cppStep === Zombie.prototype.cppStep) this.cppSetupOnce();
+  }
+
   // Zombie::vfunc_29 (0xc3d7a0) per-frame part that runs the current state's update delegate. Base walk / eat stay
   // with the old runtime: the state follows its eating flag while it is 1 or 2. true = the core owned this frame.
   cppStep(dt, spdFactor, board) {
@@ -835,9 +850,12 @@ export class Zombie extends BoardEntity {
     }
     if (!this._cppInited) {
       this._cppInited = true;
-      this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
+      // a class state the spawn hook entered (vfunc_49 -> sub_c3d428) stands
+      if (this.cppState() < ZOMBIE_STATE.FIRST_CLASS_STATE) {
+        this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
+      }
       this.m_cppStateTime = 0;
-      this.cppCall(ZOMBIE_SLOT.setupFromProps);
+      this.cppSetupOnce(); // no-op when cppSetupAtSpawn already ran it
     }
     // dying belongs to the old runtime (bleed-out, die clip, removal): a class state is left through its exit delegate
     // (e.g. ZombieWithActions::vfunc_209 ends the running action) and the core animation is released

@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+// Boot the same live ES6 registry as the editor. Only browser rendering and assets are stubbed.
+const noop = () => {};
+const ctx = new Proxy({}, { get: (_t, k) => k === "measureText" ? () => ({ width: 20 }) : noop });
+const element = () => ({
+  width: 1366, height: 768, style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+  getContext: () => ctx, addEventListener: noop, removeEventListener: noop, appendChild: noop, remove: noop,
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 1366, height: 768 }),
+  querySelectorAll: () => [], querySelector: () => null, setAttribute: noop, getAttribute: () => null,
+});
+globalThis.window = globalThis;
+globalThis.self = globalThis;
+globalThis.addEventListener = noop;
+const define = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+define("location", { search: "", href: "http://localhost/" });
+define("navigator", { userAgent: "SolsticeHeadlessTest" });
+define("requestAnimationFrame", () => 1);
+define("cancelAnimationFrame", noop);
+define("localStorage", { getItem: () => null, setItem: noop, removeItem: noop });
+globalThis.document = { createElement: element, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, removeEventListener: noop, body: element(), documentElement: element() };
+globalThis.Image = class { addEventListener() {} };
+globalThis.Audio = class { addEventListener() {} play() { return Promise.resolve(); } pause() {} };
+globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => "{}" });
+
+await import("../static/engine/SolsticeBootstrap.mjs");
+const { Board } = globalThis.PvZ2ApkShared;
+const { ensureUpdateCaches } = await import("../static/engine/core/UpdateCaches.mjs");
+const { addOffLawnGridItem, resetOffLawnObjective, stepOffLawnObjective } = await import("../static/engine/board/OffLawnObjective.mjs");
+const { nativeProjectileGroundContact, nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, applySplashDamage, stepProjectiles, execSnowieProjectileActions } = await import("../static/engine/projectiles/ProjectilePipeline.mjs");
+const gridRecord = (id, props) => ({ id, name: id, typeName: id, gridClass: "GridItemGravestone",
+  classChain: ["GridItemGravestone", "GridItemAnimation", "GridItem"], propsClass: "GridItemGravestoneProps", hp: 200,
+  obb: { type: { objdata: { GridItemClass: "GridItemGravestone", TypeName: id } },
+    props: { objdata: { Hitpoints: 200, ...props } } },
+});
+function battle(cpp) {
+  window.PvZ2Apk.cppCoresOn = cpp;
+  const board = new Board(element(), { zombies: [{ id: "test_shield_target", typeName: "test_shield_target", zombieClass: "ZombieBasic",
+    classChain: ["ZombieBasic", "Zombie"], propsClass: "ZombiePropertySheet", hp: 200, speed: 0.1,
+    obb: { type: { objdata: { TypeName: "test_shield_target", ZombieClass: "ZombieBasic", AnimRigClass: "ZombieAnimRig_Tutorial" } },
+      props: { objdata: { Hitpoints: 200, Speed: .1, SpeedVariance: 0, HitRect: {mX:5,mY:10,mWidth:40,mHeight:95} } } },
+  }], classDefaults:{ ZombiePropertySheet:{ CanTriggerZombieWin:true } }, gridItems: [
+    gridRecord("test_wide_grid", { GridExtents: { mX: 2, mY: 2 } }),
+    gridRecord("test_no_collision", { HitRectOffsetX: 64, HitRectOffsetWidth: -128, GridExtents: { mX: 1, mY: 1 } }),
+    { ...gridRecord("test_trap", {}), gridClass:"GridItemProjectileTrap", classChain:["GridItemProjectileTrap","GridItemTriggerTile","GridItemAnimation","GridItem"], propsClass:"GridItemProjectileTrapProps",
+      obb:{type:{objdata:{GridItemClass:"GridItemProjectileTrap",TypeName:"test_trap"}}, props:{objdata:{
+        ProjectileTypeToSpawn:{InitialVelocity:[10,-20,0],InitialAcceleration:[4,8,0],CollisionFlags:["griditems"],CollisionRect:{mX:-5,mY:-5,mWidth:10,mHeight:10}},
+        ProjectileFireOriginOffset:{x:12,y:0,z:-20},PositioningFlags:["lockx"],TimeBetweenTriggersInSeconds:2,
+      }}}},
+    { ...gridRecord("test_hidden_aoe", {}),gridClass:"GridItemGridRegionAreaOfEffectTrap",
+      classChain:["GridItemGridRegionAreaOfEffectTrap","GridItemTriggerTile","GridItemAnimation","GridItem"],
+      propsClass:"GridItemGridRegionAreaOfEffectTrapProps",hp:0,
+      obb:{type:{objdata:{GridItemClass:"GridItemGridRegionAreaOfEffectTrap",TypeName:"test_hidden_aoe"}},props:{objdata:{
+        PopAnim:"POPANIM_BACKGROUNDS_FIRETILE",TileBaseAnimation:"firetile",
+        TriggeringEntityTypes:["plant","zombie"],TriggerRect:{mX:-20,mY:4,mWidth:40,mHeight:0},
+        ColumnRadius:2,RowRadius:0,TimeBetweenDamageEffectSpawnsInSeconds:.2,TimeBetweenTriggersInSeconds:.3,
+        EffectObjectName:"effectobject_trapfire",
+      }}}},
+    { ...gridRecord("test_hidden_slider", {}),gridClass:"GridItemSliderTile",
+      classChain:["GridItemSliderTile","GridItemTriggerTile","GridItemAnimation","GridItem"],
+      propsClass:"GridItemSliderTileProps",hp:0,
+      obb:{type:{objdata:{GridItemClass:"GridItemSliderTile",TypeName:"test_hidden_slider"}},props:{objdata:{
+        PopAnim:"POPANIM_EFFECTS_TILESLIDER_ICEAGE_UP",Direction:"up",
+        TriggeringEntityTypes:["zombie"],TriggerRect:{mX:-15,mY:-40,mWidth:30,mHeight:60},
+        SlideDuration:1,SlideZombieLaneChangeCooldown:.1,
+      }}}},
+    { ...gridRecord("test_sap", {}), gridClass: "GridItemSap", classChain: ["GridItemSap", "GridItemAnimation", "GridItem"], propsClass: "GridItemSapProps",
+      obb: { type: { objdata: { GridItemClass: "GridItemSap", TypeName: "test_sap" } }, props: { objdata: { Hitpoints: 100 } } } },
+  ] });
+  board.mode = "battle"; board.battlePhase = "playing"; board.godSandbox = false;
+  board._playSfx = noop; board._getPam = () => null;
+  board._h3_resolveProjectileDef = (ref) => ({ getField: (field) => ref[field] });
+  return board;
+}
+function launchOnStep(board, props, from, dt) {
+  board.offLawnShooters = [{ wait: 0, projectile: props, from }];
+  stepOffLawnObjective(board, dt);
+}
+const { activateGridTriggerTileExternal,sliderTilePose,nativePamStopSpan }=await import("../static/engine/gridItems/GridTriggerTileRuntime.mjs");
+const { stepZombies }=await import("../static/engine/zombies/ZombiePipeline.mjs");
+const { SandbagProjectile }=await import("../static/engine/projectiles/SandbagProjectile.mjs");
+const sand={ClassName:"SandbagProjectile",InitialVelocity:[0,0,-20],ImpactRadiusX:0,ImpactRadiusY:0};
+const bx=168,by=222+2*76;
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": hidden nonprojectile AoE accepts external empty-vector trigger and queues reachable lawn rings",()=>{
+   const b=battle(cpp);resetOffLawnObjective(b,[]);
+   const trap=addOffLawnGridItem(b,"test_hidden_aoe",-1,2);
+   assert.equal(b.offLawnTraps.length,1);
+   const spawned=[];b._spawnTrapFire=(c,r)=>spawned.push([c,r]);
+   launchOnStep(b,sand,{x:bx,y:by,z:1},.1);
+   assert.equal(trap._aoeTrapState,1);
+   assert.deepEqual(spawned,[]);
+   stepOffLawnObjective(b,.01);
+   assert.deepEqual(spawned,[[0,2]],"first reachable ring starts closest to hidden tile");
+   stepOffLawnObjective(b,.2);
+   assert.deepEqual(spawned,[[0,2],[1,2]]);
+   stepOffLawnObjective(b,.01);assert.equal(trap._trapCooldown,.3);
+   stepOffLawnObjective(b,.3);assert.equal(trap._aoeTrapState,0);
+ });
+ test(mode+": hidden and ordinary Slider external empty vector never queries or moves the zombie",()=>{
+   const b=battle(cpp);resetOffLawnObjective(b,[]);
+   const trap=addOffLawnGridItem(b,"test_hidden_slider",-1,2);
+   const z=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx));
+   assert.equal(z.row,2);
+   trap.tryActivateTriggerTile=()=>{throw Error("incorrect implicit target query");};
+   const meta=b.offLawnTraps[0].meta;
+   assert.equal(activateGridTriggerTileExternal(b,trap,meta),false);
+   SandbagProjectile.prototype.onFlightComplete.call({x:b._boardToScreenX(bx),groundY:0,dmg:0,
+      projFields:{ImpactRadiusX:0,ImpactRadiusY:0},getProjectileRenderLayer:()=>0},b,2);
+   assert.equal(z.row,2,"ordinary sandbag trigger has empty target vector");
+   assert.equal(trap._sliderState,undefined);
+   // Natural slot70 queries a real overlapping actor at the hidden tile.
+   b.time=0;
+   const sounds=[];b._playSfx=s=>sounds.push(s);
+   stepOffLawnObjective(b,.01);
+   assert.equal(z.row,1,"natural callback moves lane via native slider");
+   assert.equal(trap._sliderState,1);
+   assert.equal(sliderTilePose(trap,b.time,null).clip,"active_start");
+   assert.ok(sounds.includes("Play_Amb_IceAge_TileSlider_Start"));
+   b.time=22/30;stepOffLawnObjective(b,.01);
+   assert.equal(trap._sliderState,2);
+   assert.equal(sliderTilePose(trap,b.time,null).clip,"active_idle");
+   b.time=1;b._slideZombieOnSliderTile({row:2,visualRow:2,hp:100},trap,trap.props);
+   assert.equal(trap._sliderActiveAt,0,"active-idle does not restart at artificial .9s");
+   b.time=2;stepOffLawnObjective(b,.01);assert.equal(trap._sliderState,2);
+   b.time=2.01;stepOffLawnObjective(b,.01);assert.equal(trap._sliderState,3);
+   assert.equal(sliderTilePose(trap,b.time,null).clip,"active_end");
+   assert.ok(sounds.includes("Play_Amb_IceAge_TileSlider_Stop"));
+   b._slideZombieOnSliderTile({row:2,visualRow:2,hp:100},trap,trap.props);
+   assert.equal(trap._sliderState,1,"native state3 can restart immediately");
+   assert.equal(trap._sliderActiveAt,2.01);
+ });
+ test(mode+": ordinary Slider obeys native TriggerRect instead of fixed 24px contact",()=>{
+   const b=battle(cpp);
+   const tile=b.spawnGridItem("test_hidden_slider",3,2);
+   const x=232+3*64;
+   const z=b.spawnZombie("test_shield_target",2,b._boardToScreenX(x+14));
+   // Native point exclusion is exact even when the old screen-radius test would pass.
+   tile.props={...tile.props,TriggerRect:{mX:-5,mY:-40,mWidth:10,mHeight:60}};
+   stepZombies(b,0,{},ensureUpdateCaches(b));
+   assert.equal(z.row,2);
+   z.x=b._boardToScreenX(x);
+   stepZombies(b,0,{},ensureUpdateCaches(b));
+   assert.equal(z.row,1);
+ });
+ test(mode+": trap fire timing uses supplied STOP intervals, not inclusive frame count",()=>{
+   const b=battle(cpp);b._spawnTrapFire(2,2);
+   const f=b.trapFires[0];
+   assert.equal(f.rampUp,19/30);assert.equal(f.rampDown,19/30);
+   const pamph={labels:[[0,"idle"],[20,"idle2"],[60,"idle3"]],stopFrames:[19,59,79],fps:30};
+   assert.equal(nativePamStopSpan(pamph,"idle",123),19/30);
+   assert.equal(nativePamStopSpan(pamph,"idle3",123),19/30);
+ });
+}

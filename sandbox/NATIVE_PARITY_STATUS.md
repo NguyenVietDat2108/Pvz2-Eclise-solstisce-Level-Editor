@@ -99,16 +99,15 @@ which are genuinely absent instead of simulating invented gameplay.
   Native live handle order and initial reservation are now ported, but a
   group with every candidate destroyed cannot choose a valid grid object;
   safe skip, not fabricated fallback position.
-- **More specialized behavior:** staged Zomboss fan/shark/glacier/wind/dive
-  and jump landing stun gate `0x1271f48` still need individual class trace;
-  remaining unsupported Snowie command verbs and PlantGroup target
-  expansion need their native branches. Full PlantFood component sequences,
-  class-specific secondary/multiple-weapon states, exact Duplicator
-  launch-vs-landing actor ownership and normal Sapfling targeting/flight,
-  direct removal queue and specialized nonbite DamageInfo producers are
-  not yet exhaustively ported. AKEE/Boulder specialized queries, hidden
-  non-projectile trap callbacks and base projectile cull exceptions still
-  require traces separate from the repaired common candidate vector.
+- **Still requiring further traces after the specialized pass below:**
+  Fan suction motion/PlantGroup reservations/Tangle Kelp and zombie contact;
+  SharkMinion visual movement curves; separate Rift BeachDive; inner
+  glacier/wind side effects. Native initial AKEE target prediction v90 and
+  off-lawn cull hooks remain distinct from the repaired bounce/cull paths.
+  Remaining class-specific PlantFood/secondary weapon and DamageInfo v77
+  bodies (beyond the specifically traced cases) and legacy removal call sites
+  require individual verification. Unsupported Snowie verbs absent from all
+  supplied PAM/package actions are not silently marked implemented.
 - **Ownership is not full parity:** all 85,482 selected primary entries and
   direct constant leaves were verified, not all 9,543 function bodies.
   Other runtime-specific state/armor/death behavior and PAM timing still
@@ -144,18 +143,45 @@ a multicolor actor releases the zero drop one second after 0:00 appears.
 The HUD draws the actual current frame including unlabeled STOP 3610.
 
 PACKAGES identifies `timer_attack` / `timer_blank2` as multicolor, and
-`timer_blank` as normal. SECRET6 contains two definitions of the same
-`TimerTickdownAction` alias (t450 and t495); for whichever entry the
-resolver selects, its multicolor duration is 451 or 496 seconds from the
-action's play start. Existing sandbox `localByAlias` and `localObjectsByAlias`
-are first-wins and select t450; native duplicate alias precedence remains
-unverified, so we do not assert which entry the APK resolves. No change to duplicate alias precedence or
-existing editor HUD placement / off-lawn drop adaptation is claimed by
-this timer-specific patch. Re-run original input verification with:
+`timer_blank` as normal. SECRET6 contains two definitions of one alias:
+**the author confirmed t495 is old ECLISE beta S-6, t450 is the current
+version.** The existing sandbox first-wins local alias resolver correctly
+selects t450 for the intended version (multicolor duration 451 seconds from
+action play start); no change to alias precedence. The raw duplicate-alias
+loader's first-vs-last semantics were not independently located. Existing
+editor HUD placement/off-lawn drop adaptation remains unchanged. Re-run original input verification with:
 
 ```sh
 python sandbox/verify_timer_pam.py /path/to/ZOMBIE_TIMER.PAM /path/to/ZOMBIE_TIMER_MULTICOLOR.PAM
 ```
+
+
+### Specialized native/PAM pass
+
+Decoded **1,415/1,415** original PAMs (24 zlib streams) from the author's
+archive and scanned the package action sheets. 88 distinct authored PAM
+command names; most are ordinary class-specific delegates. The exercised
+Snowie commands include set_sky_collectable (two original frames), exact
+team overrides (36 Team:None), transformation (nine records), and
+SkyCollectable (45 guards). No source asset or extracted package is committed.
+
+| Branch | Verified native behavior ported |
+| --- | --- |
+| Snowie PlantGroup and guards | Projectile collision hook `0xb132c` calls base v35 before Target actions. `0xb1720–0xb17b4` iterates the PlantGroup weak vector +0x88 for each Target action; insertion `0x12a7618`→`0x1334f5c` sorts by Plant +0x140 layer ascending (armor, main, ground). Guard/parser `0x3e500`, `0x3f258` / `0x3fa14`, `0x4030c` / `0x404f0` evaluate bracket lists, flags, exact owner identity and HP thresholds, not a target when ActionOwner is Projectile or Owner. Native Team conversion `0x408a0` and `0x3d01c` inherit owner+0x24 except explicit `None` writes zero. Zombie transform `0x42754–0x427a4` uses resolved XYZ, writes the requested team and copies both HP and maxHP; KeepConditions copies original end-start and data when native tracker is present; KeepFrame uses resolved absolute authored frame when both rigs are loaded. |
+| Sky collectable | Board constructor `0xa9a2cc` initializes +0x3c0 to `sun`; Snowie `0x3bcb0` compares its exact current string, and `0x3d1dc` writes Type. Original INTRO actor's set_sky_collectable uses `sun_intro` (original property sheet: dummy PAM, 50 value, 0.01-second expiry/fade), not an ordinary 50-sun sprite. `0x3d1ec/0x3d1fc` write the independent disable byte +0x309. |
+| Plant common DamageInfo | Plant v35 `0x1278a14` checks PF +0x128/framework v87, processes condition records then framework v77; `0x1278e2c` subtracts float32 HP. Nonbite body/shield path uses actual flags rather than triggering eating-specific callbacks. Plant v36 `0x12794cc` copies the incoming payload, replaces amount with current HP and ORs bit0, then calls v35 (not magic damage); PlantGroup v36 `0x1337668` forwards to each plant. Shark attack `0x99ff88–0x9a0084` emits amount0/flags2 and uses that gate. Death dispatch uses a deferred native direct-removal ledger; HP damage is not the same operation as direct removal. |
+| Plant duplication and Sapfling | Duplicator `0xe03368`/`0xe23f70` creates the actor at the source, relocation `0x1271b1c`→`0x9ba23c` moves membership at launch: destination blocked immediately, 1s/200BU arc, actor survives source removal. Chili/Potato/Primal timings and normal Sapfling use_action20 come from original PAM frames. Sapfling v112 packed `0x100000001` orders by left collision edge, not unsapped preference; disappearing target fallback plantX+600, source Y/Z0; actual v90 prediction, configured left offset, native plantX+32 guard, `0xca2ae4` trajectory. |
+| Plant removal and weapon events | Direct Plant::Die `0x1273244` marks +c3, sets flags and HP zero, removes/invalidate actor synchronously; removal event ledger prevents losing same-frame creation/removal and avoids duplicate loss. `0x127c344` uses high byte mask 0xe8 for carrot eligibility (bits35/37/38/39). Shovel bit38, consumed mine/GoldLeaf bit35; grid conversion has no fabricated plant death. RedStinger v86 `0xe7d4d0` handles use_attack/fire_laser/use_special: one projectile per authored use_attack (attack2 offsets26/35); Draftodil paired commands fire once. PF fire_laser offset50 opens beam, first damage use_special loop offset68; GoldLeaf `_special`42, STOP59. |
+| Grid triggers | Native external v69 `0xa83a50` calls v68 then v72 with an empty target vector. AoE `0xc32f40` ignores vector, queues clipped rings; Slider v72 `0x10b2048` requires nonempty vector, so Sandbag cannot move a zombie by external activation. Natural Slider v70 `0x10b2d50` checks point/rect and excludes Weasel. Four actual 30fps PAMs have active_start100–122, active_idle123–223, active_end224–275, audio on start/end, native strict time>2s before end. Fire tile clips and LostCity effect STOP19/30 verified from original compressed/raw PAM. Constructor `0xa9a14c–0xa9a190` initializes terrain enum2; level init writes enum1 only active cells. Whack all-handles-destroyed path natively dereferences null / divides by empty count: sandbox reports/cancels instead of inventing spawn location. |
+| AKEE / Boulder / culling | AKEE `0xe81b74` masked plant/zombie query before grid query, strict reduced radius, actual target Y−Z, `0xe819c4` reduces height and radius but retains flight time; bounce uses `0xca2d50`. Boulder v35/v51 native swept rect and `0x628734` lane gate; actual v36 ground contact enters rolling, adds XYZ rolling vector once to prior velocity, zeroes acceleration at threshold; property-sheet .3 elasticity/.005 threshold. `0xc9ea4c–0xc9eadc` base integer cull swept left>830/right<=−201, groundY outside [-200,800], no directional padding, v22=0 bypass. Off-lawn exceptions retained where Snowie patch not verified. |
+| Specialized projectile impacts | Helpdesk v36 `0xbee8f8` asks v50 for payload, uses `0x9b1718` invalid-cell sentinel and one cell mask32 PlantGroup, not broad AoE or clamp. ShockWave v35 `0xb31d64` Dispatch GridItem seeds v56 or delegates base `0xc9f50c`, no invented bite/smash. |
+| Zomboss actual PAM callbacks | IceAge wind `0xb96ea4` selects two adjacent rows; wind_1–4 each `submerged`24f, STOP84. Glacier `0x10cf6e8` scans columns5→1 for missing GlacierBlock, uses reflected GlacierType, five `submerged`71/85/97/107/117f, STOP188. BeachDive `0xad6478` adjacent same-column valid row; configured prefer squash chance and exact submerge STOP50, then `0xad7720` SubmergedDuration; emerge STOP47, footprint crush. Jump `0x6fe3d8`→`0xb5c228` checks active PF +0x128 (getter 0x1271f48) within native GridExtents; true enters state22. Fan start `0xad9c44` only after suction_on STOP63, strict PF damage threshold `0xb5bc44–70`, off callback (74f); removed fabricated 2500 bite, motion/contacts still unresolved. Shark `0xadc360` selects distinct idle minions/cells, spawn clip STOP89; independent state machine waits authored submerge and attack delay and dispatches actual flag2 payload; no fake bite. Both runtime modes now use same staged handlers. |
+
+Native raw Fan suction movement/reservations, per-class v77 and plant weapon
+sequences, initial AKEE prediction, and unused generic Snowie commands are
+not certified by the common port. All 1,415 PAMs were inspected, but not all
+88 distinct callbacks or every class-specific override have executable native
+comparisons. These are explicit residuals, not a blanket parity claim.
 
 
 ## Verification
@@ -199,3 +225,8 @@ Timer PAM follow-up: **377/377** repository Node tests passed (7 additional
 regressions over PR #22), both default and CPP headless smoke checks clean;
 20/20 Timer / Clear Zombies targeted tests and 12/12 real-PAM span comparisons
 (loaded metadata versus verified headless timing and display pose).
+
+Specialized pass: **428/428** integrated repository tests passed (51 additional
+regressions over PR #23), both default and CPP smoke checks clean. Original
+PAM archive inventory: 1,415/1,415 decoded, 88 distinct commands; no game
+assets or private package fixtures included.

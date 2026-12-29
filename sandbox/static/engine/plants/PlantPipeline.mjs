@@ -11,6 +11,8 @@ import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelper
 import { applySplashDamage } from "../projectiles/ProjectilePipeline.mjs";
 import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.mjs";
 import { applyHotPotatoMeltScale } from "./PlantHotPotato.mjs";
+import { finishPlantDuplicate } from "./PlantDuplication.mjs";
+import { redStingerAttackFallbackEvents } from "./PlantRedStinger.mjs";
 import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
 import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, landTossedPotatoMine, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerIceburgAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
@@ -126,9 +128,11 @@ export function stepPlants(sim, dt, caches) {
           }
         }
         if (p._mineTossed) landTossedPotatoMine(sim, p);
+        if (rel.duplicateKind) finishPlantDuplicate(sim,p,rel.duplicateKind);
       } else {
         // a tossed mine keeps playing its flight clip in the air
         if (p._mineTossed && p._spawnCustomClip) p._spawnCustomClip.elapsed += dt;
+        if (rel.duplicateKind && p._spawnCustomClip?.loop) p._spawnCustomClip.elapsed=(p._spawnCustomClip.elapsed+dt)%p._spawnCustomClip.dur;
         continue;
       }
     }
@@ -1526,7 +1530,10 @@ export function stepPlants(sim, dt, caches) {
             }
           }
         }
-        sim.plants.splice(i, 1);
+        // Instant class callbacks may already have removed their own actor.
+        // Never splice whatever moved into the stale loop index.
+        const ownIndex=sim.plants.indexOf(p);
+        if(ownIndex>=0)sim.plants.splice(ownIndex,1);
       }
       continue;
     }
@@ -4207,7 +4214,8 @@ export function stepPlants(sim, dt, caches) {
           if (usesPamMultiEvents && globalThis.SolsticeAnimRig && typeof globalThis.SolsticeAnimRig.getClipCommandEvents === "function") {
             const pamAtk = sim._getPam("plant", p.id);
             const clipKeyAtk = p.attackClipKey || desiredClip;
-            const rawEvts = pamAtk ? globalThis.SolsticeAnimRig.getClipCommandEvents(pamAtk, clipKeyAtk, p) : [];
+            let rawEvts = pamAtk ? globalThis.SolsticeAnimRig.getClipCommandEvents(pamAtk, clipKeyAtk, p) : [];
+            if(!rawEvts.length&&hasExact(fwChain,"PlantRedStinger"))rawEvts=redStingerAttackFallbackEvents(p,desiredClip);
             const maxPeapodHead = clamp(p.heads || 1, 1, 5);
             const matchedEvts = [];
             for (let ei = 0; ei < rawEvts.length; ei++) {

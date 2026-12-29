@@ -92,7 +92,9 @@ export class GridItemTriggerTile extends GridItemAnimation {
     if (!this.isTriggerTileArmedNow(board)) {
       return false;
     }
-    this.onTriggerTileActivated(board);
+    // Native slot69 0xa83a50 passes the empty static entity vector.
+    // In particular SliderTile slot72 does not query or move a target here.
+    this.onTriggerTileActivated(board, []);
     return true;
   }
 

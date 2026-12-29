@@ -9,18 +9,9 @@ import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { ZombossFanPullActionDefinition } from "./ZombossFanPullActionDefinition.mjs";
 
-// libSnowie sub_827d0 (inline hook replacing sub_1274888):
-// Checks object flags (+0x148, +0x28 bit 2), clears cached flag (+0x1e0), and resolves LibProps override
-function shouldFanPullContinueLibSnowie(zombie, board) {
-  if (!zombie || zombie.isDead || zombie.isDying) return false;
-  if (zombie.m_actionInterrupted || (zombie.m_flags & (1 << 2)) !== 0) return false;
-  const props = board?.libProps || null;
-  if (props && typeof props.overrideFanPull === "boolean") {
-    return props.overrideFanPull;
-  }
-  return true;
-}
+import { startNativeZombossLandingStun } from "./ZombossJumpMotion.mjs";
 
+function field(def,key,fallback) { return Number(def?.getField?.(key) ?? def?.[key] ?? fallback); }
 export class ZombossFanPullActionHandler extends ZombieActionHandler {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -45,68 +36,69 @@ export class ZombossFanPullActionHandler extends ZombieActionHandler {
     this.m_lastAnimEvent = "";
   }
 
-  // ZombossFanPullActionHandler::vfunc_16 @ 0xad90cc
-  startAction(board, zombie, actionState) {
-    // ZombossFanPullActionHandler::vfunc_16 (0xad90cc): reset suction timer (+0x524 = 0) and register "onFanPullStartEnded"
-    const z = zombie || this.m_zombie || null;
-    this.m_zombie = z;
-    this.m_elapsed = 0;
-    this.m_suctionActive = true;
-    this.m_lastAnimEvent = "onFanPullStartEnded";
-    if (z) {
-      z.m_fanPullTimer = 0;
-      z.m_fanSuctionActive = true;
-    }
-    if (actionState) {
-      actionState.phase = "fan_pull_start";
-      actionState.endCallback = "onFanPullStartEnded";
-    }
+  // v16 @0xad90cc resets PF damage accumulator, starts suction_on.
+  startAction(board,zombie,actionState) {
+    this.m_zombie=zombie||this.cppZombie();this.board=board?.zombies?board:this.m_zombie?.m_board;
+    this.m_definition ||= actionState?.def;
+    this.m_done=false;this.m_suctionActive=false;this.phase="load";
+    this.m_zombie.m_plantfoodDamageAccum=0;
+    this.m_zombie.m_isWindEffectEnabled=false;
+    this.updateAction(0);
     return true;
   }
 
-  // ZombossFanPullActionHandler::vfunc_17 @ 0xad9424
-  updateAction(board, zombie, dt, actionState) {
-    // ZombossFanPullActionHandler::vfunc_17 (0xad9424): compare elapsed (+0x524) vs FanDuration (+0x5c)
-    // and check libSnowie sub_827d0 active state before completing with "onFanPullEndEnded"
-    const z = zombie || this.m_zombie || null;
-    const def = this.m_definition || actionState?.def || null;
-    const duration = Number(def?.m_fanDuration ?? def?.getField?.("FanDuration") ?? 4.0);
-    const step = Number.isFinite(dt) ? Math.max(0, dt) : 0;
-    this.m_elapsed += step;
-    if (z) z.m_fanPullTimer = this.m_elapsed;
-
-    const canContinue = shouldFanPullContinueLibSnowie(z, board);
-    if (!canContinue || this.m_elapsed >= duration) {
-      if (this.m_suctionActive) {
-        this.m_lastAnimEvent = "onFanPullEndEnded";
-        this.endAction(board, z, actionState);
-      }
-      if (actionState) {
-        actionState.done = true;
-        actionState.endCallback = "onFanPullEndEnded";
-      }
-      return false;
-    }
-    return true;
+  // Callback 0xad9c44: sets suction flag, plays suction_loop and
+  // stores the owner's clock + FanDuration. No suction during startup.
+  onFanPullStartEnded() {
+    const b=this.board,z=this.m_zombie;
+    this.phase="loop";this.m_suctionActive=true;
+    z.m_isWindEffectEnabled=true;
+    this.m_endTime=Number(b.time)+field(this.m_definition,"FanDuration",4);
+    b._w5c_startSnowiePamPlayback(z,"suction_loop",true,null,this);
   }
 
-  // ZombossFanPullActionHandler::vfunc_18 @ 0xad9ad4
-  endAction(board, zombie, actionState) {
-    // ZombossFanPullActionHandler::vfunc_18 (0xad9ad4): clear suction flag (+0x588 = 0) and play suction-off Wwise events
-    const z = zombie || this.m_zombie || null;
-    if (this.m_suctionActive) {
-      this.m_suctionActive = false;
-      if (z) z.m_fanSuctionActive = false;
-      if (board?.playSound) {
-        board.playSound("Play_Zomb_Beach_Zomboss_Suction_Off");
-        board.playSound("Play_Zomb_Beach_Zomboss_Suction_Off_Fan_Disappears");
-      }
+  // 0xad9424 checks strict greater-than PF damage threshold even during
+  // startup/off; suction scan then deadline, and authored suction_off.
+  updateAction(dt) {
+    const b=this.board,z=this.m_zombie;
+    if(!b || !z || this.m_done) return;
+    if(this.phase==="load") {
+      const api=globalThis.SolsticeAnimRig,pam=z.cppPam?.();
+      if(!["suction_on","suction_loop","suction_off"].every(c=>api?.hasClip?.(pam,c))) return;
+      this.phase="start";
+      b._w5c_startSnowiePamPlayback(z,"suction_on",false,()=>this.onFanPullStartEnded(),this);
     }
-    if (actionState) {
-      actionState.phase = "fan_pull_end";
+    if(Number(z.m_plantfoodDamageAccum||0)>field(this.m_definition,"PlantfoodDamageToInterrupt",100)) {
+      this.endAction();
+      this.cppFinish();
+      startNativeZombossLandingStun(b,z);
+      return;
     }
-    return true;
+    if(!this.m_suctionActive) return;
+    // The verified stage owns the scan, not the old instant 2500 damage.
+    // PlantGroup reservations, debris and special Tangle Kelp interruption
+    // still require the complete native actor dispatch (0xad96f8).
+    this.pullEligibleZombies(Math.max(0,Number(dt)||0));
+    if(Number(b.time)>=this.m_endTime) {
+      this.m_suctionActive=false;z.m_isWindEffectEnabled=false;this.phase="end";
+      b._w5c_startSnowiePamPlayback(z,"suction_off",false,()=>this.cppFinish(),this);
+    }
   }
+
+  pullEligibleZombies(dt) {
+    // 0xad96f8 query mask34, x=-2, width=currentCol+4, row-1, height2.
+    // The native movement helper converts distance to tiles and computes
+    // velocity=64/(base + linear*d + quadratic*d*d), capped at target X.
+    // Do not emulate the unresolved target/contact exclusions by killing an
+    // arbitrary front plant. Keep the actual pull actor hook explicit.
+    this.unresolvedNativePullScan=true;
+  }
+
+  endAction() {
+    this.m_suctionActive=false;this.m_zombie.m_isWindEffectEnabled=false;
+    if(this.m_zombie?._snowiePamPlayback?.actionHandler===this) this.m_zombie.cppStopAnim?.();
+  }
+
 }
 
 if (typeof globalThis !== "undefined") {

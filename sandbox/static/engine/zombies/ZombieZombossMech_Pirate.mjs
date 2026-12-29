@@ -4,7 +4,7 @@
 // Bound Solstice Entities: zombossmech_circus, zombossmech_circus_battlez, zombossmech_circus_rift, zombossmech_pirate, zombossmech_pirate_battlez, zombossmech_pirate_rift, zombossmech_pirate2, zombossmech_modern_pirate
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
-import { pickNativeZombossJumpTarget, nativeZombossJumpFields, stageRetreatJumpDefinition, createNativeZombossJump, updateNativeZombossJump } from "../zombieActions/ZombossJumpMotion.mjs";
+import { pickNativeZombossJumpTarget, nativeZombossJumpFields, stageRetreatJumpDefinition, createNativeZombossJump, updateNativeZombossJump, nativeZombossLandingStunGate, startNativeZombossLandingStun, updateNativeZombossLandingStun } from "../zombieActions/ZombossJumpMotion.mjs";
 
 export class ZombieZombossMech_Pirate extends ZombieZombossMech {
   static binaryMetadata = Object.freeze({
@@ -461,6 +461,12 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
           this.m_pirateActionPhase="jump_land";
           this.cppSetAuthoritativeClip(b,"jump_land","once");
         }
+        if (p.landStarted && nativeZombossLandingStunGate(b,this)) {
+          this.m_nativeJump=null;
+          this.m_pirateActionPhase="";
+          startNativeZombossLandingStun(b,this);
+          return false;
+        }
         if (this.m_pirateActionPhase === "jump_land" && p.done) {
           this.m_nativeJump=null;
           this.f32_20=this.boardZ=this.zHeightBoard=0;
@@ -477,6 +483,8 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
           }
         }
       }
+    } else if (zState === 22 && Number.isFinite(this._nativeLandingStunElapsed)) {
+      updateNativeZombossLandingStun(b,this,stepDt,clipName,clipDone);
     } else if (zState === 23) {
       // State 23 ZombossStageChange update (0xb5fad4):
       // 4.0s stageChangePlaying curve with 5 blowChunks steps; "stun_start" -> "stun_loop" -> at 4.0s "stun_end" -> cppStartRetreatJump(21).

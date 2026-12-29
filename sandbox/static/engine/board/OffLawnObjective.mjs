@@ -18,6 +18,7 @@ import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { resolveGridItemClass } from "../gridItems/GridItemRegistry.mjs";
 import { beginGridOverrideFade, gridItemOccupiesCell, gridOverrideAllows } from "../gridItems/GridItemSystem.mjs";
+import { activateGridTriggerTileExternal, gridTriggerFootprintOverlaps, nativeSliderTargets, stepSliderTileAnimation, sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
 
 const COL0 = 200; // board units of the lawn's top-left corner and of one cell
 const ROW0 = 160;
@@ -110,9 +111,12 @@ function adopt(sim, source) {
   };
   const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
   item.gridExtents = ctor.prototype.getGridExtents?.call(item) ?? item.props.GridExtents ?? { mX: 1, mY: 1 };
+  // Read native slot20 geometry without creating a second actor / listeners.
+  if (typeof ctor.prototype.getCollisionRect === "function")
+    Object.defineProperty(item,"getCollisionRect",{value:b=>ctor.prototype.getCollisionRect.call(item,b),enumerable:false});
   if (item.popAnim) sim._getPam("popanim", item.popAnim);
   const entry = { source, meta, item };
-  if (meta.isProjectileTrap) sim.offLawnTraps.push(entry);
+  if (meta.isTriggerTrap) sim.offLawnTraps.push(entry);
   sim.offLawnItems.push(entry);
   return entry;
 }
@@ -173,7 +177,14 @@ export function stepOffLawnObjective(sim, dt) {
       if (entry.item._gridOverrideFadeAt !== undefined && Number(sim.time || 0) >= entry.item._gridOverrideFadeAt) removeOffLawnEntry(sim, entry);
     }
     // the same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime)
-    for (const t of sim.offLawnTraps || []) sim._r4_stepProjectileTrap(t.item, t.meta, t.item.props, dt);
+    for (const {item,meta} of sim.offLawnTraps || []) {
+      if (meta.isProjectileTrap) sim._r4_stepProjectileTrap(item,meta,item.props,dt);
+      else if (meta.isAoeTrap) sim._stepGridRegionTrap(item,item.props,dt);
+      else if (meta.isSlider) {
+        for (const z of nativeSliderTargets(sim,item,item.props)) sim._slideZombieOnSliderTile(z,item,item.props);
+        stepSliderTileAnimation(sim,item);
+      }
+    }
     hitByTrapShots(sim);
   }
   for (const s of sim.offLawnShooters || []) {
@@ -317,11 +328,8 @@ function land(sim, shot, primary = null) {
     const rx = Math.max(0, Math.trunc(num(shot.def.getField("ImpactRadiusX"))));
     const ry = Math.max(0, Math.trunc(num(shot.def.getField("ImpactRadiusY"))));
     for (const { meta, item } of [...sim.offLawnItems]) {
-      if (!meta.isProjectileTrap) continue;
-      const e = item.gridExtents ?? {mX:1,mY:1};
-      if (item.col + e.mX <= col-rx || item.col > col+rx ||
-          item.row < row-ry || item.row+1-e.mY > row+ry) continue;
-      sim._activateGridProjectileTrap(item, meta, item.props);
+      if (!meta.isTriggerTrap || !gridTriggerFootprintOverlaps(item,col-rx,col+rx,row-ry,row+ry)) continue;
+      activateGridTriggerTileExternal(sim,item,meta);
     }
     return;
   }
@@ -382,7 +390,7 @@ export function drawOffLawnObjective(sim, ctx, row) {
   if (!sim.offLawnItems || !sim.offLawnItems.length) return;
   const { ROWS } = syncSharedViewport();
   for (const { meta, item } of sim.offLawnItems) {
-    if (Math.max(0, Math.min(ROWS - 1, item.row)) !== row || (!meta.destructible && item._gridOverrideFadeAt === undefined) || meta.isProjectileTrap) continue;
+    if (Math.max(0, Math.min(ROWS - 1, item.row)) !== row || (!meta.destructible && item._gridOverrideFadeAt === undefined) || meta.isTriggerTrap) continue;
     drawHiddenItem(sim, ctx, meta, item);
   }
 }
@@ -411,11 +419,16 @@ function drawHiddenItem(sim, ctx, meta, item) {
   // same placing as a grid item on the lawn (GridItemAnimation::Draw 0x76e288): (col * 64 + 232, row * 76 + 222)
   const closingClip = item._sapClosing ? "animation3" : item._lavaClosing ? "end" : item._oilClosing ? (item._oil2x ? "animation6" : "animation3") : null;
   const fading = item._gridOverrideFadeStart !== undefined && closingClip && pam.clips?.[closingClip];
+  const sliderPose=meta.isSlider?sliderTilePose(item,Number(sim.time||0),pam):null;
+  const plateClip=meta.isAoeTrap&&item.props.TileBaseAnimation
+    ? `${item.props.TileBaseAnimation}_${item._aoeTrapState?"down":"up"}`:null;
+  const clip=fading?closingClip:sliderPose?.clip||(plateClip&&pam.clips?.[plateClip]?plateClip:rig.selectGridItemClip(item,pam,false));
+  const elapsed=fading?Math.max(0,Number(sim.time||0)-item._gridOverrideFadeStart):sliderPose?.time??sim.animTime??0;
   sim._drawPamRig(
-    ctx, pam, fading ? closingClip : rig.selectGridItemClip(item, pam, false), fading ? Math.max(0, Number(sim.time || 0) - item._gridOverrideFadeStart) : sim.animTime || 0,
+    ctx, pam, clip, elapsed,
     LAWN_X + (item.col + 0.5) * CELL_W, LAWN_Y + (item.row + 62 / 76) * CELL_H,
     ((CELL_H / 152) / PAM_SCALE) * sy, 1.0, rig.buildGridItemLayerFilter(item, pam),
     ((CELL_W / 64) / (CELL_H / 76)) * (sx / sy), [num(offset.x) * 2, num(offset.y) * 2],
-    0, null, { _forceLoopClip: !fading }
+    0, null, { _forceLoopClip: !fading&&!sliderPose?.oneShot, _isOneShotSplat: Boolean(sliderPose?.oneShot) }
   );
 }

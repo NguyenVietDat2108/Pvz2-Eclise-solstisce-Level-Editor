@@ -181,6 +181,20 @@ for (const cpp of [false,true]) {
    b.gridItems=[];
    assert.deepEqual(registeredWhackPuddles(b),[],"new module lifecycle does not retain old handles");
  });
+ test(mode+": Whack all handles removed cancels undefined native remainder with diagnostic",()=>{
+   const b=createBoard(cpp);b.isWhackAZombie=true;
+   b.spawnGridItem(puddleId,3,1);b.spawnGridItem(puddleId,5,3);
+   b.runtimeWaves[0].actions=[{objclass:"SpawnWhackAZombiesProps",objdata:{
+     Zombies:Array.from({length:4},()=>({Type:zombieId,Row:1})),GroupSize:1,TimeBetweenGroups:1,
+   }}];
+   b.triggerNextWave();assert.equal(b.zombies.length,1);
+   b.gridItems.length=0;
+   const saved=console.warn,warnings=[];console.warn=(...a)=>warnings.push(a.join(" "));
+   try{stepDeferredActions(b,1);}finally{console.warn=saved;}
+   assert.equal(b.zombies.length,1,"no invented fallback candidate");
+   assert.equal(b.pendingAmbushActions.filter(isDeferredWaveAction).length,0,"no synthetic waits for missing handles");
+   assert.ok(warnings.some(w=>w.includes("no live registered puddle handles")));
+ });
  test(mode+": push selects first overlapping native rectangle and protected plant blocks destination",()=>{
    const b=createBoard(cpp);
    const first=b.spawnGridItem(gridId,3,2);

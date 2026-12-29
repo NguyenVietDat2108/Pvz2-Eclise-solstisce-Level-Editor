@@ -115,12 +115,23 @@ export function stepPlantLosses(sim) {
   const grids = sim.destroyedGridByType || (sim.destroyedGridByType = {});
   const prevPads = sim._lossPrevPads || 0;
   sim._lossPrevPads = grids.lilypad || 0;
-  if (!prev || sim.battlePhase !== "playing" || sim.isBeghouled || sim.endLevelBag) return;
+  const events=Array.isArray(sim._nativePlantRemovalEvents)?sim._nativePlantRemovalEvents.splice(0):[];
+  if (sim.battlePhase !== "playing" || sim.isBeghouled || sim.endLevelBag) return;
+  const actualGridPads=grids.lilypad||0;
+  const explicit=new Set(events.map(e=>e.plant));
+  for(const event of events) {
+    const p=event.plant;
+    if(!p||!event.countLoss||p._notALoss)continue;
+    if(event.graveyard)recordLostPlant(sim,p);
+    onPlantLost(sim,p);
+    if(p.isPad)grids.lilypad=(grids.lilypad||0)+1;
+  }
+  if (!prev) {sim._lossPrevPads=grids.lilypad||0;return;}
   // In the game a planted Lily Pad is a grid item (0xdecfa0): losing one is a lost plant (0xdecc1c) and a destroyed
   // "lilypad" grid item. Here planted pads stay plants, and only the level's own pads are grid items.
-  for (let n = (grids.lilypad || 0) - prevPads; n > 0; n--) loseOnePlant(sim, null);
+  for (let n = actualGridPads - prevPads; n > 0; n--) loseOnePlant(sim, null);
   for (const p of prev) {
-    if (p && !now.has(p) && !p._notALoss) {
+    if (p && !now.has(p) && !p._notALoss && !explicit.has(p)) {
       recordLostPlant(sim, p);
       onPlantLost(sim, p);
       if (p.isPad) grids.lilypad = (grids.lilypad || 0) + 1;

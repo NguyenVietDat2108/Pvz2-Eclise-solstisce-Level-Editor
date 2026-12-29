@@ -2,6 +2,7 @@
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 import { planPlantDuplicates } from "./PlantDuplication.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown, selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
 
 let _installPlantFrameworkRuntime_done = false;
@@ -4674,8 +4675,8 @@ export function installPlantFrameworkRuntime() {
           });
         }
         if (this.aimingArtilleryPlant === rem) this.aimingArtilleryPlant = null;
-        rem._diesForGood = true; // shovelled: Plant::vfunc_40 (0x1276564) dies with flag 0x40
-        this.plants.splice(pIdx, 1);
+        rem._diesForGood = true; // 0x127667c passes native 64-bit flag 0x4000000000.
+        removePlantDirect(this,rem,{flags:2**38});
         if (!clearAll && this.mode === "battle" && this.battlePhase === "playing" && rem.plantedCost > 0) {
           // Shovel Boost / Perk (sunshovel_lvl1 / _lvl2): 25% of the plant's sun each pops back out as a sun
           const refundSun = Math.floor(rem.plantedCost * this._profileShovelRefundRatio());
@@ -4817,6 +4818,12 @@ export function installPlantFrameworkRuntime() {
       const effH = Math.max(startBoardZ + 12.0, baseH + sampleSym(baseH * Number((lp && lp.lobHeightVar) || 0)));
       const effT = Math.max(0.15, baseT + sampleSym(baseT * Number((lp && lp.timeOfFlightVar) || 0)));
 
+      if (pr.projClassName==="AkeeProjectile" || pr.akeeBounce) {
+        // AkeeProjectile::sub_e819c4 stores the originally sampled launch
+        // height/time in +0x174/+0x178 and only reduces height on each bounce.
+        pr.m_initialLobHeightThisBounce=effH;
+        pr.m_initialTimeOfFlightThisBounce=effT;
+      }
       let targetBoardX = startBoardX + 380.0;
       let targetBoardY = typeof targetRowHint === "number"
         ? (160.0 + clamp(targetRowHint, 0, ROWS - 1) * 76.0 + 62.0)
@@ -4986,12 +4993,17 @@ export function installPlantFrameworkRuntime() {
           p._mineSwellState = null;
           p._playedDirtRiseSfx = true;
         }
-        let dupEvtDelay = 0;
-        if (pam && pam.clips && pam.clips.plantfood_on && pam.clips.plantfood && pam.clips.plantfood_off && rigApi && rigApi.getClipDuration) {
-          const onDurPm = rigApi.getClipDuration(pam, "plantfood_on", 18.0 / 30.0);
-          const midDurPm = rigApi.getClipDuration(pam, "plantfood", 15.0 / 30.0);
-          const offDurPm = rigApi.getClipDuration(pam, "plantfood_off", 13.0 / 30.0);
-          const playCntPm = Math.max(1, Number(tierProps.PlantFoodPlayCount || 1));
+        let dupEvtDelay = 0, dupPlayCount=1,dupLoopDur=0;
+        if (isOwnPotatoMine || (pam && pam.clips && pam.clips.plantfood_on && pam.clips.plantfood && pam.clips.plantfood_off && rigApi && rigApi.getClipDuration)) {
+          // Original Potato and Primal PAM stop offsets: respectively
+          // 17/14/12, and 15/14/15; mid use_action offset 3 or 4.
+          const primal=/primalpotatomine/i.test(p.id);
+          const clipDur=(name,frames)=>pam?.clips?.[name]&&rigApi?.getClipDuration?rigApi.getClipDuration(pam,name,frames/30,{oneShot:true}):frames/30;
+          const onDurPm = clipDur("plantfood_on",primal?15:17);
+          const midDurPm = clipDur("plantfood",14);
+          const offDurPm = clipDur("plantfood_off",primal?15:12);
+          const playCntPm = Math.max(1, Math.trunc(Number(tierProps.PlantFoodPlayCount || 1)));
+          dupPlayCount=playCntPm;dupLoopDur=midDurPm;
           p._pfClipSeq = [
             { clip: "plantfood_on", dur: onDurPm, loop: false },
             { clip: "plantfood", dur: playCntPm * midDurPm, loop: playCntPm > 1, oneLoopDur: midDurPm },
@@ -5008,7 +5020,8 @@ export function installPlantFrameworkRuntime() {
               },
             });
           }
-          const midActPm = rigApi.getClipEventTime ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 3.0 / 30.0) : (3.0 / 30.0);
+          const fallbackEvent=(primal?4:3)/30;
+          const midActPm = pam?.clips?.plantfood&&rigApi?.getClipEventTime ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], fallbackEvent) : fallbackEvent;
           dupEvtDelay = onDurPm + midActPm;
         } else if (isChiliDup) {
           const isOwnChiliBean = Boolean(Array.isArray(fwChain) && fwChain[0] === "PlantChilibean" && p.m_framework);
@@ -5020,6 +5033,7 @@ export function installPlantFrameworkRuntime() {
             // 0xe036fc: emits "Play_ChiliBean_PF" (0x10b0608) and configures "plantfood" x PlantFoodPlayCount (0x7c8834)
             const pfSpecCb = p.m_framework.activatePlantFood(this, tierProps);
             dupEvtDelay = pfSpecCb && typeof pfSpecCb.useActionDelaySec === "number" ? pfSpecCb.useActionDelaySec : (59.0 / 30.0);
+            dupPlayCount=pfSpecCb?.playCount||1;dupLoopDur=(pfSpecCb?.durationSec||0)/dupPlayCount;
           } else {
             const pfDurCb = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
               ? rigApi.getClipDuration(pam, "plantfood", 89.0 / 30.0)
@@ -5044,6 +5058,9 @@ export function installPlantFrameworkRuntime() {
           const cppPotatoDupPlan = (isOwnPotatoMine && typeof p.m_framework.onPlantAnimEvent === "function")
             ? p.m_framework.onPlantAnimEvent("use_action", this, { prof, tierProps, dupCnt, dupRanges })
             : null;
+          // The verified native v121 callbacks own their actual relocating
+          // actors as soon as the command fires; never create a second copy.
+          if(isOwnChiliDup || isOwnPotatoMine) return;
           const openCells = (cppPotatoDupPlan && Array.isArray(cppPotatoDupPlan.openCells))
             ? cppPotatoDupPlan.openCells
             : ((cppChiliDupPlan && Array.isArray(cppChiliDupPlan.openCells))
@@ -5162,10 +5179,10 @@ export function installPlantFrameworkRuntime() {
             });
           }
         };
-        if (dupEvtDelay > 0.05) {
-          this.pendingAmbushActions.push({ rem: dupEvtDelay, fn: launchDuplicatesNow });
-        } else {
-          launchDuplicatesNow();
+        for(let repeat=0;repeat<dupPlayCount;repeat++) {
+          const delay=dupEvtDelay+repeat*dupLoopDur;
+          if(delay>0)this.pendingAmbushActions.push({rem:delay,fn:launchDuplicatesNow});
+          else launchDuplicatesNow();
         }
         return;
       }
@@ -5556,9 +5573,11 @@ export function installPlantFrameworkRuntime() {
           if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
             return;
           }
-          const stDurSap = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_start", 26.0 / 30.0) : (26.0 / 30.0);
-          const lpDurSap = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_loop", 10.0 / 30.0) : (10.0 / 30.0);
-          const enDurSap = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_end", 36.0 / 30.0) : (36.0 / 30.0);
+          // Supplied SAPFLING.PAM: stops at offsets 25/9/35, and
+          // plantfood_loop starts with the use_action command at offset 0.
+          const stDurSap = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_start", 25.0 / 30.0,{oneShot:true}) : (25.0 / 30.0);
+          const lpDurSap = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_loop", 9.0 / 30.0,{oneShot:true}) : (9.0 / 30.0);
+          const enDurSap = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_end", 35.0 / 30.0,{oneShot:true}) : (35.0 / 30.0);
           const playCntSap = Math.max(1, Math.round(Number(tierProps.PlantFoodPlayCount ?? 1)));
           const loopTotSap = playCntSap * lpDurSap;
           p._pfClipSeq = [
@@ -5569,8 +5588,9 @@ export function installPlantFrameworkRuntime() {
           p.lobStartLoopEndPfState = { startDur: stDurSap, oneLoopDur: lpDurSap, loopTotalDur: loopTotSap, endDur: enDurSap, elapsed: 0 };
           p.pfTimer = stDurSap + loopTotSap + enDurSap;
           p.pfElapsed = 0;
-          this.pendingAmbushActions.push({
-            rem: stDurSap,
+          const loopEvent=pam?.clips?.plantfood_loop&&rigApi?.getClipEventTime?rigApi.getClipEventTime(pam,"plantfood_loop",["use_action"],0):0;
+          for(let n=0;n<playCntSap;n++)this.pendingAmbushActions.push({
+            rem: stDurSap+n*lpDurSap+loopEvent,
             fn: () => {
               if (!this._h2_hasItem(this.plants, p) || !p.m_framework) return;
               p.m_framework.onPlantDying(this, 1, { p, prof, tierProps });
@@ -9358,29 +9378,38 @@ export function installPlantFrameworkRuntime() {
           return;
         }
         this._h2_resolveRedStingerZoneAction(p, prof);
-        const maxLocR = (pam && pam.clips && pam.clips.plantfood3) ? 2 : 1;
+        const isVerifiedRed=/^(?:custom_)?redstinger$/i.test(p.id),isVerifiedDraftodil=/^(?:custom_)?draftodil$/i.test(p.id);
+        const maxLocR = ((pam && pam.clips && pam.clips.plantfood3)||isVerifiedRed) ? 2 : 1;
         const locStateR = clamp(Number(p.redStingerLocState ?? p.locZone ?? (p.col <= 1 ? 0 : 1)), 0, maxLocR);
         const stNumR = locStateR + 1;
         const startClipR = `plantfood${stNumR}`;
         const loopClipR = `loop_plantfood${stNumR}`;
         const endClipR = `end_plantfood${stNumR}`;
-        const startDurR = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, startClipR, 68.0 / 30.0) : (68.0 / 30.0);
+        // RedStinger PF start label continues to the next label (68f),
+        // Draftodil has a stop at offset27; verified original PAMs.
+        const defaultStartR=(isVerifiedDraftodil?27:68)/30;
+        const startFrameR=pam?.clips?.[startClipR]?.start,loopFrameR=pam?.clips?.[loopClipR]?.start;
+        const startDurR=isVerifiedRed?(Number.isFinite(startFrameR)&&Number.isFinite(loopFrameR)?(loopFrameR-startFrameR)/(pam.fps||30):defaultStartR)
+          : ((rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam,startClipR,defaultStartR,isVerifiedDraftodil?{oneShot:true}:null):defaultStartR);
         const startEvtsR = (rigApi && pam && rigApi.getClipCommandEvents) ? rigApi.getClipCommandEvents(pam, startClipR, p) : [];
         const loopEvtsR = (rigApi && pam && rigApi.getClipCommandEvents) ? rigApi.getClipCommandEvents(pam, loopClipR, p) : [];
         const hasLaserEvtR = startEvtsR.some((ev) => String((ev && ev.cmd) || "").toLowerCase() === "fire_laser") ||
           loopEvtsR.some((ev) => String((ev && ev.cmd) || "").toLowerCase() === "use_special");
-        const loopProjEvtsR = loopEvtsR.filter((ev) => {
+        let loopProjEvtsR = loopEvtsR.filter((ev) => {
           const cLow = String((ev && ev.cmd) || "").toLowerCase();
           return cLow === "use_attack" || cLow === "use_action";
         });
+        if(isVerifiedDraftodil&&!loopProjEvtsR.length)loopProjEvtsR=[{cmd:"use_action",timeSec:0},{cmd:"use_attack",timeSec:0}];
         const isLaserModeR = hasLaserEvtR || loopProjEvtsR.length === 0;
         const fireLaserAtR = isLaserModeR
           ? ((rigApi && pam && rigApi.getClipEventTime)
             ? rigApi.getClipEventTime(pam, startClipR, ["fire_laser", "use_action", "use_special"], 50.0 / 30.0)
             : (50.0 / 30.0))
           : startDurR;
-        const loopClipDurR = Math.max(0.08, (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, loopClipR, 19.0 / 30.0) : (19.0 / 30.0));
-        const endDurR = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, endClipR, 19.0 / 30.0) : (19.0 / 30.0);
+        const loopFramesR=isVerifiedDraftodil?19:18;
+        const endFramesR=isVerifiedDraftodil?35:locStateR===2?25:30;
+        const loopClipDurR = Math.max(0.08, (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, loopClipR, loopFramesR / 30.0,{oneShot:true}) : (loopFramesR / 30.0));
+        const endDurR = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, endClipR, endFramesR / 30.0,{oneShot:true}) : (endFramesR / 30.0);
         const beamDurR = Math.max(0.25, Number((prof && prof.floatStats && prof.floatStats.PlantFoodDurationSeconds) ?? p.pfDuration ?? tierProps.PlantFoodDurationSeconds ?? 24.0));
         const pfActR = (p.actions && p.actions[2]) || null;
         const pulseDmg = Number((pfActR && (pfActR.DamagePF ?? pfActR.Damage)) ?? p.pfDamage ?? 40);
@@ -9403,7 +9432,7 @@ export function installPlantFrameworkRuntime() {
           endDur: endDurR,
           pulseDmg,
           beamStarted: false,
-          pulseAcc: 0,
+          loopPulseOffset:loopEvtsR.find(ev=>String(ev.cmd).toLowerCase()==="use_special")?.timeSec??0,
         };
         if (!isLaserModeR && loopProjEvtsR.length > 0) {
           const maxLoopsR = Math.ceil(beamDurR / loopClipDurR) + 1;
@@ -10363,7 +10392,7 @@ export function installPlantFrameworkRuntime() {
           }
         }
       }
-      if (pIdx !== -1) this.plants.splice(pIdx, 1);
+      if (pIdx !== -1) removePlantDirect(this,p,{flags:2**35});
     },
 
     _isWarmPlant(id) {
@@ -11306,6 +11335,9 @@ export function installPlantFrameworkRuntime() {
           return Boolean(p.m_framework.findWeaponTargets(this, 0, null));
         }
         return !!this._findThistleTarget(p, footX, this._h2_hasItem(fwChain, "PlantDartichoke"));
+      }
+      if (this._h2_hasItem(fwChain,"PlantSapfling") && typeof p.m_framework?.cppPickSapTarget==="function") {
+        return Boolean(p.m_framework.cppPickSapTarget(this,null,footX));
       }
       const pAct0 = Array.isArray(p.actions)
         ? (p.actions.find((ak) => ak && (ak.projSpec || typeof ak.Damage === "number" || ak.TriggerType)) || null)

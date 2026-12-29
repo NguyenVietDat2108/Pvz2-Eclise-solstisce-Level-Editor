@@ -5267,6 +5267,9 @@ export function installBoard() {
         : meta.sunDropper;
       const isNoSunDropperRef = !effSunDropperRef || String(effSunDropperRef).toLowerCase() === "nosundropper";
       this.skySunEnabled = !isNoSunDropperRef && !meta.noSunDropper && !metaFields.SuppressSunSpawn;
+      // Board ctor 0xa9a2cc initializes the sky collectable string +0x3c0 to "sun".
+      this.skyCollectableType = "sun";
+      this._snowieSundropperDisabled = false;
       let sd = null;
       if (typeof effSunDropperRef === "string" && effSunDropperRef) {
         sd = this.sunDropperMap.get(effSunDropperRef) || null;

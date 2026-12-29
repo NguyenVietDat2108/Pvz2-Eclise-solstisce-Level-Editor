@@ -1,3 +1,4 @@
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 /**
  * ZombiePoncho.mjs
  * Pure ES6 implementation of libPVZ2.so ZombiePoncho.
@@ -167,7 +168,8 @@ export class ZombiePoncho extends Zombie {
     }
 
     // sub_14ceebc (0x14ceebc) MT19937 uniform [0,1) compared against ZOMBIEPROPERTIES.json ZombiePonchoDefault PlateProbability (+0x238)
-    const equipPlate = plateHp > 0 && (plateProb >= 1.0 || (plateProb > 0.0 && Math.random() <= plateProb));
+    const plateRoll=nativeFloatRange(this.m_board,0,1);
+    const equipPlate=plateHp>0&&plateRoll<=Math.fround(plateProb);
     const equipPoncho = ponchoHp > 0;
     this.m_hasPlate = equipPlate;
     this.m_customArmorType = equipPoncho ? 5 : (equipPlate ? 6 : 0);

@@ -1,3 +1,4 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 // PlantMelonpult.mjs
 // Pure ES6 implementation of libPVZ2.so PlantMelonpult.
 // RTTI Inheritance: PlantMelonpult -> PlantFramework -> Sexy::RtObject
@@ -113,17 +114,8 @@ function cppCollectTargetableGridItems(board) {
   return out;
 }
 
-function cppResolveVineDamageMultiplier(board, p) {
-  if (!board || !p || p.isVine || !Array.isArray(board.plants)) return 1.0;
-  const pvineHost = board.plants.find(
-    (vp) => vp && vp.isVine && vp.col === p.col && vp.row === p.row && Array.isArray(vp.frameworkChain) && vp.frameworkChain.includes("PlantPvine")
-  );
-  if (pvineHost && board.plantMap) {
-    const pvCat = board.plantMap.get(String(pvineHost.id || "").toLowerCase());
-    const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-    return Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-  }
-  return 1.0;
+function cppResolveVineDamageMultiplier(board,p) {
+  return nativePlantDamageMultiplier(board,p);
 }
 
 export class PlantMelonpult extends PlantFramework {
@@ -386,7 +378,7 @@ export class PlantMelonpult extends PlantFramework {
       splashDamage: normalSplash,
       _zHeight: startZPx,
     });
-    const pr = b._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, vineDmgMult, shotSpec, tgt);
+    const pr = b._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, 1, shotSpec, tgt, vineDmgMult);
     if (!pr) return 0;
 
     this.getMelonNormalLaunchSound(b);

@@ -1,3 +1,4 @@
+import {nativeShuffle} from "../core/NativeRandom.mjs";
 /**
  * ZombieZombossMech_Egypt.mjs
  * Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Egypt.
@@ -182,12 +183,7 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
     // sub_b260d0 (0xb260d0 -> 0xb255b0 -> 0xb25710): read ZombieZombossMechEgyptProps.NumRocketGravestones (+0x2f8, default 2).
     // sub_b261e4 (0xb261e4) & sub_b043cc (0xb043cc): copy + shuffle candidateCells (0x707be4) and pop up to NumRocketGravestones.
     const numRocketGravestones = Math.max(0, Math.trunc(Number(props.NumRocketGravestones ?? 2)));
-    for (let i = candidateCells.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = candidateCells[i];
-      candidateCells[i] = candidateCells[j];
-      candidateCells[j] = tmp;
-    }
+    nativeShuffle(board,candidateCells);
 
     const pickCount = Math.min(numRocketGravestones, candidateCells.length);
     let bonesLaunched = 0;

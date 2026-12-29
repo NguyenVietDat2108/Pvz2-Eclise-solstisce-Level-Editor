@@ -1,3 +1,4 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 // PlantRepeater.mjs
 // Pure ES6 implementation of libPVZ2.so PlantRepeater.
 // RTTI Inheritance: PlantRepeater -> PlantFramework -> Sexy::RtObject
@@ -40,21 +41,8 @@ function cppGetLayoutMetrics() {
   return { lawnX, lawnY, cellW, cellH, plantCellY, boardToPx, bpxY };
 }
 
-function cppComputeVineDamageMult(board, p) {
-  if (!board || !p || p.isVine || !Array.isArray(board.plants)) return 1.0;
-  const pvineHost = board.plants.find(
-    (vp) =>
-      vp &&
-      vp.isVine &&
-      vp.col === p.col &&
-      vp.row === p.row &&
-      typeof board._h2_hasItem === "function" &&
-      board._h2_hasItem(vp.frameworkChain || [], "PlantPvine")
-  );
-  if (!pvineHost || !board.plantMap) return 1.0;
-  const pvCat = board.plantMap.get(String(pvineHost.id || "").toLowerCase());
-  const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-  return Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
+function cppComputeVineDamageMult(board,p) {
+  return nativePlantDamageMultiplier(board,p);
 }
 
 function cppSpawnSingleStreamPea(self, board, p) {
@@ -209,18 +197,12 @@ export class PlantRepeater extends PlantFramework {
     const targetObj = (ctx && ctx.targetObj) || null;
 
     // 0xe2f3e0: first sub_1276144 (0x1276144) pea at SpawnOffset (+50, -32 BU)
-    const firstPr = b._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, vineDmgMult, customSpec, targetObj);
-    if (customSpec && customSpec.baseDamage > 0) {
-      firstPr.dmg = customSpec.baseDamage * vineDmgMult;
-    }
+    const firstPr = b._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, 1, customSpec, targetObj, vineDmgMult);
     b.projectiles.push(firstPr);
 
     // 0xe2f3e0: second sub_1276144 (0x1276144) pea shifted -40.0f board units on X (0.125s separation at 320 BU/s)
     const secondPx = usePx - 40.0 * boardToPx;
-    const secondPr = b._makeProjectileFromPlant(p, secondPx, usePy, p.row, baseSpd, 0, vineDmgMult, customSpec, targetObj);
-    if (customSpec && customSpec.baseDamage > 0) {
-      secondPr.dmg = customSpec.baseDamage * vineDmgMult;
-    }
+    const secondPr = b._makeProjectileFromPlant(p, secondPx, usePy, p.row, baseSpd, 0, 1, customSpec, targetObj, vineDmgMult);
     b.projectiles.push(secondPr);
     return 1;
   }

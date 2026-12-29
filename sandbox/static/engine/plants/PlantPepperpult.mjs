@@ -1,3 +1,4 @@
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 // PlantPepperpult.mjs
 // Pure ES6 implementation of libPVZ2.so PlantPepperpult.
 // RTTI Inheritance: PlantPepperpult -> PlantFramework -> Sexy::RtObject
@@ -321,19 +322,9 @@ export class PlantPepperpult extends PlantFramework {
     const lp = cppSampleLobLaunchProps(props, 0.1, 0.1, true);
     const customSpec = Object.assign({}, baseSpec, { _launchProps: lp });
 
-    let vineDmgMult = 1.0;
-    if (!p.isVine && Array.isArray(b.plants)) {
-      const pvineHost = b.plants.find(
-        (vp) => vp && vp.isVine && vp.col === p.col && vp.row === p.row && Array.isArray(vp.frameworkChain) && vp.frameworkChain.includes("PlantPvine")
-      );
-      if (pvineHost && b.plantMap) {
-        const pvCat = b.plantMap.get(String(pvineHost.id || "").toLowerCase());
-        const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
-        vineDmgMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
-      }
-    }
+    const vineDmgMult=nativePlantDamageMultiplier(b,p);
 
-    const pr = b._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, vineDmgMult, customSpec, tgt);
+    const pr = b._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, 1, customSpec, tgt, vineDmgMult);
     b.projectiles.push(pr);
     if (typeof b._playSfx === "function") {
       b._playSfx(PEPPERPULT_THROW_EVENT, p.col);

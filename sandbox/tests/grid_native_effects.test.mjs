@@ -242,3 +242,23 @@ for(const cpp of [false,true]){
    assert.equal(z.hp,950);
  });
 }
+
+const {nativeGridActionTargets}=await import("../static/engine/gridItems/GridEntityTargetingClock.mjs");
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": native creature category44 and other category42 target without HP",()=>{
+  const b=createBoard(cpp),g=b.spawnGridItem("test_grid_emitter",2,2);
+  const d={id:"test_dino",creatureClass:"DinosaurRaptor",row:2,x:b._boardToScreenX(232+2*64),sheet:{HitRect:{mX:0,mY:0,mWidth:60,mHeight:80},GridExtents:{mX:1,mY:1}},_dnZ:0};
+  b.activeDinos.push(d);
+  const ray={_nativeBoardCategory:0x42,cppClass:"RayEntity",nativeBoardPosition:{x:360,y:374,z:0},elapsed:0,dur:1};
+  const visual={nativeBoardPosition:{x:360,y:374,z:0},elapsed:0,dur:1};
+  b.splats.push(ray,visual);
+  const action={TargetArea:"board",EntitiesToAffect:[8,16]};
+  const found=nativeGridActionTargets(b,g,{},action);
+  assert.equal(found.get(d),"creature");assert.equal(found.get(ray),"other");assert.equal(found.has(visual),false);
+  assert.equal(nativeGridActionTargets(b,g,{}, {...action,TeamsToAffect:["zombies"]}).size,0);
+  d.teamFlags=2;
+  assert.equal(nativeGridActionTargets(b,g,{}, {...action,TeamsToAffect:["zombies"]}).get(d),"creature");
+  assert.equal(nativeGridActionTargets(b,g,{}, {...action,TargetArea:"rect",RangeInGridSquares:2}).get(d),"creature");
+  assert.equal(nativeGridActionTargets(b,g,{}, {...action,TargetArea:"rect",RangeInGridSquares:2}).get(ray),"other");
+  d._dnDestroyed=true;ray.elapsed=1;
+  assert.equal(nativeGridActionTargets(b,g,{},action).size,0);
+});

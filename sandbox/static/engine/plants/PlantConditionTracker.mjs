@@ -128,7 +128,8 @@ export function plantConditionTracker(board,p) {
  t.mirror(6,stage===3);t.mirror(7,stage===1);t.mirror(8,stage===2);
  // Group ice flag (20) lasts with the source-owned frozen cell.
  if(t.mirrored.has(20))t.mirror(20,stage===3||!!board?.plants?.some(q=>q&&q.hp>0&&q.col===p.col&&q.row===p.row&&q.frostStage===3));
- t.mirror(2,!!p.sheepedBy||!!p.isWizardSheep,p._sheepUntil??MAX);
+ t.mirror(2,(!!p.sheepedBy||!!p.isWizardSheep)&&p._wizardSheepPrimary!==false,p._sheepUntil??MAX);
+ t.mirror(22,!!p.sheepedBy&&p._wizardSheepPrimary===false,p._sheepUntil??MAX);
  t.mirror(3,Number(p.biteFlashTimer)>0||Number(p.eatFlashTimer)>0,f(t.now+Math.max(p.biteFlashTimer||0,p.eatFlashTimer||0)));
  const activeTrap=alias=>!!board?.gridItems?.some(g=>g?._wrappedPlant===p&&String(g.id).toLowerCase()===alias&&g.hp>0);
  t.mirror(1,!!p.squidTarget || activeTrap("planttarget_squid"));
@@ -136,8 +137,13 @@ export function plantConditionTracker(board,p) {
  t.mirror(10,Number(p._boomboxStunTimer)>0,f(t.now+Number(p._boomboxStunTimer||0)));
  return t;
 }
+export function nativePlantShadowPowered(board,p){const t=plantConditionTracker(board,p);return !!(t?.has(11)||t?.has(12));}
 export function hasNativePlantCondition(board,p,id){return !!plantConditionTracker(board,p)?.has(id);}
 export function nativePlantLaunchInterval(board,p,seconds){return f(f(seconds)/(plantConditionTracker(board,p)?.plantRateFactor??1));}
+// Plant::sub_1272260 at 0x12722c4..0x12722d4 constructs a
+// direct DamageInfo amount from signed integer Action.Damage * +0x1cc.
+// This is distinct from projectile +0x1d8.
+export function nativePlantActionDamage(board,p,amount){return f(f(Math.trunc(Number(amount)))*(plantConditionTracker(board,p)?.attackFactor??1));}
 export function nativePlantDamageMultiplier(board,p){return plantConditionTracker(board,p)?.damageFactor??1;}
 export function tickNativePlantConditions(board,p){
  const t=plantConditionTracker(board,p);if(!t)return null;
@@ -187,11 +193,17 @@ export function applySnowieProjectilePlantConditions(board,projectile,groupMembe
 // ComponentRadiusBurst v88 0x1124bac queries PlantGroups (mask32) using
 // the source's tile centre and RadiusInGridSquareWidths * 64 BU. The
 // intersection callback 0x86fd90 is a circle-vs-rectangle test.
+export function nativeConditionRadiusContains(source,target,radiusGridWidths){
+ const radius=f(Number(radiusGridWidths)*64);
+ const x=Math.max(0,Math.abs((target.col-source.col)*64)-32);
+ const y=Math.max(0,Math.abs((target.row-source.row)*76)-38);
+ return f(f(x*x)+f(y*y))<=f(radius*radius);
+}
 const boostClocks=new WeakMap();
 export function stepNativePlantBoostRadius(board,owner,props,random) {
  const raw=props?.BoostRadius??props?.LibProps?.PVineEffects?.BoostRadius;
  if(!raw||!Array.isArray(raw.Conditions)||!raw.Conditions.length||!owner||owner.hp<=0)return 0;
- const radius=f(Number(raw.RadiusInGridSquareWidths)*64);
+ const radius=Number(raw.RadiusInGridSquareWidths);
  const cooldown=Number(raw.PulseCooldown);
  if(!(radius>=0)||!Number.isFinite(cooldown))return 0;
  const now=f(board.time??0);
@@ -211,8 +223,7 @@ export function stepNativePlantBoostRadius(board,owner,props,random) {
  for(const p of board.plants||[]){
   if(!p||p.hp<=0||p.removed||p.isPad)continue;
   // 86fd90: clamp center to rectangular tile bounds; circle boundary inclusive.
-  const x=Math.max(0,Math.abs((p.col-state.col)*64)-32),y=Math.max(0,Math.abs((p.row-state.row)*76)-38);
-  if(f(f(x*x)+f(y*y))>f(radius*radius))continue;
+  if(!nativeConditionRadiusContains(state,p,radius))continue;
   const key=p.col+":"+p.row;
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(p);

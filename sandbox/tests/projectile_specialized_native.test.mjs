@@ -22,7 +22,9 @@ function battle(cpp){
  window.PvZ2Apk.cppCoresOn=cpp;
  const b=new Board(element(),{zombies:[{id:"test_z",typeName:"test_z",zombieClass:"ZombieBasic",classChain:["ZombieBasic","Zombie"],
   propsClass:"ZombiePropertySheet",hp:200,speed:.1,obb:{type:{objdata:{TypeName:"test_z",ZombieClass:"ZombieBasic",AnimRigClass:"ZombieAnimRig_Tutorial"}},
-  props:{objdata:{Hitpoints:200,Speed:.1,SpeedVariance:0,HitRect:{mX:5,mY:10,mWidth:40,mHeight:95}}}}}],
+  props:{objdata:{Hitpoints:200,Speed:.1,SpeedVariance:0,HitRect:{mX:5,mY:10,mWidth:40,mHeight:95}}}}},
+  {id:"test_tomb",typeName:"test_tomb",zombieClass:"ZombieTombRaiser",classChain:["ZombieTombRaiser","Zombie"],propsClass:"ZombieTombRaiserProps",hp:200,speed:.1,
+    obb:{type:{objdata:{TypeName:"test_tomb",ZombieClass:"ZombieTombRaiser",AnimRigClass:"ZombieAnimRig_TombRaiser"}},props:{objdata:{Hitpoints:200,Speed:.1,ArtCenter:{x:70,y:100}}}}}],
   classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:true}},gridItems:[{id:"test_g",name:"test_g",gridClass:"GridItemGravestone",
    classChain:["GridItemGravestone","GridItemAnimation","GridItem"],propsClass:"GridItemGravestoneProps",hp:200,
    obb:{type:{objdata:{GridItemClass:"GridItemGravestone",TypeName:"test_g"}},props:{objdata:{Hitpoints:200}}}}]});
@@ -37,6 +39,9 @@ const {PlantGroup}=await import("../static/engine/boardEntities/PlantGroup.mjs")
 const {RomanBallistaProjectile}=await import("../static/engine/projectiles/RomanBallistaProjectile.mjs");
 const {ZombieTombRaiser}=await import("../static/engine/zombies/ZombieTombRaiser.mjs");
 const {ButtercupProjectile}=await import("../static/engine/projectiles/ButtercupProjectile.mjs");
+const {PepperpultPlantfoodProjectile}=await import("../static/engine/projectiles/PepperpultPlantfoodProjectile.mjs");
+const {setNativeRandomSeed}=await import("../static/engine/core/NativeRandom.mjs");
+const {nativeProjectileInitSample}=await import("../static/engine/projectiles/NativeProjectileInit.mjs");
 
 for(const cpp of [false,true]){
  const mode=cpp?"cpp":"default";
@@ -209,6 +214,40 @@ for(const cpp of [false,true]){
   ButtercupProjectile.prototype.onFlightComplete.call({...pr,m_butterLifetime:2,m_lockedZombie:null},b);
   assert.equal(item.butterLifetime,2);assert.equal(item.butterState,3);assert.equal(calls.length,1);
  });
+ test(mode+": Pepperpult PF native four child targets preserve signed X and projected Y, actual secondary sheet",()=>{
+  const b=battle(cpp);b._nativeRandomUint32=()=>0;
+  const spec={projAlias:"PepperpultPlantfoodSecondary",className:"PepperpultProjectile",baseDamage:0,splashDamage:50,splashRadius:1.1,
+    collisionFlags:["ground"],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},damageFlags:["lobbed","catapult"],
+    hasExplicitVisual:true,initVelSpec:[0,0,0],initAccSpec:[0,0,0]};
+  const aliases=[];b._h2_buildProjectileSpec=alias=>{aliases.push(alias);return spec;};
+  const parent={boardX:10,boardY:20,boardZ:15,teamFlags:2,sourceTags:["test-family"],resistancePiercing:15};
+  const children=PepperpultPlantfoodProjectile.prototype.onLobbedGroundImpact.call(parent,b);
+  assert.equal(children.length,4);assert.deepEqual(aliases,new Array(4).fill("PepperpultPlantfoodSecondary"));
+  const dest=children.map(p=>[Math.round(b._screenToBoardX(p.lobEndX)),Math.round(b._screenToBoardY(p.lobEndY))]);
+  assert.deepEqual(dest,[[-10,0],[30,0],[-10,25],[30,25]]);
+  for(const child of children){
+    assert.equal(child.boardX,10);assert.equal(child.boardY,5);assert.equal(child.boardZ,60);
+    assert.equal(child.m_teamFlags??child.teamFlags,2);assert.deepEqual(child.sourceTags,["test-family"]);assert.equal(child.resistancePiercing,15);
+    const d={x:b._screenToBoardX(child.lobEndX),y:b._screenToBoardY(child.lobEndY),z:0};
+    const v=akeeRetargetTrajectory({x:10,y:5,z:60},d,300,Math.fround(.6));
+    assert.ok(Math.abs(child.vxBoard-v.vx)<1e-4);assert.equal(child.azBoard,v.az);
+  }
+ });
+ test(mode+": live Pepperpult PF ground dispatch creates four children before base v41 splash",()=>{
+  const b=battle(cpp),row=2,x=430,y=222+76*row,u=window.PvZ2ApkShared.CELL_H/76;
+  b._nativeRandomUint32=()=>0;
+  b._h2_buildProjectileSpec=()=>({projAlias:"PepperpultPlantfoodSecondary",className:"PepperpultProjectile",baseDamage:0,splashDamage:50,
+    splashRadius:1.1,collisionFlags:["ground"],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},damageFlags:["lobbed"],
+    hasExplicitVisual:true,initVelSpec:[0,0,0],initAccSpec:[0,0,0]});
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(x),false),hits=[];
+  b._damageZombie=(target,dmg)=>{if(target===z)hits.push([dmg,b.projectiles.filter(p=>p.projClassName==="PepperpultProjectile").length]);};
+  const pr={_h4Hydrated:true,projClassName:"PepperpultPlantfoodProjectile",_true3DLob:true,lob:true,row,age:0,flightTime:10,
+    x:b._boardToScreenX(x),y:b._boardToScreenY(y),groundY:b._boardToScreenY(y),zHeight:16*u,boardX:x,boardY:y,boardZ:16,
+    vxBoard:0,vyBoard:0,vzBoard:-120,azBoard:0,vx:0,vy:0,dmg:10,splash:300,splashRadius:2.1,rawSplashR:2.1,
+    collisionFlags:["ground"],_hasExplicitCFlags:true,collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},damageFlags:["lobbed"],hitSet:new Set()};
+  b.projectiles=[pr];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(b.projectiles.length,4);assert.deepEqual(hits,[[300,4]]);
+ });
  test(mode+": Tombraiser throw samples prior authored sprite bounds and integer art-space centre",()=>{
   const b=battle(cpp),row=2;
   const z=b.spawnZombie("test_z",row,b._boardToScreenX(500),false);
@@ -219,13 +258,33 @@ for(const cpp of [false,true]){
   const bounds=globalThis.SolsticeAnimRig.nativeNamedLayerBoundsAt(pam,"power",1,"zombie_egypt_tr_bone");
   assert.deepEqual(bounds,{mX:51,mY:76,mWidth:38,mHeight:39});
   // centres int 70,95 -> int(70/1.28)=54, int(95/1.28)=74.
-  assert.equal(ZombieTombRaiser.prototype.cppOnThrow.call(z,b,{ArtCenter:{x:70,y:100}},null),true);
+  const fields={InitialHeight:{Min:2,Max:2},InitialAngularVelocity:{Min:-8,Max:4},InitialRotation:{Min:-1,Max:3},InitialScale:{Min:1,Max:2}};
+  const cache={projByAlias:new Map([["zombieboneDefault".toLowerCase(),{fields}]])};
+  const mt=setNativeRandomSeed(b,5489),oracle={};setNativeRandomSeed(oracle,5489);
+  const expected=nativeProjectileInitSample(oracle,fields);
+  assert.equal(ZombieTombRaiser.prototype.cppOnThrow.call(z,b,{ArtCenter:{x:70,y:100}},cache),true);
   assert.equal(b.projectiles.length,1);const shot=b.projectiles[0];
-  assert.equal(shot.boardX,484);assert.equal(shot.boardY,z.posY);assert.equal(shot.boardZ,26);
+  assert.equal(shot.boardX,484);assert.equal(shot.boardY,z.posY+2);assert.equal(shot.boardZ,26);
+  assert.deepEqual([shot.scale,shot.rot,shot.spin],[expected.scale,expected.rotation,expected.spin]);
+  assert.equal(mt.drawCount,16,"constructor consumes every degenerate range, including position Y");
   assert.equal(z._tombAmmo,2);
   z._cppAnim.t=.3;
-  assert.equal(ZombieTombRaiser.prototype.cppOnThrow.call(z,b,{ArtCenter:{x:70,y:100}},null),true);
+  assert.equal(ZombieTombRaiser.prototype.cppOnThrow.call(z,b,{ArtCenter:{x:70,y:100}},cache),true);
   assert.notEqual(b.projectiles[1].boardX,shot.boardX,"a different authored previous frame uses a different source, not fixed hand constants");
+ });
+ test(mode+": Tombraiser authored throw dispatches at the actual crossed frame, not later state time",()=>{
+  const b=battle(cpp),row=2;
+  const z=b.spawnZombie("test_tomb",row,b._boardToScreenX(500),false);
+  const frames=Array.from({length:8},()=>[]);const named=Array.from({length:8},()=>null);
+  named[4]=[80,120,140,180];named[5]=[200,220,260,280];named[6]=[400,400,450,450];
+  const pam={fps:10,frames,clips:{power:{start:3,end:7,fps:10,events:[[2,.2,"throw",""]]}},nativeNamedPose:{bounds:{zombie_egypt_tr_bone:named}}};
+  b._getPam=()=>pam;z._tombTarget={col:3,row};z._tombAmmo=3;z.m_cppState=17;z._tombThrowFired=false;
+  z._cppAnim={clip:"power",mode:"once",t:0,done:false,fired:new Set()};
+  z.cppAdvanceAnim(.35);
+  assert.equal(b.projectiles.length,1,"PAM event must dispatch during advancement");
+  assert.equal(b.projectiles[0].boardX,484,"uses prior throw frame, not frame at .35s");
+  assert.equal(z._tombThrowFired,true);assert.equal(z._tombAmmo,2);
+  z.updateStateSpawning(.35);assert.equal(b.projectiles.length,1);
  });
  test(mode+": Tombraiser ground-only bone completes below native rect threshold at stored target, not age or nearest cell",()=>{
   const b=battle(cpp),row=2,col=3,x=232+64*col,y=222+76*row,u=window.PvZ2ApkShared.CELL_H/76;

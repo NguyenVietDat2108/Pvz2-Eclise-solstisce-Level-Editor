@@ -1,3 +1,4 @@
+import { nativePlantActionDamage } from "./PlantConditionTracker.mjs";
 /**
  * PlantPerfumeShroom.mjs
  * Pure ES6 implementation of libPVZ2.so PlantPerfumeShroom.
@@ -225,7 +226,7 @@ export class PlantPerfumeShroom extends PlantFramework {
         // ComponentPropagatedBurst "damage": the plant's Actions damage (sub_1272260) through Zombie::vfunc_35
         const p = cppPerfumePlant(this);
         const act = (p && Array.isArray(p.actions) && p.actions[0]) || {};
-        const dmg = Number(act.Damage || 0);
+        const dmg = nativePlantActionDamage(board,p,act.Damage || 0);
         if (dmg > 0) board._damageZombie(z, dmg, true, [], false, {});
         n++;
       }

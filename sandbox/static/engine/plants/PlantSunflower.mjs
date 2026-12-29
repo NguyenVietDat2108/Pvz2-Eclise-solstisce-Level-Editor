@@ -198,7 +198,7 @@ export class PlantSunflower extends PlantFramework {
     const { minCd, maxCd } = cppResolveSunActionBounds(p, tierProps);
 
     if (!p._pendingSunEmit && (p.growAnimTimer || 0) <= 0 && (p.pfTimer || 0) <= 0 && (p.m_plantState === undefined || p.m_plantState === 4)) {
-      const rateMul = Number(chillRate ?? 1.0) * ((board.enlightenTimer || 0) > 0 ? 2.5 : 1.0);
+      const rateMul = Number(chillRate ?? 1.0);
       const curTimer = typeof p.sunTimer === "number" ? p.sunTimer : cppSampleNextSunCooldown(0.125 * maxCd, 0.5 * maxCd);
       p.sunTimer = curTimer - dt * rateMul;
       if (p.sunTimer <= 0) {

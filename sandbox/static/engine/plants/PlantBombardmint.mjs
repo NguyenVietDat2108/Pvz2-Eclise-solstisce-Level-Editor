@@ -1,3 +1,4 @@
+import {nativeIntRange,nativeShuffle} from "../core/NativeRandom.mjs";
 /**
  * PlantBombardmint.mjs
  * Pure ES6 implementation of libPVZ2.so PlantBombardmint.
@@ -45,8 +46,8 @@ function cppPickBombardCell(board) {
       }
     }
   }
-  if (best > 0 && cells.length) return cells[Math.floor(Math.random() * cells.length)];
-  return [Math.floor(Math.random() * cols), Math.floor(Math.random() * rows)];
+  if (best > 0 && cells.length) return nativeShuffle(board,cells)[0];
+  return [nativeIntRange(board,0,cols-1),nativeIntRange(board,0,rows-1)];
 }
 
 export class PlantBombardmint extends PlantEmpowermint {

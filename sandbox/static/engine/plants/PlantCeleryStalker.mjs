@@ -1,3 +1,4 @@
+import {nativeShuffle} from "../core/NativeRandom.mjs";
 /**
  * PlantCeleryStalker.mjs
  * Pure ES6 implementation of libPVZ2.so PlantCeleryStalker.
@@ -86,15 +87,7 @@ function cppFindBehindTargets(board, p) {
   return out;
 }
 
-function cppShuffleCellsInPlace(cells) {
-  for (let i = cells.length - 1; i > 0; i--) {
-    // sub_b043cc (0xb043cc) -> sub_5ff2b8 (0x5ff2b8): uniform shuffle of candidate grid coordinates
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = cells[i];
-    cells[i] = cells[j];
-    cells[j] = tmp;
-  }
-}
+function cppShuffleCellsInPlace(board,cells) {return nativeShuffle(board,cells);}
 
 function cppCollectValidCeleryCells(board, p) {
   // sub_9bb9a8 (0x9bb9a8) + sub_e34ab4 (0xe34ab4): enumerates all valid plantable grid cells on the 9x5 lawn
@@ -182,9 +175,9 @@ function cppExecutePlantFoodCloneSpawn(self, board, prof = null, tierProps = nul
     }
   }
 
-  cppShuffleCellsInPlace(zombieCells);
-  cppShuffleCellsInPlace(rightHalfCells);
-  cppShuffleCellsInPlace(leftHalfCells);
+  cppShuffleCellsInPlace(b,zombieCells);
+  cppShuffleCellsInPlace(b,rightHalfCells);
+  cppShuffleCellsInPlace(b,leftHalfCells);
 
   const ordered = [...zombieCells, ...rightHalfCells, ...leftHalfCells];
   let spawnedCount = 0;

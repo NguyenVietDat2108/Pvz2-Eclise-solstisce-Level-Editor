@@ -48,7 +48,7 @@ export class NativeSpritePlayback {
   }
   _child(n,o,ancestors){
     if(!o[2]||ancestors.has(o[1])||!(this.raw.defs[o[1]]?.frames.length>0))return null;
-    const key=o[0]+":"+o[1];
+    const key=o[0]*0x100000+o[1]; // both are small whole numbers: object id, sprite index
     let child=n.children.get(key);
     if(!child)n.children.set(key,child=this._node(o[1]));
     return child;

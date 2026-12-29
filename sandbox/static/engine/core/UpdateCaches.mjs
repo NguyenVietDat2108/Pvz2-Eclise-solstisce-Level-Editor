@@ -679,13 +679,21 @@ export function getPlantMeta(sim, pOrId) {
   return ensureUpdateCaches(sim).plantMetaMap.get(String(id).toLowerCase()) || null;
 }
 
+// Every plant asks for this several times a step, so each tier row's merged sheet is built once and frozen.
+const mergedTierProps = new WeakMap();
+
 export function getPlantTierProps(sim, p) {
   const meta = getPlantMeta(sim, p);
   if (!meta) return {};
   const tIdx = clamp((Number(p && p.tier) || 1) - 1, 0, Math.max(0, meta.tiers.length - 1));
   const tRow = meta.tiers[tIdx];
   if (tRow && Object(tRow.props) === tRow.props) {
-    return { ...meta.props, ...tRow.props };
+    let kept = mergedTierProps.get(tRow);
+    if (!kept || kept.base !== meta.props || kept.tier !== tRow.props) {
+      kept = { base: meta.props, tier: tRow.props, merged: Object.freeze({ ...meta.props, ...tRow.props }) };
+      mergedTierProps.set(tRow, kept);
+    }
+    return kept.merged;
   }
   return meta.props;
 }

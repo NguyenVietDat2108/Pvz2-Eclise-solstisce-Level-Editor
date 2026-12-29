@@ -4,10 +4,10 @@ import { L, P } from "./lang.js";
 import { KIND } from "./kinds.js";
 import { addObjective, clone, low } from "./level.js";
 import { describe } from "./doctor.js";
-import { clampParams } from "./recipes.js";
-import { rollMany } from "./dice.js";
+
+import { applyIdea, ideasFor, modSamples, objectiveEvidence } from "./ideas.mjs";
 import { latestOnly, projectDraft, summarize } from "./maker_draft.mjs";
-import { castOf, design, rngOf } from "./designer.mjs";
+import { castOf, design } from "./designer.mjs";
 import { makeContext } from "./threat.mjs";
 import { analyze, tierOf } from "./difficulty.mjs";
 import { gameIcon } from "../game_icons.mjs";
@@ -31,7 +31,7 @@ const levelOf = (p) => (p < 35 ? "easy" : p < 60 ? "mid" : p < 85 ? "hard" : "in
 
 export function resetMaker() {
   reviewGate.invalidate();
-  m = { step: 0, world: null, night: false, length: "mid", percentile: 48, theme: "", exclude: [], seed: 1 + Math.floor(Math.random() * 1e6), design: null, error: "", edits: {}, wave: 0, source: null, draft: null, review: null, reviewError: "", ideaRoll: 0, plan: [], style: "normal", bank: "chooser", preset: [], belt: [], mowers: true, sunFalls: true, lawn: true, events: true, goal: -1, ideas: [], name: "", named: false };
+  m = { step: 0, world: null, night: false, length: "mid", percentile: 48, theme: "", debut:-1, supportLimit:-1, themeShare:"balanced", supports:[], exclude: [], seed: 1 + Math.floor(Math.random() * 1e6), design: null, error: "", edits: {}, wave: 0, source: null, draft: null, review: null, reviewError: "", ideaRoll: 0, ideaRequest:0, ideaLoading:false, sampledSource:null, plan: [], style: "normal", bank: "chooser", preset: [], belt: [], mowers: true, sunFalls: true, lawn: true, events: true, goal: -1, ideas: [], name: "", named: false };
   context();
 }
 
@@ -71,7 +71,7 @@ function redesign() {
   if (!c || !m.world) return;
   try {
     const o = options(), len = byId(LENGTHS, m.length);
-    const made = design(c, { group: m.world.g, pool: poolOf(m.world), stage: o.stage, mower: o.mower, mowers: o.mowers, sunFalls: o.sunFalls, sun: o.sun, name: o.name, waves: len.waves, flag: len.flag, percentile: m.percentile, theme: m.theme || null, exclude: m.exclude, events: m.events, lawn: m.lawn, mode: m.style, belt: m.belt, preset: o.preset, seed: m.seed }, k.catalog());
+    const made = design(c, { group: m.world.g, pool: poolOf(m.world), stage: o.stage, mower: o.mower, mowers: o.mowers, sunFalls: o.sunFalls, sun: o.sun, name: o.name, waves: len.waves, flag: len.flag, percentile: m.percentile, theme: m.theme || null, debut:m.debut, supportLimit:m.supportLimit<0?undefined:m.supportLimit, themeShare:m.themeShare, supports:m.supports, exclude: m.exclude, events: m.events, lawn: m.lawn, mode: m.style, belt: m.belt, preset: o.preset, seed: m.seed }, k.catalog());
     m.design = made;
     applyEdits();
   } catch (e) {
@@ -82,7 +82,7 @@ function choose(w) {
   if (m.world?.g !== w.g) { m.edits = {}; m.wave = 0; }
   m.world = w;
   m.night = Boolean(w.dark);
-  m.theme = "";
+  m.theme = "";m.debut=-1;m.supports=[];
   m.exclude = [];
   if (!m.named) m.name = `${P(w.name)} 1`;
   redesign();
@@ -99,6 +99,7 @@ function options() {
 function applyEdits() {
   reviewGate.invalidate();
   m.source = m.review = null;
+  m.ideaLoading=false; m.ideaRequest++;
   m.ideas = [];
   m.goal = -1;
   m.reviewError = "";
@@ -107,10 +108,14 @@ function applyEdits() {
   m.plan = m.draft.plan;
   m.wave = Math.min(m.wave, m.plan.length - 1);
 }
-const ctxOf = (st) => ({ ...k.ctxFor(st), noSun: m.style !== "normal", exclude: m.exclude, makerGroup: m.world.g });
-const ideaDrafts = (it, c) => it.recipe.plan(clampParams(it.recipe, it.values), c).drafts.concat(it.twists);
-function roll(st) {
-  m.ideas = rollMany(ctxOf(st), 3, rngOf(m.seed + 104729 * ++m.ideaRoll));
+const ctxOf = (st) => ({ ...k.ctxFor(st), noSun: m.style !== "normal", exclude: m.exclude, makerGroup: m.world.g, percentile:m.percentile });
+function roll(st, samples=[]) { m.ideas=ideasFor(ctxOf(st),samples,m.ideaRoll++); }
+async function otherIdeas() {
+  const session=m, source=m.source, request=++m.ideaRequest;
+  m.ideaLoading=true; k.render();
+  const samples=await modSamples(source.meta?.stage||options().stage);
+  if(m!==session || m.source!==source || m.step!==2 || m.ideaRequest!==request)return;
+  m.ideaLoading=false; roll(source,samples);m.goal=-1;review();k.render();
 }
 
 /** Import the real generated file, apply the selected goal to a private copy, then compile
@@ -126,18 +131,16 @@ function review() {
     if (m !== session || m.draft !== design || m.step !== 2) return null;
     m.source = imported;
     if (!m.ideas.length) roll(imported);
+    if(m.sampledSource!==imported) {
+      m.sampledSource=imported;
+      modSamples(imported.meta?.stage||o.stage).then(samples=>{
+        if(m!==session||m.source!==imported||m.step!==2||m.goal>=0||m.ideaLoading||!samples.length)return;
+        m.ideas=ideasFor(ctxOf(imported),samples);k.render();
+      });
+    }
     const idea = m.ideas[m.goal];
     const st = clone(imported);
-    if (idea) {
-      const plan = idea.recipe.plan(clampParams(idea.recipe, idea.values), ctxOf(st));
-      if (plan.block) throw Error(plan.warn || L("Mục tiêu không phù hợp", "Incompatible objective"));
-      for (const step of plan.steps) step.run(st);
-      for (const d of plan.drafts.concat(clone(idea.twists))) addObjective(st, d);
-      const unnamed = o.mowers && !st.meta.mowers;
-      if (unnamed) st.meta.mowers = o.mower;
-      k.repair(st);
-      if (unnamed && st.meta.mowers === o.mower) st.meta.mowers = null;
-    }
+    if (idea) applyIdea(ctxOf(st),idea,st);
     const result = await post("/api/levels/compile", { state: st });
     if (result.validation?.errors?.length) throw Error(result.validation.errors.join("; "));
     const report = analyze(context(), result.levelJson);
@@ -270,6 +273,7 @@ function waveEditor(choices) {
   return el("div", { class: "obw-wave-author" },
     el("label", {}, L("Sửa trực tiếp đợt: ", "Edit wave: "), el("select", { "data-id": "m-wave", onchange: (e) => { m.wave = Number(e.target.value); k.render(); } },
       m.plan.map((w, i) => el("option", { value: i, selected: i === wi }, String(i + 1) + (w.flag ? " ⚑" : ""))))),
+    el("p",{}, L("Vai trò thiết kế: ","Intended role: ")+(m.design.plan[wi]?.purpose||m.design.plan[wi]?.role||"—")),
     el("p", {}, L("Số zombie đi bộ (0 để bỏ); giữ số tự chỉnh khi xếp lại.", "Walking zombies (0 removes); your edits survive a shuffle.")),
     el("div", { class: "obw-wave-counts" }, choices.map((z) => el("label", {}, k.zName(z.id), " ", numBox(z.id, info.counts[z.id] || 0)))),
     info.ranged ? el("label", {}, L("Điểm rơi phục kích: ", "Ambush landing: "), el("select", { "data-id": "m-land", onchange: (e) => {
@@ -280,6 +284,20 @@ function waveEditor(choices) {
     m.edits[wi] ? btn(L("Khôi phục đợt này", "Reset this wave"), () => { delete m.edits[wi]; change(); }, "sm", {"data-id":"m-wave-reset"}) : null);
 }
 
+function specialSchedule() {
+  const {el,btn}=k, d=m.design, rows=[];
+  const types=[...new Set(m.plan.flatMap(w=>w.zombies.map(z=>z.id)))];
+  for(const id of types){
+    const appearance=m.plan.map((w,i)=>({i,n:w.zombies.filter(z=>z.id===id).reduce((a,z)=>a+z.count,0),p:w.zombies.filter(z=>z.id===id).reduce((a,z)=>a+z.points,0)})).filter(x=>x.n);
+    const special=d.theme?.id===id||d.supports.some(z=>z.id===id)||d.report.signature.list.some(z=>z.zombie?.id===id);
+    if(!special)continue;
+    rows.push(el("tr",{},el("th",{},k.zName(id),el("small",{},id)),el("td",{},appearance[0].i+1),el("td",{},appearance.reduce((a,z)=>a+z.n,0)),el("td",{},appearance.reduce((a,z)=>a+z.p,0).toFixed(1)),el("td",{},appearance.map(z=>btn(`${z.i+1}×${z.n}`,()=>{m.wave=z.i;k.render();},"sm",{"data-spec-wave":z.i})))));
+  }
+  const cell=(vi,en)=>el("th",{},L(vi,en));
+  return el("div",{class:"obw-wave-author"},el("b",{},L("Lịch zombie đặc biệt thực tế","Actual special-zombie schedule")),
+    el("p",{},L("Đợt × số con; bấm vào đợt để chỉnh. Bao gồm cả phục kích.","Wave × count; click a wave to edit it. Includes ambushes.")),
+    rows.length?el("table",{class:"obw-spec-table"},el("thead",{},el("tr",{},cell("Loại","Type"),cell("Ra mắt","First"),cell("Tổng","Total"),cell("Điểm","Threat"),cell("Các đợt","Waves"))),el("tbody",{},rows)):el("p",{},L("Không có zombie đặc biệt đã chọn xuất hiện.","No selected special zombie appears.")));
+}
 function chart() {
   const { el } = k;
   const top = Math.max(1, ...m.plan.map((w) => w.power));
@@ -299,7 +317,7 @@ function zombiePage() {
   const total = m.plan.reduce((a, x) => a + x.count, 0);
   const plants = k.catalog().plants || [];
   const cast = castOf(c, w.g, poolOf(w));
-  const all = [...new Map([...cast.basics, ...cast.heavy, ...cast.specials, ...(cast.garg ? [cast.garg] : [])].map((z) => [z.id, z])).values()];
+  const all = cast.all;
   const out = (id) => m.exclude.includes(id);
   const tile = (attr, id, on, onclick, ...kids) => el("button", { type: "button", class: `obw-tile ${on ? "on" : ""}`, [attr]: id, title: id, onclick }, kids);
   // the game gives some variants one name: tell them apart by the rest of the code
@@ -319,14 +337,24 @@ function zombiePage() {
     row(L("Zombie chủ đạo", "Signature zombie"),
       el("div", { class: "obw-tiles low" },
         tile("data-theme", "", !m.theme, set("theme", ""), gameIcon("ideas"), el("span", {}, L("Tự chọn", "Pick for me")), !m.theme && m.design && m.design.theme ? el("small", { class: "obw-dim" }, k.zName(m.design.theme.id)) : null),
+        tile("data-theme","none",m.theme==="none",set("theme","none"),el("span",{},L("Không chủ đạo","No signature"))),
         cast.themes.filter((z) => !out(z.id)).map((z) => tile("data-theme", z.id, m.theme === z.id, set("theme", z.id), k.zombiePic(z.id, "sm"), el("span", {}, label(z.id))))),
-      el("div", { class: "obw-dim" }, L("Con này ra mắt một mình ở đợt yên, quay lại đi cùng con khác, chốt ở đợt cuối.", "It debuts alone on a calm wave, comes back with others and peaks in the last wave."))),
+      m.theme !== "none" ? el("div",{class:"obw-wave-author"},
+        el("label",{},L("Đợt ra mắt: ","Debut wave: "),el("select",{"data-id":"m-debut",onchange:e=>set("debut",Number(e.target.value))()},
+          [-1,...Array.from({length:byId(LENGTHS,m.length).waves-3},(_,i)=>i+1)].map(i=>el("option",{value:i,selected:m.debut===i},i<0?L("Tự chọn","Automatic"):String(i+1))))),
+        el("div",{class:"obw-quick"},[["accent",L("Điểm nhấn nhẹ","Accent")],["balanced",L("Cân bằng","Balanced")],["featured",L("Trọng tâm","Featured")]].map(([v,name])=>btn(name,set("themeShare",v),m.themeShare===v?"on":"",{"data-theme-share":v}))),
+        el("p",{},m.design?.theme?L(`Đã chọn ${m.design.theme.id}; ra mắt đợt ${m.design.themeIntro+1}. Xem lịch xuất hiện thực tế bên dưới.`, `Selected ${m.design.theme.id}; debut wave ${m.design.themeIntro+1}. See actual appearance schedule below.`):null)) : null),
+    row(L("Zombie đặc biệt phụ trợ","Supporting special zombies"),
+      el("div",{class:"obw-quick"},[-1,0,1,2,3].map(n=>btn(n<0?L("Tự chọn","Auto"):String(n),set("supportLimit",n),m.supportLimit===n?"on":"",{"data-support-limit":n}))),
+      el("div",{class:"obw-tiles low"},cast.themes.filter(z=>!out(z.id)&&z.id!==m.theme&&z.family!=="gargantuar").map(z=>tile("data-support",z.id,m.supports.includes(z.id),()=>{m.supports=m.supports.includes(z.id)?m.supports.filter(id=>id!==z.id):[...m.supports,z.id].slice(-3);redo();},k.zombiePic(z.id,"sm"),el("span",{},label(z.id))))),
+      el("p",{class:"obw-dim"},L("Ưu tiên biến thể bạn chọn; số slot thực tế còn phụ thuộc độ dài và ngân sách. Mỗi con có đợt ra mắt riêng.","Prioritizes your exact variants; available slots depend on length and budget. Each gets a separate debut."))),
     row(L("Zombie được dùng", "Zombies allowed"),
       el("div", { class: "obw-tiles low" }, all.map((z) => tile("data-mz", z.id, !out(z.id), () => {
         // at least one plain walker has to stay
         if (!out(z.id) && cast.basics.some((b) => b.id === z.id) && cast.basics.filter((b) => !out(b.id)).length === 1) return;
         m.exclude = out(z.id) ? m.exclude.filter((x) => x !== z.id) : [...m.exclude, z.id];
         if (m.theme === z.id) m.theme = "";
+        m.supports=m.supports.filter(id=>!m.exclude.includes(id));
         if (out(z.id)) for (const edit of Object.values(m.edits)) if (edit.counts) delete edit.counts[z.id];
         redo();
       }, k.zombiePic(z.id, "sm"), el("span", {}, label(z.id))))),
@@ -336,6 +364,7 @@ function zombiePage() {
       el("div", { class: "obw-dim" }, L(`${m.plan.length} đợt, ${total} zombie. Cột càng cao càng nguy hiểm, để chuột lên cột để xem có con nào.`, `${m.plan.length} waves, ${total} zombies. Taller is more dangerous, hover a bar to see who comes.`), " ",
         btn(L("Xếp lại", "Shuffle"), () => { m.seed += 1; redo(); }, "sm", { "data-id": "m-shuffle" })),
       m.draft ? waveEditor(all.filter((z) => !out(z.id))) : null,
+      m.draft ? specialSchedule():null,
       m.design && !Object.keys(m.edits).length ? el("ul", { class: "obw-adds" }, m.design.notes.map((n) => el("li", {}, P(n)))) : null),
     row(L("Kiểu chơi", "Play style"), el("div", { class: "obw-quick" }, STYLES.map((x) => btn(P(x.name), () => {
       m.style = x.id;
@@ -368,11 +397,12 @@ function goalPage() {
   const dirty = ((open.waves || []).length || (open.meta || {}).stage) ? L("Màn đang mở sẽ được thay bằng màn này. Bấm ↶ là có lại.", "This replaces the open level. ↶ brings it back.") : L("Không ưng thì bấm ↶ là quay lại như cũ.", "Press ↶ to go back if you don't like it.");
   return el("div", {},
     el("div", { class: "obw-param" }, el("div", { class: "obw-param-l" }, L("Tên màn", "Level name")), el("input", { type: "text", class: "obw-search", style: "margin:0", maxlength: 60, value: m.name, "data-id": "m-name", oninput: (e) => { m.name = e.target.value; m.named = true; } })),
-    el("div", { class: "obw-sub" }, el("b", {}, L("Muốn thêm thử thách gì?", "Add a challenge?")), " ", btn([gameIcon("ideas"), L("Ý tưởng khác", "Other ideas")], () => { roll(m.source); m.goal = -1; review(); k.render(); }, "sm", { "data-id": "m-roll" })),
+    el("div", { class: "obw-sub" }, el("b", {}, L("Muốn thêm thử thách gì?", "Add a challenge?")), " ", btn([gameIcon("ideas"), L("Ý tưởng khác", "Other ideas")], otherIdeas, "sm", { "data-id": "m-roll" })),
     el("div", { class: "obw-recs" },
       el("button", { type: "button", class: `obw-idea pick ${m.goal < 0 ? "on" : ""}`, "data-goal": -1, onclick: pick(-1) }, el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon("house")), el("b", {}, L("Chỉ cần sống sót", "Just survive"))), el("div", {}, L("Hạ hết zombie là thắng, như màn thường.", "Defeat every zombie to win, like a normal level."))),
       m.ideas.map((it, i) => el("button", { type: "button", class: `obw-idea pick ${m.goal === i ? "on" : ""}`, "data-goal": i, onclick: pick(i) },
-        el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon(it.recipe.icon)), el("b", {}, it.title)), ideaDrafts(it, ctx).map((d) => el("div", {}, gameIcon(KIND[d.kind].icon), " ", describe(d, nm)))))),
+        el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon(it.icon)), el("b", {}, it.title)), el("p",{class:"obw-dim"},it.note), it.drafts.map((d) => el("div", {class:"obw-contract-rule"}, gameIcon(KIND[d.kind].icon), " ", describe(d, nm), el("small",{},KIND[d.kind].type==="limit"?L("THUA NGAY nếu phạm","LOSE if broken"):L("Phải đạt khi hết màn","Required at level end")),el("small",{},objectiveEvidence(ctx,d))))))),
+    m.ideaLoading ? el("p",{},L("Đang tìm bộ mục tiêu thật của mod…","Looking for real mod objective sets…")) : null,
     el("div", { class: "obw-sub" }, L("Màn sẽ có:", "The level will have:")),
     el("ul", { class: "obw-adds" },
       el("li", {}, L(`${P(m.world.name)}${m.night && (m.world.night || m.world.dark) ? ", ban đêm" : ""}, độ khó ${P(lv.name).toLowerCase()}`, `${P(m.world.name)}${m.night && (m.world.night || m.world.dark) ? " at night" : ""}, ${P(lv.name).toLowerCase()}`)),

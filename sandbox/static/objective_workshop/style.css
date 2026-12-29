@@ -261,3 +261,12 @@ button.obw-bar1:hover, button.obw-bar1.on { background: #40424f; }
 .obw-wave-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .35em; margin: .5em 0; max-height: 12em; overflow: auto }
 .obw-wave-counts label { display: flex; justify-content: space-between; align-items: center; gap: .25em }
 .obw-wave-counts input { width: 4em }
+
+.obw-contract-rule { display:grid; gap:.25em; margin:.5em 0; padding:.5em; border-left:3px solid currentColor }
+.obw-contract-rule p { margin:0 }
+.obw-contract-rule small { display:block }
+.obw-contract-rule input { width:5.5em }
+.obw-spec-table { width:100%; border-collapse:collapse; font-size:.88em }
+.obw-spec-table th,.obw-spec-table td { vertical-align:top; text-align:left; padding:.35em; border-bottom:1px solid #7775 }
+.obw-spec-table th small { display:block; opacity:.75; overflow-wrap:anywhere }
+.obw-spec-table button { margin:.1em }

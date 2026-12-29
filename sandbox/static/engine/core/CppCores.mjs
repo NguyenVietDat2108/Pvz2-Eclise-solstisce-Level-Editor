@@ -218,6 +218,9 @@ const LOCAL_SLOT_NAMES = {
     196: "getEatDamageInfo",
     203: "playEatSound",
   },
+  ZombieFutureProtector: {
+    29: "updateEntity", // its updateObject(board, dt, ...) is the pipeline's own call, not the slot's (dt)
+  },
   ZombieCamel: {
     57: "enterRiseFromGround",
   },

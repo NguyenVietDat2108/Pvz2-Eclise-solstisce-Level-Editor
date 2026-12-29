@@ -353,6 +353,13 @@ export class ZombieFutureProtector extends ZombieMech {
     return this.m_protectorDamageState;
   }
 
+  // Slot 29 as Zombie.cppStep dispatches it (?engine=cpp). ZombieFutureProtector::vfunc_29 (0xb4733c) calls
+  // ZombieMech::vfunc_29 (0xb47498), which calls Zombie::vfunc_29 (0xc3d7a0), once per frame. ZombiePipeline already
+  // ran the first two this frame through updateObject(board, dt, ...), so only the Zombie part is left to run.
+  updateEntity(dt) {
+    return super.updateEntity(dt);
+  }
+
   // ZombieFutureProtector::vfunc_69 @ 0xb47740
   onHitByEmp(stunDuration = 5.0, empVariant = 0, board = null) {
     // 0xb47740: calls sub_b46b80(this) (0xb46b80) to drop force-field shield, stores f32_448 = stunDuration

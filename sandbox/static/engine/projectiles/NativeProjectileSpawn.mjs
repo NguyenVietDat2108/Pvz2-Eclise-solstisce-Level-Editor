@@ -2,22 +2,23 @@
  * 0x1276144. Construct from the exact reflected projectile sheet before
  * class-specific attack handlers alter its position, velocity, or damage.
  */
+import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { nativeSlotInfo } from "../core/NativeSlotDispatch.mjs";
 import { nativePlantDamageMultiplier } from "../plants/PlantConditionTracker.mjs";
 import { applySnowieSpawnTeam, snowieOwnerTeam } from "../core/SnowieActionEventSubsystem.mjs";
 
 const f=Math.fround;
-function sample(raw){
-  if(typeof raw==="number")return f(raw);
+function sample(board,raw){
+  if(typeof raw==="number")return nativeFloatRange(board,raw,raw);
   const lo=f(Number(raw?.Min??raw?.min??raw?.Max??raw?.max??0)),hi=f(Number(raw?.Max??raw?.max??lo));
-  return f(lo+f(f(hi-lo)*Math.random()));
+  return nativeFloatRange(board,lo,hi);
 }
-export function nativeSheetKinematics(spec) {
+export function nativeSheetKinematics(spec,board) {
   // ProjectilePropertySheet ctor 0x5fdf60..0x5fe114 fills all three
   // InitialVelocity/Acceleration pairs with 0, not a default pea speed.
   const v=spec.initVelSpec||[], a=spec.initAccSpec||[];
-  return {vx:sample(v[0]),vy:sample(v[1]),vz:sample(v[2]),ax:sample(a[0]),ay:sample(a[1]),az:sample(a[2])};
+  return {vx:sample(board,v[0]),vy:sample(board,v[1]),vz:sample(board,v[2]),ax:sample(board,a[0]),ay:sample(board,a[1]),az:sample(board,a[2])};
 }
 
 export function spawnNativeProjectileFromSheet(board, type, point, owner=null, options={}) {
@@ -25,7 +26,7 @@ export function spawnNativeProjectileFromSheet(board, type, point, owner=null, o
   if(!spec||!point||!board._makeProjectileFromPlant)return null;
   const {BOARD_TO_PX,CELL_H,LAWN_X,LAWN_Y}=syncSharedViewport();
   const sy=CELL_H/76;
-  const kin=nativeSheetKinematics(spec);
+  const kin=nativeSheetKinematics(spec,board);
   const mag=f(Number(options.velocityMagnitude??0));
   // 0x12763c8..0x1276418: scale the entire already sampled XYZ
   // velocity vector by override / |v|, not a replacement X component.

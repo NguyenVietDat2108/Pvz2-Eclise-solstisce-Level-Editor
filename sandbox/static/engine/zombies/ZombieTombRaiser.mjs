@@ -18,9 +18,8 @@ const TOMB_SPAWN_BOARD_X_MAX = 744.0;
 // PopAnim POPANIM_ZOMBIE_ZOMBIE_EGYPT_TOMBRAISER "power" clip: 90 frames @ 30fps (3.0s), "throw" event at frame 59 (1.9667s)
 const POWER_THROW_EVENT_SEC = 59.0 / 30.0;
 
-// sub_b23eb4 (0xb23eb4) & sub_ca2d50 (0xca2d50): bone spawn offset from "zombie_egypt_tr_bone" hand bone, 1.5s flight, 250.0f height param (~146.0 BU peak)
-const BONE_HAND_OFFSET_X_BU = 26.2;
-const BONE_HAND_OFFSET_Y_BU = 34.25;
+// sub_b23eb4 samples the previous absolute PAM frame's named bone
+// bounds (9e02a8), then ca2d50 uses 1.5s flight and 250 height parameter.
 const BONE_FLIGHT_TIME_SEC = 1.5;
 const BONE_HEIGHT_PARAM_BU = 250.0;
 
@@ -183,6 +182,16 @@ export class ZombieTombRaiser extends Zombie {
     this.cppStartThrow(b, props);
   }
 
+  // Rig v25 0xb25490 invokes the throw callback at the actual PAM
+  // command, not at the first later state-update frame after crossing it.
+  onPopAnimEvent(cmd,arg,frame) {
+    if(cmd==='throw'&&this.cppState()===ZS_TR_SPAWNING&&!this._tombThrowFired) {
+      if(this.cppOnThrow(this.m_board,null,null))this._tombThrowFired=true;
+      return;
+    }
+    super.onPopAnimEvent(cmd,arg,frame);
+  }
+
   // ZombieTombRaiser::vfunc_208 @ 0xb24370
   updateStateSpawning(_dt) {
     const b = this.m_board;
@@ -195,8 +204,9 @@ export class ZombieTombRaiser extends Zombie {
     const anim = this._cppAnim;
     if (!anim) return;
     if (!this._tombThrowFired && anim.t + 1e-6 >= Number(this._tombThrowSec || POWER_THROW_EVENT_SEC)) {
-      this._tombThrowFired = true;
-      this.cppOnThrow(b, null, null);
+      // The headless state bridge uses the authored event time if the
+      // loaded clip has no command dispatcher. Never sample a later pose.
+      if(this.cppOnThrow(b,null,null,Number(this._tombThrowSec||POWER_THROW_EVENT_SEC)))this._tombThrowFired=true;
     }
     if (anim.done) {
       this.cppOnSpawnAnimDone(b, null);
@@ -308,7 +318,7 @@ export class ZombieTombRaiser extends Zombie {
   }
 
   // sub_b23de8 (0xb23de8) -> sub_b23eb4 (0xb23eb4): spawn TombraiserProjectile (ZombieBoneDefault) to m_throwingTarget, decrement m_remainingAmmo, play Play_TombRaiser_Throw
-  cppOnThrow(board, zProps, cachesArg) {
+  cppOnThrow(board, zProps, cachesArg, eventTime=null) {
     const b = resolveTombBoard(this, board);
     const props = resolveTombProps(this, b, zProps);
     const shared = window.PvZ2ApkShared || {};
@@ -326,16 +336,29 @@ export class ZombieTombRaiser extends Zombie {
       const bf = (boneRec && boneRec.fields) || {};
       if (bf.RenderImage && typeof b._getImg === "function") b._getImg(`/api/asset/sprite/${bf.RenderImage}.png`);
       if (typeof b._getPam === "function") b._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_EGYPT_TOMBRAISER_BONE_HIT");
-      const zScale = (this.shrunk ? 0.5 : 1.0) * (Number(this.artScale) > 0 ? Number(this.artScale) : 1.0);
-      const zFlip = (this.hypnotized || this.walkingRight) ? -1.0 : 1.0;
-      const zVisRow = typeof this.visualRow === "number" ? this.visualRow : this.row;
-
-      // b24124..b2416c truncates X, projected ground Y and layer
-      // offset Z before allocating the projectile. Hand offset fallback
-      // is the authored f58 throw pose, until full native layer bounds load.
-      const bx=Math.trunc((this.posX??(200+(this.x-lawnX)/boardToPx))-BONE_HAND_OFFSET_X_BU*zScale*zFlip);
+      const zScale=this.shrunk?(this.shrunkenScale??0.5):1;
+      const zVisRow=typeof this.visualRow==='number'?this.visualRow:this.row;
+      const rigApi=window.SolsticeAnimRig,pam=this.cppPam();
+      const clip=this._cppAnim?.clip??"power",c=rigApi?.resolveClip?.(pam,clip);
+      const fps=Number(c?.fps??pam?.fps??30);
+      const elapsed=Number(eventTime??this._cppAnim?.t??this._tombThrowSec??POWER_THROW_EVENT_SEC);
+      // b23f1c: save current absolute authored frame, truncate then minus
+      // one, perform named bounds query, restore. No fixed hand offsets.
+      const frame=Math.trunc(Math.fround(elapsed*fps))-1;
+      const artResolution=768; // package resource tier; native app scale 768/600
+      const bounds=rigApi?.nativeNamedLayerBoundsAt?.(pam,c,frame,"zombie_egypt_tr_bone",Boolean(this.walkingRight),artResolution);
+      if(!bounds) {this._unresolvedTombBoneBounds={clip,frame};return false;}
+      delete this._unresolvedTombBoneBounds;
+      const artScale=Math.fround(artResolution/600);
+      // 0x6d0e18 divides integer art-space centre by the app scale and
+      // truncates again. b24130..b24160 subtracts property ArtCenter,
+      // multiplies condition tracker scale, and writes integer XYZ.
+      const centreX=Math.trunc(Math.fround((bounds.mX+Math.trunc(bounds.mWidth/2))/artScale));
+      const centreY=Math.trunc(Math.fround((bounds.mY+Math.trunc(bounds.mHeight/2))/artScale));
+      const artCenter=props.ArtCenter??this.artCenter??{x:90,y:125};
+      const bx=Math.trunc(Math.fround((this.posX??(200+(this.x-lawnX)/boardToPx))+Math.fround((centreX-Number(artCenter.x))*zScale)));
       const by=Math.trunc((this.posY??(222+76*zVisRow))-(this.posZ??0));
-      const bz=Math.trunc(BONE_HAND_OFFSET_Y_BU*zScale);
+      const bz=-Math.trunc(Math.fround((centreY-Number(artCenter.y))*zScale));
       const sx=b._boardToScreenX(bx),sy=b._boardToScreenY(by);
       const tx=232+64*tgt.col,ty=222+76*tgt.row;
       const ex=b._boardToScreenX(tx),ey=b._boardToScreenY(ty);
@@ -373,6 +396,7 @@ export class ZombieTombRaiser extends Zombie {
     if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_TombRaiser_Throw", (this.x - lawnX) / cellW);
     }
+    return true;
   }
 
   // sub_b24288 (0xb24288): decrement m_remainingGravespawnAttempts (+0x44c); repeat sub_b23b14 while > 0, else schedule TimeBetweenRaisings (+0x238, 6.0s) or FLT_MAX and return to ZS_Walk

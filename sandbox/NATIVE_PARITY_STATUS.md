@@ -251,6 +251,35 @@ RNG stream is not synchronized. These are not substitutes for independently
 recording and comparing a native APK run; the common and named specialized
 branches above are tested, but whole-engine identity is not certified.
 
+### Further native callbacks, off-lawn targets, PAM queries and RNG
+
+This pass resolves the named residuals from the preceding section against the
+original ARM64 functions and the supplied package/PAM inputs. No original
+assets or binaries are added.
+
+| Branch | Native trace and implementation |
+| --- | --- |
+| HealerStaff / EntityTargeting off-lawn | The supplied level archive contains 24 hidden HealerStaff markers and 11 hidden EntityTargeting markers (10 protectionrune, one entity_targeting_1). All now use the common native action clock instead of a second approximate hidden cooldown. 0x86de30 queries the type-0x49 object manager for grid mask4, including off-lawn grid actors. 0xa18548 builds DamageInfo before the target query: attacker at +0, Damage +8, flags zero, Z/P/Grid condition vectors at +0xf8/+0x110/+0x128, each sampled once per candidate action, not per target. Type0 dispatches v35; healing uses v38 then native condition callbacks 0xc40cc0/0x13398f8/0x806ab4. Healer effect uses authored start17/30 and end15/30 with HitAnimLoopTime and target XYZ+HitAffectOffset; native lane rectangle starts X200, Y−Z−38, width800 and height76. All 30 actual package actions use the supported masks; actual protectionrune may now confer invincible to an overlapping live zombie. |
+| PlantCondition callbacks / BoostRadius | Raw condition callback table 0x1c2c28c: id1 0x127a750 links planttarget_squid (+0x198, owner, Z+20), 6 0x127a3f0 links ice, 16 0x127a608 links sauce; hide/suspend flags and removal share explicit records. Snowie clear29 0x87358 applies 28 using exact duration bits 0x7f7fff8b. Shrink scale follows the native factor, chill RGB(0,300,512), flashing triangular color cycle. +0xac divides sampled launch intervals 0x1271614/0x1272ba8, +0x1cc scales the raw DamageInfo integer field at 0x12722d0, +0x1c8 sets animation factor 0x1279fd8, +0x1d8 scales projectile damage. BoostRadius 0x1124bac→0x86fd90 enumerates the actual circle/cell intersection and family gate; source tier−1 and per-cell sampled Duration/AdditionalValue at 0x8af9cc→0x1271688 replace the generic fixed Pvine multiplier. |
+| RedStinger / Strawburst / bites | RedStinger PF use_special 0xe7d8fc..94c uses action2 DamageInfo (0x1272260), native zombie mask0x2005/v21 height15, actual source, grid rect (col,row,15,1) 0x86f180→0x86eb90/0x628308 and v52. Flags are zero or 0xa10 for Burns, not an invented bypass_shield/PF flag. Strawburst normal timed rig callback 0xf012f4→0xf03220 allocates actual stage projectile at native scaled +15 X,+35 Z, selects native 0xf02f64 target, predicts v90 or grid fallback, and solves 3D motion 0xca2ae4 with authored one-sided H/T variance. SolarSage 0xfe9ce8 intercepts EATING only from exact explorer/explorer_veteran types before HP subtraction. Hypno/ShadowShroom require raw EATING/MECH mask and lethal residual; SunBean 0xe1278c is strictly negative residual (not equal-zero). ChiliBean's confirmed damage gate is separated from unverified flatulence subsystem timing. |
+| Shark IntroPan / Zomboss land / Fan effects | Raw intro offsets 0x1bbfe48 = [2.8,5.6,3.6,20,2.2] tiles from X744, with authored discrete animation frames (idle STOP119, idle2 STOP179, walk STOP239, submerge STOP320, attack STOP384). Native LilyPad v36 0x806b0c copies HP+fatal through v35, now reaches the live grid damage hook. Dive and jump landing both call 0xad7b24, jump call 0x6fe3a4: query plant mask1 plus authored SquashZombies/SquashGridItems (+0x23d/+0x23e), invoke plant v81 and other v36 with 0x100000, exactly once on landing. PF gate preserved. Surfer weighted particles and original PAM STOP45/45/59 at 30fps use actual cell−1 (clamp0), y222−30, shrink scale. Fan pulled-plant effect 0xadad70..0xadae54 chooses animation2/3 using native [0,1] < .5; exact XYZ offsets −40,+8,+40, render order minus1; original PAM root8→STOP32 /33→STOP57, both 24/30 seconds, queue without waiting for art load. |
+| Named pose metadata / dynamic Tombraiser | Compiler revision 4 retains original root/nested named sprite translations and unrounded image-corner inputs. 0x9df948 sums native recursive ancestor translations (not flattened image pivot/affine), 0x9dfc3c/0x9e02a8 transforms all descendant corners, truncates coordinates then min/max. Direct walk v33 0x8dc580→0x9dbfb0→0x9dc50c→0x1545378 force-restarts and clears blend; separate native 0x8dcd80/0x1545b70 snapshot evaluator blends root affines only during actual explicit transitions. No renderer-heuristic crossfade affects v89. Tombraiser 0xb23f78 hand bounds use actual prior absolute frame before the throw event. Supplied bone frame178 at power label120 / throw179 has native quantized art rect x61..102,y90..133; integer centre BU(63,86), offset relative to ArtCenter(90,125) (-27,+39). Missing metadata is a diagnostic, not a fabricated fixed hand offset. |
+| Native randomness | Global init 0x5a4ea0→0x5a4edc uses random_device seed, 624 MT words, rolling index0. 0x14cee00 twists one word in place then tempers uint32; 0x1557e50 distinct legacy batch-twist/read masks bit31; Snowie Chance 0x3bc74 uses 0x1557f98 unsigned remainder on the same global pointer. 0x14a4210 float uses f32 uint32·2^-32, signed delta lower/upper, consumes degenerate ranges; 0x12715ec/0x1270694 inlined cooldowns preserve endpoint order. 0x14a4318→0x5ccfd0 uniform integer uses rejection of low independent bits, singleton no draw; 0x15580a8 legacy float divides by the actual double 2147483647. Seed/snapshot replay supported on Board-local stream. Verified authored range helpers, indexed shot six components, common cooldown, Chance, weighted Roman/Glacier/Tent/Arcade, spawn-action counts and traced new handlers now use these paths. 0x5c8888 merges duplicate weighted names before 0x5c8bd0 chooses. Reference words across 2,000 draws and f32 hex results match an independent C++ MT oracle. A legacy call leaving cursor624 followed by a rolling call is an unsafe raw index: fail with explicit snapshot diagnostic instead of inventing an extra draw. |
+
+Remaining evidence gaps, not silently substituted: the actual game process seed
+and unported random producers are not synchronized (tests establish native
+generators and the wired consumers, not whole-game replay); unspecified
+framework-specific shadow/mint/flatulence callbacks, other species not yet
+individually traced, P/G condition types absent from supplied action data
+(including unknown reflected GridCondition names; numeric only), unsupported
+EntityTargeting masks8/16 absent from the supplied actions, custom named
+animation metadata not loaded, full same-frame native pixel replay and
+Tombraiser raw shuffle/constructor RNG call order. Terrain0/4 writer and
+Rift/FutureClone/FutureShift implementations still absent from supplied
+binaries. These remain explicit evidence limits rather than approximated
+implementations.
+
+
 ## Verification
 
 From the repository root:
@@ -311,3 +340,10 @@ checks clean. The supplied RedStinger tier-property fixture also passed
 preserves countdown). The final pass closes the named gameplay branches
 described above and records residual evidence gaps explicitly. No input
 archive, original art, extracted package data or native binary is included.
+
+Further callback/RNG/PAM pass: **546/546** repository Node tests passed
+(29 new regressions over PR #26), **1/1** synthetic Python PAM compiler
+test passed, both default and CPP headless smoke checks clean. Independent
+C++ MT19937 reference words and f32 sampling matched the native port;
+original supplied Tombraiser and Fan PAM timing/pose metadata was inspected
+locally, without committing the original art or extracted package data.

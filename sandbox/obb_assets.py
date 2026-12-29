@@ -125,7 +125,7 @@ CACHE_DIR = os.path.join(SANDBOX_DIR, "cache")
 CACHE_VERSION = "v47"
 PORTRAIT_CACHE_VERSION = "v47"
 PAM_FORMAT = "solstice-pam/2"
-PAM_COMPILER_REV = 3   # 3: every draw call carries its timeline object number
+PAM_COMPILER_REV = 4   # 4: preserves authored gameplay named-sprite origins and leaf bounds
 LIBS = ("libPVZ2.so", "libSnowie.so")
 # RESOURCES composite groups offer the resolution tiers "768" and "1536"; the sandbox view uses the 768 tier.
 ART_RESOLUTION_TIER = "768"
@@ -704,6 +704,82 @@ class _Flattener(object):
         for o in self.snapshots(main, -1)[f]:
             self.emit(o, f, out, (), clip_start)
         return out
+
+
+def _native_named_frame_data(pam, flat):
+    """Gameplay PopAnim named-sprite queries before flattening/atlas transforms.
+
+    0x9df948 recursively finds the exact sprite definition name in draw order,
+    adds each ancestor's local translation (not flattened image translation),
+    and samples the root object through 0x1545b70. A snapshot blend can replace
+    only the root object's translation. The 0x9dfc3c bounds query, by contrast,
+    transforms every descendant image corner using the composed affine matrix.
+    Preserve raw 1200p coordinates, no rounded renderer matrix or atlas crop.
+    The package GroundTrackName values are ground_swatch and none; include
+    ground_swatch_plane plus the engine's explicit named-query arguments.
+    """
+    origin_names = {"ground_swatch", "ground_swatch_plane", "torch_end_lit", "zombie_expl_foot_inner_heel"}
+    bounds_names = {"zombie_egypt_tr_bone"}
+    names = [sp["name"] for sp in pam["sprites"]]
+    origin_names.intersection_update(names)
+    bounds_names.intersection_update(names)
+    if not origin_names and not bounds_names or not pam.get("main"):
+        return None
+    main = pam["main"]
+    origins = {name: [] for name in sorted(origin_names)}
+    bounds = {name: [] for name in sorted(bounds_names)}
+    relevant = set()
+    if origin_names:
+        # Root resources that can contain any queried sprite, across all frames.
+        relevant = {i for i,n in enumerate(names) if n in origin_names}
+        while True:
+            before = len(relevant)
+            for i,sp in enumerate(pam["sprites"]):
+                if i not in relevant and any(a[1] and a[2] in relevant for f in sp["frames"] for a in f[1]):
+                    relevant.add(i)
+            if len(relevant)==before: break
+    roots = []
+    for f in range(len(main["frames"])):
+        label_start = max((ls for ls in flat.main_label_starts if ls <= f), default=0)
+        found = {}
+        root_snapshot = {}
+        def visit(o, frame, root, inner_x, inner_y, ancestors, clip_start):
+            if not o[2] or o[1]>=len(names) or o[1] in ancestors: return
+            si=o[1]; name=names[si]; tx,ty=o[7][4:6]
+            if root is None:
+                # 15454e4 matches previous root objects by resource definition name.
+                root=(name,tx,ty)
+                root_snapshot.setdefault(name,[tx,ty])
+            else:
+                inner_x+=tx; inner_y+=ty
+            if name in origins and name not in found:
+                found[name]=[*root,inner_x,inner_y]
+            sp=pam["sprites"][si]; n=len(sp["frames"])
+            if n and si in relevant:
+                lf=flat.child_frame(o,frame,n,si,clip_start)
+                for sub in flat.snapshots(sp,si)[lf]:
+                    visit(sub,lf,root,inner_x,inner_y,ancestors+(si,),0)
+        if origin_names:
+            for obj in flat.snapshots(main,-1)[f]:
+                if obj[2] and obj[1] in relevant:
+                    visit(obj,f,None,0,0,(),label_start)
+            for name in origins: origins[name].append(found.get(name))
+            roots.append(root_snapshot)
+        if bounds_names:
+            extent={name:None for name in bounds_names}
+            for img,m,_col,_add,chain,_names,_ident in flat.main_frame(main,f):
+                if img >= len(pam["images"]): continue
+                matched=bounds_names.intersection(names[si] for si in chain)
+                if not matched: continue
+                im=pam["images"][img]
+                a,b,c,d,x,y=_mat_mul(m,im["m"])
+                pts=[(a*u+c*v+x,b*u+d*v+y) for u in (0,im["w"]) for v in (0,im["h"])]
+                ex=[min(p[0] for p in pts),min(p[1] for p in pts),max(p[0] for p in pts),max(p[1] for p in pts)]
+                for name in matched:
+                    old=extent[name]
+                    extent[name]=ex if old is None else [min(old[0],ex[0]),min(old[1],ex[1]),max(old[2],ex[2]),max(old[3],ex[3])]
+            for name in bounds: bounds[name].append(extent[name])
+    return {"origins":origins,"roots":roots,"bounds":bounds}
 
 
 # ------------------------------------------------------------------------------------------------ binary evidence
@@ -2495,6 +2571,9 @@ class ObbAssetManager:
                         "PopCap PAMs place FRAMEFLAGS_STOP on most clips (including cyclic ones), so loop vs one-shot comes from rig role",
             },
         }
+        native_named = _native_named_frame_data(pam, flat)
+        if native_named is not None:
+            head["nativeNamedPose"] = native_named
         frames_bytes = json.dumps(frames, separators=(",", ":")).encode("utf-8")
         return head, frames_bytes
 

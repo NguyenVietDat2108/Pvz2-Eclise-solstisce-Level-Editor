@@ -4,6 +4,7 @@ import {nativeEscapeRootCanSelect} from "../plants/PlantEscapeRoot.mjs";
 import { drawNativeSproutOverlay } from "../levelModules/SproutWaveRuntime.mjs";
 import { nativeSproutScale } from "../plants/PlantSprout.mjs";
 import { getBoardRigClock } from "./BoardOutcome.mjs";
+import { nativeBossFireballShadows } from "../zombieActions/NativeZombossRocket.mjs";
 import { nativeSharkRenderTime } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
 import { BOARD_SPACE, DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
@@ -2803,6 +2804,9 @@ export function installBoardRender() {
         if (!sp || !sp.ground || (!sp.pam && !sp.plantPamId) || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
         this._h5_drawSplatPam(ctx, sp, rigApi);
       }
+
+      // FlyingFireball::vfunc_28 (0x1462730)
+      if (shadowImg) for (const sh of nativeBossFireballShadows(this)) this._drawGroundShadow(ctx, shadowImg, sh.x, sh.y, 1, 1, sh.alpha);
 
       // 8c. ZombieParticle::vfunc_28 (0x89a340): a ground shadow under each dropped head, arm or armor, fading with it
       if (shadowImg) {

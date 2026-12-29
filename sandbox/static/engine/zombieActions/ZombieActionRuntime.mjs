@@ -16,6 +16,7 @@ import { ZombossEightiesDropSpeakerActionHandler } from "./ZombossEightiesDropSp
 import { ZombossDropZombieActionHandler } from "./ZombossDropZombieActionHandler.mjs";
 import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
 import { ZombossParachuteDropRunner } from "./ZombieDropZombiesOnBoardActionHandler.mjs";
+import { startNativeZombossIntro } from "./NativeZombossActionBase.mjs";
 import { ZombossRushActionHandler } from "./ZombossRushActionHandler.mjs";
 import { ZombossSpawnActionHandler } from "./ZombossSpawnActionHandler.mjs";
 import { ZombossSummonActionHandler } from "./ZombossSummonActionHandler.mjs";
@@ -1806,6 +1807,7 @@ export function installZombieActionRuntime() {
     _h3_stepZombieActions(z, dt, spdFactor = 1.0) {
       if (!z) return false;
       const stepDt = dt * spdFactor;
+      startNativeZombossIntro(this, z);
       if (z._b06ActiveHandler) {
         const ah = z._b06ActiveHandler;
         if (typeof ah.updateAction === "function") ah.updateAction(stepDt);

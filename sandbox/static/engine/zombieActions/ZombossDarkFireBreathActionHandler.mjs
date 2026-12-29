@@ -48,7 +48,7 @@ export class ZombossDarkFireBreathActionHandler extends ZombossClipActionHandler
     const column = Math.trunc(this.origin.col - distance / 64);
     while (this.lastFilledColumn > Math.max(0, column)) {
       this.lastFilledColumn = this.lastFilledColumn > this.origin.col ? this.origin.col : this.lastFilledColumn - 1;
-      for (const row of this.origin.rows) spawnNativeBossFlame(this.board, this.lastFilledColumn, row, this.num("FlameDuration"), "dark");
+      for (const row of this.origin.rows) spawnNativeBossFlame(this.board, this.lastFilledColumn, row, this.num("FlameDuration"), "dark", this.m_zombie);
     }
     if (this.elapsed < fill) return;
     this.breathing = false;

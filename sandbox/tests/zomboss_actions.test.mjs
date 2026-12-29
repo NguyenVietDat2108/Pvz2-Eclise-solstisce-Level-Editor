@@ -27,9 +27,10 @@ globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({})
 await import("../static/engine/SolsticeBootstrap.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
 const { startNativeZombossLandingStun } = await import("../static/engine/zombieActions/ZombossJumpMotion.mjs");
+const { launchNativeBossFireball, nativeBossFireballShadows, spawnNativeBossFlame, stepNativeOrbitalFlames } = await import("../static/engine/zombieActions/NativeZombossRocket.mjs");
 const { LAWN_X, CELL_W } = globalThis.PvZ2ApkShared;
 
-const CLIPS = { idle: 60, stomp: 30, walk_forward: 30, fire_attack: 30, fire_attack_idle: 30, fire_attack_end: 15, lazer_buildup: 30, lazer_loop: 15, lazer_end: 15, summoning: 60, stun_start: 15, stun_loop: 30, stun_end: 15 };
+const CLIPS = { idle: 60, intro: 90, impact: 15, stomp: 30, walk_forward: 30, fire_attack: 30, fire_attack_idle: 30, fire_attack_end: 15, lazer_buildup: 30, lazer_loop: 15, lazer_end: 15, summoning: 60, stun_start: 15, stun_loop: 30, stun_end: 15 };
 const pam = () => ({ fps: 30, frames: Array.from({ length: 60 }, () => []), clips: Object.fromEntries(Object.entries(CLIPS).map(([k, n]) => [k, { fps: 30, start: 0, end: n - 1, count: n, events: [] }])) });
 const DEFS = {
   rush: ["ZombossRushActionDefinition", { RushTime: 1.6, RushLeadupTime: 1, RushDamageToInterrupt: 100, RushLeadupStartRate: 1, RushLeadupEndRate: 1, RushLeadupBackup: 60, RushStartRate: 1, RushEndRate: 1, RushOvershoot: 80 }],
@@ -140,5 +141,40 @@ for (const cpp of [false, true]) {
     const drawn = globalThis.SolsticeAnimRig.selectZombieClipAndTime(board, z, pam());
     assert.equal(drawn.clip, "walk_forward");
     assert.equal(drawn.t, 0.5);
+  });
+  test(mode + ": a boss without its own intro plays it once, invincible, before it idles", () => {
+    const { z, step, plant } = setup(cpp, "ZombieZombossMech_Egypt", ["rush"]);
+    plant(3, 1);
+    z.m_zombossState = z.m_cppState = undefined;
+    step(1);
+    assert.equal(z._b06ActiveHandler?.constructor.name, "NativeZombossIntroRunner");
+    assert.deepEqual([z.m_zombossState, z.invincible, z._snowiePamPlayback.clip], [20, true, "intro"]);
+    step(2.1);
+    assert.equal(z._b06ActiveHandler, null);
+    assert.deepEqual([z.m_zombossState, Boolean(z.invincible)], [21, false]);
+  });
+  test(mode + ": a dark flame burns the zombies of its cell while the impact effect lives, but not its boss", () => {
+    const { board, z } = setup(cpp, "ZombieZombossMech_Dark", []);
+    const hits = [];
+    board._damageZombie = (q, amount, _i, _c, _f, opts) => hits.push([q, amount, opts.damageFlags]);
+    const at = (col, row) => { const q = { hp: 190, row, x: board._boardToScreenX(232 + 64 * col), y: 0 }; board.zombies.push(q); return q; };
+    const near = at(7, 2); at(4, 2);
+    const flame = spawnNativeBossFlame(board, 7, 2, 3, "dark", z);
+    flame.impact = {};
+    board.splats = [flame.impact];
+    stepNativeOrbitalFlames(board, 0.1);
+    assert.deepEqual(hits.map((h) => h[0]), [near]);
+    assert.ok(Math.abs(hits[0][1] - 500) < 0.01);
+    assert.equal(hits[0][2], 0x100a00);
+    board.splats = [];
+    stepNativeOrbitalFlames(board, 0.1);
+    assert.equal(hits.length, 1);
+  });
+  test(mode + ": the falling fireball's shadow fades in over a third of the fall", () => {
+    const { board } = setup(cpp, "ZombieZombossMech_Dark", []);
+    launchNativeBossFireball(board, { col: 2, row: 1, seconds: 3 });
+    assert.equal(nativeBossFireballShadows(board)[0].alpha, 0);
+    stepNativeOrbitalFlames(board, 0.7);
+    assert.equal(nativeBossFireballShadows(board)[0].alpha, 1);
   });
 }

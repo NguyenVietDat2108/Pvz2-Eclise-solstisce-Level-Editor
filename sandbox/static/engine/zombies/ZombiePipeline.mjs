@@ -431,6 +431,8 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
     if(z._nativeLostCityFall)advanceNativeLostCityFall(z,dt);
+    // ZombieModernAllStar::vfunc_206 (0xbb98ec): leaving ZMASZS_Running for ZS_BleedingOut ends the run clip and speed
+    if (z.isAllStar && z.bleedingOut && !z.tackled) z.tackled = z.lostTackleCharge = true;
     if (z.hp > 0 && !z.bleedingOut && typeof sim._w5c_runZombieAnimEvents === "function" && sim._w5c_runZombieAnimEvents(z, dt)) continue;
     const zm = getZombieMeta(sim, z);
     const zChain = (zm && zm.classChain) || [];

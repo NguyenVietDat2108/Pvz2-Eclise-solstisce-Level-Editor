@@ -62,7 +62,7 @@ export class ZombossDarkLobFireballsActionHandler extends ZombossClipActionHandl
       return;
     }
     this.play("fire_bomb_loop", false, () => {
-      launchNativeBossFireball(this.board, { ...this.shots.pop(), seconds: this.num("LobbedFlameDuration") });
+      launchNativeBossFireball(this.board, { ...this.shots.pop(), seconds: this.num("LobbedFlameDuration"), owner: this.m_zombie });
       this.nextShot();
     });
   }

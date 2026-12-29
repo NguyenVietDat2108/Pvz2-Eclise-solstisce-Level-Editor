@@ -111,7 +111,7 @@ export const GUIDE = [
   {
     title: ["Xưởng làm được tới đâu", "What the workshop can't do"],
     points: [
-      ["Game chỉ biết đếm những thứ có trong danh sách 17 loại này. Ghép và đổi lời thì tuỳ ý.", "The game can only count the 17 things listed here. Mixing them and changing the words is up to you."],
+      ["Game chỉ biết đếm những thứ có trong danh sách 14 loại này. Ghép và đổi lời thì tuỳ ý.", "The game can only count the 14 things listed here. Mixing them and changing the words is up to you."],
       ["Một cách đếm hoàn toàn mới, ví dụ \"trồng cây theo hình chữ X\", phải sửa file chương trình của game, editor không làm được.", "A brand new way of counting, such as \"plant in an X shape\", needs a change to the game program itself. An editor can't do that."],
       ["Xem thử trong editor gần giống game, không giống hẳn. Trước khi phát hành, hãy chơi thử trong game thật.", "The preview is close to the game, not identical. Try the level in the real game before you release it."],
     ],

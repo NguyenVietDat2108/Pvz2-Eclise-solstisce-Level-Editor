@@ -87,8 +87,6 @@ export function modifiersOf(model, m, data) {
     else if (c.kind === "distance") add("distance", 1.06, "Không để zombie giẫm luống hoa", "Keep zombies off the flowers");
     else if (c.kind === "holdout") add("holdout", 1.04, "Phải nhịn tiêu Sun", "Hold back your sun");
     else if (c.kind === "timer" || c.kind === "killInTime") add(c.kind, 1.04, "Giới hạn thời gian", "Time pressure");
-    else if (c.kind === "saveMowers") add("saveMowers", 1.04, "Giữ máy cắt cỏ", "Keep the mowers");
-    else if (c.kind === "noPlantfood") add("noPlantfood", 1.06, "Không được dùng Plant Food", "No Plant Food");
   }
   const avg = (s.minPct + s.maxPct) / 2;
   add("pace", clamp(1 + (avg - 0.28) * 0.35, 0.9, 1.08),`Đợt kế tới khi đợt trước còn ${Math.round(s.minPct * 100)}–${Math.round(s.maxPct * 100)}% máu`, `Next wave comes at ${Math.round(s.minPct * 100)}–${Math.round(s.maxPct * 100)}% health left`);

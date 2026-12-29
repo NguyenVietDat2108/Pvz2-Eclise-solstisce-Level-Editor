@@ -180,14 +180,14 @@ export const RECIPES = [
     plan: (v, c) => ({ drafts: [{ ...newDraft("sunProduced"), count: v.a }, { ...newDraft("sunUsed"), count: v.b }], steps: fillEmpty(c) }),
   },
   {
-    id: "barehand", icon: "barehand", tag: ["Khó", "Hard"], uses: ["simultaneous", "plantsLost", "noPF"],
+    id: "barehand", icon: "barehand", tag: ["Khó", "Hard"], uses: ["simultaneous", "plantsLost"],
     name: ["Tay không bắt giặc", "Bare hands"],
-    pitch: ["Ít cây, không được mất cây, không Plant Food. Ba giới hạn cùng lúc.", "Few plants, none may be lost, no Plant Food. Three limits at once."],
+    pitch: ["Ít cây mà gần như không được mất cây nào. Hai giới hạn cùng lúc.", "Few plants, and hardly any may be lost. Two limits at once."],
     params: [
       { key: "a", type: "number", label: ["Tối đa mấy cây trên sân?", "Plants on the lawn at most"], dflt: () => 12, min: 1, max: 45 },
       { key: "b", type: "number", label: ["Được mất mấy cây?", "Plants that may be lost"], dflt: () => 2, min: 0, max: 45 },
     ],
-    plan: (v, c) => ({ drafts: [{ ...newDraft("simultaneous"), count: v.a }, { ...newDraft("plantsLost"), count: v.b }, newDraft("noPF")], steps: fillEmpty(c) }),
+    plan: (v, c) => ({ drafts: [{ ...newDraft("simultaneous"), count: v.a }, { ...newDraft("plantsLost"), count: v.b }], steps: fillEmpty(c) }),
   },
   {
     id: "freezer", icon: "freeze", tag: ["Dễ", "Easy"], uses: ["condition"],

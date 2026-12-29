@@ -3,14 +3,21 @@ import { dropCollectableFan, spawnLawnCollectable, zombieGroundPoint } from "../
 import { pickZombieAction, nativeActionPhaseId, NATIVE_ACTION_PHASES } from "./ZombieActionPicker.mjs";
 import { ZombieTeleportActionHandler, teleportActionCanStart } from "./ZombieTeleportActionHandler.mjs";
 import { ZombieSpawnActionHandler, spawnActionCanStart } from "./ZombieSpawnActionHandler.mjs";
+import { ZombossFanPullActionHandler } from "./ZombossFanPullActionHandler.mjs";
+import { ZombossSharkMinionAttackActionHandler, stepNativeSharkMinions } from "./ZombossSharkMinionAttackActionHandler.mjs";
+import { ZombossBeachDiveActionHandler } from "./ZombossBeachDiveActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
+import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierColumnActionHandler.mjs";
+import { ZombossFreezingWindRowActionHandler } from "./ZombossFreezingWindRowActionHandler.mjs";
 import { decodePamEvent, ZOMBIE_SLOT } from "../core/CppCores.mjs";
-import { applySnowieActionState, snowieActionStatePass, snowieActionPosition, parseSnowieActionArgs } from "../core/SnowieActionEventSubsystem.mjs";
+import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam } from "../core/SnowieActionEventSubsystem.mjs";
+import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
+import { spawnActionGridItem } from "../projectiles/ProjectilePipeline.mjs";
 const SNOWIE_PAM_COMMANDS = new Set([
   "spawn_zombie", "transform", "play_anim", "loop_anim", "spawn_projectile",
   "spawn_collectable", "spawn_grid", "spawn_griditem", "add_state", "remove_state",
   "add_global_state", "remove_global_state", "set_invisible", "set_visible",
-  "set_render_layer", "destroy", "die",
+  "set_render_layer", "destroy", "die", "set_sky_collectable", "disable_sundropper", "enable_sundropper", "spawn_plant",
 ]);
 let _installZombieActionRuntime_done = false;
 export function installZombieActionRuntime() {
@@ -1126,8 +1133,12 @@ export function installZombieActionRuntime() {
       // ZombieActionHandler::vfunc_16 @ 0x1493a40 (startAction)
       const def = actState.def;
       const oc = def.objclass;
-      // Teleport has a single owner below, never start the cached placeholder too.
-      if (oc !== "ZombieTeleportActionDefinition" && actState.handler && typeof actState.handler.startAction === "function") {
+      // Actions with an explicit native active runner below must have a single
+      // owner, never start the cached placeholder as well.
+      const explicitRunner=oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
+        oc==="ZombossSpawnGlacierColumnActionDefinition" || oc==="ZombossFreezingWindRowActionDefinition" ||
+        oc==="ZombossBeachDiveActionDefinition" || oc==="ZombossFanPullActionDefinition" || oc==="ZombossSharkMinionAttackActionDefinition";
+      if (!explicitRunner && actState.handler && typeof actState.handler.startAction === "function") {
         actState.handler.startAction(this, z, actState);
       }
       const idx = this._h3_ensureZombieEngineIndex();
@@ -1142,7 +1153,7 @@ export function installZombieActionRuntime() {
 
       const advancePhase = () => {
         // ZombieActionHandler::vfunc_18 @ 0xa72710 (finishAction)
-        if (oc !== "ZombieTeleportActionDefinition" && actState.handler && typeof actState.handler.finishAction === "function") {
+        if (!explicitRunner && actState.handler && typeof actState.handler.finishAction === "function") {
           actState.handler.finishAction(this, z, actState);
         }
         const nextPhase = def.getField("PhaseAfter");
@@ -1806,34 +1817,20 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombossFanPullActionDefinition" || oc === "ZombossSharkMinionAttackActionDefinition") {
-        const lane = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-        const frontPlant = this.plants
-          .filter((p) => p && p.row === lane && !p.isPad && this._isPlantTargetable(p))
-          .sort((a, b) => b.col - a.col)[0];
-        if (frontPlant) {
-          this._damagePlantFromEat(z, frontPlant, 2500);
-        }
-        actState.cooldown = 9.0;
+        const Handler=oc==="ZombossFanPullActionDefinition"?ZombossFanPullActionHandler:ZombossSharkMinionAttackActionHandler;
+        const h=new Handler(def);
+        h.startAction(this,z,actState);
+        z._b06ActiveHandler=h;
+        z._b06HandlerDoneAdvance=advancePhase;
         return true;
       }
 
-      if (oc === "ZombossSpawnGlacierColumnActionDefinition") {
-        const glacierList = idx.gridByClass.get("ZombossIceAgeGlacierBlock") || [];
-        if (glacierList[0]) {
-          const col = 5;
-          for (let r = 0; r < ROWS; r++) {
-            this.spawnGridItem(glacierList[0].id, col, r);
-          }
-        }
-        actState.cooldown = 12.0;
-        return true;
-      }
-
-      if (oc === "ZombossFreezingWindRowActionDefinition") {
-        const r = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-        this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_CHILL_WIND");
-        this.activeFrostWinds.push({ row: r, dir: "right", delay: 0, elapsed: 0, dur: 2.45, applied: false });
-        actState.cooldown = 9.0;
+      if (oc === "ZombossSpawnGlacierColumnActionDefinition" || oc === "ZombossFreezingWindRowActionDefinition") {
+        const Handler=oc==="ZombossSpawnGlacierColumnActionDefinition" ? ZombossSpawnGlacierColumnActionHandler : ZombossFreezingWindRowActionHandler;
+        const h=new Handler(def);
+        h.startAction(this,z,actState);
+        z._b06ActiveHandler=h;
+        z._b06HandlerDoneAdvance=advancePhase;
         return true;
       }
 
@@ -1846,7 +1843,14 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombossBeachDiveActionDefinition" || oc === "ZombossRiftBeachDiveActionDefinition") {
+      if (oc === "ZombossBeachDiveActionDefinition") {
+        const h=new ZombossBeachDiveActionHandler(def);
+        if(!h.startAction(this,z,actState)) return false;
+        z._b06ActiveHandler=h;
+        z._b06HandlerDoneAdvance=advancePhase;
+        return true;
+      }
+      if (oc === "ZombossRiftBeachDiveActionDefinition") {
         z.row = Math.floor(Math.random() * ROWS);
         z.visualRow = z.row;
         actState.cooldown = 8.0;
@@ -2172,6 +2176,7 @@ export function installZombieActionRuntime() {
     },
 
     _w5c_runZombieAnimEvents(z, dt = 0) {
+      if(z?.m_sharkMinions?.length) stepNativeSharkMinions(this,z,dt);
       const rigApi = window.SolsticeAnimRig;
       if (!z || !rigApi || typeof rigApi.selectZombieClipAndTime !== "function") return false;
       const pam = this._getPam("zombie", z.assetId || z.id);
@@ -2242,131 +2247,106 @@ export function installZombieActionRuntime() {
         }
         const aType = String(act.ActionType || "").toLowerCase();
         const rawArgs = String(act.ActionArgs || "");
-        const incMatch = /Include\[([^\]]+)\]/i.exec(rawArgs);
-        if (incMatch) {
-          const incSet = new Set(incMatch[1].split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
-          const curIdLow = String(z.id || "").toLowerCase();
-          const curTnLow = String(z.typeName || "").toLowerCase();
-          if (incSet.size > 0 && !incSet.has(curIdLow) && !incSet.has(curTnLow)) continue;
-        }
-        const skyMatch = /SkyCollectable:\s*([A-Za-z0-9_]+)/i.exec(rawArgs);
-        if (skyMatch) {
-          const wantSky = skyMatch[1].toLowerCase();
-          const hasSky = Array.isArray(this.collectables) && this.collectables.some(
-            (c) => c && String(c.type || c.collectableType || c.id || "").toLowerCase() === wantSky
-          );
-          if (!hasSky) continue;
-        }
-        // libSnowie sub_3b878 @ 0x3b994..0x3bbb4 checks all command
-        // guards before dispatch; sub_ae804 floors actual board-space X/Y
-        // rather than clamping or rounding them onto an on-lawn tile.
         const at = zombieGroundPoint(this, z);
-        const gx = Math.floor((at.x - 200) / 64);
-        const gy = Math.floor((at.y - 160) / 76);
         const argsMap = parseSnowieActionArgs(rawArgs);
-        if (!snowieActionStatePass(this, z, argsMap)) continue;
-        let pass = true;
-        for (const [key, value, compare] of [
-          ["PastXLocation", gx, (a,b) => a < b], ["BeforeXLocation", gx, (a,b) => a > b], ["OnXLocation", gx, (a,b) => a === b],
-          ["PastYLocation", gy, (a,b) => a < b], ["BeforeYLocation", gy, (a,b) => a > b], ["OnYLocation", gy, (a,b) => a === b],
-          // Float comparison helper sub_404f0 @ 0x3bea0..0x3bf54:
-          // strictly less/greater, TimeAlive measures current minus birth
-          // time; PastLocation/BeforeLocation use raw board-space X.
-          ["TimeAlive", Number(z._aliveSec || 0), (a,b) => a < b],
-          ["PastLocation", at.x, (a,b) => a < b], ["BeforeLocation", at.x, (a,b) => a > b],
-        ]) {
-          const arg = argsMap.get(key);
-          if (!arg) continue;
-          const limit = key.endsWith("XLocation") || key.endsWith("YLocation") ? parseInt(arg, 10) : parseFloat(arg);
-          if (!Number.isNaN(limit) && !compare(limit, value)) { pass = false; break; }
-        }
-        if (!pass) continue;
-        const offsetByGrid = argsMap.has("OffsetByGrid");
-        const pos = snowieActionPosition(at, argsMap);
-        let parsedType = "";
-        let parsedTeam = "";
-        let mx = 0;
-        let my = 0;
-        const parts = rawArgs.split(",");
-        for (let pi = 0; pi < parts.length; pi++) {
-          const kv = parts[pi].split(":");
-          if (kv.length >= 2) {
-            const kName = kv[0].trim();
-            const vStr = kv[1].trim();
-            if (kName === "Type") parsedType = vStr;
-            else if (kName === "Team") parsedTeam = vStr.toLowerCase();
-            else if (kName === "mX") mx = Number(vStr || 0);
-            else if (kName === "mY") my = Number(vStr || 0);
-          }
-        }
+        if (!snowieActionGuards(this,z,"zombie",argsMap,at)) continue;
+        if (applySnowieBoardAction(this,aType,argsMap)) continue;
+        const offsetByGrid = snowieFlag(argsMap,"OffsetByGrid");
+        const pos = snowieActionPosition(at,argsMap);
+        const parsedType = String(argsMap.get("Type") ?? "");
+        const team = snowieSpawnTeam(z,"zombie",argsMap);
         if (applySnowieActionState(this, z, aType, parsedType)) continue;
         if (aType === "transform") {
-          const tOpen = rawArgs.indexOf("TransformArgs[");
-          if (tOpen !== -1) {
-            const tBody = (rawArgs.split("TransformArgs[")[1] || "").split("]")[0] || "";
-            const tArgs = tBody.split(",").map((x) => x.trim());
-            const destId = tArgs[1] || "";
-            const keepConds = tArgs.some((x) => x.toLowerCase() === "keepconditions");
-            const keepHp = tArgs.some((x) => x.toLowerCase() === "keephp");
-            if (destId && this.zombieMap && this.zombieMap.has(destId.toLowerCase())) {
-              const nz = this.spawnZombie(destId, baseRow, z.x, false);
-              if (nz) {
-                nz.animClock = 0;
-                nz.animOffset = -(this.animTime || 0);
-                nz.hypnotized = Boolean(z.hypnotized);
-                nz.walkingRight = Boolean(z.walkingRight);
-                if (keepHp && Number(z.hp) > 0) nz.hp = Number(z.hp);
-                if (keepConds) {
-                  nz.chillTimer = z.chillTimer || 0;
-                  nz.freezeTimer = z.freezeTimer || 0;
-                  nz.butterTimer = z.butterTimer || 0;
-                  nz.poisonTimer = z.poisonTimer || 0;
-                  nz.poisonDps = z.poisonDps || 0;
-                  nz.shrunk = Boolean(z.shrunk);
+          const tArgs = argsMap.get("TransformArgs");
+          const destId = tArgs?.[0] === "Zombie" ? tArgs[1] : "";
+          if (destId && this.zombieMap?.has(destId.toLowerCase())) {
+            // Snowie 0x42754..42790 passes resolved board-space XYZ and
+            // inherited/explicit team to the new zombie, not the old cell.
+            const sr = Math.floor((pos.y-160)/76), sx = LAWN_X+(pos.x-200)*BOARD_TO_PX;
+            const nz = this.spawnZombie(destId,sr,sx,false,{allowOffLawnRow:sr<0||sr>=ROWS});
+            if (nz) {
+              nz.visualRow=(pos.y-222)/76; nz.zHeightBoard=pos.z;
+              applySnowieSpawnTeam(nz,team,"zombie");
+              nz.animClock = 0; nz.animOffset = -(this.animTime || 0);
+              // 0x42798 copies both old max and current HP, even at zero.
+              if (tArgs.includes("KeepHP")) { nz.hp=Number(z.hp); nz.maxHp=Number(z.maxHp); }
+              if (tArgs.includes("KeepConditions")) {
+                const tracker = zombieConditions(this,z);
+                if (tracker) {
+                  // 0x42a7c applies original end-start + data and restores
+                  // event time on the new native condition record.
+                  for(let id=0;id<tracker.flags.length;id++) if(tracker.has(id)) {
+                    const rec=tracker.conditions[id];
+                    this._applyZombieCondition(nz,id,rec.endTime-rec.startTime,{additionalDataValue:rec.additionalDataValue});
+                    const next=zombieConditions(this,nz)?.conditions[id];
+                    if(next) next.eventTime=rec.eventTime;
+                  }
+                } else {
+                  this._h3_syncZombieConditions?.(z);
+                  const entries=z.activeConditions instanceof Map ? Array.from(z.activeConditions.entries()) : Object.entries(z.activeConditions||{});
+                  for(const [cond,rec] of entries) {
+                    const rem=Number(rec?.timer ?? rec);
+                    if(rem>0) this._applyZombieCondition(nz,cond,Number(rec?.duration??rem),{additionalDataValue:rec?.additionalDataValue});
+                  }
                 }
-                const zIdx = this.zombies.indexOf(z);
-                if (zIdx !== -1) this.zombies.splice(zIdx, 1);
-                z.hp = 0;
-                z.lootDropped = true;
               }
+              // KeepFrame 0x42ae8 copies the absolute (fractional) root
+              // sprite frame, not simply the same clip name in the new rig.
+              if (tArgs.includes("KeepFrame")) {
+                const oldPam=this._getPam("zombie",z.assetId||z.id), newPam=this._getPam("zombie",nz.assetId||nz.id);
+                const api=window.SolsticeAnimRig;
+                const sel=oldPam&&api?.selectZombieClipAndTime?.(this,z,oldPam);
+                const oldClip=sel&&oldPam?.clips?.[sel.clip];
+                if(oldClip&&Array.isArray(newPam?.labels)) {
+                  const f=oldClip.start + Number(sel.t||0)*Number(oldClip.fps||oldPam.fps);
+                  const pair=newPam.labels.filter(([i])=>i<=f).sort((a,b)=>b[0]-a[0])[0];
+                  if(pair) {
+                    const rig=nz.ensureAnimRig?.();
+                    rig?.playAnim?.(pair[1],"once",0,true);
+                    if(rig)rig.m_curTime=(f-pair[0])/Number(newPam.fps||30);
+                  }
+                }
+              }
+              const zIdx=this.zombies.indexOf(z);
+              if(zIdx!==-1)this.zombies.splice(zIdx,1);
+              z.hp=0;z.lootDropped=true;
             }
           }
-        } else if (aType === "spawn_zombie" && parsedType && this.zombieMap && this.zombieMap.has(parsedType.toLowerCase())) {
-          const sr = offsetByGrid ? pos.row : Math.floor((pos.y - 160) / 76);
-          const sx = offsetByGrid
-            ? LAWN_X + (pos.col + 0.5) * CELL_W
-            : LAWN_X + (pos.x - 200) * BOARD_TO_PX;
-          const szEvt = this.spawnZombie(parsedType, sr, sx, false, { allowOffLawnRow: sr < 0 || sr >= ROWS });
-          if (szEvt) {
-            if (!offsetByGrid) { szEvt.visualRow = (pos.y - 222) / 76; szEvt.zHeightBoard = pos.z; }
-            szEvt.animClock = 0;
-            szEvt.animOffset = -(this.animTime || 0);
+        } else if (aType === "spawn_zombie" && parsedType && this.zombieMap?.has(parsedType.toLowerCase())) {
+          const sr = offsetByGrid ? pos.row : Math.floor((pos.y - 160)/76);
+          const sx = offsetByGrid ? LAWN_X+(pos.col+.5)*CELL_W : LAWN_X+(pos.x-200)*BOARD_TO_PX;
+          const szEvt=this.spawnZombie(parsedType,sr,sx,false,{allowOffLawnRow:sr<0||sr>=ROWS});
+          if(szEvt) {
+            applySnowieSpawnTeam(szEvt,team,"zombie");
+            if(!offsetByGrid){szEvt.visualRow=(pos.y-222)/76;szEvt.zHeightBoard=pos.z;}
+            szEvt.animClock=0;szEvt.animOffset=-(this.animTime||0);
+          }
+        } else if (aType === "spawn_plant" && parsedType && this.plantMap?.has(parsedType.toLowerCase())) {
+          // 0x3cde4 resolves a PlantType, checks native placement unless
+          // IgnoreGridLayers, spawns on the converted grid location.
+          if(pos.col>=0&&pos.col<COLS&&pos.row>=0&&pos.row<ROWS) {
+            const prior = new Set(this.plants);
+            if(this.spawnPlant(parsedType,pos.col,pos.row,1,false,false,!snowieFlag(argsMap,"IgnoreGridLayers"),true)) {
+              const planted=this.plants.find(p=>!prior.has(p));if(planted)applySnowieSpawnTeam(planted,team,"plant");
+            }
           }
         } else if ((aType === "spawn_grid" || aType === "spawn_griditem") && parsedType && typeof this.spawnGridItem === "function") {
-          const gc = clamp(baseCol + Math.round(mx), 0, COLS - 1);
-          const gr = clamp(baseRow + Math.round(my), 0, ROWS - 1);
-          this.spawnGridItem(parsedType, gc, gr);
+          const g=spawnActionGridItem(this,parsedType,pos.col,pos.row,snowieFlag(argsMap,"IgnoreGridLayers"),snowieFlag(argsMap,"DisplacePlant"));
+          if(g)applySnowieSpawnTeam(g,team,"griditem");
         } else if (aType === "spawn_projectile" && parsedType && typeof this._h2_buildProjectileSpec === "function") {
-          const pSpec = this._h2_buildProjectileSpec(parsedType);
-          if (pSpec && typeof this._makeProjectileFromPlant === "function") {
-            const sy = LAWN_Y + (baseRow + ZOMBIE_CELL_Y) * CELL_H - 28;
-            const isPlantTeam = parsedTeam === "plant";
-            const dirSign = isPlantTeam ? 1 : ((z.hypnotized || z.walkingRight) ? 1 : -1);
-            // PROJECTILETYPES.json SeagullRushProjectile: use Math.abs(pSpec.speed) so pre-signed enemy speeds (-500) fly leftward
-            const vxPx = Math.abs(pSpec.speed || 0) * BOARD_TO_PX * dirSign;
-            const npr = this._makeProjectileFromPlant(null, z.x + mx * BOARD_TO_PX, sy, baseRow, vxPx, 0, 1.0, pSpec);
-            npr.enemyShot = !isPlantTeam && !z.hypnotized;
-            // PROJECTILETYPES.json PharaohDOTProjectile: SnowieProjectile with no RenderImage / AttachedPAM is invisible (no pea sprite)
-            if (!npr.pamId && !npr.renderImg) npr.noPeaFallback = true;
+          const pSpec=this._h2_buildProjectileSpec(parsedType);
+          if(pSpec&&typeof this._makeProjectileFromPlant === "function") {
+            const q=offsetByGrid?{x:232+pos.col*64,y:222+pos.row*76,z:0}:pos;
+            const sx=LAWN_X+(q.x-200)*BOARD_TO_PX, gy=LAWN_Y+(q.y-160)*(CELL_H/76), h=q.z*(CELL_H/76);
+            const row=Math.floor((q.y-160)/76);
+            const npr=this._makeProjectileFromPlant(null,sx,gy-h,row,Number(pSpec.speed||0)*BOARD_TO_PX,Number(pSpec.velY||0)*(CELL_H/76),1,{...pSpec,_groundY:gy,_zHeight:h});
+            applySnowieSpawnTeam(npr,team,"projectile");
+            if(!npr.pamId&&!npr.renderImg)npr.noPeaFallback=true;
             this.projectiles.push(npr);
           }
-        } else if (aType === "spawn_collectable") {
-          if (parsedType) {
-            const at = zombieGroundPoint(this, z);
-            spawnLawnCollectable(this, parsedType, { x: at.x + mx, y: at.y, z: at.z });
-          } else if (typeof this._spawnSunOrb === "function") {
-            this._spawnSunOrb(z.x + mx * BOARD_TO_PX, LAWN_Y + (baseRow + 0.48) * CELL_H, 50, null, false, { produced: false });
-          }
+        } else if (aType === "spawn_collectable" && parsedType) {
+          const q=offsetByGrid?{x:232+pos.col*64,y:222+pos.row*76,z:0}:pos;
+          spawnLawnCollectable(this,parsedType,q);
         } else if ((aType === "play_anim" || aType === "loop_anim") && parsedType) {
           this._w5c_startSnowiePamPlayback(z, parsedType, aType === "loop_anim");
         } else if (aType === "die") {

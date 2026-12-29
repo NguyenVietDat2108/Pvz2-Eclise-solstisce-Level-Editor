@@ -702,10 +702,17 @@ export function installWaveManagerModule() {
             // serialized Row enum 1..5 encodes offsets 0..4; absent means random
             // (native 5), "prev" means reuse the preceding index (>5).
             const targets = getMatchingGrids();
+            if (!targets.length) {
+              // Native 0x11f3cb8 has no valid branch for an empty target
+              // vector (0x11f3f08 divides by count); stale Whack WeakRefs
+              // may also resolve null (0x11f4844). Do not invent a spawn.
+              if (isWhackSpawner) console.warn("Whack wave canceled: no live registered puddle handles (native spawn has no empty-vector fallback).");
+              next=zEntries.length;
+              return;
+            }
             const previous = Math.max(0, targets.findIndex(t => t.entity === lastEntity));
             const end = Math.min(zEntries.length, next + count);
             for (; next < end; next++) {
-              if (!targets.length) continue;
               const ze = zEntries[next];
               const row = ze.row;
               let pick = previous;

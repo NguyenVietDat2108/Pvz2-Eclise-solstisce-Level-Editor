@@ -9,6 +9,7 @@ import { stepDeferredActions } from "./DeferredActions.mjs";
 import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { stepPlants } from "../plants/PlantPipeline.mjs";
+import { flushNativePlantDamageDeaths } from "../boardEntities/PlantGroup.mjs";
 import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
 import { stepZombies } from "../zombies/ZombiePipeline.mjs";
 import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";
@@ -408,6 +409,7 @@ export function stepBoard(sim, dt) {
     if (sim.fx[i].t <= 0) sim.fx.splice(i, 1);
   }
 
+  flushNativePlantDamageDeaths(sim);
   stepPlantLosses(sim);
   stepSimultaneousPlants(sim, ch);
   stepZombieConditionCount(sim, ch);

@@ -9,14 +9,6 @@ import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { ZombossSpawnGlacierColumnActionDefinition } from "./ZombossSpawnGlacierColumnActionDefinition.mjs";
 
-// libSnowie sub_90e50 (inline hook replacing sub_aa2550):
-// Checks object type before forwarding glacier column spawn registration
-function filterGlacierSpawnLibSnowie(entity) {
-  if (!entity) return null;
-  if (entity.m_isExcludedGlacierTarget) return null;
-  return entity;
-}
-
 export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -35,51 +27,54 @@ export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler 
     this.m_lastAnimEvent = "";
   }
 
-  // ZombossSpawnGlacierColumnActionHandler::vfunc_13 @ 0xb94190
-  onActionAnimEvent(eventName, board, zombie, actionState) {
-    // ZombossSpawnGlacierColumnActionHandler::vfunc_13 (0xb94190): on "submerged" decrement row index (+0x28)
-    // and invoke glacier spawn gated by libSnowie sub_90e50
-    const evt = String(eventName || "");
-    this.m_lastAnimEvent = evt;
-    if (evt === "submerged" && this.m_remainingRows >= 0) {
-      const target = filterGlacierSpawnLibSnowie(zombie || this.m_zombie);
-      if (target && actionState) {
-        actionState.submergedTriggered = true;
-        actionState.spawnedGlacierRow = this.m_remainingRows;
-      }
-      this.m_remainingRows -= 1;
-      return true;
-    }
-    return false;
+  hasGlacier(col,row) {
+    return this.board.gridItems.some(g=>g && !g.dead && !g.isDead && g.col===col && g.row===row &&
+      (this.gridIds.has(String(g.id).toLowerCase()) || g.gridClass==="ZombossIceAgeGlacierBlock"));
   }
 
-  // ZombossSpawnGlacierColumnActionHandler::vfunc_16 @ 0xb93f7c
-  startAction(board, zombie, actionState) {
-    // ZombossSpawnGlacierColumnActionHandler::vfunc_16 (0xb93f7c): binds "onSpawnAnimationEnd"
-    this.m_zombie = zombie || this.m_zombie || null;
-    this.m_remainingRows = 4;
-    this.m_lastAnimEvent = "onSpawnAnimationEnd";
-    if (actionState) {
-      actionState.phase = "spawn_glacier_column";
-      actionState.endCallback = "onSpawnAnimationEnd";
-    }
-    this.onActionAnimEvent("submerged", board, this.m_zombie, actionState);
+  // 0xb94190 -> 0x10cf8bc: each authored "submerged" event consumes one
+  // row, from 4 down to 0; the native cell query skips existing glaciers.
+  onActionAnimEvent(eventName) {
+    if(eventName !== "submerged" || this.m_remainingRows<0) return false;
+    const row=this.m_remainingRows--;
+    if(this.type && this.m_column>=0 && !this.hasGlacier(this.m_column,row))
+      this.board.spawnGridItem(this.type.id,this.m_column,row,{keepExisting:true});
     return true;
   }
 
-  // ZombossSpawnGlacierColumnActionHandler::vfunc_17 @ 0xb94184
-  updateAction(board, zombie, dt, actionState) {
-    // ZombossSpawnGlacierColumnActionHandler::vfunc_17 (0xb94184): no-op return in C++
-    if (actionState) actionState.lastDt = Number.isFinite(dt) ? dt : 0;
-    return undefined;
+  // 0xb93f7c -> 0x10cf6e8: rightmost incomplete column in [1,5].
+  startAction(board,zombie,actionState) {
+    this.board=board;this.m_zombie=zombie;this.m_done=false;
+    const types=board._h3_ensureZombieEngineIndex?.()?.gridByClass?.get("ZombossIceAgeGlacierBlock") ||
+      [...board._h2_ensureGridIndex().byId.values()].filter(g=>g.gridClass==="ZombossIceAgeGlacierBlock");
+    // GlacierModuleProperties::GlacierType is the actual type name at +152;
+    // the reflected constructor sets zomboss_iceage_glacier_block.
+    const mod=board.state?.runtimeModules?.find(m=>m.objclass==="GlacierModuleProperties");
+    const typeId=String(mod?.objdata?.GlacierType ?? "zomboss_iceage_glacier_block").toLowerCase();
+    this.type=types.find(t=>String(t.id).toLowerCase()===typeId);
+    this.gridIds=new Set(types.map(t=>String(t.id).toLowerCase()));
+    this.m_column=-1;
+    for(let c=5;c>=1;c--) if([0,1,2,3,4].some(r=>!this.hasGlacier(c,r))) {this.m_column=c;break;}
+    this.m_remainingRows=4;
+    this.clip="glacier_column_"+(6-this.m_column);
+    this.playStarted=false;
+    this.updateAction(0);
+    return true;
   }
 
-  // ZombossSpawnGlacierColumnActionHandler::vfunc_18 @ 0xb94188
-  endAction(board, zombie, actionState) {
-    // ZombossSpawnGlacierColumnActionHandler::vfunc_18 (0xb94188): no-op return in C++
-    if (actionState) actionState.phase = "spawn_glacier_column_end";
-    return undefined;
+  updateAction() {
+    if(this.m_done || this.playStarted) return;
+    if(this.m_column<0) { this.cppFinish();return; }
+    const pam=this.m_zombie.cppPam?.();
+    if(!globalThis.SolsticeAnimRig?.hasClip?.(pam,this.clip)) return;
+    this.playStarted=true;
+    this.board._w5c_startSnowiePamPlayback(this.m_zombie,this.clip,false,()=>this.cppFinish(),this);
   }
+
+  endAction() {
+    if(this.m_zombie?._snowiePamPlayback?.actionHandler===this) this.m_zombie.cppStopAnim?.();
+  }
+
 }
 
 if (typeof globalThis !== "undefined") {

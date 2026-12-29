@@ -66,3 +66,50 @@ export function updateNativeZombossJump(board,z,motion,dt) {
   z.zHeightBoard=z.boardZ=z.f32_20=h;
   return {landStarted:m.elapsed>m.startDuration+m.hang, done:m.elapsed>=m.startDuration+m.hang+m.landDuration};
 }
+
+// 0xb5c228: Board query mask1 for the zombie's GridExtents rectangle,
+// anchored at its grid column and bottom row. 0x1271f48 is the active
+// plant-food flag (also queried by PlantFramework v39 at 0x7c9e38).
+export function nativeZombossFootprintPlants(board,z,target=null) {
+  const pt=zombieGroundPoint(board,z);
+  const {mX:width,mY:height}=z.getGridExtents?.() ?? {mX:1,mY:1};
+  const col=target?.col ?? Math.floor((pt.x-200)/64);
+  const row=target?.row ?? Math.floor((pt.y-160)/76);
+  return board.plants.filter(p=>p && p.hp>0 && p.col>=col && p.col<col+width &&
+    p.row>=row+1-height && p.row<=row);
+}
+export function nativeZombossLandingStunGate(board,z) {
+  return nativeZombossFootprintPlants(board,z).some(p=>p.isInPlantFoodState || p.pfActive || Number(p.pfTimer||0)>0);
+}
+
+// 0xad96e8 clears the custom stun duration and enters state22.
+export function startNativeZombossLandingStun(board,z) {
+  z.m_customStunDuration=0;
+  board._h3_cancelCurrentZombieAction?.(z);
+  if(z.m_currentAction?.nativeHandler) {
+    z.m_currentAction.nativeHandler.endAction?.();
+    z.m_currentAction=null;
+  }
+  z.cppEnterState?.(22);
+  z.m_zombossState=22;
+  z.m_cppState=22;
+  z._nativeLandingStunElapsed=0;
+  z._nativeLandingStunEnding=false;
+  if(z.cppSetAuthoritativeClip) z.cppSetAuthoritativeClip(board,"stun_start","once");
+}
+
+// Use the same stage stun entry/update callbacks as the base mech, with the
+// specialized Pirate/LostCity authored clip clocks instead of a second rig.
+export function updateNativeZombossLandingStun(board,z,dt,clip,clipDone) {
+  z._nativeLandingStunElapsed+=dt;
+  if(clip==="stun_start" && clipDone) z.cppSetAuthoritativeClip(board,"stun_loop","loop");
+  if(!z._nativeLandingStunEnding && z._nativeLandingStunElapsed>=z.m_activeStunDuration) {
+    z._nativeLandingStunEnding=true;
+    z.m_conditions?.delete?.(29);
+    z.cppSetAuthoritativeClip(board,"stun_end","once");
+  } else if(clip==="stun_end" && clipDone) {
+    z.cppEnterState?.(21);
+    z.m_zombossState=21;z.m_cppState=21;
+    z.cppSetAuthoritativeClip(board,"idle","loop");
+  }
+}

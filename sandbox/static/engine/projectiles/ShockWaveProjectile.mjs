@@ -7,6 +7,8 @@
  * Inherited libSnowie Override Note: Projectile::vfunc_52 @ 0xca160c -> libSnowie sub_97930
  */
 import { installCppCores } from "../core/CppCores.mjs";
+import { PlantGroup, applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
+import { DamageInfo } from "../core/CombatTypes.mjs";
 import { Projectile } from "./Projectile.mjs";
 
 function isBoardLikeObject(obj) {
@@ -28,9 +30,7 @@ function isBombegranateSeedsEntity(board, sg) {
   if (sg.gridClass === "GridItemBombegranateSeeds" || sg.cppClass === "GridItemBombegranateSeeds") return true;
   if (Array.isArray(sg.classChain) && sg.classChain.includes("GridItemBombegranateSeeds")) return true;
   const sgm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(sg) : null;
-  if (sgm && sgm.isSeeds) return true;
-  const idLow = String(sg.id || "").toLowerCase();
-  return idLow.includes("bombegranate");
+  return sgm?.gridClass==="GridItemBombegranateSeeds" || Boolean(sgm?.classChain?.includes("GridItemBombegranateSeeds"));
 }
 
 // GridItem::startDestroyAnim (slot 56 invoked at 0xb31d64 when GridItem is GridItemBombegranateSeeds).
@@ -83,31 +83,15 @@ function applyShockWaveImpactToPlant(proj, board, hitPlant, laneRow) {
     });
   }
 
-  // PROJECTILETYPES.json ShockWaveDefault BaseDamage = 600
-  const baseDmg = Number(proj.dmg ?? raw.BaseDamage ?? proj.damage ?? 600);
-  if (b) {
-    const spm = typeof b._h4_getPlantMeta === "function" ? b._h4_getPlantMeta(hitPlant) : null;
-    const spFw = (spm && spm.frameworkChain) || hitPlant.frameworkChain || [];
-    const spProps = typeof b._h4_getPlantTierProps === "function" ? (b._h4_getPlantTierProps(hitPlant) || {}) : {};
-    const hasExactFn = typeof b._h4_hasExact === "function"
-      ? (arr, cls) => b._h4_hasExact(arr, cls)
-      : (arr, cls) => Array.isArray(arr) && arr.includes(cls);
-    const hasCap =
-      Number(hitPlant.maxInstantCrushDamage || hitPlant.plantSmashDamage || spProps.SmashDamage || 0) > 0 ||
-      hasExactFn(spFw, "PlantSpikerock") ||
-      hasExactFn(spFw, "PlantEscapeRoot");
-    if (hasCap && typeof b._squishPlant === "function") {
-      b._squishPlant(hitPlant, proj.ownerZombie || null, baseDmg);
-    } else if (typeof b._damagePlantFromEat === "function") {
-      b._damagePlantFromEat(proj.ownerZombie || null, hitPlant, baseDmg);
-    } else {
-      hitPlant.hp = Math.max(0, Number(hitPlant.hp || 0) - baseDmg);
-    }
-  } else {
-    hitPlant.hp = Math.max(0, Number(hitPlant.hp || 0) - baseDmg);
-  }
+  // b31df0 tail-calls base v35, so this is DamageInfo to the actual
+  // PlantGroup receiver, not a squash selected by plant class name.
+  const group=b?PlantGroup.atCell(b,hitPlant.col,hitPlant.row):null;
+  if (b) applyPlantDamageInfo(b,group??hitPlant,new DamageInfo({
+    amount:Number(proj.dmg??raw.BaseDamage??0),flags:proj.damageFlags??raw.DamageFlags??[],
+    attacker:proj.ownerZombie??proj.instigator??null,conditions:proj.condSpecs,sourceTags:proj.sourceTags,
+    resistancePiercing:proj.resistancePiercing,
+  }));
 
-  proj.isDead = true;
   return true;
 }
 

@@ -430,11 +430,16 @@ export function installCollectable() {
 
     _spawnSunOrb(x, y, val, targetY = null, isBomb = false, opts = null) {
       const fromPlant = targetY === null && !isBomb;
-      const spec = this._h2_pickOrbSpec(val, isBomb);
+      const selected = opts?.collectableSpec;
+      const spec = selected || this._h2_pickOrbSpec(val, isBomb);
       if (spec.popAnim) this._getPam("popanim", spec.popAnim);
-      const useVal = typeof val === "number" && val > 0 ? val : (spec.sunValue || 50);
-      const expDur = spec.expireDuration > 0 && spec.expireDuration < 1e6 ? spec.expireDuration : 12.0;
+      const useVal = selected ? Number(spec.sunValue) : typeof val === "number" && val > 0 ? val : (spec.sunValue || 50);
+      // Explicit reflected types can deliberately expire in <1 frame (sun_intro
+      // uses 0.01s). Do not round them up to the default normal-sun lifetime.
+      const expDur = selected && Number.isFinite(Number(spec.expireDuration))
+        ? Number(spec.expireDuration) : spec.expireDuration > 0 && spec.expireDuration < 1e6 ? spec.expireDuration : 12.0;
       const orb = {
+        typeId: spec.id,
         x,
         y,
         targetY: (opts && typeof opts.landY === "number") ? opts.landY : (targetY !== null ? targetY : y + 58),

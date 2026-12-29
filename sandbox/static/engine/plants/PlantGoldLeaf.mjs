@@ -11,9 +11,12 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
-const GOLDLEAF_FALLBACK_DUR_SEC = 1.0;
-const GOLDLEAF_FALLBACK_SPECIAL_SEC = 0.5;
+// Original GOLDLEAF.PAM, attack label at f90, _special f132,
+// stop f149, native 30 FPS. The grid appears before actor deletion.
+const GOLDLEAF_FALLBACK_DUR_SEC = 59/30;
+const GOLDLEAF_FALLBACK_SPECIAL_SEC = 42/30;
 const GOLDLEAF_CLIP_CANDIDATES = ["attack", "special", "spawn", "plant", "idle"];
 
 function cppGoldLeafPlant(self) {
@@ -70,7 +73,7 @@ export class PlantGoldLeaf extends PlantFramework {
         const ev = typeof rigApi.getClipEventTime === "function" ? rigApi.getClipEventTime(pam, c, ["_special"], -1) : -1;
         if (ev >= 0 || !clip) {
           clip = c;
-          if (typeof rigApi.getClipDuration === "function") fullDur = rigApi.getClipDuration(pam, c, GOLDLEAF_FALLBACK_DUR_SEC);
+          if (typeof rigApi.getClipDuration === "function") fullDur = rigApi.getClipDuration(pam, c, GOLDLEAF_FALLBACK_DUR_SEC,{oneShot:true});
           if (ev >= 0) {
             specialAt = ev;
             break;
@@ -132,14 +135,8 @@ export class PlantGoldLeaf extends PlantFramework {
   syncPlantAnimRigClips(_clipName = "", board = null) {
     const p = cppGoldLeafPlant(this);
     if (!p) return 0;
-    p.isDead = true;
-    if (typeof p.instantFuse !== "number" || p.instantFuse > 0) {
-      const b = board || p.m_board;
-      if (b && Array.isArray(b.plants)) {
-        const idx = b.plants.indexOf(p);
-        if (idx !== -1) b.plants.splice(idx, 1);
-      }
-    }
+    const b=board||p.m_board;
+    removePlantDirect(b,p,{flags:2**35});
     return 0;
   }
 }

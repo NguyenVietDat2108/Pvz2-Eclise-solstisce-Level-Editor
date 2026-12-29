@@ -6,13 +6,15 @@
  * Zombies that hit "the cell" (Zombie::vfunc_108 eat target, Gargantuar / Dino Bully smashes, Octopus throws,
  * Imp Porter drops) get a PlantGroup back from sub_133566c (0x133566c). The group passes each query on to its plants:
  *   takeDamage        -> the outermost plant only (sub_13357a8 PlantsSortedByLayer: armor/vine, then normal, then pad)
- *   takeSplashDamage  -> every plant in the cell
+ *   takeSplashDamage  -> v36 fatal-copy damage to every plant in the cell
  *   canReceiveDamage / canBeHitByProjectile -> true when any plant says so
  *   getElevationHeight -> the highest plant
  *   getEntityTypeMask -> 32
  */
 import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
+import { DamageFlags, parseDamageFlags, unionDamageFlags } from "../core/CombatTypes.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 
 const ENTITY_TYPE_MASK_PLANT_GROUP = 32;
 
@@ -27,6 +29,69 @@ export function plantGroupLayerPriority(board, p) {
   if (p.isVine || p.isArmorPlant || layer === "vine" || layer === "armor") return 3;
   if (p.isPad || layer === "water" || layer === "ground") return 1;
   return 2;
+}
+
+// Plant v35 0x1278a14: PF +0x128 and framework v87 veto; apply the
+// condition vector before amount >= .001; v77 produces the adjusted DamageInfo;
+// positive adjusted float damage is subtracted at 0x1278e2c..38 and flags
+// written at +0xb0. This common non-bite path never calls the bite-specific
+// trigger logic. The complex individual framework v77 branches are separate.
+export function applyPlantDamageInfo(board, plant, info) {
+  if (!plant) return 0;
+  if (plant instanceof PlantGroup) return plant.takeDamage(info);
+  const amount = typeof info === "number" ? info : Number(info?.amount ?? info?.damage ?? 0);
+  const flags = parseDamageFlags(typeof info === "number" ? 0 : info?.flags ?? info?.damageFlags ?? 0);
+  const attacker = typeof info === "number" ? null : info?.attacker ?? null;
+  if (plant.hp <= 0 || plant.removed || plant.isDead) return 0;
+  if (plant.isInPlantFoodState || plant.pfActive || plant.pfTimer > 0) return 0;
+  const fw = plant.m_framework || plant.framework;
+  const untargetable = fw?.isPlantUntargetableLow?.();
+  if (untargetable || (untargetable === undefined && plant.invulnerable)) return 0;
+  const before = Number(plant.hp || 0);
+  if ((flags & DamageFlags.EATING) && board?._damagePlantFromEat) {
+    board._damagePlantFromEat(attacker, plant, amount, {damageFlags:flags});
+    return Math.max(0, before - plant.hp);
+  }
+  // Apply the supplied condition records where a live native-style tracker
+  // exists; do not invent generic frost or trap state for an unknown enum.
+  for (const c of info?.conditions || []) {
+    const id = c.id ?? c.conditionId ?? c.condition ?? c.type;
+    const duration = Number(c.duration ?? c.time ?? 0);
+    if (id !== undefined && plant.conditions?.setCondition) plant.conditions.setCondition(id, duration);
+  }
+  if (!(Math.fround(amount) >= Math.fround(.001))) return 0;
+  let damage = Math.fround(amount);
+  if (fw?.cppAbsorbDamage) damage = Math.fround(fw.cppAbsorbDamage(board,damage,attacker,flags));
+  if (!(damage > 0)) return 0;
+  flashDamagedPlant(plant);
+  plant.hp = Math.fround(Math.fround(before) - damage);
+  plant.lastDamageFlags = flags;
+  plant.regenTimer = 0;
+  if (plant.hp <= 0 && board) (board._nativeDamagePlantDeaths ??= new Set()).add(plant);
+  return damage;
+}
+
+// v35 only subtracts HP; retire those actors in the synchronized board
+// cleanup, following the verified direct-removal event path. No bite side
+// effects or second loss count for an already-removed actor.
+export function flushNativePlantDamageDeaths(board) {
+  const pending=board._nativeDamagePlantDeaths;
+  if(!pending)return;
+  for(const plant of pending) if(plant.hp<=0) removePlantDirect(board,plant,{flags:plant.lastDamageFlags||0});
+  pending.clear();
+}
+
+// Native insertion 0x12a7618 -> 0x1334f5c keeps the +0x88 weak vector
+// in ascending Plant +0x140 layer (armor 0, main 1, ground 2). For legacy
+// pad-as-plant records, exclude lily pads from a real PlantGroup when other
+// plants are present: their native actor is GridItemLilyPad.
+export function snowiePlantGroupMembers(board, plant) {
+  if (plant instanceof PlantGroup) return plant.plantsSortedByLayer();
+  const group = PlantGroup.atCell(board, plant?.col, plant?.row);
+  if (!group) return plant ? [plant] : [];
+  const ordered = group.plantsSortedByLayer();
+  const livingPlants = ordered.filter(p => !isLilyPadPlant(board,p));
+  return livingPlants.length ? livingPlants : ordered;
 }
 
 export class PlantGroup extends BoardEntity {
@@ -67,14 +132,8 @@ export class PlantGroup extends BoardEntity {
   _damageOne(p, info) {
     const b = this.m_board;
     const amount = typeof info === "number" ? info : Number((info && (info.amount ?? info.damage)) || 0);
-    if (!p || !(amount > 0)) return 0;
-    if (typeof p.takeDamage === "function") return p.takeDamage(info, b);
-    if (b && typeof b._damagePlantFromEat === "function") {
-      b._damagePlantFromEat((info && info.attacker) || null, p, amount);
-      return amount;
-    }
-    p.hp = Math.max(0, Number(p.hp || 0) - amount);
-    return amount;
+    if (!p || !(amount > 0) && !info?.conditions?.length) return 0;
+    return applyPlantDamageInfo(b, p, info);
   }
 
   // PlantGroup::takeDamage: the outermost plant takes the hit
@@ -82,10 +141,19 @@ export class PlantGroup extends BoardEntity {
     return this._damageOne(this.outermostPlant(), info);
   }
 
-  // PlantGroup::takeSplashDamage: every plant in the cell takes it
+  // PlantGroup v36 0x1337668 -> each Plant v36 0x12794cc.
+  // It copies DamageInfo, sets amount to that plant's CURRENT HP and ORs
+  // FATAL bit0 before calling Plant v35. E.g. shark's payload amount=0,
+  // INSTANTLY_FATAL=2 becomes amount=HP, flags=3, respecting PF/v87 gates.
   takeSplashDamage(info) {
     let total = 0;
-    for (const p of this.livePlants()) total += Number(this._damageOne(p, info) || 0);
+    const incoming = typeof info === "number" ? 0 : parseDamageFlags(info?.flags ?? info?.damageFlags ?? 0);
+    for (const p of this.plantsSortedByLayer()) {
+      if (!(p.hp > 0)) continue;
+      const lethal = {...(typeof info === "object"?info:{}), amount:p.hp, flags:unionDamageFlags(incoming,DamageFlags.FATAL)};
+      total += Number(applyPlantDamageInfo(this.m_board,p,lethal)||0);
+      (p.m_framework||p.framework)?.onPlantTakeDamage?.(incoming,this.m_board);
+    }
     return total;
   }
 

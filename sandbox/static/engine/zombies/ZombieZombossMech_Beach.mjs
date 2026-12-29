@@ -6,6 +6,10 @@
  * Bound Solstice Entities: zombossmech_beach, zombossmech_beach_rift, zombossmech_beach2, zombossmech_modern_beach
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { ZombossBeachDiveActionHandler } from "../zombieActions/ZombossBeachDiveActionHandler.mjs";
+import { ZombossFanPullActionHandler } from "../zombieActions/ZombossFanPullActionHandler.mjs";
+import { ZombossSharkMinionAttackActionHandler } from "../zombieActions/ZombossSharkMinionAttackActionHandler.mjs";
+import { pickNativeZombossJumpTarget, stageRetreatJumpDefinition } from "../zombieActions/ZombossJumpMotion.mjs";
 import { gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 const STATE_PERFORM_ACTION = 16;
@@ -73,12 +77,13 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
 
   cppInitSharkMinions() {
     this.cppEnsureBeachFields();
-    const p = this.props || (this.catalogRecord && this.catalogRecord.props) || {};
+    const p = this.obb?.props?.objdata || this.props || (this.catalogRecord && this.catalogRecord.props) || {};
     const params = p.MinionParameters || {
       AppearanceMaxRandomDelay: 0.5,
       AppearanceMotionDuration: 1.5,
       DelayFromSubmergeToAttack: 0.25,
       SubmergeMotionDistanceInTiles: 1.5,
+      SubmergeMotionDuration: 2,
     };
     this.m_sharkMinions = [];
     for (let row = 0; row < 5; row++) {
@@ -124,47 +129,57 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
     return { col: nextCol, row: nextRow };
   }
 
-  cppTickFanPullSuction(dt, act) {
-    this.cppEnsureBeachFields();
-    const b = this.m_board || null;
-    if (!b || !Array.isArray(b.plants)) return false;
-    const fp = this.cppGetFootprintBounds();
-    const frontCol = fp.colStart;
-    const mechRow = Number(this.row ?? 2);
+  // Resolve stage RTID action definitions rather than silently inserting
+  // generic Beach actions when JSON contains native reference strings.
+  cppBuildStageActionDefs(stageIdx,stageObj) {
+    const b=this.m_board,refs=stageObj?.Actions;
+    if(!b || !Array.isArray(refs)) return super.cppBuildStageActionDefs(stageIdx,stageObj);
+    return refs.map(ref=> {
+      const def=typeof ref==="string"?b._h3_resolveActionDef(ref):null;
+      if(!def) return null;
+      const f=k=>def.getField(k);
+      return {type:def.objclass,nativeDef:def,repeatMin:f("RepeatMin"),weight:f("Weight"),
+        spawnStartTime:f("SpawnStartTime"),spawnEndTime:f("SpawnEndTime"),spawnTypes:f("SpawnZombieTypes")};
+    }).filter(Boolean);
+  }
 
-    for (let i = b.plants.length - 1; i >= 0; i--) {
-      const p = b.plants[i];
-      if (!p || (p.row !== mechRow && p.row !== mechRow - 1)) continue;
-      const pid = String(p.typeName || p.id || "").toLowerCase();
-      const reasons = [];
-      this.updateZombossFootprintRect({ x: frontCol, y: p.row }, p, reasons);
-      if (pid === "tanglekelp" && p.col <= frontCol + 1 && reasons.length === 0) {
-        for (let j = b.plants.length - 1; j >= 0; j--) {
-          const op = b.plants[j];
-          if (op && String(op.typeName || op.id || "").toLowerCase() === "tanglekelp") {
-            b.plants.splice(j, 1);
-          }
-        }
-        act.isSuctionActive = false;
-        this.m_isWindEffectEnabled = false;
-        this.m_currentAction = null;
-        this.cppEnterState(STATE_BEACH_TANGLEKELP_STUN);
-        return true;
-      }
-      if (!this.canZombossCrushPlant(pid) && p.col >= 0 && p.col < frontCol) {
-        p._fanPullAccum = Number(p._fanPullAccum || 0) + dt;
-        const dist = Math.max(1, frontCol - p.col);
-        const pullStepTime = 0.05 + 0.015 * dist * dist;
-        if (p._fanPullAccum >= pullStepTime) {
-          p._fanPullAccum = 0;
-          p.col += 1;
-          if (p.col >= frontCol) {
-            b.plants.splice(i, 1);
-          }
-        }
-      }
+  cppBeginActiveAction() {
+    const a=this.m_currentAction;
+    if(!a) return super.cppBeginActiveAction();
+    const Handler={
+      ZombossBeachDiveActionHandler,
+      ZombossFanPullActionHandler,
+      ZombossSharkMinionAttackActionHandler,
+    }[a.type];
+    if(!Handler) return super.cppBeginActiveAction();
+    // Same verified active handlers in the cpp class state machine.
+    // Native retreat supplies a target cell; ordinary Dive selects one.
+    const def=a.def?.nativeDef;
+    if(!def) {this.m_currentAction=null;this.cppEnterState(this.m_queuedPostActionState||STATE_IDLE);return;}
+    const h=new Handler(def);
+    if(!h.startAction(this.m_board,this,a)) {
+      this.m_currentAction=null;
+      this.cppEnterState(this.m_queuedPostActionState||STATE_IDLE);
+      return;
     }
-    return false;
+    a.nativeHandler=h;
+  }
+  cppUpdateActiveAction(dt) {
+    const a=this.m_currentAction,h=a?.nativeHandler;
+    if(!h) return super.cppUpdateActiveAction(dt);
+    h.updateAction(dt);
+    a.isSuctionActive=!!h.m_suctionActive;
+    if(this.m_currentAction===a && h.cppIsDone()) {
+      h.endAction?.();
+      this.m_currentAction=null;
+      this.cppEnterState(this.m_queuedPostActionState||STATE_IDLE);
+    }
+  }
+  cppAdvanceMechClip(dt) {
+    // Board's authoritative authored PAM playback is the only timeline
+    // for the staged native action; do not advance the old rig as well.
+    if(this.m_currentAction?.nativeHandler) return;
+    return super.cppAdvanceMechClip(dt);
   }
 
   cppOnTangleKelpStunAnimDone() {
@@ -239,18 +254,15 @@ export class ZombieZombossMech_Beach extends ZombieZombossMech {
     this.cppEnsureBeachFields();
     const targetState = Number(nextStateId) || STATE_IDLE;
     const st = this.cppGetCurrentStage();
-    const retreatDef = (st && st.retreatAction) || {
-      type: "ZombossBeachDiveActionDefinition",
-      submergedDuration: 2.5,
-    };
-    const targetCell = this.cppPickValidWaterDiveCell(targetState === STATE_DEATH);
+    const retreatDef=stageRetreatJumpDefinition(this.m_board,this);
+    const targetCell=pickNativeZombossJumpTarget(this.m_board,this,targetState);
     this.m_isWindEffectEnabled = false;
     this.m_queuedPostActionState = targetState;
     this.m_currentAction = {
       type: "ZombossBeachDiveActionHandler",
       def: {
         type: "ZombossBeachDiveActionDefinition",
-        submergedDuration: Number(retreatDef.submergedDuration || st.retreatSubmergedDuration || 2.5),
+        nativeDef:retreatDef,
       },
       phase: 0,
       elapsed: 0,

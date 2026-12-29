@@ -5,6 +5,44 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import {nativePeaShotsDue} from "./NativePeaPlantfood.mjs";
+import {nativeLinearFloatRange} from "../core/NativeRandom.mjs";
+import {spawnNativeProjectileFromSheet} from "../projectiles/NativeProjectileSpawn.mjs";
+import {nativePlantDamageMultiplier} from "./PlantConditionTracker.mjs";
+import {gridToBoardX,gridToBoardY} from "../core/BoardCoordinates.mjs";
+
+function cppSpawnNativeXShotPf(board,p,q,k,props) {
+  const f=Math.fround,action=p.actions?.[4],quadrant=p.actions?.[q];
+  const alias=action?._projAlias??board._h2_parseRtidAlias?.(String(action?.Projectile??""));
+  const spec=action?.projSpec??(alias&&board._h2_buildProjectileSpec?.(alias));
+  if(!spec||!quadrant)return null;
+  const so=quadrant.SpawnOffset??{},scale=f(Number(p.baseScale??1));
+  const at={x:f((p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col))+f(Number(so.x??0)*scale)),
+    y:f(gridToBoardY(p.cartRef?.rowPos??p.row)+f(Number(so.y??0)*scale)),z:f(Number(props.FireHeight??p.fireHeight??32)*scale)};
+  // e7ae7c/e7af14 read quadrant spawn offsets, e7af80 is actual
+  // projectile allocation using action4's reflected sheet.
+  const pr=spawnNativeProjectileFromSheet(board,alias??spec.projAlias??"",at,p,{spec:{...spec,_isPfShot:true}});
+  if(!pr)return null;
+  const baseAngle=f(f(QUADRANT_ANGLES_DEG_PI[q])/180);
+  const angle=f(baseAngle+f(f(f(f(Math.sin(f(k*10)))*f(Number(props.PlantFoodAngleVarianceInDegrees??5)))*f(Math.PI))/180));
+  const {boardToPx,bpxY}=cppGetLayoutMetrics();
+  // e7b784 writes XYZ velocity; e7b848 multiplies all three existing
+  // VelocityScale fields with a single MT-derived scalar.
+  pr.vx=f(f(Math.cos(angle))*f(DIAGONAL_SPEED_BOARD))*boardToPx;
+  pr.vy=f(-f(Math.sin(angle))*f(DIAGONAL_SPEED_BOARD))*bpxY;
+  pr.vz=0;
+  const mul=f(1+nativeLinearFloatRange(board,0,.7));
+  pr.velScaleX=f(f(pr.velScaleX??1)*mul);pr.velScaleY=f(f(pr.velScaleY??1)*mul);pr.velScaleZ=f(f(pr.velScaleZ??1)*mul);
+  const dmg=Math.trunc(f(nativePlantDamageMultiplier(board,p)*f(Number(action.Damage??0))));
+  if(dmg!==0)pr.dmg=dmg;
+  pr.damageFlags??=[];if(!pr.damageFlags.includes("plantfood_effect"))pr.damageFlags.push("plantfood_effect");
+  pr.multiRowDiag=true;pr.noFlipX=true;pr.mirrored=false;pr.rot=Math.atan2(pr.vy/bpxY,pr.vx/boardToPx);
+  pr.rotateToVel=false;
+  const muzzlePam="POPANIM_EFFECTS_T_ROTORUTABAGA_MUZZLE_BURST";
+  board._getPam?.("popanim",muzzlePam);
+  board.splats?.push({pam:muzzlePam,clip:"animation",x:pr.x,y:pr.y,rot:-baseAngle-MUZZLE_ROTATION_OFFSET,scale:1,elapsed:0,dur:.24});
+  return pr;
+}
 
 const QUADRANT_COUNT = 4;
 const PF_ACTION_INDEX = 4;
@@ -386,69 +424,26 @@ export class PlantXShot extends PlantFramework {
   }
 
   // PlantXShot::vfunc_38 @ 0xe7b544
-  fireAttack(board = null, dt = 0) {
-    // 0xe7b544: updates Plant Food giant-shot volleys once u8_20 (m_plantfoodShouldFire) is armed by "use_special".
-    // Computes due volleys min(m_shotTotal - m_shotsFired, int((curTime - m_startTime) * m_shotsPerSecond) - m_shotsFired),
-    // fires Actions[4] (XShotGiantShot, BaseDamage = 1600, InitialScale = 2.0) across all 4 quadrants with sinusoidal
-    // wobble sin(10 * m_shotsFired) * PlantFoodAngleVarianceInDegrees * pi / 180 and MT19937 U(1.0, 1.7) velocity scale,
-    // and terminates via onPlantFoodEnded (PlantXShot::vfunc_42 @ 0xe7b970) once the animation completes.
+  fireAttack(board = null, _dt = 0) {
     cppEnsureState(this);
-    const p = cppResolvePlant(this);
-    const b = board || (p && p.m_board) || null;
-    if (!p || !b || !cppIsPlantFoodActive(this)) {
-      if (this.m_plantfoodShouldFire) this.onPlantFoodEnded(b);
-      return 0;
+    const p=cppResolvePlant(this),b=board||p?.m_board;
+    if(!p||!b)return 0;
+    this.m_plantfoodElapsed=Math.fround(Math.fround(b.time||0)-this.m_startTime);
+    if(!this.m_plantfoodShouldFire && this.m_plantfoodElapsed>=this.m_useSpecialDelay){
+      this.onPlantAnimEvent("use_special",b);
     }
-
-    this.m_plantfoodElapsed += Number(dt || 0);
-    if (!this.m_plantfoodShouldFire && this.m_plantfoodElapsed >= this.m_useSpecialDelay) {
-      this.onPlantAnimEvent("use_special", b);
+    if(!this.m_plantfoodShouldFire)return 0;
+    const due=nativePeaShotsDue(b.time,this.m_startTime,0,this.m_shotsPerSecond,this.m_shotTotal,this.m_shotsFired);
+    const {tierProps}=cppResolveXShotProps(this,b);
+    let count=0;
+    for(let i=0;i<due;i++){
+      const k=this.m_shotsFired++;
+      for(let q=0;q<4;q++)if(cppSpawnNativeXShotPf(b,p,q,k,tierProps))count++;
     }
-    if (!this.m_plantfoodShouldFire) return 0;
-
-    const elapsedSinceSpecial = Math.max(0.0, this.m_plantfoodElapsed - this.m_startTime);
-    const dueCount = Math.floor(elapsedSinceSpecial * this.m_shotsPerSecond) + 1 - this.m_shotsFired;
-    const remCount = this.m_shotTotal - this.m_shotsFired;
-    const volleysToFire = Math.min(remCount, dueCount);
-    if (volleysToFire <= 0) return 0;
-
-    const { lawnX, lawnY, cellW, cellH, plantCellY, boardToPx, bpxY } = cppGetLayoutMetrics();
-    const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
-    const footX = p.worldX != null ? p.worldX : (lawnX + (p.col + 0.5) * cellW);
-    const footY = lawnY + (effRow + plantCellY) * cellH - (p.cartRef ? 8 : 0);
-    const { prof, tierProps } = cppResolveXShotProps(this, b);
-    // PLANTPROPERTIES.json XShotDefault / XShotZen PlantFoodAngleVarianceInDegrees (5)
-    const wobbleDeg = Number(tierProps.PlantFoodAngleVarianceInDegrees ?? 5.0);
-    const quads = cppBuildQuadrantSpecs(this, b, footX, footY, prof, PF_ACTION_INDEX);
-
-    let spawnedShots = 0;
-    for (let v = 0; v < volleysToFire; v++) {
-      const wobbleRad = (Math.sin(this.m_shotsFired * 10.0) * wobbleDeg * Math.PI) / 180.0;
-      for (let q = 0; q < QUADRANT_COUNT; q++) {
-        const qs = quads[q];
-        const pfAngle = qs.angleRad + wobbleRad;
-        // 0xe7b544 -> sub_14ceebc (0x14ceebc): MT19937 uniform [1.0, 1.7] m_velocityScale multiplier
-        const speedScale = 1.0 + Math.random() * 0.7;
-        const bvx = Math.cos(pfAngle) * DIAGONAL_SPEED_BOARD * speedScale;
-        const bvy = -Math.sin(pfAngle) * DIAGONAL_SPEED_BOARD * speedScale;
-        const vx = bvx * boardToPx;
-        const vy = bvy * bpxY;
-
-        const proj = cppSpawnQuadrantProjectile(this, b, qs, vx, vy, {
-          isPfShot: true,
-          scaleMult: 1.0,
-        });
-        b.projectiles.push(proj);
-        spawnedShots += 1;
-      }
-      this.m_shotsFired += 1;
-    }
-
-    if (this.m_shotsFired >= this.m_shotTotal && Number(p.pfTimer || 0) <= 0.02) {
-      this.onPlantFoodEnded(b);
-    }
-    return spawnedShots;
+    if((p.pfTimer||0)<=0)this.onPlantFoodEnded(b);
+    return count;
   }
+  cppStepPlantFood(board,dt){return this.fireAttack(board,dt);}
 
   // PlantXShot::vfunc_40 @ 0xe7a6ec
   isInstantOrSingleUsePlant() {
@@ -472,10 +467,10 @@ export class PlantXShot extends PlantFramework {
     const tProps = resolved.tierProps || {};
 
     // PLANTPROPERTIES.json XShotDefault / XShotZen PlantFoodDurationSeconds (2), PlantFoodProjectileCount (2)
-    const pfDuration = Math.max(0.5, Number(p.pfDuration || tProps.PlantFoodDurationSeconds || 2.0));
+    const pfDuration = Number(tProps.PlantFoodDurationSeconds??p.pfDuration??2);
     const shotTotal = Math.max(
-      1,
-      Math.round(Number((rProf && rProf.suffixStats && rProf.suffixStats.PlantFoodProjectileCount) ?? p.pfProjectileCount ?? tProps.PlantFoodProjectileCount ?? 2))
+      0,
+      Math.trunc(Number((rProf && rProf.suffixStats && rProf.suffixStats.PlantFoodProjectileCount) ?? tProps.PlantFoodProjectileCount??p.pfProjectileCount??0))
     );
     const useSpecialDelay = cppResolveUseSpecialDelay(this, b);
     const pam = typeof b._getPam === "function" ? b._getPam("plant", p.id) : null;
@@ -485,15 +480,15 @@ export class PlantXShot extends PlantFramework {
       ? rigApi.getClipDuration(pam, pfClipKey, 97.0 / 30.0)
       : (97.0 / 30.0);
 
-    this.m_shotsPerSecond = shotTotal / pfDuration;
+    this.m_shotsPerSecond = pfDuration>0?Math.fround(shotTotal/pfDuration):0;
     this.m_shotsFired = 0;
     this.m_shotTotal = shotTotal;
     this.m_plantfoodElapsed = 0.0;
     this.m_useSpecialDelay = useSpecialDelay;
-    this.m_startTime = useSpecialDelay;
-    this.m_plantfoodShouldFire = useSpecialDelay <= 0.001;
+    this.m_startTime = Math.fround(b.time||0);
+    this.m_plantfoodShouldFire = false;
 
-    const totalPfTimer = Math.max(pfClipDur, useSpecialDelay + pfDuration + 0.05);
+    const totalPfTimer = pfClipDur;
     p.pfTimer = totalPfTimer;
     p.pfElapsed = 0;
     if (pfClipKey) {
@@ -523,7 +518,6 @@ export class PlantXShot extends PlantFramework {
     const evName = typeof arg1 === "string" ? arg1 : (typeof arg2 === "string" ? arg2 : "");
     if (evName === "use_special" && cppIsPlantFoodActive(this)) {
       this.m_plantfoodShouldFire = true;
-      this.m_startTime = this.m_plantfoodElapsed;
       return 1;
     }
     return 0;

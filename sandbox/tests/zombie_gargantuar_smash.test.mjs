@@ -42,6 +42,7 @@ const plantRecords = [
   { id: "test_freezer", framework: "PlantIceburg", hitRect: { mX: -20, mY: -35, mWidth: 42, mHeight: 45 }, action: { RectTriggerRange: { mX: -42, mY: -40, mWidth: 70, mHeight: 50 }, FreezeDuration: 10, ExplodeType: "enemy" } },
   { id: "test_stunner", framework: "PlantStunion", hitRect: { mX: -20, mY: -35, mWidth: 26, mHeight: 45 }, action: { RectTriggerRange: { mX: -30, mY: -50, mWidth: 120, mHeight: 60 }, StunDuration: 12 } },
   { id: "test_plain", framework: "PlantPeashooter", hitRect: { mX: -20, mY: -35, mWidth: 42, mHeight: 45 }, action: {} },
+  { id: "test_spring", framework:"PlantSpringbean", hitRect:{mX:-20,mY:-35,mWidth:42,mHeight:45}, action:{RectTriggerRange:{mX:-80,mY:-50,mWidth:160,mHeight:100},Damage:1} },
 ];
 
 function createBoard(cpp) {
@@ -58,6 +59,12 @@ function createBoard(cpp) {
       classChain: ["ZombieGargantuar", "Zombie", "BoardEntity"], animRigClass: "ZombieAnimRig_Gargantuar",
       hp: gargProps.Hitpoints, speed: gargProps.Speed,
       obb: { type: { objdata: { TypeName: gargId, ZombieClass: "ZombieGargantuar", AnimRigClass: "ZombieAnimRig_Gargantuar" } }, props: { objdata: gargProps } },
+    }, {
+      id:"test_future_garg",typeName:"test_future_garg",zombieClass:"ZombieGargantuarMech",propsClass:"ZombieGargantuarMechProps",
+      classChain:["ZombieGargantuarMech","ZombieGargantuar","Zombie","BoardEntity"],animRigClass:"ZombieAnimRig_Mech",
+      hp:3000,speed:.1,
+      obb:{type:{objdata:{TypeName:"test_future_garg",ZombieClass:"ZombieGargantuarMech",AnimRigClass:"ZombieAnimRig_Mech"}},
+        props:{objdata:{...gargProps,CanBePlantTossedStrong:false,CanBePlantTossedWeak:false}}}
     }],
     classDefaults: { ZombiePropertySheet: { CanTriggerZombieWin: true } },
   };
@@ -135,4 +142,65 @@ test("an idle Iceburg without a Zombie attacker takes the base squash path", () 
   assert.equal(squishPlant(board, p, null, 1500), true);
   assert.equal(board.plants.includes(p), false);
   assert.equal(Boolean(p._iceburgTriggered), false);
+});
+
+const { stepPlantLosses }=await import("../static/engine/levelModules/ChallengeSystem.mjs");
+for (const cpp of [false,true]) for (const legacy of [false,true]) {
+  test(`${cpp?"cpp":"default"} ${legacy?"shared squash":"native smash event"}: toss-immune Mech Garg crushes Spring Bean at poised state12`,()=>{
+    const b=createBoard(cpp); const row=2,col=2;
+    assert.ok(b.spawnPlant("test_spring",col,row,1));
+    const p=b.plants[0],fw=p.m_framework;
+    const z=b.spawnZombie("test_future_garg",row,b._boardToScreenX(232+64*col+35),false);
+    assert.ok(z.isGargMech);
+    assert.equal(z.canBePlantTossedStrong,false);
+    const tossSlot=z.cppCall?.(97,0);if(tossSlot!==undefined)assert.equal(Boolean(tossSlot),false);
+    assert.equal(fw.canTriggerAbilityNow(z,b,false),0);
+    fw.m_state=12;p._sbState=12; p.heightCategory="low";p.untargetableLow=true;
+    assert.ok(fw.isPlantUntargetableLow(),"the poised bean is not an ordinary bite target");
+    assert.equal(fw.canFireWeaponAction(),0);
+    stepPlantLosses(b);
+    b._damagePlantFromEat(z,p,1000);
+    assert.equal(p.hp,300,"ordinary bites still honor native v87 when the bean is poised");
+    strike(b,z,p,legacy);
+    assert.equal(p.hp,0);
+    assert.equal(b.plants.includes(p),false);
+    assert.equal(z.launchArc,null,"a Mech Garg cannot be bounced");
+    assert.equal(p._nativePlantRemoval?.flags,0x1000000000);
+    stepPlantLosses(b);assert.equal(b.plantsLostCount,1,"native removal must count (once) for the objective");
+    stepPlantLosses(b);assert.equal(b.plantsLostCount,1);
+  });
+}
+
+for(const cpp of [false,true]) test(`${cpp?"cpp":"default"}: a toss-eligible zombie contacting poised Spring Bean still gets knocked back`,()=>{
+  const {board,p,z}=plantAndGarg(cpp,3);
+  assert.ok(p.m_framework.canTriggerAbilityNow(z,board,false));
+  p.m_framework.m_state=12;p._sbState=12;
+  p.m_framework.updatePlantAbility(board,1/60);
+  assert.equal(p.m_framework.m_state,13);
+  assert.ok(z.launchArc);
+  assert.ok(board.plants.includes(p));
+});
+const { ZombieStiltWalker }=await import("../static/engine/zombies/ZombieStiltWalker.mjs");
+const { ZombieSwashbuckler }=await import("../static/engine/zombies/ZombieSwashbuckler.mjs");
+const { ZombiePirateParrot }=await import("../static/engine/zombies/ZombiePirateParrot.mjs");
+test("native specialized v97 forwards unchanged toss kind and base condition gate",()=>{
+  let state=1,stilts=false,swinging=false,condition=null;
+  const target={
+    cppState:()=>state,cppHasCondition:n=>n===condition,
+    cppProp:(name,fallback)=>({CanBePlantTossedStrong:true,CanBePlantTossedWeak:false,CanBeFlickedOff:false})[name]??fallback,
+    cppHasStilts:()=>stilts,isSwingingOnRope:()=>swinging,
+  };
+  for(const C of [ZombieStiltWalker,ZombieSwashbuckler,ZombiePirateParrot]){
+    const v97=C.prototype.canBePlantTossed;
+    assert.equal(v97.call(target,0),true);
+    assert.equal(v97.call(target,1),false);
+    condition=58;assert.equal(v97.call(target,0),false);condition=null;
+    state=10;assert.equal(v97.call(target,0),false);state=1;
+  }
+  stilts=true;assert.equal(ZombieStiltWalker.prototype.canBePlantTossed.call(target,0),false);
+  swinging=true;target.cppProp=(n,f)=>n==="CanBePlantTossedWeak"?true:f;
+  assert.equal(ZombieSwashbuckler.prototype.canBePlantTossed.call(target,1),false);
+  assert.equal(ZombieSwashbuckler.prototype.canBePlantTossed.call(target,0),true);
+  state=17;assert.equal(ZombiePirateParrot.prototype.canBePlantTossed.call(target,0),false);
+  state=18;assert.equal(ZombiePirateParrot.prototype.canBePlantTossed.call(target,0),false);
 });

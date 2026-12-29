@@ -1,3 +1,4 @@
+import { nativeLibcRandModulo } from "../core/NativeLibcRandom.mjs";
 import {nativeFloatRange} from "../core/NativeRandom.mjs";
 /* APK ZombieAction & Hero/Boss Action State Machine (engine/zombieActions/ZombieAction.mjs) */
 import { dropCollectableFan, spawnLawnCollectable, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
@@ -2980,7 +2981,7 @@ export function installZombieActionRuntime() {
         if (typeof z._superfanTrigCol !== "number") {
           const minTc = clamp(Number(zProps.MinTriggerColumn ?? 0), 0, COLS - 1);
           const maxTc = clamp(Math.max(minTc, Number(zProps.MaxTriggerColumn ?? 2)), minTc, COLS - 1);
-          z._superfanTrigCol = minTc + Math.floor(Math.random() * (maxTc - minTc + 1));
+          z._superfanTrigCol = minTc + nativeLibcRandModulo(this,maxTc-minTc+1);
         }
         const zBoardX = typeof this._screenToBoardX === "function" ? this._screenToBoardX(z.x) : (200.0 + ((z.x - LAWN_X) / CELL_W) * 64.0);
         const zTileCol = Math.floor((zBoardX - 200.0) * 0.015625);

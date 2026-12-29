@@ -482,11 +482,8 @@ export class ZombieSwashbuckler extends Zombie {
     if (Number(tossKind) === 1 && this.isSwingingOnRope()) {
       return false;
     }
-    const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
-    if (Number(tossKind) === 1) {
-      return props.CanBePlantTossedWeak !== false && this.canBePlantTossedWeak !== false;
-    }
-    return props.CanBePlantTossedStrong !== false && this.canBePlantTossedStrong !== false;
+    // 0xbd3b5c tail-calls Zombie::v97 with the same integer kind.
+    return super.canBePlantTossed(tossKind);
   }
 
   // ZombieSwashbuckler::vfunc_108 @ 0xbd3b60

@@ -149,7 +149,7 @@ const PLANT_CONDITION_NAMES = Object.freeze({
   rapidfire:0,squidified:1,sheeped:2,damageflash:3,plantfoodflash:4,highlighted:5,
   icecubed:6,froststage1:7,froststage2:8,notfiring:9,stunnedbyzombielove:10,
   shadowboosted:11,supershadowboosted:12,swapping:13,lifted_off:14,
-  pvineboosted1:17,pvineboosted2:18,pvineboosted3:19,
+  pvineboosted1:17,pvineboosted2:18,pvineboosted3:19,chilled:26,
 });
 const ZOMBIE_CONDITION_NAMES = [
   "chill","freeze","stun","butter","bleeding","lightning","rush",

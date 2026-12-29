@@ -3,7 +3,7 @@
  * libPVZ2 GridItemZombiePortal (vtable 0x239dd70): opens, lets its zombies out one at a time, then closes and is removed.
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
-import { sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { nativeFloatRange, nativeLinearFloatRange, nativeIntRange, nativeShuffle } from "../core/NativeRandom.mjs";
 
 export const PORTAL_STATE = Object.freeze({ CREATED: 0, OPENING: 1, ACTIVE: 2, CLOSING: 3 });
 
@@ -12,12 +12,11 @@ const LOOP_CLIP = "loop"; // sub_7e31e8
 const COLUMN_0_CENTER_BU = 232.0;
 const CELL_W_BU = 64.0;
 
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
+// 7e2de8/7e4e20 draw the authored interval from the rolling MT stream.
+function spawnInterval(board, value) {
+  const lo = Number(value?.Min ?? value?.min ?? value ?? 0);
+  const hi = Number(value?.Max ?? value?.max ?? lo);
+  return nativeLinearFloatRange(board, lo, hi);
 }
 
 // Art files load in the background; one that is missing counts as an empty clip
@@ -26,14 +25,17 @@ function isArtLoading(board, popAnim) {
   return Boolean(entry && entry.loading);
 }
 
-function pickWeightedType(entries) {
-  const total = entries.reduce((sum, e) => sum + Number(e.Weight || 0), 0);
-  let roll = Math.random() * total;
+// 7e4088 -> 5c8bd0: no separate MTRand pointer, signed integer weights,
+// global inclusive integer draw and strict cumulative threshold.
+function pickWeightedType(board, entries) {
+  const total = entries.reduce((sum, e) => (sum + (Number(e.Weight || 0)|0))|0, 0);
+  if (total <= 0) return ""; // invalid authored distribution, not a guessed fallback
+  let roll = nativeIntRange(board, 0, total - 1);
   for (const entry of entries) {
-    roll -= Number(entry.Weight || 0);
+    roll -= Number(entry.Weight || 0)|0;
     if (roll < 0) return entry.ZombieTypeName;
   }
-  return entries[entries.length - 1].ZombieTypeName;
+  return "";
 }
 
 export class GridItemZombiePortal extends GridItemAnimation {
@@ -55,19 +57,19 @@ export class GridItemZombiePortal extends GridItemAnimation {
     super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "GridItemZombiePortal" });
   }
 
-  // GridItemZombiePortal::vfunc_61 @ 0x7e2d70: the first zombie comes one full interval after the portal is created
+  // 7e2d70: initial delay draws interval, then another uniform float from zero to that interval (7e2ed0).
   setupAnimRig(board = this.m_board) {
     const now = board.time;
     this.m_portalState = PORTAL_STATE.CREATED;
     this.m_clipStartTime = now;
-    this.m_nextSpawnTime = now + sampleRangeVal(this.props.TimeBetweenSpawns);
+    this.m_nextSpawnTime = Math.fround(Math.fround(now) + nativeFloatRange(board, 0, spawnInterval(board, this.props.TimeBetweenSpawns)));
     this.m_zombiesToSpawn = [];
   }
 
   // GridItemZombiePortal::vfunc_29 @ 0x7e4a84
   updateObject(board = this.m_board) {
     if (this.m_portalState === PORTAL_STATE.CREATED) {
-      this.m_zombiesToSpawn = this.cppBuildSpawnList();
+      this.m_zombiesToSpawn = this.cppBuildSpawnList(board);
       this.cppSetPortalState(board, PORTAL_STATE.OPENING);
     }
     if (this.cppIsPortalClipFinished(board)) {
@@ -81,14 +83,16 @@ export class GridItemZombiePortal extends GridItemAnimation {
   }
 
   // sub_7e3ec8: built once; only the Random method (0) uses the weights and ZombiesToSpawn
-  cppBuildSpawnList() {
+  cppBuildSpawnList(board = this.m_board) {
     const entries = (this.props.ZombieTypesToSpawn || []).filter((e) => e && e.ZombieTypeName);
     if (!entries.length) return [];
     const types = entries.map((e) => e.ZombieTypeName);
     switch (this.props.ZombieSpawnMethod) {
+      case 1:
       case "NonRandomInOrder": return types;
-      case "NonRandomShuffled": return shuffle(types);
-      default: return Array.from({ length: Number(this.props.ZombiesToSpawn) }, () => pickWeightedType(entries));
+      case 2:
+      case "NonRandomShuffled": return nativeShuffle(board, types);
+      default: return Array.from({ length: Number(this.props.ZombiesToSpawn) }, () => pickWeightedType(board, entries));
     }
   }
 
@@ -108,7 +112,7 @@ export class GridItemZombiePortal extends GridItemAnimation {
     const x = COLUMN_0_CENTER_BU + this.col * CELL_W_BU + Number(this.props.ZombieSpawnPointOffset);
     const zombie = board.spawnZombie(zombieType, this.row, board._boardToScreenX(x));
     if (zombie) board._applyZombieCondition(zombie, "warpingin", WARP_IN_SECONDS);
-    this.m_nextSpawnTime += sampleRangeVal(this.props.TimeBetweenSpawns);
+    this.m_nextSpawnTime = Math.fround(this.m_nextSpawnTime + spawnInterval(board, this.props.TimeBetweenSpawns));
   }
 
   // The clip on screen: SpawnAnimation once, "loop", CloseAnimation once

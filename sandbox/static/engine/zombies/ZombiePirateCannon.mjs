@@ -1,3 +1,5 @@
+import { beginNativeCannonToss } from "./NativeCannonToss.mjs";
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { nativeLinearFloatRange, nativeIntRange } from "../core/NativeRandom.mjs";
 /**
  * ZombiePirateCannon.mjs
@@ -92,9 +94,9 @@ export class ZombiePirateCannon extends Zombie {
 
     const colMin = Math.trunc(Number(props.ExplosionImpTargetColumnMin ?? 2)); // sub_bc7544 +0x250
     const colMax = Math.max(colMin, Math.trunc(Number(props.ExplosionImpTargetColumnMax ?? 5))); // sub_bc7544 +0x254
-    const launchHeightBu = Math.max(1.0, Number(props.ExplosionImpLaunchHeight ?? 300.0));
-    const baseLaunchTime = Math.max(0.2, Number(props.ExplosionImpLaunchTime ?? 1.5)); // sub_bc7544 +0x25c
-    const launchTimeVar = Math.max(0.0, Number(props.ExplosionImpLaunchTimeVariance ?? 0.5)); // sub_bc7544 +0x260
+    const launchHeightBu = Number(props.ExplosionImpLaunchHeight ?? 300.0);
+    const baseLaunchTime = Number(props.ExplosionImpLaunchTime ?? 1.5); // sub_bc7544 +0x25c
+    const launchTimeVar = Number(props.ExplosionImpLaunchTimeVariance ?? 0.5); // sub_bc7544 +0x260
 
     const lawnX = Number(b.LAWN_X || 457);
     const cellW = Number(b.CELL_W || 98.304);
@@ -105,7 +107,9 @@ export class ZombiePirateCannon extends Zombie {
       ? b._screenToBoardX(this.x)
       : (200.0 + ((this.x - lawnX) / cellW) * 64.0);
     // sub_bc7544 (0xbc7544): barrel offset (-55.0f, +1.0f, +69.0f) BU
-    const startBoardX = curBoardX - facingSign * 55.0;
+    const cannonPos=zombieGroundPoint(b,this);
+    const source={x:Math.fround(cannonPos.x-55),y:Math.fround(cannonPos.y+1),z:Math.fround(cannonPos.z+69)};
+    const startBoardX=source.x;
     const barrelScreenX = typeof b._h4_boardToScreenX === "function"
       ? b._h4_boardToScreenX(startBoardX)
       : (lawnX + ((startBoardX - 200.0) / 64.0) * cellW);
@@ -117,7 +121,7 @@ export class ZombiePirateCannon extends Zombie {
       // bc7730 allocates child before the three targeting draws at
       // bc77b8, bc7870 and bc789c. Preserve constructor RNG ordering.
       const child=b.spawnZombie?.(impId,srcRow,barrelScreenX,false,{
-        visualRow:srcRow,zHeightBoard:69.0,launchLiftY:69.0*(cellH/76.0)
+        visualRow:(source.y-222)/76,zHeightBoard:source.z,launchLiftY:source.z*(cellH/76.0)
       });
       if(!child)continue;
       const f=Math.fround,targetBoardX=f(minTargetBoardX+nativeLinearFloatRange(b,0,spanBoardX));
@@ -125,8 +129,7 @@ export class ZombiePirateCannon extends Zombie {
       const dstRow=nativeIntRange(b,0,4);
       const uTime=nativeLinearFloatRange(b,-1,1);
       const flightDur=f(f(baseLaunchTime)+f(uTime*f(launchTimeVar)));
-      const arc=typeof b._h4_makeTosserLaunchArc==="function"?b._h4_makeTosserLaunchArc(barrelScreenX,landScreenX,69,0,launchHeightBu,flightDur,srcRow,dstRow):null;
-      child.row=dstRow;child.visualRow=srcRow;child.launchArc=arc;
+      beginNativeCannonToss(b,child,source,{x:targetBoardX,y:222+76*dstRow},launchHeightBu,flightDur);
     }
   }
 
@@ -449,12 +452,14 @@ export class ZombiePirateCannon extends Zombie {
         ? b._screenToBoardX(this.x)
         : (200.0 + ((this.x - lawnX) / cellW) * 64.0);
       // 0xbc8454: spawn offset (-65.0f, +1.0f, +37.0f) BU
-      const startBoardX = curBoardX - facingSign * 65.0;
+      const cannonPos=zombieGroundPoint(b,this);
+      const source={x:Math.fround(cannonPos.x-65),y:Math.fround(cannonPos.y+1),z:Math.fround(cannonPos.z+37)};
+      const startBoardX=source.x;
       const barrelScreenX = typeof b._h4_boardToScreenX === "function"
         ? b._h4_boardToScreenX(startBoardX)
         : (lawnX + ((startBoardX - 200.0) / 64.0) * cellW);
       const row=Number(this.row??2);
-      const child=b.spawnZombie?.(impId,row,barrelScreenX,false,{zHeightBoard:37,launchLiftY:37*(cellH/76)});
+      const child=b.spawnZombie?.(impId,row,barrelScreenX,false,{visualRow:(source.y-222)/76,zHeightBoard:source.z,launchLiftY:source.z*(cellH/76)});
       const rng = nativeLinearFloatRange(b,0,1); // 0xbc858c..8658
       const chanceWater = Number(props.ChanceImpFallsInWater ?? 0.0); // +0x23c
       const isDryShot = rng > Math.fround(chanceWater);
@@ -462,12 +467,9 @@ export class ZombiePirateCannon extends Zombie {
       const landScreenX = typeof b._h4_boardToScreenX === "function"
         ? b._h4_boardToScreenX(landBoardX)
         : (lawnX + ((landBoardX - 200.0) / 64.0) * cellW);
-      const shotHeightBu = Math.max(1.0, Number(props.ImpShotHeight ?? 95.0));
-      const shotTime = Math.max(0.2, Number(props.ImpShotTime ?? 0.85)); // +0x248
-      const arc = typeof b._h4_makeTosserLaunchArc === "function"
-        ? b._h4_makeTosserLaunchArc(barrelScreenX, landScreenX, 37.0, 0.0, shotHeightBu, shotTime, row, row)
-        : null;
-      if(child)child.launchArc=arc;
+      const shotHeightBu = Number(props.ImpShotHeight ?? 95.0);
+      const shotTime = Number(props.ImpShotTime ?? 0.85); // +0x248
+      if(child)beginNativeCannonToss(b,child,source,{x:landBoardX,y:cannonPos.y},shotHeightBu,shotTime);
     }
 
     // 0xbc8454: m_ammoRemaining -= 1

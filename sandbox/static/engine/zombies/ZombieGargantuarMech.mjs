@@ -109,6 +109,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     const toScreenX = (bx) => lawnX + ((bx - 200.0) / 64.0) * cellW;
     const toScreenY = (by) => lawnY + ((by - 160.0) / 76.0) * cellH;
     this._laserSweepTarget = {
+      startBoard:{x:startXBu,y:startYBu,z:0},endBoard:{x:endXBu,y:endYBu,z:0},
       startX: toScreenX(startXBu),
       startY: toScreenY(startYBu),
       endX: toScreenX(endXBu),
@@ -145,6 +146,13 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       sweeping: false,
       laserDmg: this._trackerTotalDmg,
     };
+    // b11934 converts absolute start/end into offsets relative to the
+    // actual weak owner at THIS callback, not when targeting began.
+    if(tgt.startBoard&&tgt.endBoard&&this.m_board){
+      const f=Math.fround,o=zombieGroundPoint(this.m_board,this),relative=p=>({x:f(p.x-o.x),y:f(p.y-o.y),z:f(p.z-o.z)});
+      this._gargMechLaserState._nativeLocal={start:relative(tgt.startBoard),end:relative(tgt.endBoard)};
+      this._gargMechLaserState._nativeProgress=0;
+    }
     this.cppPlayAnim("laser_idle", "loop");
   }
 
@@ -288,15 +296,26 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     const warmDur=f(this._trackerWarmUp??.5),swpDur=f(this._trackerSweepDur??1),ls=this._gargMechLaserState;
     const t=this._trackerTime,unit=(v,d)=>Math.abs(d)<.001?1:Math.min(1,Math.max(0,f(v/d)));
     if(phase===1){
-      if(ls){const u=unit(t,warmDur);ls.active=true;ls.sweeping=false;ls.reachBu=f(EYE_LASER_REACH_BU*f(u*u));ls.curX=ls.startX;ls.curY=ls.startY;}
+      if(ls){const u=unit(t,warmDur);ls.active=true;ls.sweeping=false;ls.reachBu=f(EYE_LASER_REACH_BU*f(u*u));ls.curX=ls.startX;ls.curY=ls.startY;ls._nativeProgress=0;}
       if(t>warmDur){this._trackerPhase=2;this._trackerTime=0;}
     }else if(phase===2){
       if(ls){const u=unit(t,swpDur);ls.active=true;ls.reachBu=EYE_LASER_REACH_BU;
-        ls.curX=ls.startX+(ls.endX-ls.startX)*u;ls.curY=ls.startY+(ls.endY-ls.startY)*u;ls.sweeping=true;}
+        ls.curX=ls.startX+(ls.endX-ls.startX)*u;ls.curY=ls.startY+(ls.endY-ls.startY)*u;ls._nativeProgress=u;ls.sweeping=true;}
       if(t>swpDur){this._trackerPhase=3;this._trackerTime=0;if(ls)ls.fadeInitialReach=ls.reachBu;}
     }else if(phase===3){
       if(ls){const u=unit(t,warmDur);ls.sweeping=false;ls.reachBu=f((ls.fadeInitialReach??EYE_LASER_REACH_BU)*f(f(1-u)*f(1-u)));}
       if(t>warmDur){this._trackerPhase=0;this._trackerTime=0;if(ls)ls.active=false;}
+    }
+    // b11514 re-resolves the attached owner each call, adding its live
+    // XYZ to the interpolated local point; query projects Y-Z. Cart or
+    // forced reposition during the sweep therefore moves the beam.
+    if(ls?._nativeLocal&&this.m_board){
+      const b=this.m_board,o=zombieGroundPoint(b,this),{start,end}=ls._nativeLocal,u=f(ls._nativeProgress||0);
+      const project=p=>{const x=f(o.x+p.x),y=f(o.y+p.y),z=f(o.z+p.z);return {x,y:f(y-z)};};
+      const point=project({x:f(start.x+f(f(end.x-start.x)*u)),y:f(start.y+f(f(end.y-start.y)*u)),z:f(start.z+f(f(end.z-start.z)*u))});
+      const a=project(start),c=project(end);
+      ls.startX=b._boardToScreenX(a.x);ls.startY=b._boardToScreenY(a.y);ls.endX=b._boardToScreenX(c.x);ls.endY=b._boardToScreenY(c.y);
+      ls.curX=b._boardToScreenX(point.x);ls.curY=b._boardToScreenY(point.y);ls._nativeQueryPoint=point;
     }
     // b4b550 checks the phase AFTER updating it: the warm-up crossing
     // deals damage, the sweep->fade crossing does not. Native query is
@@ -305,28 +324,37 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if(this._trackerPhase!==2||!ls||!this.m_board||!(swpDur>0))return;
     const b=this.m_board,lawnX=Number(b.LAWN_X)||200,lawnY=Number(b.LAWN_Y)||160;
     const cellW=Number(b.CELL_W)||64,cellH=Number(b.CELL_H)||76;
-    const bx=Math.trunc(f(200+((ls.curX-lawnX)/cellW)*64));
-    const by=Math.trunc(f(160+((ls.curY-lawnY)/cellH)*76));
+    const bx=Math.trunc(ls._nativeQueryPoint?.x??f(200+((ls.curX-lawnX)/cellW)*64));
+    const by=Math.trunc(ls._nativeQueryPoint?.y??f(160+((ls.curY-lawnY)/cellH)*76));
     const row=Math.floor((by-160)/76);
     const hit=r=>r&&r.mWidth>0&&r.mHeight>0&&bx>=r.mX&&bx<r.mX+r.mWidth&&by>=r.mY&&by<r.mY+r.mHeight;
     const amount=f(f(f(this._trackerTotalDmg??1000)/swpDur)*dt32),flags=0x100a00;
+    // 86f770 -> 86f5e0 uses BoardEntity grid footprint overlap
+    // first (628308), then 86fa0c checks projected point containment.
+    // Native mask dispatcher 86dc1c collects zombies, grids, groups
+    // into one snapshot before applying any v35 callback.
+    const occupiedRow=(actor,height=1)=>{
+      const r=actor.cartRef?.rowPos??actor.visualRow??actor.row;
+      const bottom=Math.floor((222+Number(r||0)*76-160)/76);
+      return row>=bottom+1-Math.max(1,Number(height)||1)&&row<=bottom;
+    };
+    const targets=[];
+    for(const q of b.zombies||[])if(q&&q.hp>0&&occupiedRow(q,q.gridHeight)&&hit(b._getZombieCollisionRectBoard?.(q)))targets.push(["zombie",q]);
+    for(const g of b.gridItems||[])if(g&&g.hp>0&&occupiedRow(g,g.gridHeight)&&hit(g.getCollisionRect?.(b)))targets.push(["grid",g]);
     const cells=new Set();
-    for(const p of [...b.plants||[]]){
+    for(const p of b.plants||[]){
       if(!p||p.hp<=0||p.removed)continue;
       const key=p.col+":"+p.row;if(cells.has(key))continue;cells.add(key);
-      const group=PlantGroup.atCell(b,p.col,p.row),members=group?.plantsSortedByLayer()||[];
-      // PlantGroup v20 13394d0 iterates its member vector and returns
-      // the last member rectangle, rather than a made-up cell radius.
-      const last=members[members.length-1];
-      if(last&&hit(b._getPlantCollisionRectBoard?.(last)))applyPlantDamageInfo(b,group,{amount,flags,attacker:this});
+      const group=PlantGroup.atCell(b,p.col,p.row),members=group?.livePlants()||[];
+      // 13394d0 iterates the stored member vector, NOT the separate
+      // PlantsSortedByLayer 13357a8 query, and returns its last rect.
+      const last=members[members.length-1],height=Math.max(1,...members.map(q=>Number(q.gridHeight)||1));
+      if(last&&occupiedRow(last,height)&&hit(b._getPlantCollisionRectBoard?.(last)))targets.push(["plant",group]);
     }
-    for(const q of [...b.zombies||[]]){
-      if(!q||q.hp<=0||q.row!==row)continue;
-      if(hit(b._getZombieCollisionRectBoard?.(q)))b._damageZombie?.(q,amount,false,[],true,{damageFlags:flags,attacker:this});
-    }
-    for(const g of [...b.gridItems||[]]){
-      if(!g||g.hp<=0||g.row!==row)continue;
-      if(hit(g.getCollisionRect?.(b)))damageGridItem(b,g,amount,{flags,source:this});
+    for(const [kind,q] of targets){
+      if(kind==="zombie")b._damageZombie?.(q,amount,false,[],true,{damageFlags:flags,attacker:this});
+      else if(kind==="grid")damageGridItem(b,q,amount,{flags,source:this});
+      else applyPlantDamageInfo(b,q,{amount,flags,attacker:this});
     }
   }
 

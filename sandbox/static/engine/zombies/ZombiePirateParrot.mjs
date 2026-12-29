@@ -220,7 +220,7 @@ export class ZombiePirateParrot extends Zombie {
     this.canTriggerWin = false;
     this.walkingRight = false;
     this._parrotUntargetable = !this.hasBoardCollision(0);
-    this.canBeFlicked = Boolean(this.canBePlantTossed(0));
+    this.canBeFlicked = Boolean(super.canBeFlickedOff()); // distinct v96 (0xc56908)
     this.getAnimRig();
 
     // Sync if Captain shrank via un-ported Captain runtime
@@ -393,14 +393,12 @@ export class ZombiePirateParrot extends Zombie {
   }
 
   // ZombiePirateParrot::vfunc_97 @ 0xbce9a8
-  canBePlantTossed(_tossType = 0) {
-    // 0xbce9a8: states 17 (ZS_P_AttachedToPlant) and 18 (ZS_P_PickingUpPlant) return 0; else Zombie::vfunc_97 (CanBeFlicked)
+  canBePlantTossed(tossType = 0) {
+    // 0xbce9a8: states17/18 return 0. 0xbce9f8 tail-calls Zombie::v97
+    // with the unchanged kind. Flicking is independently queried by v96.
     const st = this.cppState();
-    if (st === PARROT_STATE.ATTACHED_TO_PLANT || st === PARROT_STATE.PICKING_UP_PLANT) {
-      return false;
-    }
-    const props = this.cppResolveProps(this.m_board);
-    return Boolean(props.CanBeFlicked);
+    if (st === PARROT_STATE.ATTACHED_TO_PLANT || st === PARROT_STATE.PICKING_UP_PLANT) return false;
+    return super.canBePlantTossed(tossType);
   }
 
   // ZombiePirateParrot::vfunc_169 @ 0xbcd408

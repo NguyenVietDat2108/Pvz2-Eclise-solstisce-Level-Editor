@@ -1,3 +1,4 @@
+import { advanceNativeCannonToss,removeNativeCannonTossCondition } from "./NativeCannonToss.mjs";
 import { stepNativeCritterStreams } from "./NativeCritterStreams.mjs";
 import { fireNativeBallista } from "./NativeBallista.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
@@ -513,11 +514,13 @@ export function stepZombies(sim, dt, ch, caches) {
       const durL = Math.max(0.05, z.launchArc.dur || 2.5);
       const rawUL = z.launchArc.elapsed / durL;
       let uL = rawUL >= 1.0 - 1e-5 ? 1.0 : clamp(rawUL, 0, 1);
-      z.x = z.launchArc.startX + (z.launchArc.endX - z.launchArc.startX) * uL;
-      if (typeof z.launchArc.startRow === "number" && typeof z.launchArc.endRow === "number") {
+      const nativeCannon=Boolean(z.launchArc.nativeCannonToss);
+      if(!nativeCannon)z.x = z.launchArc.startX + (z.launchArc.endX - z.launchArc.startX) * uL;
+      if (!nativeCannon && typeof z.launchArc.startRow === "number" && typeof z.launchArc.endRow === "number") {
         z.visualRow = z.launchArc.startRow + (z.launchArc.endRow - z.launchArc.startRow) * uL;
       }
-      if (z.launchArc.useTosserPhysics) {
+      if(nativeCannon){uL=advanceNativeCannonToss(sim,z,dt)?1:0;}
+      else if (z.launchArc.useTosserPhysics) {
         // Exact ZombieTosserSubSystem::vfunc_13 (0x6a0480): z(t) = z0 + vz0*t + 0.5*az*t^2
         const tCur = Math.min(durL, Math.max(0, z.launchArc.elapsed));
         const rawZBoard = z.launchArc.startZBoard + z.launchArc.vz0Board * tCur + 0.5 * z.launchArc.azBoard * tCur * tCur;
@@ -550,7 +553,7 @@ export function stepZombies(sim, dt, ch, caches) {
         z.launchThrownImpArc(endBx, z.posY, 0, Boolean(z.launchArc.invincibleWhileInAir), durL, apexBu, sim);
       }
       if (z.launchArc && typeof z.cppAdvanceAnim === "function" && z._cppAnim) z.cppAdvanceAnim(dt);
-      if (z.launchArc && typeof z.updateStateFlying === "function" && z.updateStateFlying(sim)) {
+      if (z.launchArc && (!nativeCannon||uL<1) && typeof z.updateStateFlying === "function" && z.updateStateFlying(sim)) {
         continue;
       }
       if (z.launchArc && !z.hypnotized && !z.launchArc.noTallBlock && z.launchArc.endX < z.launchArc.startX) {
@@ -615,7 +618,7 @@ export function stepZombies(sim, dt, ch, caches) {
             z.row = clamp(Math.round(z.launchArc.endRow), 0, ROWS - 1);
             z.visualRow = z.row;
           }
-          z.zHeightBoard = 0;
+          z.zHeightBoard = nativeCannon?z.launchArc.target.z:0;
           z.launchLiftY = 0;
           z.launchArc = null;
           z._gsActive = false;
@@ -654,7 +657,7 @@ export function stepZombies(sim, dt, ch, caches) {
           const landTouchOffsetSec = hasPreImpactSkyFrames ? (3.0 / 30.0) : 0.0;
           if (typeof z.onConditionRemoved === "function" && z._impArcActive) {
             z._impArcActive = false;
-            z.onConditionRemoved(11, sim);
+            if(nativeCannon)removeNativeCannonTossCondition(sim,z);else z.onConditionRemoved(11,sim);
             if (typeof z.updateStateLanding === "function") z.updateStateLanding(sim);
           }
           if (isRomanImpLand) {

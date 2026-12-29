@@ -751,7 +751,15 @@ export class PamClipEvaluator {
   }
 
   _h5_evalPamClipPoses60(pam, clipName, elapsedSec, tagFilterFn, _blendEntity, modeOverride = null) {
-    if (pam && !pam._h5KinCalibrated) this._h5_calibratePamKinematics(pam);
+    // Sexy::PopAnim draw walks the integer current frame (0x154704c..0x1547074).
+    // CalcObjectPos 0x1545b70 copies that frame's six floats and color; its
+    // only interpolation is explicit root PlayBlend, not a next-frame tween.
+    // Compiled PAMs carry the authored object-column marker. Keep old
+    // unmarked fixture/cache behavior, and allow the visual smoothing option.
+    const nativeFrameOnly = modeOverride?.nativeFrameOnly ?? (
+      pam?.drawCallLayout?.[12] === "object" && globalThis.PAM_SMOOTH_VISUALS !== true
+    );
+    if (!nativeFrameOnly && pam && !pam._h5KinCalibrated) this._h5_calibratePamKinematics(pam);
     if (pam && !pam._clipSeamCalibrated && this.rigApi && typeof this.rigApi._ensureClipTimelineMeta === "function") {
       this.rigApi._ensureClipTimelineMeta(pam);
     }
@@ -765,13 +773,13 @@ export class PamClipEvaluator {
     // summed 1/60 steps land just under a whole frame (11.999999999999998): that is frame 12, not 11
     const rawIdx = Math.floor(exactF + 1e-6);
     const lowClipName = String(clipName || "").toLowerCase();
-    const forceOneShot = modeOverride
+    const forceOneShot = modeOverride && Object.hasOwn(modeOverride, "forceOneShot")
       ? Boolean(modeOverride.forceOneShot)
       : Boolean(_blendEntity && (_blendEntity._isOneShotSplat || _blendEntity._rigPlayOneShot));
     // A dying zombie entry is a { ...z } copy of the live zombie and inherits its _rigPlayLoop / _forceLoopClip (walk/idle loops).
     // The die clip must never loop: wrapping past its last frame shows frame 0 (headless standing pose) during the alpha fade-out.
     const isDyingEntityState = Boolean(_blendEntity && _blendEntity._isDyingZombie && !_blendEntity.sporeShrinkDeath);
-    const forceLoop = modeOverride
+    const forceLoop = modeOverride && Object.hasOwn(modeOverride, "forceLoop")
       ? Boolean(modeOverride.forceLoop)
       : Boolean(_blendEntity && !isDyingEntityState && (_blendEntity._forceLoopClip || _blendEntity._rigPlayLoop));
     const isPermanentPfIdleEntity = Boolean(
@@ -918,12 +926,12 @@ export class PamClipEvaluator {
     const calls = this._h5_resolvePamClipFrameCalls(pam, clip, fi);
     if (!calls || !calls.length) return null;
 
-    const frac = shouldHold && rawIdx >= stopIdx ? 0.0 : Math.max(0, exactF - rawIdx);
+    const frac = nativeFrameOnly || (shouldHold && rawIdx >= stopIdx) ? 0.0 : Math.max(0, exactF - rawIdx);
     const nextStepIdx = fi + 1;
     const nextIdx = nextStepIdx < nFrames ? nextStepIdx : (!shouldHold && nFrames > 1 ? 0 : -1);
     const prevIdx = fi > 0 ? (fi - 1) : (!shouldHold && loopSpan > 1 ? (loopSpan - 1) : -1);
-    const nextCalls = (nextIdx >= 0 && nextIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, nextIdx) : null;
-    const prevCalls = (prevIdx >= 0 && prevIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, prevIdx) : null;
+    const nextCalls = (!nativeFrameOnly && nextIdx >= 0 && nextIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, nextIdx) : null;
+    const prevCalls = (!nativeFrameOnly && prevIdx >= 0 && prevIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, prevIdx) : null;
 
     const matchedNext = nextCalls ? this._h5_matchCallList1To1(pam, calls, nextCalls, true) : null;
     const matchedPrev = prevCalls ? this._h5_matchCallList1To1(pam, calls, prevCalls, true) : null;

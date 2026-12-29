@@ -6,7 +6,11 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
-import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { nativeLinearFloatRange,nativeShuffle } from "../core/NativeRandom.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
+import { akeeRetargetTrajectory } from "../projectiles/AkeeProjectile.mjs";
+import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -75,181 +79,67 @@ export class PlantKernelpult extends PlantFramework {
   }
 
   // PlantKernelpult::vfunc_16 @ 0xea9e8c
-  setupPlantAnimRig(board = null, ctx = {}) {
-    // 0xea9e8c -> sub_ea9e90 (0xea9e90) & sub_eaab30 (0xeaab30): executes Plant Food Butter Storm!
-    // Launches upward ButterPFDefault projectile off the top of the screen, then after ButterStormDelay (1.0s)
-    // drops one ButterPFDefault missile per shuffled board target (sub_5ff2b8) plus AdditionalButterStormMissiles (5)
-    // spread over ButterStormDuration (3.0s) at ButterStormMissileSpeed (700 BU/s).
-    const p = (ctx && ctx.p) || cppResolvePlantEntity(this);
-    const b = board || (p && p.m_board) || null;
-    if (!p || !b || !Array.isArray(b.plants) || !b.plants.includes(p)) {
-      return 0;
+  setupPlantAnimRig(board=null,ctx={}) {
+    // ea9e90..eaa76c: collect at the PAM event, shuffle the vector
+    // once, immediately allocate one action2 lob per target. The mod
+    // property names ButterStormDelay/Duration/AdditionalMissiles are
+    // not read by this native routine.
+    const p=ctx.p||cppResolvePlantEntity(this),b=board||p?.m_board;
+    if(!p||!b)return 0;
+    const props=cppResolveKernelpultProps(b,p,ctx.tierProps);
+    const a=p.actions?.[2],alias=a?._projAlias??b._h2_parseRtidAlias?.(String(a?.Projectile??""));
+    const spec=a?.projSpec??(alias&&b._h2_buildProjectileSpec?.(alias));
+    if(!spec)return 0;
+    const pTeam=Number(p.m_teamFlags??p.teamFlags??1);
+    const opposite=t=>!!((pTeam&1&&t&2)||(pTeam&2&&t&1));
+    const zTargets=(b.zombies||[]).filter(z=>{
+      if(!z||!opposite(z.cppTeamFlags?.()??(z.hypnotized?1:2)))return false;
+      const st=Number(z.cppState?.()??z.m_cppState??0);
+      if(st>=3&&st<15&&((0x83f>>>(st-3))&1))return false;
+      if((st|1)===11&&!(z.hp>0))return false;
+      return b._screenToBoardX(z.x)<=plantTargetingXThreshold(b);
+    }).map(z=>({z}));
+    const gTargets=(b.gridItems||[]).filter(g=>{
+      if(!g||!(g.isCrushableOrActiveObstacle?.()??g.destructible)||!opposite(Number(g.teamFlags??2)))return false;
+      const r=g.getCollisionRect?.(b);if(!r)return false;
+      return r.mX<826&&r.mY<601&&r.mX+r.mWidth+25>=0&&r.mY+r.mHeight>=0;
+    }).map(g=>({g}));
+    const targets=[...zTargets,...gTargets];nativeShuffle(b,targets);
+    const f=Math.fround,H=f(Number(props.ProjectileLobHeight??500)),T=f(Number(props.ProjectileTimeOfFlight??1.2));
+    const source={x:p.worldX!=null?b._screenToBoardX(p.worldX):gridToBoardX(p.col),
+      y:gridToBoardY(p.cartRef?.rowPos??p.row),z:f(Number(p.posZ??p.boardZ??0)+40)};
+    const {lawnX,lawnY,boardToPx,bpxY}=cppGetLayoutMetrics();
+    let count=0;
+    for(const target of targets){
+      const z=target.z,g=target.g;
+      let forecast;
+      if(z){
+        if(!(z.hp>0)||[3,4,5,6,7,8,14].includes(z.cppState?.()))continue;
+        forecast=z.getPointAhead?.(T)??{x:b._screenToBoardX(z.x),y:gridToBoardY(z.row)};
+      } else forecast={x:gridToBoardX(g.col),y:gridToBoardY(g.row)};
+      if(forecast.x===-1||forecast.y===-1)continue;
+      const pr=spawnNativeProjectileFromSheet(b,alias??spec.projAlias??"",source,p,{spec:{...spec,_isPfShot:true}});
+      if(!pr)continue;
+      // eaad34..eaaf10: H + U(0,H), T + U(0,.15T) - .075T.
+      const height=f(H+nativeLinearFloatRange(b,0,H)),span=f(T*f(.15));
+      const time=f(f(T+nativeLinearFloatRange(b,0,span))+f(span*-.5));
+      const start={...source,y:b._screenToBoardY(pr.groundY)};
+      const dst={x:forecast.x,y:forecast.y,z:40};
+      const {vx,vy,vz,az}=akeeRetargetTrajectory(start,dst,height,time);
+      Object.assign(pr,{lob:true,_true3DLob:true,boardX:f(start.x),boardY:f(start.y),boardZ:f(start.z),vxBoard:vx,vyBoard:vy,vzBoard:vz,azBoard:az,
+        flightTime:time,peakH:height*bpxY,x:lawnX+(start.x-200)*boardToPx,y:lawnY+(start.y-160)*bpxY,groundY:lawnY+(start.y-160)*bpxY,
+        startY:lawnY+(start.y-160)*bpxY,zHeight:start.z*bpxY,zHeightPx:start.z*bpxY,vx:vx*boardToPx,vy:vy*bpxY,dzDt:vz*bpxY,
+        lobEndX:lawnX+(dst.x-200)*boardToPx,lobEndY:lawnY+(dst.y-160)*bpxY,lobTargetZ:z||g});
+      pr.damageFlags??=[];if(!pr.damageFlags.includes("plantfood_effect"))pr.damageFlags.push("plantfood_effect");
+      // ea9b68 only replaces the existing condition3 range.
+      const butterCond=b._h2_condName?.(3);
+      const dur=Number(props.ButterDuration??4);
+      for(const c of pr.condSpecs||[])if(c.cond===butterCond||c.cond===3||["butter","buttered"].includes(c.cond)){
+        Object.assign(c,{min:dur,max:dur,minDur:dur,maxDur:dur,dur});
+      }
+      count++;
     }
-
-    const props = cppResolveKernelpultProps(b, p, ctx && ctx.tierProps);
-    const { lawnX, lawnY, cellW, cellH, cols, rows, plantCellY, boardToPx, bpxY } = cppGetLayoutMetrics();
-    const cx = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-    const rowPos = Number(((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) || 0);
-    const kFootY = lawnY + (rowPos + plantCellY) * cellH;
-
-    // PLANTPROPERTIES.json KernelpultDefault ButterStormDelay (1), ButterStormDuration (3), AdditionalButterStormMissiles (5), ButterStormMissileSpeed (700)
-    const stormDelay = Math.max(0.0, Number(props.ButterStormDelay ?? 1.0));
-    const stormDur = Math.max(0.0, Number(props.ButterStormDuration ?? 3.0));
-    const stormExtra = Math.max(0, Math.round(Number(props.AdditionalButterStormMissiles ?? 5)));
-    const missileSpd = Math.max(250.0, Number(props.ButterStormMissileSpeed ?? 700.0));
-    const pfAct = (p.actions && p.actions[2]) || (p.actions && p.actions[1]) || null;
-    const pfSpec = (pfAct && pfAct.projSpec)
-      || p.pfProjectileSpec
-      || (typeof b._h2_buildProjectileSpec === "function" ? b._h2_buildProjectileSpec("ButterPFDefault") : null)
-      || p.projectileSpec;
-    if (!pfSpec || typeof b._makeProjectileFromPlant !== "function") {
-      return 0;
-    }
-
-    const kSo = (p.actions && p.actions[0] && p.actions[0].SpawnOffset) || { x: 0, y: -60 };
-    const upSpec = Object.assign({}, pfSpec, {
-      _scaleMult: Math.max(1.75 / Math.max(0.5, Number(pfSpec.scale || 1.0)), 1.35),
-      _noAutoScatter: true,
-      _isPfShot: true,
-    });
-    const startZK = Math.max(0.0, -Number(kSo.y ?? -60.0)) * bpxY;
-    // PROJECTILETYPES.json ButterPFDefault InitialVelocity x: [290, 310], z: [500, 700], InitialAcceleration z: -10 BU/s^2
-    const upVx = (290.0 + Math.random() * 20.0) * boardToPx;
-    const upPr = b._makeProjectileFromPlant(
-      p,
-      cx + Number(kSo.x || 0) * boardToPx,
-      kFootY - startZK,
-      p.row,
-      upVx,
-      0,
-      1.0,
-      upSpec
-    );
-    upPr._isBallisticArc = true;
-    upPr.lob = false;
-    upPr.vy = 0;
-    // PROJECTILETYPES.json ButterPFDefault InitialVelocity[2]: {"Min": 500, "Max": 700} via sub_14ceebc (0x14ceebc)
-    upPr.vz = (500.0 + Math.random() * 200.0) * bpxY;
-    upPr.ax = 0;
-    upPr.ay = 0;
-    upPr.az = -10.0 * bpxY;
-    upPr.groundY = kFootY;
-    upPr.zHeight = startZK;
-    upPr.zHeightPx = startZK;
-    upPr.y = kFootY - startZK;
-    upPr.collisionFlags = [];
-    upPr._hasExplicitCFlags = true;
-    upPr.dmg = 0;
-    upPr.splash = 0;
-    b.projectiles.push(upPr);
-
-    const dropOneButter = (tgt) => {
-      if (!pfSpec || typeof b._makeProjectileFromPlant !== "function") return;
-      const dropHeightBoard = 520.0;
-      const flightTime = dropHeightBoard / missileSpd;
-      const tRow = cppClamp(Number(tgt.row ?? p.row), 0, rows - 1);
-      const tFootY = lawnY + (tRow + plantCellY) * cellH;
-      const leadSpd = (!tgt.isGridTarget && typeof b._estimateZombieLeadSpeedPx === "function")
-        ? b._estimateZombieLeadSpeedPx(tgt)
-        : 0.0;
-      const dropX = cppClamp(Number(tgt.x || cx) - leadSpd * flightTime * 0.5, lawnX + 16.0, lawnX + (cols - 0.1) * cellW);
-      const shotSpec = Object.assign({}, pfSpec, {
-        _skyDropAtTarget: true,
-        _scaleMult: Math.max(1.75 / Math.max(0.5, Number(pfSpec.scale || 1.0)), 1.35),
-        _zHeight: dropHeightBoard * bpxY,
-        _launchProps: {
-          lobHeight: dropHeightBoard,
-          lobHeightVar: 0,
-          timeOfFlight: flightTime,
-          timeOfFlightVar: 0,
-          fireOnlyForward: false,
-          isVerticalDrop: true,
-        },
-        _isPfShot: true,
-      });
-      b.projectiles.push(b._makeProjectileFromPlant(p, dropX, tFootY, tRow, 10, 0, 1.0, shotSpec, tgt));
-    };
-
-    if (!Array.isArray(b.pendingAmbushActions)) {
-      b.pendingAmbushActions = [];
-    }
-    b.pendingAmbushActions.push({
-      rem: stormDelay,
-      fn: () => {
-        if (!Array.isArray(b.plants) || !b.plants.includes(p)) return;
-        // sub_ea9e90 (0xea9e90): collects zombies passing sub_c56b90(z, 517, m_plant) == 0 and on-board destructible grid items (sub_62867c: x < 826, y < 601)
-        const zPool = Array.isArray(b.zombies)
-          ? b.zombies.filter(
-              (z) =>
-                z &&
-                z.hp > 0 &&
-                !z._citronTossed &&
-                !z.isUnderDancerPiano &&
-                !z.hypnotized &&
-                !z.bleedingOut &&
-                !z.mowedDown &&
-                z.row >= 0 &&
-                z.row < rows &&
-                z.x <= lawnX + (cols + 0.5) * cellW
-            )
-          : [];
-        const gPool = Array.isArray(b.gridItems)
-          ? b.gridItems
-              .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
-              .map((g) => ({
-                isGridTarget: true,
-                x: g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW),
-                row: g.row,
-                speed: 0,
-                eating: true,
-              }))
-          : [];
-        const targets = [...zPool, ...gPool];
-        for (let si = targets.length - 1; si > 0; si--) {
-          // sub_5ff2b8 (0x5ff2b8) -> sub_14ceebc (0x14ceebc): Fisher-Yates shuffle over target list
-          const sj = Math.floor(Math.random() * (si + 1));
-          const tmp = targets[si];
-          targets[si] = targets[sj];
-          targets[sj] = tmp;
-        }
-        const poolCount = targets.length;
-        for (let e = 0; e < stormExtra; e++) {
-          if (poolCount > 0) {
-            // sub_ea9e90 (0xea9e90) -> sub_14ceebc (0x14ceebc): uniform random index over non-empty target pool
-            targets.push(targets[Math.floor(Math.random() * poolCount)]);
-          } else {
-            // sub_eaab30 (0xeaab30) -> sub_14ceebc (0x14ceebc): fallback random board column/row when no live targets exist
-            const randCol = 1 + Math.floor(Math.random() * (cols - 1));
-            const randRow = Math.floor(Math.random() * rows);
-            targets.push({
-              isGridTarget: true,
-              x: lawnX + (randCol + 0.5) * cellW,
-              row: randRow,
-              speed: 0,
-              eating: true,
-            });
-          }
-        }
-        const total = targets.length;
-        for (let k = 0; k < total; k++) {
-          const tgt = targets[k];
-          const delayAt = total > 1 ? (k * stormDur) / total : 0.0;
-          if (delayAt <= 0.005) {
-            dropOneButter(tgt);
-          } else {
-            b.pendingAmbushActions.push({
-              rem: delayAt,
-              fn: () => {
-                if (Array.isArray(b.plants) && b.plants.includes(p)) {
-                  dropOneButter(tgt);
-                }
-              },
-            });
-          }
-        }
-      },
-    });
-    return 1;
+    return count;
   }
 
   // PlantKernelpult::vfunc_18 @ 0xea9834

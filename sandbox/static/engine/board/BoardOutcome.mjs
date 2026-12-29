@@ -6,6 +6,7 @@ export function stepPlayingFrame(sim, rawDt, step) {
   let advanced = 0;
   const generation = sim._loopGeneration;
   while (remaining > 1e-6 && !sim.outcome && !sim.paused && sim._loopGeneration === generation) {
+    if(typeof sim._nativeRigAssetsReady==="function"&&!sim._nativeRigAssetsReady())break;
     const dt = Math.min(rawDt, remaining);
     sim.animTime = (sim.animTime || 0) + dt;
     step(sim, dt);

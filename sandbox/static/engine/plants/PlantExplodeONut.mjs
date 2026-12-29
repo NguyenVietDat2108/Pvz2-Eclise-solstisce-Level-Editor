@@ -169,61 +169,32 @@ export class PlantExplodeONut extends PlantWallnut {
     if (!p || !board || p.isMint || p.hp <= 0 || (p.instantFuse || 0) > 0) {
       return false;
     }
-    const maxHp = Math.max(1, Number(p.maxHp || 3000));
-    const eighthHp = maxHp * 0.125;
-    // PlantExplodeONut::vfunc_36 (0xf2f0f8): each 12.5% (1/8) max HP lost increments i32_20 and plays Play_Plant_ExplodeONut_Blink (sub_a38d18 @ 0xa38d18)
-    if (eighthHp > 0 && (p.hp / eighthHp) < (8.0 - (this.m_blinkStep || 0))) {
-      this.m_blinkStep = (this.m_blinkStep || 0) + 1;
-      if (typeof board._playSfx === "function") {
-        board._playSfx("Play_Plant_ExplodeONut_Blink", p.col);
-      }
+    // 0xf2f0f8: blink only at the final body damage stage. The
+    // interval is f32(int(maxHP / count) * .125), not whole-max / 8.
+    const count=p._nativeDamageStageCount??0;
+    if(count<=0||p._nativeDamageStage!==count)return false;
+    const f=Math.fround,maxHp=Math.trunc(Math.max(Number(p.maxHp||0),Number(p.overrideMinimumMaxHealth||0)));
+    const eighthHp=f(Math.trunc(maxHp/count)*.125);
+    if(eighthHp>0&&f(f(p.hp)/eighthHp)<f(8-f(this.m_blinkStep||0))){
+      this.m_blinkStep=(this.m_blinkStep||0)+1;
+      board._playSfx?.("Play_Plant_ExplodeONut_Blink",p.col);
     }
     return false;
   }
 
-  // PlantExplodeONut::vfunc_56 @ 0xf2f244
-  isPlantInSpecialRecovery(board, isActive = true) {
-    const p = cppGetExplodeONutPlant(this);
-    if (!p || !board) {
-      return false;
-    }
-    if (!isActive || !Array.isArray(board.plants) || !board.plants.includes(p)) {
-      p._eonBlinkSplat = null;
-      return false;
-    }
-    // PlantExplodeONut::vfunc_56 (0xf2f244): resets blink step i32_20 = 0, plays Play_Plant_ExplodeONut_Blink_Reset (sub_a38d18 @ 0xa38d18),
-    // and plays POPANIM_EFFECTS_EXPLODEONUT_BLINK clip "animation" at offset (0, -30) BU (sub_6622f0 @ 0x6622f0, sub_6614f0 @ 0x6614f0)
-    this.m_blinkStep = 0;
-    p._eonDetonatedBody = false;
-    if (typeof board._playSfx === "function") {
-      board._playSfx("Play_Plant_ExplodeONut_Blink_Reset", p.col);
-    }
-    if (Array.isArray(board.splats)) {
-      const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-      const lawnX = Number(shared.LAWN_X ?? 457.0);
-      const lawnY = Number(shared.LAWN_Y ?? 107.36);
-      const cellW = Number(shared.CELL_W ?? 98.304);
-      const cellH = Number(shared.CELL_H ?? 116.736);
-      const plantCellY = Number(shared.PLANT_CELL_Y ?? (62.0 / 76.0));
-      const bpxY = cellH / 76.0;
-      const blinkPamObj = typeof board._getPam === "function" ? board._getPam("popanim", "POPANIM_EFFECTS_EXPLODEONUT_BLINK") : null;
-      const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-      const dur = (rigApi && blinkPamObj && typeof rigApi.getClipDuration === "function")
-        ? rigApi.getClipDuration(blinkPamObj, "animation", 0.65)
-        : 0.65;
-      const splat = {
-        pam: "POPANIM_EFFECTS_EXPLODEONUT_BLINK",
-        clip: "animation",
-        x: p.worldX ?? (lawnX + (p.col + 0.5) * cellW),
-        y: lawnY + (p.row + plantCellY) * cellH - 30.0 * bpxY,
-        scale: 1.0,
-        elapsed: 0,
-        dur,
-      };
-      p._eonBlinkSplat = splat;
-      board.splats.push(splat);
-    }
-    return true;
+  // 0xf2f244 is called on a damage-stage change. Final stage starts
+  // the owned looping blink attachment, other stages stop it. Native
+  // always returns false so the base rig still receives the new phase.
+  isPlantInSpecialRecovery(board,stage,count) {
+    const p=cppGetExplodeONutPlant(this);
+    if(!p||!board)return false;
+    if(count>0&&stage===count){
+      this.m_blinkStep=0;
+      board._playSfx?.("Play_Plant_ExplodeONut_Blink_Reset",p.col);
+      board._getPam?.("popanim","POPANIM_EFFECTS_EXPLODEONUT_BLINK");
+      p._eonBlinkAttachmentStart=Math.fround(board.time??0);
+    }else delete p._eonBlinkAttachmentStart;
+    return false;
   }
 
   // PlantExplodeONut::vfunc_77 @ 0xf2ebd0

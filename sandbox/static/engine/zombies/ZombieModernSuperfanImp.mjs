@@ -125,6 +125,14 @@ export class ZombieModernSuperfanImp extends ZombieImp {
     return 0;
   }
 
+  // Native cannon caller already checked the source-position gate at bc0298.
+  launchNativeCannonArc(...args) {
+    const ok=super.launchThrownImpArc(...args);
+    this.m_useExplosiveLand=true;
+    if(this.m_animRig)this.m_animRig.m_useExplosiveLand=true;
+    return ok;
+  }
+
   // ZombieModernSuperfanImp::vfunc_206 @ 0xbc0298
   launchThrownImpArc(fromPunt = true) {
     // 0xbc0298: checks boardX > (m_triggerColumn << 6) + 232; when true, delegates to Imp base launch (0xb564c8)

@@ -4,6 +4,8 @@
  * RTTI Chain: ZombieIceAgeHunter -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Bound Solstice Entities: iceage_hunter, boss_plasman_mini, lostcity_mime, hunter_template, hunter_template2, hunter_template3, iceage_hunter_template, lostcity_mime_template
  */
+import { nativePlantHeightEnum, nativePlantIsLilyPad, nativeLivePlantAbilityMembers, nativePlantAbilityEligible } from "../plants/NativePlantTargeting.mjs";
+import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
 
 const FLT_MAX_CAST_TIME = 3.4028235e+38;
@@ -127,23 +129,18 @@ export class ZombieIceAgeHunter extends ZombieWithActions {
     let maxTargetCol = -1;
 
     if (!this.hypnotized && Array.isArray(board.plants)) {
-      for (let i = 0; i < board.plants.length; i++) {
-        const p = board.plants[i];
-        if (!p || !(p.hp > 0) || p.row !== this.row) continue;
-        // sub_13396b8 -> sub_1271940: skip pad / background / instant non-combatant plants
-        if (p.isPad || p.isMint || p.invulnerable) continue;
-        if (typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p)) continue;
-        // Plant::vfunc_45 height filter in sub_b8c41c: skip ground (0) and low (1) plants
-        const h = typeof p.getPlantHeight === "function" ? p.getPlantHeight(board) : "normal";
-        if (h === "ground" || h === "low") continue;
-        // sub_1338ae8 -> sub_1274910: skip frost-immune plants and plants already encased in an iceblock
-        if (typeof board._isFrostImmunePlant === "function" && board._isFrostImmunePlant(p.id)) continue;
-        const encased = Array.isArray(board.gridItems) && board.gridItems.some(
-          (g) => g && g.hp > 0 && g.row === p.row && g.col === p.col &&
-            Boolean(typeof board._h4_getGridMeta === "function" && board._h4_getGridMeta(g)?.isFreezeEncase)
-        );
-        if (encased) continue;
-        if (p.col > maxTargetCol) maxTargetCol = p.col;
+      const seen=new Set();
+      for(const p of board.plants){
+        if(!p||!(p.hp>0)||p.row!==this.row||nativePlantIsLilyPad(board,p)||seen.has(p.col))continue;
+        seen.add(p.col);
+        const members=nativeLivePlantAbilityMembers(board,p.col,p.row);
+        if(!members.length||!members.every(q=>nativePlantAbilityEligible(board,q)))continue;
+        // 0xb8c524 / 0xb8c540 reads group max-height, rejects 0/1.
+        if(Math.max(...members.map(q=>nativePlantHeightEnum(board,q)))<2)continue;
+        // 0xb8c54c -> 0x13396b8 -> 0x1271940 queries frozen flags6/20,
+        // not PlantFrostExcludelist (which only gates later thermal mutation).
+        if(members.some(q=>{const t=plantConditionTracker(board,q);return t?.has(6)||t?.has(20);}))continue;
+        if(p.col>maxTargetCol)maxTargetCol=p.col;
       }
     } else if (this.hypnotized && Array.isArray(board.zombies)) {
       for (let i = 0; i < board.zombies.length; i++) {

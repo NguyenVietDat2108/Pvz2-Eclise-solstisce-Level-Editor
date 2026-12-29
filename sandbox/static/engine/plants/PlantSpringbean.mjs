@@ -7,6 +7,8 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
+import { chooseNativeSpringBeanIdle } from "../anim/NativeWeightedRigIdle.mjs";
+import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 
 const SPRINGBEAN_WATER_OFFSETS = Object.freeze([
   [0, -1],
@@ -32,11 +34,6 @@ function cppResolveSpringbeanProps(board, p, pProps) {
     return p.profile.rawProps;
   }
   return {};
-}
-
-function cppSampleSpringbeanIdleClip() {
-  // PlantAnimRig_Springbean (0xeb41ec): weighted idle table {"idle": 10, "idle2": 5} -> 10 / 15 probability
-  return Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
 }
 
 function cppGetClipDur(board, p, clipKey, fallbackSec) {
@@ -233,7 +230,9 @@ function cppTransitionSpringbeanState(self, board, p, props, nextState) {
     // sub_eb21d0 (0xeb21d0): state 16 -> 10 end notification (no Wwise audio media bank entry in Solstice OBB)
     self._phaseRem = 0.0;
     self._idleElapsed = 0.0;
-    self._idleClip = cppSampleSpringbeanIdleClip();
+    self._idleClip = chooseNativeSpringBeanIdle(board,self._lastUsedIdleClip??null);
+    self._lastUsedIdleClip=self._idleClip;
+    if(p)p._ccSkipBlendOnce=true;
     if (p) p.reloadTimer = 0;
   } else if (nextState === 11) {
     // sub_eb21d0: plays "attack" (30f = 1.0s) and "Play_SpringBean_Select"
@@ -384,11 +383,13 @@ export class PlantSpringbean extends PlantFramework {
 
       if (this.m_state === 10) {
         p.reloadTimer = 0;
-        const idleDur = cppGetClipDur(b, p, this._idleClip || "idle", 40.0 / 30.0);
+        const idleDur = nativeRigStopSeconds(b._getPam?.("plant",p.id),this._idleClip||"idle");
         this._idleElapsed += guardIter === 1 ? stepDt : 0.0;
-        if (this._idleElapsed >= idleDur) {
-          this._idleElapsed -= idleDur;
-          this._idleClip = cppSampleSpringbeanIdleClip();
+        if (idleDur!==null && this._idleElapsed+1e-7 >= idleDur) {
+          this._idleElapsed = 0;
+          this._idleClip = chooseNativeSpringBeanIdle(b,this._lastUsedIdleClip??null);
+          this._lastUsedIdleClip=this._idleClip;
+          p._ccSkipBlendOnce=true;
         }
         if (cppHasProximityTarget(this, b, p, props)) {
           cppTransitionSpringbeanState(this, b, p, props, 11);

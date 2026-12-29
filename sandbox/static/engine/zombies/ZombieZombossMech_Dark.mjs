@@ -6,6 +6,7 @@
  * Bound Solstice Entities: zombossmech_dark, zombossmech_dark2, zombossmech_dark_battlez, zombossmech_dark_rift, zombossmech_modern_dark
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import {createNativeZombossRetreatWalk} from "../zombieActions/ZombossWalkActionHandler.mjs";
 import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
 const DARK_MAGNET_STUN_EXCLUDED_STATES = new Set([20, 22, 23, 24, 25, 26]);
@@ -167,64 +168,8 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
     const stage = this.cppResolveDarkStage(props);
     const retreatActionRef = (stage && stage.RetreatAction) || "RTID(ZombossDarkWalk1@ZombieActions)";
 
-    const boardCols = Math.max(2, Math.trunc(Number((board && board.COLS) || 9)));
-    const boardRows = Math.max(2, Math.trunc(Number((board && board.ROWS) || 5)));
-    const lawnX = Number((board && board.LAWN_X) ?? 457.0);
-    const cellW = Number((board && board.CELL_W) ?? 98.304);
-    const minCol = Math.max(0, Math.trunc(Number(props.MinColumn ?? 1)));
-    const maxCol = Math.min(boardCols - 1, Math.trunc(Number(props.MaxColumn ?? 7)));
-    const rowSpan = Math.max(1, Math.trunc(Number((props.GridExtents && props.GridExtents.mY) ?? this.zombossRowSpan ?? 2)));
-    const maxTopRow = Math.max(0, boardRows - rowSpan);
-
-    let targetCol = maxCol;
-    let targetRow = Math.min(3, maxTopRow);
-    if (Number(nextState) === 24) {
-      // sub_114e98c (0x114e98c): ZombossBattleModule death cell coordinates.
-      targetCol = Math.min(maxCol, Math.max(minCol, boardCols - 2));
-      targetRow = Math.min(2, maxTopRow);
-    } else {
-      // sub_addecc (0xaddecc) & sub_b5c9e0 (0xb5c9e0): retreat column clamped to [MinColumn..MaxColumn], row 3.
-      targetCol = Math.max(minCol, maxCol);
-      targetRow = Math.min(3, maxTopRow);
-    }
-
-    const startX = Number(this.x || (lawnX + (maxCol + 0.5) * cellW));
-    const targetX = lawnX + (targetCol + 0.5) * cellW;
-    const zombieRef = this;
-
-    // sub_b049c4 (0xb049c4) & sub_6fb5e0 (0x6fb5e0): create ZombossDarkWalkActionHandler with target {col, row}.
-    const darkWalkHandler = {
-      handlerClass: "ZombossDarkWalkActionHandler",
-      retreatActionRef,
-      targetCol,
-      targetRow,
-      elapsed: 0,
-      duration: 0.45,
-      done: false,
-      cppStart() {
-        this.elapsed = 0;
-        this.done = false;
-      },
-      cppUpdate() {
-        this.elapsed += 1 / 60;
-        const u = Math.min(1.0, this.elapsed / Math.max(0.05, this.duration));
-        zombieRef.x = startX + (targetX - startX) * u;
-        if (u >= 1.0) {
-          zombieRef.x = targetX;
-          zombieRef.row = targetRow;
-          zombieRef.visualRow = targetRow;
-          this.done = true;
-        }
-      },
-      cppEnd() {
-        zombieRef.x = targetX;
-        zombieRef.row = targetRow;
-        zombieRef.visualRow = targetRow;
-      },
-      cppIsDone() {
-        return this.done;
-      },
-    };
+    const darkWalkHandler=createNativeZombossRetreatWalk(board,this,nextState,retreatActionRef);
+    if(!darkWalkHandler)return 0;
 
     const queue = this.m_cppActionQueue || (this.m_cppActionQueue = []);
     queue.push(darkWalkHandler);

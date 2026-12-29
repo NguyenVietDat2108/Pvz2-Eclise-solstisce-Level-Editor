@@ -325,8 +325,9 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemSpeakerProps", "GridItemBreakableTargetProps");
     Reg.defineVirtualMethods("GridItemSpeakerZomboss", "GridItemSpeaker", {
       onSpawned(board) {
+        // Native v61 d9c214 delegates to base initialization state0;
+        // v29 transitions to idle2 only after its one-second rise.
         if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
-        if (typeof this.playSpeakerStateAnimation === "function") this.playSpeakerStateAnimation(2, board);
       },
     });
     Reg.ensureRegisteredClass("GridItemSpeakerZombossProps", "GridItemSpeakerProps");
@@ -1247,28 +1248,6 @@ export function installGridItemRuntime() {
       return item;
     },
 
-    _r4_pickWeightedGridZombie(entries) {
-      if (!Array.isArray(entries) || !entries.length) return "";
-      let totW = 0;
-      const valid = [];
-      for (let i = 0; i < entries.length; i++) {
-        const e = entries[i];
-        if (!e) continue;
-        const zName = String(e.ZombieTypeName || e.TypeName || e.id || "");
-        if (!zName) continue;
-        const w = Math.max(0.01, Number(e.Weight ?? 1));
-        totW += w;
-        valid.push({ id: zName, w });
-      }
-      if (!valid.length) return "";
-      let roll = Math.random() * totW;
-      for (let i = 0; i < valid.length; i++) {
-        roll -= valid[i].w;
-        if (roll <= 0) return valid[i].id;
-      }
-      return valid[valid.length - 1].id;
-    },
-
     _r4_applyGridDestructionSideEffects(g, gm, opts = null) {
       if (!g || g._r4DestructionHandled) return;
       g._r4DestructionHandled = true;
@@ -1504,7 +1483,7 @@ export function installGridItemRuntime() {
     _destroyGridItemAt(giIdx, opts = null) {
       const g = this.gridItems[giIdx];
       if (!g || g._r4Destroying || g._r4RecordedDestroy) return;
-      if (!(opts && opts.deathAnimDone) && this._beginGridDeathAnim(g)) return;
+      if (!(opts && (opts.deathAnimDone||opts.conditionReleased)) && this._beginGridDeathAnim(g)) return;
       g._r4Destroying = true;
       if (typeof g.unregisterFromBoardManager === "function") g.unregisterFromBoardManager(this);
       if (typeof g.onRemovingFromBoard === "function") g.onRemovingFromBoard(this);
@@ -1580,6 +1559,10 @@ export function installGridItemRuntime() {
       this.challengeModule?.notifyGridItemDestroyed?.(g, this);
       const removedIndex = this.gridItems.indexOf(g);
       if (removedIndex >= 0) this.gridItems.splice(removedIndex, 1);
+      // GridItemPlantConditionTarget v63 0xc95a6c clears its captured
+      // Plant condition when death animation/removal actually finishes.
+      if(g._wrappedPlant&&[1,16].includes(g.conditionId))
+        plantConditionTracker(this,g._wrappedPlant)?.clear(g.conditionId);
     },
 
     _recordDestroyedGridItem(gid) {

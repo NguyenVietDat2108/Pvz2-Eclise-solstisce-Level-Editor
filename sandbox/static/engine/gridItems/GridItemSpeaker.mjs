@@ -7,7 +7,9 @@
  * libSnowie OVERRIDES: helper sub_9dbedc -> libSnowie sub_9d540 @ 0x9d540; helper sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268;
  * inherited vfunc_11 @ 0x6bce5c -> libSnowie sub_90d38.
  */
-import { damageSpeakerAdjacentPlants } from "./GridSpeakerRuntime.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
+import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
+import { damageSpeakerAdjacentPlants,startNativeBossSpeakerDrop } from "./GridSpeakerRuntime.mjs";
 import { GridItemBreakableTarget } from "./GridItemBreakableTarget.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
@@ -86,6 +88,15 @@ export class GridItemSpeaker extends GridItemBreakableTarget {
         this.playSpeakerStateAnimation(2, board);
       }
     }
+    if(this.m_speakerState===1){
+      this._speakerDropElapsed=Number(this._speakerDropElapsed??0)+step;
+      const t=this._speakerDropElapsed,pam=this._speakerDropPam,api=globalThis.SolsticeAnimRig;
+      this._nativeHazardPose={clip:"drop",time:t,oneShot:true};
+      if(pam)board?._h5_stepPamPlaySampleEvents?.(this,pam,"drop",t,this.worldX);
+      else if(!this._speakerDropSound&&t>=5/30){this._speakerDropSound=true;board?._playSfx?.("Play_Zomb_Zomboss_Eighties_SpeakerLand",this.col);}
+      if(!this._landedImpactTriggered&&t>=this._speakerDropHitSec)this.onSpeakerLandedImpact("hit_ground",board);
+      if(t>=this._speakerDropStopSec){this._nativeHazardPose=null;this.playSpeakerStateAnimation(2,board);}
+    }
     if (this.m_pendingSpeakerState !== -1 && this.m_speakerState === 2) {
       const next = this.m_pendingSpeakerState;
       this.m_pendingSpeakerState = -1;
@@ -145,18 +156,22 @@ export class GridItemSpeaker extends GridItemBreakableTarget {
     return true;
   }
 
-  // Matches event name "hit_ground" (length 10) and triggers board camera shake (sub_1336b30).
-  // GridItemSpeaker::vfunc_71 @ 0xd9b928
-  onSpeakerLandedImpact(eventName, board) {
-    if (eventName === "hit_ground") {
-      const b = this.m_board || board;
-      this._landedImpactTriggered = true;
-      if (b && typeof b.triggerCameraShake === "function") {
-        b.triggerCameraShake();
-      }
-      return true;
+  // Native 0xd9ac18 explicitly enters v72 state1 and clears flag2.
+  // Actual POPANIM_EFFECTS_80S_SPEAKER drop starts0, sound5,
+  // hit_ground8, STOP21 (all at 30fps). State0 is a distinct setup path.
+  startNativeBossDrop(board){startNativeBossSpeakerDrop(board,this);}
+
+  // v71 @0xd9b928: resolve PlantGroup at this grid cell, then
+  // 0x1336b30(group,0x1000000000,0) iterates all members with height>=0,
+  // directly calls Plant::Die 0x1273244. NOT camera shake or DamageInfo.
+  onSpeakerLandedImpact(eventName,board){
+    if(eventName!=="hit_ground"||this._landedImpactTriggered)return false;
+    const b=this.m_board||board;
+    this._landedImpactTriggered=true;
+    for(const p of [...(b?.plants??[])]){
+      if(p&&p.hp>0&&p.col===this.col&&p.row===this.row&&!isGridBackedPlant(p))removePlantDirect(b,p,{flags:2**36});
     }
-    return false;
+    return true;
   }
 
   // State machine switch (0..4): 0 -> "idle" (loop), 1 -> "drop", 2 -> "idle", 3 -> "idle2", 4 -> "blast" (sub_d9b5bc).

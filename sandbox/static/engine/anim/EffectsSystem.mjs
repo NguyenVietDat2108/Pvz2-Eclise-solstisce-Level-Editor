@@ -25,6 +25,16 @@ export function stepBlueberryClouds(sim, dt) {
       }
       continue;
     }
+    // BlueberryZapCloud v53 f0c81c gates CloudBase update until
+    // the cloud's starting animation callback enables it.
+    if (bc.phase === "start") {
+      if (bc.phaseElapsed >= 27.0 / 30.0) {
+        bc.phase = "idle";
+        bc.phaseElapsed = 0;
+        bc.zapTimer = 0;
+      }
+      continue;
+    }
     let tgt = bc.target;
     const tgtAlive = Boolean(
       tgt &&
@@ -41,7 +51,7 @@ export function stepBlueberryClouds(sim, dt) {
       // and each choice spends one of the remaining LightningTargets (the cloud dies when none is left)
       if (bc.targetsRem > 0 && typeof sim._pickWeightedBlueberryTarget === "function") {
         bc.targetsRem--;
-        tgt = sim._pickWeightedBlueberryTarget(bc.ownerPlant, null, null);
+        tgt = sim._pickWeightedBlueberryTarget(bc.ownerPlant, null, null,null,bc);
         bc.target = tgt;
       } else {
         tgt = null;
@@ -51,15 +61,6 @@ export function stepBlueberryClouds(sim, dt) {
         bc.phaseElapsed = 0;
         continue;
       }
-    }
-    // Hold storm cloud stationary at spawn offset for full 27-frame (0.90s) 'start' cloud formation
-    if (bc.phase === "start") {
-      if (bc.phaseElapsed >= 27.0 / 30.0) {
-        bc.phase = "idle";
-        bc.phaseElapsed = 0;
-        bc.zapTimer = 0;
-      }
-      continue;
     }
     const visRowTgt = typeof tgt.visualRow === "number" ? tgt.visualRow : Number(tgt.row || 0);
     const bpxYCloud = CELL_H / 76.0;
@@ -73,7 +74,7 @@ export function stepBlueberryClouds(sim, dt) {
     const dxBu = (tgt.x - bc.x) / bpxXCloud;
     const dyBu = (tgtY - bc.y) / bpxYCloud;
     const distBu = Math.hypot(dxBu, dyBu);
-    const cloudSpdBu = Number.isFinite(Number(bc.speedBu)) && bc.speedBu > 0
+    const cloudSpdBu = Number.isFinite(Number(bc.speedBu))
       ? Number(bc.speedBu)
       : (Number(bc.speedPx || 770) / bpxXCloud);
     // CloudBase::vfunc_53 (0xa48308): travels at full OBB PlantFoodCloudSpeed / NormalCloudSpeed (500 BU/s) in 600p Board Space

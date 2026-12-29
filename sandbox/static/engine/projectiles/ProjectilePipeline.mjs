@@ -1,3 +1,6 @@
+import {HollyKnightLeaf,nativeHollyKnockback} from "./HollyKnightLeaf.mjs";
+import {isNativeLinearSnowPea,applyNativeSnowPeaLine,sampleNativeProjectileDamageConditions} from "./NativeSnowPeaImpact.mjs";
+import { applyNativePrimalImpact } from "./PrimalPeashooterProjectile.mjs";
 import {nativeProjectileAxisStep} from "./NativeProjectileInit.mjs";
 /**
  * ProjectilePipeline.mjs
@@ -25,8 +28,9 @@ import { ShockWaveProjectile } from "./ShockWaveProjectile.mjs";
 import { RomanBallistaProjectile } from "./RomanBallistaProjectile.mjs";
 import { SpeakerProjectile } from "./SpeakerProjectile.mjs";
 import { BoulderProjectile } from "./BoulderProjectile.mjs";
+import { nativePlantMatchesCollisionMask, nativePlantProjectileEligible } from "../plants/NativePlantTargeting.mjs";
 import { PlantGroup, snowiePlantGroupMembers, applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
-import { DamageInfo,parseDamageFlags } from "../core/CombatTypes.mjs";
+import { DamageInfo,parseDamageFlags,removeDamageFlags } from "../core/CombatTypes.mjs";
 import { frostUnitsFromDamageFlags } from "../plants/PlantFrostNative.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { AkeeProjectile } from "./AkeeProjectile.mjs";
@@ -324,6 +328,12 @@ export function hydrateProjectileRuntime(sim, pr, caches) {
   }
 }
 
+// AppleMortar v41 f2fb90 and v49 f2fcc8 use the copied action
+// stun duration at projectile+174; ZombieZombossMech RTTI is excluded.
+function nativeAppleMortarStun(sim,pr,z){
+  if(pr.projClassName!=="AppleMortarProjectile"||!z||z.isZombossMech||z.classChain?.includes("ZombieZombossMech"))return;
+  const dur=Number(pr.nativeAppleStunDuration??pr.stunDur??0);if(dur>0)sim._applyZombieCondition(z,sim._h2_condName?.(2)||"stun",dur,projectileDamageSource(sim,pr));
+}
 export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, allowExtraBurst = false) {
   const { CELL_W, LAWN_X, ROWS } = syncSharedViewport();
   if (!pr) return;
@@ -347,12 +357,15 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
   const circleX = sim._screenToBoardX(pr.x);
   const cutoffR = Math.max(0, Number(pr.splashCutoff || 0));
   const hasCutoff = cutoffR > 0;
-  const splashFlags = (baseFlags || []).filter((f) => {
+  const splashFlags = typeof baseFlags==="number"?removeDamageFlags(baseFlags,["lobbed","shooter"]):(baseFlags || []).filter((f) => {
     const low = String(f || "").toLowerCase();
     return low !== "lobbed" && low !== "shooter";
   });
   const mask = parseCollisionMask(sim, pr.collisionFlags, Boolean(pr._hasExplicitCFlags));
-  const splashOpts = { ...projectileDamageSource(sim, pr), damageFlags: splashFlags, condSpecs: pr.condSpecs, isSplash: true };
+  // Native v42 builds one DamageInfo at ca001c before the target
+  // query; every secondary receives the identical sampled duration vector.
+  const splashCondSpecs=splashDmg>0?sampleNativeProjectileDamageConditions(sim,pr):pr.condSpecs;
+  const splashOpts = { ...projectileDamageSource(sim, pr), damageFlags: splashFlags, condSpecs: splashCondSpecs, isSplash: true };
 
   for (const oz of sim.zombies) {
     if (!oz || oz === primaryZombie || oz._thymeWarp || (!pr.akeeBounce && pr.hitSet && pr.hitSet.has(oz)) || oz.hypnotized || oz.mowedDown || oz.isUnderDancerPiano || oz.hp <= 0) {
@@ -383,7 +396,10 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
       } else {
         // The native splash payload strips lobbed, but does not fabricate bit 2.
         // In particular RomanShield's v114 depends on the original flag mask.
-        sim._damageZombie(oz, sDmg, hasCI(splashFlags, "bypass_shield") || hasCI(splashFlags, "bypass_armor"), pr.conds, pr.fire, sDmg <= 0 ? { ...splashOpts, noFlash: true } : splashOpts);
+        sim._damageZombie(oz, sDmg, Boolean(Math.floor(parseDamageFlags(splashFlags)/4)%2)||Boolean(Math.floor(parseDamageFlags(splashFlags)/8)%2), pr.conds, pr.fire, sDmg <= 0 ? { ...splashOpts, noFlash: true } : splashOpts);
+        if(pr.projClassName==="AppleMortarProjectile")nativeAppleMortarStun(sim,pr,oz);
+        if(pr.projClassName==="HollyKnightLeaf")nativeHollyKnockback(sim,pr,oz);
+        if(pr.projClassName==="PrimalPeashooterProjectile")applyNativePrimalImpact(pr,sim,oz);
         if(pr.projClassName==="BowlingBulbProjectile"||pr.projObjClass==="BowlingBulbProjectileProps")
           BowlingBulbProjectile.prototype.onProjectileDestroyed.call(pr,oz,sim);
         if (oz.hp <= 0) {
@@ -1116,6 +1132,14 @@ export function stepProjectiles(sim, dt, caches) {
         if (typeof pr.updateObject === "function") pr.updateObject(sim, dt, pFields);
       }
 
+      // Caulipower v40 f499a8 computes direction before calling base
+      // c9f010; the ordinary swept collision, not a proximity teleport,
+      // owns impact. Existing compatibility fallback remains elsewhere.
+      if(pr.projClassName==="CaulipowerProjectile"){
+        if(typeof pr.updateAngularRotation!=="function")globalThis.PvZ2Apk?.RtClassRegistry?.promoteEntity(pr,"Projectile",sim);
+        pr.updateAngularRotation?.(sim,dt);
+        if(pr._expired){sim.projectiles.splice(i,1);continue;}
+      }
       const vScaleX = typeof pr.velScaleX === "number" ? pr.velScaleX : (pr.velScale ?? 1.0);
       const vScaleY = typeof pr.velScaleY === "number" ? pr.velScaleY : (pr.velScale ?? 1.0);
       const ax = pr.ax || 0;
@@ -1245,7 +1269,7 @@ export function stepProjectiles(sim, dt, caches) {
           }
         }
       }
-      if (pr.hypno && (pr._caulipowerTarget || pr.projClassName === "CaulipowerProjectile")) {
+      if (pr.hypno && pr._caulipowerTarget && pr.projClassName !== "CaulipowerProjectile") {
         // CaulipowerProjectile::vfunc_40 (0xf499a8) & CaulipowerProjectile::vfunc_41 (0xf49df0)
         if (typeof pr.updateAngularRotation !== "function" && typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {
           pr.projClassName = "CaulipowerProjectile";
@@ -1643,6 +1667,17 @@ export function stepProjectiles(sim, dt, caches) {
     const groundContact = groundRect
       ? nativeProjectileGroundContact(Number(pr.zHeight || 0) / bpxY, Number(pr.vz || 0) / bpxY, groundRect)
       : (prevZHeight > 0 && (pr.zHeight || 0) <= 0);
+    if(pr.projClassName==="HollyKnightLeaf"&&cMask.allowGroundImpact){
+      const touch=pr.lob?(pr._true3DLob&&groundRect?nativeProjectileGroundContact(pr.boardZ,pr.vzBoard,groundRect):lobU>=1):groundContact;
+      if(touch){
+        const point=nativeProjectilePosition(sim,pr);
+        const col=Math.floor((point.x-200)/64),row=Math.floor((point.groundY-160)/76);
+        HollyKnightLeaf.prototype.onFlightComplete.call(pr,sim,col,row);
+        execSnowieProjectileActions(sim,pr,"Collision",null,"ground");
+        sim.projectiles.splice(i,1);
+      }else if(nativeProjectileCull(nativePrev,nativeProjectilePosition(sim,pr),groundRect))sim.projectiles.splice(i,1);
+      continue;
+    }
     // The actual ButtercupDefault/PF sheets have only the ground collision flag.
     // v36 does its own stored-cell/weak-target callback, never a generic splash.
     if((pr.projClassName==='ButtercupProjectile'||pr.projObjClass==='ButtercupProjectileProps')&&cMask.allowGroundImpact&&
@@ -1714,7 +1749,7 @@ export function stepProjectiles(sim, dt, caches) {
             const key=p.col+":"+p.row;if(cells.has(key))continue;cells.add(key);
             const group=PlantGroup.atCell(sim,p.col,p.row);
             const members=group?.livePlants()||[];
-            if(!members.length||!group.canBeHitByProjectile(pr))continue;
+            if(!members.length||!group.canBeHitByProjectile(pr,cMask))continue;
             const lastMember=members[members.length-1];
             candidates.push({entity:group,rect:sim._getPlantCollisionRectBoard(lastMember),row:p.row,height:lastMember.gridHeight??1});
           }
@@ -1753,7 +1788,7 @@ export function stepProjectiles(sim, dt, caches) {
             if(!p||p.hp<=0)continue;
             const key=p.col+":"+p.row;if(seen.has(key))continue;seen.add(key);
             const group=PlantGroup.atCell(sim,p.col,p.row),members=group?.plantsSortedByLayer()||[];
-            if(!members.length||!group.canBeHitByProjectile(pr))continue;
+            if(!members.length||!group.canBeHitByProjectile(pr,cMask))continue;
             const lastPlant=members[members.length-1];
             candidates.push({entity:group,rect:sim._getPlantCollisionRectBoard(lastPlant),row:p.row,height:lastPlant.gridHeight??1});
           }
@@ -1775,12 +1810,7 @@ export function stepProjectiles(sim, dt, caches) {
           const dp = sim.plants[pi];
           if (!dp || dp.row !== prRow || dp.instantFuse > 0 || dp.isPad || pr.hitSet.has(dp)) continue;
           if (shouldSnowieIgnoreEntity(pr, "Plant", dp.id)) continue;
-          const dpm = getPlantMeta(sim, dp);
-          const dFw = (dpm && dpm.frameworkChain) || dp.frameworkChain || [];
-          const isLowP = hasExact(dFw, "PlantSpikeweed") || hasExact(dFw, "PlantIceweed");
-          const isTallP = Boolean(dp.blocksFlying || hasExact(dFw, "PlantTallnut"));
-          if (cMask.onlyTallPlants && !isTallP) continue;
-          if (isLowP && !cMask.allowLowPlants && !hasCI(pr.collisionFlags || [], "plants")) continue;
+          if(!nativePlantMatchesCollisionMask(sim,dp,cMask)||!nativePlantProjectileEligible(sim,dp))continue;
           const dpx = dp.worldX != null ? dp.worldX : (LAWN_X + (dp.col + 0.5) * CELL_W);
           if (Math.abs(dpx - pr.x) < 34) {
             pr.hitSet.add(dp);
@@ -1853,9 +1883,8 @@ export function stepProjectiles(sim, dt, caches) {
             if(!p||p.hp<=0)continue;
             const key=p.col+":"+p.row;if(cells.has(key))continue;cells.add(key);
             const group=PlantGroup.atCell(sim,p.col,p.row),members=group?.plantsSortedByLayer()||[];
-            if(!members.length||!group.canBeHitByProjectile(pr))continue;
-            const matches=members.some(m=>{const fw=m.frameworkChain||[],low=m.isPad||fw.includes("PlantSpikeweed")||fw.includes("PlantIceweed"),tall=m.blocksFlying||fw.includes("PlantTallnut");return low?cMask.allowLowPlants:tall?cMask.allowTallPlants:cMask.allowNormalPlants;});
-            if(!matches)continue;
+            if(!members.length||!group.canBeHitByProjectile(pr,cMask))continue;
+
             const lastPlant=members[members.length-1];
             candidates.push({entity:group,rect:sim._getPlantCollisionRectBoard(lastPlant),row:p.row,height:lastPlant.gridHeight??1});
           }
@@ -1898,7 +1927,7 @@ export function stepProjectiles(sim, dt, caches) {
               if(!p||p.hp<=0)continue;
               const key=p.col+":"+p.row;if(seen.has(key))continue;seen.add(key);
               const group=PlantGroup.atCell(sim,p.col,p.row),members=group?.plantsSortedByLayer()||[];
-              if(!members.length||!group.canBeHitByProjectile(pr))continue;
+              if(!members.length||!group.canBeHitByProjectile(pr,cMask))continue;
               const lastPlant=members[members.length-1];
               candidates.push({entity:group.outermostPlant(),rect:sim._getPlantCollisionRectBoard(lastPlant),row:p.row,height:lastPlant.gridHeight??1});
             }
@@ -2037,16 +2066,10 @@ export function stepProjectiles(sim, dt, caches) {
             }
           }
           const hitP = sim.plants.find((p) => {
-            if (!p || p.row !== prRow || p.instantFuse > 0 || p.isPad || p.invulnerable || p.hiding || p.downed || pr.hitSet.has(p)) return false;
+            if (!p || p.row !== prRow || p.isPad || pr.hitSet.has(p)) return false;
             if (shouldSnowieIgnoreEntity(pr, "Plant", p.id)) return false;
-            // a frozen-solid plant sits inside its ice block: hunter snowballs fly on to the next plant (user-confirmed 2026-12-18)
-            if (frostUnitsFromDamageFlags(parseDamageFlags(eFlags))>0 && sim._isPlantFrozenSolid(p)) return false;
-            const pmHit = getPlantMeta(sim, p);
-            const fwHit = (pmHit && pmHit.frameworkChain) || p.frameworkChain || [];
-            const isLowP = hasExact(fwHit, "PlantSpikeweed") || hasExact(fwHit, "PlantIceweed");
-            const isTallP = Boolean(p.blocksFlying || hasExact(fwHit, "PlantTallnut"));
-            if (cMask.onlyTallPlants && !isTallP) return false;
-            if (isLowP && !cMask.allowLowPlants && !hasCI(pr.collisionFlags || [], "plants")) return false;
+            const group=PlantGroup.atCell(sim,p.col,p.row);
+            if(!group?.canBeHitByProjectile(pr,cMask))return false;
             const pRect = sim._getPlantCollisionRectBoard(p);
             if (pRect.mWidth <= 0 || pRect.mHeight <= 0) return false;
             const cr = pr.collisionRect || { mX: -15, mY: -10, mWidth: 30, mHeight: 20 };
@@ -2075,11 +2098,13 @@ export function stepProjectiles(sim, dt, caches) {
                   }
                 }
               } else if (frostUnitsFromDamageFlags(parseDamageFlags(eFlags))) {
+                sampleNativeProjectileDamageConditions(sim,pr);
                 const group=PlantGroup.atCell(sim,hitP.col,hitP.row);
                 const info={amount:pr.dmg??0,flags:eFlags,attacker:pr.instigator??pr.ownerZombie??null};
                 if(group)group.takeDamage(info);
                 else applyPlantDamageInfo(sim,hitP,info);
               } else if (hasExact(sim.plants, hitP)) {
+                sampleNativeProjectileDamageConditions(sim,pr);
                 applyPlantDamageInfo(sim,groupMembers?.[0]||hitP,{amount:pr.dmg??40, flags:pr.damageFlags||[],attacker:pr.instigator??pr.ownerZombie??null});
               }
               // Native Snowie b1390 calls base projectile v35 before actions.
@@ -2324,6 +2349,12 @@ export function stepProjectiles(sim, dt, caches) {
             g._heartStacks = clamp(prevGSt + stAddG, 0, maxStG);
             pr._tempImpactClip = prevGSt <= 0 ? "animation_sm" : (prevGSt < maxStG ? "animation_med" : "animation_lrg");
           }
+          if(pr.projClassName==="PrimalPeashooterProjectile"||pr.projObjClass==="PrimalPeashooterProjectileProps")
+            applyNativePrimalImpact(pr,sim,g,{pFields});
+          if(isNativeLinearSnowPea(pr))applyNativeSnowPeaLine(sim,pr,g,nativeProjectilePosition(sim,pr),pFields);
+          // Base v50 samples the ZombieConditions vector even though
+          // GridItem consumes the distinct DamageInfo+48 vector.
+          sampleNativeProjectileDamageConditions(sim,pr);
           if (hidden) damageOffLawnGridEntry(sim,hidden,gDmg);
           else damageGridItem(sim,g,gDmg,{source:projectileDamageSource(sim,pr).attacker??pr.ownerZombie,damageFlags:pr.damageFlags});
           execSnowieProjectileActions(sim,pr,"Collision",g,"griditem");
@@ -2699,7 +2730,12 @@ export function stepProjectiles(sim, dt, caches) {
             if (typeof pr.onGroundOrTargetImpact === "function") pr.onGroundOrTargetImpact(z, sim);
           }
 
-          const prDmgOpts = { ...projectileDamageSource(sim, pr), damageFlags: baseFlags, condSpecs: pr.condSpecs };
+          const isPrimalPeaProj=pr.projClassName==="PrimalPeashooterProjectile"||pr.projObjClass==="PrimalPeashooterProjectileProps";
+          if(isPrimalPeaProj)applyNativePrimalImpact(pr,sim,z,{pFields});
+          const linearSnowPea=isNativeLinearSnowPea(pr);
+          if(linearSnowPea)applyNativeSnowPeaLine(sim,pr,z,nativeProjectilePosition(sim,pr),pFields);
+          const prDmgOpts = { ...projectileDamageSource(sim, pr), damageFlags: baseFlags, condSpecs:pr.condSpecs };
+          if(!blockedByShovel&&pr.projClassName==="AppleMortarProjectile")nativeAppleMortarStun(sim,pr,z);
           if (!blockedByShovel) {
             if (pr.citronPfOrb || pr.projObjClass === "GiantPlasmaProjectileProps" || pr.projClassName === "GiantPlasmaProjectile") {
               if (!pr.projClassName) pr.projClassName = "GiantPlasmaProjectile";
@@ -2768,6 +2804,7 @@ export function stepProjectiles(sim, dt, caches) {
                 : computeGumnutBarrierHp(sim, pr.ownerPlant, z, ownerPropsGum, null);
               sim._applyZombieCondition(z, "gummed", computedGum);
             } else if (effectiveDmg > 0 || (pr.condSpecs && pr.condSpecs.length > 0) || (pr.conds && pr.conds.length > 0)) {
+              prDmgOpts.condSpecs=sampleNativeProjectileDamageConditions(sim,pr);
               sim._damageZombie(z, effectiveDmg, hasCI(baseFlags, "bypass_shield") || hasCI(baseFlags, "bypass_armor"), pr.conds, pr.fire, prDmgOpts);
               if (pr.projClassName === "StunionGasProjectile") {
                 sim._applyZombieCondition(z, pr.overrideStunCond || "stun", pr.stunDur || 20.0, { ...projectileDamageSource(sim, pr), stunGasFx: true });
@@ -2917,28 +2954,10 @@ export function stepProjectiles(sim, dt, caches) {
             }
           }
 
-          const isPrimalPeaProj = Boolean(
-            pr.projClassName === "PrimalPeashooterProjectile" ||
-            pr.projObjClass === "PrimalPeashooterProjectileProps"
-          );
           if (z.isStatueObstacle && typeof z.applyDamage === "function") {
             z.applyDamage(sim, Number(pr.dmg || 0));
           }
-          let handledByPrimalProjCore = false;
-          if (isPrimalPeaProj) {
-            // PrimalPeashooterProjectile::vfunc_41 (0xe1c5dc -> sub_e1c608 @ 0xe1c608) & vfunc_49 (0xe1c6f8)
-            if (typeof pr.onGroundOrTargetImpact !== "function" && typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) {
-              pr.projClassName = "PrimalPeashooterProjectile";
-              globalThis.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", sim);
-            }
-            if (typeof pr.onGroundOrTargetImpact === "function") {
-              pr.onGroundOrTargetImpact(sim, z, { hitImpactX, hitImpactY, pFields, blockedByShovel });
-              if (!pr.pierce && typeof pr.onProjectileDestroyed === "function") {
-                pr.onProjectileDestroyed(sim, null);
-              }
-              handledByPrimalProjCore = true;
-            }
-          }
+          const handledByPrimalProjCore = isPrimalPeaProj;
           const kbChance = Number(pr.knockbackChance !== undefined ? pr.knockbackChance : (pFields.KnockbackChance || 0));
           const shouldKb = !nativeTumble && !handledByPrimalProjCore && Boolean(pr.knockback || (kbChance > 0 && Math.random() < kbChance));
           const statueBlocksToss = z.isStatueObstacle && (typeof z.canBePlantTossed === "function" ? !z.canBePlantTossed() : true);
@@ -2954,7 +2973,7 @@ export function stepProjectiles(sim, dt, caches) {
           );
           const didPrimalKb = Boolean(isPrimalPeaProj && shouldKb && canTargetKb);
 
-          if (!nativeTumble && !handledByPrimalProjCore && !blockedByShovel && pr.stunDur && pr.stunDur > 0 && !didPrimalKb) {
+          if (pr.projClassName!=="AppleMortarProjectile" && !nativeTumble && !handledByPrimalProjCore && !blockedByShovel && pr.stunDur && pr.stunDur > 0 && !didPrimalKb) {
             const stunOpts = isPrimalPeaProj
               ? { noStunFx: true }
               : (pr.projClassName === "StunionGasProjectile" ? { stunGasFx: true } : null);

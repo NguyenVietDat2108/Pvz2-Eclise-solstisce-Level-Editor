@@ -4,7 +4,7 @@
 // Bound Solstice Entities: roman_imp
 import { ZombieImp } from "./ZombieImp.mjs";
 
-const PLANT_CONDITION_NET_SUSPEND = 15; // condition id 15 passed to sub_13399f8 (0x13399f8) in slot 226 (0xbe04b0)
+import { applyNativeRomanNet } from "../boardEntities/PlantGroup.mjs";
 
 // sub_be03ac @ 0xbe03ac: toggles PopAnim layer visibility for "impnet_ball" and "impnet_rope"
 function setRomanNetLayersVisible(zombie, visible) {
@@ -103,20 +103,8 @@ export class ZombieRomanImp extends ZombieImp {
     const netSec = Math.max(0, Number(props.NetSuspendSeconds ?? 10.0));
     if (!(netSec > 0)) return this;
 
-    const cellPlants = b.plants.filter(
-      (p) => p && p.hp > 0 && p.col === impCol && p.row === this.row && !p.isPad && !p.invulnerable && !p.isMint
-    );
-    if (cellPlants.length > 0) {
-      if (typeof b._getPam === "function") {
-        b._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
-      }
-      for (let i = 0; i < cellPlants.length; i++) {
-        const p = cellPlants[i];
-        p.stunTimer = Math.max(Number(p.stunTimer) || 0, netSec);
-        p._romanNetRem = Math.max(Number(p._romanNetRem) || 0, netSec);
-        p._romanNetElapsed = 0;
-        p._lastPlantConditionId = PLANT_CONDITION_NET_SUSPEND;
-      }
+    if(applyNativeRomanNet(b,impCol,this.row,netSec)){
+      b._getPam?.("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
     }
     return this;
   }

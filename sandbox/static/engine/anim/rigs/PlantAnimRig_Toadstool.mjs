@@ -9,6 +9,7 @@
  * them before the compiled slot table.
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
+import {nativeIdleClipFromCallback} from "../NativeWeightedRigIdle.mjs";
 
 export class PlantAnimRig_Toadstool extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
@@ -22,9 +23,9 @@ export class PlantAnimRig_Toadstool extends PlantAnimRig {
   static clipGetterSlots = Object.freeze([]);
 
   // PlantAnimRig_Toadstool::vfunc_33 @ 0xefe9d0
-  playPlantDamageOrStageIdleAnim() {
+  playPlantDamageOrStageIdleAnim(stateCtx) {
     // Weighted idle choice (65% "idle", 35% "idle2") via sub_5c8888 / sub_5c8bd0, played via sub_9dbce4 (libSnowie sub_9d714 @ 0x9d714)
-    const clip = (Math.random() * 100 < 65) ? "idle" : "idle2";
+    const clip = nativeIdleClipFromCallback(this,stateCtx,{weights:[["idle",65],["idle2",35]]});
     if (typeof this.playClip === "function") {
       const idx = this.playClip(clip, 0);
       this.i32_428 = idx;

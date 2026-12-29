@@ -4,16 +4,12 @@
  * RTTI Inheritance: ZombossEightiesSwapJamActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23eed68 (19 virtual slots)
  */
+import { gridItemOccupiesCell } from "../gridItems/GridItemSystem.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
+import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { ZombossEightiesSwapJamActionDefinition } from "./ZombossEightiesSwapJamActionDefinition.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
-
-function dispatchActionEventSubSystem(board, eventName, payload) {
-  // libSnowie sub_9d540 @ 0x9d540 (inline hook): forwards action events through ActionEventSubSystem
-  if (board && typeof board._dispatchActionEvent === "function") {
-    board._dispatchActionEvent(eventName, payload);
-  }
-}
 
 export class ZombossEightiesSwapJamActionHandler extends ZombieActionHandler {
   static binaryMetadata = Object.freeze({
@@ -25,41 +21,31 @@ export class ZombossEightiesSwapJamActionHandler extends ZombieActionHandler {
     referencedClipsAndEvents: ["speaker_zomboss"],
   });
 
-  constructor(actionSpec) {
-    super(actionSpec, "ZombossEightiesSwapJamActionHandler");
-    this.m_speakerClip = "speaker_zomboss";
-    this.m_done = false;
-  }
+  constructor(actionSpec){super(actionSpec,"ZombossEightiesSwapJamActionHandler");this.m_definition=actionSpec;}
 
-  // ZombossEightiesSwapJamActionHandler::vfunc_16 @ 0xb40a74
-  startAction(board, zombie) {
-    // libSnowie sub_9d540 @ 0x9d540 (inline hook): ActionEventSubSystem dispatch on jam swap
-    const z = zombie || this.m_zombie || null;
-    this.m_done = false;
-    // ZombossEightiesSwapJamActionHandler::vfunc_16 (0xb40a74): iterates columns (index 0..5, x23=6) checking speaker_zomboss
-    if (board && typeof board._r4_findMusicalJamModuleData === "function" && typeof board._r4_applyMusicalJam === "function") {
-      const jamOd = board._r4_findMusicalJamModuleData();
-      const jamKeys = Object.keys((jamOd && jamOd.JamsToMusicSwitches) || {});
-      if (jamKeys.length > 0) {
-        const nextJam = jamKeys[Math.floor(Math.random() * jamKeys.length)];
-        board._r4_applyMusicalJam(nextJam);
-      }
+  // b40a74 calls b3aa34: stage-index modulo authored StageJamOrder,
+  // then modulo ZombossAnimOrder. No RNG. Repair five fixed col6 cells:
+  // b40bfc accepts *base* GridItemSpeaker (including Zomboss subclass);
+  // only missing speaker cells get PlantGroup Die(flag1)+checked spawn.
+  startAction(board,zombie){
+    const z=zombie??this.cppZombie(),b=board?.zombies?board:z?.m_board;
+    if(!z||!b){this.cppFinish();return false;}
+    this.m_zombie=z;
+    const idx=Math.max(0,Number(z.i32_488??z.zombossStageIdx??0)|0);
+    z.cppApplyStageJamAndIdleAnim?.(b,idx);
+    for(let row=0;row<5;row++){
+      const col=6;
+      const has=b.gridItems.some(g=>g&&!g.isDead&&!g._dying&&gridItemOccupiesCell(b,g,col,row)&&
+        (g.gridClass==="GridItemSpeaker"||g.classChain?.includes("GridItemSpeaker")||g.gridClass==="GridItemSpeakerZomboss"));
+      if(has)continue;
+      for(const p of [...b.plants])if(p&&p.hp>0&&p.row===row&&p.col===col&&!isGridBackedPlant(p))
+        removePlantDirect(b,p,{flags:1});
+      b.spawnGridItemChecked?.("speaker_zomboss",col,row);
     }
-    this.m_speakerClip = "speaker_zomboss";
-    if (z) {
-      z._eightiesSpeakerClip = "speaker_zomboss";
-    }
-    dispatchActionEventSubSystem(board, "speaker_zomboss", { zombie: z, handler: this });
-    return true;
+    this.cppFinish();return true;
   }
+  updateAction(){} // b40cf4 RET
 
-  // ZombossEightiesSwapJamActionHandler::vfunc_17 @ 0xb40cf4
-  updateAction() {
-    // 0xb40cf4 is a 1-instruction immediate return (4 bytes); completes immediately
-    this.m_done = true;
-    this.cppFinish();
-    return true;
-  }
 }
 
 if (typeof globalThis !== "undefined") {

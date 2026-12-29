@@ -357,6 +357,8 @@ export class ZombieRomanBallista extends Zombie {
     return false;
   }
 
+  getPlantTargetSearchRect() { return this.getSiegeWeaponHitOffset(this.m_board); }
+
   // ZombieRomanBallista::vfunc_119 @ 0xbe7298
   getSiegeWeaponHitOffset(board = null) {
     const props = this.cppGetBallistaProps(board);

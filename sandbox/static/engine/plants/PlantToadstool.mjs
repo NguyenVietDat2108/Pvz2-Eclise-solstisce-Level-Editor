@@ -1,3 +1,4 @@
+import { plantConditionTracker } from "./PlantConditionTracker.mjs";
 /**
  * PlantToadstool.mjs
  * Pure ES6 implementation of libPVZ2.so PlantToadstool.
@@ -632,7 +633,7 @@ export class PlantToadstool extends PlantFramework {
     const p = cppResolvePlantEntity(this);
     const incap = Boolean(
       p &&
-      (p.sheepedBy || (p._boomboxStunTimer || 0) > 0 || (p.frostStage || 0) >= 3)
+      (p.sheepedBy || plantConditionTracker(_board,p)?.has(10) || (p.frostStage || 0) >= 3)
     );
     if (incap) {
       if (this.m_lockedTarget && this.m_lockedTarget.kind === "zombie" && this.m_lockedTarget.entity) {

@@ -6,6 +6,7 @@
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { PlantGroup,isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
+import { nativeCellAbilityEligible, pickNativeRangedPlantTarget } from "../plants/NativePlantTargeting.mjs";
 import { hasNativePlantCondition } from "../plants/PlantConditionTracker.mjs";
 
 export function nativeWizardOnLawn(board,z) {
@@ -27,16 +28,7 @@ export function nativeWizardGroupMembers(board,p) {
 // relocation/removal/cache invulnerability, framework v61 and v63).
 // PlantOlivePit is the native v63 constant false override.
 export function canNativeWizardTargetGroup(board,p) {
- const members=nativeWizardGroupMembers(board,p);
- return members.length>0&&members.every(q=>{
-   if(q.hp<=0||q.removed||q.isDead||q.isInPlantFoodState||q.pfActive||Number(q.pfTimer||0)>0||
-     q._relocation||q.relocating||q.invulnerable||q._invulnerable||q.sheepedBy||
-     q.frameworkChain?.includes("PlantOlivePit")||q.plantFramework==="PlantOlivePit")return false;
-   const fw=q.m_framework||q.framework;
-   if(fw?.isPlantUntargetableLow?.())return false;
-   if(typeof fw?.canBeDamagedByZombies==="function"&&!fw.canBeDamagedByZombies(board))return false;
-   return true;
- });
+ return !!p&&nativeCellAbilityEligible(board,p.col,p.row);
 }
 // 0x13399f8 calls each member's framework v104. The sole nonconstant
 // override is EscapeRoot 0xf23cc8, NOT Plant::PF: returns !condition13.
@@ -46,28 +38,7 @@ export function canNativeWizardTransformGroup(board,p) {
    !hasNativePlantCondition(board,q,13));
 }
 export function pickNativeWizardTarget(board,z,exclude=[],offset=null) {
- const pt=zombieGroundPoint(board,z),zCol=Math.floor((pt.x-200)/64),zRow=Math.floor((pt.y-160)/76);
- const cells=new Map();
- for(const p of board.plants)if(p&&p.hp>0&&!p.removed&&!isLilyPadPlant(board,p)) {
-   const key=p.col+":"+p.row;
-   if(!cells.has(key))cells.set(key,nativeWizardGroupMembers(board,p)[0]);
- }
- const candidates=[...cells.values()].filter(p=>p&&canNativeWizardTargetGroup(board,p));
- const attack=board._getZombieAttackRectBoard?.(z);
- const overlaps=p=>attack&&nativeWizardGroupMembers(board,p).some(q=>
-   board._rectsOverlapStrictBoard?.(attack,board._getPlantCollisionRectBoard?.(q)));
- const contact=z.cppEatTarget?.();
- if(contact&&board.plants.includes(contact)) {
-   const current=candidates.find(p=>p.col===contact.col&&p.row===contact.row);
-   if(current)return current;
- }
- const inReach=candidates.filter(p=>p.row===zRow&&overlaps(p)).sort((a,b)=>b.col-a.col);
- if(inReach.length)return inReach[0];
- const used=new Set(exclude.filter(Boolean).map(p=>p._sheepCast?.cell??p.row));
- const valid=candidates.filter(p=>(!offset||(p.col>=zCol+offset.mX&&p.col<zCol+offset.mX+offset.mWidth&&p.row>=zRow+offset.mY&&p.row<zRow+offset.mY+offset.mHeight))&&(232+64*p.col<=pt.x||overlaps(p)));
- valid.sort((a,b)=>Number(used.has(a.row))-Number(used.has(b.row))||
-   Math.abs(a.row-zRow)-Math.abs(b.row-zRow)||Math.abs(a.col-zCol)-Math.abs(b.col-zCol));
- return valid[0]??null;
+ return pickNativeRangedPlantTarget(board,z,exclude,offset);
 }
 export function activeNativeWizardSheep(board,z) {
  return board.plants.filter(p=>p.hp>0&&p.sheepedBy===z&&p._wizardSheepPrimary!==false);

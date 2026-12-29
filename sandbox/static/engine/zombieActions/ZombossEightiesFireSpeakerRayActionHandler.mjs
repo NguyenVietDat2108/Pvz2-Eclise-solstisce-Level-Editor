@@ -4,6 +4,10 @@
  * RTTI Inheritance: ZombossEightiesFireSpeakerRayActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23ee3b8 (19 virtual slots)
  */
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { gridItemOccupiesCell } from "../gridItems/GridItemSystem.mjs";
+import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
+import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { ZombossEightiesFireSpeakerRayActionDefinition } from "./ZombossEightiesFireSpeakerRayActionDefinition.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
@@ -29,33 +33,41 @@ export class ZombossEightiesFireSpeakerRayActionHandler extends ZombieActionHand
     referencedClipsAndEvents: [],
   });
 
-  constructor(actionSpec) {
-    super(actionSpec, "ZombossEightiesFireSpeakerRayActionHandler");
-    this.m_clearDelay = 2.0; // ZOMBIEACTIONS.json ClearDelay
-    this.m_elapsed = 0;
-    this.m_done = false;
+  constructor(actionSpec){
+    super(actionSpec,"ZombossEightiesFireSpeakerRayActionHandler");
+    this.m_definition=actionSpec;
   }
 
-  // ZombossEightiesFireSpeakerRayActionHandler::vfunc_16 @ 0xb3fe40
-  startAction(board, zombie, actionState) {
-    const def = (actionState && actionState.def) || this.m_definition || this;
-    this.m_done = false;
-    this.m_elapsed = 0;
-    this.m_clearDelay = Math.max(0.1, Number(readActionField(def, "ClearDelay", 2.0)));
+  // b3fe40: one global uniform row draw [0,4], fixed col6. Query type4
+  // and dynamic-cast GridItemSpeakerZomboss; if absent, remove that cell's
+  // plant group (Die flag1), then checked-spawn exact "speaker_zomboss".
+  // d9c21c only queues the flash. GridItem v29 starts it in state2.
+  startAction(board,zombie,actionState){
+    const z=zombie??this.cppZombie(),b=board?.zombies?board:z?.m_board;
+    if(!b||!z){this.cppFinish();return false;}
+    this.m_zombie=z;this.board=b;
+    this.row=nativeIntRange(b,0,4);const col=6;
+    let g=b.gridItems.find(g=>g&&!g.isDead&&!g._dying&&gridItemOccupiesCell(b,g,col,this.row)&&
+      (g.gridClass==="GridItemSpeakerZomboss"||g.classChain?.includes("GridItemSpeakerZomboss")));
+    if(!g){
+      for(const p of [...b.plants])if(p&&p.hp>0&&p.col===col&&p.row===this.row&&!isGridBackedPlant(p))
+        removePlantDirect(b,p,{flags:1});
+      g=b.spawnGridItemChecked?.("speaker_zomboss",col,this.row);
+    }
+    if(g)g.m_pendingPostDropBlast=true;
+    const delay=Number(readActionField(actionState?.def??this.m_definition,"ClearDelay",0));
+    this.deadline=Math.fround(Number(b.time??0)+delay);
+    // Native start ends with 0x1485fec at b3ff50, setting done byte;
+    // do not fabricate a global 8.5s or hold all boss actions for ClearDelay.
+    this.cppFinish();
     return true;
   }
 
-  // ZombossEightiesFireSpeakerRayActionHandler::vfunc_17 @ 0xb401c4
-  updateAction(board, zombie, dt) {
-    const stepDt = Number.isFinite(Number(dt)) ? Math.max(0, Number(dt)) : 0;
-    this.m_elapsed += stepDt;
-    // ZombossEightiesFireSpeakerRayActionHandler::vfunc_17 (0xb401c4): finishes when current time >= target ClearDelay timestamp
-    if (this.m_elapsed >= this.m_clearDelay) {
-      this.cppFinish();
-      return true;
-    }
-    return false;
+  // Retained v17 b401c4 deadline callback for externally resumed handlers.
+  updateAction(){
+    if(Math.fround(Number(this.board?.time??0))>=this.deadline)this.cppFinish();
   }
+
 }
 
 if (typeof globalThis !== "undefined") {

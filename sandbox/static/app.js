@@ -1010,6 +1010,7 @@
         zombieThumb: (id) => zombieThumbCache.get(zombiePortraitId(id)) || (customZombie(id) && SIM && SIM.getZombiePortraitDataUrl ? SIM.getZombiePortraitDataUrl(id, 88, 112) : ""),
         setMode,
         openSettings: (id) => LEVEL_SETTINGS && LEVEL_SETTINGS.open(id),
+        defaultMower: (stageId) => inferDefaultMowerForStage(stageId),
         beforeChange: () => captureEditorHistorySnapshot(),
         afterChange: (msg) => {
           rawJsonEditedByUser = false;

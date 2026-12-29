@@ -19,6 +19,7 @@ import { missingParts } from "./maker.js";
 import { borrowView, setup as setupBorrow } from "./borrow.js";
 import { resetTune, setup as setupTune, tuneView } from "./tune_ui.js";
 import { installCustomObjectives } from "../engine/levelModules/CustomObjectives.mjs";
+import { field as lawnField, setup as setupLawn } from "./lawn_view.js";
 import { resetRules, rulesView, setup as setupRules } from "./rules_ui.js";
 import { customView, resetCustom, setup as setupCustom } from "./custom_ui.js";
 
@@ -689,7 +690,7 @@ function stepCount() {
 }
 const mmss = (s) => `${Math.floor(num(s) / 60)}:${String(Math.round(num(s) % 60)).padStart(2, "0")}`;
 function lawnLine(col, onPick) {
-  return el("div", { class: "obw-lawn" }, Array.from({ length: 18 }, (_, i) => (i + 1) / 2).map((c) => el("button", { type: "button", class: `obw-lawn-c ${c === col ? "on" : ""} ${c <= col ? "in" : ""}`, title: String(c), onclick: () => onPick(c) }, c === col ? gameIcon("flowers") : null)));
+  return lawnField(el("div", { class: "obw-lawn" }, Array.from({ length: 18 }, (_, i) => (i + 1) / 2).map((c) => el("button", { type: "button", class: `obw-lawn-c ${c === col ? "on" : ""} ${c <= col ? "in" : ""}`, title: L(`Cột ${c}`, `Column ${c}`), onclick: () => onPick(c) }))), { flower: col });
 }
 
 function suggestions(d) {
@@ -774,7 +775,8 @@ function recipePage(r) {
     if (p.type === "number") ctl = numberBox(v, { step: p.step || 1, min: p.min ?? 0, max: p.max ?? 1e7 }, set(p.key), p.key);
     else if (p.type === "cells") {
       const has = (c, r) => v.some((x) => x[0] === c && x[1] === r);
-      ctl = el("div", {}, miniLawn({ on: has, set: (c, r, on) => { ui.rv[p.key] = ui.rv[p.key].filter((x) => x[0] !== c || x[1] !== r).concat(on ? [[c, r]] : []); refreshPreview(); refreshParts(); } }), el("div", { class: "obw-dim obw-dyn" }, L(`${v.length} ô. Bấm hoặc kéo trên sân để chọn, zombie đi từ phải sang.`, `${v.length} cells. Press or drag on the lawn, zombies come from the right.`)));
+      const put = r.params.find((x) => x.type === "grid" || (x.type === "choice" && ctx.idx.grids.has(low(ui.rv[x.key])))); // what goes on the cells
+      ctl = el("div", {}, miniLawn({ mark: put ? ui.rv[put.key] : null, on: has, set: (c, r, on) => { ui.rv[p.key] = ui.rv[p.key].filter((x) => x[0] !== c || x[1] !== r).concat(on ? [[c, r]] : []); refreshPreview(); refreshParts(); } }), el("div", { class: "obw-dim obw-dyn" }, L(`${v.length} ô. Bấm hoặc kéo trên sân để chọn, zombie đi từ phải sang.`, `${v.length} cells. Press or drag on the lawn, zombies come from the right.`)));
     } else if (p.type === "check") ctl = el("label", { class: "obw-chk1" }, el("input", { type: "checkbox", checked: v, onchange: (e) => set(p.key)(e.target.checked) }), L("Có", "Yes"));
     else if (p.type === "choice") ctl = el("div", { class: "obw-quick" }, p.choices.map(([id, t]) => btn(P(t), () => set(p.key)(id), v === id ? "on" : "")));
     else if (p.type === "condition") ctl = el("div", { class: "obw-quick" }, CONDS.slice(0, 10).map(([id, t]) => btn(P(t), () => set(p.key)(id), `sm ${v === id ? "on" : ""}`)));
@@ -847,8 +849,9 @@ function diceBox() {
 }
 
 // ------------------------------------------------------------------ a small lawn to press on
-/** on(c, r) -> picked?; set(c, r, on).  Drag paints; the page is not rebuilt while painting */
-function miniLawn({ on, set, one = false, full = null }) {
+/** on(c, r) -> picked?; set(c, r, on); mark = the object a picked cell gets, shown on it.  Drag paints; the page is not
+ *  rebuilt while painting */
+function miniLawn({ on, set, one = false, full = null, mark = null }) {
   const lawn = state().lawn || {};
   const things = new Map();
   for (const g of lawn.gridItems || []) if (g) things.set(`${g.col}:${g.row}`, () => gridPic(g.id, "xs"));
@@ -859,7 +862,7 @@ function miniLawn({ on, set, one = false, full = null }) {
   for (let r = 0; r < 5; r++) {
     for (let c = 0; c < 9; c++) {
       const pic = things.get(`${c}:${r}`);
-      const n = el("button", { type: "button", class: `obw-cell ${on(c, r) ? "on" : ""} ${(c + r) % 2 ? "alt" : ""}`, "data-cell": `${c}:${r}`, title: L(`Cột ${c + 1}, hàng ${r + 1}`, `Column ${c + 1}, row ${r + 1}`) }, full ? full(c, r) || (pic && pic()) : pic && pic());
+      const n = el("button", { type: "button", class: `obw-cell ${on(c, r) ? "on" : ""} ${(c + r) % 2 ? "alt" : ""}`, "data-cell": `${c}:${r}`, title: L(`Cột ${c + 1}, hàng ${r + 1}`, `Column ${c + 1}, row ${r + 1}`) }, full ? full(c, r) || (pic && pic()) : pic && pic(), mark ? el("span", { class: "obw-mark" }, gridPic(mark, "xs")) : null);
       const put = (v) => { n.classList.toggle("on", v); set(c, r, v); };
       n.addEventListener("mousedown", (e) => { e.preventDefault(); paint = !n.classList.contains("on"); put(paint); if (one) paint = null; });
       n.addEventListener("mouseenter", () => { if (paint !== null) put(paint); });
@@ -867,8 +870,17 @@ function miniLawn({ on, set, one = false, full = null }) {
       cells.push(n);
     }
   }
-  const box = el("div", { class: "obw-mini", onmouseup: stop, onmouseleave: stop }, cells);
-  return el("div", { class: "obw-miniw" }, el("span", {}, gameIcon("house")), box, el("span", {}, gameIcon("zombie")));
+  return lawnField(el("div", { class: "obw-mini", onmouseup: stop, onmouseleave: stop }, cells));
+}
+
+/** zombies to stand on the street: the level's own, else the one the stage sends first */
+function streetZombies() {
+  const own = [...statsOf(state()).byType.keys()].map((t) => idx.byType.get(t) || idx.zombies.get(t)).filter(Boolean).map((z) => z.id);
+  if (own.length) return own;
+  const list = catalog().stages || [];
+  const stage = (Array.isArray(list) ? list : Object.values(list)).find((s) => s.id === (state().meta || {}).stage);
+  const first = stage && idx.byType.get(low(stage.basicZombieTypeName));
+  return first ? [first.id] : idx.zombies.has("tutorial") ? ["tutorial"] : [];
 }
 
 // ------------------------------------------------------------------ goals placed on the lawn: protected plants, mold
@@ -1095,6 +1107,7 @@ export function mount(hooks) {
     goBorrow: () => { setTab("recipes"); ui.borrow = true; render(); },
     picking: (key) => ui.pick === key,
     togglePick: (key) => { ui.pick = ui.pick === key ? null : key; ui.search = ""; ui.group = ""; ui.inLevel = false; ui.more = 0; render(); } };
+  setupLawn({ ...kit, getSim: () => h.getSim(), defaultMower: (id) => (h.defaultMower ? h.defaultMower(id) : null), openSettings: (id) => { close(); h.openSettings(id); }, streetZombies });
   setupMaker(kit);
   setupTune(kit);
   setupRules(kit);

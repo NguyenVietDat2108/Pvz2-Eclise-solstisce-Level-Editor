@@ -980,7 +980,10 @@ export class Zombie extends BoardEntity {
     this._cppOldRuntimeBites = !this.cppOwnsFrame();
     if (e && e.update != null) this.cppCall(e.update);
     this._cppOldRuntimeBites = false;
-    return this.cppOwnsFrame();
+    const owns = this.cppOwnsFrame();
+    // Another clip played on the rig: the next walk starts from its first ground sample, not from the old cursor
+    if (owns) this._gsActive = false;
+    return owns;
   }
 
   // sub_c52bfc -> state 8 (vfunc_144 / vfunc_145 0xc531d0): thrown off the lawn. The zombie flies in a straight line to

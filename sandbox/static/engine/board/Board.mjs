@@ -5143,6 +5143,7 @@ export function installBoard() {
       this.explosions = [];
       this.bossRockets = [];
       this._nativeOrbitalFlames = [];
+      this._nativeBossFireballs = [];
       this.bossDebris = [];
       this.crushedPlants = [];
       this.mowers = [];

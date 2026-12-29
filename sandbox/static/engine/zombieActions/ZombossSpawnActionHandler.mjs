@@ -5,17 +5,15 @@
  * Binary VTable: 0x2390d18 (19 virtual slots)
  * Bound Solstice Entities: (base / dynamic class)
  */
-import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
+import { ZombossClipActionHandler, zombossFootprint, zombossField, zombossRigClip } from "./NativeZombossActionBase.mjs";
+import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
+import { pickNativeZombossJumpTarget } from "./ZombossJumpMotion.mjs";
+import { awardNativeBossWaveChild, beginNativeBossWave, endNativeBossWave } from "./ZombossDropZombieActionHandler.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
 import { ZombossSpawnActionDefinition } from "./ZombossSpawnActionDefinition.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
-// libSnowie sub_9d268 (0x9d268): ActionEventSubSystem event remap.
-// libSnowie sub_9d9b0 (0x9d9b0): condition 71 ("zombie_sun_effect") attachment hook.
-function remapZombossSpawnEvent(eventName) {
-  return String(eventName || "");
-}
-
-export class ZombossSpawnActionHandler extends ZombieActionHandler {
+export class ZombossSpawnActionHandler extends ZombossClipActionHandler {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x2390d18",
@@ -30,54 +28,90 @@ export class ZombossSpawnActionHandler extends ZombieActionHandler {
     ],
   });
 
-  constructor(actionSpec) {
-    super(actionSpec, "ZombossSpawnActionHandler");
-    this.m_portalPhase = 0;
-    this.m_portalActive = false;
+  constructor(actionSpec, className = "ZombossSpawnActionHandler") {
+    super(actionSpec, className);
   }
 
-  // ZombossSpawnActionHandler::vfunc_14 @ 0x701d88
-  serializeActionHandlerState(stream) {
-    // 0x701d88: serializes active portal state at layer 401000 via sub_abb938.
-    const state = { className: this.className, layer: 401000, phase: this.m_portalPhase, active: this.m_portalActive };
-    if (stream && typeof stream.write === "function") stream.write(state);
-    return state;
-  }
-
-  // ZombossSpawnActionHandler::vfunc_16 @ 0x7002f4
+  // Definition vfunc_15 @ 0x6ff18c queues the SpawnJumpAction (to the cell sub_addecc picks) in front of this handler
   startAction(board, zombie, actionState) {
-    // 0x7002f4: starts portal spawn ("onPortalStartAnimDone").
-    // libSnowie sub_81b04 (0x81b04), sub_9d268 (0x9d268), sub_9d9b0 (0x9d9b0).
-    this.m_zombie = zombie || this.m_zombie || null;
-    this.m_portalActive = true;
-    this.m_portalPhase = 1;
-    if (actionState) actionState.started = true;
-    remapZombossSpawnEvent("onPortalStartAnimDone");
-    this.serializeActionHandlerState(null);
-    return true;
-  }
-
-  // ZombossSpawnActionHandler::vfunc_17 @ 0x700ec4
-  updateAction(board, zombie, dt, actionState) {
-    // 0x700ec4: advances portal state machine ("onPortalStopAnimDone", "onZombiePortalCloseAnimDone").
-    if (!this.m_portalActive) return;
-    this.m_portalPhase = 2;
-    remapZombossSpawnEvent("onPortalStopAnimDone");
-    remapZombossSpawnEvent("onZombiePortalCloseAnimDone");
-    this.endAction(board, zombie, actionState);
-  }
-
-  // ZombossSpawnActionHandler::vfunc_18 @ 0x701630
-  endAction(board, _zombie, actionState) {
-    // 0x701630: plays "Play_Zomb_Global_Zomboss_Attack_Portal_End" and marks handler done.
-    this.m_portalActive = false;
-    this.m_portalPhase = 0;
-    this.m_done = true;
-    if (actionState) actionState.done = true;
-    if (board && typeof board._playSfx === "function") {
-      board._playSfx("Play_Zomb_Global_Zomboss_Attack_Portal_End");
+    if (!this.attach(board, zombie, actionState)) return false;
+    const b = this.board, z = this.m_zombie;
+    const jumpDef = b._h3_resolveActionDef?.(zombossField(this.m_definition, "SpawnJumpAction"));
+    if (jumpDef) {
+      const jump = new ZombossJumpActionHandler(jumpDef);
+      jump.m_jumpTarget = pickNativeZombossJumpTarget(b, z, 21);
+      if (jump.startAction(b, z, { def: jumpDef })) {
+        this.runSub(jump, () => this.openPortal());
+        return true;
+      }
     }
+    this.openPortal();
     return true;
+  }
+
+  // vfunc_16 @ 0x7002f4: wave-point queue, rig slot 83 ("zombie_portal_start")
+  openPortal() {
+    const b = this.board, z = this.m_zombie;
+    this.queue = beginNativeBossWave(b, z, this.m_definition);
+    this.waveOpen = true;
+    this.play(zombossRigClip(z, "getZombossPortalStartClipName", "zombie_portal_start"), false, () => {
+      // onPortalStartAnimDone 0x70068c: portal loop and the ball, its PAM origin at (col*64-32, top row*76+82)
+      this.play(zombossRigClip(z, "getZombossPortalLoopClipName", "zombie_portal_loop"), true);
+      const { col, top } = zombossFootprint(b, z);
+      this.ball = b._spawnEffectPam?.("POPANIM_EFFECTS_ZOMBOSS_TELEPORTATION_BALL", "start", { col, row: top }, 0, 0) ?? null;
+      if (this.ball) Object.assign(this.ball, {
+        x: b._boardToScreenX(col * 64 - 32), y: b._boardToScreenY(top * 76 + 82), renderOrder: 401000,
+        _fixedDuration: true, dur: Infinity, clipSeq: [{ clip: "start", dur: 50 / 30 }, { clip: "loop", dur: 1e9, loop: true }],
+      });
+      this.portalOpen = true;
+      this.clock = 0;
+      this.spawned = false;
+    });
+  }
+
+  // vfunc_17 @ 0x700ec4: one zombie SpawnChargeTime into each round, the next round SpawnCooldownTime later
+  step(dt) {
+    if (!this.portalOpen) return;
+    this.clock += dt;
+    const charge = this.num("SpawnChargeTime");
+    if (!this.spawned && this.clock >= charge) {
+      this.spawned = true;
+      this.spawnOne();
+    }
+    if (this.clock < charge + this.num("SpawnCooldownTime")) return;
+    if (this.queue.length) {
+      this.clock = 0;
+      this.spawned = false;
+      return;
+    }
+    this.portalOpen = false;
+    this.closeBall();
+    this.play(zombossRigClip(this.m_zombie, "getZombossPortalEndClipName", "zombie_portal_end"), false, () => this.cppFinish());
+  }
+
+  // 0x700d3c: from the back of the queue, in a random row of the boss's footprint, at (col*64+152, row*76+222)
+  spawnOne() {
+    const b = this.board, z = this.m_zombie, entry = this.queue.pop();
+    if (!entry) return;
+    const { col, top, bottom } = zombossFootprint(b, z);
+    const row = nativeIntRange(b, top, bottom);
+    const child = b.spawnZombie(entry.id, row, b._boardToScreenX(col * 64 + 152), false);
+    if (child) awardNativeBossWaveChild(b, z, this.m_definition, this.queue, entry, child);
+  }
+
+  closeBall() {
+    const ball = this.ball;
+    this.ball = null;
+    if (ball) Object.assign(ball, { clipSeq: null, clip: "end", elapsed: 0, dur: 18 / 30 }); // "end" is frames 151..169
+  }
+
+  // vfunc_18 @ 0x701630
+  cleanup() {
+    this.closeBall();
+    if (!this.waveOpen) return;
+    this.waveOpen = false;
+    this.board._playSfx?.("Play_Zomb_Global_Zomboss_Attack_Portal_End");
+    endNativeBossWave(this.board, this.m_zombie, this.m_definition);
   }
 }
 

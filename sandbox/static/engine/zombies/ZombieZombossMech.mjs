@@ -221,8 +221,8 @@ export class ZombieZombossMech extends ZombieWithActions {
       stages.push({
         index: i,
         hitpoints: hpVal > 0 ? hpVal : perStageFallback,
-        stunDuration: Number(st.StunDuration || 2.2),
-        stunDamageMultiplier: Number(st.StunDamageMultiplier || 1.25),
+        stunDuration: Number(st.StunTime ?? 2.2),
+        stunDamageMultiplier: Number(st.StunDamageScale ?? 1.25),
         retreatSubmergedDuration: Number(st.RetreatSubmergedDuration || 2.5),
         idleMin: idleMin > 0 ? idleMin : 1.1,
         idleMax: idleMax >= idleMin ? idleMax : idleMin,
@@ -1176,10 +1176,7 @@ export class ZombieZombossMech extends ZombieWithActions {
 
   // ZombieZombossMech::vfunc_239 @ 0xb5d520
   updateStateZombossIdle() {
-    if (this.m_mechClock >= this.m_idleTargetTime) {
-      this.computeZombossTargetRow();
-      this.cppEnterState(STATE_PICK_NEXT_ACTION);
-    }
+    // The wait and the pick (0xb5d574) run in _h3_stepZombieActions, for every boss and on both engines
   }
 
   // ZombieZombossMech::vfunc_240 @ 0xb5d780

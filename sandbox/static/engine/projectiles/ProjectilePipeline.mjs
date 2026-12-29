@@ -2544,12 +2544,6 @@ export function stepProjectiles(sim, boardDt, caches) {
             z.flying = false;
           }
 
-          if (z.isZombossMech && z.zombossChargeState && (pr.isPfShot || pr.citronPfOrb || pr.projClassName === "GiantPlasmaProjectile" || (pr.ownerPlant && (pr.ownerPlant.pfTimer || 0) > 0))) {
-            z.zombossChargeState = null;
-            z.x = z.zombossHomeX || z.x;
-            z.stunTimer = Math.max(z.stunTimer || 0, z.zombossStunTime || 4.0);
-          }
-
           // b788a4 checks only Zombie RTTI and zombie-team bit, including GeneralBase.
           if(pr.projObjClass==="PowerDrinkProjectileProps"||pr.projClassName==="PowerDrinkProjectile"){
             if(pr.ownerZombie||pr.ownerEntity||pr.instigator)PowerDrinkProjectile.prototype.canAffectTargetEntity.call(pr,pr.ownerZombie??pr.ownerEntity??pr.instigator,sim);

@@ -53,7 +53,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
       this.u8_511 = 1;
     }
     const inStageStun = Number(this.stunTimer || 0) > 0;
-    if (this.u8_510 && !inStageStun) {
+    if (this.u8_510 && !inStageStun && !this._b06ActiveHandler) {
       const hasButter = Number(this.butterTimer || 0) > 0 || (typeof this.cppHasCondition === "function" && this.cppHasCondition(2));
       if (!hasButter) {
         this.u8_510 = 0;
@@ -258,18 +258,6 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
       this.u8_511 = 0;
       this.m_dinoRetreatWalkCount = 0;
       this.m_dinoRocketImpactCount = 0;
-      Object.defineProperty(this, "_cppKnownMinions", {
-        value: new WeakSet(),
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      });
-      if (Array.isArray(board.zombies)) {
-        for (let i = 0; i < board.zombies.length; i++) {
-          if (board.zombies[i]) this._cppKnownMinions.add(board.zombies[i]);
-        }
-      }
-
       // Enter ZombossIntro (state 20, 0xadf320): invincible during "intro" clip (233 frames, 7.767s).
       this.m_cppState = 20;
       this.m_cppStateTime = 0;
@@ -293,10 +281,10 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
 
     this.i32_488 = Math.max(0, Math.trunc(Number(this.zombossStageIdx || 0)));
 
-    // Stage transition (0xb3bcf0) or butter contact (0xb5bc0c) schedules RetreatAction (selectZombossPhaseAction @ 0xb1367c).
+    // Butter contact (0xb5bc0c) schedules RetreatAction (selectZombossPhaseAction @ 0xb1367c); a stage change retreats at its
+    // own end (startNativeZombossStageChange).
     if (this.i32_488 > Number(this._cppLastStageIdx || 0)) {
       this._cppLastStageIdx = this.i32_488;
-      this.u8_510 = 1;
       if (this._cppAnim && this.cppState() === ZOMBIE_STATE.WALK) {
         this.cppStopAnim();
       }
@@ -333,22 +321,6 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     }
 
     // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs
-
-    if (this.cppState() === ZOMBIE_STATE.WALK && !this._cppAnim && Number(this.stunTimer || 0) <= 0 && Array.isArray(board.zombies)) {
-      // Play ZombieAnimRig_ZombossMech_Dino summon clip ("summon_dinosaurs" @ 0xc027c4) when Jurassic Marsh minions spawn.
-      let sawNewMinion = false;
-      for (let i = 0; i < board.zombies.length; i++) {
-        const oz = board.zombies[i];
-        if (!oz || oz === this || this._cppKnownMinions.has(oz)) continue;
-        this._cppKnownMinions.add(oz);
-        sawNewMinion = true;
-      }
-      if (sawNewMinion) {
-        this.cppPlayAnim("summon_dinosaurs", "once", () => {
-          this.cppStopAnim();
-        });
-      }
-    }
 
     return this.cppOwnsFrame();
   }

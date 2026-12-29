@@ -154,7 +154,6 @@ export function installPlantFrameworkRuntime() {
           const empDxBu = ((z.x - empCx) / CELL_W) * 64.0;
           const empDyBu = (Number(z.row) - p.row) * 76.0;
           if (empDxBu * empDxBu + empDyBu * empDyBu <= empRadBu * empRadBu) {
-            if (z.zombossChargeState) z.zombossChargeState = null;
             // ZombieMech::vfunc_69 (0xb47784) -> ZombieMech::vfunc_204 (0xb4d85c): attach POPANIM_EFFECTS_EMPEACH_DAMAGE & play SoundOnDeactivate
             const isZombieMech = Array.isArray(z.classChain) && z.classChain.includes("ZombieMech");
             if (isZombieMech && !(z.isProtector && typeof z.onHitByEmp === "function")) {

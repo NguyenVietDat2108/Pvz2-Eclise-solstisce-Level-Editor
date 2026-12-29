@@ -4,22 +4,12 @@
  * RTTI Inheritance: ZombossDarkFireBreathActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23e30d8 (19 virtual slots)
  */
-import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
+import { ZombossClipActionHandler, zombossFootprint, zombossRowsHavePlant } from "./NativeZombossActionBase.mjs";
+import { spawnNativeBossFlame } from "./NativeZombossRocket.mjs";
 import { ZombossDarkFireBreathActionDefinition } from "./ZombossDarkFireBreathActionDefinition.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
-function readActionField(defObj, name, fallback = undefined) {
-  if (defObj && typeof defObj.getField === "function") {
-    const v = defObj.getField(name);
-    if (v !== undefined) return v;
-  }
-  if (defObj && defObj.fields && Object.prototype.hasOwnProperty.call(defObj.fields, name)) {
-    return defObj.fields[name];
-  }
-  return fallback;
-}
-
-export class ZombossDarkFireBreathActionHandler extends ZombieActionHandler {
+export class ZombossDarkFireBreathActionHandler extends ZombossClipActionHandler {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x23e30d8",
@@ -29,57 +19,40 @@ export class ZombossDarkFireBreathActionHandler extends ZombieActionHandler {
     referencedClipsAndEvents: ["ZombieZombossMech", "onFireBreathStartEnded", "firedistance", "onFireBreathEndEnded"],
   });
 
-  constructor(actionSpec) {
-    super(actionSpec, "ZombossDarkFireBreathActionHandler");
-    this.m_flameDuration = 5.0; // ZOMBIEACTIONS.json FlameDuration
-    this.m_flameFillRowTime = 3.0; // ZOMBIEACTIONS.json FlameFillRowTime
-    this.m_plantfoodInterruptDamage = 100;
-    this.m_elapsed = 0;
-    this.m_fireDistance = 0;
-    this.m_done = false;
+  constructor(actionSpec, className = "ZombossDarkFireBreathActionHandler") {
+    super(actionSpec, className);
   }
 
-  // ZombossDarkFireBreathActionHandler::vfunc_16 @ 0xb00b14
+  // Definition start gate 0xafffa8: a plant in the boss's rows. vfunc_16 @ 0xb00b14: "fire_attack" once
   startAction(board, zombie, actionState) {
-    const def = (actionState && actionState.def) || this.m_definition || this;
-    const z = zombie || this.m_zombie || null;
-    this.m_done = false;
-    this.m_elapsed = 0;
-    this.m_fireDistance = 0;
-    this.m_flameDuration = Math.max(0.2, Number(readActionField(def, "FlameDuration", 5.0)));
-    this.m_flameFillRowTime = Math.max(0.1, Number(readActionField(def, "FlameFillRowTime", 3.0)));
-    this.m_plantfoodInterruptDamage = Number(readActionField(def, "PlantfoodDamageToInterrupt", 100));
-    if (z) {
-      z._darkFireBreathActive = true;
-      z._darkFireBreathStartEvent = "onFireBreathStartEnded";
-    }
+    if (!this.attach(board, zombie, actionState)) return false;
+    const { col, top, bottom } = zombossFootprint(this.board, this.m_zombie);
+    if (!zombossRowsHavePlant(this.board, [top, bottom])) return false;
+    this.origin = { col, rows: [top, bottom] };
+    this.m_zombie.m_plantfoodDamageAccum = 0;
+    this.play("fire_attack", false, () => { // onFireBreathStartEnded 0xb00ed4
+      this.elapsed = 0;
+      this.lastFilledColumn = 9;
+      this.breathing = true;
+      this.play("fire_attack_idle", true);
+    });
     return true;
   }
 
-  // ZombossDarkFireBreathActionHandler::vfunc_17 @ 0xb013b0
-  updateAction(board, zombie, dt, actionState) {
-    const z = zombie || this.m_zombie || null;
-    const stepDt = Number.isFinite(Number(dt)) ? Math.max(0, Number(dt)) : 0;
-    this.m_elapsed += stepDt;
-    // ZombossDarkFireBreathActionHandler::vfunc_17 (0xb013b0): updates "firedistance" parameter normalized over FlameFillRowTime
-    this.m_fireDistance = Math.min(1.0, this.m_elapsed / Math.max(0.1, this.m_flameFillRowTime));
-    if (z) z.firedistance = this.m_fireDistance;
-    if (this.m_elapsed >= this.m_flameDuration) {
-      if (z) z._darkFireBreathEndEvent = "onFireBreathEndEnded";
-      this.endAction(board, z, actionState);
-      this.cppFinish();
-      return true;
+  // vfunc_17 @ 0xb013b0: the flame front runs 500 units in FlameFillRowTime and sets both rows alight column by column
+  step(dt) {
+    if (this.interruptedBy("PlantfoodDamageToInterrupt") || !this.breathing) return;
+    this.elapsed += dt;
+    const fill = this.num("FlameFillRowTime");
+    const distance = 500 * Math.min(1, fill > 0 ? this.elapsed / fill : 1);
+    const column = Math.trunc(this.origin.col - distance / 64);
+    while (this.lastFilledColumn > Math.max(0, column)) {
+      this.lastFilledColumn = this.lastFilledColumn > this.origin.col ? this.origin.col : this.lastFilledColumn - 1;
+      for (const row of this.origin.rows) spawnNativeBossFlame(this.board, this.lastFilledColumn, row, this.num("FlameDuration"), "dark");
     }
-    return false;
-  }
-
-  // ZombossDarkFireBreathActionHandler::vfunc_18 @ 0xb01a88
-  endAction(board, zombie) {
-    const z = zombie || this.m_zombie || null;
-    if (z) {
-      z._darkFireBreathActive = false;
-    }
-    this.m_done = true;
+    if (this.elapsed < fill) return;
+    this.breathing = false;
+    this.play("fire_attack_end", false, () => this.retreat()); // onFireBreathEndEnded -> vfunc_219(21)
   }
 }
 

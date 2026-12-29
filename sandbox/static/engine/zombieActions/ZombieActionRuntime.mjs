@@ -16,14 +16,27 @@ import { ZombossEightiesDropSpeakerActionHandler } from "./ZombossEightiesDropSp
 import { ZombossDropZombieActionHandler } from "./ZombossDropZombieActionHandler.mjs";
 import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
 import { ZombossParachuteDropRunner } from "./ZombieDropZombiesOnBoardActionHandler.mjs";
+import { ZombossRushActionHandler } from "./ZombossRushActionHandler.mjs";
+import { ZombossSpawnActionHandler } from "./ZombossSpawnActionHandler.mjs";
+import { ZombossSummonActionHandler } from "./ZombossSummonActionHandler.mjs";
+import { ZombossSpawnDinoActionHandler } from "./ZombossSpawnDinoActionHandler.mjs";
+import { ZombossImpCannonActionHandler } from "./ZombossImpCannonActionHandler.mjs";
+import { ZombossDarkFireBreathActionHandler } from "./ZombossDarkFireBreathActionHandler.mjs";
+import { ZombossDarkLobFireballsActionHandler } from "./ZombossDarkLobFireballsActionHandler.mjs";
+import { ZombossDinoLaserActionHandler } from "./ZombossDinoLaserActionHandler.mjs";
 
-// Zomboss actions that stay active for their real length here, so the boss can wait its stage IdleTime between them
-// like ZombieZombossMech. The other Zomboss actions still resolve at once and keep their own cooldown.
-const ZOMBOSS_TIMED_ACTIONS = new Set([
-  "ZombossDropZombieActionDefinition",
-  "ZombossDropSandbagActionDefinition",
-  "ZombieDropZombiesOnBoardActionDefinition",
-]);
+const ZOMBOSS_CLIP_ACTIONS = {
+  ZombossRushActionDefinition: ZombossRushActionHandler,
+  ZombossSpawnActionDefinition: ZombossSpawnActionHandler,
+  ZombossSummonActionDefinition: ZombossSummonActionHandler,
+  ZombossSpawnDinoActionDefinition: ZombossSpawnDinoActionHandler,
+  ZombossImpCannonActionDefinition: ZombossImpCannonActionHandler,
+  ZombossDarkFireBreathActionDefinition: ZombossDarkFireBreathActionHandler,
+  ZombossDarkLobFireballsActionDefinition: ZombossDarkLobFireballsActionHandler,
+  ZombossDinoLaserActionDefinition: ZombossDinoLaserActionHandler,
+};
+// ZombieZombossMech picks its next action in state 21 only: 20 is the intro, 22 the stun, 23.. stage change and death
+const ZOMBOSS_BUSY_STATES = new Set([19, 20, 22, 23, 24, 25, 26]);
 import { NativeZombossFireRunner } from "./NativeZombossRocket.mjs";
 import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
@@ -1216,7 +1229,7 @@ export function installZombieActionRuntime() {
       const oc = def.objclass;
       // Actions with an explicit native active runner below must have a single
       // owner, never start the cached placeholder as well.
-      const explicitRunner=oc==="ZombossFireActionDefinition" || oc==="ZombieOrbitalStrikeActionDefinition" || ["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc) || oc==="ZombossEightiesSwapJamActionDefinition" || oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
+      const explicitRunner=Object.hasOwn(ZOMBOSS_CLIP_ACTIONS, oc) || oc==="ZombossFireActionDefinition" || oc==="ZombieOrbitalStrikeActionDefinition" || ["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc) || oc==="ZombossEightiesSwapJamActionDefinition" || oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
         oc==="ZombossSpawnGlacierColumnActionDefinition" || oc==="ZombossFreezingWindRowActionDefinition" ||
         oc==="ZombossBeachDiveActionDefinition" || oc==="ZombossFanPullActionDefinition" || oc==="ZombossSharkMinionAttackActionDefinition";
       if (!explicitRunner && actState.handler && typeof actState.handler.startAction === "function") {
@@ -1274,19 +1287,25 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombieDropZombiesOnBoardActionDefinition" || oc === "ZombossSpawnActionDefinition" || oc === "ZombossSummonActionDefinition") {
-        if (oc === "ZombieDropZombiesOnBoardActionDefinition") {
-          // ZombieDropZombiesOnBoardActionDefinition::vfunc_13 @ 0x148994c, vfunc_15 @ 0x148977c; ZombieDropZombiesOnBoardActionHandler::vfunc_16 @ 0x148a0c0
-          // libSnowie overrides: sub_abb580 -> libSnowie sub_8799c @ 0x8799c; sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04
-          globalThis.__pvz2PromoteActionDef?.(def);
-          def.preloadReferencedResources?.(this);
-          if (z.isZombossMech) {
-            const h = new ZombossParachuteDropRunner(def);
-            h.startAction(this, z);
-            z._b06ActiveHandler = h;
-            z._b06HandlerDoneAdvance = advancePhase;
-            return true;
-          }
+      if (Object.hasOwn(ZOMBOSS_CLIP_ACTIONS, oc)) {
+        const h = new ZOMBOSS_CLIP_ACTIONS[oc](def);
+        if (!h.startAction(this, z, actState)) return false;
+        z._b06ActiveHandler = h;
+        z._b06HandlerDoneAdvance = advancePhase;
+        return true;
+      }
+
+      if (oc === "ZombieDropZombiesOnBoardActionDefinition") {
+        // ZombieDropZombiesOnBoardActionDefinition::vfunc_13 @ 0x148994c, vfunc_15 @ 0x148977c; ZombieDropZombiesOnBoardActionHandler::vfunc_16 @ 0x148a0c0
+        // libSnowie overrides: sub_abb580 -> libSnowie sub_8799c @ 0x8799c; sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04
+        globalThis.__pvz2PromoteActionDef?.(def);
+        def.preloadReferencedResources?.(this);
+        if (z.isZombossMech) {
+          const h = new ZombossParachuteDropRunner(def);
+          h.startAction(this, z);
+          z._b06ActiveHandler = h;
+          z._b06HandlerDoneAdvance = advancePhase;
+          return true;
         }
         // UNVERIFIED: EffectTypeToShow (effectobject_planeshadow, Lost City Zomboss parachute drops) is not drawn. The
         // handler creates it when the action starts, TimeBeforeSpawn before the drop (0x148a490), and
@@ -1635,130 +1654,6 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombossRushActionDefinition") {
-        const rushSfx = String(def.getField("RushSound") || "");
-        if (rushSfx && typeof this._playSfx === "function") {
-          this._playSfx(rushSfx, (z.x - LAWN_X) / CELL_W);
-        }
-        const span = Math.max(1, Number(z.zombossRowSpan || 2));
-        const topRow = clamp(Math.round(z.visualRow ?? z.row), 0, Math.max(0, ROWS - span));
-        const botRow = clamp(topRow + span - 1, topRow, ROWS - 1);
-        if (z.isZombossMech) {
-          z.zombossChargeState = {
-            phase: "rush",
-            homeX: z.zombossHomeX || z.x,
-            minX: LAWN_X + 0.85 * CELL_W,
-            speedPx: Math.max(320, Number(def.getField("RushSpeed") || 420) * BOARD_TO_PX),
-            rowTop: topRow,
-            rowBot: botRow,
-            crushedCols: new Set(),
-          };
-          z.smashClip = "charge";
-        } else {
-          for (let r = topRow; r <= botRow; r++) {
-            for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-              const p = this.plants[pi];
-              if (p && p.row === r && p.col >= 1 && this._isPlantTargetable(p)) {
-                if (typeof this._squishPlant === "function") this._squishPlant(p, z, 5000);
-                else this._damagePlantFromEat(z, p, 5000);
-              }
-            }
-          }
-        }
-        advancePhase();
-        actState.cooldown = 11.0;
-        return true;
-      }
-
-      if (oc === "ZombossImpCannonActionDefinition") {
-        const cnt = Math.max(1, Math.round(this._h3_rollValueRange(def.getField("ImpLaunchCount"), 3)));
-        const minC = clamp(Number(def.getField("ImpLaunchMinColumn") ?? 1), 0, COLS - 1);
-        const maxC = clamp(Number(def.getField("ImpLaunchMaxColumn") ?? 5), minC, COLS - 1);
-        const rawImp = def.getField("ImpType");
-        const parsedImp = this._h3_parseRtid(rawImp);
-        let impId = parsedImp ? parsedImp.alias : String(rawImp || z.impType || "");
-        if (!impId) {
-          const imps = idx.zombiesByClass.get("ZombieImp") || [];
-          if (imps[0]) impId = imps[0].id;
-        }
-        if (impId && this.zombieMap.has(impId.toLowerCase())) {
-          for (let k = 0; k < cnt; k++) {
-            const dstCol = minC + Math.floor(Math.random() * (maxC - minC + 1));
-            const dstRow = Math.floor(Math.random() * ROWS);
-            const landX = LAWN_X + (dstCol + 0.5) * CELL_W;
-            this.spawnZombie(impId, dstRow, z.x, false, {
-              launchArc: {
-                startX: z.x,
-                endX: landX,
-                apexPx: Math.max(60, Number(def.getField("ImpLaunchHeight") || 120) * BOARD_TO_PX),
-                elapsed: 0,
-                dur: Math.max(0.55, Number(def.getField("ImpLaunchTime") || 1.1)),
-              },
-            });
-          }
-        }
-        actState.cooldown = 10.0;
-        return true;
-      }
-
-      if (oc === "ZombossSpawnDinoActionDefinition") {
-        if (typeof this._h3_resolveDinoSpec === "function") {
-          const dSpec = this._h3_resolveDinoSpec(def.getField("SpawnDinoType"), 0);
-          if (dSpec.popAnim) this._getPam("popanim", dSpec.popAnim);
-          this.activeDinos.push({
-            dinoType: dSpec.dinoType,
-            enumValue: dSpec.enumValue,
-            popAnim: dSpec.popAnim,
-            sheet: dSpec.sheet,
-            row: clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1),
-            x: LAWN_X + 9.2 * CELL_W,
-            elapsed: 0,
-            dur: dSpec.dur,
-            acted: false,
-          });
-        }
-        actState.cooldown = 12.0;
-        return true;
-      }
-
-      if (oc === "ZombossDarkFireBreathActionDefinition" || oc === "ZombossDinoLaserActionDefinition") {
-        const lane = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-        for (let c = 0; c < COLS - 1; c++) {
-          this.explosions.push({ x: LAWN_X + (c + 0.5) * CELL_W, y: LAWN_Y + (lane + 0.5) * CELL_H, t: 0.45, scale: 0.8 });
-        }
-        for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-          const p = this.plants[pi];
-          if (p && p.row === lane && !p.isPad) this._damagePlantFromEat(z, p, 4500);
-        }
-        for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
-          const oz = this.zombies[zi];
-          if (oz && oz !== z && oz.row === lane && oz.hp > 0 && !oz.isGarg) {
-            this._damageZombie(oz, 4500, true, [], true, { damageFlags: ["fire", "ash_death"] });
-          }
-        }
-        actState.cooldown = 11.5;
-        return true;
-      }
-
-      if (oc === "ZombossDarkLobFireballsActionDefinition") {
-        const cnt = Math.max(1, Math.round(this._h3_rollValueRange(def.getField("LobbedFlameCount"), 2)));
-        const minC = clamp(Number(def.getField("MinColumn") ?? 1), 0, COLS - 2);
-        const imps = idx.zombiesByClass.get("ZombieImp") || [];
-        const impMatch = imps.find((iz) => iz.homeWorld === z.homeWorld) || imps[0];
-        for (let k = 0; k < cnt; k++) {
-          const col = minC + Math.floor(Math.random() * Math.max(1, COLS - 2 - minC));
-          const row = Math.floor(Math.random() * ROWS);
-          for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-            const p = this.plants[pi];
-            if (p && p.col === col && p.row === row) this._damagePlantFromEat(z, p, 3000);
-          }
-          this.explosions.push({ x: LAWN_X + (col + 0.5) * CELL_W, y: LAWN_Y + (row + 0.5) * CELL_H, t: 0.5, scale: 0.9 });
-          if (impMatch) this.spawnZombie(impMatch.id, row, LAWN_X + (col + 0.5) * CELL_W, false);
-        }
-        actState.cooldown = 10.5;
-        return true;
-      }
-
       if (oc === "ZombossDropSandbagActionDefinition") {
         const h=new ZombossDropSandbagActionHandler(def);
         if(!h.startAction(this,z,actState))return false;
@@ -1903,6 +1798,8 @@ export function installZombieActionRuntime() {
       z._generalActionWait = 0;
       z._activeWalkAction = null;
       z._pendingWindupAction = null;
+      z._zombossIdleLeft = null;
+      z._nativeStunDamageScale = 1;
       if (Array.isArray(z.m_cppActionQueue)) z.m_cppActionQueue.length = 0;
     },
 
@@ -1912,6 +1809,8 @@ export function installZombieActionRuntime() {
       if (z._b06ActiveHandler) {
         const ah = z._b06ActiveHandler;
         if (typeof ah.updateAction === "function") ah.updateAction(stepDt);
+        // An interrupted boss action puts the stun in its own place
+        if (z._b06ActiveHandler && z._b06ActiveHandler !== ah) return true;
         if (typeof ah.cppIsDone === "function" && ah.cppIsDone()) {
           if (typeof ah.endAction === "function") ah.endAction();
           z._b06ActiveHandler = null;
@@ -2002,7 +1901,6 @@ export function installZombieActionRuntime() {
       // ZombieGeneralBase::vfunc_49 @ 0xb6fafc & vfunc_211 @ 0xb6fc44 -> ZombieWithActions::vfunc_211 @ 0x107c2d8:
       // General phase actors run ZS_GENERAL_PHASE_MANAGER (state 18) actions regardless of hypnotized team flag.
       if ((z.hypnotized && !z.isGeneralActor) || !Array.isArray(z._h3Actions) || !z._h3Actions.length) return false;
-      if (z.zombossChargeState) return false;
 
       const phaseMatches = (reqPhase) => {
         const request = nativeActionPhaseId(reqPhase);
@@ -2042,7 +1940,11 @@ export function installZombieActionRuntime() {
         return Boolean(chosen);
       }
 
-      if (z.isZombossMech && z._h3Actions.every((st) => ZOMBOSS_TIMED_ACTIONS.has(st?.def?.objclass))) {
+      if (z.isZombossMech) {
+        if (z.m_cppHandler || (z._cppMechSpawned && z.m_stateId !== 21) || ZOMBOSS_BUSY_STATES.has(z.m_zombossState) || ZOMBOSS_BUSY_STATES.has(z.m_cppState)) {
+          z._zombossIdleLeft = null;
+          return false;
+        }
         // ZombieZombossMech::vfunc_238 (0xb5d2e4): entering idle draws the wait from the stage's IdleTime;
         // vfunc_239 (0xb5d520) ends it; vfunc_225 (0xb5d574) picks among all the stage's actions, and waits half an
         // IdleTime when none could start.
@@ -2072,7 +1974,7 @@ export function installZombieActionRuntime() {
         actState.cooldown -= stepDt;
         if (actState.cooldown <= 0) ready.push(actState);
       }
-      const ownsPhasePool = z.zombieClass === "ZombieWithActions" || z.isZombossMech;
+      const ownsPhasePool = z.zombieClass === "ZombieWithActions";
       if (isMagician || !ownsPhasePool) {
         // Native class-specific timers start a particular definition directly
         // (Magician sub_bf7e8c, Hunter, Healer, etc.), not via sub_107b0e4.

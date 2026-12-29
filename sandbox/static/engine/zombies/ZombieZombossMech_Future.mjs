@@ -4,6 +4,8 @@
 // Bound Solstice Entities: zombossmech_modern1, zombossmech_future, zombossmech_future2, zombossmech_future_battlez, zombossmech_future_rift, zombossmech_modern_future
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { startNativeZombossLandingStun } from "../zombieActions/ZombossJumpMotion.mjs";
+import { ZombossJumpActionHandler } from "../zombieActions/ZombossJumpActionHandler.mjs";
 import {nativePowerTileClass} from "../zombieActions/NativeZombossRocket.mjs";
 import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
@@ -48,7 +50,8 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
     if (!(this.hp > 0)) return false;
 
     // sub_b5308c (0xb5308c): reject EMP stun if active action handler (sub_107bc44) is ZombossJumpActionDefinition (sub_6fca64)
-    if (this.zombossJumpState || this.m_activeActionDef === "ZombossJumpActionDefinition") {
+    const action = this._b06ActiveHandler?.m_sub ?? this._b06ActiveHandler;
+    if (!b || this.zombossJumpState || action instanceof ZombossJumpActionHandler) {
       return false;
     }
 
@@ -60,13 +63,7 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
 
     // Clear i32_450 (+0x450), interrupt active rush/charge, and enter State 22 ZombossStun (0xb5dee4 / 0xb5e10c)
     this.i32_450 = 0;
-    if (this.zombossChargeState) {
-      this.zombossChargeState = null;
-    }
-    this.m_zombossState = 22;
-    this.m_cppState = 22;
-    this._stunElapsed = 0;
-    this.m_futureEmpStunPendingEnd = true;
+    startNativeZombossLandingStun(b, this);
     return true;
   }
 
@@ -161,17 +158,6 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
     if (!this._futureFirstStepSynced) {
       this._futureFirstStepSynced = true;
       this.initObject(board);
-    }
-
-    // State 22 ZombossStun exit (0xb5e10c): when EMP stunTimer finishes, play "stun_end" (39f = 1.300s @ 30fps)
-    if (this.m_futureEmpStunPendingEnd && !(Number(this.stunTimer || 0) > 0)) {
-      this.m_futureEmpStunPendingEnd = false;
-      this.m_zombossState = 21;
-      this.m_cppState = 21;
-      this.smashClip = "stun_end";
-      this.smashClipOffset = 0;
-      this.smashElapsed = 0;
-      this.smashTimer = 39 / 30;
     }
 
     // Slot 222 is only called by the boss's own rockets (Effect_ZombossRocket sub_a4dd70): NativeZombossRocket.mjs

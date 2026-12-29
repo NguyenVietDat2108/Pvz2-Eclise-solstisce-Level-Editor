@@ -8,7 +8,7 @@
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { ZombossWalkActionDefinition } from "./ZombossWalkActionDefinition.mjs";
-import { currentNativeZombossStage,pickNativeZombossJumpTarget,squashNativeZombossFootprint,nativeZombossLandingStunGate,startNativeZombossLandingStun } from "./ZombossJumpMotion.mjs";
+import { currentNativeZombossStage,nativeZombossExtents,pickNativeZombossJumpTarget,squashNativeZombossFootprint,nativeZombossLandingStunGate,startNativeZombossLandingStun } from "./ZombossJumpMotion.mjs";
 import { canZombieUseLane } from "../board/SpawnLanes.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
@@ -40,7 +40,7 @@ export function pickNativeZombossWalkCell(board,z,def) {
     candidates=[{col:old.col,row:old.row-1},{col:old.col,row:old.row+1}].filter(valid);
   if(!candidates.length)candidates=[{col:old.col-1,row:old.row},{col:old.col+1,row:old.row}].filter(valid);
   if(nativeFloatRange(board,0,1)<Number(readWalkField(def,"WalkPreferSquashChance",0))) {
-    const {mX:w,mY:h}=z.getGridExtents?.()??{mX:1,mY:1};
+    const {mX:w,mY:h}=nativeZombossExtents(z);
     const occupied=candidates.filter(c=>board.plants.some(p=>p&&p.hp>0&&!p.removed&&p.col>=c.col&&p.col<c.col+w&&p.row>=c.row+1-h&&p.row<=c.row));
     if(occupied.length)candidates=occupied;
   }

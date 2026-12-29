@@ -589,7 +589,13 @@ if (typeof queueMicrotask === "function") {
       const origActions = bp._h3_stepZombieActions;
       bp._h3_stepZombieActions = function (z, dt, spdFactor, ...rest) {
         if (isIceAgeMech(z)) {
-          if (typeof z.m_zombossState === "number" && z.m_zombossState !== 21) return false;
+          // The slingshot clip (state 16) and the rockets it throws (the active handler) run side by side
+          const firing = z.m_zombossState === 16 && z.m_iceAgeActionKind === "slingshot" && z._b06ActiveHandler;
+          if (firing) return origActions.call(this, z, dt, spdFactor, ...rest);
+          if (typeof z.m_zombossState === "number" && z.m_zombossState !== 21) {
+            z._zombossIdleLeft = null; // drawn again when idle starts (0xb5d2e4)
+            return false;
+          }
           if (Number(z.i32_7c) === 0 && Number(z.m_iceCrustRevealRem || 0) > 0) return false;
           if (typeof z.computeZombossTargetRow === "function" && !z.computeZombossTargetRow(this)) return true;
         }

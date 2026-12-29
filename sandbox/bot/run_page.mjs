@@ -78,7 +78,7 @@ try {
       errors.push(msg.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
     }
   };
-  await send("Page.enable"); await send("Page.addScriptToEvaluateOnNewDocument", { source: "const iv=setInterval(()=>{const B=window.PvZ2Apk&&window.PvZ2Apk.Board;if(B){B.prototype.getZombiePortraitDataUrl=undefined;clearInterval(iv)}},5);window.__mem=[];setInterval(()=>{const m=performance.memory.usedJSHeapSize/1e6;window.__mem.push(Math.round(m));if(window.gc&&m>(window.__gcAt||480)){window.gc();window.__gcAt=Math.max(480,performance.memory.usedJSHeapSize/1e6+260)}},400)" });
+  await send("Page.enable"); await send("Page.addScriptToEvaluateOnNewDocument", { source: "const iv=setInterval(()=>{const B=window.PvZ2Apk&&window.PvZ2Apk.Board;if(B){B.prototype.getZombiePortraitDataUrl=undefined;clearInterval(iv)}},5);window.__mem=[];setInterval(()=>{const m=performance.memory.usedJSHeapSize/1e6;window.__mem.push(Math.round(m));if(window.gc&&m>(window.__gcAt||300)){window.gc();window.__gcAt=performance.memory.usedJSHeapSize/1e6+130}},400)" });
   await send("Runtime.enable"); await send("Network.enable"); await send("Network.setBlockedURLs", { urls: ["*/api/audio*", "*.wav*", "*.ogg*", ...(process.env.BOT_NO_IMAGES ? ["*/api/atlas/*", "*/api/asset/*"] : [])] }); await send("Page.navigate", { url });
   for (let i = 0; i < 1400; i++) {
     const ready = await evaluate("!!(window.PvZ2Apk && window.PvZ2Apk.Board && document.getElementById('simCanvas'))").catch(() => false);

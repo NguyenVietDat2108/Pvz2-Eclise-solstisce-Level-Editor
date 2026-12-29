@@ -8,6 +8,9 @@ const S_RANK = {"0":106,"1":105,"2":103,"3":205,"4":206,"5":309,"6":309,"7":405,
 export function levelRank(name) { let m = /^\s*(\d+)-(\d+)(?!\d*X)/.exec(name || ""); if (m) return m[1] * 100 + Number(m[2]); m = /^\s*S-(\d+)/.exec(name || ""); return m ? S_RANK[m[1]] || Math.max(1, Math.ceil(m[1] / 2)) * 100 : 1101; }
 export const unlocked = (id, name) => id in UNLOCK && UNLOCK[id] < levelRank(name) && !S_REWARDS.has(id);
 // measured at tier 1 with every animation loaded: [cost, recharge, damage/s on one, on a crowd, reach in cells]
+// what the seed chooser itself greys out on this level: the wrong stage (Sun-shroom by day), sun makers, last stand
+export const lockedIn = (s, state) => { if (state.__lock) return state.__lock; const pam = s._getPam, img = s._getImg; s._getPam = s._getImg = () => null; try { s._buildChooserPool(state); } finally { s._getPam = pam; s._getImg = img; }
+  const l = new Set((s._chooserRawPool || []).filter((p) => p.isBanned).map((p) => String(p.id).toLowerCase())); Object.defineProperty(state, "__lock", { value: l, enumerable: false }); return l; };
 export const GUNS = { peashooter: [100, 3, 17, 17, 9], repeater: [200, 7, 28, 28, 9], cabbagepult: [100, 3, 17, 17, 9], bonkchoy: [150, 3, 45, 45, 1], nightshade: [100, 3, 24, 48, 1], snapdragon: [400, 15, 22, 200, 2], snowpea: [175, 7, 16, 16, 9], bowlingbulb: [300, 20, 16, 327, 3], melonpult: [650, 15, 36, 124, 9], fumeshroom: [300, 20, 20, 100, 4.6], laser_bean: [500, 20, 19, 93, 9], cactus: [375, 10, 20, 100, 4], bloomerang: [250, 15, 14, 40, 9], redstinger: [150, 5, 29, 29, 9], pepperpult: [200, 15, 22, 48, 9], firepeashooter: [400, 14, 42, 56, 9], parsnip: [300, 5, 61, 61, 1], wasabiwhip: [250, 15, 64, 64, 1], citron: [400, 10, 57, 57, 9], threepeater: [325, 10, 28, 42, 9] };
 export function readLevel(s, state) {
   const intent = readIntent(state, s), hpOf = (id) => { const z = s.zombieMap.get(String(id).toLowerCase()); return z ? (z.hp || 0) + (z.armorHp || 0) : 300; };
@@ -18,12 +21,12 @@ export function readLevel(s, state) {
     water: s.tideCol < 9, graves: (s.gridItems || []).filter((g) => /grave/.test(String(g.id))).length, stand: Boolean(state.challenges?.lastStand), noSunPlants: ["sunshroom", "sunflower"].every((x) => (state.seedBank?.excludePlants || []).map((q) => String(q).toLowerCase()).includes(x)) || Boolean(state.challenges?.lastStand) };
 }
 export function pickDecks(s, state) {
-  const v = readLevel(s, state), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && unlocked(id, state.meta?.name)), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
+  const v = readLevel(s, state), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && unlocked(id, state.meta?.name)), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
   const poor = v.wallet < 400 || v.maxSun < 4000, crowd = Math.min(1, v.perWave / 9);
   // how much a plant does for the sun that will really be there; tight limits on plants favour strong ones
   const worth = (id) => { const [cost, cd, one, many, reach] = GUNS[id]; if (!can(id) || cost > v.wallet) return -1; const d = one * (1 - crowd) + many * crowd * 0.6; const price = v.maxPlants < 30 ? Math.sqrt(cost) : cost ** (poor || !v.sky ? 0.9 : 0.7); return d / price * (reach < 1.5 ? 0.8 : 1) * (reach > 6 && v.line ? 1.15 : 1) * (STRAIGHT.has(id) ? 1 / (1 + v.graves * 0.35) : 1); };
   const guns = Object.keys(GUNS).sort((a, b) => worth(b) - worth(a)).filter((g) => worth(g) > 0), cheap = guns.filter((g) => GUNS[g][0] <= 150)[0];
-  const wall = can("wallnut") && !v.jump ? "wallnut" : "tallnut", maker = v.noSunPlants ? null : ["sunshroom", "sunflower", "primalsunflower"].find(can);
+  const wall = can("wallnut") && !v.jump ? "wallnut" : "tallnut", maker = v.noSunPlants ? null : ["sunshroom", "primalsunflower", "sunflower"].find(can);
   const W = v.line ? Math.min(8, Math.max(5, Math.ceil(v.line + 0.2))) : v.water ? 5 : 6, answers = [];
   if (v.water) answers.push("lilypad"); if (v.graves > 3) answers.push("gravebuster");
   answers.push(...(v.wallet >= 125 && v.heavy > 350 ? ["jalapeno", "squash"] : ["squash", "jalapeno"]), "potatomine", "iceburg", "guacodile", "chilibean");

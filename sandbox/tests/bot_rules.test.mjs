@@ -29,6 +29,7 @@ test("every winning plan in the repo keeps those rules and fits the seed bank", 
     const deck = deckOf(plan);
     assert.ok(deck.length <= 8, name);
     assert.equal(new Set(deck).size, deck.length, name);
+    for (const id of deck) assert.ok(level.given.includes(id) || !level.locked.includes(id), `${name}: the seed chooser locks ${id}`);
     for (const id of deck) assert.ok(level.given.includes(id) || unlocked(id, name), `${name} (${levelRank(name)}) uses ${id}`);
     assert.ok(toBook(plan), name);
   }
@@ -36,10 +37,11 @@ test("every winning plan in the repo keeps those rules and fits the seed bank", 
 
 test("training never puts a locked or excluded plant into a deck", () => {
   const name = "4-7: Captain Colony", state = { meta: { name }, seedBank: { excludePlants: ["wallnut"] } };
-  const sim = { _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(Object.keys(UNLOCK).map((id) => [id, {}])), catalog: { plants: Object.keys(UNLOCK).map((id) => ({ id })) } };
+  const sim = { _buildChooserPool() { this._chooserRawPool = [{ id: "sunshroom", isBanned: true }, { id: "sunflower", isBanned: false }]; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(Object.keys(UNLOCK).map((id) => [id, {}])), catalog: { plants: Object.keys(UNLOCK).map((id) => ({ id })) } };
   const legal = legalFor(sim, state, []);
   assert.ok(legal.length > 3);
-  let plan = JSON.parse(JSON.stringify(wins[name]));
+  assert.ok(!legal.includes("sunshroom"), "a day level greys Sun-shroom out");
+  let plan = JSON.parse(JSON.stringify(wins["4-1: Green Plank"]));
   const start = new Set(deckOf(plan));
   for (let i = 0; i < 300; i++) plan = mutate(plan, legal, 7);
   for (const id of deckOf(plan)) assert.ok(start.has(id) || legal.includes(id), id);

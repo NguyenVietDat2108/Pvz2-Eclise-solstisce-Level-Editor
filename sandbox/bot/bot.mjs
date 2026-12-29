@@ -1,6 +1,6 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
-import { GUNS, S_REWARDS, unlocked } from "./picker.mjs";
+import { GUNS, S_REWARDS, lockedIn, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
 // measured with tier 1 plants against pinned zombies: [damage per second on one zombie, on a crowd]
@@ -36,7 +36,7 @@ export async function play(s, state, geo, book, o = {}) {
   s.objectivesDismissed = true; s.outcome = null; s.battlePhase = "chooser";
   // the level's own rules come before the layout: what the wallet can never hold or the level forbids is swapped for something usable
   const wallet = Number(s.maxSunCurrency) || 9900, no = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...S_REWARDS]), price = (id) => { const e = s._makePacketEntry(id, 1, false, null, true); return e ? e.cost : 1e9; };
-  const swap = {}, frail = Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25, usable = (id) => !no.has(id) && !(frail && id === "puffshroom") && /* a puff-shroom that withers counts as a plant lost */ unlocked(id, state.meta?.name) && price(id) <= wallet;
+  const swap = {}, frail = Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25, usable = (id) => !no.has(id) && !lockedIn(s, state).has(id) && !(frail && id === "puffshroom") && /* a puff-shroom that withers counts as a plant lost */ unlocked(id, state.meta?.name) && price(id) <= wallet;
   for (const id of book.deck) if (!usable(id)) { const kin = SUN_PLANTS.includes(id) ? SUN_PLANTS : DPS[id] ? ["bonkchoy", "nightshade", "peashooter", "cabbagepult", "repeater"] : ["wallnut", "tallnut", "stunion", "chilibean", "squash"]; const sub = kin.find((k) => usable(k) && !book.deck.includes(k) && !Object.values(swap).includes(k)); if (sub) swap[id] = sub; }
   if (Object.keys(swap).length) book = { ...book, deck: book.deck.map((d) => swap[d] || d), build: book.build.map((b) => (swap[b.id] ? { ...b, id: swap[b.id] } : b)) };
   const given = state.seedBank?.mode === "preset"; // the level hands out its plants: nothing may be added
@@ -320,7 +320,7 @@ export async function play(s, state, geo, book, o = {}) {
         if (spot) { if (ready(big)) goal = spot; else if (goal && goal.id !== big && !SUN_PLANTS.includes(goal.id) && P.some((p) => p.row === goal.r && DPS[p.id])) { goal = lack.find((m) => SUN_PLANTS.includes(m.id) && ready(m.id) && !m.fix) || null; } } } }
     // Free play: no fixed cells. What the next waves send down each row says how much fire the row needs; whatever is not
     // needed for that yet goes into flowers, then walls, then more fire. Works on any lawn, whatever cells are blocked.
-    if (book.auto && !book.script) { const A = { want: 12, sec: 24, flowerCap: 3, wallCol: 6, rate: 11, slack: 8, walls: 1, first: 2, brave: 10, owe: 2, calm: 3, layers: 2, pace: 0.35, nearMax: 7, dig: 500, ...book.auto }; goal = null; if (frail) A.walls = 0;
+    if (book.auto && !book.script) { const A = { want: 12, sec: 24, flowerCap: 3, wallCol: 6, rate: 11, slack: 8, walls: 1, first: 2, brave: 10, owe: 2, calm: 3, layers: 2, pace: 0.35, nearMax: 7, dig: 500, safe: 2.5, spread: 0, idle: 0, rear: 1, /* what shoots far stands at the back, the sun plants in front of it */ ...book.auto }; goal = null; if (frail) A.walls = 0;
       // a level that caps the sun spent: few flowers, and what nobody needs yet is bought no faster than the waves come
       const cap = intent.maxSun, used = s.sunUsedTotal || 0, pace = cap < 1e6 ? cap * (A.pace + (1 - A.pace) * (s.currentWaveIdx + 1) / Math.max(1, plan.length)) - used : 1e6; if (cap < 1e6) A.want = Math.min(A.want, Math.max(3, Math.round(cap / 500)));
       const nextUp = (r, k) => { const nx = plan.slice(Math.max(0, s.currentWaveIdx + 1), s.currentWaveIdx + 1 + k); return nx.reduce((a, w, i) => a + (w.hp[r] + (w.loose || 0) / 5) * [0.8, 0.5, 0.3][i], 0); }, line = Math.max(floorCol, 0.5);
@@ -329,8 +329,10 @@ export async function play(s, state, geo, book, o = {}) {
       const D = [0, 1, 2, 3, 4].map((r) => { const w = rows[r], n = w.zs.length, speed = n ? Math.max(0.12, ...w.zs.slice(0, 3).map((z) => Math.min(0.6, Number(z.speed) || 0.18))) : 0.19, stop = Math.max(line, Math.min(w.base, 3) + 0.8), left = n ? Math.max(0, w.front - stop) / speed + (w.air ? 0 : wallHp(r, w.front) / (100 * Math.min(4, n))) : 60; return { r, w, n, left, gap: n ? w.hp - w.dps * Math.max(0, left - A.slack) : 0, lack: (w.hp + nextUp(r, 3)) / (A.sec * (9.5 - line) / 9) - w.dps, crowd: n > 2 || (plan[s.currentWaveIdx + 1]?.n?.[r] || 0) > 2 }; });
       const spend = s._spendableSun(), guns = s.seedPackets.filter((k) => DPS[k.id] && k.id !== "puffshroom" && k.id !== "banana" && k.cooldownRem <= 0 && k.cost <= spend), val = (k, crowd) => (DPS[k.id][0] + (crowd ? DPS[k.id][1] : DPS[k.id][0])) / 2;
       const graved = (r, c) => (s.gridItems || []).some((g) => g.row === r && g.col > c && /grave/.test(String(g.id)));
-      const gunFor = (d) => { let best = null; for (const k of guns) { if (frail && (reach(k.id) || 9) < 2.6) continue; if (k.id === "spikeweed" && (d.w.air || P.some((p) => p.row === d.r && p.id === "spikeweed") || !d.w.dps)) continue; const near = (reach(k.id) || 9) < 2.6, base = Math.ceil(floorCol), cells = near ? [5, 4, 6, 3, 2, 7].filter((c) => c <= A.nearMax) : [3, 2, 4, 5, 1, 0, 6, 7], f = d.w.front, blocked = STRAIGHT.has(k.id) && d.n > 0 && graved(d.r, 3);
-        const spot = cells.find((c) => !(f < c + 1.5 || near && c < base) && cellOk(k.id, c, d.r)); let c = spot, fix;
+      const gunFor = (d) => { let best = null; for (const k of guns) { if (frail && (reach(k.id) || 9) < 2.6) continue; if (k.id === "spikeweed" && (d.w.air || P.some((p) => p.row === d.r && p.id === "spikeweed") || !d.w.dps)) continue; const near = (reach(k.id) || 9) < 2.6, base = Math.ceil(floorCol), cells = near ? [5, 4, 6, 3, 2, 7].filter((c) => c <= A.nearMax) : A.rear ? [0, 1, 4, 3, 2, 5, 6] : [3, 2, 4, 5, 1, 0, 6, 7], f = d.w.front, blocked = STRAIGHT.has(k.id) && d.n > 0 && graved(d.r, 3);
+        // a gun in front of their mouths is only a snack: it needs room to shoot, or a wall between
+        const shut = (c) => f < c + A.safe && !P.some((p) => p.row === d.r && WALLS.has(p.id) && p.col > c && p.col < f + 0.5 && p.hp > p.maxHp * 0.3);
+        const spot = cells.find((c) => !(f < c + 1.5 || shut(c) || near && c < base) && cellOk(k.id, c, d.r)); let c = spot, fix;
         // the row is full or its ground is taken: a flower makes room for the gun
         if (c === undefined && d.lack > 0 && flowers > A.first && !near) { const w = P.filter((p) => p.row === d.r && SUN_PLANTS.includes(p.id) && f > p.col + 1.5).sort((a, b) => b.col - a.col)[0]; if (w) { c = w.col; fix = w; } } if (c === undefined) continue;
         const v = val(k, d.crowd) / Math.sqrt(k.cost + 40) * (blocked ? 0.3 : 1) * (fix ? 0.6 : 1); if (!best || v > best.v) best = { id: k.id, c, r: d.r, v, fix }; } return best; };
@@ -339,11 +341,14 @@ export async function play(s, state, geo, book, o = {}) {
         // they are already among the guns: whatever free cell is left right in front of them
         if (d.gap > 0) for (const c of [Math.floor(f - 0.9), Math.floor(f - 1.9)]) if (c >= Math.ceil(floorCol) && cellOk(book.wall, c, d.r)) return { id: book.wall, c, r: d.r }; return null; };
       const maker = s.seedPackets.find((k) => SUN_PLANTS.includes(k.id)), room = P.length < intent.maxPlants - (intent.maxPlants < 30 ? 6 : 0), late = s.currentWaveIdx + 1 > plan.length * 0.75;
-      const flowerSpot = () => { if (!maker || !ready(maker.id)) return null; const roomy = (w) => [1, 2, 3, 4, 5].filter((c) => cellOk(maker.id, c, w.r)).length, o = [...rows].map((w) => [w, roomy(w)]).sort((a, b) => (b[1] > 2) - (a[1] > 2) || b[0].front - a[0].front).map((x) => x[0]); for (let c = 0; c <= A.flowerCap; c++) for (const w of o) if (w.front > c + 2.6 && (roomy(w) > 1 || flowers < 3) && cellOk(maker.id, c, w.r)) return { id: maker.id, c, r: w.r }; return null; };
+      const flowerSpot = () => { if (!maker || !ready(maker.id)) return null; const roomy = (w) => [1, 2, 3, 4, 5].filter((c) => cellOk(maker.id, c, w.r)).length, o = [...rows].map((w) => [w, roomy(w)]).sort((a, b) => (b[1] > 2) - (a[1] > 2) || b[0].front - a[0].front).map((x) => x[0]); for (const c of A.rear ? [2, 3, 4, 1] : [0, 1, 2, 3].slice(0, A.flowerCap + 1)) for (const w of o) if (w.front > c + 2.6 && (roomy(w) > 1 || flowers < 3) && cellOk(maker.id, c, w.r)) return { id: maker.id, c, r: w.r }; return null; };
       const scared = D.filter((d) => d.gap > 40 && (d.left < 30 || flowers >= A.first)).sort((a, b) => a.left - b.left), due = Math.min(A.want, 2 + t / A.rate);
-      for (const d of scared) { goal = d.w.dps > 0 ? wallFor(d) || gunFor(d) : gunFor(d) || (d.left < 14 ? wallFor(d) : null); if (goal) break; }
+      const bare = A.spread ? D.filter((d) => !(d.w.dps >= 15) && (d.w.hp > 0 || nextUp(d.r, 2) > 0) && gunFor(d)).sort((a, b) => a.left - b.left || b.lack - a.lack)[0] : null;
+      if (bare && scared[0] && scared[0].r !== bare.r && scared[0].w.dps >= 30 && scared[0].left > 6 && flowers >= 2) goal = gunFor(bare);
+      if (!goal) for (const d of scared) { goal = d.w.dps > 0 ? wallFor(d) || gunFor(d) : gunFor(d) || (d.left < 14 ? wallFor(d) : null); if (goal) break; }
       const grow = flowers < due && room && !late && maker; if (grow && flowers < due - A.owe && !(scared[0] && scared[0].left < A.brave)) goal = flowerSpot() || goal; if (!goal && grow && !(scared[0] && scared[0].left < A.brave)) goal = flowerSpot();
       const saving = grow && !goal && maker.cooldownRem < 2 && spend < maker.cost; if (!goal && !saving && pace > 0 && !(grow && flowers < A.calm)) for (const d of [...D].sort((a, b) => b.lack - a.lack)) if (d.lack > 0) { goal = gunFor(d) || wallFor(d); if (goal) break; }
+      if (A.idle && !goal && bare && flowers >= 1 && maker && spend >= maker.cost + Math.min(...guns.map((k) => k.cost), 1e9) && pace > 0) goal = gunFor(bare);
       if (!goal && spend > 200 && pace > 0) for (const d of [...D].sort((a, b) => b.lack - a.lack)) { goal = wallFor(d); if (goal) break; }
       // sun in the bank and no cell left: stronger guns take the place of the weakest plant of the neediest row
       if (!goal && spend > A.dig && pace > 0) { const big = guns.filter((k) => (reach(k.id) || 9) > 2.5).sort((a, b) => val(b, true) - val(a, true)); search: for (const d of [...D].sort((a, b) => b.lack - a.lack)) for (const k of big) { if (gunFor(d)?.fix === undefined && gunFor(d)) break;

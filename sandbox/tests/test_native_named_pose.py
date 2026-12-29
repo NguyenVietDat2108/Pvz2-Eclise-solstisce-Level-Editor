@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from obb_assets import _Flattener, _native_named_frame_data
+from obb_assets import _Flattener, _native_named_frame_data, _NativeRootBlendCompiler
 
 
 def frame(add=(),chg=()):
@@ -36,6 +36,26 @@ class NativeNamedPoseTest(unittest.TestCase):
         self.assertEqual(meta["origins"]["ground_swatch"],[["root",100,200,10,20]])
         self.assertEqual(meta["roots"],[{"root":[100,200]}])
         self.assertEqual(meta["bounds"]["zombie_egypt_tr_bone"],[[78,210,80,214]])
+
+
+    def test_root_blend_path_retains_singular_transparent_root(self):
+        leaf = sprite("root", frame([add(9, 0, False)], [change(9, 7, 3)]))
+        # Root zero matrix and alpha must not destroy the child transform.
+        root_change=(4,(0,0,0,0),80,20,None,(1,2,3,0),None)
+        main=sprite("main",frame([add(4,0),add(5,0,False)],[root_change]))
+        pam={"images":[{"w":4,"h":2,"m":(1,0,0,1,0,0)}],"sprites":[leaf],"main":main}
+        flat=_Flattener(pam)
+        compiler=_NativeRootBlendCompiler(pam,flat,[(1,0,0,1,0,0)])
+        compiler.frame(main,0)
+        calls=flat.main_frame(main,0)
+        ids=[compiler.leaf(c[4],c[6],c[7]) for c in calls]
+        meta=compiler.metadata()
+        self.assertEqual(meta["roots"],[[(4,0,0)]])
+        self.assertEqual(meta["poses"][0],(0,0,0,0,80,20,1,2,3,0))
+        self.assertEqual(meta["paths"],[(4,1)])
+        self.assertEqual(meta["poses"][1],(1,0,0,1,7,3,255,255,255,255))
+        self.assertEqual(ids,[0,-1])
+        self.assertEqual(calls[0][1],(0,0,0,0,80,20))
 
 
 if __name__=="__main__": unittest.main()

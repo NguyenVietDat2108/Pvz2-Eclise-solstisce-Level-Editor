@@ -166,6 +166,23 @@ export function nativePlantLaunchInterval(board,p,seconds){return f(f(seconds)/(
 export function nativePlantResampleLaunch(board,p,secondsMin,secondsMax,frameworkFactor=1){
  return f(nativePlantLaunchInterval(board,p,nativeLinearFloatRange(board,secondsMin,secondsMax))*f(frameworkFactor));
 }
+// Plant ctor 0x126e104 zeros both bound pairs. 0x12706a8 populates
+// only projectile/sun; explode branch 0x1270590 never writes the initial
+// pair, and absent/special-only sheets keep the ctor zero bounds.
+export function nativePlantRegularCooldownBounds(action){
+ if(!action||!["projectile","sun"].includes(action.Type))return [0,0];
+ return [Number(action.CooldownTimeMin??.85),Number(action.CooldownTimeMax??1)];
+}
+export function nativePlantInitialCooldownBounds(p,action){
+ const chain=p?.frameworkChain??[];
+ // Goldbloom 0xe57b28 and PowerLily 0xed4f58 copy regular pair to initial.
+ if(chain.includes("PlantGoldbloom")||chain.includes("PlantPowerLily"))return nativePlantRegularCooldownBounds(action);
+ if(!action||!["projectile","sun"].includes(action.Type))return [0,0];
+ // Sunflower v9 overrides the initial pair.
+ if(action.Type==="sun"&&Number.isFinite(p.initialSunCooldownMin)&&Number.isFinite(p.initialSunCooldownMax))
+  return [p.initialSunCooldownMin,p.initialSunCooldownMax];
+ return [Number(action.InitialMinCooldownTime??0),Number(action.CooldownTimeMax??1)];
+}
 // PlantFramework::PF end 0x7c8cc4 -> 0x1278634 clears Plant+0x128,
 // dispatches the PF end callbacks, sets builtin shine condition4 from
 // PlantPropertySheet+0x5c (0x1278800), and unconditionally re-arms initial
@@ -173,12 +190,8 @@ export function nativePlantResampleLaunch(board,p,secondsMin,secondsMax,framewor
 export function finishNativePlantFood(board,p,tierProps,action){
  const t=plantConditionTracker(board,p);
  t.applyBuiltin(4,Number(tierProps?.PlantFoodShineTime??.75));
- if(!action||!["projectile","sun"].includes(action.Type))return null;
- let lo=Number(action.InitialMinCooldownTime??0),hi=Number(action.CooldownTimeMax??1);
- // Sunflower v9 writes the initial pair at Plant+0x88/8c.
- if(action.Type==="sun"&&Number.isFinite(p.initialSunCooldownMin)&&Number.isFinite(p.initialSunCooldownMax)){
-  lo=p.initialSunCooldownMin;hi=p.initialSunCooldownMax;
- }
+ // Stock end always schedules, consuming one random word even [0,0].
+ const [lo,hi]=nativePlantInitialCooldownBounds(p,action);
  const chain=p.frameworkChain??[];
  const fw=p.m_framework;
  const factor=chain.includes("PlantPeanut")||chain.includes("PlantBowlingBulb")?

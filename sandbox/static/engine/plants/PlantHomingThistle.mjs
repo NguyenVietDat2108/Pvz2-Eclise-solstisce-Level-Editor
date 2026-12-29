@@ -7,6 +7,11 @@
  */
 import { PlantFramework } from "./PlantFramework.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { nativeShuffle } from "../core/NativeRandom.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
+import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
+import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 function cppResolvePlantEntity(fw) {
   return (fw && (fw.m_plant || fw.plant)) || null;
@@ -62,39 +67,36 @@ function cppBindLeafOverrideTarget(board, leaf, targetEntity) {
   leaf.projClassName = "HomingThistleLeaf";
   leaf.m_overrideTarget = targetEntity || null;
   leaf.homingTarget = targetEntity || null;
-  leaf.u8_180 = 0;
-  leaf.f32_184 = Number((board && (board.boardTime ?? board.elapsed)) || 0.0);
+  leaf.u8_180 ??= 0;
+  leaf.f32_184 ??= Number(leaf._snowieBornTime??board?.time??0);
 }
 
-function cppSpawnAngledThistleLeaf(fw, board, plant, actionIdx, slotOffset, spec, boardSpeed, leafDmg, sx, sy, footY) {
-  // sub_ee0478 (0xee0478) & sub_ca327c (0xca327c): spawns HomingThistleLeaf from actionIdx and rotates velocity by
-  // (ThistleUnaimedSlotDegrees * slotOffset) * PI / 180.0f
-  const props = cppResolveThistleProps(board, plant, null);
-  const slotDeg = Number(props.ThistleUnaimedSlotDegrees ?? 15.0);
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
-  const boardToPx = cellW / 64.0;
-  const angRad = ((Number(slotOffset) * slotDeg) * Math.PI) / 180.0;
-  const spdPx = boardSpeed * boardToPx;
-  const vx = Math.cos(angRad) * spdPx;
-  const vy = Math.sin(angRad) * spdPx;
-  const pr = board._makeProjectileFromPlant(plant, sx, sy, plant.row, vx, vy, 1.0, spec);
-  pr.projectileClass = "HomingThistleLeaf";
-  pr.projClassName = "HomingThistleLeaf";
-  if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
-    window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", board);
-  }
-  pr.groundY = footY;
-  pr.zHeight = Math.max(0, footY - sy);
-  pr.zHeightPx = pr.zHeight;
-  pr.dmg = leafDmg;
-  pr.isHomingLeaf = true;
-  pr.f32_d8 = angRad;
-  pr.homingAngle = angRad;
-  pr.rot = angRad;
-  pr.homingSpeed = spdPx;
-  pr.homingBoardSpeed = boardSpeed;
-  pr.maxLifetime = Number((spec && spec.lifetime) || (actionIdx === 1 ? 60.0 : 2.0));
+function cppSpawnAngledThistleLeaf(fw,board,plant,actionIdx,slotOffset,spec,props) {
+  // ee0478 -> Plant::FireIndexedProjectile 1276144, then raw projectile
+  // velocity length and heading rotation at ee0530..ee058c. No artificial
+  // constant speed, PF damage fallback, or lifetime override.
+  const a=plant.actions?.[actionIdx];if(!a||!spec)return null;
+  const f=Math.fround,{BOARD_TO_PX,CELL_H}=syncSharedViewport(),sy=CELL_H/76;
+  const so=a.SpawnOffset??{},scale=f(Number(plant.baseScale??1));
+  const x=plant.worldX!=null?board._screenToBoardX(plant.worldX):gridToBoardX(plant.col);
+  const y=gridToBoardY(plant.cartRef?.rowPos??plant.row);
+  const damage=Math.trunc(f(nativePlantDamageMultiplier(board,plant)*f(Number(a.Damage??0))));
+  const splash=Math.trunc(Number(a.SplashDamage??0)),stun=f(Number(a.StunDuration??0));
+  plant._nativeActionIndex=actionIdx;
+  if(a.ProjectileLaunchSound)board._playSfx?.(String(a.ProjectileLaunchSound),plant.col);
+  const alias=a._projAlias??board._h2_parseRtidAlias?.(String(a.Projectile??""))??spec.projAlias;
+  const pr=spawnNativeProjectileFromSheet(board,alias,{x:f(x+f(Number(so.x??0)*scale)),y,z:f(-Number(so.y??0)*scale)},plant,{
+    spec,amount:damage!==0?damage:undefined,splash:splash!==0?splash:undefined,stun:stun!==0?stun:undefined,velocityMagnitude:a.XVelocityOverride??0,
+  });
+  if(!pr)return null;
+  const vx=f(pr.vx/BOARD_TO_PX),vy=f(pr.vy/sy),vz=f(Number(pr.vz??0)/sy);
+  const speed=f(Math.sqrt(f(f(f(vx*vx)+f(vy*vy))+f(vz*vz))));
+  // ee0540 int slotDegrees * index; native angle +d8 = degrees*pi/180.
+  // ca327c sets x=cos(angle)*length, y=-sin(angle)*length, z=0.
+  const angle=f(f(f(Math.trunc(Number(props.ThistleUnaimedSlotDegrees??15))*slotOffset)*f(Math.PI))/180);
+  pr.f32_d8=angle;pr.homingAngle=-angle;pr.rot=-angle;
+  pr.vx=f(Math.cos(angle)*speed)*BOARD_TO_PX;pr.vy=f(-Math.sin(angle)*speed)*sy;pr.vz=0;
+  pr.homingSpeed=speed*BOARD_TO_PX;pr.homingBoardSpeed=speed;pr.isHomingLeaf=true;
   return pr;
 }
 
@@ -144,43 +146,31 @@ export class PlantHomingThistle extends PlantFramework {
       const pfAct = (Array.isArray(p.actions) && p.actions[1]) || null;
       const basePfSpec = (ctx && ctx.spec) || (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
       if (!basePfSpec) return 0;
-      const pfBoardSpd = Number((basePfSpec && basePfSpec.speed) || 500);
-      const pfLeafDmg = Number(
-        (ctx && ctx.pfLeafDmg) ??
-        (pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ??
-        (Number(p.pfDamage) > 0 ? p.pfDamage : ((basePfSpec && basePfSpec.baseDamage) || 600))
-      );
-      const leafCustomSpec = Object.assign({}, basePfSpec, { baseDamage: pfLeafDmg, _isPfShot: true });
-      const so = (pfAct && pfAct.SpawnOffset)
-        ? [Number(pfAct.SpawnOffset.x ?? 35), Number(pfAct.SpawnOffset.y ?? -25)]
-        : ((basePfSpec && basePfSpec.spawnOffset) || [35, -25]);
-      const sx = (ctx && typeof ctx.px === "number") ? ctx.px : (footX + so[0] * boardToPx);
-      const sy = (ctx && typeof ctx.py === "number") ? ctx.py : (footY + so[1] * bpxY);
+
 
       if (this.m_pfTargets.length > 0) {
         if (this.i32_20 >= this.m_pfTargets.length) {
           this.i32_20 = 0;
         }
         const aimedStart = Math.trunc(Number(props.ThistleAimedOffsetStart ?? -4));
-        const slotIndex = aimedStart + (this.i32_24 % 8);
+        // ee0298..ee02c4: independent shot index advances monotonically; only target index wraps.
+        const slotIndex = aimedStart + this.i32_24;
         const candidateTgt = this.m_pfTargets[this.i32_20] || null;
         this.i32_20 += 1;
         this.i32_24 += 1;
-        const chosenTgt = cppIsValidThistleZombieTarget(b, candidateTgt)
-          ? candidateTgt
-          : this.findWeaponTargets(b, sx, 1);
-        const pr = cppSpawnAngledThistleLeaf(this, b, p, 1, slotIndex, leafCustomSpec, pfBoardSpd, pfLeafDmg, sx, sy, footY);
-        cppBindLeafOverrideTarget(b, pr, chosenTgt);
-        b.projectiles.push(pr);
+        // ee02cc..ee0310 resolves the weak actor reference, or binds null.
+        // Its later projectile update owns re-acquisition, not the firing action.
+        const chosenTgt = candidateTgt && b.zombies.includes(candidateTgt) ? candidateTgt : null;
+        const pr = cppSpawnAngledThistleLeaf(this,b,p,1,slotIndex,basePfSpec,props);
+        if(!pr)return 0;cppBindLeafOverrideTarget(b,pr,chosenTgt);
         return 1;
       }
 
       // loc_ee03f8: unaimed Plant Food fallback when m_pfTargets is empty (ThistleUnaimedOffsetStart = -8 at +0x1cc)
       const unaimedStart = Math.trunc(Number(props.ThistleUnaimedOffsetStart ?? -8));
-      const prUnaimed = cppSpawnAngledThistleLeaf(this, b, p, 1, unaimedStart + this.i32_20, leafCustomSpec, pfBoardSpd, pfLeafDmg, sx, sy, footY);
-      this.i32_20 += 1;
-      cppBindLeafOverrideTarget(b, prUnaimed, null);
-      b.projectiles.push(prUnaimed);
+      const prUnaimed=cppSpawnAngledThistleLeaf(this,b,p,1,unaimedStart+this.i32_20,basePfSpec,props);
+      this.i32_20+=1;
+      if(!prUnaimed)return 0;cppBindLeafOverrideTarget(b,prUnaimed,null);
       return 1;
     }
 
@@ -311,13 +301,9 @@ export class PlantHomingThistle extends PlantFramework {
         && (typeof b._h2_isZombieAllowedForPlant !== "function" || b._h2_isZombieAllowedForPlant(z, p)))
       : [];
 
-    // sub_7c7d94 (0x7c7d94) -> sub_5ff2b8 (0x5ff2b8): Fisher-Yates uniform shuffle using MT19937 sub_14ceebc
-    for (let si = liveTargets.length - 1; si > 0; si--) {
-      const sj = Math.floor(Math.random() * (si + 1)); // sub_7c7d94 / sub_14ceebc MT19937 uniform [0, si]
-      const tmp = liveTargets[si];
-      liveTargets[si] = liveTargets[sj];
-      liveTargets[sj] = tmp;
-    }
+    // 0x7c7d94..0x7c7e4c: libc++ forward shuffle of the weak-pointer vector.
+    // Separate native random-engine path; do not consume gameplay RNG.
+    nativeShuffle(b,liveTargets);
 
     this.m_pfTargets = liveTargets;
     this.i32_20 = 0;

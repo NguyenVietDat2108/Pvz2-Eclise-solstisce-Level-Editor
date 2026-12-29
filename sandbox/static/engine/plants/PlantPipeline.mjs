@@ -1145,12 +1145,13 @@ export function stepPlants(sim, dt, caches) {
         // Bowling's v42 writes +0xd0=0 *after* calling base (0xdf6160),
         // so consume the sample but let its later class callback override.
         const pfEndAction=selectPlantCooldownAction(p.actions);
-        const pfEndDelay=finishNativePlantFood(sim,p,pProps,pfEndAction);
+        // PowerLily terminal v42 callback runs base end immediately before removal.
+        const pfEndDelay=hasExact(fwChain,"PlantPowerLily")?null:finishNativePlantFood(sim,p,pProps,pfEndAction);
         if(pfEndDelay!==null){
-          if(pfEndAction.Type==="sun"&&(hasExact(fwChain,"PlantSunflower")||hasExact(fwChain,"PlantSunshroom"))){
+          if(pfEndAction?.Type==="sun"&&(hasExact(fwChain,"PlantSunflower")||hasExact(fwChain,"PlantSunshroom"))){
             p.sunTimer=pfEndDelay;
             p._nativeSunTimerResetAt=sim.time;
-          }else if(STOCK_AUTOMATIC_PROJECTILE_TIMER.has(fwChain?.[0])){
+          }else if(pfEndAction?.Type==="projectile"&&STOCK_AUTOMATIC_PROJECTILE_TIMER.has(fwChain?.[0])){
             p.fireTimer=pfEndDelay;
             p._lastFireRechargeDur=pfEndDelay;
             p._nativeFireTimerResetAt=sim.time;

@@ -510,3 +510,91 @@ for(const cpp of [false,true]){
   assert.equal(z.cppHasCondition(11),false);assert.equal(z.cppHasCondition(2),false);
  });
 }
+
+const {PlantTurkeypult,nativeTurkeyNormalTarget,nativeTurkeyPfTargets,nativeTurkeyAim,nativeTurkeyLaunchParameters}=await import("../static/engine/plants/PlantTurkeypult.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": Turkey native normal chooses minimum collision-left, predicts relative Y/Z and fires beyond lawn on no target",()=>{
+  const b=battle(cpp),row=2;
+  const p={id:"test_turkey",col:2,row,worldX:b._boardToScreenX(360),baseScale:1,families:["testfamily"],frameworkChain:["PlantTurkeypult"]};
+  const z1=b.spawnZombie("test_z",row,b._boardToScreenX(430),false);
+  const z2=b.spawnZombie("test_z",row,b._boardToScreenX(450),false);
+  const real=b._getZombieCollisionRectBoard.bind(b);
+  b._getZombieCollisionRectBoard=z=>z===z1?{mX:440,mY:320,mWidth:20,mHeight:60}:z===z2?{mX:390,mY:300,mWidth:40,mHeight:90}:real(z);
+  z2.getPointAhead=t=>({x:z2.posX-10*t,y:z2.posY+5*t,z:0});
+  assert.equal(nativeTurkeyNormalTarget(b,p),z2);
+  const aim=nativeTurkeyAim(b,p,z2,1.2,false,false);
+  assert.equal(aim.x,398);assert.equal(aim.y,z2.posY);
+  assert.ok(Math.abs(aim.z-(z2.posY-(306+90*.33333298563957214)))<1e-4);
+  const spec={className:"TurkeypultProjectile",projAlias:"test_turkey_shot",baseDamage:0,
+    collisionFlags:["ground","ground_zombies","griditems"],collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8},nativeInitFields:{InitialHeight:7}};
+  p.actions=[{projSpec:spec,SpawnOffset:{x:15,y:-95}}];
+  const props={TurkeyTypeToSpawn:"test_z",TurkeyLevel:3,
+    NormalLaunchProps:{LobHeight:350,LobHeightVariance:.1,TimeOfFlight:1.2,TimeOfFlightVariance:.1}};
+  const words=[...Array(16).fill(0),0x80000000,0x40000000];let draws=0;
+  b._nativeRandomUint32=()=>{draws++;return words.shift()??0};
+  const fw=new PlantTurkeypult(p);
+  const shot=fw.onPlantDying(b,0,{actions:p.actions},props);
+  assert.ok(shot);assert.equal(draws,18);
+  assert.equal(shot.boardX,375);assert.equal(shot.boardZ,95);
+  const expectedH=Math.fround(350+Math.fround(Math.fround(350*Math.fround(.1))*.5));
+  const t=Math.fround(Math.fround(1.2)+Math.fround(Math.fround(Math.fround(1.2)*Math.fround(.1))*.25));
+  const v=akeeRetargetTrajectory({x:shot.boardX,y:shot.boardY,z:shot.boardZ},aim,expectedH,t);
+  assert.deepEqual([shot.vxBoard,shot.vyBoard,shot.vzBoard,shot.azBoard],[v.vx,v.vy,v.vz,v.az]);
+  assert.equal(shot.flightTime,t);assert.equal(shot.m_turkeyLevel,3);
+  assert.equal(shot.m_turkeyType,"test_z");assert.equal(shot._nativeRawLaunch,true);
+  b.zombies.length=0;
+  assert.equal(nativeTurkeyAim(b,p,null,1.2).x,960);
+ });
+ test(mode+": Turkey native PF separately shuffles zombie/grid vector, uses absolute target Z and 18 gameplay draws per shot",()=>{
+  const b=battle(cpp),row=2;
+  const p={id:"test_turkey",col:1,row,worldX:b._boardToScreenX(296),baseScale:2,families:[],frameworkChain:["PlantTurkeypult"]};
+  const z1=b.spawnZombie("test_z",row,b._boardToScreenX(430),false);
+  const z2=b.spawnZombie("test_z",row+1,b._boardToScreenX(450),false);
+  z2.zHeightBoard=80;
+  b.spawnGridItem("test_g",4,row);
+  const grid=b.gridItems[0];
+  b.spawnGridItem("test_g",0,row); // ignored: native PF grid column below plant column
+  let shuffles=0,gameplay=0;
+  b._nativeShuffleUint32=()=>{shuffles++;return shuffles===1?2:0};
+  b._nativeRandomUint32=()=>{gameplay++;return 0};
+  const spec={className:"TurkeypultProjectile",projAlias:"test_turkzilla_shot",baseDamage:0,
+    collisionFlags:["ground","ground_zombies","griditems"],collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8}};
+  p.actions=[null,{projSpec:spec,SpawnOffset:{x:0,y:-40}}];
+  const props={PlantfoodTurkeyTypeToSpawn:"test_z",TurkeyLevel:5,PlantfoodTurkeysToLaunch:2,
+    PlantfoodLaunchProps:{LobHeight:350,LobHeightVariance:1,TimeOfFlight:1.2,TimeOfFlightVariance:.15}};
+  const fw=new PlantTurkeypult(p);assert.equal(fw.setupPlantAnimRig(b,{actions:p.actions},props),2);
+  assert.equal(shuffles,2);assert.equal(gameplay,36);
+  assert.equal(b.projectiles.length,2);
+  for(const [shot,tgt] of [[b.projectiles[0],grid],[b.projectiles[1],z2]]){
+    assert.equal(shot.boardZ,80);assert.equal(shot.m_turkeyLevel,5);
+    const aim=nativeTurkeyAim(b,p,tgt,1.2,true);
+    assert.equal(aim.z,tgt===grid?25:50);
+    const v=akeeRetargetTrajectory({x:shot.boardX,y:shot.boardY,z:shot.boardZ},aim,350,Math.fround(1.2));
+    assert.deepEqual([shot.vxBoard,shot.vyBoard,shot.vzBoard,shot.azBoard],[v.vx,v.vy,v.vz,v.az]);
+  }
+ });
+}
+
+const {nativeTossGround}=await import("../static/engine/zombies/NativeCannonToss.mjs");
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": native toss queries signed tide floor at actual point and overwrites destination Z on contact",()=>{
+  const b=battle(cpp),row=2,y=222+76*row,z=b.spawnZombie("test_z",row,b._boardToScreenX(450),false);
+  b.tideCol=4;
+  b._getZombieCollisionRectBoard=()=>({mX:430,mY:300,mWidth:30,mHeight:100});
+  z.cppProps=()=>({MaxTideLoweredPercent:.5});
+  assert.equal(nativeTossGround(b,z,{x:455,y}),0);
+  assert.equal(nativeTossGround(b,z,{x:476,y}),-25);
+  assert.equal(nativeTossGround(b,z,{x:496,y}),-50);
+  z.usesWaterLine=()=>false;
+  assert.equal(nativeTossGround(b,z,{x:496,y}),0);
+  z.usesWaterLine=()=>true;
+  // Native 6a0584 samples the current point, then snaps the stored XY
+  // with newly sampled Z, even when original destination was deeper.
+  const arc={nativeCannonToss:true,p:{x:476,y,z:-24},target:{x:530,y,z:-50},v:{vx:0,vy:0,vz:-20,az:0}};
+  z.launchArc=arc;
+  assert.equal(advanceNativeCannonToss(b,z,.1),true);
+  assert.equal(arc.target.z,-25);assert.equal(z.posX,530);assert.equal(z.zHeightBoard,-25);
+ });
+}

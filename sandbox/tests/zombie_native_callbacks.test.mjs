@@ -817,3 +817,26 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": Superfan spawn uses 
  const z=b.spawnZombie("native_superfan",2,xAt(7));assert.equal(z.m_triggerColumn,5);assert.equal(calls,1);
  z.updateStateWalk();assert.equal(calls,1);
 });
+
+for (const cpp of [false,true]) test((cpp?"cpp":"default")+": LostCity sandbag selects armed target then moves and drops at native PAM event",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("native_lostcity_boss",2,xAt(6));
+  z.m_zombossState=z.m_cppState=21;
+  const nativeDef={ValidDroppingRegion:{mX:7,mY:0,mWidth:2,mHeight:5},DroppingOffset:{x:-20,y:0,z:0},ProjectileOffset:{x:20,y:0,z:100},MovementCurveType:"ease_in_out",MovementSpeed:120,ProjectileTypeToSpawn:"RTID(test_sandbag@ProjectileTypes)"};
+  const def={objclass:"ZombossDropSandbagActionDefinition",getField:k=>nativeDef[k]};
+  let draws=0;b._nativeLibcRand31=()=>{draws++;return 0;};
+  b.gridItems=[{col:7,row:2,isTriggerTileArmedNow:()=>false},{col:7,row:3,isTriggerTileArmedNow:()=>true}];
+  b.plants=[{col:0,row:0,hp:100},{col:8,row:4,hp:100},{col:8,row:4,hp:100}];
+  const spec={projAlias:"test_sandbag",className:"SandbagProjectile",baseDamage:100,scaleMin:1,scaleMax:1,initVelSpec:[0,0,-110],initAccSpec:[0,0,-140],collisionFlags:["ground"],damageFlags:[],_nativePropertySheet:true};
+  b._h2_buildProjectileSpec=a=>a==="test_sandbag"?spec:null;
+  b._nativeRandomUint32=()=>0;
+  assert.equal(b._r4_executeSingleActionState(z,{def}),true);
+  const h=z._b06ActiveHandler;assert.ok(h);assert.equal(b.projectiles.length,0);
+  assert.equal(draws,1);assert.equal(h.target.col,7);assert.equal(h.target.row,3);
+  b._h3_stepZombieActions(z,h.duration/2);assert.equal(b.projectiles.length,0);assert.equal(h.m_phase,1);
+  b._h3_stepZombieActions(z,h.duration/2);assert.equal(h.m_phase,2);assert.equal(b.projectiles.length,0);
+  b._h3_stepZombieActions(z,4);assert.equal(b.projectiles.length,0);
+  b._h3_stepZombieActions(z,.1);assert.equal(b.projectiles.length,1);
+  const pr=b.projectiles[0];assert.equal(pr.ownerZombie,z);assert.equal(pr.ownerPlant,null);assert.equal(pr.targetCol,7);assert.equal(pr.targetRow,3);assert.ok(Math.abs(pr.zHeight-100*globalThis.PvZ2ApkShared.CELL_H/76)<1e-5);
+  b._h3_stepZombieActions(z,2);assert.equal(h.cppIsDone(),true);assert.equal(b.projectiles.length,1);assert.equal(z._b06ActiveHandler,null);assert.equal(z.m_zombossState,21);
+  b.gridItems=[];b.plants=[];assert.equal(b._r4_executeSingleActionState(z,{def}),true);assert.equal(draws,1);assert.equal(z._b06ActiveHandler.cppIsDone(),true);
+});

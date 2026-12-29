@@ -6,6 +6,7 @@
  * Bound Solstice Entities: lilypad
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
+import { initNativeLilyIdle } from "../anim/NativeWeightedRigIdle.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
 const LILYPAD_DEFAULT_HITPOINTS = 300; // GRIDITEMPROPS.json GridItemLilyPadDefault Hitpoints
@@ -50,33 +51,6 @@ function readLilyPadProps(instance) {
       ? props.PlantsWhichCannotBePlantedOnLilypads.List
       : LILYPAD_DISALLOWED_PLANTS,
   };
-}
-
-function libSnowieSelectIdleClip(animRig, hasFlag424, hasFlag425) {
-  // libSnowie sub_9d714 (inline hook replacing sub_9dbce4) + sub_deeb40 weighted idle selection
-  // Weights from sub_deeb40: 600 (idle), 30 (idle_blink), 10 (idle_bounce), optional 30 (+0x424), 20 (+0x425)
-  const choices = [
-    { name: "idle", weight: 600 },
-    { name: "idle_blink", weight: 30 },
-    { name: "idle_bounce", weight: 10 },
-  ];
-  if (hasFlag424) choices.push({ name: "idle_special_a", weight: 30 });
-  if (hasFlag425) choices.push({ name: "idle_special_b", weight: 20 });
-  const totalWeight = choices.reduce((acc, item) => acc + item.weight, 0);
-  // sub_5c8bd0 / sub_5c8888 weighted RNG pick using totalWeight from sub_deeb40
-  let roll = Math.random() * totalWeight;
-  let picked = choices[0].name;
-  for (const choice of choices) {
-    if (roll < choice.weight) {
-      picked = choice.name;
-      break;
-    }
-    roll -= choice.weight;
-  }
-  if (animRig && typeof animRig.playClip === "function") {
-    animRig.playClip(picked, { loop: false, source: "libSnowie sub_9d714" });
-  }
-  return picked;
 }
 
 function libSnowieCheckZombieObstruction(board, entity) {
@@ -260,7 +234,7 @@ export class GridItemLilyPad extends GridItemAnimation {
       super.setupAnimRig(board);
     }
     computeLilyPadHpFields(this);
-    this.lastIdleClip = libSnowieSelectIdleClip(this.animRig, Boolean(this.hasFlag424), Boolean(this.hasFlag425));
+    this.lastIdleClip = initNativeLilyIdle(board,this);
     return this.animRig || { rigClass: this.rigClassName, clip: this.lastIdleClip };
   }
 

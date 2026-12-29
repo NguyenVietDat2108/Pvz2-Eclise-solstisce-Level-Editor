@@ -5062,6 +5062,8 @@ export function installBoard() {
       this.state = this._h1_buildSimStateView(this.editorRef);
 
       this.time = 0;
+      // Board ctor a9a870 zeroes +0x120 (battle-start TimeMgr stamp).
+      this._nativeBattleStartTime = 0;
       this.seedPackets = [];
       this.plants = [];
       this.zombies = [];
@@ -6162,6 +6164,9 @@ export function installBoard() {
               this._playSfx("Play_UI_Game_Wave_Plant");
             }
             if (this.readyTimer <= 0) {
+              // Native Board::start battle aab0b8/aab118 stores global
+              // TimeMgr current time before entering state5.
+              this._nativeBattleStartTime = Math.fround(this.animTime);
               this.battlePhase = "playing";
               this.cameraX = this.battleCamX;
               this.cameraTargetX = this.battleCamX;

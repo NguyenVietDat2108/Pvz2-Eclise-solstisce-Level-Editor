@@ -1,4 +1,4 @@
-import {nativeShuffle,nativeIntRange} from "../core/NativeRandom.mjs";
+import {nativeShuffle,nativeIntRange,NativeMt19937} from "../core/NativeRandom.mjs";
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/DeferredActions.mjs";
@@ -115,19 +115,38 @@ export function installWaveManagerModule() {
     // Where a wave zombie comes in (screen px): the stage's spawn x (StageModule::vfunc_25 0x681a50 = 820) plus its
     // HitRect width (vfunc_27 0x5e1098), then sub_5e011c 0x5e011c adds random(0, 30) and its row's offset, and the row
     // moves on by 80 plus the pattern's RowBetweenOffset
-    _h3_waveEntryX(zombieId, lane, rowOffsets, pattern = null) {
+    _h3_waveEntryX(zombieId, lane, rowOffsets, pattern = null, jitterOffsets = null) {
       const spec = this._h3_resolveZombieSpec(zombieId);
       const hitRect = spec ? spec.getProp("HitRect") : null;
       const stageX = this.m_stageModule?.getStageZombieSpawnRightX?.(lane, this) ?? 820;
-      let boardX = stageX + Number((hitRect && hitRect.mWidth) || 0) + Math.floor(Math.random() * 30);
+      // 5e0214..5e0284 resolve JitterOffsets (+0x98): defaults 80/30.
+      const jitter = Number(jitterOffsets?.ZombieSpawningRandomJitter ?? 30)|0;
+      const increment = Number(jitterOffsets?.ZombieSpawningOffsetIncrement ?? 80)|0;
+      const raw = this._h3_waveRandomStream().legacy31();
+      // ARM UDIV by zero returns 0; 1557fc0 remainder is then raw31.
+      let boardX = stageX + Number((hitRect && hitRect.mWidth) || 0) + (jitter>0 ? raw%jitter : raw);
       if (lane >= 0 && lane < ROWS) {
         boardX += rowOffsets[lane];
-        rowOffsets[lane] += 80 + (pattern ? Number(pattern.RowBetweenOffset[lane] ?? 0) : 0);
+        rowOffsets[lane] += increment + (pattern ? Number(pattern.RowBetweenOffset[lane] ?? 0) : 0);
       }
       // ZombieBull::vfunc_49 0xae3020 (Bull Veteran inherits it) sets x back to 920 when the bull joins the board,
       // after the wave has placed it (sub_5e011c), so a bull is not behind the zombies listed before it
       if (spec && Array.isArray(spec.classChain) && spec.classChain.includes("ZombieBull")) boardX = 920;
       return this._boardToScreenX(boardX);
+    },
+
+    _h3_resolveJitterOffsets(ref) {
+      if (!ref) return null;
+      const obj=typeof ref==="object" ? ref : null;
+      if (obj) return obj.objdata??obj;
+      const idx=this._h3_ensureZombieEngineIndex();
+      const alias=this._h3_parseRtid(ref)?.alias??String(ref);
+      const loc=idx.localObjectsByAlias.get(alias)||idx.localObjectsByAlias.get(alias.toLowerCase());
+      if (loc?.objdata) return loc.objdata;
+      for(const sheet of this.catalog?.propertySheets??[]) {
+        if (sheet.id===alias||sheet.aliases?.includes(alias)) return sheet.obb?.objdata??null;
+      }
+      return null;
     },
 
     _h3_resolveSpawnPattern(action, fields) {
@@ -277,7 +296,8 @@ export function installWaveManagerModule() {
       const defs = (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties) || {};
       const lo = Number(wc.minNextWaveHp ?? defs.MinNextWaveHealthPercentage ?? 0.24);
       const hi = Number(wc.maxNextWaveHp ?? defs.MaxNextWaveHealthPercentage ?? 0.32);
-      return lo + Math.random() * (hi - lo);
+      // 8d5ad8 -> 15580a8: signed f32 delta, double raw31 ratio, f32 add.
+      return Math.fround(Math.fround(lo)+Math.fround(this._h3_waveRandomStream().legacy31()/2147483647*Math.fround(Math.fround(hi)-Math.fround(lo))));
     },
 
     // What the wave adds up is Zombie::vfunc_54 (0xc4126c): body health and the zombie's own shield, not its armor.
@@ -326,14 +346,43 @@ export function installWaveManagerModule() {
       };
     },
 
-    // sub_8d6588: while points are left, one of the pool types that still fits them is picked by its Weight
-    _h3_spendEscalationPoints(budget, types, picks) {
-      let cands = types.filter((t) => t.weight > 0);
-      for (let guard = 0; budget >= 1 && guard < 200; guard++) {
+    // 0xa35928 / 0xa35e8c -> aa3184(1) -> 111b214 -> time(NULL)
+    // independently seed legacy Sexy MTRand instances for PF and zombie picks.
+    _h3_escalationRandom() {
+      const seconds = typeof this.hooks?.nativeEscalationUnixSeconds === "function"
+        ? this.hooks.nativeEscalationUnixSeconds() : Math.floor(Date.now() / 1000);
+      return new NativeMt19937(seconds | 0, {legacy:true});
+    },
+
+    // 0xa35b84..b94: initialize the runtime WaveManager MTRand separately
+    // after the wave list is built. It is passed to WaveAction v13 at 8d59e4,
+    // and subsequently reused for the HP threshold and next-wave delay.
+    _h3_waveRandomStream(reset = false) {
+      if (reset || !this._nativeWaveMt) {
+        const seconds = typeof this.hooks?.nativeWaveUnixSeconds === "function"
+          ? this.hooks.nativeWaveUnixSeconds() : Math.floor(Date.now()/1000);
+        this._nativeWaveMt = new NativeMt19937(seconds|0,{legacy:true});
+      }
+      return this._nativeWaveMt;
+    },
+
+    // 8d6588: prune unaffordable entries and draw legacy31 modulo signed total.
+    // Native iterates type pointers in its ordered tree (addresses vary with
+    // resource allocation); the JS scene has no corresponding pointer order.
+    _h3_spendEscalationPoints(budget, types, picks, rng) {
+      let cands = types.slice();
+      while (budget > 0) {
         cands = cands.filter((t) => t.cost <= budget);
         if (!cands.length) break;
-        let r = Math.random() * cands.reduce((sum, t) => sum + t.weight, 0);
-        const pick = cands.find((t) => (r -= t.weight) < 0) || cands[cands.length - 1];
+        const total = cands.reduce((sum, t) => (sum + (t.weight|0))|0, 0);
+        if (total <= 0 || cands.some(t => t.cost <= 0)) {
+          this._nativeEscalationFault = "Invalid nonpositive cost or total weight";
+          break; // native invalid data may divide by zero or never terminate
+        }
+        const roll = rng ? rng.legacy31() % total : nativeIntRange(this,0,total-1);
+        let cumulative = 0;
+        const pick = cands.find(t => roll < (cumulative = (cumulative + (t.weight|0))|0));
+        if (!pick) {this._nativeEscalationFault = "Invalid weighted distribution"; break;}
         picks.push(pick);
         budget -= pick.cost;
       }
@@ -343,6 +392,20 @@ export function installWaveManagerModule() {
     // length of the whole wave list, its last wave counts as a flag wave
     _h3_buildEscalation(cfg, size, extraFlags) {
       const total = cfg.flagCount * cfg.wavesPerFlag;
+      const pfRng = this._h3_escalationRandom();
+      // a35dd0..a35e68: pre-flag allotments first, remaining via separate
+      // legacy modulo draws (consumes a draw even if total==1).
+      const pf = new Map();
+      let left = total > 0 ? cfg.plantfood : 0;
+      const give = w => {pf.set(w,(pf.get(w)||0)+1);left--;};
+      if (cfg.wavesPerFlag <= total && cfg.wavesPerFlag > 0) {
+        for(let off=0;left>0;off+=cfg.wavesPerFlag) {
+          give(cfg.wavesPerFlag-2+off);
+          if (2*cfg.wavesPerFlag-1+off >= total) break;
+        }
+      }
+      while (left>0) give(pfRng.legacy31()%total);
+      const zombieRng = this._h3_escalationRandom();
       const types = [];
       for (const id of cfg.pool) {
         const spec = this._h3_resolveZombieSpec(id);
@@ -352,7 +415,7 @@ export function installWaveManagerModule() {
           return v === undefined || v === null || v === "" ? d : Number(v);
         };
         // ZombiePropertySheet (+0xbc WavePointCost, +0xc0 Weight), constructor defaults 100 and 4000
-        types.push({ id: spec.id, cost: prop("WavePointCost", 100), weight: prop("Weight", 4000) });
+        types.push({ id: spec.id, cost: prop("WavePointCost", 100)|0, weight: prop("Weight", 4000)|0 });
       }
       const waves = [];
       const unseen = new Set(types);
@@ -371,24 +434,11 @@ export function installWaveManagerModule() {
             }
           }
         }
-        this._h3_spendEscalationPoints(budget, types, picks);
+        this._h3_spendEscalationPoints(budget, types, picks, zombieRng);
         for (const t of picks) unseen.delete(t);
-        waves.push({ zombies: picks.map((t) => t.id), plantfood: 0 });
+        waves.push({ zombies: picks.map((t) => t.id), plantfood: pf.get(i)||0 });
         points = Math.min(cfg.max, points + cfg.inc);
       }
-      // plant food: one on the wave before each flag, what is left on random waves
-      let left = total > 0 ? cfg.plantfood : 0;
-      const give = (w) => {
-        if (waves[w]) waves[w].plantfood++;
-        left--;
-      };
-      if (cfg.wavesPerFlag <= total) {
-        for (let off = 0; left > 0; off += cfg.wavesPerFlag) {
-          give(cfg.wavesPerFlag - 2 + off);
-          if (2 * cfg.wavesPerFlag - 1 + off >= total) break;
-        }
-      }
-      while (left > 0) give(Math.floor(Math.random() * total));
       return waves;
     },
 
@@ -483,6 +533,7 @@ export function installWaveManagerModule() {
         }
         this.runtimeWaves.push(mw);
       }
+      this._h3_waveRandomStream(true);
     },
 
     _rollPfIndices(totalCount, pfCount) {
@@ -1047,6 +1098,7 @@ export function installWaveManagerModule() {
         const pfSet = this._rollPfIndices(zEntries.length, pfCount);
         const pattern = this._h3_resolveSpawnPattern(actionRef, fields);
         const forcedCond = getField("ForcedCondition");
+        const jitterOffsets = this._h3_resolveJitterOffsets(getField("JitterOffsets"));
         // The engine creates every zombie of the action at once (sub_5dfcac 0x5dfcac) and only places them apart
         // (_h3_waveEntryX); the ones further right simply walk in later
         const rowOffsets = Array.from({ length: ROWS }, (_, r) => (pattern ? Number(pattern.RowStartOffset[r] ?? 0) : 0));
@@ -1062,7 +1114,7 @@ export function installWaveManagerModule() {
               ...(nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : {}),
             }
             : null;
-          this.spawnZombie(ze.id, lane, this._h3_waveEntryX(ze.id, lane, rowOffsets, pattern), pfSet.has(zIdx), overrides);
+          this.spawnZombie(ze.id, lane, this._h3_waveEntryX(ze.id, lane, rowOffsets, pattern, jitterOffsets), pfSet.has(zIdx), overrides);
         });
         return;
       }
@@ -1551,11 +1603,11 @@ export function installWaveManagerModule() {
       this.currentWavePlannedHp = waveCtx.plannedHp;
       this.currentWaveMaxHp = this._h3_currentWaveRemainingHp();
       this.waveTriggerHpPct = this._rollNextWaveHpThreshold();
-      this.currentWaveHpThreshold = Math.trunc(this.waveTriggerHpPct * this.currentWaveMaxHp);
+      this.currentWaveHpThreshold = Math.trunc(Math.fround(this.waveTriggerHpPct * Math.fround(this.currentWaveMaxHp)));
       this.waveElapsed = 0;
       this.hugeWaveAnnounced = false;
       // sub_8d5820: the next wave comes 45 s after this one when it is a flag wave, else 25 s plus random(0, 6)
-      this.currentWaveDuration = this._h3_isFlagWave(this.currentWaveIdx + 1) ? 45 : 25 + Math.random() * 6;
+      this.currentWaveDuration = this._h3_isFlagWave(this.currentWaveIdx + 1) ? 45 : Math.fround(25+Math.fround(this._h3_waveRandomStream().legacy31()/2147483647*6));
       this.waveCountdown = this.currentWaveDuration;
       if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
     },

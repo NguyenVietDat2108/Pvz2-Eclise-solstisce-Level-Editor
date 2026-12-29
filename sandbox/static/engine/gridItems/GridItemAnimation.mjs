@@ -6,6 +6,7 @@
  * libSnowie Override: GridItemAnimation::vfunc_66 @ 0x76e6ac -> libSnowie sub_85664 (water bobbing PopAnim offset)
  */
 import { GridItem } from "./GridItem.mjs";
+import { nativeLilyPadWaterBobBU } from "../plants/NativePlantWater.mjs";
 
 const FLT_MAX = 3.4028235e+38;
 
@@ -45,32 +46,6 @@ function resolveAnimationProps(self) {
   return (self && (self.m_props || self.props || (self.obb && self.obb.props && self.obb.props.objdata))) || {};
 }
 
-// libSnowie sub_85664 @ 0x85664: compute water-bobbing vertical offset from tile coords (0.31f, 0.77f) and LibProps amplitude/frequency
-function computeSnowieWaterBobbingOffset(self, board, baseOffset) {
-  const off = {
-    x: Number((baseOffset && baseOffset.x) ?? 0),
-    y: Number((baseOffset && baseOffset.y) ?? 0),
-  };
-  const libProps = (board && board.libProps) || (self && self.libProps) || null;
-  if (!libProps || !libProps.waterBobEnabled) return off;
-  const onWater = Boolean(
-    self.isInWater ||
-    (board && typeof board.isWaterTile === "function" && board.isWaterTile(self.col, self.row))
-  );
-  if (!onWater) return off;
-  const col = Number(self.m_gridCol ?? self.col ?? 0);
-  const row = Number(self.m_gridRow ?? self.row ?? 0);
-  const curTime = resolveAnimBoardTime(self, board, 0);
-  const freq = Number(libProps.waterBobFreq ?? 0.5);
-  const amp = Number(libProps.waterBobAmp ?? 3.0);
-  // libSnowie sub_85664: phase = curTime + col * 0.31f + row * 0.77f
-  const raw = freq * (curTime + col * 0.31 + row * 0.77);
-  const frac = raw - Math.floor(raw);
-  // Ease curve 14 (smooth sine-like bobbing normalized [0, 1]) -> offset = -amp * ((eased - 0.5) * 2.0)
-  const eased = 0.5 - 0.5 * Math.cos(frac * Math.PI * 2.0);
-  off.y -= amp * ((eased - 0.5) * 2.0);
-  return off;
-}
 
 export class GridItemAnimation extends GridItem {
   static binaryMetadata = Object.freeze({
@@ -168,14 +143,14 @@ export class GridItemAnimation extends GridItem {
   // GridItemAnimation::vfunc_66 @ 0x76e6ac
   getPopAnimRenderOffset(board = null) {
     // 0x76e6ac -> inline-hooked by libSnowie sub_85664 @ 0x85664:
-    // loads PopAnimRenderOffset (+0xc8) and applies water-bobbing offset when entity is on water with LibProps enabled
+    // loads PopAnimRenderOffset (+0xc8), subtracts native WaterProps bob for LilyPad RTTI in water
     const props = resolveAnimationProps(this);
     const raw = props && props.PopAnimRenderOffset;
     const baseOff = {
       x: Number((raw && (raw.x ?? raw.mX)) ?? 0),
       y: Number((raw && (raw.y ?? raw.mY)) ?? 0),
     };
-    return computeSnowieWaterBobbingOffset(this, resolveAnimBoard(this, board), baseOff);
+    return {x:baseOff.x,y:Math.fround(baseOff.y-nativeLilyPadWaterBobBU(resolveAnimBoard(this,board),this))};
   }
 
   // GridItemAnimation::vfunc_67 @ 0x76e6c8

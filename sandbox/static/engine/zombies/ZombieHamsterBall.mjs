@@ -431,8 +431,6 @@ export class ZombieHamsterBall extends Zombie {
   executeDeath(board = null) {
     const b = board || this.m_board;
     this.enterDefaultClassState(b);
-    this._hbActiveState = HB_STATE_DIE;
-    this.m_cppState = HB_STATE_DIE;
     this.ballBroken = true;
     this._hbPrevHp = 0;
     if (b && this.hp > 0 && typeof b._damageZombie === "function") {
@@ -443,6 +441,10 @@ export class ZombieHamsterBall extends Zombie {
       this.hp = 0;
       this.bleedingOut = false;
     }
+    // State 4 comes last: Zombie::vfunc_35 (0xc43b90) turns away every blow on a zombie already in a dying state
+    // (mask 0x41f8), and the kill above would leave an off-lawn container (the S-6 clock, row 11) alive forever
+    this._hbActiveState = HB_STATE_DIE;
+    this.m_cppState = HB_STATE_DIE;
     return this;
   }
 

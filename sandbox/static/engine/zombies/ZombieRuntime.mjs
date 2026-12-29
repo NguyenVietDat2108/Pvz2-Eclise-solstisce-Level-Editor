@@ -2762,7 +2762,9 @@ export function installZombieRuntime() {
           z.x = Math.max(z.x, this._h4_boardToScreenX(832.0));
         }
         z.isStationaryActor = false;
-      } else if ((isRelicHunter || isSwashbuckler) && fromStreet && this.mode === "battle") {
+      } else if ((isRelicHunter || isSwashbuckler) && fromStreet && this.mode === "battle" && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn)) {
+        // ?engine=cpp: ZombieSwashbuckler::vfunc_49 (0xbd2300) picks the column itself at z = 0 and vfunc_204 (0xbd26e0)
+        // plays the swing sound; this legacy swing would leave the zombie raised and play the sound twice
         const minLand = Number(getProp("MinLandingColumn") ?? 4);
         const maxLand = Math.max(minLand, Number(getProp("MaxLandingColumn") ?? (isSwashbuckler ? 4 : 5)));
         const colPick = minLand + Math.floor(Math.random() * (maxLand - minLand + 1));
@@ -2814,6 +2816,10 @@ export function installZombieRuntime() {
 
       if (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
         window.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", this);
+      }
+      // slot 169 before the spawn hook below, in the engine's order (Zombie.cppSetupOnce)
+      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && this.mode === "battle" && typeof z.cppSetupAtSpawn === "function") {
+        z.cppSetupAtSpawn();
       }
       if (typeof z.vfunc_117_CanDropHead === "function" && !z.vfunc_117_CanDropHead()) {
         z.skipHeadDropState = true;
@@ -3093,7 +3099,8 @@ export function installZombieRuntime() {
         }
       }
       // ZombieGeneralCaesar::vfunc_169 @ 0xb70bfc -> ZombieGeneralBase::vfunc_169 @ 0xb6efa0
-      if (isGeneralCaesar && typeof z.setupFromProps === "function") {
+      // (?engine=cpp ran it before vfunc_49; again here it would clear the retreat deadline vfunc_49 0xb6fafc set)
+      if (isGeneralCaesar && typeof z.setupFromProps === "function" && !z._cppSetupDone) {
         z.setupFromProps(this);
       }
       assignZombieLoot(this, z);

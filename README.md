@@ -69,6 +69,10 @@ Choose **Build a level / Dựng màn** and pick a world. In step 2, choose the d
 
 Under **Edit wave / Sửa trực tiếp đợt**, set the number of walkers of each type (0 removes that type). A wave with a ranged ambush also lets you keep its generated landing range or choose a column: **C1 = house, C9 = street**. Shuffling keeps your authored counts and landing overrides on the same wave numbers; reset an individual wave to return it to the generator. Picking another world starts a fresh roster.
 
+Choose an exact signature variant (or no signature), a debut wave, its emphasis and a supporting cast. The actual special-zombie schedule lists first appearances, counts, threat and clickable wave references, including event arrivals. Design roles are intentions; the displayed counts are the result.
+
+**Give me ideas** and the builder's challenge page now propose compatible native challenge sets instead of random recipes. They adapt objectives to the declared targets and constraints of the actual level, show counting rules and what makes the player lose, and never add waves or lawn items behind your back. When installed mod levels are available, a bounded sample of up to twelve same-world levels supplies genuine objective patterns; the source is displayed only for a pattern that passes all compatibility checks. Unverified timing, scoring and plant-specific objectives are not guessed. You can still create those manually and playtest them.
+
 Step 3 imports the draft, applies the selected objective to a private copy, compiles it and shows the resulting wave count and estimated difficulty. **Build this level** uses that reviewed copy. The open level is not changed until you press Build; Undo restores it. Save or Play as usual.
 
 ## Updates

@@ -12,7 +12,8 @@ import { GUIDE } from "./help.js";
 import { startTour } from "./tour.js";
 import { gameIcon } from "../game_icons.mjs";
 import { canMeasure, levelKey, measureLevel } from "./measure.js";
-import { clock, levelsFor, rollMany } from "./dice.js";
+import { clock, levelsFor } from "./dice.js";
+import { applyIdea, ideasFor, modSamples, objectiveEvidence, validateIdea } from "./ideas.mjs";
 import { makerView, readyBox, resetMaker, setup as setupMaker } from "./maker_ui.js";
 import { missingParts } from "./maker.js";
 import { borrowView, setup as setupBorrow } from "./borrow.js";
@@ -318,7 +319,7 @@ function viewNow(issues) {
       el("div", { class: "obw-two" },
         el("button", { type: "button", class: "obw-big", "data-id": "go-recipes", onclick: () => setTab("recipes") }, el("b", {}, gameIcon("recipes"), L("Lấy mẫu có sẵn", "Take a ready-made one")), el("span", {}, L("Bấm một lần là xong, có cả zombie và vật cản đi kèm.", "One press, zombies and objects included."))),
         el("button", { type: "button", class: "obw-big", "data-id": "go-new", onclick: () => { ui.draft = null; ui.editing = null; setTab("new"); } }, el("b", {}, gameIcon("steps"), L("Tự tạo từng bước", "Build it step by step")), el("span", {}, L("4 bước: làm gì, với con nào, bao nhiêu, viết lời.", "4 steps: what, with whom, how many, the text."))),
-        el("button", { type: "button", class: "obw-big", "data-id": "go-dice", onclick: () => { setTab("recipes"); rollIdeas(); } }, el("b", {}, gameIcon("ideas"), L("Cho tôi ý tưởng", "Give me ideas")), el("span", {}, L("Tung ra 3 kiểu mục tiêu ghép sẵn, thích cái nào gắn cái đó.", "Rolls 3 combined objectives. Take the one you like."))),
+        el("button", { type: "button", class: "obw-big", "data-id": "go-dice", onclick: () => { setTab("recipes"); rollIdeas(); } }, el("b", {}, gameIcon("ideas"), L("Cho tôi ý tưởng", "Give me ideas")), el("span", {}, L("Đề xuất bộ mục tiêu rõ luật thắng/thua, số liệu và nguồn tham khảo từ mod.", "Objective sets with explicit win/loss rules, evidence and mod examples."))),
         el("button", { type: "button", class: "obw-big", "data-id": "go-rules", onclick: () => setTab("rules") }, el("b", {}, gameIcon("event"), L("Luật riêng: khi… thì…", "Rules: when… then…")), el("span", {}, L("Trồng cây, zombie đi vào ô hay cứ vài giây thì bắn đạn, gọi zombie, rơi nắng...", "A planted tile, a zombie step or a timer fires shots, sends zombies, drops sun..."))),
         el("button", { type: "button", class: "obw-big", "data-id": "go-make", onclick: () => setTab("make") }, el("b", {}, gameIcon("build"), L("Dựng cả một màn mới", "Build a whole new level")), el("span", {}, L("3 bước: thế giới, độ khó, mục tiêu. Có luôn đợt zombie và luật thắng thua.", "3 steps: world, difficulty, objective. Waves and rules included."))),
         el("button", { type: "button", class: "obw-big", "data-id": "go-tour", onclick: runTour }, el("b", {}, gameIcon("tour"), L("Dẫn tôi đi một vòng", "Show me around")), el("span", {}, L("Một phút, làm thật trên màn này, xong có thể hoàn tác.", "One minute, on this level, and you can undo it."))))));
@@ -742,7 +743,8 @@ function stepText() {
 // ------------------------------------------------------------------ tab: recipes
 function recipeCtx(st = state()) {
   const nm = names();
-  return { idx, state: st, stats: statsOf(st), families: families(), zGroup: (id) => { const m = h.getModZombieEntry && h.getModZombieEntry(id); return m ? m.group : ""; }, zName: (id) => zLabel(id) || nm.zombie(id), gName: (id) => gLabel(id) || nm.grid(id) };
+  const here = makeIndex(st, catalog());
+  return { idx: here, state: st, stats: st===state()?statsOf(st):levelStats(st, catalog(), here), families: families(), zGroup: (id) => { const m = h.getModZombieEntry && h.getModZombieEntry(id); return m ? m.group : ""; }, zName: (id) => zLabel(id) || nm.zombie(id), gName: (id) => gLabel(id) || nm.grid(id) };
 }
 function currentPlan() {
   const r = RECIPES.find((x) => x.id === ui.recipe);
@@ -810,26 +812,48 @@ function applyRecipe(r) {
 }
 
 // ------------------------------------------------------------------ idea dice
-function rollIdeas() {
-  ui.ideas = rollMany(recipeCtx(), 3);
+let ideaRevision=0, ideaOffset=0;
+async function rollIdeas() {
+  const mine=++ideaRevision, st=state(), stage=st.meta?.stage||"";
+  const snapshot=levelKey(st);
+  ui.ideas=ideasFor(recipeCtx(),[],ideaOffset);
+  ui.ideaLoading=true;
+  render();
+  const samples=await modSamples(stage);
+  if(mine!==ideaRevision)return;
+  ui.ideaLoading=false;
+  if(st!==state() || snapshot!==levelKey(state())){ui.ideas=null;render();return;}
+  ui.ideas=ideasFor(recipeCtx(),samples,ideaOffset++);
   render();
 }
 function diceBox() {
   if (!ui.ideas) {
-    return el("div", { class: "obw-dice" }, el("span", {}, el("b", {}, L("Chưa nghĩ ra gì?", "No idea yet?")), " ", L("Xưởng tung ra 3 ý tưởng ghép sẵn, hợp với zombie của màn này.", "The workshop rolls 3 combined ideas that fit this level's zombies.")), btn([gameIcon("ideas"), L("Tung xúc xắc", "Roll")], rollIdeas, "go", { "data-id": "roll" }));
+    return el("div", { class: "obw-dice" }, el("span", {}, el("b", {}, L("Thiết kế mục tiêu", "Design objectives")), " ", L("Đọc màn hiện tại và đề xuất bộ mục tiêu có căn cứ. Không tự đổi đợt zombie.", "Read the current level and propose grounded objectives. No automatic wave changes.")), btn([gameIcon("ideas"), L("Cho tôi ý tưởng", "Give me ideas")], rollIdeas, "go", { "data-id": "roll" }));
   }
-  const nm = names(), ctx = recipeCtx();
-  return el("div", { class: "obw-ideas" },
-    el("div", { class: "obw-dice" }, el("span", {}, el("b", {}, L("3 ý tưởng cho màn này", "3 ideas for this level"))), btn([gameIcon("ideas"), L("Tung lại", "Roll again")], rollIdeas, "", { "data-id": "roll" })),
-    el("div", { class: "obw-recs" }, ui.ideas.map((it, i) => {
-      const plan = it.recipe.plan(clampParams(it.recipe, it.values), ctx);
-      const open = () => { ui.recipe = it.recipe.id; ui.rv = clone(it.values); ui.twists = clone(it.twists); ui.pick = null; ui.note = null; };
-      return el("div", { class: "obw-idea", "data-idea": i },
-        el("div", { class: "obw-rec-h" }, el("span", { class: "obw-ico" }, gameIcon(it.recipe.icon)), el("b", {}, it.title)),
-        [...plan.drafts, ...it.twists].map((d) => el("div", {}, gameIcon(KIND[d.kind].icon), " ", describe(d, nm))),
-        el("div", { class: "obw-fixes" }, btn(L("Gắn luôn", "Add it"), () => { open(); applyRecipe(it.recipe); }, "sm go", { disabled: Boolean(plan.block) }), btn(L("Xem và chỉnh", "Look and adjust"), () => { open(); render(); }, "sm")));
-    })),
-    el("div", { class: "obw-sub" }, el("b", {}, L("Mẫu có sẵn", "Ready-made"))));
+  const nm=names(),ctx=recipeCtx();
+  const apply=it=>{
+    if(!validateIdea(recipeCtx(),it)){say(L("Ý tưởng đã cũ hoặc không phù hợp. Hãy tạo lại.", "Idea is stale or incompatible. Refresh it."),"warn");render();return;}
+    change(st=>applyIdea(recipeCtx(st),it,st),L("Gắn bộ mục tiêu", "Added objective set"));
+    ui.ideas=null; ui.tab="now";
+    say(L("Đã gắn đúng bộ mục tiêu đã xem, không sửa wave hoặc sân. Bấm ↶ để hoàn tác.", "Added the reviewed objective set without changing waves or lawn. Press ↶ to undo."));
+    render();
+  };
+  const cards=ui.ideas.map((it,i)=>el("div",{class:"obw-idea obw-contract","data-idea":i},
+    el("div",{class:"obw-rec-h"},gameIcon(it.icon),el("b",{},it.title)),
+    el("p",{class:"obw-dim"},it.note),
+    it.drafts.map((d,j)=>el("div",{class:"obw-contract-rule"},
+      el("b",{},gameIcon(KIND[d.kind].icon)," ",describe(d,nm)),
+      el("span",{class:"obw-dim"},KIND[d.kind].type==="limit"?L("THUA NGAY nếu phạm","LOSE if broken"):L("PHẢI đạt khi kết thúc màn","REQUIRED by level end")),
+      el("p",{},objectiveEvidence(ctx,d)),
+      KIND[d.kind].counts?.map(t=>el("small",{},L("Tính: ","Counts: "),P(t))),
+      KIND[d.kind].ignores?.map(t=>el("small",{},L("Không tính: ","Excludes: "),P(t))),
+      ui.ideaAdjust===i&&!KIND[d.kind].flag?el("label",{},L("Chỉ tiêu: ","Threshold: "),el("input",{type:"number",min:KIND[d.kind].zero?0:1,step:KIND[d.kind].step||1,value:d.count,"data-idea-amount":j,onchange:e=>{if(e.target.value!==""&&Number.isFinite(Number(e.target.value))){d.count=Number(e.target.value);render();}}})):null)),
+    el("div",{class:"obw-dim"},L("Thắng còn cần điều kiện thắng sẵn của màn. Không tự thêm zombie, vật cản hay đổi thời gian.", "The level's existing win rules still apply. No automatic zombies, objects or timing changes.")),
+    el("div",{class:"obw-fixes"},btn(L("Gắn bộ này","Apply this set"),()=>apply(it),"sm go",{"data-apply-idea":i,disabled:!validateIdea(ctx,it)}),btn(ui.ideaAdjust===i?L("Xong","Done"):L("Xem và chỉnh","Look and adjust"),()=>{ui.ideaAdjust=ui.ideaAdjust===i?-1:i;render();},"sm",{"data-adjust-idea":i}))));
+  return el("div",{class:"obw-ideas"},
+    el("div",{class:"obw-dice"},el("span",{},el("b",{},L("Bộ mục tiêu cho màn hiện tại","Objective sets for this level")),ui.ideaLoading?L(" · Đang tìm mẫu từ mod…"," · Checking mod examples…"):""),btn(L("Ý tưởng khác","More ideas"),()=>{ui.ideaAdjust=-1;rollIdeas();},"",{"data-id":"roll"})),
+    cards.length?el("div",{class:"obw-recs"},cards):el("p",{class:"obw-have warn"},L("Không có bộ mục tiêu phù hợp với số liệu hiện tại (có thể chưa có đợt, có timer hoặc các mục tiêu đã tồn tại). Hãy dựng màn hoặc chọn mục tiêu thủ công.", "No compatible objective set for this level (empty waves, a timer or existing objectives). Build waves or choose a manual objective.")),
+    el("div",{class:"obw-sub"},el("b",{},L("Mẫu có sẵn","Ready-made"))));
 }
 
 // ------------------------------------------------------------------ a small lawn to press on

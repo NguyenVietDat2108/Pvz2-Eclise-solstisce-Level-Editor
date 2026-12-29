@@ -5,6 +5,7 @@
  * Bound Solstice Entities: tomb_raiser, tomb_raiser_template
  */
 import { Zombie } from "./Zombie.mjs";
+import { akeeRetargetTrajectory } from "../projectiles/AkeeProjectile.mjs";
 
 // ZombieTombRaiser state IDs (ZS_Walk = 1 from Zombie sub_c370f4 @ 0xc370f4; class states 16 Waiting, 17 Spawning)
 const ZS_WALK = 1;
@@ -21,7 +22,7 @@ const POWER_THROW_EVENT_SEC = 59.0 / 30.0;
 const BONE_HAND_OFFSET_X_BU = 26.2;
 const BONE_HAND_OFFSET_Y_BU = 34.25;
 const BONE_FLIGHT_TIME_SEC = 1.5;
-const BONE_PEAK_HEIGHT_BU = 146.0;
+const BONE_HEIGHT_PARAM_BU = 250.0;
 
 function resolveTombBoard(z, boardArg) {
   if (boardArg && typeof boardArg === "object") {
@@ -316,7 +317,7 @@ export class ZombieTombRaiser extends Zombie {
     const cellW = Number(b?.CELL_W ?? shared.CELL_W ?? 98.304);
     const cellH = Number(b?.CELL_H ?? shared.CELL_H ?? 100.0);
     const boardToPx = Number(shared.BOARD_TO_PX ?? (cellW / 64.0));
-    const zCellY = Number(shared.ZOMBIE_CELL_Y ?? (62.0 / 76.0));
+
     const tgt = this._tombTarget;
     if (b && tgt && !isTombDyingOrDead(this) && !this.hypnotized && !this.isAlliedZomboid) {
       const caches = cachesArg || (typeof b._h4_ensureCaches === "function" ? b._h4_ensureCaches() : null);
@@ -328,11 +329,18 @@ export class ZombieTombRaiser extends Zombie {
       const zScale = (this.shrunk ? 0.5 : 1.0) * (Number(this.artScale) > 0 ? Number(this.artScale) : 1.0);
       const zFlip = (this.hypnotized || this.walkingRight) ? -1.0 : 1.0;
       const zVisRow = typeof this.visualRow === "number" ? this.visualRow : this.row;
-      const zFootY = lawnY + (zVisRow + zCellY) * cellH;
-      const sx = this.x - BONE_HAND_OFFSET_X_BU * boardToPx * zScale * zFlip;
-      const sy = zFootY - BONE_HAND_OFFSET_Y_BU * (cellH / 76.0) * zScale;
-      const ex = lawnX + (tgt.col + 0.5) * cellW;
-      const ey = lawnY + (tgt.row + (62.0 / 76.0)) * cellH;
+
+      // b24124..b2416c truncates X, projected ground Y and layer
+      // offset Z before allocating the projectile. Hand offset fallback
+      // is the authored f58 throw pose, until full native layer bounds load.
+      const bx=Math.trunc((this.posX??(200+(this.x-lawnX)/boardToPx))-BONE_HAND_OFFSET_X_BU*zScale*zFlip);
+      const by=Math.trunc((this.posY??(222+76*zVisRow))-(this.posZ??0));
+      const bz=Math.trunc(BONE_HAND_OFFSET_Y_BU*zScale);
+      const sx=b._boardToScreenX(bx),sy=b._boardToScreenY(by);
+      const tx=232+64*tgt.col,ty=222+76*tgt.row;
+      const ex=b._boardToScreenX(tx),ey=b._boardToScreenY(ty);
+      const v=akeeRetargetTrajectory({x:bx,y:by,z:bz},{x:tx,y:ty,z:0},BONE_HEIGHT_PARAM_BU,BONE_FLIGHT_TIME_SEC);
+      const bpxY=cellH/76;
       // OBB PROJECTILETYPES.json ZombieBoneDefault InitialAngularVelocity {Min: -5, Max: -2}, InitialScale {Min: 1, Max: 1}
       const rawSpin = bf.InitialAngularVelocity;
       const spinMin = typeof rawSpin === "number" ? rawSpin : Number((rawSpin && (rawSpin.Min ?? rawSpin.min)) ?? -5.0);
@@ -343,9 +351,13 @@ export class ZombieTombRaiser extends Zombie {
       if (!Array.isArray(this._tombPendingGraves)) this._tombPendingGraves = [];
       this._tombPendingGraves.push({ col: tgt.col, row: tgt.row });
       b.projectiles.push({
-        x: sx, startX: sx, y: sy, startY: sy, zHeight: 0, dzDt: 0,
-        lobEndX: ex, lobEndY: ey, flightTime: BONE_FLIGHT_TIME_SEC, peakH: BONE_PEAK_HEIGHT_BU * (cellH / 76.0),
-        row: tgt.row, vx: (ex - sx) / BONE_FLIGHT_TIME_SEC, vy: (ey - sy) / BONE_FLIGHT_TIME_SEC,
+        x:sx,startX:sx,y:sy,groundY:sy,startY:sy,zHeight:bz*bpxY,dzDt:v.vz*bpxY,
+        _true3DLob:true,boardX:bx,boardY:by,boardZ:bz,vxBoard:v.vx,vyBoard:v.vy,vzBoard:v.vz,azBoard:v.az,
+        lobEndX:ex,lobEndY:ey,flightTime:BONE_FLIGHT_TIME_SEC,
+        row:tgt.row,vx:v.vx*boardToPx,vy:v.vy*bpxY,
+        collisionRect:bf.CollisionRect??{mX:-10,mY:-10,mWidth:20,mHeight:20},
+        collisionFlags:bf.CollisionFlags??["ground"],damageFlags:bf.DamageFlags??["lobbed"],_hasExplicitCFlags:true,
+        projFields:bf,teamFlags:2,
         dmg: 0, splash: 0, bounces: 0, pierce: false, lob: true, enemyShot: true, tombBone: true,
         tombTargetCol: tgt.col, tombTargetRow: tgt.row, tombOwner: this,
         projectileType: boneAl,

@@ -50,6 +50,20 @@ test("root motion uses the requested velocity above and below ordinary animation
   }
 });
 
+test("native v89 swatch uses authored integer frame, board scale and retains cache over backward wrap", () => {
+  const motion=globalThis.SolsticeAnimRig.stepZombieRootMotion;
+  const gx=[0,10,20,30]; gx.wrapStep=10;
+  const pam={fps:4,frames:[[],[],[],[]],clips:{walk:{fps:4,start:0,end:3,count:4,groundX:gx}}};
+  const sim={tideCol:9,CELL_W:200};
+  const z={x:1000,animOffset:0,animRigClass:"ZombieAnimRig_Tutorial",artScale:2};
+  // Desired 40px/s, display scale 2, artScale2 -> rate .25; advance .5 authored frame each tick.
+  motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,0);
+  motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,10);
+  z.walkAnimTime=.875; z._cppReach268=17;
+  motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,17,"native backward wrap skips cache write");
+  motion(sim,z,pam,40,.5,2); assert.equal(z._cppReach268,0);
+});
+
 const moverId = "fast_wave_actor";
 const moverProps = {
   Hitpoints: 1000000, Speed: 10, SpeedVariance: 0, CanTriggerZombieWin: false, CanSpawnPlantFood: false,

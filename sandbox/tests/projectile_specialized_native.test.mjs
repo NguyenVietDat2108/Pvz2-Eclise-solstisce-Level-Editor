@@ -35,6 +35,8 @@ const {PlantAkee,nativeAkeeInitialAim,nativeAkeeLaunchParameters}=await import("
 const {SpeakerProjectile}=await import("../static/engine/projectiles/SpeakerProjectile.mjs");
 const {PlantGroup}=await import("../static/engine/boardEntities/PlantGroup.mjs");
 const {RomanBallistaProjectile}=await import("../static/engine/projectiles/RomanBallistaProjectile.mjs");
+const {ButtercupProjectile}=await import("../static/engine/projectiles/ButtercupProjectile.mjs");
+
 for(const cpp of [false,true]){
  const mode=cpp?"cpp":"default";
  test(mode+": initial Akee native v90 predicts rect center and preserves actual Y/relative Z",()=>{
@@ -185,6 +187,38 @@ for(const cpp of [false,true]){
     RomanBallistaProjectile.prototype.onGroundOrTargetImpact.call(pr,b,null);
     assert.equal(b.zombies.length,after,"removed weak instigator cannot spawn another zombie");
   }finally{Math.random=old}
+ });
+ test(mode+": Buttercup actual ground-only shot uses stored cell, weak target only, refresh overwrites lifetime",()=>{
+  const b=battle(cpp),row=2,col=3,x=232+64*col,y=222+76*row,u=window.PvZ2ApkShared.CELL_H/76;
+  const target=b.spawnZombie("test_z",row,b._boardToScreenX(x+150),false);
+  const nearby=b.spawnZombie("test_z",row,b._boardToScreenX(x),false);
+  const item={col,row,gridClass:"GridItemButter",props:{ZConditions:[{Condition:"butter"}]},timer:0,teamFlags:1};
+  const calls=[];b.spawnGridItem=(id,c,r)=>{calls.push([id,c,r]);b.gridItems.push(item);return item;};
+  const fx=[];b._damageZombie=(z,dmg)=>fx.push([z,dmg]);b._applyZombieCondition=(z,n,d)=>fx.push([z,n,d]);
+  b._h4_applySplashDamage=()=>{throw Error("unexpected splash")};
+  const pr={_h4Hydrated:true,projClassName:"ButtercupProjectile",_true3DLob:true,lob:true,row,age:0,flightTime:10,
+    x:b._boardToScreenX(x),y:b._boardToScreenY(y),groundY:b._boardToScreenY(y),zHeight:16*u,
+    boardX:x,boardY:y,boardZ:16,vxBoard:0,vyBoard:0,vzBoard:-120,azBoard:0,vx:0,vy:0,
+    collisionFlags:["ground"],_hasExplicitCFlags:true,collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},
+    m_TargetPosition:{x:b._boardToScreenX(x),row},m_lockedZombie:target, m_butterLifetime:5,m_butterConditionDuration:7,
+    butterItemName:"butter",dmg:42,splash:0,splashRadius:1,damageFlags:["lobbed","catapult"],hitSet:new Set()};
+  b.projectiles=[pr];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(b.projectiles.length,0);assert.deepEqual(calls,[["butter",col,row]]);assert.equal(item.butterState,1);
+  assert.deepEqual(fx,[[target,42],[target,"butter",7]]);assert.notEqual(target,nearby);
+  ButtercupProjectile.prototype.onFlightComplete.call({...pr,m_butterLifetime:2,m_lockedZombie:null},b);
+  assert.equal(item.butterLifetime,2);assert.equal(item.butterState,3);assert.equal(calls.length,1);
+ });
+ test(mode+": Tombraiser ground-only bone completes below native rect threshold at stored target, not age or nearest cell",()=>{
+  const b=battle(cpp),row=2,col=3,x=232+64*col,y=222+76*row,u=window.PvZ2ApkShared.CELL_H/76;
+  const calls=[];b.spawnGridItem=(id,c,r)=>{calls.push([id,c,r]);return {};};
+  const pr={_h4Hydrated:true,projClassName:"TombraiserProjectile",tombBone:true,enemyShot:true,_true3DLob:true,lob:true,
+    row,age:0,flightTime:10, x:b._boardToScreenX(x+64),y:b._boardToScreenY(y),groundY:b._boardToScreenY(y),zHeight:11*u,
+    boardX:x+64,boardY:y,boardZ:11,vxBoard:0,vyBoard:0,vzBoard:-120,azBoard:0,vx:0,vy:0,
+    collisionFlags:["ground"],_hasExplicitCFlags:true,collisionRect:{mX:-10,mY:-10,mWidth:20,mHeight:20},
+    tombTargetCol:col,tombTargetRow:row,hitSet:new Set()};
+  b.projectiles=[pr];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.equal(b.projectiles.length,0);assert.deepEqual(calls,[["gravestone_egypt",col,row]]);
+  assert.equal(b.splats.at(-1).y,b._boardToScreenY(192+76*row));
  });
  test(mode+": native cull admits authored BlackBug edge origin but rejects actual out-of-bounds actor independent of direction",()=>{
   const b=battle(cpp),row=2,y=b._boardToScreenY(374);

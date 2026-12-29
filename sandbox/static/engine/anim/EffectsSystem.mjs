@@ -5,6 +5,8 @@
  */
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { applyNativeFrostUnits } from "../plants/PlantFrostNative.mjs";
+export { applyNativeFrostUnits };
 import { PlantGroup,isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 
 export function stepBlueberryClouds(sim, dt) {
@@ -246,42 +248,15 @@ export function stepSplats(sim, dt) {
   }
 }
 
-// Native cold tracker (0x9a1078), constructor +8=0. Positive damage
-// adds to the current stage remainder; crossings snap to stage midpoint,
-// not an integer stage increment for each individual hit.
-export function applyNativeFrostUnits(p,amount) {
-  const stage=Math.max(0,Math.min(3,Number(p.frostStage)||0));
-  let v=Number(p._nativeFrostUnits);
-  if(!Number.isFinite(v)||Math.trunc(v/100)!==stage)
-    v=stage===0?0:stage*100+50;
-  const old=Math.trunc(v/100),rem=Math.trunc(v-old*100)+amount;
-  if(rem>=100) v=Math.min(3,old+Math.trunc(rem/100))*100+50;
-  else v=Math.min(350,Math.fround(v+amount));
-  p._nativeFrostUnits=v;
-  p.frostStage=Math.trunc(v/100);
-  return p.frostStage;
-}
 function nativeWindCell(sim,row,col) {
   // 0x67aae0 -> PlantGroup v35 (0x13372f8), twice flags 0x08000000.
   // 0x1337214 rejects the WHOLE group if any member is in the native
   // PlantFrostExcludelist or already condition6 frozen. The first sorted
-  // member receives the cold accumulator (0xa51df0 bit27 -> +64).
+  // member receives the cold accumulator (0xa51df0 bit27 -> +100).
   const members=sim.plants.filter(p=>p&&p.hp>0&&!p.removed&&p.row===row&&p.col===col&&!isLilyPadPlant(sim,p));
   const group=new PlantGroup(sim,col,row,members);
-  for(let i=0;i<2;i++) {
-    if(!members.length||members.some(p=>sim.frostExcludeSet?.has(String(p.id).toLowerCase())||
-      p.conditions?.has?.(6)||p.frostStage>=3))return;
-    const p=group.outermostPlant(),fw=p?.m_framework||p?.framework;
-    if(!p||p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0||fw?.isPlantUntargetableLow?.())return;
-    const before=Number(p.frostStage||0);
-    const stage=applyNativeFrostUnits(p,64);
-    if(stage!==before)p.thawProgress=0;
-    if(stage===3) {
-      const ice=sim._h2_ensureGridIndex?.()?.plantIceBlockMeta;
-      if(ice&&!sim.gridItems.some(g=>g.col===col&&g.row===row&&String(g.id).toLowerCase()===ice.lowId))
-        sim.spawnGridItem(ice.id,col,row);
-    }
-  }
+  // 127bc7c independently checks PF and fw v87 before applying units.
+  for(let i=0;i<2;i++)group.takeDamage({amount:0,flags:0x08000000});
 }
 
 export function stepFrostWinds(sim, dt) {

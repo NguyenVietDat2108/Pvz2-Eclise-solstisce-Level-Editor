@@ -87,6 +87,12 @@ function battle(cpp) {
         TimeAfterZombieCreationWhereCabinetDoesNotMove:.1,ZombieSpawnPointOffset:-100,Hitpoints:500,
         ZombieTypesToSpawn:[{Weight:1,ZombieTypeName:"test_shield_target"}],
       }}}},
+    { ...gridRecord("test_butter", {}),gridClass:"GridItemButter",
+      classChain:["GridItemButter","GridItemAnimation","GridItem"],propsClass:"GridItemButterProps",hp:0,
+      obb:{type:{objdata:{GridItemClass:"GridItemButter",TypeName:"test_butter"}},props:{objdata:{
+        PopAnim:"POPANIM_EFFECTS_BUTTERCUP_BUTTER",ZConditions:[{Condition:"butter",Duration:99}],
+        ZombiesExcludeList:{ListType:"excludelist",List:["ZombieZombossMech"]},
+      }}}},
     { ...gridRecord("test_sap", {}), gridClass: "GridItemSap", classChain: ["GridItemSap", "GridItemAnimation", "GridItem"], propsClass: "GridItemSapProps",
       obb: { type: { objdata: { GridItemClass: "GridItemSap", TypeName: "test_sap" } }, props: { objdata: { Hitpoints: 100 } } } },
   ] });
@@ -101,6 +107,7 @@ function launchOnStep(board, props, from, dt) {
 }
 const { activateGridTriggerTileExternal,sliderTilePose,nativePamStopSpan }=await import("../static/engine/gridItems/GridTriggerTileRuntime.mjs");
 const { stepZombies }=await import("../static/engine/zombies/ZombiePipeline.mjs");
+const { configureButterGridItem,butterGridPose }=await import("../static/engine/gridItems/GridItemButter.mjs");
 const { SandbagProjectile }=await import("../static/engine/projectiles/SandbagProjectile.mjs");
 const sand={ClassName:"SandbagProjectile",InitialVelocity:[0,0,-20],ImpactRadiusX:0,ImpactRadiusY:0};
 const bx=168,by=222+2*76;
@@ -225,6 +232,39 @@ for(const cpp of [false,true]){
    b._updateGridItems(.2);assert.equal(b.zombies.length,3,"no invented 1.5 min spawn interval");
    b.activeJam="jam_pop";b._updateGridItems(.01);assert.equal(g.m_cabinetState,4);
    b._updateGridItems(2.01);assert.equal(g.m_cabinetState,1);assert.equal(b.zombies.length,3);
+ });
+ test(mode+": Butter exact cell footprints hit all eligible targets, stored damage/duration and fade",()=>{
+   const b=battle(cpp),g=b.spawnGridItem("test_butter",3,2,{teamFlags:1});
+   const bx=200+3*64;
+   const z1=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx+1));
+   const z2=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx+63));
+   const z3=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx+64));
+   const wide=b.spawnZombie("test_shield_target",3,b._boardToScreenX(bx-2));wide.getGridExtents=()=>({mX:2,mY:2});
+   const frozen=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx+32));b._applyZombieCondition(frozen,"freeze",10);
+   const buttered=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx+32));b._applyZombieCondition(buttered,"butter",5);
+   const hypo=b.spawnZombie("test_shield_target",2,b._boardToScreenX(bx+32));hypo.hypnotized=true;
+   const hp=[z1,z2,z3,wide,frozen,buttered,hypo].map(z=>z.hp);
+   configureButterGridItem(b,g,{damage:17,lifetime:12,conditionDuration:2.5,damageFlags:0});
+   assert.equal(g.butterState,1);assert.equal(butterGridPose(g,b).clip,"animation");
+   b._updateGridItems(.39);assert.equal(z1.hp,hp[0]);
+   b._updateGridItems(.02);
+   assert.equal(g.butterState,4);assert.equal(butterGridPose(g,b).clip,"animation3");
+   assert.deepEqual([z1,z2,z3,wide,frozen,buttered,hypo].map(z=>z.hp),[hp[0]-17,hp[1]-17,hp[2],hp[3]-17,hp[4],hp[5],hp[6]]);
+   assert.equal(z1.butterTimer,2.5);assert.equal(z2.butterTimer,2.5);assert.equal(wide.butterTimer,2.5);
+   b._updateGridItems(.96);assert.ok(b.gridItems.includes(g));
+   b._updateGridItems(.01);assert.ok(!b.gridItems.includes(g));
+ });
+ test(mode+": Butter refresh overwrites lifetime and directly hits preserved weak target with fresh-only flags",()=>{
+   const b=battle(cpp),g=b.spawnGridItem("test_butter",3,2,{teamFlags:1});
+   const z=b.spawnZombie("test_shield_target",2,b._boardToScreenX(200+7*64));
+   const hp=z.hp;
+   configureButterGridItem(b,g,{damage:10,lifetime:20,conditionDuration:1,damageFlags:["plantfood_effect"],resistancePiercing:.4});
+   configureButterGridItem(b,g,{damage:7,lifetime:.5,conditionDuration:3,damageFlags:["fire"],resistancePiercing:5,targetZombie:z,refresh:true});
+   assert.equal(g.butterState,3);assert.equal(g.butterLifetime,.5);
+   assert.deepEqual(g.butterDamageFlags,["plantfood_effect"]);assert.equal(g.butterResistancePiercing,.4);
+   assert.ok(Math.abs(z.hp-(hp-7*1.4))<1e-6,"retained resistance piercing passes through native damage pipeline");assert.equal(z.butterTimer,3);
+   b._updateGridItems(.5);assert.equal(g.butterState,3,"native expiry strictly greater than lifetime");
+   b._updateGridItems(.01);assert.equal(g.butterState,4);
  });
  test(mode+": trap fire timing uses supplied STOP intervals, not inclusive frame count",()=>{
    const b=battle(cpp);b._spawnTrapFire(2,2);

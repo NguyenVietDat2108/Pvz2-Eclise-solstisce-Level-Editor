@@ -12,7 +12,8 @@ import { ZombossFreezingWindRowActionHandler } from "./ZombossFreezingWindRowAct
 import { decodePamEvent, ZOMBIE_SLOT } from "../core/CppCores.mjs";
 import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, snowieClipName, applySnowieAnimPrefix } from "../core/SnowieActionEventSubsystem.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
-import { spawnActionGridItem } from "../projectiles/ProjectilePipeline.mjs";
+import { spawnActionGridItem, execSnowieActorAction } from "../projectiles/ProjectilePipeline.mjs";
+import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 const SNOWIE_PAM_COMMANDS = new Set([
   "spawn_zombie", "transform", "play_anim", "loop_anim", "spawn_projectile",
   "spawn_collectable", "spawn_grid", "spawn_griditem", "add_state", "remove_state",
@@ -2304,6 +2305,10 @@ export function installZombieActionRuntime() {
         if (applySnowieActionState(this, z, aType, parsedType) || applySnowieAnimPrefix(this,z,"zombie",aType,parsedType)) continue;
         if (aType === "transform") {
           const tArgs = argsMap.get("TransformArgs");
+          if(tArgs?.[0] && tArgs[0]!=="Zombie") {
+            execSnowieActorAction(this,z,"zombie",aType,rawArgs,true);
+            continue;
+          }
           const destId = tArgs?.[0] === "Zombie" ? tArgs[1] : "";
           if (destId && this.zombieMap?.has(destId.toLowerCase())) {
             // Snowie 0x42754..42790 passes resolved board-space XYZ and
@@ -2384,17 +2389,9 @@ export function installZombieActionRuntime() {
         } else if ((aType === "spawn_grid" || aType === "spawn_griditem") && parsedType && typeof this.spawnGridItem === "function") {
           const g=spawnActionGridItem(this,parsedType,pos.col,pos.row,snowieFlag(argsMap,"IgnoreGridLayers"),snowieFlag(argsMap,"DisplacePlant"));
           if(g)applySnowieSpawnTeam(g,team,"griditem");
-        } else if (aType === "spawn_projectile" && parsedType && typeof this._h2_buildProjectileSpec === "function") {
-          const pSpec=this._h2_buildProjectileSpec(parsedType);
-          if(pSpec&&typeof this._makeProjectileFromPlant === "function") {
-            const q=offsetByGrid?{x:232+pos.col*64,y:222+pos.row*76,z:0}:pos;
-            const sx=LAWN_X+(q.x-200)*BOARD_TO_PX, gy=LAWN_Y+(q.y-160)*(CELL_H/76), h=q.z*(CELL_H/76);
-            const row=Math.floor((q.y-160)/76);
-            const npr=this._makeProjectileFromPlant(null,sx,gy-h,row,Number(pSpec.speed||0)*BOARD_TO_PX,Number(pSpec.velY||0)*(CELL_H/76),1,{...pSpec,_groundY:gy,_zHeight:h});
-            applySnowieSpawnTeam(npr,team,"projectile");
-            if(!npr.pamId&&!npr.renderImg)npr.noPeaFallback=true;
-            this.projectiles.push(npr);
-          }
+        } else if (aType === "spawn_projectile" && parsedType) {
+          const q=offsetByGrid?{x:232+pos.col*64,y:222+pos.row*76,z:0}:pos;
+          spawnNativeProjectileFromSheet(this,parsedType,q,null,{team});
         } else if (aType === "spawn_creature" && parsedType) {
           this._w5c_spawnSnowieCreature(parsedType,pos,offsetByGrid,team);
         } else if (aType === "apply_armor") {

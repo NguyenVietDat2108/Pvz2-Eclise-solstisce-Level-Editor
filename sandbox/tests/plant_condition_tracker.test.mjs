@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PlantConditionTracker, PLANT_CONDITION_MAX_TIME as MAX, plantConditionTracker,
+  hasNativePlantCondition, nativePlantDamageMultiplier, copyNativePlantConditions,
+  tickNativePlantConditions, applySnowieProjectilePlantConditions } from "../static/engine/plants/PlantConditionTracker.mjs";
+import { applyPlantDamageInfo, PlantGroup } from "../static/engine/boardEntities/PlantGroup.mjs";
+import { DamageFlags } from "../static/engine/core/CombatTypes.mjs";
+
+test("46 native condition flags; rejected shortening keeps times; strict expiration",()=>{
+ const t=new PlantConditionTracker();t.now=10;
+ assert.equal(t.flags.length,46);
+ assert.equal(t.apply(45,5,1,3),true);
+ assert.deepEqual(t.records[45],{startTime:10,endTime:15,eventTime:11,additionalValue:3});
+ t.now=11;assert.equal(t.apply(45,1,0,9),false);
+ assert.equal(t.records[45].additionalValue,9);
+ assert.equal(t.records[45].endTime,15);
+ t.tick(11);assert.equal(t.records[45].eventTime,11);
+ t.tick(12);assert.equal(t.records[45].eventTime,MAX);
+ t.tick(15);assert.ok(t.has(45));t.tick(16);assert.ok(!t.has(45));
+ assert.deepEqual(t.records[45],{startTime:MAX,endTime:MAX,eventTime:MAX,additionalValue:9});
+ assert.ok(!t.apply(46,1));assert.ok(!t.apply("unmapped",1)); assert.ok(!t.apply(3,0));
+ assert.ok(t.apply(7,MAX)); assert.equal(t.records[7].endTime,MAX);
+});
+test("condition multipliers follow native base priorities and Snowie hook",()=>{
+ const p={},b={time:5}; const t=plantConditionTracker(b,p);
+ t.apply(19,10,0,4);t.apply(17,10,0,2);
+ assert.equal(nativePlantDamageMultiplier(b,p),2);
+ t.apply(26,10);t.apply(30,10);t.apply(31,10);t.apply(38,10);
+ assert.equal(t.plantRateFactor,.9375);
+ assert.equal(t.attackFactor,2.34375);assert.equal(t.animationFactor,.9375);
+ t.apply(28,10);assert.equal(t.attackFactor,.5);assert.equal(t.damageFactor,.5);
+ t.clear(28);t.apply(29,2); t.tick(6);
+ assert.equal(t.animationFactor,0);assert.equal(t.scaleFactor,Math.fround(.85));
+ t.apply(21,2);assert.equal(t.suspended,true);assert.equal(t.baseFactor,0);
+});
+test("KeepConditions at new time restarts original duration and copies event timestamp, not record data",()=>{
+ const b={time:3},p={},dst={};const src=plantConditionTracker(b,p);
+ src.apply(17,10,5,2);
+ b.time=9;const copied=copyNativePlantConditions(b,p,dst);
+ assert.deepEqual(copied.records[17],{startTime:9,endTime:19,eventTime:8,additionalValue:0});
+ assert.equal(nativePlantDamageMultiplier(b,dst),0);
+});
+test("live legacy frost stage mirror, DamageInfo condition application and fire/PF hooks",()=>{
+ const b={time:3,gridItems:[]},p={hp:300,frostStage:2};
+ assert.ok(hasNativePlantCondition(b,p,8));p.frostStage=1;
+ assert.ok(hasNativePlantCondition(b,p,7));assert.ok(!hasNativePlantCondition(b,p,8));
+ applyPlantDamageInfo(b,p,{amount:0,conditions:[{id:26,duration:9},{id:17,duration:2,additionalValue:8}]});
+ const t=plantConditionTracker(b,p);assert.ok(t.has(26));assert.equal(t.records[17].additionalValue,0);
+ p.pfTimer=1;
+ applyPlantDamageInfo(b,p,{amount:1,flags:DamageFlags.FIRE});assert.ok(!t.has(26));assert.equal(p.hp,300);
+ t.apply(26,5);tickNativePlantConditions(b,p);assert.ok(!t.has(26));
+ p.pfTimer=0;
+ b.time=6;tickNativePlantConditions(b,p);assert.ok(!t.has(17));
+});
+
+test("PlantGroup thermal gate rejects temperature for any immune member yet keeps ordinary damage",()=>{
+ const p={hp:300,row:0,col:0,id:"leaf"}, pad={hp:300,row:0,col:0,id:"pad",isPad:true};
+ const b={time:0,plants:[p,pad],gridItems:[],frostExcludeSet:new Set(["pad"])};
+ const cold=2**27;
+ assert.equal(PlantGroup.atCell(b,0,0).takeDamage({amount:10,flags:cold}),10);
+ assert.equal(p.hp,290);assert.equal(p.frostStage,undefined);
+ b.frostExcludeSet.clear();p.pfTimer=1;
+ PlantGroup.atCell(b,0,0).takeDamage({amount:0,flags:cold});assert.equal(p.frostStage,undefined);
+ p.pfTimer=0;
+ PlantGroup.atCell(b,0,0).takeDamage({amount:0,flags:cold});assert.equal(p.frostStage,1);
+ PlantGroup.atCell(b,0,0).takeDamage({amount:0,flags:2**28});assert.equal(p.frostStage,3);
+ assert.ok(hasNativePlantCondition(b,pad,20));
+ p.frostStage=0;assert.ok(!hasNativePlantCondition(b,pad,20));
+});
+
+test("Snowie projectile native vector samples ranges, applies first group member after base damage",()=>{
+ const b={time:5},p={hp:300,pfTimer:2},other={hp:300};
+ let draws=0;
+ const pr={projFields:{PlantConditions:[
+  {Condition:"chill",Duration:{Min:4,Max:8}},
+  {Condition:"notfiring",Duration:{Min:10,Max:6}},
+  {Condition:45,Duration:{Min:2,Max:2}}
+ ]}};
+ assert.equal(applySnowieProjectilePlantConditions(b,pr,[p,other],()=>{draws++;return .25;}),3);
+ const t=plantConditionTracker(b,p);
+ assert.equal(t.records[26].endTime,10);assert.equal(t.records[9].endTime,12);assert.equal(t.records[45].endTime,7);
+ assert.equal(draws,3);assert.ok(!hasNativePlantCondition(b,other,26));
+ assert.equal(applySnowieProjectilePlantConditions(b,pr,[]),0);
+});

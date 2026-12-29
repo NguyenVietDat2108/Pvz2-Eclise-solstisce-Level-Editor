@@ -164,3 +164,73 @@ for(const cpp of [false,true]){
    assert.equal(b.plants.length,0);assert.equal(b.zombies.at(-1).id,"test_a");assert.equal(b._nativePlantRemovalEvents.at(-1).countLoss,false);
  });
 }
+
+
+const {plantConditionTracker}=await import("../static/engine/plants/PlantConditionTracker.mjs");
+const {spawnNativeProjectileFromSheet}=await import("../static/engine/projectiles/NativeProjectileSpawn.mjs");
+function rawSheet(alias="rawShot"){
+ const range=n=>({Min:n,Max:n});
+ return {projAlias:alias,className:"Projectile",baseDamage:77,splashDamage:9,splashRadius:1,
+   initVelSpec:[range(3),range(4),range(0)],initAccSpec:[range(2),range(0),range(-10)],
+   scale:1,scaleMin:1,scaleMax:1,collisionFlags:["ground_zombies","ground"],damageFlags:["shooter"],
+   collisionRect:{mX:-1,mY:-1,mWidth:2,mHeight:2},diesOnImpact:true};
+}
+for(const cpp of [false,true]){
+ const mode=cpp?"cpp":"default";
+ test(mode+": indexed PlantAction resolves exact projectile, 3D magnitude and condition-scaled integer damage",()=>{
+   const b=board(cpp);
+   const plant={...p("indexed","main"),plantFramework:"PlantPeashooter",frameworkChain:["PlantPeashooter","PlantFramework"],baseScale:1.5,
+     actions:[{Projectile:"RTID(unused@ProjectileTypes)"},{Projectile:"RTID(rawShot@ProjectileTypes)",Damage:25,SplashDamage:0,XVelocityOverride:10,StunDuration:2,SpawnOffset:{x:10,y:4}}]};
+   b.plants=[plant];b._h2_buildProjectileSpec=id=>id==="rawShot"?rawSheet():null;
+   plantConditionTracker(b,plant).apply(17,10,0,.5);
+   execSnowieActorAction(b,plant,"plant","use_action_with_index","ActionIndex:1");
+   assert.equal(b.projectiles.length,1);const pr=b.projectiles[0],sh=globalThis.PvZ2ApkShared;
+   assert.equal(plant._nativeActionIndex,1);assert.equal(pr.ownerPlant,plant);assert.equal(pr.instigator,plant);
+   assert.equal(pr.dmg,12);assert.equal(pr.splash,9);assert.equal(pr.stunDur,2);assert.equal(pr.lob,false);
+   assert.equal(pr._nativeRawLaunch,true);assert.equal(pr.m_teamFlags,1);
+   assert.ok(Math.abs(b._screenToBoardX(pr.x)-311)<1e-7);
+   assert.ok(Math.abs(b._screenToBoardY(pr.groundY)-(222+2*76))<1e-7);
+   const sy=sh.CELL_H/76;assert.ok(Math.abs(pr.zHeight+6*sy)<1e-6);
+   assert.ok(Math.abs(pr.vx-6*sh.BOARD_TO_PX)<1e-6);assert.ok(Math.abs(pr.vy-8*sy)<1e-6);
+   assert.ok(Math.abs(pr.ax-2*sh.BOARD_TO_PX)<1e-6);assert.ok(Math.abs(pr.az+10*sy)<1e-6);
+   execSnowieActorAction(b,plant,"plant","use_action_with_index","ActionIndex:9");
+   assert.equal(b.projectiles.length,1);assert.ok(b._nativeInvalidShotQueries.has("indexed:9"));
+ });
+ test(mode+": raw script projectile does not get a fabricated 320 speed or owner weapon trajectory",()=>{
+   const b=board(cpp),ss=rawSheet();ss.initVelSpec=null;ss.initAccSpec=null;ss.speed=320;
+   b._h2_buildProjectileSpec=()=>ss;
+   const actor=b.spawnZombie("test_a",2,LAWN_X+CELL_W);
+   b._w5c_dispatchSnowiePamCommand(actor,"spawn_projectile","Type:rawShot,Team:None,mX:32,mZ:4");
+   const pr=b.projectiles.at(-1);
+   assert.equal(pr.vx,0);assert.equal(pr.vy,0);assert.equal(pr.vz,0);
+   assert.equal(pr.m_teamFlags,0);assert.equal(pr.instigator,null);assert.equal(pr.lob,false);
+   assert.ok(Math.abs(b._screenToBoardX(pr.x)-(b._screenToBoardX(actor.x)+32))<1e-6);
+ });
+ test(mode+": TimeAlive uses raw board clock and mod Plant condition converter fallback is active chill",()=>{
+   const b=board(cpp);b.time=1;
+   const z=b.spawnZombie("test_a",2,LAWN_X+CELL_W);z._aliveSec=0;
+   const at={x:264,y:374,z:0};
+   b.time=11.5;assert.equal(snowieActionGuards(b,z,"zombie",parseSnowieActionArgs("TimeAlive:10.5"),at),false);
+   b.time=11.51;assert.equal(snowieActionGuards(b,z,"zombie",parseSnowieActionArgs("TimeAlive:10.5"),at),true);
+   const plant={...p("chilled","main"),frostStage:2};
+   const tracker=plantConditionTracker(b,plant);tracker.apply(26,10);
+   const pass=x=>snowieActionGuards(b,plant,"plant",parseSnowieActionArgs(x),at);
+   assert.equal(pass("HasConditions[chilled]"),true);
+   assert.equal(pass("HasConditions[unknown]"),true);
+   assert.equal(pass("HasConditions[!froststage1]"),true);
+   assert.equal(pass("HasConditions[!froststage2]"),false);
+   tracker.clear(26);assert.equal(pass("HasConditions[!froststage1]"),false);
+ });
+ test(mode+": native zombie transform to projectile and projectile transform to zombie invalidate the original actor",()=>{
+   const b=board(cpp),z=b.spawnZombie("test_a",2,LAWN_X+CELL_W);
+   b._h2_buildProjectileSpec=()=>rawSheet();
+   b._w5c_dispatchSnowiePamCommand(z,"transform","TransformArgs[Projectile,rawShot],Team:Plant,mX:64,mZ:6");
+   assert.ok(!b.zombies.includes(z));const pr=b.projectiles.at(-1);assert.equal(pr.m_teamFlags,1);
+   const bx=b._screenToBoardX(pr.x);
+   assert.equal(execSnowieActorAction(b,pr,"projectile","transform","TransformArgs[Zombie,test_b],mX:64,Team:Zombie"),true);
+   assert.equal(pr._snowieDestroyed,true);
+   const zz=b.zombies.at(-1);assert.equal(zz.id,"test_b");assert.equal(zz.m_teamFlags,2);
+   // Projectile transform raw 0x42e54 uses original XYZ, not resolved offset.
+   assert.ok(Math.abs(b._screenToBoardX(zz.x)-bx)<1e-6);
+ });
+}

@@ -11,6 +11,21 @@ import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
 import { ZombossSpawnGlacierColumnActionDefinition } from "./ZombossSpawnGlacierColumnActionDefinition.mjs";
 
+// 0x10cfc34 -> 0xbe828c -> 0x5fb0a4 uses column-indexed
+// ProbabilityTypeContainer::Entries. Empty names participate in weighting.
+export function pickNativeGlacierZombie(moduleProps,col,rng=Math.random) {
+  const entries=moduleProps?.ZombieSpawnData?.[col]?.Entries;
+  if(!Array.isArray(entries))return "";
+  const total=entries.reduce((sum,e)=>sum+Math.trunc(Number(e?.Weight)||0),0);
+  if(total<=0)return "";
+  const roll=Math.floor(rng()*total);
+  let cursor=0;
+  for(const e of entries) {
+    cursor+=Math.trunc(Number(e?.Weight)||0);
+    if(roll<cursor)return String(e?.TypeName||"");
+  }
+  return "";
+}
 export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -49,7 +64,14 @@ export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler 
         removePlantDirect(this.board,p,{flags:1});
       }
       // Native 0x10cfa08 writes new GlacierBlock +0x24=2 (zombie team).
-      this.board.spawnGridItem(this.type.id,this.m_column,row,{keepExisting:true,teamFlags:2});
+      const block=this.board.spawnGridItem(this.type.id,this.m_column,row,{keepExisting:true,teamFlags:2});
+      // 0x10cfed8 creates ComponentOnDeath_SpawnZombie, type at +40,
+      // rise-from-ground=false at +58. Grid destruction consumes this weak
+      // attached payload once; no reroll or zombie spawned at creation.
+      if(block) {
+        const zombieType=pickNativeGlacierZombie(this.moduleProps,this.m_column);
+        if(zombieType){block.zombieType=zombieType;block._nativeGlacierSpawnRiseFromGround=false;}
+      }
     }
     return true;
   }
@@ -62,6 +84,7 @@ export class ZombossSpawnGlacierColumnActionHandler extends ZombieActionHandler 
     // GlacierModuleProperties::GlacierType is the actual type name at +152;
     // the reflected constructor sets zomboss_iceage_glacier_block.
     const mod=board.state?.runtimeModules?.find(m=>m.objclass==="GlacierModuleProperties");
+    this.moduleProps=mod?.objdata;
     const typeId=String(mod?.objdata?.GlacierType ?? "zomboss_iceage_glacier_block").toLowerCase();
     this.type=types.find(t=>String(t.id).toLowerCase()===typeId);
     this.gridIds=new Set(types.map(t=>String(t.id).toLowerCase()));

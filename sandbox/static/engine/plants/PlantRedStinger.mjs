@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
 
 // Verified actual 30 FPS PAMs: a callback fires once per command; the
 // RedStinger attack2 contains two distinct commands, not a synthetic burst.
@@ -102,13 +103,17 @@ function cppSyncLocationStateAndAnimRig(self, board, profOpt) {
   }
   if (board && typeof board._h2_resolveRedStingerZoneAction === "function") {
     const prof = cppResolveRedStingerProfile(board, p, profOpt);
-    const zAct = board._h2_resolveRedStingerZoneAction(p, prof);
-    if (zAct && Number(zAct.CooldownTimeMin) > 0 && Number(zAct.CooldownTimeMin) < 90000) {
-      const cMin = Number(zAct.CooldownTimeMin);
-      const cMax = Math.max(cMin, Number(zAct.CooldownTimeMax ?? cMin));
+    // Native 1270420 selects the first nonsecondary action for timer
+    // bounds; 1203024/1203478 stat distributor writes action index 0.
+    // The actual leveled RedStinger has filler 999999 in raw props, but
+    // ActionCooldownMin/Max SubType:0 overwrite it to 2.65/2.75.
+    const cooldownAct=selectPlantCooldownAction(prof?.actions||p.actions);
+    if(cooldownAct){
+      const cMin=Number(cooldownAct.CooldownTimeMin??.85);
+      const cMax=Number(cooldownAct.CooldownTimeMax??1);
       p.fireIntervalMin = cMin;
       p.fireIntervalMax = cMax;
-      p.fireInterval = Math.max(0.2, (cMin + cMax) * 0.5);
+      p.fireInterval = (cMin + cMax) * 0.5;
     }
   }
   return locState;
@@ -193,9 +198,6 @@ export class PlantRedStinger extends PlantFramework {
     p._rsDamageStageCount = this.m_locState === 2 ? 3 : 0;
     this.m_prevColumn = Math.trunc(Number(p.col ?? 0));
     p._prevRedStingerCol = this.m_prevColumn;
-    if (p.fireInterval && (!(Number(p.fireTimer) > 0) || Number(p.fireTimer) > Number(p.fireInterval) * 2)) {
-      p.fireTimer = Math.min(0.8, Number(p.fireInterval) * 0.5);
-    }
     return zoneMaxHp;
   }
 
@@ -286,7 +288,7 @@ export class PlantRedStinger extends PlantFramework {
         stRs._lastStepTime = stepStamp;
       }
       stRs.elapsed += dt;
-      const beamEndT = stRs.fireLaserAt + stRs.beamDur;
+      const beamEndT = stRs.startDur + stRs.beamDur;
       if (stRs.isLaserMode !== false) {
         if (!stRs.beamStarted && stRs.elapsed >= stRs.fireLaserAt) {
           stRs.beamStarted = true;
@@ -295,10 +297,11 @@ export class PlantRedStinger extends PlantFramework {
         // Original PAM fire_laser at frame 50 creates the beam and
         // condition; only loop label use_special (offset0, absolute68)
         // deals damage. Catch up all actually crossed loop commands.
-        if(!Number.isFinite(stRs.nextPulseAt))stRs.nextPulseAt=stRs.startDur+(stRs.loopPulseOffset||0);
-        while(stRs.beamStarted&&stRs.nextPulseAt<=stRs.elapsed&&stRs.nextPulseAt<beamEndT) {
+        if(!Number.isInteger(stRs.pulseIndex))stRs.pulseIndex=0;
+        const nextPulse=()=>stRs.startDur+(stRs.loopPulseOffset||0)+stRs.pulseIndex*stRs.loopClipDur;
+        while(stRs.beamStarted&&nextPulse()<=stRs.elapsed&&nextPulse()<beamEndT) {
           this.onPlantAnimEvent(b,"use_special",rProf);
-          stRs.nextPulseAt+=stRs.loopClipDur;
+          stRs.pulseIndex++;
         }
       }
       if (stRs.elapsed < stRs.startDur) {
@@ -307,11 +310,13 @@ export class PlantRedStinger extends PlantFramework {
       } else if (stRs.elapsed < beamEndT) {
         p.pfAnimClip = stRs.loopClip;
         p.pfAnimTime = (stRs.elapsed - stRs.startDur) % stRs.loopClipDur;
-      } else if (stRs.elapsed < beamEndT + stRs.endDur) {
-        p.pfAnimClip = stRs.endClip;
-        p.pfAnimTime = stRs.elapsed - beamEndT;
       } else {
+        // v42 e7df40 removes the beam, then Plant::EndPlantFood 1278660
+        // clears the immunity byte before starting the rig outro.
+        const outroElapsed=stRs.elapsed-beamEndT;
+        p.pfTimer=0;
         this.onPlantFoodEnded(b);
+        if(outroElapsed<stRs.endDur)p._spawnCustomClip={clip:stRs.endClip,timer:stRs.endDur-outroElapsed,dur:stRs.endDur,elapsed:outroElapsed};
       }
     }
     return false;
@@ -408,13 +413,6 @@ export class PlantRedStinger extends PlantFramework {
 
       const zDmg = Number(zAct.Damage ?? rSpec.baseDamage ?? p.dmg ?? 30);
       const zShotSpec = Object.assign({}, rSpec, { baseDamage: zDmg });
-      const cdMin = Number(zAct.CooldownTimeMin ?? 0);
-      const cdMax = Number(zAct.CooldownTimeMax ?? cdMin);
-      if (cdMin > 0 && cdMin < 90000) {
-        p.fireIntervalMin = cdMin;
-        p.fireIntervalMax = cdMax > 0 ? cdMax : cdMin;
-        p.fireInterval = Math.max(0.2, (cdMin + (cdMax > 0 ? cdMax : cdMin)) * 0.5);
-      }
 
       const pr0 = b._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, rVineMult, zShotSpec);
       if (Array.isArray(b.projectiles)) {
@@ -452,7 +450,8 @@ export class PlantRedStinger extends PlantFramework {
         y: m.footY - 115.0 * m.bpxY,
         scale: 1.0,
         elapsed: 0,
-        dur: pfDur,
+        // Native beam has a weak owner reference and lives until v42.
+        dur: Infinity,
       };
       this.m_plantfoodEffect = beamSplat;
       if (Array.isArray(b.splats)) {
@@ -485,18 +484,6 @@ export class PlantRedStinger extends PlantFramework {
         p.pfDamage ??
         120
       );
-      const tierProps = (rProf && rProf.tierProps) || {};
-      const pfDur = Math.max(
-        0.25,
-        Number(
-          (p.redStingerPfState && p.redStingerPfState.beamDur) ??
-          (rProf && rProf.floatStats && rProf.floatStats.PlantFoodDurationSeconds) ??
-          p.pfDuration ??
-          tierProps.PlantFoodDurationSeconds ??
-          24.0
-        )
-      );
-      const sapCond = (typeof b._h2_condName === "function" && (b._h2_condName(32) || b._h2_condName(0))) || "sapped";
       if (Array.isArray(b.zombies) && typeof b._damageZombie === "function") {
         for (let zi = 0; zi < b.zombies.length; zi++) {
           const lz = b.zombies[zi];
@@ -505,9 +492,6 @@ export class PlantRedStinger extends PlantFramework {
           }
           if (lz.row === p.row && lz.x >= m.footX - 10) {
             b._damageZombie(lz, pulseDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
-            if (sapCond && pfDur > 0 && typeof b._applyZombieCondition === "function") {
-              b._applyZombieCondition(lz, sapCond, pfDur);
-            }
           }
         }
       }

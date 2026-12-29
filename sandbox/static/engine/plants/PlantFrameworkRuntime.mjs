@@ -1,3 +1,4 @@
+import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
@@ -2781,6 +2782,7 @@ export function installPlantFrameworkRuntime() {
       }
 
       const plant = {
+        _snowieBornTime:Math.fround(this.time||0),
         id: pcat.id,
         name: pcat.name,
         plantFramework: pcat.plantFramework || "",
@@ -3166,13 +3168,9 @@ export function installPlantFrameworkRuntime() {
           plant.maxHp = Number(locEntry.Hitpoints);
           plant.hp = plant.maxHp;
         }
-        const zAct = this._h2_resolveRedStingerZoneAction(plant, prof);
-        if (zAct && Number(zAct.CooldownTimeMin) > 0) {
-          const cMin = Number(zAct.CooldownTimeMin);
-          const cMax = Number(zAct.CooldownTimeMax ?? cMin);
-          plant.fireInterval = (cMin + Math.max(cMin, cMax)) * 0.5;
-          plant.fireTimer = Math.min(0.8, plant.fireInterval * 0.5);
-        }
+        // Zone changes affect health and the weapon index, not the
+        // initial cooldown selected from the leveled first action above.
+        this._h2_resolveRedStingerZoneAction(plant,prof);
       }
       if (!isPreplaced && this._h2_hasItem(fwChain, "PlantPowerPlant")) {
         this._placedPowerPlantCount = Number(this._placedPowerPlantCount || 0) + 1;
@@ -7439,7 +7437,7 @@ export function installPlantFrameworkRuntime() {
         const warmGridDmgTw = Number((warmSpecTw && warmSpecTw.GridItemDamageProps && warmSpecTw.GridItemDamageProps.BaseDamage) || 100);
         for (const tp of this.plants) {
           if (tp && Math.hypot(tp.col - p.col, tp.row - p.row) <= warmRadTw + 0.15 && (tp.frostStage || 0) > 0) {
-            tp.frostStage = 0;
+            setNativeFrostStage(tp,0);
             tp.thawProgress = 0;
             tp.encasedIceRef = null;
           }
@@ -9373,13 +9371,16 @@ export function installPlantFrameworkRuntime() {
         const endFramesR=isVerifiedDraftodil?35:locStateR===2?25:30;
         const loopClipDurR = Math.max(0.08, (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, loopClipR, loopFramesR / 30.0,{oneShot:true}) : (loopFramesR / 30.0));
         const endDurR = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, endClipR, endFramesR / 30.0,{oneShot:true}) : (endFramesR / 30.0);
-        const beamDurR = Math.max(0.25, Number((prof && prof.floatStats && prof.floatStats.PlantFoodDurationSeconds) ?? p.pfDuration ?? tierProps.PlantFoodDurationSeconds ?? 24.0));
+        const beamDurR = Number(tierProps.PlantFoodDurationSeconds ?? prof?.pfDuration ?? p.pfDuration ?? 0);
         const pfActR = (p.actions && p.actions[2]) || null;
         const pulseDmg = Number((pfActR && (pfActR.DamagePF ?? pfActR.Damage)) ?? p.pfDamage ?? 40);
         p.pendingShotTimer = -1;
         if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
         p.redStingerBeamPulses = null;
-        p.pfTimer = fireLaserAtR + beamDurR + endDurR;
+        // Plant::StartPlantFood 1277e28..1277ee4: current time + rig
+        // duration(0) of intro + PlantPropertySheet+0x54. fire_laser is
+        // merely a PAM command inside the intro, not the PF deadline.
+        p.pfTimer = startDurR + beamDurR;
         p.pfAnimClip = startClipR;
         p.pfAnimTime = 0;
         p.redStingerPfState = {
@@ -9403,7 +9404,7 @@ export function installPlantFrameworkRuntime() {
             for (let ei = 0; ei < loopProjEvtsR.length; ei++) {
               const evR = loopProjEvtsR[ei];
               const relT = li * loopClipDurR + Math.max(0, Number(evR.timeSec || 0));
-              if (relT > beamDurR + 1e-5) continue;
+              if (relT >= beamDurR) continue;
               const cmdLowR = String(evR.cmd || "").toLowerCase();
               this.pendingAmbushActions.push({
                 rem: startDurR + relT,
@@ -10406,17 +10407,7 @@ export function installPlantFrameworkRuntime() {
     },
 
     _advancePlantFrostStage(p, delta = 1) {
-      if (!p || this._isFrostImmunePlant(p.id)) return;
-      p.thawProgress = 0;
-      p.frostStage = clamp((p.frostStage || 0) + delta, 0, 3);
-      if (p.frostStage >= 3) {
-        p.frostStage = 3;
-        const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
-        const iceMeta = gridIdx && gridIdx.plantIceBlockMeta;
-        if (iceMeta && !this.gridItems.some((g) => g.col === p.col && g.row === p.row && String(g.id || "").toLowerCase() === iceMeta.lowId)) {
-          this.spawnGridItem(iceMeta.id, p.col, p.row);
-        }
-      }
+      return applyNativePlantTemperature(this,p,Number(delta)*100);
     },
 
     _isPlantFrozenSolid(p) {

@@ -51,6 +51,13 @@ const gridCatalog=[
   nativeGrid("test_sungrave",["GridItemGravestoneSunOnDestruction",...graveChain],{Hitpoints:10,AmountToSpawn:125}),
   nativeGrid("test_grid_emitter",emitterChain,{Hitpoints:500, Actions:[{Type:"damage",TargetArea:"board",EntitiesToAffect:["griditem"],TeamsToAffect:["zombies"],Damage:30,SecondsBetweenEffects:.1}]}),
   nativeGrid("test_hypno_emitter",emitterChain,{Hitpoints:500, Actions:[{Type:"damage",TargetArea:"lane",EntitiesToAffect:["zombie"],TeamsToAffect:["plants"],Damage:30,SecondsBetweenEffects:.1,RangeInGridSquares:0}]}),
+  nativeGrid("test_multi_emitter",emitterChain,{Hitpoints:500,Actions:[
+    {Type:"damage",TargetArea:"board",EntitiesToAffect:["zombie"],Damage:20,SecondsBetweenEffects:.5},
+    {Type:"damage",TargetArea:"board",EntitiesToAffect:["zombie"],Damage:7,SecondsBetweenEffects:.5}
+  ]}),
+  nativeGrid("test_native_staff",["GridItem_HealerStaff",...emitterChain],{Hitpoints:500,
+    PopAnim:"POPANIM_ZOMBIE_ZOMBIE_ROMAN_HEALER_STAFF",Actions:[{Type:"healing",ActionAnimationName:"heal",
+      TargetArea:"circle",RangeInGridSquares:1.25,TeamsToAffect:["zombies"],EntitiesToAffect:["zombie"],Damage:25,SecondsBetweenEffects:.1}]}),
   nativeGrid("test_wisp",["GridItemWisp","GridItemAnimation"],{Lifetime:6}),
   nativeGrid("poison_tile",["PoisonGridItem","GridItemAnimation"],{}),
   nativeGrid("test_lava",["GridItemLava","GridItemAnimation"],{DamagePerSecond:0,Lifetime:30}),
@@ -110,6 +117,26 @@ for(const cpp of [false,true]){
    tick(b,.1);
    assert.equal(t.hp,470);assert.equal(e.hp,500);
    assert.equal(ally.hp,970);assert.equal(foe.hp,1000);
+ });
+ test(mode+": native targeting overdue empty action stays due; one round-robin action per update",()=>{
+   const b=createBoard(cpp),g=b.spawnGridItem("test_multi_emitter",3,2);
+   b._updateGridItems(1.3); // no candidate: do not move deadlines
+   assert.deepEqual(g._nativeGridActionDeadlines,[.5,.5]);
+   const z=zAt(b,3,2);
+   b._updateGridItems(.01);assert.equal(z.hp,993,"constructor lastUsedAction=0, starts index1");
+   b._updateGridItems(.01);assert.equal(z.hp,973,"next index0 only on next update");
+   b._updateGridItems(.1);assert.equal(z.hp,973);
+ });
+ test(mode+": native healer waits drop+interval and use_action, targets only wounded in left-side query",()=>{
+   const b=createBoard(cpp),g=b.spawnGridItem("test_native_staff",3,2);
+   const left=zAt(b,2,2),right=zAt(b,4,2),full=zAt(b,3,2);
+   left.hp=900;right.hp=900;
+   left.x=b._boardToScreenX(368); // actual collision rect overlaps radius80
+   b._updateGridItems(49/30+.09);assert.equal(left.hp,900);
+   b._updateGridItems(.02);assert.equal(g._nativeEntityActionAnim,"heal",JSON.stringify({timer:g.timer,deadlines:g._nativeGridActionDeadlines,props:g.props,pam:g.popAnim,positions:[left.boardX,left.posX,left.x,g.boardX,g.posX],rect:b._getZombieCollisionRectBoard(left),flags:left.teamFlags,chain:left.classChain}));assert.equal(left.hp,900);
+   b._updateGridItems(.46);assert.equal(left.hp,900);
+   b._updateGridItems(.01);assert.equal(left.hp,925);assert.equal(right.hp,900);assert.equal(full.hp,1000);
+   b._updateGridItems(1.0);assert.equal(g._nativeEntityActionAnim,null);assert.equal(left.hp,925);
  });
  test(mode+": Wisp uses source DPS on zombies and grid items and correct teams/cell",()=>{
    const b=createBoard(cpp);const z=zAt(b,2,2), ally=zAt(b,2,2,true), far=zAt(b,4,2);

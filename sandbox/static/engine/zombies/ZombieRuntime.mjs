@@ -9,6 +9,8 @@ import { assignZombieLoot, dropZombieLoot } from "../levelModules/LootTable.mjs"
 import { conditionChallengeProps } from "../levelModules/ChallengeSystem.mjs";
 import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
+import { hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs";
+import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 import { resolveZombieCondition, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
@@ -2310,6 +2312,7 @@ export function installZombieRuntime() {
       }
 
       const z = {
+        _snowieBornTime:Math.fround(this.time||0),
         id: zSpec.id,
         assetId: zSpec.assetId,
         typeName: zSpec.typeName,
@@ -3576,6 +3579,12 @@ export function installZombieRuntime() {
     // flag, so the plant dies with the burnt effect (_spawnPlantFireDeathEffect).
     _damagePlantFromEat(z, targetPlant, dmg, opts = null) {
       if (!targetPlant) return;
+      if(hasVerifiedNativePlantDamageHook(targetPlant)){
+        // Native Zombie bite enters Plant v35 and the same framework v77
+        // as non-bite damage. Do not re-absorb armor in the legacy setter,
+        // fabricate a second lethal amount or drop the incoming flags.
+        return applyPlantDamageInfo(this,targetPlant,{amount:dmg,attacker:z,flags:opts?.damageFlags??(opts?.burn?["fire"]:["eating"]),conditions:opts?.conditions});
+      }
       const lethalBite = !(opts && opts.burn);
       const idx = this._h3_ensureZombieEngineIndex();
       const pcat = this.plantMap.get(String(targetPlant.id || "").toLowerCase()) || null;

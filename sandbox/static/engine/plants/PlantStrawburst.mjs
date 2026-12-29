@@ -6,6 +6,8 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { applySplashDamage,spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
+import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
 const STRAWBURST_EXPLODE_CLIPS = Object.freeze(["stage1_explode", "stage2_explode", "stage3_explode"]);
 const STRAWBURST_EXPLODE_FRAMES = Object.freeze([54, 67, 61]);
@@ -13,8 +15,6 @@ const STRAWBURST_EXPLODE_EVENT_FRAMES = Object.freeze([19, 29, 20]);
 const STRAWBURST_ATTACK_CLIPS = Object.freeze(["stage1_attack", "stage2_attack", "stage3_attack"]);
 const STRAWBURST_ATTACK_FRAMES = Object.freeze([37, 36, 40]);
 const STRAWBURST_ATTACK_EVENT_FRAMES = Object.freeze([12, 13, 13]);
-const STRAWBURST_SELF_DESTRUCT_DAMAGE = Object.freeze([200, 400, 900]);
-const STRAWBURST_SELF_DESTRUCT_RADIUS = Object.freeze([1.1, 2.1, 2.1]);
 
 function cppResolveStrawburstPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -157,10 +157,17 @@ function cppInstallStrawburstDamageHooks(self, p, board) {
   });
 }
 
-function cppExecuteStrawburstActionPayload(self, board) {
-  // sub_f0203c (0xf0203c): dispatches mortar launch in State 10 (Actions[0..2]: StrawburstProjectileSmall/Medium/Large)
-  // or self-destruct splash explosion in State 13 (Actions[3..5]: StrawburstProjectileSelfDestructSmall/Medium/Large,
-  // SplashDamage = 200 / 400 / 900, SplashRadius = 1.1 / 2.1 / 2.1 tiles, DamageFlags = ["lobbed", "catapult"]).
+function cppResolveStrawburstActionSpec(board,plant,index){
+  const action=plant.actions?.[index];
+  return action?.projSpec||board._h2_buildProjectileSpec?.(String(action?.Projectile||"").match(/RTID\(([^@)]+)@/i)?.[1])||null;
+}
+
+function cppExecuteStrawburstActionPayload(self, board, fatal=false) {
+  // f0203c: stage + GrowthTimes vector length selects the self-destruct
+  // projectile. aae5b4 allocates at exact plant X/Y, Z=0, with Plant
+  // instigator, then calls Projectile v36 immediately. Only argument1
+  // additionally shows the normal stage projectile's ImpactPAM at that
+  // position. No fabricated splash amount, radius, damage flags or offset.
   const p = cppResolveStrawburstPlant(self);
   const b = board || (p && p.m_board) || null;
   if (!p || !b) {
@@ -172,38 +179,28 @@ function cppExecuteStrawburstActionPayload(self, board) {
   const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const cellH = Number((shared && shared.CELL_H) ?? 117.0);
   const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? 0.65);
-  const cx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
+  const cx = p.worldX??(lawnX + (Number(p.col || 0) + 0.5) * cellW);
   const cy = lawnY + (Number(p.row || 0) + plantCellY) * cellH;
   const stgIdx = Math.max(0, Math.min(2, Math.trunc(Number(self.m_stage || 0))));
 
-  if (self.m_state === 13) {
-    const sdAct = p.actions && p.actions[stgIdx + 3];
-    const sdSpec = sdAct && sdAct.projSpec;
-    const sdSplash = Number((sdSpec && sdSpec.splashDamage) || (sdAct && sdAct.Damage) || STRAWBURST_SELF_DESTRUCT_DAMAGE[stgIdx]);
-    const sdRad = Number((sdSpec && sdSpec.splashRadius) || STRAWBURST_SELF_DESTRUCT_RADIUS[stgIdx]);
-    if (typeof b._getPam === "function") {
-      b._getPam("popanim", "POPANIM_EFFECTS_STRAWBURST_PROJECTILES");
-    }
-    if (Array.isArray(b.splats)) {
-      b.splats.push({
-        pam: "POPANIM_EFFECTS_STRAWBURST_PROJECTILES",
-        clip: `impact${stgIdx + 1}`,
-        x: cx,
-        y: cy,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 1.0,
-      });
-    }
-    if (typeof b._h4_applySplashDamage === "function") {
-      b._h4_applySplashDamage({ x: cx, groundY: cy, y: cy, splash: sdSplash, splashRadius: sdRad }, p.row, null, ["lobbed", "catapult"]);
-    } else if (Array.isArray(b.zombies) && typeof b._damageZombie === "function") {
-      for (let i = b.zombies.length - 1; i >= 0; i--) {
-        const z = b.zombies[i];
-        if (!z || z.hp <= 0 || z.hypnotized) continue;
-        if (Math.abs(Number(z.row || 0) - Number(p.row || 0)) <= Math.ceil(sdRad) && Math.abs(Number(z.x || 0) - cx) <= sdRad * cellW) {
-          b._damageZombie(z, sdSplash, true, [], false, { damageFlags: ["lobbed", "catapult"] });
-        }
+  if (fatal||self.m_state === 13) {
+    const sdSpec=cppResolveStrawburstActionSpec(b,p,stgIdx+self.m_growthTimes.length);
+    if(!sdSpec||typeof b._makeProjectileFromPlant!=="function")return 0;
+    const pr=b._makeProjectileFromPlant(p,cx,cy,p.row,0,0,1,{...sdSpec,_groundY:cy,_zHeight:0});
+    // Native v36 is invoked synchronously, not queued for a later flight.
+    // Preserve its actual projectile/team/source and property-sheet flags.
+    pr.x=cx;pr.y=cy;pr.groundY=cy;pr.row=p.row;pr.zHeight=0;pr.zHeightPx=0;pr.lob=false;
+    applySplashDamage(b,pr,p.row,null,pr.damageFlags||[]);
+    spawnProjectileImpactSplat(b,pr,cx,cy,null);
+    if(fatal&&Array.isArray(b.splats)){
+      const normal=cppResolveStrawburstActionSpec(b,p,stgIdx);
+      const pamId=normal?.impactPam,clip=normal?.impactClips?.[0];
+      if(pamId&&clip){
+        const pam=b._getPam?.("popanim",pamId),rig=globalThis.SolsticeAnimRig;
+        // Original effect PAM at 30fps: impact1/2 stop at +35f, impact3 +40f.
+        const verifiedDur=pamId==="POPANIM_EFFECTS_STRAWBURST_PROJECTILES"&&clip===`impact${stgIdx+1}`?[35,35,40][stgIdx]/30:0;
+        const dur=pam&&rig?.getClipDuration?rig.getClipDuration(pam,clip,verifiedDur,{oneShot:true}):verifiedDur;
+        if(dur>0)b.splats.push({pam:pamId,clip,x:cx,y:cy,scale:1,elapsed:0,dur});
       }
     }
     return 1;
@@ -520,11 +517,10 @@ export class PlantStrawburst extends PlantFramework {
   // animation use_action. Preserve one payload when the clip later ends.
   cppTransformStrawburstDamage(board,amount,flags) {
     if(this.m_state!==1&&this.m_state!==13)return amount;
-    cppEnterStrawburstSelfDestruct(this,board);
-    if((flags&1)&&!this.m_animEventFired){
-      this.m_animEventFired=true;
-      cppExecuteStrawburstActionPayload(this,board);
-    }
+    // f03974 branches directly to the immediate effect on FATAL; it does
+    // not enter state13 or consume the later animation callback.
+    if(flags&1)cppExecuteStrawburstActionPayload(this,board,true);
+    else cppEnterStrawburstSelfDestruct(this,board);
     return 0;
   }
 
@@ -592,12 +588,7 @@ export class PlantStrawburst extends PlantFramework {
       this.onAttackCycleComplete(b);
       this.cleanupPlantEffects(b);
       this.m_selfRemoving = true;
-      if (p && b && Array.isArray(b.plants)) {
-        const idx = b.plants.indexOf(p);
-        if (idx !== -1) {
-          b.plants.splice(idx, 1);
-        }
-      }
+      if(p&&b)removePlantDirect(b,p,{flags:2**35});
       return 1;
     }
     return 0;

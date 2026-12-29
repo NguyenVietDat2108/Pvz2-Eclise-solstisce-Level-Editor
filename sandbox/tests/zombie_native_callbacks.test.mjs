@@ -138,6 +138,7 @@ for (const cpp of [false,true]) {
   test((cpp?"cpp":"default")+": native PAM location and time guards gate every command",()=>{
     const b=boardFor(cpp), z=b.spawnZombie("getter_basic",2,xAt(6));
     const fire=(args,type="set_render_layer")=>b._w5c_execEntityArmorActions(z,{entitiesToSpawn:[{ActionType:type,ActionArgs:args,ActivateOn:"AnimEvent"}]},"AnimEvent");
+    b.time=4;
     z._aliveSec=4;
     fire("Value:99,OnXLocation:6,OnYLocation:2,TimeAlive:4");
     assert.notEqual(z._pamRenderLayer,99,"native threshold is strict");
@@ -318,13 +319,13 @@ for (const cpp of [false,true]) test((cpp?"cpp":"default")+": native IceAge boss
   const index=b._h3_ensureZombieEngineIndex();
   index.gridByClass.set("ZombossIceAgeGlacierBlock",types);
   b.state ??={};
-  b.state.runtimeModules=[{objclass:"GlacierModuleProperties",objdata:{GlacierType:glacierId}}];
+  b.state.runtimeModules=[{objclass:"GlacierModuleProperties",objdata:{GlacierType:glacierId,ZombieSpawnData:[{},{},{},{},{Entries:[{TypeName:"getter_basic",Weight:1}]}]}}];
   b.gridItems=Array.from({length:5},(_,row)=>({id:glacierId,col:5,row}));
   b.gridItems.push({id:glacierId,col:4,row:3});
   const victim={id:"test",hp:100,pfTimer:10,col:4,row:4},other={id:"test",hp:100,col:3,row:4},pad={id:"lilypad",hp:100,col:4,row:4,isPad:true};
   b.plants=[victim,other,pad];
   let spawned=[];
-  b.spawnGridItem=(id,col,row)=>{spawned.push([id,col,row]); b.gridItems.push({id,col,row});};
+  b.spawnGridItem=(id,col,row)=>{spawned.push([id,col,row]);const item={id,col,row};b.gridItems.push(item);return item;};
   const mk=(count,events=[])=>({fps:30,start:0,end:count-1,count,events});
   const clipPam={fps:30,frames:Array.from({length:189},()=>[]),clips:{
     glacier_column_2:mk(189,[71,85,97,107,117].map(f=>[f,f/30,"submerged",""])),
@@ -338,6 +339,8 @@ for (const cpp of [false,true]) test((cpp?"cpp":"default")+": native IceAge boss
   const tick=dt=>{b._w5c_stepSnowiePamPlayback(z,clipPam,dt);b._h3_stepZombieActions(z,dt);};
   tick(2.3);assert.equal(spawned.length,0);
   tick(.1);assert.deepEqual(spawned,[[glacierId,4,4]]);
+  assert.equal(b.gridItems.find(g=>g.col===4&&g.row===4).zombieType,"getter_basic");
+  assert.equal(b.gridItems.find(g=>g.col===4&&g.row===4)._nativeGlacierSpawnRiseFromGround,false);
   assert.equal(b.plants.includes(victim),false,"native Glacier directly removes active-PF plant before spawning");
   assert.equal(b.plants.includes(other),true);assert.equal(b.plants.includes(pad),true);
   tick(.5);assert.equal(spawned.length,1,"skip extant glacier row3");
@@ -425,7 +428,7 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Fan stage st
 });
 for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Shark launch requests distinct eligible minions, delays exact splash until submerge STOP + configured wait",()=>{
   const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(6));
-  z.m_sharkMinions=[1,2,3].map(row=>({row,state:"SHARKMINION_Idle",hidden:false,clock:3.9,params:{DelayFromSubmergeToAttack:.25,AppearanceMaxRandomDelay:.5,AppearanceMotionDuration:1.5}}));
+  z.m_sharkMinions=[1,2,3].map(row=>({row,state:"SHARKMINION_Idle",hidden:false,clock:3.9,params:{DelayFromSubmergeToAttack:.25,AppearanceMaxRandomDelay:.5,AppearanceMotionDuration:1.5,SubmergeMotionDuration:2,SubmergeMotionDistanceInTiles:1.5}}));
   b.plants=[{col:2,row:1,hp:120},{col:3,row:1,hp:150,pfTimer:4},{col:4,row:2,hp:200}];
   const mk=count=>({fps:30,start:0,end:count-1,count,events:[]});
   const bossPam={fps:30,frames:Array.from({length:90},()=>[]),clips:{spawn:mk(90)}};
@@ -438,11 +441,19 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Shark launch
   assert.equal(b.plants[0].hp,120);
   const tick=dt=>{b.time+=dt;stepNativeSharkMinions(b,z,dt);b._w5c_stepSnowiePamPlayback(z,bossPam,dt);b._h3_stepZombieActions(z,dt);};
   tick(.1);assert.equal(z.m_sharkMinions[0].state,"SHARKMINION_Submerging");
-  tick(2.7);assert.equal(z.m_sharkMinions[0].state,"SHARKMINION_Attacking");
+  tick(1);assert.equal(z.m_sharkMinions[0].position.x,696);
+  tick(1.7);assert.equal(z.m_sharkMinions[0].state,"SHARKMINION_Attacking");
   assert.equal(b.plants[0].hp,120);
   tick(.24);assert.equal(b.plants[0].hp,120);
   tick(.02);assert.equal(b.plants[0].hp,0);
   assert.equal(b.plants[1].hp,150);assert.equal(b.plants[2].hp,200);
+  assert.equal(z.m_sharkMinions[0].position.x,360);
+  const shark=z.m_sharkMinions[0];tick(2.2);assert.equal(shark.state,"SHARKMINION_Hidden");
+  const r=Math.random;
+  try{Math.random=()=>.5;tick(.01);}finally{Math.random=r;}
+  assert.equal(shark.position.x,872);tick(.25);assert.equal(shark.position.x,872);
+  tick(.875);assert.equal(shark.position.x,808);tick(.875);
+  assert.equal(shark.state,"SHARKMINION_Idle");assert.equal(shark.position.x,744);
 });
 
 import { stepNativeFanPull,releaseNativeFanPull } from "../static/engine/zombieActions/ZombossFanPullNative.mjs";
@@ -485,14 +496,72 @@ for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native Fan contact 
 });
 
 import { stepFrostWinds } from "../static/engine/anim/EffectsSystem.mjs";
-for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native FrostWind deadline .5 and two +64 cold-unit hits; group exclusion and PF gates",()=>{
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": native FrostWind deadline .5 and two +100 cold-unit hits; group exclusion and PF gates",()=>{
   const b=boardFor(cpp);const p={id:"test",hp:100,col:1,row:2},immune={id:"immune",hp:100,col:2,row:2,isVine:true},inner={id:"test",hp:100,col:2,row:2};
   const pf={id:"pf",hp:100,pfTimer:9,col:3,row:2},outside={id:"test",hp:100,col:1,row:3};
   b.plants=[p,immune,inner,pf,outside];b.frostExcludeSet=new Set(["immune"]);
   const wind=()=>b.activeFrostWinds.push({row:2,delay:0,elapsed:0,dur:3,applied:false});
   wind();stepFrostWinds(b,.49);assert.equal(p._nativeFrostUnits,undefined);
-  stepFrostWinds(b,.01);assert.equal(p._nativeFrostUnits,150);assert.equal(p.frostStage,1);
+  stepFrostWinds(b,.01);assert.equal(p._nativeFrostUnits,250);assert.equal(p.frostStage,2);
   assert.equal(inner._nativeFrostUnits,undefined);assert.equal(pf._nativeFrostUnits,undefined);
   assert.equal(outside._nativeFrostUnits,undefined);
   wind();stepFrostWinds(b,.5);assert.equal(p._nativeFrostUnits,350);assert.equal(p.frostStage,3);
+});
+
+
+import { stripNativeFanSurfboard } from "../static/engine/zombieActions/ZombossFanPullNative.mjs";
+import { applyNativeFrostUnits,frostUnitsFromDamageFlags } from "../static/engine/plants/PlantFrostNative.mjs";
+test("signed native cold accumulator preserves stage remainders and exact flag priority",()=>{
+  const p={frostStage:0};
+  assert.equal(frostUnitsFromDamageFlags(2**27),100);
+  assert.equal(frostUnitsFromDamageFlags(2**27+2**30),-25);
+  assert.equal(frostUnitsFromDamageFlags(2**28),350);
+  applyNativeFrostUnits(p,25);assert.equal(p._nativeFrostUnits,25);
+  applyNativeFrostUnits(p,100);assert.equal(p._nativeFrostUnits,150);
+  applyNativeFrostUnits(p,-25);assert.equal(p._nativeFrostUnits,125);
+  applyNativeFrostUnits(p,-25);assert.equal(p._nativeFrostUnits,50);assert.equal(p.frostStage,0);
+  applyNativeFrostUnits(p,25);assert.equal(p._nativeFrostUnits,75);
+  applyNativeFrostUnits(p,25);assert.equal(p._nativeFrostUnits,150);
+  applyNativeFrostUnits(p,350);assert.equal(p._nativeFrostUnits,350);
+  applyNativeFrostUnits(p,-100);assert.equal(p._nativeFrostUnits,250);
+});
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Fan strips only surfboard armors without spawning a board grid item",()=>{
+  const b=boardFor(cpp),z=b.spawnZombie("getter_basic",2,xAt(7));
+  const helmet={type:"Cone",hp:50};
+  z.armors=[{type:"Surfboard",hp:700},{type:"SurfboardSurfing",hp:700},helmet];
+  z._surferDropBoardOnDie=true;z.hasBoard=true;
+  assert.equal(stripNativeFanSurfboard(b,z),true);
+  assert.deepEqual(z.armors,[helmet]);assert.equal(z.hasBoard,false);
+  assert.equal(z._surferDropBoardOnDie,false);
+  assert.equal(b.gridItems.length,0);
+  assert.equal(stripNativeFanSurfboard(b,z),false);
+});
+
+
+import { pickNativeGlacierZombie } from "../static/engine/zombieActions/ZombossSpawnGlacierColumnActionHandler.mjs";
+import { canNativePlantBeDamagedByZombie } from "../static/engine/plants/NativePlantTargeting.mjs";
+test("native Glacier weighted entry includes empty name and zero weight",()=>{
+  const m={ZombieSpawnData:[{Entries:[{TypeName:"",Weight:2},{TypeName:"disabled",Weight:0},{TypeName:"z",Weight:3}]}]};
+  assert.equal(pickNativeGlacierZombie(m,0,()=>.39),"");
+  assert.equal(pickNativeGlacierZombie(m,0,()=>.4),"z");
+  assert.equal(pickNativeGlacierZombie(m,1,()=>0),"");
+});
+test("Snowie IsVisible +9b overrides native framework v61 only when extra map present",()=>{
+  const p={hp:100,m_framework:{canBeDamagedByZombies:()=>false}};
+  assert.equal(canNativePlantBeDamagedByZombie(null,p),false);
+  p.extraProps={IsVisible:true};assert.equal(canNativePlantBeDamagedByZombie(null,p),true);
+  p.extraProps={IsVisible:false};assert.equal(canNativePlantBeDamagedByZombie(null,p),false);
+  p.extraProps={IsVisible:true};p.relocating=true;assert.equal(canNativePlantBeDamagedByZombie(null,p),false);
+});
+
+
+for(const cpp of [false,true])test((cpp?"cpp":"default")+": Glacier attached on-death spawn occurs once when actual grid is destroyed",()=>{
+  const b=boardFor(cpp),id="native_glacier";
+  b._h2_ensureGridIndex().byId.set(id,{id,isZombieCondTarget:true,props:{}});
+  const block={id,row:2,col:4,hp:0,zombieType:"getter_basic",_nativeGlacierSpawnRiseFromGround:false};
+  b.gridItems=[block];const before=b.zombies.length;
+  b._destroyGridItemAt(0,{deathAnimDone:true});
+  assert.equal(b.gridItems.length,0);assert.equal(b.zombies.length,before+1);
+  assert.equal(b.zombies.at(-1).row,2);assert.equal(b.zombies.at(-1).x,xAt(4));
+  b._destroyGridItemAt(0,{deathAnimDone:true});assert.equal(b.zombies.length,before+1);
 });

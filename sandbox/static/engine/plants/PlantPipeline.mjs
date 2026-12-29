@@ -1,3 +1,5 @@
+import { tickNativePlantConditions } from "./PlantConditionTracker.mjs";
+import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /**
  * PlantPipeline.mjs
  * Plant Frame Update Pipeline — Per-frame plant frameworkChain, powers, actions, and PAM frame-event fire synchronization.
@@ -80,6 +82,7 @@ export function stepPlants(sim, dt, caches) {
   for (let i = sim.plants.length - 1; i >= 0; i--) {
     const p = sim.plants[i];
     if (!p) continue;
+    const nativeConditions = tickNativePlantConditions(sim,p);
     if (rowWide.length) aimAtRowWideBlocks(sim, rowWide, p);
     p.biteFlashTimer = Math.max(0, (p.biteFlashTimer || 0) - dt);
     p.eatFlashTimer = Math.max(0, (p.eatFlashTimer || 0) - dt);
@@ -234,6 +237,8 @@ export function stepPlants(sim, dt, caches) {
         continue;
       }
     }
+
+    if (nativeConditions?.explicitSuspended || nativeConditions?.has(9)) continue;
 
     if (hasExact(fwChain, "PlantCactus")) {
       const pxCenter = LAWN_X + (p.col + 0.5) * CELL_W;
@@ -817,7 +822,7 @@ export function stepPlants(sim, dt, caches) {
         continue;
       }
       p._hotPotatoMelting = true;
-      p.frostStage = 0;
+      setNativeFrostStage(p,0);
       p.frozenFlag = false;
       if (typeof p._hpStartOffBU !== "number" || typeof p._hpEndOffBU !== "number") {
         const hpInit = typeof sim._resolveHotPotatoTargetSpec === "function"
@@ -968,7 +973,7 @@ export function stepPlants(sim, dt, caches) {
             for (const tp of sim.plants) {
               if (tp !== p && tp.col === p.col && tp.row === p.row && (tp.frostStage || 0) > 0) {
                 tp.encasedIceRef = null;
-                tp.frostStage = 0;
+                setNativeFrostStage(tp,0);
                 tp.thawProgress = 0;
               }
             }
@@ -1647,7 +1652,8 @@ export function stepPlants(sim, dt, caches) {
         if (warmIceIdx.length > 0 || frostedPlants.length > 0) {
           const pulseIceDmg = Number((wSpec && wSpec.GridItemDamageProps && wSpec.GridItemDamageProps.BaseDamage) || ((p.pfTimer || 0) > 0 ? 100 : 200));
           const thawCaps = Array.isArray(wSpec && wSpec.PlantCapabilities) ? wSpec.PlantCapabilities : ["thaw_whole_stage"];
-          const thawWhole = thawCaps.some((c) => String(c || "").toLowerCase() === "thaw_whole_stage");
+          const thawNames = thawCaps.map(c=>String(c||"").toLowerCase());
+          const thawAmount=thawNames.includes("thaw_tiny")?-10:thawNames.includes("thaw_moderate")?-25:thawNames.includes("thaw_whole_stage")?-100:0;
           // ComponentRadiusBurst sub_1125484 (0x1125484): Effect_PopAnim centered on the warming cell (sub_12325f8(fx, 1)),
           // render layer 400002 = ground level right above score tiles (400001), under every plant and zombie
           sim._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_HEAT_PLANT");
@@ -1675,7 +1681,7 @@ export function stepPlants(sim, dt, caches) {
           for (const np of sim.plants) {
             if (np && (np.frostStage || 0) > 0 && (np.frostStage || 0) < 3 && inWarmSpan(np.col, np.row)) {
               np.thawProgress = 0;
-              np.frostStage = thawWhole ? 0 : Math.max(0, (np.frostStage || 0) - 1);
+              applyNativePlantTemperature(sim,np,thawAmount);
             }
           }
         }
@@ -1689,13 +1695,13 @@ export function stepPlants(sim, dt, caches) {
       return Boolean(gm && gm.isFreezeEncase);
     });
     if (frozenBlock) {
-      p.frostStage = 3;
+      if(p.frostStage!==3)setNativeFrostStage(p,3);
       p.pendingShotTimer = -1;
       if (p.pendingBurstQueue) p.pendingBurstQueue.length = 0;
       if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
       continue;
     } else if (p.frostStage === 3) {
-      p.frostStage = 2;
+      setNativeFrostStage(p,2);
       p.thawProgress = 0;
     }
 

@@ -65,7 +65,7 @@ def inner(path):
 
 
 def play_games(opt, level, known, plan, port):
-    best = sorted(([x[9], x[6]] for x in known if len(x) > 9 and x[6]), key=lambda x: -x[0])[:4]
+    best = sorted(([x[9], x[6], x[5]] for x in known if len(x) > 9 and x[6]), key=lambda x: -x[0])[:4]
     args = {"path": level["path"], "level": inner(level["path"]), "best": best, "played": len(known), "plan": plan, "games": opt.games, "secs": opt.secs}
     return run_page(opt, "sweep_page.js", [], args, port, opt.secs + 480, False) or []
 

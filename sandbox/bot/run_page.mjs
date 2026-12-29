@@ -33,7 +33,7 @@ const profile = path.join(WORK, "browser_profile_" + port);
 fs.mkdirSync(profile, { recursive: true });
 const proc = spawn(exe, [
   "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
-  "--no-default-browser-check", "--mute-audio", "--enable-precise-memory-info", "--js-flags=--expose-gc", "--window-size=1600,1000", "--disable-background-timer-throttling",
+  "--no-default-browser-check", "--mute-audio", "--enable-precise-memory-info", "--js-flags=--expose-gc --single-threaded-gc", "--memory-pressure-off", "--window-size=1600,1000", "--disable-background-timer-throttling",
   "--disable-renderer-backgrounding", "--disable-extensions", "--disable-component-extensions-with-background-pages", "--disable-component-update", "--disable-sync", "--disable-background-networking", "--disable-features=SpareRendererForSitePerProcess,msEdgeSidebarV2,msUndersideButton,msEntityExtraction,EdgeSearchIndexer,Translate,OptimizationHints,MediaRouter", ...(process.env.BOT_NO_IMAGES ? ["--disable-gpu", "--disable-software-rasterizer", "--in-process-gpu"] : []), "--disable-backgrounding-occluded-windows", "about:blank",
 ], { stdio: "ignore" });
 
@@ -78,9 +78,9 @@ try {
       errors.push(msg.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
     }
   };
-  await send("Page.enable"); await send("Page.addScriptToEvaluateOnNewDocument", { source: "const iv=setInterval(()=>{const B=window.PvZ2Apk&&window.PvZ2Apk.Board;if(B){B.prototype.getZombiePortraitDataUrl=undefined;clearInterval(iv)}},5);window.__mem=[];setInterval(()=>{const m=performance.memory.usedJSHeapSize/1e6;window.__mem.push(Math.round(m));if(window.gc&&m>480)window.gc()},400)" });
+  await send("Page.enable"); await send("Page.addScriptToEvaluateOnNewDocument", { source: "const iv=setInterval(()=>{const B=window.PvZ2Apk&&window.PvZ2Apk.Board;if(B){B.prototype.getZombiePortraitDataUrl=undefined;clearInterval(iv)}},5);window.__mem=[];setInterval(()=>{const m=performance.memory.usedJSHeapSize/1e6;window.__mem.push(Math.round(m));if(window.gc&&m>(window.__gcAt||480)){window.gc();window.__gcAt=Math.max(480,performance.memory.usedJSHeapSize/1e6+260)}},400)" });
   await send("Runtime.enable"); await send("Network.enable"); await send("Network.setBlockedURLs", { urls: ["*/api/audio*", "*.wav*", "*.ogg*", ...(process.env.BOT_NO_IMAGES ? ["*/api/atlas/*", "*/api/asset/*"] : [])] }); await send("Page.navigate", { url });
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 1400; i++) {
     const ready = await evaluate("!!(window.PvZ2Apk && window.PvZ2Apk.Board && document.getElementById('simCanvas'))").catch(() => false);
     if (ready) break;
     await sleep(250);

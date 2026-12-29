@@ -388,7 +388,7 @@ export class PlantHolonut extends PlantFramework {
     if ((this.m_state === 10 || p.downed) && Number(p.hp || 0) > 1) {
       const hpInfo = cppResolveHolonutProps(board, p, null);
       cppReviveFromProjector(this, board, hpInfo, false);
-      return 1;
+      return 0; // native v56 0xe4e51c always continues rig phase update
     }
     return 0;
   }

@@ -55,6 +55,27 @@ function pos(b,z,p){
  z.x=sx(b,p.x);z.boardX=p.x;z.boardY=p.y;z.posY=p.y;z.zHeightBoard=p.z;
  z.visualRow=(p.y-222)/76;z.row=Math.floor((p.y-160)/76);z.launchLiftY=p.z*syncSharedViewport().CELL_H/76;
 }
+/** Raw Zombie v97/v98 body, including numbered constant overrides.
+ * Default hydrated actors may not expose semantic v97/v98 methods. */
+export function nativePlantTossEligible(z,kind,start=false){
+ if(!z)return false;
+ const slot=nativeSlotInfo(z.zombieClass??z.classChain?.[0]??"Zombie",97);
+ if(slot?.kind==="int"&&!slot.value)return false;
+ const st=Number(z.cppState?.()??z.m_cppState??0)|0;
+ if(start){
+  if(z.cppHasCondition?.(40)||z.cppZombieFlag?.(10)||(st|1)===11)return false;
+  const own=nativeSlotInfo(z.zombieClass??z.classChain?.[0]??"Zombie",98);
+  if(own?.address===0xbfc9a4&&(z.cppHasStilts?.()??!z.stiltsLost))return false;
+ }
+ if(typeof z.canBePlantTossed==="function")return Boolean(z.canBePlantTossed(kind));
+ if(slot?.address===0xbce9a8&&(st===17||st===18))return false;
+ if(slot?.address===0xbd3b44&&kind===1&&(z.isSwingingOnRope?.()??z.m_swinging))return false;
+ if(slot?.address===0xbfc9e8&&(z.cppHasStilts?.()??!z.stiltsLost))return false;
+ if([31,34,58,60].some(c=>z.cppHasCondition?.(c))||(st|1)===11)return false;
+ const key=kind===0?"CanBePlantTossedStrong":kind===1?"CanBePlantTossedWeak":null;
+ return !key||Boolean(z.cppProp?.(key,true)??z.cppProps?.()?.[key]??z.obb?.props?.objdata?.[key]??true);
+}
+
 function enterNativeToss(b,z,owner){
  const priorAirborne=Boolean(z.cppZombieFlag?.(6));
  z.onWindBlown?.(owner);z.onAirborneChanged?.(1);z.isSuspendedInParachute?.();

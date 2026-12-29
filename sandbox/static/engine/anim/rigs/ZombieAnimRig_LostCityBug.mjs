@@ -63,12 +63,12 @@ export class ZombieAnimRig_LostCityBug extends ZombieAnimRig {
 
   // ZombieAnimRig_LostCityBug::vfunc_63 @ 0xb9c714
   getZombieDieClipName(stateCtx) {
-    const roll = typeof stateCtx?.rng === "function" ? stateCtx.rng() : Math.random();
-    const useAlt = roll >= 0.5;
-    if (this._carryingZombie) {
-      return useAlt ? "die_bug2_zombie" : "die_bug_zombie";
-    }
-    return useAlt ? "die_bug2" : "die_bug";
+    const entity=stateCtx?.entity;
+    const catastrophic=entity?.m_hasTakenCatastrophicDamage??(entity?._bugOnlyKill===false);
+    // A render/preview metadata query must not consume the gameplay
+    // stream; the death transition owns the actual random getter.
+    return entity?._nativeBugDeathBase??entity?._nativeDeathVariant?.base??
+      (catastrophic?"die_bug_zombie":"die_bug");
   }
 }
 

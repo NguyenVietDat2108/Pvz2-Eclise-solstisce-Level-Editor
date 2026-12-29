@@ -163,25 +163,9 @@ export class PlantElectricBlueberry extends PlantFramework {
       : Boolean(this.m_pfActive || Number(p.pfTimer || 0) > 0);
     const props = cppResolveElectricBlueberryProps(b, p, prof && prof.tierProps);
 
-    let pickZ = isPf ? null : (p._lockedBlueberryTarget || null);
-    if (!isPf) {
-      p._lockedBlueberryTarget = null;
-    }
-    if (!pickZ || !Array.isArray(b.zombies) || !b.zombies.includes(pickZ) || !cppIsValidBlueberryZombie(this, b, p, pickZ)) {
-      if (typeof b._pickWeightedBlueberryTarget === "function") {
-        pickZ = b._pickWeightedBlueberryTarget(p, prof, props);
-      }
-      if ((!pickZ || !this.canTriggerAbilityNow(pickZ)) && Array.isArray(b.zombies)) {
-        pickZ = b.zombies.find((cand) => cppIsValidBlueberryZombie(this, b, p, cand)) || cppFindEncasedConditionTargetZombie(this, b, p);
-      }
-    }
-
-    if (!pickZ) {
-      if (!isPf) {
-        p.fireTimer = Math.min(Number(p.fireTimer || 1.0), 1.0);
-      }
-      return 0;
-    }
+    // Native f0a8c8 ignores the input target; f0a990 allocates a cloud
+    // even if every target disappeared between the animation and its fire event.
+    p._lockedBlueberryTarget=null;
 
     const sfxName = this.spawnWeaponProjectile(isPf);
     if (sfxName && typeof b._playSfx === "function") {
@@ -189,7 +173,7 @@ export class PlantElectricBlueberry extends PlantFramework {
     }
 
     const spawned = typeof b._spawnBlueberryCloud === "function"
-      ? b._spawnBlueberryCloud(p, pickZ, isPf)
+      ? b._spawnBlueberryCloud(p, null, isPf)
       : false;
     if (spawned && Array.isArray(b.blueberryClouds) && b.blueberryClouds.length > 0) {
       const cloud = b.blueberryClouds[b.blueberryClouds.length - 1];
@@ -215,21 +199,11 @@ export class PlantElectricBlueberry extends PlantFramework {
     if (!p || !b) {
       return 0;
     }
-    const props = cppResolveElectricBlueberryProps(b, p, tierProps);
-    let targetZ = typeof b._pickWeightedBlueberryTarget === "function"
-      ? b._pickWeightedBlueberryTarget(p, null, props)
-      : null;
-    if (targetZ && !this.canTriggerAbilityNow(targetZ)) {
-      targetZ = null;
-    }
-    if (!targetZ && Array.isArray(b.zombies)) {
-      targetZ = b.zombies.find((z) => cppIsValidBlueberryZombie(this, b, p, z)) || null;
-    }
-    if (!targetZ) {
-      targetZ = cppFindEncasedConditionTargetZombie(this, b, p);
-    }
+    // Native v33 asks whether an action trigger finds anything, not a
+    // weighted random target. Cloud acquisition owns the MT draws later.
+    const targetZ=(b.zombies||[]).find(z=>cppIsValidBlueberryZombie(this,b,p,z))||cppFindEncasedConditionTargetZombie(this,b,p);
     if (targetZ) {
-      p._lockedBlueberryTarget = targetZ;
+      p._lockedBlueberryTarget = null;
       return 1;
     }
     p._lockedBlueberryTarget = null;

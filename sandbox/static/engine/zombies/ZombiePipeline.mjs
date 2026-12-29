@@ -1,3 +1,5 @@
+import {advanceNativeRigSamples} from "../anim/NativeRigSamples.mjs";
+import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 import { advanceNativeLostCityFall } from "./NativeLostCityFall.mjs";
 import { advanceNativeCannonToss,removeNativeCannonTossCondition } from "./NativeCannonToss.mjs";
 import { stepNativeCritterStreams } from "./NativeCritterStreams.mjs";
@@ -1184,7 +1186,8 @@ export function stepZombies(sim, dt, ch, caches) {
       const dieKey = (rigApi && typeof rigApi.selectZombieDieClip === "function")
         ? rigApi.selectZombieDieClip(sim, z, pam)
         : ((rigApi && pam && rigApi.firstExistingClip && rigApi.firstExistingClip(pam, ["die", "death"])) || "die");
-      const dieDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, dieKey, 1.833, pam.drawCallLayout?.[12]==="object"?{oneShot:true}:null) : 1.833;
+      const nativeDieDuration=z._nativeDeathVariant?.clip===dieKey?nativeRigStopSeconds(pam,dieKey):null;
+      const dieDur = nativeDieDuration??((rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, dieKey, 1.833, pam.drawCallLayout?.[12]==="object"?{oneShot:true}:null) : 1.833);
       // C++ core (?engine=cpp): a zombie in the die state runs its first update here (vfunc_133 -> vfunc_197: loot,
       // conditions, ZombieAnimRig::vfunc_37 clip, SoundOnDeath); the electrocute, ash, mowed and plantify states keep
       // their own handlers. The entry keeps drawing the clip the old runtime selected per class.
@@ -1221,6 +1224,7 @@ export function stepZombies(sim, dt, ch, caches) {
       const dzEntry = {
         ...z,
         _isDyingZombie: true,
+        _rigNativeWorkArea: nativeDieDuration!==null,
         _pamBlend: null,
         swingState: null,
         swingTimer: 0,
@@ -1273,6 +1277,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       // the dying segment stays in its camel train until the death clip ends (_camelNeighbour)
       if (z._camelTrain) z._camelDyingCopy = dzEntry;
+      if(dzEntry._rigNativeWorkArea)advanceNativeRigSamples(sim,dzEntry,pam,dieKey,dieCarryover,dzEntry);
       sim.dyingZombies.push(dzEntry);
       sim.zombies.splice(i, 1);
       continue;

@@ -8,7 +8,7 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 import { configureNativeLob,nativeZombieLobPoint } from "../projectiles/NativeLobLaunch.mjs";
-import { gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { gridToBoardX,gridToBoardY,boardToColumn,boardToRow } from "../core/BoardCoordinates.mjs";
 import { nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
 import { plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
 
@@ -89,59 +89,30 @@ function cppIsValidStickybombZombie(board, p, z) {
 }
 
 function cppQueryThreeLaneTargets(self, board) {
-  // sub_fce8e8 (0xfce8e8): queries front grid rect {col..8, row-1..row+1} and back grid rect {0..col-1, row-1..row+1}
-  // via sub_870e68 (0x870e68) sorted by ClosestByColumn sub_871320 (0x871320), filtered through sub_fcea08 (0xfcea08)
-  const p = cppGetStickybombPlant(self);
-  if (!p || !board) return [];
-  const trigRect = self.getWeaponActionTriggerRect(0, board);
-  void trigRect;
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-  const lawnX = Number(shared.LAWN_X ?? 457.0);
-  const cellW = Number(shared.CELL_W ?? 98.304);
-  const cols = Number(shared.COLS ?? 9);
-  const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-
-  const laneZ = [];
-  if (Array.isArray(board.zombies)) {
-    for (let i = 0; i < board.zombies.length; i++) {
-      const z = board.zombies[i];
-      if (!cppIsValidStickybombZombie(board, p, z)) continue;
-      const zRow = Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row);
-      if (Math.abs(zRow - p.row) > 1) continue;
-      laneZ.push(z);
-    }
+  // fce8e8 literal front grid rectangle {col,row-1,99,3}, back
+  // rectangle {0,row-1,col-1,3}, query kind 2 (zombies only).
+  // Comparator 87133c calls 10b035c on each actor and sorts *absolute
+  // grid column difference to the plant*, then absolute row difference.
+  // 871820(-1,1) consumes the first ordered vector entry each time.
+  const p=cppGetStickybombPlant(self);if(!p||!board)return [];
+  const col=boardToColumn(p.worldX!=null?board._screenToBoardX(p.worldX):gridToBoardX(p.col));
+  const row=boardToRow(gridToBoardY(p.cartRef?.rowPos??p.row));
+  const entries=[];
+  for(const z of board.zombies||[]){
+    if(!z)continue;
+    const x=Number(z.posX??z.boardX??board._screenToBoardX(z.x)),y=Number(z.posY??z.boardY??gridToBoardY(z.visualRow??z.row));
+    const c=boardToColumn(x),r=boardToRow(y);
+    if(c<0||c>=10||r<row-1||r>row+1||!(c>=col&&c<col+99||c<col-1))continue;
+    // fcea08: c56a54(0xd), plant-team bit, byte173 bit1,
+    // zombie flag6, column 0..9, then attached bomb stage and v93.
+    const st=Number(z.cppState?.()??z.m_cppState??(z.bleedingOut?3:1));
+    if((z.isZombieInBleedOutState?.()??false)||(st>=3&&st<15&&(0x83f>>>(st-3)&1))||((st|1)===11&&!(z.hp>0)))continue;
+    if((z.cppTeamFlags?.()??(z.hypnotized?1:2))&1||z.cppFlagByte?.(0x173,1)||z.cppZombieFlag?.(6)||cppZombieHasMaxStickybombStage(z))continue;
+    if(board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(z,p))continue;
+    entries.push({z,c,r});
   }
-  // sub_871320 (0x871320) ClosestByColumn across combined front/back 3-lane rects: smallest x (closest to house) first
-  laneZ.sort((a, b) => {
-    if (Math.abs(a.x - b.x) > 4) return a.x - b.x;
-    return Math.abs(a.row - p.row) - Math.abs(b.row - p.row);
-  });
-  const sortClosestToPlant = (a, b) => {
-    const da = Math.abs(a.x - footX);
-    const db = Math.abs(b.x - footX);
-    if (Math.abs(da - db) > 4) return da - db;
-    return Math.abs(a.row - p.row) - Math.abs(b.row - p.row);
-  };
-  if (laneZ.length > 0) {
-    return laneZ;
-  }
-
-  if (Array.isArray(board.gridItems)) {
-    const gCands = board.gridItems
-      .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && Math.abs(g.row - p.row) <= 1)
-      .map((g) => ({
-        isGridTarget: true,
-        gridRef: g,
-        x: g.worldX ?? (lawnX + (g.col + 0.5) * cellW),
-        row: g.row,
-        speed: 0,
-        eating: true,
-      }))
-      .filter((gt) => gt.x >= lawnX && gt.x <= lawnX + cols * cellW);
-    gCands.sort(sortClosestToPlant);
-    return gCands;
-  }
-  return [];
+  entries.sort((a,b)=>Math.abs(a.c-col)-Math.abs(b.c-col)||Math.abs(a.r-row)-Math.abs(b.r-row));
+  return entries.map(q=>q.z);
 }
 
 function cppSpawnStickybombProjectile(board,p,tgt,prof,props,isPf) {

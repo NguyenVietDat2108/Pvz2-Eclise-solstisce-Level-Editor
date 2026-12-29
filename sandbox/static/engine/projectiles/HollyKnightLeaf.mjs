@@ -7,6 +7,10 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
+import {writeNativePlantBodyHp} from "../plants/PlantDamageHooks.mjs";
+import {removePlantDirect} from "../plants/NativePlantRemoval.mjs";
+import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
+import { beginNativeProjectileToss,nativePlantTossEligible } from "../zombies/NativeCannonToss.mjs";
 
 function cppGetLeafLayout() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
@@ -23,6 +27,8 @@ function cppGetLeafLayout() {
 }
 
 function cppResolveLeafRawProps(leaf) {
+  if(leaf?.projFields&&Object.keys(leaf.projFields).length)return leaf.projFields;
+  if(leaf?.projSpecRef?.obb?.objdata)return leaf.projSpecRef.obb.objdata;
   if (leaf && leaf.rawProps && typeof leaf.rawProps === "object" && Object.keys(leaf.rawProps).length > 0) {
     return leaf.rawProps;
   }
@@ -49,37 +55,17 @@ function cppIsHollyBarrierPlant(board, plant) {
   return chain.includes("HollyBarrierLeaf");
 }
 
-function cppCanKnockbackZombie(board, targetEntity) {
-  // sub_f568ec (0xf568ec): checks targetEntity->IsKindOf(Zombie) (sub_c36fe4 @ 0xc36fe4),
-  // !sub_c56a54(z, 69) (not immune/banished), and f32_174 (ProjectileKnockback) >= 1.
-  if (!targetEntity || typeof targetEntity !== "object") {
-    return false;
-  }
-  const isZombie = Boolean(
-    (board && Array.isArray(board.zombies) && board.zombies.includes(targetEntity)) ||
-    typeof targetEntity.eating === "boolean" ||
-    targetEntity.typeName !== undefined
-  );
-  if (!isZombie) {
-    return false;
-  }
-  if (
-    targetEntity.hypnotized ||
-    targetEntity._thymeWarp ||
-    targetEntity.isUnderDancerPiano ||
-    targetEntity.isZombossMech ||
-    targetEntity.isGeneralActor ||
-    targetEntity.isStatueObstacle ||
-    targetEntity.isGumObstacle ||
-    (targetEntity.isStiltwalker && !targetEntity.stiltsLost)
-  ) {
-    return false;
-  }
-  const zOd = targetEntity.obb && targetEntity.obb.props && targetEntity.obb.props.objdata;
-  if (zOd && zOd.CanBePlantTossedWeak === false && zOd.CanBePlantTossedStrong === false) {
-    return false;
-  }
-  return true;
+/** Holly v49 f5680c -> f568ec native MT draw, then v98(0)
+ * strong eligibility and signed authored-distance toss. */
+export function nativeHollyKnockback(board,leaf,target) {
+ if(!target||!board)return false;
+ const props=cppResolveLeafRawProps(leaf),roll=nativeLinearFloatRange(board,0,1);
+ const distance=Number(leaf.f32_174??0)|0;
+ if(!board.zombies?.includes(target)||roll>Number(props.KnockbackChance??0)||distance<1||
+    !(typeof target.canStartPlantToss==="function"?target.canStartPlantToss(0):nativePlantTossEligible(target,0,true)))return false;
+ const owner=board.plants?.includes(leaf.ownerPlant)?leaf.ownerPlant:
+  board.zombies?.includes(leaf.ownerZombie)?leaf.ownerZombie:null;
+ return beginNativeProjectileToss(board,target,distance,Number(props.KnockbackHeight??0),Number(props.KnockbackTime??0),owner);
 }
 
 export class HollyKnightLeaf extends Projectile {
@@ -114,45 +100,49 @@ export class HollyKnightLeaf extends Projectile {
 
     const { lawnX, lawnY, cellW, cellH, cols, rows, plantCellY, zombieCellY } = cppGetLeafLayout();
     const rawProps = cppResolveLeafRawProps(this);
-    const isFromPf = Boolean(this._isHollyPfShot || this.fromPlantFood || rawProps.IsFromPlantFood);
+    const isFromPf = Boolean(rawProps.IsFromPlantFood??this._isHollyPfShot??this.fromPlantFood);
     const rawCol = typeof landCol === "number"
       ? landCol
       : (typeof this.spawnPlantCol === "number" ? this.spawnPlantCol : Math.floor((Number(this.x || lawnX) - lawnX) / cellW));
     const rawRow = typeof landRow === "number"
       ? landRow
       : (typeof this.spawnPlantRow === "number" ? this.spawnPlantRow : Number(this.row || 0));
-    const dstCol = Math.max(0, Math.min(cols - 1, Math.trunc(rawCol)));
-    const dstRow = Math.max(0, Math.min(rows - 1, Math.trunc(rawRow)));
+    const dstCol=Math.trunc(rawCol),dstRow=Math.trunc(rawRow);
+    const validCell=dstCol>=0&&dstCol<cols&&dstRow>=0&&dstRow<rows;
 
     const shieldType = String(
-      this._hollyShieldType ||
       rawProps.ShieldType ||
+      this._hollyShieldType ||
       (isFromPf ? "hollybarrierleafplantfood" : "hollybarrierleaf")
     ).toLowerCase();
-    const barrierHp = Math.max(1, Number(this.f32_178 ?? this.spawnPlantHp ?? 600));
-    const barrierDmg = Math.max(0, Number(this.f32_17c ?? this.spawnPlantDmg ?? 5));
+    const barrierHp = Number(this.f32_178 ?? this.spawnPlantHp ?? 600)|0;
+    const barrierDmg = Number(this.f32_17c ?? this.spawnPlantDmg ?? 5)|0;
     const splashDmg = Math.max(0, Number(this.f32_170 ?? rawProps.SplashDamage ?? rawProps.BaseDamage ?? 1200));
-    const splashRadTiles = Math.max(0.4, Number(rawProps.SplashRadius ?? (isFromPf ? 2.1 : 0.8)));
+    const splashRadTiles = Number(rawProps.SplashRadius ?? this.splashRadius ?? 0);
 
     let healedExisting = false;
-    if (Array.isArray(b.plants)) {
+    if (validCell&&Array.isArray(b.plants)) {
       for (let pi = b.plants.length - 1; pi >= 0; pi--) {
         const ep = b.plants[pi];
         if (!ep || ep.col !== dstCol || ep.row !== dstRow) continue;
         if (!cppIsHollyBarrierPlant(b, ep)) continue;
         if (!isFromPf) {
-          ep.maxHp = Math.max(Number(ep.maxHp || barrierHp), barrierHp);
-          ep.hp = ep.maxHp;
-          ep.dmg = barrierDmg;
+          // 1274648 heals to at least max(current, authored capacity,
+          // actor's max HP), no rewrite of barrier tier damage.
+          const fw=ep.m_framework??ep.framework;
+          const authored=Number(fw?.cppProps?.()?.Hitpoints??ep.props?.Hitpoints??ep.maxHp??0);
+          writeNativePlantBodyHp(ep,Math.max(Number(ep.hp??0),Number(ep.maxHp??0),authored));
+          fw?.onPlantHealed?.(b);
           healedExisting = true;
           break;
         } else {
-          b.plants.splice(pi, 1);
+          removePlantDirect(b,ep,{flags:2});
+          break;
         }
       }
     }
 
-    if (!healedExisting && shieldType && b.plantMap && b.plantMap.has(shieldType)) {
+    if (validCell && !healedExisting && shieldType && b.plantMap && b.plantMap.has(shieldType)) {
       const ownerTier = (this.ownerPlant && this.ownerPlant.tier) || 1;
       const canPlant = typeof b.canPlacePlant === "function"
         ? b.canPlacePlant(shieldType, dstCol, dstRow, ownerTier)
@@ -163,8 +153,8 @@ export class HollyKnightLeaf extends Projectile {
           ? b.plants.find((lp) => lp && lp.col === dstCol && lp.row === dstRow && String(lp.id || "").toLowerCase() === shieldType)
           : null;
         if (sp) {
-          sp.hp = barrierHp;
           sp.maxHp = barrierHp;
+          writeNativePlantBodyHp(sp,barrierHp);
           sp.dmg = barrierDmg;
           const rigSp = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
           const pamSp = typeof b._getPam === "function" ? b._getPam("plant", sp.id) : null;
@@ -177,8 +167,8 @@ export class HollyKnightLeaf extends Projectile {
       }
     }
 
-    const landX = lawnX + (dstCol + 0.5) * cellW;
-    const landFootY = lawnY + (dstRow + plantCellY) * cellH;
+    const landX=Number(this.x??lawnX+(dstCol+.5)*cellW);
+    const landFootY=Number(this.groundY??lawnY+(dstRow+plantCellY)*cellH);
     const impactPam = String(rawProps.ImpactPAM || "POPANIM_EFFECTS_HOLLY_PROJECTILE");
     const impactClips = Array.isArray(rawProps.ImpactPAMAnimationToPlay) ? rawProps.ImpactPAMAnimationToPlay : ["animation5"];
     const impactClip = String(impactClips[0] || "animation5");
@@ -205,62 +195,17 @@ export class HollyKnightLeaf extends Projectile {
       b._playSfx("Play_Plant_Holly_impact_explosion", dstCol);
     }
 
-    if (Array.isArray(b.zombies)) {
-      const radPx = splashRadTiles * cellW;
-      const centerZY = lawnY + (dstRow + zombieCellY) * cellH;
-      const flags = isFromPf ? ["lobbed", "hits_submerged", "plantfood_effect"] : ["lobbed", "hits_submerged"];
-      const snapshot = b.zombies.slice();
-      for (let zi = 0; zi < snapshot.length; zi++) {
-        const z = snapshot[zi];
-        if (!z || Number(z.hp || 0) <= 0 || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) {
-          continue;
-        }
-        const zVisRow = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
-        const zy = lawnY + (zVisRow + zombieCellY) * cellH;
-        const dist = Math.hypot((Number(z.x || 0) - landX), (zy - centerZY) * (cellW / Math.max(1.0, cellH)));
-        if (dist <= radPx) {
-          this.onProjectileDestroyed(b, z);
-          if (splashDmg > 0 && typeof b._damageZombie === "function") {
-            b._damageZombie(z, splashDmg, true, [], false, { damageFlags: flags });
-          }
-        }
-      }
-    }
+    // f566d0 delegates base v36/c9fd7c, thence v42/c9ff2c.
+    // Use real rectangle/circle query and per-target v49 AFTER damage.
+    this.splash=splashDmg;this.splashRadius=splashRadTiles;
+    b._h4_applySplashDamage?.(this,dstRow,null,this.damageFlags??rawProps.DamageFlags??[]);
     this._expired = true;
     return 1;
   }
 
   // HollyKnightLeaf::vfunc_49 @ 0xf5680c
   onProjectileDestroyed(board = null, targetEntity = null) {
-    // 0xf5680c: checks sub_f568ec (0xf568ec: MT19937 roll <= KnockbackChance = 1.0 via sub_14ceebc @ 0x14ceebc,
-    // Zombie RTTI & ProjectileKnockback >= 1), then pushes zombie back +ProjectileKnockback (64 BU, clamped to 776 BU
-    // in sub_6a0ba4 @ 0x6a0ba4) over KnockbackTime (0.1s) and KnockbackHeight (0.1 BU) via sub_ca0438 (0xca0438).
-    const b = board || this.m_board || null;
-    const rawProps = cppResolveLeafRawProps(this);
-    const kbChance = Number(rawProps.KnockbackChance ?? 1.0);
-    // Binary RNG sub_14ceebc (0x14ceebc) in sub_f568ec (0xf568ec): uniform float roll in [0, 1] compared against HollyKnightLeafProps.KnockbackChance (+0x168 = 1.0)
-    if (kbChance <= 0.0 || Math.random() > kbChance) {
-      return 0;
-    }
-    const kbDistBu = Number(this.f32_174 ?? 64.0);
-    if (kbDistBu < 1.0 || !cppCanKnockbackZombie(b, targetEntity)) {
-      return 0;
-    }
-    const { lawnX, cellW, cellH, boardToPx } = cppGetLeafLayout();
-    const kbDur = Math.max(0.05, Number(rawProps.KnockbackTime ?? 0.1));
-    const kbHeightBu = Math.max(0.0, Number(rawProps.KnockbackHeight ?? 0.1));
-    const maxLawnRightPx = lawnX + ((776.0 - 200.0) / 64.0) * cellW;
-    const dstX = Math.min(maxLawnRightPx, Number(targetEntity.x || 0) + kbDistBu * boardToPx);
-    targetEntity.eating = false;
-    targetEntity.launchArc = {
-      startX: Number(targetEntity.x || 0),
-      endX: dstX,
-      apexPx: kbHeightBu * (cellH / 76.0),
-      parabolic: true,
-      elapsed: 0,
-      dur: kbDur,
-    };
-    return 1;
+    return nativeHollyKnockback(board||this.m_board,this,targetEntity)?1:0;
   }
 }
 

@@ -1,4 +1,6 @@
+import {advanceNativeRigSamples,clearNativeRigSamples} from "./NativeRigSamples.mjs";
 import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { nativePlantDamagePhase } from "./NativePlantDamagePhase.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
 import { nativeClipName, nativeRigStopSeconds, nativeRigSlots, nativeRigSlotVa, selectNativeRigVariant } from "./NativeRigVariants.mjs";
 
@@ -46,11 +48,13 @@ export function stepNativeLilyIdle(board,g,pam,now,occupied,onWater){
   }else{
     st.occupied=occupied;st.onWater=onWater;
     const dur=authoredStop(pam,st.clip);
+    advanceNativeRigSamples(board,g,pam,st.clip,now-st.start,st);
     if(dur!==null&&now-st.start+1e-7>=dur){
       st=started(board,g,pickNativeWeightedRigClip(board,lilyPadIdleWeights(occupied,onWater)),now,occupied,onWater);
       g._ccSkipBlendOnce=true;
     }
   }
+  advanceNativeRigSamples(board,g,pam,st.clip,now-st.start,st);
 }
 export function nativeLilyPadPose(g,pam,now){
   const st=g?._nativeLilyIdle;
@@ -60,14 +64,17 @@ export function nativeLilyPadPose(g,pam,now){
 
 export function stepNativeCoconutIdle(board,p,pam,now,armed){
   const st=p._nativeCoconutIdle;
-  if(!armed){if(st)st.active=false;return;}
+  if(!armed){if(st)st.active=false;clearNativeRigSamples(p);return;}
   if(!pam?.clips)return;
   const duration=st&&authoredStop(pam,st.clip);
+  if(st?.active)advanceNativeRigSamples(board,p,pam,st.clip,now-st.start,st);
   if(!st||!st.active||now<st.start||(duration!==null&&now-st.start+1e-7>=duration)){
     const clip=pickNativeWeightedRigClip(board,COCONUT_WEIGHTS,st?.clip??null);
     p._nativeCoconutIdle={clip,start:now,active:true};
     p._ccSkipBlendOnce=true; // eb8870 direct play, not PlayBlend
   }
+  const current=p._nativeCoconutIdle;
+  if(current)advanceNativeRigSamples(board,p,pam,current.clip,now-current.start,current);
 }
 export function nativeCoconutPose(p,pam,now){
   const st=p?._nativeCoconutIdle;
@@ -147,9 +154,30 @@ export function stepNativeStalliaIdle(board,p,pam,dt){
     p._ccSkipBlendOnce=true;
   }
 }
+// Raw RedStinger e7e7f0 (20/10, or zone2 one damage label),
+// ChardGuard e76d9c (20/10/5), Puffshroom e0f44c (80/20).
+// Each uses its authored state fields, not a fixed renderer idle.
+export function nativeRedStingerIdleConfig(form,damage){
+  if(form===0||form===1)return {key:"red"+form,weights:[["idle"+(form+1)+"_1",20],["idle"+(form+1)+"_2",10]],exclude:true};
+  if(form===2)return {key:"red2:"+damage,weights:[["idle3_"+(damage>0&&damage<=3?"dmg"+damage+"_":"")+"1",20]],exclude:true};
+  return {key:"redOther",weights:[["idle1_1",20]],exclude:true};
+}
+export function nativeChardIdleConfig(leaves){
+  return {key:"chard"+leaves,weights:[["idle_leaves"+leaves,20],["idle2_leaves"+leaves,10],["idle3_leaves"+leaves,5]],exclude:true};
+}
+export function nativePuffIdleConfig(stage){
+  return {key:"puff"+stage,weights:[["idle_stage"+stage,80],["idle2_stage"+stage,20]]};
+}
 function configForPlant(p,pam,props){
   const cls=p.animRigClass||p.plantCat?.animRigClass;
   if(IDLE_CONFIG[cls])return IDLE_CONFIG[cls];
+  if(cls==="PlantAnimRig_RedStinger"){
+    const form=p.redStingerLocState??p.locZone??p.m_framework?.m_locState;
+    return Number.isInteger(form)?nativeRedStingerIdleConfig(form,nativePlantDamagePhase(p,pam)):null;
+  }
+  if(cls==="PlantAnimRig_ChardGuard"&&Number.isInteger(p.leaves))return nativeChardIdleConfig(p.leaves);
+  if(cls==="PlantAnimRig_Puffshroom"&&!p._puffVanishing)return nativePuffIdleConfig(Number(p.zoyStage??1));
+  if(cls==="PlantAnimRig_PotatoMine"&&p.armed===true)return {key:"armed",base:"idle",mode:2};
   const slots=nativeRigSlots(p,pam);
   // Only the verified inherited base v33 AND plain idle-name getter.
   // Other class getters/overrides may carry separate gameplay state.
@@ -162,19 +190,40 @@ function configForPlant(p,pam,props){
 }
 function selectConfigured(board,pam,config,last){
   if(config.weights)return pickNativeWeightedRigClip(board,config.weights,config.exclude?last:null);
-  return selectNativeRigVariant(board,pam,config.base,3,last)?.clip||null;
+  return selectNativeRigVariant(board,pam,config.base,config.mode??3,last)?.clip||null;
 }
 export function stepNativeConfiguredPlantIdle(board,p,pam,now,active,config){
   const st=p._nativeConfiguredIdle;
-  if(!active){if(st)st.active=false;return;}
+  if(!active){if(st)st.active=false;clearNativeRigSamples(p);return;}
   if(!pam?.clips||!config)return;
   const dur=st&&authoredStop(pam,st.clip);
-  if(!st||!st.active||now<st.start||(dur!==null&&now-st.start+1e-7>=dur)){
+  if(st?.active)advanceNativeRigSamples(board,p,pam,st.clip,now-st.start,st);
+  if(!st||!st.active||now<st.start||st.configKey!==config.key||(dur!==null&&now-st.start+1e-7>=dur)){
     const clip=selectConfigured(board,pam,config,st?.active?st.clip:(config.exclude?st?.clip:null));
     if(!clip)return;
-    p._nativeConfiguredIdle={clip,start:now,active:true};
+    p._nativeConfiguredIdle={clip,start:now,active:true,configKey:config.key};
     p._ccSkipBlendOnce=true;
   }
+  const current=p._nativeConfiguredIdle;
+  if(current)advanceNativeRigSamples(board,p,pam,current.clip,now-current.start,current);
+}
+// Explicit class v33 callbacks share the simulation's selected clip.
+// If both paths observe the same play entry in a tick, do not draw twice.
+export function nativeIdleClipFromCallback(rig,stateCtx,config,pam){
+  const entity=stateCtx?.entity??rig.m_owner;
+  const board=entity?.m_board??stateCtx?.board;
+  const doc=pam?.clips?pam:board?._getPam?.("plant",entity?.id);
+  const now=Number(entity?.animClock??board?.time??0);
+  const prev=entity?._nativeConfiguredIdle;
+  if(prev?.active&&prev.start===now&&prev.configKey===config.key)return prev.clip;
+  const clip=selectConfigured(board,doc,config,prev?.clip??rig._lastNativeIdleClip);
+  rig._lastNativeIdleClip=clip;
+  if(entity&&clip){
+    const current=entity._nativeConfiguredIdle={clip,start:now,active:true,configKey:config.key};
+    entity._ccSkipBlendOnce=true;
+    if(doc)advanceNativeRigSamples(board,entity,doc,clip,0,current);
+  }
+  return clip;
 }
 export function nativeConfiguredPlantIdlePose(p,pam,now){
   const st=p?._nativeConfiguredIdle;
@@ -187,9 +236,10 @@ export function nativeConfiguredPlantIdlePose(p,pam,now){
 // entering the next authored stage; not elapsed cooldown fraction.
 export function stepNativeCyclingPlantIdle(board,p,pam,now,active,electric){
   const st=p._nativeCyclingIdle;
-  if(!active){if(st)st.active=false;return;}
+  if(!active){if(st)st.active=false;clearNativeRigSamples(p);return;}
   if(!pam?.clips)return;
   const dur=st&&authoredStop(pam,st.clip);
+  if(st?.active)advanceNativeRigSamples(board,p,pam,st.clip,now-st.start,st);
   if(!st||!st.active||now<st.start||(dur!==null&&now-st.start+1e-7>=dur)){
     const completed=st?.active&&now>=st.start?st.completed+1:0;
     const stage=Math.min(completed,3)+1;
@@ -200,18 +250,20 @@ export function stepNativeCyclingPlantIdle(board,p,pam,now,active,electric){
     p._nativeCyclingIdle={clip,start:now,completed,active:true};
     p._ccSkipBlendOnce=true;
   }
+  const current=p._nativeCyclingIdle;
+  if(current)advanceNativeRigSamples(board,p,pam,current.clip,now-current.start,current);
 }
 export function nativeCyclingPlantIdlePose(p,pam,now){
   const st=p?._nativeCyclingIdle;
   const clip=st?.active&&clipName(pam,st.clip);
   return clip?{clip,t:Math.max(0,now-st.start),forceOneShot:true,nativeWorkArea:true}:null;
 }
-function restingPlant(p){
+function restingPlant(p,allowDamage=false){
   return (p.reloadTimer||0)<=0&&(p.attackAnimTimer||0)<=0&&(p.pfTimer||0)<=0&&
     (p.spawnAnimTimer||0)<=0&&p.armed!==false&&!p.isCoolingDown&&!p.isReloading&&!p.isChewing&&!p.chewing&&
     !p.hiding&&!p.cactusDucked&&!p.downed&&!p.relocating&&!p.rushing&&!p._snowiePlantPamPlayback&&
     !p._gumnutTriggered&&!p._stalliaTriggered&&!p._stunionTriggered&&!(p.instantFuse>0)&&
-    !p.pfTorchBoosted&&!p.pfHypnoGarg&&!p.pfArmor&&!(p.pfArmorHp>0)&&!(p.damageStage>0)&&
+    !p.pfTorchBoosted&&!p.pfHypnoGarg&&!p.pfArmor&&!(p.pfArmorHp>0)&&(allowDamage||!(p.damageStage>0))&&
     (!p.citronState||p.citronState==="ready"||p.citronState==="armed"||p.citronState==="charged");
 }
 
@@ -235,7 +287,8 @@ export function stepNativeWeightedIdleRigs(board){
     if((p.frostStage||0)>=3)continue;
     if(!cls)continue;
     const now=Number(p.animClock??board.time??0);
-    const armed=restingPlant(p);
+    const special=cls==="PlantAnimRig_RedStinger"||cls==="PlantAnimRig_ChardGuard";
+    const armed=restingPlant(p,special)&&!p._chardProxReady&&!p._puffVanishing&&!(p._potatomineRecoverTimer>0);
     if(cls==="PlantAnimRig_CoconutCannon"){
       stepNativeCoconutIdle(board,p,board._getPam?.("plant",p.id),now,armed);
       continue;
@@ -248,7 +301,7 @@ export function stepNativeWeightedIdleRigs(board){
     // Class-owned idle state machine must not draw a second roll.
     if(["lilypad","gumnut","springbean","stallia","stunion"].includes(String(p.id).toLowerCase())||
       p._gumnutIdleClip||p._stalliaIdleClip||typeof p._sbState==="number")continue;
-    if(!armed){if(p._nativeConfiguredIdle)p._nativeConfiguredIdle.active=false;continue;}
+    if(!armed){if(p._nativeConfiguredIdle)p._nativeConfiguredIdle.active=false;clearNativeRigSamples(p);continue;}
     const pam=board._getPam?.("plant",p.id);
     if(!pam?.clips)continue;
     const props=typeof board._h4_getPlantTierProps==="function"?board._h4_getPlantTierProps(p):

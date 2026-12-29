@@ -77,7 +77,7 @@ export class ZombieWithActions extends Zombie {
   updateStatePerformAction() {
     const h = this.m_cppHandler;
     if (h && typeof h.cppUpdate === "function") h.cppUpdate();
-    if (!h || (typeof h.cppIsDone === "function" && h.cppIsDone())) this.cppSetState(16);
+    if (this.cppState()===17 && (!h || (typeof h.cppIsDone === "function" && h.cppIsDone()))) this.cppSetState(16);
   }
 
   // ZombieWithActions::vfunc_209 @ 0x107c12c: state 17 exit - end the handler (sub_1485fd8 -> vfunc_18), destroy it,

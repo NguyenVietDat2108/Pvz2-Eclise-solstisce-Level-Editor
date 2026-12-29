@@ -1,5 +1,6 @@
 import { nativeIntRange, nativeRandom32 } from "../core/NativeRandom.mjs";
 import { nativeRootFrame } from "../pam/NativeRootBlend.mjs";
+import {advanceNativeRigSamples,clearNativeRigSamples} from "./NativeRigSamples.mjs";
 
 // 154772c/14cf18c normalizes the label lookup; 9e13b8 counts the base
 // and then name2, name3 ... stopping at the FIRST missing suffix.
@@ -59,21 +60,77 @@ export function selectNativeRigVariant(board,pam,base,mode,previous=null,weights
   return {index,clip:names[index]};
 }
 
-// Native Stop callback reaches the authored STOP frame; absent STOP use
-// the actual main work-area end (not a pose-comparison seam heuristic).
-// No synthesized clip duration when the asset or label is unavailable.
+// Native Play (1545378 -> 1544ea8) starts at the requested label, not a
+// new work area. Update (1546b60, 1546d98) walks the main sprite through
+// STOP frames, and wraps a nonterminal work area by subtracting wd+1.
+// The label table is NOT a playback boundary.
+const playPlanCache=new WeakMap(),timelineClipCache=new WeakMap();
+// The binary PAM reader 1541224..1270 sign-extends the raw shorts and
+// limits ws+wd to frameCount-1. 25 supplied files use [0,frameCount];
+// this is a native-clamped work area, not malformed playback data.
+export function nativePamWorkArea(pam){
+  const wa=pam?.main?.workArea,n=Number(pam?.main?.frameCount??pam?.frames?.length??pam?.frameCount);
+  if(!Array.isArray(wa)||wa.length!==2||!Number.isInteger(n)||n<=0)return null;
+  const ws=(Number(wa[0])<<16)>>16,wd=(Number(wa[1])<<16)>>16;
+  const end=Math.min(n-1,ws+wd);
+  return ws>=0&&wd>=0&&end>=ws?{ws,wd:end-ws,end,n}:null;
+}
+function nativePlayPlan(pam,c){
+  if(!c||!Array.isArray(pam?.stopFrames))return null;
+  const start=Number(c.start), n=Number(pam.main?.frameCount??pam.frames?.length??pam.frameCount);
+  if(!Number.isInteger(start)||start<0)return null;
+  const stops=[...pam.stopFrames].filter(Number.isInteger).sort((a,b)=>a-b);
+  const wa=pam.main?.workArea;
+  // Older fixtures lack the raw work-area metadata. A known absolute
+  // STOP can still be used, but never manufacture a wrap from clip.end.
+  if(!Number.isInteger(n)||n<=0||!Array.isArray(wa)||wa.length!==2){
+    const stop=stops.find(i=>i>=start);
+    return stop===undefined?null:{start,end:stop,stopOffset:stop-start,loopStart:null};
+  }
+  const normalized=nativePamWorkArea(pam);
+  const {ws,wd,end}=normalized||{};
+  if(!normalized||start>end){
+    // An invalid/extended work-area value does not hide a real STOP
+    // encountered while still inside the authored frame array.
+    const stop=stops.find(i=>i>=start&&i<n);
+    return stop===undefined?null:{start,end:stop,stopOffset:stop-start,loopStart:null};
+  }
+  const next=stops.find(i=>i>=start&&i<=end);
+  if(next!==undefined)return {start,end:next,stopOffset:next-start,loopStart:null};
+  // Native checks the final frame's STOP bit, not a comparison between
+  // the first and last pose. At an authored terminal work-area end it
+  // clamps and fires completion even if STOP sits outside the work area.
+  if(stops.includes(n-1))return {start,end,stopOffset:end-start,loopStart:null};
+  const wrapped=stops.find(i=>i>=ws&&i<start);
+  const prefix=end-start+1;
+  if(wrapped!==undefined)return {start,end,stopOffset:prefix+wrapped-ws,loopStart:ws};
+  return {start,end,stopOffset:null,loopStart:ws};
+}
+function cachedNativePlayPlan(pam,c){
+  if(!pam||!c)return null;
+  let m=playPlanCache.get(pam);
+  if(!m)playPlanCache.set(pam,m=new WeakMap());
+  if(!m.has(c))m.set(c,nativePlayPlan(pam,c));
+  return m.get(c);
+}
+export function nativeRigFrameAt(plan,raw){
+  const t=Math.max(0,Math.floor(raw));
+  const u=plan.stopOffset===null?t:Math.min(t,plan.stopOffset);
+  const prefix=plan.end-plan.start+1;
+  if(u<prefix||plan.loopStart===null)return Math.min(plan.end,plan.start+u);
+  const span=plan.end-plan.loopStart+1;
+  return plan.loopStart+(u-prefix)%span;
+}
 export function nativeRigStopSeconds(pam,name){
   const key=nativeClipName(pam,name),c=key&&pam.clips[key];
   if(!c)return null;
   const fps=Number(c.fps||pam.mainSpriteFps||pam.fps||30);
   if(!(fps>0))return null;
+  const plan=cachedNativePlayPlan(pam,c);
+  if(plan)return plan.stopOffset===null?null:plan.stopOffset/fps;
   let end;
   if(typeof c.stopFrame==="number")end=c.stopFrame;
-  else if(Array.isArray(pam.stopFrames)){
-    const later=pam.stopFrames.find(i=>Number(i)>=Number(c.start||0));
-    if(later!==undefined)end=Number(later);
-    else return null; // authored timeline has no future STOP callback
-  }
+  else if(Array.isArray(pam.stopFrames))return null; // raw STOP unknown/unavailable
   if(end===undefined){
     const wa=pam.main?.workArea;
     if(Array.isArray(wa)&&wa.length===2)end=Number(wa[0])+Number(wa[1]);
@@ -83,25 +140,32 @@ export function nativeRigStopSeconds(pam,name){
   return Number.isFinite(end)?Math.max(1,end-Number(c.start||0))/fps:null;
 }
 
-// A PAM label starts playback, it does not itself stop the main sprite.
-// For explicitly scheduled native STOP plays, expose the full authored
-// frame/event range until the next STOP even if another label intervenes.
-// Old fixture documents without an absolute frame table keep their view.
+// An explicit play may cross labels and even wrap before its next STOP.
+// Relative event frames refer to the actual traversal, not a synthetic
+// clip seam. A true unbounded work-area play carries a loop prefix.
 export function nativeRigTimelineClip(pam,clip){
   if(!clip||!Array.isArray(pam?.frames)||!Array.isArray(pam.stopFrames))return clip;
-  const start=Number(clip.start),stop=pam.stopFrames.find(i=>Number(i)>=start);
-  if(!Number.isInteger(start)||!Number.isInteger(stop)||stop>=pam.frames.length||stop<=Number(clip.end))return clip;
+  let cache=timelineClipCache.get(pam);
+  if(!cache)timelineClipCache.set(pam,cache=new WeakMap());
+  if(cache.has(clip))return cache.get(clip);
+  const plan=cachedNativePlayPlan(pam,clip);
+  if(!plan||plan.end>=pam.frames.length)return clip;
+  const prefix=plan.end-plan.start+1;
+  const length=plan.stopOffset!==null?plan.stopOffset+1:prefix+(plan.end-plan.loopStart+1);
   const fps=Number(clip.fps||pam.fps||30),events=[];
-  for(let frame=start;frame<=stop;frame++){
-    for(const [cmd,arg] of pam.frameCommands?.[String(frame)]||[])events.push([frame-start,(frame-start)/fps,cmd,arg]);
+  const frameIndices=Array.from({length},(_,i)=>nativeRigFrameAt(plan,i));
+  for(let i=0;i<frameIndices.length;i++){
+    for(const [cmd,arg] of pam.frameCommands?.[String(frameIndices[i])]||[])events.push([i,i/fps,cmd,arg]);
   }
-  return {...clip,frames:undefined,end:stop,stopFrame:stop,hasStop:true,frameCount:stop-start+1,events};
+  const view={...clip,frames:undefined,start:plan.start,end:plan.end,stopFrame:plan.stopOffset===null?null:frameIndices.at(-1),
+    hasStop:plan.stopOffset!==null,frameCount:length,events,_nativePlayPlan:plan,_nativeFrameIndices:frameIndices};
+  cache.set(clip,view);
+  return view;
 }
-
 // Native rig metadata is hydrated from the binary slot table, not inferred
 // from an entity id or the appearance of a clip.
 export function nativeRigSlots(entity,pam){
-  const cls=entity?.animRigClass||entity?.popAnimRigClass||entity?.rigClass||
+  const cls=entity?.animRigClass||entity?.popAnimRigClass||entity?.rigClass||entity?.catalogRecord?.animRigClass||entity?.plantCat?.animRigClass||
     pam?.entity?.classes?.find(c=>/AnimRig/.test(c.class||""))?.class||null;
   if(!cls)return null;
   return globalThis.APK_COMPILED_RIGS?.rigs?.classes?.[cls]?.slots||null;
@@ -116,6 +180,11 @@ export function nativeRigSlotVa(slots,i){const direct=slots?.[i];return (direct?
 function nativeDeathSource(z,pam){
   if(!pam.nativeRootBlend)return null;
   let clip,time;
+  const ground=z._gsActive&&z._nativeGroundCursor;
+  if(ground?.pam===pam){
+    const roots=nativeRootFrame(pam,Math.trunc(ground.frame));
+    if(roots)return {roots,clip:ground.clip,time:z.walkAnimTime};
+  }
   const rest=z._nativeRestVariant;
   if(rest?.active){
     clip=rest.clip;
@@ -137,27 +206,60 @@ function nativeDeathSource(z,pam){
   return roots?{roots,clip:key,time}:null;
 }
 
+// LostCityBug v63, raw 1bcf8a0 int64 range [0,9]. Cache the
+// getter choice per terminal actor, not by render/canvas call.
+export function nativeLostCityBugDeathBase(board,entity,catastrophic){
+  if(entity?._nativeBugDeathBase)return entity._nativeBugDeathBase;
+  const alt=nativeIntRange(board,0,9)>=5;
+  const name=(alt?"die_bug2":"die_bug")+(catastrophic?"_zombie":"");
+  if(entity)entity._nativeBugDeathBase=name;
+  return name;
+}
+
 // ZombieAnimRig v37 8dcd1c: v66 true -> .5s PlayBlend, variant mode2.
 // v66 false (three constant-return overrides + ZCorp) uses direct mode3.
 // TutorialBirthday v63 12e4424 selects die_fart with f32 probability .05,
 // then the normal suffix selector; cache at the gameplay death transition
 // so the CPP bridge and presentation cannot pick independently.
 export function selectNativeZombieDeathVariant(board,z,pam){
-  if(!z||!pam?.clips||z.zapDeath||z.ashDeath||z.mowedDown||z._cannonFinalBurst||z._chiliGasDeath||
+  if(!z||!pam?.clips||z._isStandaloneBullRiderImp||z.zapDeath||z.ashDeath||z.mowedDown||z._cannonFinalBurst||z._chiliGasDeath||
     z.deathMode==="ash"||z.deathMode==="electrocute")return null;
   const slots=nativeRigSlots(z,pam);
-  if(nativeRigSlotVa(slots,37)!=="0x8dcd1c")return null;
-  const get=nativeRigSlotVa(slots,63),gate=nativeRigSlotVa(slots,66);
-  if(get!=="0x8ddf64"&&get!=="0x12e4424")return null;
-  const blend=gate==="0x5dba20"?.5:gate==="0xc0c788"?0:null;
+  const entry=nativeRigSlotVa(slots,37),get=nativeRigSlotVa(slots,63),gate=nativeRigSlotVa(slots,66);
+  if(!["0x8dcd1c","0xbaf798","0x70c678"].includes(entry))return null;
+  let blend=gate==="0x5dba20"?.5:["0xc0c788","0xbff294","0xd7e334","0xc12400"].includes(gate)?0:null;
   if(blend===null)return null;
   if(z._nativeDeathVariant?.pam===pam)return z._nativeDeathVariant;
-  let base="die";
-  if(get==="0x12e4424"){
+  let base,mode=blend>0?2:3;
+  const literals={"0x8ddf64":"die","0xae63fc":"bull die","0xbf6444":"monkey_die",
+    "0xbfd7d4":"STILT_ZOMBIE_DIE_STAGE2","0xbf0fd4":"chair_crash","0xd7da9c":"zombie die","0xbf1da0":"die"};
+  if(entry==="0xbaf798"&&(z.m_animRig?.m_isHanging??(z._isHanging||z.isHangingPilot||(z.parachutePhase&&z.parachutePhase!=="cut"&&!z._parachuteLanded)))){
+    // baf798: hanging branch v38 -> direct mode0, not base PlayBlend.
+    base="HANG_DIE";blend=0;mode=0;
+  }else if(entry==="0xbaf798"&&z._nativeRigState===4){
+    base="HANG_DIE";blend=0;mode=0;
+  }else if(get in literals)base=literals[get];
+  else if(get==="0x12e4424"){
     const u=Math.fround(Math.fround(nativeRandom32(board))*2**-32);
-    if(u<Math.fround(.05))base="die_fart";
-  }
-  const choice=selectNativeRigVariant(board,pam,base,blend>0?2:3);
+    base=u<Math.fround(.05)?"die_fart":"die";
+  }else if(get==="0xbbd228"){
+    const has=z.m_animRig?.m_hasBalloon??z.balloonHasBalloon??!z.balloonPopped;
+    base=has?"die_balloon_zombie":"die";
+  }else if(get==="0xba38b0"){
+    base=(z.m_animRig?.hasShovel??!z.shovelLost)?"die_shovel":"die";
+  }else if(get==="0xad3ef0"){
+    const rigState=z._surferRigState??z.m_animRig?._zombieState;
+    const has=z.m_animRig?.m_hasSurfboard??(!z.droppedSurfboard&&!z.surfboardLost&&z.hasBoard!==false);
+    // ad3ef0 checks rig state6 (surf) BEFORE testing the surfboard flag.
+    // The explicit surf animation/state owner, never inferred from tide X.
+    base=(rigState===6||(rigState===undefined&&z.cppIsSurfingState?.()))?"surf_die":has?"die_board":"die";
+  }else if(get==="0xb9c714"){
+    // 1bcf8a0 stores the inclusive int64 range [0,9].
+    // The chosen getter's suffix can itself have variants in mode2.
+    const catastrophic=z.m_animRig?.m_hasTakenCatastrophicDamage??z.m_hasTakenCatastrophicDamage??(z._bugOnlyKill===false);
+    base=nativeLostCityBugDeathBase(board,z,catastrophic);
+  }else return null;
+  const choice=selectNativeRigVariant(board,pam,base,mode);
   if(!choice?.clip)return null;
   const snapshot={base,clip:choice.clip,index:choice.index,blend};
   const source=blend>0?nativeDeathSource(z,pam):null;
@@ -165,6 +267,36 @@ export function selectNativeZombieDeathVariant(board,z,pam){
   if(blend>0)z._ccSkipBlendOnce=false; // native PlayBlend supersedes preceding direct-Play marker
   Object.defineProperty(snapshot,"pam",{value:pam,enumerable:false});
   return z._nativeDeathVariant=snapshot;
+}
+
+// All four callback wrappers call the inherited v13 9dc50c which
+// force-starts PopAnim::Play 1545378. The compiled binary slot table
+// records literal arguments (including subclass virtual dispatch).
+// Resolve ONLY literal plays in the actual class; conflicting PlayBlend
+// or unresolved dynamic callsites remain unclassified.
+const DIRECT_APIS=new Set(["0x9dbce4","0x9dbdb8","0x9dbedc","0x9dbfb0","0x9dc50c"]);
+const directPolicyCache=new WeakMap();
+function literalNativeDirectPolicy(slots,pam,low){
+  if(nativeRigSlotVa(slots,13)!=="0x9dc50c")return null;
+  let calls=directPolicyCache.get(slots);
+  if(!calls){
+    calls=[];
+    for(const slot of slots)for(const c of slot?.apiCalls||[]){
+      if(!DIRECT_APIS.has(c.api)&&c.api!=="0x9dc7d8")continue;
+      const text=c.strings?.x1?.text;
+      if(typeof text!=="string"||!text||c.args?.x0!=="this")continue;
+      calls.push({low:text.toLowerCase(),mode:c.api==="0x9dc7d8"?c.args?.x3:c.args?.x2,blend:c.api==="0x9dc7d8"});
+    }
+    directPolicyCache.set(slots,calls);
+  }
+  let direct=false;
+  for(const c of calls){
+    const match=c.low===low||(c.mode>=1&&c.mode<=3&&nativeVariantNames(pam,c.low).some(n=>n.toLowerCase()===low));
+    if(!match)continue;
+    if(c.blend)return null;
+    direct=true;
+  }
+  return direct?{duration:0,delay:0}:null;
 }
 
 // Explicit direct Play callers, verified inherited slots only. Other
@@ -189,7 +321,7 @@ export function nativeRigTransition(entity,pam,clip){
     [36,"0x5c6558",58,"0x5c8e54","plantfood"],[37,"0x5c66d0",59,"0x5c8e84","plantfood_off"]];
   for(const [slot,va,get,gv,base] of plantCalls)
     if(nativeRigSlotVa(slots,slot)===va&&nativeRigSlotVa(slots,get)===gv&&low===base)return{duration:0,delay:0};
-  return null;
+  return literalNativeDirectPolicy(slots,pam,low);
 }
 
 
@@ -203,30 +335,34 @@ export function stepNativeZombieRestVariants(board){
     const st=z?._nativeRestVariant;
     if(!z||z.hp<=0||z.bleedingOut||z._cppAnim||z.m_animRig?.m_authoritative||z._snowiePamPlayback){
       if(st)st.active=false;
-      continue;
+      if(!z?._gsActive||!z._nativeGroundCursor)clearNativeRigSamples(z);continue;
     }
     const role=z.eating?"eat":(z.cppState?.()===0||z.isStationaryActor&&!z.stationaryIdleClip?"idle":null);
     if(!role||z.riseTimer>0||z.stormKind||z.swingState||z.parachutePhase||z.flying||z._nativeFanPullOwner){
       if(st)st.active=false;
-      continue;
+      if(!z._gsActive||!z._nativeGroundCursor)clearNativeRigSamples(z);continue;
     }
     const slots=nativeRigSlots(z,null);
     const actual=role==="eat"?nativeRigSlotVa(slots,35)==="0x8dca58"&&nativeRigSlotVa(slots,61)==="0x8ddf1c":
       nativeRigSlotVa(slots,32)==="0x8dc27c"&&nativeRigSlotVa(slots,58)==="0x8ddea8";
-    if(!actual){if(st)st.active=false;continue;}
+    if(!actual){if(st)st.active=false;clearNativeRigSamples(z);continue;}
     const pam=board._getPam?.("zombie",z.assetId||z.id);
-    if(nativeVariantNames(pam,role).length<2){if(st)st.active=false;continue;}
+    if(nativeVariantNames(pam,role).length<2){if(st)st.active=false;clearNativeRigSamples(z);continue;}
     if(z.freezeTimer>0||z.stunTimer>0||z.butterTimer>0)continue;
     const clock=role==="eat"?Number(z.eatAnimTime||0):Number(z.animClock||0);
     const same=st?.active&&st.role===role&&clock>=st.start;
     const dur=same?nativeRigStopSeconds(pam,st.clip):null;
+    if(same)advanceNativeRigSamples(board,z,pam,st.clip,clock-st.start,st);
     if(!same||(dur!==null&&clock-st.start+1e-7>=dur)){
       const next=selectNativeRigVariant(board,pam,role,3,same?st.index:null);
       if(next?.clip){
         z._nativeRestVariant={active:true,role,clip:next.clip,index:next.index,start:!same&&role==="eat"?0:clock};
         z._ccSkipBlendOnce=true;
+        if(role==="idle"&&z.soundOnIdle)board._playSfx?.(z.soundOnIdle,(Number(z.x||0)-Number(board.LAWN_X??457))/Number(board.CELL_W||98.304));
       }
     }
+    const current=z._nativeRestVariant;
+    if(current?.active)advanceNativeRigSamples(board,z,pam,current.clip,clock-current.start,current);
   }
 }
 

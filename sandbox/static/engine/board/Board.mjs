@@ -1,3 +1,5 @@
+import {nativeRigAssetsReady} from "../anim/NativeRigAssetGate.mjs";
+import { nativeResolvedLevelMutators,lookupNativeMutatorRecord } from "../levelModules/NativeLevelMutator.mjs";
 /* ============================================================================
  * APK Board & Core Engine (engine/boardAndCore/Board.mjs)
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
@@ -2915,9 +2917,13 @@ export function installBoard() {
           break;
         }
       }
-      const modRefs = (levelDefObj && levelDefObj.objdata && Array.isArray(levelDefObj.objdata.Modules))
-        ? levelDefObj.objdata.Modules
-        : [];
+      const nativeMutators=nativeResolvedLevelMutators(this,rawState,levelDefObj,localByAlias);
+      // Native normal module list append 0x60c9f4. Main/bonus challenge
+      // replacement and dynamic grid-generation descriptors stay explicit
+      // until their own native state adapters are available.
+      simState.nativeMutatorSelection=nativeMutators;
+      const modRefs = [...((levelDefObj && levelDefObj.objdata && Array.isArray(levelDefObj.objdata.Modules))
+        ? levelDefObj.objdata.Modules : []),...(nativeMutators?.normalModules??[])];
       for (let i = 0; i < modRefs.length; i++) {
         const parsed = this._h1_parseRtid(modRefs[i]);
         if (!parsed || !parsed.alias) continue;
@@ -2925,6 +2931,9 @@ export function installBoard() {
         let mChain = null;
         if (parsed.domain === "CurrentLevel" || parsed.domain === ".") {
           mObj = localByAlias.get(parsed.alias) || null;
+        } else if(parsed.domain==="LevelMutatorModules"){
+          const rec=lookupNativeMutatorRecord(this.catalog?.levelMutatorModules,parsed.alias);
+          mObj=rec?.obb??rec;mChain=rec?.classChain??null;
         } else if (levelModulesRaw[parsed.alias]) {
           mObj = levelModulesRaw[parsed.alias].obb || null;
           mChain = levelModulesRaw[parsed.alias].classChain || null;
@@ -3333,6 +3342,7 @@ export function installBoard() {
         const existing = mappedPlants.find((mp) => Number(mp.col) === pc && Number(mp.row) === pr && String(mp.id).toLowerCase() === String(pp.id).toLowerCase());
         if (existing) {
           existing.endangered = true;
+          existing._nativeProtectedPlantPassThrough = true; // ProtectPlants 0x827460
           if (pp.level !== null && pp.level !== undefined) {
             existing.level = pp.level;
             existing.tier = lvInfo.tier;
@@ -3348,6 +3358,7 @@ export function installBoard() {
             isAccountLevel: lvInfo.isAccountLevel,
             frozen: false,
             endangered: true,
+            _nativeProtectedPlantPassThrough: true,
           });
         }
       }
@@ -3677,6 +3688,8 @@ export function installBoard() {
       }
       return null;
     }
+
+    _nativeRigAssetsReady(){return nativeRigAssetsReady(this);}
 
     _getPam(kind, id) {
       if (!id) return null;
@@ -5373,6 +5386,7 @@ export function installBoard() {
       for (const p of this.state.lawn.plants || []) {
         if (this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true) && this.plants.length) {
           const lastP = this.plants[this.plants.length - 1];
+          if(p._nativeProtectedPlantPassThrough)lastP._nativeProtectedPlantPassThrough=true;
           const pCat = this.plantMap && this.plantMap.get(String(p.id || "").toLowerCase());
           if (lastP && pCat && pCat.extraProps && !lastP.extraProps) lastP.extraProps = pCat.extraProps;
         }
@@ -5598,6 +5612,7 @@ export function installBoard() {
         const created = this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true);
         if (created && this.plants.length) {
           const last = this.plants[this.plants.length - 1];
+          if(p._nativeProtectedPlantPassThrough)last._nativeProtectedPlantPassThrough=true;
           const k = `${p.col}:${p.row}:${p.id}`;
           if (prevOffsets.has(k)) last.animOffset = prevOffsets.get(k);
         }

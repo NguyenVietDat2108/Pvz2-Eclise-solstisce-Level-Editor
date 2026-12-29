@@ -8,7 +8,7 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { Projectile } from "./Projectile.mjs";
 
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-import { beginNativeProjectileToss } from "../zombies/NativeCannonToss.mjs";
+import { beginNativeProjectileToss,nativePlantTossEligible } from "../zombies/NativeCannonToss.mjs";
 
 export function applyNativePrimalImpact(proj,board,target,hitCtx=null) {
   if(!target||!board)return 0;
@@ -21,7 +21,7 @@ export function applyNativePrimalImpact(proj,board,target,hitCtx=null) {
   const owner=board.plants?.includes(proj.ownerPlant)?proj.ownerPlant:
     board.zombies?.includes(proj.ownerZombie)?proj.ownerZombie:null;
   if(roll<=chance&&distance>0&&!target.cppZombieFlag?.(10)&&
-      target.canBePlantTossed?.(1)!==false) {
+      nativePlantTossEligible(target,1)) {
     beginNativeProjectileToss(board,target,distance,Number(props.KnockbackHeight??0),Number(props.KnockbackTime??0),owner);
   }
   // e1c660–e1c6f4 independently applies condition2 with weak owner.

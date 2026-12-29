@@ -389,6 +389,7 @@ export function installProjectileRuntime() {
         nativeInitFields:{InitialVelocity:initVel,InitialAcceleration:initAcc,
           InitialVelocityScale:getField("InitialVelocityScale"),InitialHeight:getField("InitialHeight"),
           InitialScale:rawInitScale,InitialAngularVelocity:rawSpin,InitialRotation:rawInitRot},
+        initialPositionOffset:getField("InitialPositionOffset"),
         nativeStunDuration:typeof getField("StunDuration")==="number"?getField("StunDuration"):0,
         projAlias: found.alias,
         objclass: rec.objclass || "ProjectilePropertySheet",

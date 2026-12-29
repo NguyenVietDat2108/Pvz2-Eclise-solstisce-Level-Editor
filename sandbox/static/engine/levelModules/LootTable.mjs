@@ -7,6 +7,7 @@
  *   sub_c40910 drops it once: when the zombie dies, is hypnotized or is caught in an ice block.
  */
 import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
+import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
 
 const ICE_BLOCKED_CONDITION = 57;
@@ -51,6 +52,58 @@ export function rollLevelLoot(entries, lootKey, levelLength) {
     }
   }
   return drops;
+}
+
+// Base Zomboss setup 0xb5b13c invokes 0x894154 with null LootConfig
+// and length5.0, writing its +0x548 vector. Null config admits only
+// entries with empty LevelLootKey (0x892ef0..0x892f00). The supplied
+// Solstice DefaultLootTable has no such entries; it makes no loot draws.
+// Explicit profile/live-toggle hooks avoid inventing unavailable account state.
+export function initNativeZombossLoot(board,z) {
+  if(z._nativeZombossLootStack)return z._nativeZombossLootStack;
+  const stack=z._nativeZombossLootStack=[];
+  const table=moduleData(board,"DefaultLootTable");
+  const profile=board.hooks?.nativeLootProfile;
+  const eligible=(table?.Entries??[]).filter(e=>!e.LevelLootKey&&Number(e.Period)>0&&
+    !/Key$/.test(e.Type)&&e.Type!=="LawnMower"&&(!e.World||e.World===profile?.world)&&
+    (!e.EnabledAfter||profile?.completed?.includes(e.EnabledAfter))&&
+    (!e.DisableViaLiveToggle||profile?.toggles?.[e.DisableViaLiveToggle]===false)&&
+    (e.Type!=="Sprout"||profile?.sproutsAllowed===true));
+  const schedules=[];
+  for(const entry of eligible){
+    let save=savedEntries.get(entry.UniqueId);
+    if(!save){save={played:0,nextDrop:3.4028234663852886e38,nextSchedule:0};savedEntries.set(entry.UniqueId,save);}
+    save.played+=5;schedules.push({entry,save,periods:0});
+  }
+  // 0x894204 increments each entry first, then 0x894284..0x8944a0
+  // sweeps the entire vector repeatedly. Min/Max use native uniform int,
+  // schedule uses the native float range; Gem limits 10 scheduled periods.
+  let repeat;
+  do{
+    repeat=false;
+    for(const row of schedules){
+      const {entry,save}=row;
+      if(entry.Type==="Gem"&&row.periods>=10)continue;
+      if(save.nextDrop<save.played){
+        const count=nativeIntRange(board,Number(entry.Min)|0,Number(entry.Max)|0);
+        for(let i=0;i<count;i++)stack.push(entry.Type);
+        save.nextDrop=3.4028234663852886e38;
+      }
+      if(save.nextSchedule<save.played){
+        save.nextDrop=save.nextSchedule+nativeFloatRange(board,0,Number(entry.Period));
+        save.nextSchedule+=Number(entry.Period);row.periods++;repeat=true;
+      }
+    }
+  }while(repeat);
+  return stack;
+}
+
+// Last dropped zombie of each LostCity wave receives the owner stack BACK
+// element (bb53c0..bb53e4 -> c4c34c writes Zombie::m_loot +428).
+export function transferNativeZombossLoot(z,child) {
+  if(!child||!z?._nativeZombossLootStack?.length)return false;
+  child.lootType=z._nativeZombossLootStack.pop();
+  return true;
 }
 
 function planLevelLoot(board) {

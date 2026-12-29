@@ -1,3 +1,4 @@
+import { beginNativeSunWave } from "./EconomySystem.mjs";
 import { beginNativeSproutWave } from "./SproutWaveRuntime.mjs";
 import {nativeShuffle,nativeIntRange,NativeMt19937} from "../core/NativeRandom.mjs";
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
@@ -209,7 +210,17 @@ export function installWaveManagerModule() {
     // (8d2660 returns 999 when disabled, index3 for normalized feature).
     // The host may supply its actual mapped difficulty; otherwise disabled.
     _h3_resolveJitterPlantfoodCount(fields) {
-      const difficulty=Number(this.hooks?.nativeDynamicDifficultyIndex??999)|0;
+      const flags=this.hooks?.nativeLiveFeatureToggles??this.catalog?.solsticeRules?.liveFeatureToggles??{DynamicDifficulty:true,DynamicDifficultyNormalize:true};
+      let difficulty=this.hooks?.nativeDynamicDifficultyIndex;
+      if(difficulty===undefined) {
+        // 8d2660: disabled->999; normalized->3; otherwise profile
+        // PlayerInfo.dli.l signed short minus 1 (12442c4/10b09ac).
+        if(!flags.DynamicDifficulty)difficulty=999;
+        else if(flags.DynamicDifficultyNormalize)difficulty=3;
+        else if(Number.isInteger(this.hooks?.nativePlayerInfo?.dli?.l))difficulty=this.hooks.nativePlayerInfo.dli.l-1;
+        else {this._nativeDifficultyFault="Non-normalized native difficulty requires PlayerInfo.dli.l";difficulty=999;}
+      }
+      difficulty=Number(difficulty)|0;
       const dyn=fields?.DynamicPlantfood;
       return Number(Array.isArray(dyn)&&difficulty>=0&&difficulty<dyn.length?dyn[difficulty]:fields?.AdditionalPlantfood??0)|0;
     },
@@ -219,6 +230,19 @@ export function installWaveManagerModule() {
       const selected=new Set();
       for(let i=0;i<entries.length&&count>0;i++) {
         if(this._h3_resolveZombieSpec(entries[i].id)?.getProp("CanSpawnPlantFood")===true){selected.add(i);count--;}
+      }
+      return selected;
+    },
+
+    // Storm a748b0..a74998 / Hamster d0faa0..d0fd04: OR authored
+    // HasPlantfood with remaining AdditionalPlantfood; decrement only
+    // when the authored flag was false. No CanSpawnPlantFood check.
+    _h3_nativeStormPfIndices(entries,count,rawInstructions) {
+      const selected=new Set();
+      for(let i=0;i<entries.length;i++) {
+        const explicit=Boolean(rawInstructions?.[i]?.HasPlantfood??entries[i].hasPlantfood);
+        if(explicit||count>0) selected.add(i);
+        if(!explicit&&count>0)count--;
       }
       return selected;
     },
@@ -242,7 +266,7 @@ export function installWaveManagerModule() {
         const cnt = Math.max(1, Number(item.count || 1));
         const rawRow = item.row !== undefined ? item.row : (item.Row !== undefined ? item.Row : null);
         for (let k = 0; k < cnt; k++) {
-          out.push({ id: zAlias, row: rawRow });
+          out.push({ id: zAlias, row: rawRow, hasPlantfood:Boolean(item.HasPlantfood??item.hasPlantfood) });
         }
       }
       return out;
@@ -488,6 +512,7 @@ export function installWaveManagerModule() {
 
     _buildRuntimeWaves() {
       this._nativeSproutWaves=[];
+      this._nativeSunWaves=[];
       if (!this.state) {
         this.runtimeWaves = [];
         return;
@@ -847,28 +872,28 @@ export function installWaveManagerModule() {
         // SpawnZombiesFromGroundWaveAction::vfunc_27 (0x5e13a0): column = ColumnStart + rand % (ColumnEnd - ColumnStart),
         // columns counted from 0 (x = 232 + 64 * column), so ColumnEnd is left out; defaults 2 and 9
         const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 2)), 0, COLS - 1);
-        const cHi = clamp(Math.round(Number(getField("ColumnEnd") ?? 9)) - 1, cLo, COLS - 1);
+        const cEnd= Math.round(Number(getField("ColumnEnd")??9));
+        const rng=this._h3_waveRandomStream();
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
-        const pfCount = this._h3_resolveActionPlantfoodCount(fields);
-        const pfSet = this._rollPfIndices(zEntries.length, pfCount);
+        const pfCount = this._h3_resolveJitterPlantfoodCount(fields);
+        const pfSet = this._h3_nativeJitterPfIndices(zEntries,pfCount);
         const forcedCond = getField("ForcedCondition");
         const rawMsg = getField("WaveStartMessage");
         const cleanMsg = this._h3_resolveBannerMessage(rawMsg, "");
         if (cleanMsg) this._showBanner(cleanMsg, "warning", 7.5);
 
         zEntries.forEach((ze, zIdx) => {
-          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
-          const col = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
-          const delay = zIdx * 0.16;
-          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
+          const lane = this._h3_resolveStatefulRow(ze.row,rowTracker,ze.id,rng);
+          // 5e13c4 always draws; UDIV zero/negative divisor leaves raw31.
+          const raw=rng.legacy31(),span=cEnd-cLo;
+          const col=cLo+(span>0?raw%span:raw);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
           const overrides = {
             hasPf: pfSet.has(zIdx),
             ...(nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : {}),
             ...(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none" ? { forcedCondition: forcedCond } : {}),
           };
-          if (delay <= 0.02) this._spawnRisingZombie(ze.id, col, lane, overrides);
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(ze.id, col, lane, overrides), zombieIds: [ze.id] });
+          this._spawnRisingZombie(ze.id,col,lane,overrides);
         });
         return;
       }
@@ -897,28 +922,42 @@ export function installWaveManagerModule() {
         // vfunc_14 (0xa74580): a group every TimeBetweenGroups; all that is left comes at TimeBeforeFullSpawn
         const tFull = Number(getField("TimeBeforeFullSpawn") ?? Infinity);
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
-        const pfCount = this._h3_resolveActionPlantfoodCount(fields);
-        const pfSet = this._rollPfIndices(zEntries.length, pfCount);
+        const pfCount = Number(getField("AdditionalPlantfood")??0)|0;
+        const pfSet = this._h3_nativeStormPfIndices(zEntries,pfCount,fields.Zombies);
         const simRowsStorm = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
-        const stormCells = isHamsterSpawner ? null : this._h3_pickStormCells(zEntries.length, cLo, cHi, ROWS);
+        // Hamster v17 d0ffe0..d100e0 uses the identical target vectors and
+        // consumes both RNG draws, even though v13 positions at street x.
+        const stormCells = this._h3_pickStormCells(zEntries.length,cLo,cHi,ROWS);
+        const groups=new Map();
 
         zEntries.forEach((ze, zIdx) => {
           const hasExplicitZeRow = ze && ze.row !== null && ze.row !== undefined && ze.row !== "";
           const lane = (!hasExplicitZeRow && simRowsStorm.length > 0)
             ? simRowsStorm[zIdx % simRowsStorm.length]
             : (stormCells && !hasExplicitZeRow ? stormCells[zIdx].row : this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id));
-          const delay = isHamsterSpawner
-            ? Math.floor(zIdx / gSize) * gGap + (zIdx % gSize) * 0.18
-            : Math.min(Math.floor(zIdx / gSize) * gGap, tFull);
-          const targetCol = stormCells ? stormCells[zIdx].col : cLo + Math.floor(Math.random() * (cHi - cLo + 1));
+          const delay=Math.min(Math.floor(zIdx/gSize)*gGap,tFull);
+          const targetCol=stormCells[zIdx].col;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
           this._getPam("zombie", ze.id);
           const spawnFn = () => {
             if (isHamsterSpawner) {
-              this.spawnZombie(ze.id, lane, LAWN_X + COLS * CELL_W + 48, pfSet.has(zIdx), nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : null);
+              const spec=this._h3_resolveZombieSpec(ze.id);
+              const z=this.spawnZombie(ze.id,lane,this._boardToScreenX(820+Number(spec?.getProp("HitRect")?.mWidth??0)),pfSet.has(zIdx),nimbleMult!==1?{speedMultiplier:nimbleMult}:null);
+              const instruction=fields.Zombies?.[zIdx];
+              if(z&&z.classChain?.includes("ZombieHamsterBall")&&instruction) {
+                const inside=this._h3_parseRtid(instruction.ZombieInsideBallType)?.alias??instruction.ZombieInsideBallType;
+                if(typeof inside==="string"){z.m_zombieInsideBallType=inside;z.zombieInsideBall=inside;}
+                if(Number.isFinite(Number(instruction.SpeedBeforeImpact))) z.m_baseSpeed=Math.fround(Number(instruction.SpeedBeforeImpact));
+                if(Number.isInteger(instruction.Behavior)) {
+                  // d0fc84 ldr s0 reads the authored int32 bits as f32,
+                  // then FCVTZS writes m_behaviorMode at +46c.
+                  const raw=new Int32Array([instruction.Behavior|0]);
+                  z.m_behaviorMode=Math.trunc(new Float32Array(raw.buffer)[0])|0;z.behaviorMode=z.m_behaviorMode;
+                }
+              }
             } else {
               this._spawnStormZombie(ze.id, stormType, targetCol, {
                 row: lane,
@@ -927,9 +966,12 @@ export function installWaveManagerModule() {
               });
             }
           };
-          if (delay <= 0.02) spawnFn();
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn, zombieIds: [ze.id] });
+          if(!groups.has(delay))groups.set(delay,[]);groups.get(delay).push({fn:spawnFn,id:ze.id});
         });
+        for(const [delay,spawns] of groups) {
+          const fn=()=>spawns.forEach(s=>s.fn());
+          if(delay<=.02)fn();else enqueueDeferredWaveAction(this,{rem:delay,fn,zombieIds:spawns.map(s=>s.id)});
+        }
         return;
       }
 
@@ -940,7 +982,7 @@ export function installWaveManagerModule() {
         // "swashbuckler" in the ZombieTypes directory (RaidingPartyZombieSpawnerProps has no zombie-name field).
         // Picking "the first ZombieSwashbuckler-class zombie" could land on a template or the Feastivus variant.
         const hasZombieId = (id) => Boolean(id && this.zombieMap && this.zombieMap.has(String(id).toLowerCase()));
-        const swashId = hasZombieId("swashbuckler") ? "swashbuckler" : this._h3_pickZombieByCppClass("ZombieSwashbuckler");
+        const swashId = hasZombieId("swashbuckler") ? "swashbuckler" : "";
         if (!swashId) return;
         this._getPam("zombie", swashId);
         const swashSpec = this._h3_resolveZombieSpec(swashId);
@@ -951,7 +993,10 @@ export function installWaveManagerModule() {
         const cnt = Math.max(0, Math.round(Number(getField("SwashbucklerCount") ?? 0) || 0));
         if (cnt <= 0) return;
         const gSize = Math.max(1, Number(getField("GroupSize") ?? 1) || 1);
-        const gGap = Math.max(0.25, Number(getField("TimeBetweenGroups") ?? 1.0));
+        const gGap = Number(getField("TimeBetweenGroups") ?? 1.0);
+        const tFull=Number(getField("TimeBeforeFullSpawn")??Infinity);
+        const rng=this._h3_waveRandomStream();
+        const groups=new Map();
         const hasSimCols = typeof actionRef.simColStart === "number" || typeof actionRef.simColEnd === "number";
         const raidColLo = hasSimCols
           ? clamp(Math.round(Number(actionRef.simColStart ?? 4)), 0, COLS - 1)
@@ -964,24 +1009,34 @@ export function installWaveManagerModule() {
           : [];
         // RaidingPartyZombieSpawner::vfunc_17 (0x11e0654): every lane once, planks or not, then any lane
         const raidLanes = Array.from({ length: ROWS }, (_, row) => row);
-        for (let i = 0; i < cnt; i++) {
-          const delay = Math.floor(i / gSize) * gGap + (i % gSize) * 0.24;
-          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(swashId);
-          let pickRow = Math.floor(Math.random() * ROWS);
-          if (simRowsRaid.length > 0) pickRow = simRowsRaid[i % simRowsRaid.length];
-          else if (raidLanes.length > 0) pickRow = raidLanes.splice(Math.floor(Math.random() * raidLanes.length), 1)[0];
-          const pickCol = raidColLo + Math.floor(Math.random() * (raidColHi - raidColLo + 1));
-          const spawnFn = () => {
-            const jitter = hasSimCols ? 0.48 : (0.35 + Math.random() * 0.25);
-            const landX = LAWN_X + (clamp(pickCol, 0, COLS - 1) + jitter) * CELL_W;
-            const z = this.spawnZombie(swashId, pickRow, landX);
-            if (z && typeof this._initSwashbucklerSwingState === "function") {
-              this._initSwashbucklerSwingState(z, landX, 1 + (i % 2));
+        for(let i=0;i<cnt;i++) {
+          // 11e074c..79c: one legacy draw per actor, erase chosen row
+          // until exhausted; the target list stores last column and row.
+          const draw=rng.legacy31();
+          const nativeRow=raidLanes.length?raidLanes.splice(draw%raidLanes.length,1)[0]:draw%ROWS;
+          const row=simRowsRaid.length?simRowsRaid[i%simRowsRaid.length]:nativeRow;
+          const delay=Math.min(Math.floor(i/gSize)*gGap,tFull);
+          waveCtx.maxDelay=Math.max(waveCtx.maxDelay,delay);
+          waveCtx.plannedHp+=this._h3_estimateZombieWaveHp(swashId);
+          const spawn=()=>{
+            if(hasSimCols) {
+              // Explicit editor-only landing override, not the native raid path.
+              const col=raidColLo+rng.legacy31()%(raidColHi-raidColLo+1);
+              const landX=LAWN_X+(col+.5)*CELL_W;
+              const z=this.spawnZombie(swashId,row,landX);
+              if(z)this._initSwashbucklerSwingState?.(z,landX,1);
+              return;
             }
+            // 11e0534..56c: position at street spawn 820+HitRect width.
+            // The actor's v49 itself chooses landing and starts swing.
+            const hit=swashSpec?.getProp("HitRect");
+            this.spawnZombie(swashId,row,this._boardToScreenX(820+Number(hit?.mWidth??0)));
           };
-          if (delay <= 0.02) spawnFn();
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
+          if(!groups.has(delay))groups.set(delay,[]);groups.get(delay).push(spawn);
+        }
+        for(const [delay,spawns] of groups) {
+          const fn=()=>spawns.forEach(spawn=>spawn());
+          if(delay<=.02)fn();else enqueueDeferredWaveAction(this,{rem:delay,fn,zombieIds:spawns.map(()=>swashId)});
         }
         return;
       }
@@ -1002,7 +1057,7 @@ export function installWaveManagerModule() {
         // is never picked
         const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 5)), 0, COLS - 1);
         const cEnd = clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS);
-        const colSpan = Math.max(1, cEnd - cLo);
+        const colSpan = cEnd - cLo;
         const rawRainCnt = getField("SpiderCount") ?? getField("ZombieCount");
         const cnt = (rawRainCnt !== undefined && rawRainCnt !== null) ? Math.max(0, Math.round(Number(rawRainCnt) || 0)) : 1;
         if (cnt <= 0) return;
@@ -1014,7 +1069,9 @@ export function installWaveManagerModule() {
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
         // The first row is rand % 5 (vfunc_17 0x5e2e14); sub_5e2444 then moves one lane further for each zombie
-        const firstRow = Math.floor(Math.random() * ROWS);
+        const rng=this._h3_waveRandomStream();
+        const firstRow=rng.legacy31()%ROWS;
+        const groups=new Map();
 
         // sub_5e2908: every rain class drops "future_imp" when SpiderZombieName is empty
         let zid = String(getField("SpiderZombieName") || getField("ZombieName") || "");
@@ -1029,11 +1086,13 @@ export function installWaveManagerModule() {
         for (let i = 0; i < cnt; i++) {
           // vfunc_14 (0x5e2754): a whole group at once, the rest at TimeBeforeFullSpawn
           const delay = Math.min(Math.floor(i / gSize) * gGap, tFull);
-          const col = cLo + Math.floor(Math.random() * colSpan);
           const pickRow = simRowsRain.length > 0 ? simRowsRain[i % simRowsRain.length] : (firstRow + i) % ROWS;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(zid);
           const spawnFn = () => {
+            // 5e25e0..5e25f8 calls legacy modulo even when span==0;
+            // ARM UDIV zero yields 0, so remainder is raw31.
+            const raw=rng.legacy31();const col=cLo+(colSpan>0?raw%colSpan:raw);
             // 0x5e2444: x = col * 64 + 232 - 10, falling from z = 600
             const z = this.spawnZombie(zid, pickRow, LAWN_X + (col + 0.5) * CELL_W - 10.0 * BOARD_TO_PX);
             if (!z) return;
@@ -1054,8 +1113,11 @@ export function installWaveManagerModule() {
               z.isParachuteDrop = isParachute;
             }
           };
-          if (delay <= 0.02) spawnFn();
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
+          if(!groups.has(delay))groups.set(delay,[]);groups.get(delay).push(spawnFn);
+        }
+        for(const [delay,spawns] of groups) {
+          const fn=()=>spawns.forEach(spawn=>spawn());
+          if(delay<=.02)fn();else enqueueDeferredWaveAction(this,{rem:delay,fn,zombieIds:spawns.map(()=>zid)});
         }
         return;
       }
@@ -1076,14 +1138,14 @@ export function installWaveManagerModule() {
         // range is empty
         const nextTideBase = typeof this.tideCol === "number" && this.tideCol < COLS ? this.tideCol : 5;
         const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 5)), 0, COLS - 1);
-        const colSpan = Math.max(1, clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS) - cLo);
+        const colSpan = Math.max(0, clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS) - cLo);
         const gSize = Math.max(1, Number(getField("GroupSize") || 1));
         const gGap = Math.max(0, Number(getField("TimeBetweenGroups") ?? 1.0));
         const tFull = Number(getField("TimeBeforeFullSpawn") ?? Infinity);
         // sub_12b4a60: an empty ZombieName means "beach"
         const zid = String(getField("ZombieName") || "") || "beach";
-        const pfCount = this._h3_resolveActionPlantfoodCount(fields);
-        const pfSet = this._rollPfIndices(cnt, pfCount);
+        // 12b488c..90 always passes zero to Zombie::SetPlantfood.
+        const pfSet = new Set();
         const simRowsBeach = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
@@ -1098,17 +1160,27 @@ export function installWaveManagerModule() {
           mode: "wave_crash",
         };
         // The first row is rand % 5 (vfunc_17 0x12b5120); sub_12b4708 moves 17 rows on, i.e. two lanes, before each zombie
-        const firstRowBeach = Math.floor(Math.random() * ROWS);
+        const rng=this._h3_waveRandomStream();
+        const firstRowBeach = rng.legacy31()%ROWS;
+        const groups=new Map();
         for (let i = 0; i < cnt; i++) {
-          const col = cLo + Math.floor(Math.random() * colSpan);
           const pickRow = simRowsBeach.length > 0 ? simRowsBeach[i % simRowsBeach.length] : (firstRowBeach + 17 * (i + 1)) % ROWS;
           // vfunc_13 / vfunc_14 (0x12b42b8 / 0x12b4ba0): a whole group at once, the rest at TimeBeforeFullSpawn
           const delay = Math.min(Math.floor(i / gSize) * gGap, tFull);
           const overrides = { ...(pfSet.has(i) ? { hasPf: true } : {}), lowTideSpawn: true };
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(zid);
-          if (delay <= 0.02) this._spawnRisingZombie(zid, col, pickRow, overrides);
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(zid, col, pickRow, overrides), zombieIds: [zid] });
+          const spawn=()=>{
+            // 12b48ec..4904 at actual spawn: exclusive column end,
+            // no random draw for an empty range.
+            const col=cLo+(colSpan>0?rng.legacy31()%colSpan:0);
+            this._spawnRisingZombie(zid,col,pickRow,overrides);
+          };
+          if(!groups.has(delay))groups.set(delay,[]);groups.get(delay).push(spawn);
+        }
+        for(const [delay,spawns] of groups) {
+          const fn=()=>spawns.forEach(spawn=>spawn());
+          if(delay<=.02)fn();else enqueueDeferredWaveAction(this,{rem:delay,fn,zombieIds:spawns.map(()=>zid)});
         }
         return;
       }
@@ -1290,26 +1362,8 @@ export function installWaveManagerModule() {
         return;
       }
 
-      if (chain.has("SunDropperWaveActionProps")) {
-        let remSun = Math.max(0, Number(getField("SunAmountToDrop") || 0));
-        const unit = idx.defaultSunValue || 50;
-        const denoms = idx.sunDenominations.length ? idx.sunDenominations : [unit];
-        let dropIdx = 0;
-        while (remSun > 0) {
-          let sv = remSun;
-          for (const dVal of denoms) {
-            if (dVal <= unit && remSun >= dVal) {
-              sv = dVal;
-              break;
-            }
-          }
-          remSun -= sv;
-          const x = LAWN_X + (0.8 + ((dropIdx * 1.7 + Math.random()) % 7.4)) * CELL_W;
-          const targetY = LAWN_Y + (0.7 + Math.random() * 3.6) * CELL_H;
-          this._spawnSunOrb(x, LAWN_Y - 36, sv, targetY, false, { produced: false });
-          dropIdx++;
-        }
-        return;
+      if(chain.has("SunDropperWaveActionProps")) {
+        beginNativeSunWave(this,getField("SunAmountToDrop"));return;
       }
 
       if (chain.has("ModifyConveyorWaveActionProps")) {
@@ -1617,17 +1671,18 @@ export function installWaveManagerModule() {
     // StormZombieSpawner::vfunc_17 (0xa74a88): each zombie takes a row not used yet (any row once all are used) and a
     // column of that row not used yet in [ColumnStart, ColumnEnd] (any column of the range once they are used up)
     _h3_pickStormCells(count, cLo, cHi, rows) {
+      const rng=this._h3_waveRandomStream();
       const freeRows = Array.from({ length: rows }, (_, r) => r);
       const freeCols = freeRows.map(() => Array.from({ length: cHi - cLo + 1 }, (_, i) => cLo + i));
       const cells = [];
       for (let i = 0; i < count; i++) {
         const row = freeRows.length
-          ? freeRows.splice(Math.floor(Math.random() * freeRows.length), 1)[0]
-          : Math.floor(Math.random() * rows);
+          ? freeRows.splice(rng.legacy31()%freeRows.length, 1)[0]
+          : rng.legacy31()%rows;
         const list = freeCols[row];
         const col = list.length
-          ? list.splice(Math.floor(Math.random() * list.length), 1)[0]
-          : cLo + Math.floor(Math.random() * (cHi - cLo + 1));
+          ? list.splice(rng.legacy31()%list.length, 1)[0]
+          : cLo + rng.legacy31()%(cHi-cLo+1);
         cells.push({ col, row });
       }
       return cells;
@@ -2110,7 +2165,9 @@ export function installWaveManagerModule() {
       const cCls = dinoSpec.creatureClass || "";
       const sheet = dinoSpec.sheet || {};
       // sub_aaf94c: a dinosaur starts up to 39 units further right (the Pterodactyl places itself)
-      const nativeInitialX = this._resolveDinoHomeScreenX(cCls) + (cCls === "DinosaurRaptor" ? Math.floor(Math.random() * 40) * (CELL_W / 64) : 0);
+      // Board aaf9d4 draws global integer [0,39] before actor setup.
+      const initialJitter=opts?.snowiePoint?0:nativeIntRange(this,0,39);
+      const nativeInitialX=this._resolveDinoHomeScreenX(cCls)+(cCls==="DinosaurRaptor"?initialJitter*(CELL_W/64):0);
       const startX = opts?.snowiePoint?.x ?? nativeInitialX;
       // Start T. Rex at frame 0 so PAM_v44 use_action footstep tremors (f0,4,8,12,16,20,24,28) shake the lawn before f29 burst!
       const initPhaseElapsed = 0;

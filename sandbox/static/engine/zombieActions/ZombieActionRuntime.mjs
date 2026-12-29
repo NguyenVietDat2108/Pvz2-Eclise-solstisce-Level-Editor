@@ -8,10 +8,12 @@ import { ZombieSpawnActionHandler, spawnActionCanStart } from "./ZombieSpawnActi
 import { ZombossFanPullActionHandler } from "./ZombossFanPullActionHandler.mjs";
 import { ZombossSharkMinionAttackActionHandler, stepNativeSharkMinions } from "./ZombossSharkMinionAttackActionHandler.mjs";
 import { ZombossBeachDiveActionHandler } from "./ZombossBeachDiveActionHandler.mjs";
+import { ZombossEightiesSwapJamActionHandler } from "./ZombossEightiesSwapJamActionHandler.mjs";
 import { ZombossEightiesFireSpeakerRayActionHandler } from "./ZombossEightiesFireSpeakerRayActionHandler.mjs";
 import { ZombossEightiesDropSpeakerActionHandler } from "./ZombossEightiesDropSpeakerActionHandler.mjs";
 import { ZombossDropZombieActionHandler } from "./ZombossDropZombieActionHandler.mjs";
 import { ZombossDropSandbagActionHandler } from "./ZombossDropSandbagActionHandler.mjs";
+import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
 import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierColumnActionHandler.mjs";
 import { ZombossFreezingWindRowActionHandler } from "./ZombossFreezingWindRowActionHandler.mjs";
@@ -1143,7 +1145,7 @@ export function installZombieActionRuntime() {
       const oc = def.objclass;
       // Actions with an explicit native active runner below must have a single
       // owner, never start the cached placeholder as well.
-      const explicitRunner=oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
+      const explicitRunner=["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc) || oc==="ZombossEightiesSwapJamActionDefinition" || oc==="ZombossEightiesFireSpeakerRayActionDefinition" || oc==="ZombossEightiesDropSpeakerActionDefinition" || oc==="ZombossDropZombieActionDefinition" || oc==="ZombossDropSandbagActionDefinition" || oc==="ZombieTeleportActionDefinition" || oc==="ZombossJumpActionDefinition" ||
         oc==="ZombossSpawnGlacierColumnActionDefinition" || oc==="ZombossFreezingWindRowActionDefinition" ||
         oc==="ZombossBeachDiveActionDefinition" || oc==="ZombossFanPullActionDefinition" || oc==="ZombossSharkMinionAttackActionDefinition";
       if (!explicitRunner && actState.handler && typeof actState.handler.startAction === "function") {
@@ -1579,25 +1581,25 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombieWalkActionDefinition" || oc === "ZombossWalkActionDefinition" || oc === "ZombossDarkWalkActionDefinition" || oc === "ZombossDinoWalkActionDefinition") {
-        // ZombieWalkActionDefinition::vfunc_15 @ 0x1057598, ZombieWalkActionHandler::vfunc_16 @ 0x1057d44, ZombieWalkActionHandler::vfunc_17 @ 0x10581f0, ZombieWalkActionHandler::vfunc_18 @ 0x10585d8
-        if (oc === "ZombieWalkActionDefinition") {
-          if (typeof globalThis.__pvz2PromoteActionDef === "function") globalThis.__pvz2PromoteActionDef(def);
-          actState.handler?.updateAction?.(this, z, 0, actState);
+      if (["ZombossWalkActionDefinition","ZombossDarkWalkActionDefinition","ZombossDinoWalkActionDefinition"].includes(oc)) {
+        const h=new ZombossWalkActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        z._b06ActiveHandler=h;z._b06HandlerDoneAdvance=advancePhase;
+        return true;
+      }
+
+      if (oc === "ZombieWalkActionDefinition") {
+        // ZombieWalkActionDefinition::vfunc_15 @ 0x1057598, ZombieWalkActionHandler::vfunc_16 @ 0x1057d44
+        globalThis.__pvz2PromoteActionDef?.(def);
+        actState.handler?.updateAction?.(this,z,0,actState);
+        const stopCol=def.getField("StopAtColumn");
+        if(typeof stopCol==="number"&&Number.isFinite(stopCol)){
+          const stopX=LAWN_X+(clamp(stopCol,0,COLS-1)+.5)*CELL_W;
+          if(z.x>stopX)z.x=stopX;
+        }else if(def.getField("WalkBackwards")){
+          z.x=Math.min(LAWN_X+(COLS-.5)*CELL_W,z.x+CELL_W);
         }
-        const stopCol = def.getField("StopAtColumn");
-        if (typeof stopCol === "number" && Number.isFinite(stopCol)) {
-          const stopX = LAWN_X + (clamp(stopCol, 0, COLS - 1) + 0.5) * CELL_W;
-          if (z.x > stopX) z.x = stopX;
-        } else if (def.getField("WalkBackwards")) {
-          z.x = Math.min(LAWN_X + (COLS - 0.5) * CELL_W, z.x + CELL_W);
-        }
-        if ((oc === "ZombossWalkActionDefinition" || oc === "ZombossDarkWalkActionDefinition" || oc === "ZombossDinoWalkActionDefinition") && Math.random() < Number(def.getField("WalkVerticalChance") ?? 0.65)) {
-          z.row = clamp(z.row + (Math.random() < 0.5 ? -1 : 1), 0, ROWS - 1);
-          z.visualRow = z.row;
-        }
-        advancePhase();
-        actState.cooldown = 4.5;
+        advancePhase();actState.cooldown=4.5;
         return true;
       }
 
@@ -1796,17 +1798,9 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombossEightiesSwapJamActionDefinition") {
-        if (typeof this._r4_findMusicalJamModuleData === "function" && typeof this._r4_applyMusicalJam === "function") {
-          const jamOd = this._r4_findMusicalJamModuleData();
-          const jamKeys = Object.keys(jamOd.JamsToMusicSwitches || {});
-          if (jamKeys.length) {
-            const candidates = jamKeys.filter((jk) => jk !== this.activeJam);
-            const pick = (candidates.length ? candidates : jamKeys)[Math.floor(Math.random() * (candidates.length || jamKeys.length))];
-            this._r4_applyMusicalJam(pick);
-          }
-        }
-        actState.cooldown = 12.0;
-        return true;
+        const h=new ZombossEightiesSwapJamActionHandler(def);
+        if(!h.startAction(this,z,actState))return false;
+        advancePhase();return true;
       }
 
       if (oc === "ZombossFanPullActionDefinition" || oc === "ZombossSharkMinionAttackActionDefinition") {

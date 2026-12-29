@@ -1,3 +1,4 @@
+import { syncNativePlantDamagePhase } from "../anim/NativePlantDamagePhase.mjs";
 import { stepNativeGumnutIdle, stepNativeStalliaIdle } from "../anim/NativeWeightedRigIdle.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
 import { tickNativePlantConditions, nativePlantLaunchInterval, nativePlantResampleLaunch, finishNativePlantFood, stepNativePlantBoostRadius, nativePlantShadowPowered, nativePlantDamageMultiplier } from "./PlantConditionTracker.mjs";
@@ -235,6 +236,8 @@ export function stepPlants(sim, dt, caches) {
     }
 
     if (nativeConditions?.explicitSuspended || nativeConditions?.has(9) || nativeConditions?.has(10)) continue;
+    if (hasExact(fwChain,"PlantExplodeONut"))
+      p.m_framework?.updatePlantAbility?.(sim,dt,pProps,1);
 
     if (hasExact(fwChain, "PlantCactus")) {
       const pxCenter = LAWN_X + (p.col + 0.5) * CELL_W;
@@ -3655,12 +3658,7 @@ export function stepPlants(sim, dt, caches) {
         // the squares live only while the vine keeps hitting, so they also go if the vine is removed
         for (const fl of p._pyreFlames) fl.dur = fl.elapsed + 0.25;
       } else if (!pvHit && p._pyreFlames) {
-        for (const fl of p._pyreFlames) {
-          const fi = sim.splats.indexOf(fl);
-          if (fi !== -1) sim.splats.splice(fi, 1);
-        }
-        p._pyreFlames = null;
-        if (typeof sim._playSfx === "function") sim._playSfx("Play_Plant_PyreVine_Attack_End", p.col);
+        p.m_framework?.releaseTrappedPlantTargets?.(sim);
       }
       continue;
     }
@@ -4170,6 +4168,9 @@ export function stepPlants(sim, dt, caches) {
       }
     }
   }
+  // Plant frame 0x1273d64 (after the framework update), independent of
+  // which subclass handler took a continue in the per-plant loop.
+  for (const p of sim.plants) syncNativePlantDamagePhase(sim,p);
   for (const [g, x] of rowWide) g.worldX = x;
   if (Array.isArray(sim.blueberryClouds) && sim.blueberryClouds.length > 0) {
     stepBlueberryClouds(sim, dt);

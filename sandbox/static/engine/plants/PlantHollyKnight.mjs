@@ -1,3 +1,4 @@
+import {configureNativeHollyProjectile,queueNativeHollyPf} from "./NativeHollyLauncher.mjs";
 /**
  * PlantHollyKnight.mjs
  * Pure ES6 implementation of libPVZ2.so PlantHollyKnight.
@@ -158,96 +159,8 @@ function cppSweepOrphanedLaunchers(board) {
 }
 
 function cppConfigureHollyLeafProjectile(self, board, leafProj, isFromPf) {
-  // sub_f52eb0 (0xf52eb0): configures HollyKnightLeaf fields (+0x170 ProjectileDamage/PF, +0x174 ProjectileKnockback/PF,
-  // +0x178 BarrierLeafHitpoints/PF, +0x17c BarrierLeafDamage/PF) from HollyKnightProps.
-  if (!leafProj) return leafProj;
-  const p = cppResolvePlantEntity(self);
-  const props = cppResolveHollyProps(board, p, null);
-  leafProj.f32_170 = Number(isFromPf ? (props.ProjectileDamagePF ?? props.ProjectileDamage ?? 1200) : (props.ProjectileDamage ?? 1200));
-  leafProj.f32_174 = Number(isFromPf ? (props.ProjectileKnockbackPF ?? props.ProjectileKnockback ?? 64) : (props.ProjectileKnockback ?? 64));
-  leafProj.f32_178 = Number(isFromPf ? (props.BarrierLeafHitpointsPF ?? props.BarrierLeafHitpoints ?? 600) : (props.BarrierLeafHitpoints ?? 600));
-  leafProj.f32_17c = Number(isFromPf ? (props.BarrierLeafDamagePF ?? props.BarrierLeafDamage ?? 5) : (props.BarrierLeafDamage ?? 5));
-  leafProj._isHollyPfShot = Boolean(isFromPf);
-  leafProj._hollyShieldType = isFromPf ? "hollybarrierleafplantfood" : "hollybarrierleaf";
-  return leafProj;
-}
-
-function cppSelectPlantFoodTargetCells(board, p, props) {
-  // 0xf53bb0..0xf54310: selects NumPlantfoodRockets (2) distinct target grid cells by finding leftmost hostile zombies
-  // across distinct grid cells (floor((x - 200) / 64)), sampling predicted zombie cells via sub_14ceebc / sub_5ccfd0
-  // at t = PlantfoodFireTime * (k + 1) (0.5s * (k + 1)), and falling back to distinct board cells if fewer zombies exist.
-  const { lawnX, cellW, cols, rows } = cppGetHollyLayout();
-  const numRockets = Math.max(1, Math.trunc(Number(props.NumPlantfoodRockets ?? 2)));
-  const fireStepSec = Math.max(0.2, Number(props.PlantfoodFireTime ?? 0.5));
-  const validZ = Array.isArray(board && board.zombies)
-    ? board.zombies.filter((z) => {
-        if (!z || Number(z.hp || 0) <= 0 || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) {
-          return false;
-        }
-        return z.row >= 0 && z.row < rows && z.x >= lawnX - 10.0 && z.x <= lawnX + (cols - 0.05) * cellW;
-      })
-    : [];
-
-  const remaining = validZ.slice();
-  const cellReps = [];
-  for (let r = 0; r < numRockets && remaining.length > 0; r++) {
-    let bestZ = remaining[0];
-    let bestCol = Math.floor((bestZ.x - lawnX) / cellW);
-    for (let i = 1; i < remaining.length; i++) {
-      const cCol = Math.floor((remaining[i].x - lawnX) / cellW);
-      if (cCol < bestCol) {
-        bestCol = cCol;
-        bestZ = remaining[i];
-      }
-    }
-    cellReps.push(bestZ);
-    const repCol = Math.max(0, Math.min(cols - 1, bestCol));
-    const repRow = bestZ.row;
-    for (let i = remaining.length - 1; i >= 0; i--) {
-      const zCol = Math.max(0, Math.min(cols - 1, Math.floor((remaining[i].x - lawnX) / cellW)));
-      if (zCol === repCol && remaining[i].row === repRow) {
-        remaining.splice(i, 1);
-      }
-    }
-  }
-
-  const chosenCells = [];
-  const usedKeys = new Set();
-  const pool = cellReps.slice();
-  while (chosenCells.length < numRockets && pool.length > 0) {
-    // Binary RNG sub_14ceebc (0x14ceebc) & sub_5ccfd0 (0x5ccfd0) in PlantHollyKnight::activatePlantFood (0xf53f00):
-    // uniform index pick over candidate zombie pool for rocket k
-    const pickIdx = Math.floor(Math.random() * pool.length);
-    const z = pool.splice(pickIdx, 1)[0];
-    const kIdx = chosenCells.length;
-    const leadSec = fireStepSec * (kIdx + 1);
-    const estVx = (z.eating || Number(z.freezeTimer || 0) > 0 || Number(z.stunTimer || 0) > 0 || Number(z.butterTimer || 0) > 0)
-      ? 0.0
-      : -Math.max(0.0, Number(z.speed || 18.0));
-    const predX = z.x + estVx * leadSec * 0.25;
-    const tCol = Math.max(0, Math.min(cols - 1, Math.floor((predX - lawnX) / cellW)));
-    const tRow = Math.max(0, Math.min(rows - 1, Number(z.row || 0)));
-    const key = `${tCol},${tRow}`;
-    if (!usedKeys.has(key)) {
-      usedKeys.add(key);
-      chosenCells.push({ col: tCol, row: tRow, fireDelay: leadSec });
-    }
-  }
-
-  let fallbackStep = 0;
-  while (chosenCells.length < numRockets) {
-    const kIdx = chosenCells.length;
-    const fCol = Math.max(0, Math.min(cols - 1, Math.min(cols - 2, Number(p.col || 0) + 2 + fallbackStep)));
-    const rowOff = fallbackStep === 0 ? 0 : (fallbackStep % 2 === 1 ? -1 : 1);
-    const fRow = Math.max(0, Math.min(rows - 1, Number(p.row || 0) + rowOff));
-    const key = `${fCol},${fRow}`;
-    fallbackStep++;
-    if (!usedKeys.has(key) || fallbackStep > cols * rows) {
-      usedKeys.add(key);
-      chosenCells.push({ col: fCol, row: fRow, fireDelay: fireStepSec * (kIdx + 1) });
-    }
-  }
-  return chosenCells;
+  if(!leafProj)return leafProj;
+  return configureNativeHollyProjectile(leafProj,cppResolveHollyProps(board,cppResolvePlantEntity(self),null),isFromPf);
 }
 
 export class PlantHollyKnight extends PlantFramework {
@@ -438,7 +351,7 @@ export class PlantHollyKnight extends PlantFramework {
       this.onAttackCycleStart(b);
     }
     const props = cppResolveHollyProps(b, p, tierProps);
-    const targets = cppSelectPlantFoodTargetCells(b, p, props);
+    queueNativeHollyPf(b,p,props);
 
     p.hp = Number(p.maxHp || props.Hitpoints || 1500);
     this.updatePlantCooldownTimer(b);
@@ -453,22 +366,7 @@ export class PlantHollyKnight extends PlantFramework {
     p.pfElapsed = 0;
     cppSetHollyState(this, b, 11);
 
-    const { lawnX, lawnY, cellW, cellH, zombieCellY } = cppGetHollyLayout();
-    if (Array.isArray(b.pendingAmbushActions)) {
-      for (let k = 0; k < targets.length; k++) {
-        const tgt = targets[k];
-        const tx = lawnX + (tgt.col + 0.5) * cellW;
-        const ty = lawnY + (tgt.row + zombieCellY) * cellH - 18.0;
-        b.pendingAmbushActions.push({
-          rem: Math.max(0.05, Number(tgt.fireDelay || (0.5 * (k + 1)))),
-          fn: () => {
-            if (!Array.isArray(b.plants) || !b.plants.includes(p)) return;
-            if (typeof b._launchArtilleryStrike === "function") {
-              b._launchArtilleryStrike(p, tx, ty, tgt.row, true);
-            }
-          },
-        });
-      }
+    if(Array.isArray(b.pendingAmbushActions)){
       b.pendingAmbushActions.push({
         rem: Math.max(0.1, pfDur),
         fn: () => {

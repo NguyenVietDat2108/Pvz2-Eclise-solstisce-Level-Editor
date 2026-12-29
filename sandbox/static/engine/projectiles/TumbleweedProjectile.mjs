@@ -8,7 +8,7 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { BouncingAndRollingProjectile } from "./BouncingAndRollingProjectile.mjs";
 import { nativeLinearFloatRange } from "../core/NativeRandom.mjs";
-import { beginNativeProjectileToss } from "../zombies/NativeCannonToss.mjs";
+import { beginNativeProjectileToss,nativePlantTossEligible } from "../zombies/NativeCannonToss.mjs";
 
 function cppResolveTumbleweedProjectileProps(self, projFields) {
   // sub_7e04c0 @ 0x7e04c0 resolves TumbleweedProjectileProps
@@ -96,12 +96,7 @@ function cppTryTumbleweedToss(self, target, board, props) {
 function cppCanTargetBeKnockedBack(target) {
   // sub_fb1e80 @ 0xfb1e80 checks target->vfunc_97(1) (Zombie knockback / plant-toss eligibility)
   if (!target) return false;
-  if(typeof target.canBePlantTossed==="function")return target.canBePlantTossed(1);
-  if (target.canBePlantTossedWeak === false) return false;
-  if (target.isGumObstacle || target.isStatueObstacle || (target.gumHp || 0) > 0) return false;
-  if (target.isStiltwalker && !target.stiltsLost) return false;
-  if (cppIsZombossMechTarget(target) || target.isGeneralActor) return false;
-  return true;
+  return nativePlantTossEligible(target,1);
 }
 
 function cppTryTumbleweedKnockback(self, target, board, props) {

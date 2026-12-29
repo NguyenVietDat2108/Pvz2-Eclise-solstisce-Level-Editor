@@ -46,7 +46,6 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
     this.i32_520 = 0; // +0x520 blowChunks debris step counter during stage change (0xb3bcf0 / 0xb5fad4)
     this.u8_50f = 0; // +0x50f stageChangePlaying completion latch (0xb3bcf0 / 0xb5fad4)
     this.m_impCannonActionDef = null; // +0x568 (this + 1384) active ZombossImpCannonActionDefinition handle (0xbd5cf8 / 0xbd6d98)
-    this.m_impCannonDelayRemaining = 0.0;
     this.m_cannonFiredInVolley = false;
   }
 
@@ -140,30 +139,6 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
     return 1;
   }
 
-  cppStartImpCannonAction(actionDef, board = null) {
-    // ZombossImpCannonActionHandler::vfunc_16 (0xbd5cf8):
-    // Binds m_impCannonActionDef at this + 1384 (+0x568), loads ImpLaunchDelay (1.0s in ZOMBIEACTIONS.json
-    // ZombossPirateImpCannon1 / ZombossCircusImpCannon1), and plays rig slot 88 "rocket_launch_start" (0x6739c4).
-    const { board: b } = this.cppResolvePirateContext(board);
-    this.m_impCannonActionDef = actionDef || null;
-    const readField = (key, fallback) => {
-      if (actionDef && typeof actionDef.getField === "function") {
-        const val = actionDef.getField(key);
-        if (val !== undefined && val !== null) return val;
-      }
-      if (actionDef && actionDef[key] !== undefined && actionDef[key] !== null) return actionDef[key];
-      return fallback;
-    };
-    this.m_impCannonDelayRemaining = Math.max(0.0, Number(readField("ImpLaunchDelay", 1.0)) || 1.0);
-    this.m_cannonFiredInVolley = false;
-    this.m_zombossState = 17;
-    this.m_cppState = 17;
-    this.m_pirateActionKind = "imp_cannon";
-    this.m_pirateActionPhase = "rocket_launch_start";
-    this.cppSetAuthoritativeClip(b, "rocket_launch_start", "once");
-    return 1;
-  }
-
   cppLaunchImpCannonVolley(board = null) {
     // Exact port of ZombieZombossMech_Pirate::sub_bd6d98 (0xbd6d98..0xbd7238, 296 instructions):
     // Resolves ZombossImpCannonActionDefinition weak handle at this + 1384 (+0x568):
@@ -181,6 +156,9 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
     const { board: b } = this.cppResolvePirateContext(board);
     const def = this.m_impCannonActionDef;
     if (!b || !def || typeof b.spawnZombie !== "function") return 0;
+    // The clip's one cannon_fire can reach this through the rig event and through the running action
+    if (this.m_cannonFiredInVolley) return 0;
+    this.m_cannonFiredInVolley = true;
 
     const readField = (key, fallback) => {
       if (typeof def.getField === "function") {
@@ -318,28 +296,11 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
   onPopAnimEvent(eventName, board = null) {
     // 0xbd6cf4..0xbd6d98 (41 instructions):
     // Compares PopAnim frame event string against "cannon_fire" (length 11); when matched, tail-calls sub_bd6d98 (0xbd6d98).
-    // Otherwise delegates to ZombieZombossMech::vfunc_170 (0xb5e59c), which handles "stomp_low" (length 9) and
-    // "stomp_high" (length 10) via sub_b5e4c0 (0xb5e4c0 -> sub_12796dc), else ZombieWithActions::vfunc_170 (0x107ad3c).
+    // Otherwise ZombieZombossMech::vfunc_170 (0xb5e59c): the stomp events, smashed by the running action
+    // (smashZombossStompCell in NativeZombossActionBase.mjs).
     const ev = String(eventName || "");
     if (ev.length === 11 && ev === "cannon_fire") {
       return this.cppLaunchImpCannonVolley(board);
-    }
-    if ((ev.length === 9 && ev === "stomp_low") || (ev.length === 10 && ev === "stomp_high")) {
-      const { board: b } = this.cppResolvePirateContext(board);
-      if (b && Array.isArray(b.plants)) {
-        const lawnX = Number(b.LAWN_X ?? 457.0);
-        const cellW = Number(b.CELL_W ?? 98.304);
-        const curCol = cellW > 0 ? Math.floor((Number(this.x || 0) - lawnX) / cellW) : 6;
-        const stompCol = curCol - 1;
-        const stompRow = Math.trunc(Number(this.row ?? 2)) - (ev === "stomp_high" ? 1 : 0);
-        for (let i = b.plants.length - 1; i >= 0; i--) {
-          const p = b.plants[i];
-          if (!p || p.col !== stompCol || p.row !== stompRow || p.indestructible || p.isIndestructible) continue;
-          if (typeof b._squishPlant === "function") b._squishPlant(p, this, 5000);
-          else b.plants.splice(i, 1);
-        }
-      }
-      return 1;
     }
     return 0;
   }
@@ -362,6 +323,16 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
     }
 
     const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : null;
+    // A running action owns the rig; the idle clip starts over once it is done
+    if (this._b06ActiveHandler && this.m_zombossState === 21) {
+      if (rig) rig.m_authoritative = Boolean(this._snowiePamPlayback);
+      this.m_pirateActionOwnsRig = true;
+      return false;
+    }
+    if (this.m_pirateActionOwnsRig) {
+      this.m_pirateActionOwnsRig = false;
+      if (this.m_zombossState === 21) this.cppSetAuthoritativeClip(b, "idle", "loop");
+    }
     const pam = typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
     const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
     const clipName = this.m_pirateActiveClip || "intro";
@@ -394,31 +365,6 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
       rig.m_animDone = clipDone;
     }
 
-    // Dispatch PopAnim frame events (such as f10 cannon_fire() on rocket_launch_fire, or stomp_low/stomp_high on stomp)
-    // through ZombieZombossMech_Pirate::vfunc_170 @ 0xbd6cf4 (onPopAnimEvent)
-    const clipObj = pam && pam.clips ? (pam.clips[clipName] || null) : null;
-    if (clipObj && Array.isArray(clipObj.events) && clipObj.events.length > 0) {
-      const wrapped = clipMode === "loop" && nextT < prevT;
-      for (let i = 0; i < clipObj.events.length; i++) {
-        const ev = clipObj.events[i];
-        if (!Array.isArray(ev)) continue;
-        const cmd = String(ev[2] || "");
-        if (!cmd || cmd.toLowerCase() === "playsample") continue;
-        const et = Number(ev[1] || 0);
-        const due = wrapped ? (et > prevT || et <= nextT) : (et > prevT && et <= nextT);
-        if (!due) continue;
-        if (cmd === "cannon_fire") {
-          if (this.m_cannonFiredInVolley) continue;
-          this.m_cannonFiredInVolley = true;
-        }
-        this.onPopAnimEvent(cmd, b);
-      }
-    } else if (clipName === "rocket_launch_fire" && !this.m_cannonFiredInVolley && prevT < (10 / 30) && nextT >= (10 / 30)) {
-      // Fallback for f10 (10 / 30s) cannon_fire() in POPANIM_ZOMBIE_ZOMBIE_PIRATE_ZOMBOSS / POPANIM_ZOMBIE_ZOMBIE_CIRCUS_ZOMBOSS
-      this.m_cannonFiredInVolley = true;
-      this.onPopAnimEvent("cannon_fire", b);
-    }
-
     const zState = Number(this.m_zombossState ?? 20);
     if (zState === 20) {
       // State 20 ZombossIntro (0xadf320): "intro" -> State 21 ZombossIdle (0xb5d2e4, "idle")
@@ -428,28 +374,7 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
         this.cppSetAuthoritativeClip(b, "idle", "loop");
       }
     } else if (zState === 17) {
-      if (this.m_pirateActionKind === "imp_cannon") {
-        // ZombossImpCannonActionHandler (0xbd5cf8 / 0xbd5fc4 / 0xbd6348):
-        // "rocket_launch_start" (11f @ 0x6739c4) -> "rocket_launch_loop" (ImpLaunchDelay @ 0x6739d0) -> "rocket_launch_fire" (0x6739dc) -> State 21 "idle"
-        if (this.m_pirateActionPhase === "rocket_launch_start") {
-          if (clipDone) {
-            this.m_pirateActionPhase = "rocket_launch_loop";
-            this.cppSetAuthoritativeClip(b, "rocket_launch_loop", "loop");
-          }
-        } else if (this.m_pirateActionPhase === "rocket_launch_loop") {
-          this.m_impCannonDelayRemaining = Number(this.m_impCannonDelayRemaining || 0) - stepDt;
-          if (this.m_impCannonDelayRemaining <= 0) {
-            this.m_pirateActionPhase = "rocket_launch_fire";
-            this.cppSetAuthoritativeClip(b, "rocket_launch_fire", "once");
-          }
-        } else if (this.m_pirateActionPhase === "rocket_launch_fire" && clipDone) {
-          this.m_pirateActionKind = "";
-          this.m_pirateActionPhase = "";
-          this.m_zombossState = 21;
-          this.m_cppState = 21;
-          this.cppSetAuthoritativeClip(b, "idle", "loop");
-        }
-      } else if (this.m_pirateActionKind === "retreat_jump") {
+      if (this.m_pirateActionKind === "retreat_jump") {
         // ZombossJumpActionHandler (0x6fd990 / 0x6fe2b4): "jump_start" -> "jump_mid" (JumpHangTime = 0.8s) -> "jump_land"
         const motion=this.m_nativeJump;
         const p=motion?updateNativeZombossJump(b,this,motion,stepDt):{landStarted:false,done:false};
@@ -566,23 +491,11 @@ if (typeof queueMicrotask === "function") {
     if (typeof bp._h3_stepZombieActions === "function") {
       const origActions = bp._h3_stepZombieActions;
       bp._h3_stepZombieActions = function (z, dt, spdFactor, ...rest) {
-        if (isPirateMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21) {
+        if (isPirateMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21 && !z._b06ActiveHandler) {
+          z._zombossIdleLeft = null; // drawn again when idle starts (0xb5d2e4)
           return false;
         }
         return origActions.call(this, z, dt, spdFactor, ...rest);
-      };
-    }
-    if (typeof bp._r4_executeSingleActionState === "function") {
-      const origExec = bp._r4_executeSingleActionState;
-      bp._r4_executeSingleActionState = function (z, actState, ...rest) {
-        if (isPirateMech(z) && actState && actState.def && actState.def.objclass === "ZombossImpCannonActionDefinition") {
-          if (typeof z.cppStartImpCannonAction === "function") {
-            z.cppStartImpCannonAction(actState.def, this); // 0xbd5cf8
-          }
-          actState.cooldown = 10.0;
-          return true;
-        }
-        return origExec.call(this, z, actState, ...rest);
       };
     }
     if (typeof bp._h4_stepZombies === "function") {

@@ -122,6 +122,12 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
     return idleClip;
   }
 
+  // This class runs its own states in updateObject on both engines. The base machine beside it restarted the idle clip
+  // before the intro could end, and the boss never left the intro
+  cppStep() {
+    return false;
+  }
+
   // ZombieZombossMech_Eighties::vfunc_7 @ 0xb39f34
   initObject(board) {
     // 0xb39f34..0xb39fd0: sub_96c4d8(*(0x2513070), 0xc35730, Delegate1<Zombie*>(0xb39fd0))
@@ -595,6 +601,7 @@ if (typeof queueMicrotask === "function") {
       const origActions = bp._h3_stepZombieActions;
       bp._h3_stepZombieActions = function (z, ...rest) {
         if (isEightiesMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21 && !z._b06ActiveHandler) {
+          z._zombossIdleLeft = null; // drawn again when idle starts (0xb5d2e4)
           return false;
         }
         return origActions.call(this, z, ...rest);

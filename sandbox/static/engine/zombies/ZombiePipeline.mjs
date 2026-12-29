@@ -2056,60 +2056,6 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
-    // Multi-row Zomboss charge attack (interruptible by PlantFood plants / Spikerock)
-    if (z.isZombossMech && z.zombossChargeState) {
-      const cs = z.zombossChargeState;
-      if (cs.phase === "rush") {
-        z.x -= cs.speedPx * dt * spdFactor;
-        const rTop = cs.rowTop ?? z.row;
-        const rBot = cs.rowBot ?? clamp(rTop + Math.max(1, z.zombossRowSpan || 2) - 1, rTop, ROWS - 1);
-        let stoppedCharge = false;
-        for (let pi = sim.plants.length - 1; pi >= 0; pi--) {
-          const cp = sim.plants[pi];
-          if (!cp || cp.row < rTop || cp.row > rBot || cp.isPad || cp.instantFuse > 0) continue;
-          const cpX = cp.worldX ?? (LAWN_X + (cp.col + 0.5) * CELL_W);
-          if (Math.abs(z.x - cpX) < 42) {
-            if ((cp.pfTimer || 0) > 0) {
-              z.zombossChargeState = null;
-              z.x = cs.homeX || z.zombossHomeX || z.x;
-              z.stunTimer = Math.max(z.stunTimer || 0, z.zombossStunTime || 4.5);
-              stoppedCharge = true;
-              break;
-            }
-            const cpm = getPlantMeta(sim, cp);
-            const cpFw = (cpm && cpm.frameworkChain) || cp.frameworkChain || [];
-            const wasSpikerock = hasExact(cpFw, "PlantSpikerock") && (cp.remainingSmashes || 3) > 0;
-            squishPlant(sim, cp, z, 5000);
-            if (wasSpikerock) {
-              cs.phase = "return";
-              z.stunTimer = Math.max(z.stunTimer || 0, 1.5);
-              stoppedCharge = true;
-              break;
-            }
-          }
-        }
-        if (!stoppedCharge) {
-          for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
-            const oz = sim.zombies[zi];
-            if (oz && oz !== z && oz.row >= rTop && oz.row <= rBot && oz.hp > 0 && Math.abs(oz.x - z.x) < 44) {
-              sim._damageZombie(oz, 5000, true, [], false, { damageFlags: ["crushing"] });
-            }
-          }
-          if (z.x <= cs.minX) {
-            cs.phase = "return";
-          }
-        }
-      } else {
-        const homeX = cs.homeX || z.zombossHomeX || (LAWN_X + 7.5 * CELL_W);
-        z.x = Math.min(homeX, z.x + cs.speedPx * 1.15 * dt);
-        if (z.x >= homeX - 2) {
-          z.x = homeX;
-          z.zombossChargeState = null;
-        }
-      }
-      continue;
-    }
-
     // Active Imp Porter "land" tent-pitching sequence on Gold Tile (66f = 2.20s, tent_intro @ f26 = 0.8667s)
     if (z.impPorterPitchState) {
       if (z.hypnotized || z.shrunk || z.launchArc) {

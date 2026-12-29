@@ -1296,7 +1296,6 @@ export function stepPlants(sim, dt, caches) {
             const empDxBu = ((z.x - empCx) / CELL_W) * 64.0;
             const empDyBu = (Number(z.row) - p.row) * 76.0;
             if (empDxBu * empDxBu + empDyBu * empDyBu <= empRadBu * empRadBu) {
-              if (z.zombossChargeState) z.zombossChargeState = null;
               // ZombieMech::vfunc_69 (0xb47784) -> ZombieMech::vfunc_204 (0xb4d85c): attach POPANIM_EFFECTS_EMPEACH_DAMAGE & play SoundOnDeactivate
               const isZombieMechFb = Array.isArray(z.classChain) && z.classChain.includes("ZombieMech");
               if (isZombieMechFb && !(z.isProtector && typeof z.onHitByEmp === "function")) {
@@ -1329,18 +1328,6 @@ export function stepPlants(sim, dt, caches) {
                 z.onHitByEmp(empDur, 0, sim);
               }
               sim._applyZombieCondition(z, "empea", empDur);
-            }
-          }
-        } else {
-          for (const z of sim.zombies) {
-            if (z && z.isZombossMech && z.zombossChargeState) {
-              const zTop = z.zombossChargeState.rowTop ?? z.row;
-              const zBot = z.zombossChargeState.rowBot ?? z.row;
-              if (p.row >= zTop - 1 && p.row <= zBot + 1) {
-                z.zombossChargeState = null;
-                z.x = z.zombossHomeX || z.x;
-                z.stunTimer = Math.max(z.stunTimer || 0, z.zombossStunTime || 4.0);
-              }
             }
           }
         }

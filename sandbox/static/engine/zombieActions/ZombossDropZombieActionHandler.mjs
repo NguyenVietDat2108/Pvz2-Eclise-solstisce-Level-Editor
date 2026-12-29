@@ -65,6 +65,38 @@ function nativeDropQueue(b,z,def) {
   return picks;
 }
 
+// The boss counts its summoning waves (+0x528) and the wave that owes plant food (+0x52c, -1 = not drawn yet) across all
+// of its spawning actions: DropZombie 0xbb40f0, Spawn 0x7002f4, Summon 0x7032dc.
+const pfWaveInterval=(b,def)=>{
+  const r=field(def,"SpawnWavesBetweenPlantFood")??{};
+  return nativeIntRange(b,Math.floor(Number(r.Min??0)),Math.floor(Number(r.Max??0)));
+};
+export function beginNativeBossWave(b,z,def){
+  const queue=nativeDropQueue(b,z,def);
+  z._nativeLostCityDropWave??=0;z._nativeLostCityNextPfWave??=-1;
+  if(z._nativeLostCityNextPfWave===-1)z._nativeLostCityNextPfWave=pfWaveInterval(b,def)-1;
+  if(!queue.some(t=>t.canPf))z._nativeLostCityNextPfWave++;
+  return queue;
+}
+// bb5200..bb53b0: when this is the scheduled PF wave, select at most one eligible type; if an eligible remainder exists,
+// roll uniform 0..n-1 and award the current zombie only on 0. The last zombie takes the boss's carried loot.
+export function awardNativeBossWaveChild(b,z,def,queue,entry,child){
+  if(z._nativeLostCityNextPfWave===z._nativeLostCityDropWave && entry.canPf){
+    const n=queue.length+1;
+    if(!queue.some(t=>t.canPf)||nativeIntRange(b,0,n-1)===0){
+      b._applyZombieCondition?.(child,27,3.4028235e38);
+      child.hasPf=true;
+      z._nativeLostCityNextPfWave+=pfWaveInterval(b,def);
+    }
+  }
+  if(!queue.length)transferNativeZombossLoot(z,child);
+}
+// v18 @0xbb5804: an unfulfilled PF wave schedules the next interval, then the wave count advances once.
+export function endNativeBossWave(b,z,def){
+  if(z._nativeLostCityNextPfWave===z._nativeLostCityDropWave)z._nativeLostCityNextPfWave+=pfWaveInterval(b,def);
+  z._nativeLostCityDropWave++;
+}
+
 // 0xbb56b0: modulo draw even for one row; avoid previous *raw* row before
 // clamping to 0..4. The native saved previous cell is the clamped result.
 export function nativeDropZombieCell(board,z,def,lastRow=-1){
@@ -99,18 +131,10 @@ export class ZombossDropZombieActionHandler extends ZombieActionHandler {
     const dx=f(this.to.x-this.from.x),dy=f(this.to.y-this.from.y);
     this.moveDuration=f(f(Math.sqrt(f(f(dx*dx)+f(dy*dy))))/speed);
     this.curve=field(def,"MovementCurveType");this.m_phase=1;this.elapsed=0;this.clock=0;this.nextDropAt=0;this.lastRow=-1;
-    this.m_done=false;this.queue=nativeDropQueue(b,z,def);
-    z._nativeLostCityDropWave??=0;z._nativeLostCityNextPfWave??=-1;
-    if(z._nativeLostCityNextPfWave===-1)z._nativeLostCityNextPfWave=this.pfInterval()-1;
-    if(!this.queue.some(t=>t.canPf))z._nativeLostCityNextPfWave++;
+    this.m_done=false;this.queue=beginNativeBossWave(b,z,def);
     z.m_zombossState=z.m_cppState=17;z.m_lostCityJumpPhase="";
     z.cppSetAuthoritativeClip?.(b,"idle","loop");
     return true;
-  }
-
-  pfInterval(){
-    const r=field(this.m_definition,"SpawnWavesBetweenPlantFood")??{};
-    return nativeIntRange(this.board,Math.floor(Number(r.Min??0)),Math.floor(Number(r.Max??0)));
   }
 
   startClip(name,frames){
@@ -140,18 +164,7 @@ export class ZombossDropZombieActionHandler extends ZombieActionHandler {
     child.boardY=y;child.visualRow=cell.row;
     child.boardZ=child.zHeightBoard=child.f32_20=f(pt.z+height);
     child._nativeLostCityFall={baseZ:pt.z,height,duration:f(height/dz),elapsed:0};
-    // bb5200..bb53b0: when this is the scheduled PF wave, select at most one
-    // eligible type; if eligible remainder exists, roll uniform 0..n-1 and
-    // award current only when eligible and roll==0. Otherwise last eligible.
-    if(z._nativeLostCityNextPfWave===z._nativeLostCityDropWave && entry.canPf){
-      const n=this.queue.length+1;
-      if(!this.queue.some(t=>t.canPf)||nativeIntRange(b,0,n-1)===0){
-        b._applyZombieCondition?.(child,27,3.4028235e38);
-        child.hasPf=true;
-        z._nativeLostCityNextPfWave+=this.pfInterval();
-      }
-    }
-    if(!this.queue.length)transferNativeZombossLoot(z,child);
+    awardNativeBossWaveChild(b,z,this.m_definition,this.queue,entry,child);
     return child;
   }
 
@@ -183,12 +196,9 @@ export class ZombossDropZombieActionHandler extends ZombieActionHandler {
     }else if(this.m_phase===4)this.cppFinish();
   }
 
-  // v18 @0xbb5804: unfulfilled PF wave schedules the next interval,
-  // then advances the owner's wave count once.
   endAction(){
     const z=this.cppZombie();if(!z||this.ended)return;this.ended=true;
-    if(z._nativeLostCityNextPfWave===z._nativeLostCityDropWave)z._nativeLostCityNextPfWave+=this.pfInterval();
-    z._nativeLostCityDropWave++;
+    endNativeBossWave(this.board,z,this.m_definition);
     if(z.m_zombossState===17){z.m_zombossState=z.m_cppState=21;z.cppSetAuthoritativeClip?.(this.board,"idle","loop");}
   }
 }

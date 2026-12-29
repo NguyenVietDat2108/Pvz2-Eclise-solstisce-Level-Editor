@@ -1,3 +1,4 @@
+import { startNativeZombossStageChange } from "../zombieActions/ZombossJumpMotion.mjs";
 import { recordNativeVisualCondition } from "./NativeZombieVisualScale.mjs";
 import { NATIVE_GUM_FOREVER } from "./NativeGum.mjs";
 import { startNativeCritterStream } from "./NativeCritterStreams.mjs";
@@ -599,8 +600,8 @@ export function installZombieRuntime() {
           const origCond = bp._applyZombieCondition;
           bp._applyZombieCondition = function (z, cond, dur, ...rest) {
             if (isFutureMech(z) && String(cond || "").toLowerCase() === "empea") {
-              const allowed = typeof z.onHitByEmp === "function" ? z.onHitByEmp(this) : true;
-              if (!allowed) return;
+              z.onHitByEmp?.(this); // 0xb5304c: the boss's own StunTime, no separate timer
+              return;
             }
             return origCond.call(this, z, cond, dur, ...rest);
           };
@@ -2317,7 +2318,6 @@ export function installZombieRuntime() {
         zombossColSpan: Math.max(2, Number((getProp("GridExtents") && getProp("GridExtents").mX) || 2)),
         zombossRowSpan: isZombossMech ? Math.max(2, Number((getProp("GridExtents") && getProp("GridExtents").mY) || 2)) : 1,
         zombossStageJamOrder: Array.isArray(getProp("StageJamOrder")) ? getProp("StageJamOrder") : null,
-        zombossChargeState: null,
         customDamageSteps: Array.isArray(getProp("CustomDamageSteps")) ? getProp("CustomDamageSteps") : null,
         heroBehavior,
         heroBehaviorPropsRef,
@@ -4674,7 +4674,8 @@ export function installZombieRuntime() {
         this._triggerHelpdeskLaptopThrowOrNewspaperRage(z, true);
       }
       let dmg = rounded * Number(z.damageScale ?? 1) * this._r4_getConditionDamageScale(z);
-      if (z.isZombossMech && (z.stunTimer || 0) > 0 && (z.zombossStunDamageScale || 1) > 1) dmg *= z.zombossStunDamageScale;
+      // 0xb5dee4 (state 22) scales the damage taken; a boss on the base machine (_cppHpHooked) scales it in applyDamage
+      if (z._nativeStunDamageScale > 1 && !z._cppHpHooked) dmg *= z._nativeStunDamageScale;
       if (fireHit) dmg *= Number(z.fireDamageMult ?? 1);
       dmg = Math.max(0, dmg);
       // 0xc4449c..0xc444f8 restores the complete hit for body damage
@@ -4989,12 +4990,11 @@ export function installZombieRuntime() {
 
       if (z.isZombossMech && z.hp <= 0 && Array.isArray(z.zombossStages) && z.zombossStageIdx + 1 < z.zombossStages.length) {
         const nextStage = z.zombossStageIdx + 1;
-        z.zombossChargeState = null;
-        if (z.zombossHomeX) z.x = z.zombossHomeX;
+        this._h3_cancelCurrentZombieAction(z);
         this._h3_initZombossStage(z, nextStage);
         if (!Array.isArray(this.bossDebris)) this.bossDebris = [];
         this.bossDebris.push({ z, posted: 0, elapsed: 0 }); // BoardStep posts the stage change debris
-        z.stunTimer = Math.max(z.stunTimer || 0, 1.5);
+        startNativeZombossStageChange(this, z);
         z.hitFlashTimer = 0.25;
         return;
       }

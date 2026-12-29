@@ -6685,6 +6685,15 @@ export function installPopAnimRig() {
       z._rigPlayOneShot = !isLoopAuth;
       return { clip: authClip, t: tAuth, forceLoop: isLoopAuth, forceOneShot: !isLoopAuth };
     }
+    // 1b. The clip a running boss action holds (ZombossWalkActionHandler, NativeZombossFireRunner), on that action's clock
+    if (z && z.isZombossMech && z.forcedClip && zpam && hasClip(zpam, z.forcedClip)) {
+      const loop = Boolean(z.forcedClipLoop), dur = getClipDuration(zpam, z.forcedClip, 0, { oneShot: !loop });
+      const at = Math.max(0, Number(z.forcedClipT) || 0);
+      z._rigNativeWorkArea = false;
+      z._rigPlayLoop = loop;
+      z._rigPlayOneShot = !loop;
+      return { clip: _findActualClipKey(zpam, z.forcedClip) || z.forcedClip, t: loop ? (dur > 0 ? at % dur : 0) : Math.min(at, dur), forceLoop: loop, forceOneShot: !loop };
+    }
     const raw=_selectZombieClipAndTimeInner(sim,z,zpam);
     const res = observeSnowiePrefix(z,zpam,nativeZombieRestVariantPose(z,zpam,raw?.clip)||raw);
     if (z && res) {

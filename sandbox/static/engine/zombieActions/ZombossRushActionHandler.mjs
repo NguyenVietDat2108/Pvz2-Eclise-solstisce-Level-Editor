@@ -5,47 +5,27 @@
  * Binary VTable: 0x2390f38 (19 virtual slots)
  * Bound Solstice Entities: (base / dynamic class)
  */
-import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
+import { ZombossClipActionHandler, curvePosition, zombossFootprint, zombossRigClip, zombossRowsHavePlant } from "./NativeZombossActionBase.mjs";
+import { nativeZombossFootprintPlants, nativeZombossLandingStunGate, squashNativeZombossFootprint } from "./ZombossJumpMotion.mjs";
+import { evalEasingCurve, EASING_CURVE } from "../core/EasingCurves.mjs";
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { ZombossRushActionDefinition } from "./ZombossRushActionDefinition.mjs";
 
-function readRushField(def, name, fallback = undefined) {
-  if (!def) return fallback;
-  if (typeof def.getField === "function") {
-    const val = def.getField(name);
-    if (val !== undefined) return val;
-  }
-  if (def.fields && Object.prototype.hasOwnProperty.call(def.fields, name)) {
-    return def.fields[name];
-  }
-  return fallback;
+const chainHas = (p, name) => (p.frameworkChain ?? p.m_framework?.constructor?.binaryMetadata?.rttiChain ?? []).includes(name);
+const PF_ARMOR_CLASSES = ["PlantWallnut", "PlantTallnut", "PlantPrimalWallnut", "PlantExplodeONut", "PlantExplodeOVine", "PlantPumpkin", "PlantMurkadamia"];
+const NEVER_STOPS = ["PlantIceburg", "PlantStallia", "PlantLavaGuava", "PlantShrinkingViolet"];
+
+// PlantFramework slot 83 (0x7c8e58 -> 0x1271eac): a protected plant holds the boss; nuts and the like while their plant food
+// armor lasts, Pea-nut while its shield does, and Iceberg Lettuce, Stallia, Lava Guava and Shrinking Violet never
+export function plantHoldsZombossRush(p) {
+  if (NEVER_STOPS.some((name) => chainHas(p, name))) return false;
+  if (p.invulnerable || p.m_framework?.isPlantUntargetableLow?.()) return true;
+  if (PF_ARMOR_CLASSES.some((name) => chainHas(p, name))) return Number(p.pfArmorHp || 0) > 0;
+  return chainHas(p, "PlantPeanut") && Number(p.m_framework?.m_shieldHealth || 0) > 0;
 }
 
-function initRushTimingState(handler, def, actionState) {
-  const leadupTime = Math.max(0, Number(readRushField(def, "RushLeadupTime", 1.5)));
-  const rushTime = Math.max(0.1, Number(readRushField(def, "RushTime", 1.6)));
-  const interruptDmg = Math.max(0, Number(readRushField(def, "RushDamageToInterrupt", 100.0)));
-  const leadupBackup = Number(readRushField(def, "RushLeadupBackup", 60));
-  const overshoot = Number(readRushField(def, "RushOvershoot", 80.0));
-  const rushSound = String(readRushField(def, "RushSound", ""));
-  handler.m_rushPhase = "leadup";
-  handler.m_leadupTime = leadupTime;
-  handler.m_rushTime = rushTime;
-  handler.m_elapsed = 0;
-  handler.m_damageTaken = 0;
-  handler.m_interruptDamage = interruptDmg;
-  handler.m_leadupBackup = leadupBackup;
-  handler.m_overshoot = overshoot;
-  handler.m_rushSound = rushSound;
-  handler.m_done = false;
-  if (actionState) {
-    actionState.rushPhase = "leadup";
-    actionState.rushSound = rushSound;
-    actionState.rushDuration = leadupTime + rushTime;
-  }
-}
-
-export class ZombossRushActionHandler extends ZombieActionHandler {
+export class ZombossRushActionHandler extends ZombossClipActionHandler {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x2390f38",
@@ -60,49 +40,67 @@ export class ZombossRushActionHandler extends ZombieActionHandler {
     referencedClipsAndEvents: ["lOp", "onRushStompAnimDone"],
   });
 
-  constructor(actionSpec) {
-    super(actionSpec, "ZombossRushActionHandler");
+  constructor(actionSpec, className = "ZombossRushActionHandler") {
+    super(actionSpec, className);
   }
 
-  // ZombossRushActionHandler::vfunc_16 @ 0x705634
-  startAction(board = null, zombie = null, actionState = null) {
-    this.m_zombie = zombie || this.m_zombie || null;
-    initRushTimingState(this, this.m_definition, actionState);
-    if (this.m_rushSound && board && typeof board._playSfx === "function") {
-      board._playSfx(this.m_rushSound, 0);
-    }
+  // Definition start gate 0x704c58: a plant in the boss's rows. vfunc_16 @ 0x705634: rig slot 82 ("stomp") once
+  startAction(board, zombie, actionState) {
+    if (!this.attach(board, zombie, actionState)) return false;
+    const { top, bottom } = zombossFootprint(this.board, this.m_zombie), rows = [];
+    for (let r = top; r <= bottom; r++) rows.push(r);
+    if (!zombossRowsHavePlant(this.board, rows)) return false;
+    this.m_zombie.m_plantfoodDamageAccum = 0;
+    this.play(zombossRigClip(this.m_zombie, "getZombossStompClipName", "stomp"), false, () => this.startRush());
     return true;
   }
 
-  // ZombossRushActionHandler::vfunc_17 @ 0x705ba8
-  updateAction(board = null, zombie = null, dt = 0, actionState = null) {
-    this.m_elapsed = (this.m_elapsed || 0) + Math.max(0, Number(dt) || 0);
-    const total = (this.m_leadupTime ?? 1.5) + (this.m_rushTime ?? 1.6);
-    if (this.m_interruptDamage > 0 && (this.m_damageTaken || 0) >= this.m_interruptDamage) {
-      this.m_rushPhase = "interrupted";
-      this.m_done = true;
-      return false;
-    }
-    if (this.m_elapsed < (this.m_leadupTime ?? 1.5)) {
-      this.m_rushPhase = "leadup";
-    } else if (this.m_elapsed < total) {
-      this.m_rushPhase = "rushing";
+  // 0x7057d0: "walk_forward" loops while the boss backs up RushLeadupBackup and then runs to RushOvershoot past column 0
+  startRush() {
+    const z = this.m_zombie;
+    this.elapsed = 0;
+    this.fromX = zombieGroundPoint(this.board, z).x;
+    this.rushing = true;
+    this.play(zombossRigClip(z, "getZombossChargeRunClipName", "walk_forward"), true);
+    const sound = String(this.m_definition?.getField?.("RushSound") || "");
+    if (sound) this.board._playSfx?.(sound);
+    this.applyCurves();
+  }
+
+  applyCurves() {
+    const z = this.m_zombie, lead = this.num("RushLeadupTime"), rush = this.num("RushTime");
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const backX = this.fromX + this.num("RushLeadupBackup");
+    let x, rate;
+    if (this.elapsed < lead) {
+      const u = evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH, curvePosition(this.elapsed, lead));
+      x = lerp(this.fromX, backX, u);
+      rate = lerp(this.num("RushLeadupStartRate", 1), this.num("RushLeadupEndRate", 1), u);
     } else {
-      this.m_rushPhase = "done";
-      this.m_done = true;
-      if (actionState) actionState.rushPhase = "done";
-      return false;
+      const u = evalEasingCurve(EASING_CURVE.EASE_IN, curvePosition(this.elapsed - lead, rush));
+      x = lerp(backX, 232 - this.num("RushOvershoot"), u);
+      rate = lerp(this.num("RushStartRate", 1), this.num("RushEndRate", 1), u);
     }
-    if (actionState) actionState.rushPhase = this.m_rushPhase;
-    return true;
+    z.boardX = x;
+    z.x = this.board._boardToScreenX(x);
+    this.setRate(rate);
   }
 
-  // ZombossRushActionHandler::vfunc_18 @ 0x705e5c
-  endAction(board = null, zombie = null, actionState = null) {
-    this.m_done = true;
-    this.m_rushPhase = "done";
-    if (actionState) actionState.rushFinished = true;
-    return true;
+  // vfunc_17 @ 0x705ba8 / 0x705e5c
+  step(dt) {
+    if (!this.rushing) return;
+    const b = this.board, z = this.m_zombie;
+    this.elapsed += dt;
+    this.applyCurves();
+    if (this.interruptedBy("RushDamageToInterrupt")) return;
+    if (nativeZombossLandingStunGate(b, z) || nativeZombossFootprintPlants(b, z).some(plantHoldsZombossRush)) {
+      this.stunOwner();
+      return;
+    }
+    squashNativeZombossFootprint(b, z);
+    if (this.elapsed < this.num("RushLeadupTime") + this.num("RushTime")) return;
+    this.rushing = false;
+    this.retreat();
   }
 }
 

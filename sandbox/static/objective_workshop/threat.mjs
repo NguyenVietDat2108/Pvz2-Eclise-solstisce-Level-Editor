@@ -214,7 +214,7 @@ function readChallenges(model, mods) {
     else if (/LevelTimer/.test(c)) add("timer", od.TimeLimit);
     else if (/PlantFoodNonuse/.test(c)) add("noPlantfood");
     else if (/ProtectThePlant/.test(c)) add("protect", list(od.Plants).length);
-    else if (/DefeatZombiesOfType/.test(c)) add("defeat", od.ZombiesToDefeat);
+    else if (/DefeatZombiesOfType/.test(c)) add("defeat", od.NumZombiesToKill);
     else if (/DestroyGridItems/.test(c)) add("destroy", od.GridItemsToDestroy);
     else if (/MoldColony/.test(c)) add("mold");
   };

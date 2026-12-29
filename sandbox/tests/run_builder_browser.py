@@ -43,7 +43,12 @@ class Fixture(SimpleHTTPRequestHandler):
         elif self.path == "/fixture/state":
             self.reply(default_editor_state())
         elif self.path == "/api/levels/list":
-            self.reply({"workspace": ["Smoke.json"]})
+            self.reply({"workspace": ["Smoke.json"], "obb":[{"path":"future_fixture.json"}]})
+        elif self.path.startswith("/api/levels/load?"):
+            state=default_editor_state()
+            state["meta"]["stage"]="FutureStage"
+            state["challenges"]["saveMowersChallenge"]=True
+            self.reply({"state":state})
         elif self.path.startswith("/api/asset/"):
             self.send_response(204)
             self.end_headers()
@@ -76,4 +81,4 @@ if __name__ == "__main__":
         if run.returncode or '<output id="result">PASS</output>' not in run.stdout:
             where = run.stdout.find('<output id="result">')
             sys.exit((run.stdout[where:where+500] if where >= 0 else "") + "\n" + run.stderr[-1800:])
-        print("PASS: Build a level toolbar → authored Imp landing → goal review → compiled level")
+        print("PASS: Build a level toolbar → authored Imp landing → goal review → compiled level → Give me ideas without wave changes")

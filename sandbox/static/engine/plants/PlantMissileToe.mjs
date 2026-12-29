@@ -6,6 +6,9 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { nativeIntRange } from "../core/NativeRandom.mjs";
+import { boardToColumn,boardToRow,gridToBoardX,gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { Zombie } from "../zombies/Zombie.mjs";
 
 const MISSILETOE_STATE_ARMED = 1;
 const MISSILETOE_STATE_AIMING = 10;
@@ -236,9 +239,6 @@ export class PlantMissileToe extends PlantFramework {
     const cellH = Number(shared.CELL_H ?? 116.736);
     const cols = Number(shared.COLS ?? 9);
     const rows = Number(shared.ROWS ?? 5);
-    const clampFn = typeof shared.clamp === "function"
-      ? shared.clamp
-      : ((v, lo, hi) => Math.max(lo, Math.min(hi, v)));
 
     const wasReloadingPrePf = (p.reloadTimer || 0) > 0;
     const now = Number(board.time || 0);
@@ -254,17 +254,11 @@ export class PlantMissileToe extends PlantFramework {
     p.attackAnimTimer = 0;
 
     const props = cppResolveMissileToeProps(board, p, tierProps);
-    const rocketCount = Math.max(
-      1,
-      Math.round(
-        Number(
-          (prof && prof.floatStats && prof.floatStats.MissileToe_NumPlantFoodRockets) ??
-          (prof && prof.suffixStats && prof.suffixStats.NumPlantFoodRockets) ??
-          props.NumPlantfoodRockets ??
-          4
-        )
-      )
-    );
+    const rocketCount = Math.max(0,Math.trunc(Number(
+      (prof && prof.floatStats && prof.floatStats.MissileToe_NumPlantFoodRockets) ??
+      (prof && prof.suffixStats && prof.suffixStats.NumPlantFoodRockets) ??
+      props.NumPlantfoodRockets ?? 4)));
+
 
     // sub_f35e9c (0xf35e9c) case 11 (state 12): plays full 99-frame "plantfood" clip (3.30s)
     const pfClipDur = cppGetMissileToeClipDuration(board, p, "plantfood", 99.0 / 30.0);
@@ -275,61 +269,67 @@ export class PlantMissileToe extends PlantFramework {
     p.reloadElapsed = 0;
     cppEnterMissileToeState(this, MISSILETOE_STATE_PLANTFOOD, board);
 
-    // sub_86f340 (0x86f340) & sub_c56b90 (0xc56b90): query board targets, prioritize distinct cells via sub_5ccfd0 (0x5ccfd0)
-    const liveTargets = [
-      ...(Array.isArray(board.zombies)
-        ? board.zombies.filter((z) => z && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < rows)
-        : []),
-      ...(Array.isArray(board.gridItems)
-        ? board.gridItems
-          .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
-          .map((g) => ({ x: g.worldX ?? (lawnX + (g.col + 0.5) * cellW), row: g.row }))
-        : []),
-    ];
-    const usedCells = new Set();
-    const chosenCells = [];
-    for (let ti = 0; ti < liveTargets.length && chosenCells.length < rocketCount; ti++) {
-      const lt = liveTargets[ti];
-      const tc = clampFn(Math.floor((lt.x - lawnX) / cellW), 0, cols - 1);
-      const tr = clampFn(lt.row, 0, rows - 1);
-      const key = `${tc},${tr}`;
-      if (!usedCells.has(key)) {
-        usedCells.add(key);
-        chosenCells.push({ x: lawnX + (tc + 0.5) * cellW, row: tr });
+    // f3702c: board rectangle +0x440, actor kind mask 2 = zombies only.
+    // Native constructor a9a07c loads {200,160,576,380} from 1bcbeb0;
+    // 86f68c tests strict overlap with the actor's collision rectangle.
+    const liveTargets=(board.zombies||[]).filter(z=>{
+      if(!z)return false;
+      const team=Number(z.cppTeamFlags?.()??(z.hypnotized?1:2)),source=Number(p.m_teamFlags??p.teamFlags??1);
+      if(!((source&1&&team&2)||(source&2&&team&1)))return false;
+      const state=Number(z.cppState?.()??z.m_state??(z.bleedingOut?3:1));
+      if(state>=3&&state<15&&((0x83f>>>(state-3))&1))return false;
+      if((state|1)===11&&!(z.hp>0))return false;
+      if((z.isZombieInBleedOutState??Zombie.prototype.isZombieInBleedOutState).call(z))return false;
+      if(board._h2_isZombieAllowedForPlant&&!board._h2_isZombieAllowedForPlant(z,p))return false;
+      const r=board._getZombieCollisionRectBoard(z);
+      return board._rectsOverlapStrictBoard({mX:200,mY:160,mWidth:cols*64,mHeight:rows*76},r);
+    });
+    const pfFireStep=Math.fround(Number(props.PlantfoodFireTime??0.5));
+    const chosenCells=[],usedCells=new Set(),remaining=liveTargets.slice();
+    // Native f370dc..f37118 makes a physical vector copy. Its first
+    // pass erases by memmove, retaining the tail storage; the second
+    // pass indexes that same buffer (f37408) using the original
+    // vector's remaining count (f373c4), then erases original entries.
+    const copy=liveTargets.slice();let copySize=copy.length;
+    const predict=(z,k)=>{
+      const at=z.getPointAhead(Math.fround(pfFireStep*(k+1)));
+      const c=boardToColumn(Math.fround(at.x)),r=boardToRow(Math.fround(at.y));
+      return c>=0&&c<cols&&r>=0&&r<rows?{c,r}:null;
+    };
+    while(chosenCells.length<rocketCount&&copySize>0){
+      const index=nativeIntRange(board,0,copySize-1),z=copy[index],dst=predict(z,chosenCells.length);
+      const key=dst&&`${dst.c},${dst.r}`;
+      if(dst&&!usedCells.has(key)){
+        chosenCells.push(dst);usedCells.add(key);
+        const remIdx=remaining.indexOf(z);if(remIdx>=0)remaining.splice(remIdx,1);
       }
+      for(let i=index;i<copySize-1;i++)copy[i]=copy[i+1];copySize--;
     }
-    for (let ti = 0; ti < liveTargets.length && chosenCells.length < rocketCount; ti++) {
-      const lt = liveTargets[ti];
-      const tc = clampFn(Math.floor((lt.x - lawnX) / cellW), 0, cols - 1);
-      const tr = clampFn(lt.row, 0, rows - 1);
-      chosenCells.push({ x: lawnX + (tc + 0.5) * cellW, row: tr });
+    while(chosenCells.length<rocketCount&&remaining.length>0){
+      const index=nativeIntRange(board,0,remaining.length-1);
+      chosenCells.push(predict(copy[index],chosenCells.length));
+      remaining.splice(index,1);
     }
-    const fallbackGridCells = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 1; c < cols; c++) {
-        const key = `${c},${r}`;
-        if (!usedCells.has(key)) fallbackGridCells.push({ c, r });
-      }
-    }
-    while (chosenCells.length < rocketCount && fallbackGridCells.length > 0) {
-      // Cited to PlantMissileToe::vfunc_41 (0xf36f8c) -> sub_5ccfd0 (0x5ccfd0) & PLANTPROPERTIES.json MissileToeDefault NumPlantfoodRockets
-      const pickIdx = Math.floor(Math.random() * fallbackGridCells.length);
-      const cell = fallbackGridCells.splice(pickIdx, 1)[0];
-      chosenCells.push({ x: lawnX + (cell.c + 0.5) * cellW, row: cell.r });
-    }
+    while(chosenCells.length<rocketCount)chosenCells.push(null);
 
-    // sub_f36b8c (0xf36b8c): queues rocket k in MissileToeLauncherSubSystem at m_curTime + PlantfoodFireTime * (k + 1)
-    const pfFireStep = Math.max(0.05, Number(props.PlantfoodFireTime ?? 0.5));
-    if (Array.isArray(board.pendingAmbushActions) && typeof board._launchArtilleryStrike === "function") {
-      for (let k = 0; k < rocketCount; k++) {
-        const dst = chosenCells[k] || { x: lawnX + (2.5 + (k % 5)) * cellW, row: k % rows };
-        const fireDelay = pfFireStep * (k + 1);
+    // f37538 queues the {-1,-1} sentinel, not a preselected tile.
+    // At actual dispatch f3bbb0..f3bc24 draws col and row independently,
+    // with full inclusive 0..boardDimensions-1 bounds (duplicates and
+    // column zero allowed). The native launch queue keeps weak plant
+    // and property-sheet references, so no extra alive-plant gate here.
+    if(Array.isArray(board.pendingAmbushActions)&&typeof board._launchArtilleryStrike==="function"){
+      for(let k=0;k<chosenCells.length;k++){
+        const selected=chosenCells[k];
         board.pendingAmbushActions.push({
-          rem: fireDelay,
-          fn: () => board._launchArtilleryStrike(p, dst.x, lawnY + (dst.row + (62.0 / 76.0)) * cellH, dst.row, true),
+          rem:Math.fround(pfFireStep*(k+1)),
+          fn:()=>{
+            const dst=selected??{c:nativeIntRange(board,0,cols-1),r:nativeIntRange(board,0,rows-1)};
+            board._launchArtilleryStrike(p,lawnX+(gridToBoardX(dst.c)-200)*cellW/64,lawnY+(gridToBoardY(dst.r)-160)*cellH/76,dst.r,true);
+          },
         });
       }
     }
+
     return rocketCount;
   }
 

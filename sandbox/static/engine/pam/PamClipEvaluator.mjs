@@ -8,6 +8,7 @@
  * Đầu ra evaluate(): mảng pose [imgIdx, m0..m5, alpha, chainIdx, c9, spriteIdx, c11, stepOmega] hoặc null.
  */
 import { ensureClipTimelineMeta, resolveClipLoose } from "./PamClipTimeline.mjs";
+import { nativeRootFrame } from "./NativeRootBlend.mjs";
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -924,7 +925,8 @@ export class PamClipEvaluator {
     const loopSpan = (!shouldHold && clip._loopClosesOnF0 && nFrames >= 4) ? (nFrames - 1) : nFrames;
     const fi = shouldHold ? (rawIdx > stopIdx ? stopIdx : rawIdx) : (rawIdx % loopSpan);
     const calls = this._h5_resolvePamClipFrameCalls(pam, clip, fi);
-    if (!calls || !calls.length) return null;
+    if (!calls) return null;
+    if (!calls.length && !(nativeFrameOnly && pam?.nativeRootBlend)) return null;
 
     const frac = nativeFrameOnly || (shouldHold && rawIdx >= stopIdx) ? 0.0 : Math.max(0, exactF - rawIdx);
     const nextStepIdx = fi + 1;
@@ -939,6 +941,8 @@ export class PamClipEvaluator {
     if (!this._pamInterpScratch) this._pamInterpScratch = new Float64Array(8);
     const scratch = this._pamInterpScratch;
     const poses = [];
+    const nativeRoots = nativeFrameOnly ? nativeRootFrame(pam, (Number(clip.start)||0)+fi) : null;
+    if (nativeRoots) poses.nativeRoots = nativeRoots;
 
     for (let i = 0; i < calls.length; i++) {
       const c = calls[i];
@@ -953,7 +957,7 @@ export class PamClipEvaluator {
       // between phases and at the drown frame, which was the flicker while the kelp grabs.
       const nc = matchedNext ? matchedNext[i] : null;
       let aBase = c[7];
-      if (aBase <= 0.001 && (!nc || nc[7] <= 0.001)) {
+      if (aBase <= 0.001 && (!nc || nc[7] <= 0.001) && !(nativeRoots && c[13]>=0)) {
         continue;
       }
       const im = pam.images[c[0]];
@@ -984,6 +988,7 @@ export class PamClipEvaluator {
         c[0], m0, m1, m2, m3, m4, m5, aBase, chainIdx, c[9], spriteIdx,
         c.length > 11 ? c[11] : null,
         stepOmega,
+        ...(nativeRoots ? [c[13]] : []),
       ]);
     }
     return poses;

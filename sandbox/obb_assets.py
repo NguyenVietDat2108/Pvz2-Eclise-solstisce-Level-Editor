@@ -125,7 +125,7 @@ CACHE_DIR = os.path.join(SANDBOX_DIR, "cache")
 CACHE_VERSION = "v47"
 PORTRAIT_CACHE_VERSION = "v47"
 PAM_FORMAT = "solstice-pam/2"
-PAM_COMPILER_REV = 4   # 4: preserves authored gameplay named-sprite origins and leaf bounds
+PAM_COMPILER_REV = 5   # 5: preserves root sprite poses and local descendant paths for native PlayBlend
 LIBS = ("libPVZ2.so", "libSnowie.so")
 # RESOURCES composite groups offer the resolution tiers "768" and "1536"; the sandbox view uses the 768 tier.
 ART_RESOLUTION_TIER = "768"
@@ -673,7 +673,7 @@ class _Flattener(object):
         # which object of the timeline this is: object number, the frame it was appended and its resource, per level
         ident = ((o[0], o[9], res),)
         if not is_sp:
-            out.append((res, m, col, additive, (), (), ident))
+            out.append((res, m, col, additive, (), (), ident, ((m, col),)))
             return
         if res >= len(self.sprites):
             self.unresolved.append({"kind": "spriteIndexOutOfRange", "sprite": res})
@@ -688,10 +688,10 @@ class _Flattener(object):
         if n > 1:
             self.stats["multiFrameInstances"] += 1
         lf = self.child_frame(o, frame, n, res, clip_start)
-        for (img, cm, cc, cadd, chain, names, child) in self.local(res, lf, stack):
+        for (img, cm, cc, cadd, chain, names, child, child_path) in self.local(res, lf, stack):
             out.append((img, _mat_mul(m, cm),
                         (col[0] * cc[0] / 255.0, col[1] * cc[1] / 255.0, col[2] * cc[2] / 255.0, col[3] * cc[3] / 255.0),
-                        additive or cadd, (res,) + chain, (o[4],) + names, ident + child))
+                        additive or cadd, (res,) + chain, (o[4],) + names, ident + child, ((m, col),) + child_path))
 
     def main_frame(self, main, f):
         clip_start = 0
@@ -705,6 +705,50 @@ class _Flattener(object):
             self.emit(o, f, out, (), clip_start)
         return out
 
+
+
+class _NativeRootBlendCompiler:
+    """Compact raw root-sprite poses + descendant paths (0x15454e4/0x1545b70).
+
+    PlayBlend matches root child *sprite definition names*, not leaf pictures.
+    Preserve each local transform/color, including zero-alpha and singular
+    roots: recovering child coordinates by inverting a flattened matrix would
+    lose those. Intern repeated pose/path tuples to keep the JSON bounded.
+    """
+    def __init__(self, pam, flat, image_matrices):
+        self.pam, self.flat = pam, flat
+        self.poses, self.pose_ix = [], {}
+        self.paths, self.path_ix = [], {}
+        self.root_frames = []
+        self.image_matrices = image_matrices
+
+    def pose(self, m, col):
+        key = tuple(m) + tuple(int(c) for c in col)
+        if key not in self.pose_ix:
+            self.pose_ix[key] = len(self.poses)
+            self.poses.append(key)
+        return self.pose_ix[key]
+
+    def frame(self, main, f):
+        roots = []
+        for o in self.flat.snapshots(main, -1)[f]:
+            if o[2] and 0 <= o[1] < len(self.pam["sprites"]):
+                roots.append((o[0], o[1], self.pose(o[7], o[8])))
+        self.root_frames.append(roots)
+
+    def leaf(self, chain, ident, path):
+        if not chain:
+            return -1  # direct root image has no child SpriteInst to match
+        # path[0] is the root pose, stored once per frame above.
+        key = (ident[0][0],) + tuple(self.pose(m, col) for m, col in path[1:])
+        if key not in self.path_ix:
+            self.path_ix[key] = len(self.paths)
+            self.paths.append(key)
+        return self.path_ix[key]
+
+    def metadata(self):
+        return {"roots": self.root_frames, "poses": self.poses, "paths": self.paths,
+                "imageMatrices": self.image_matrices}
 
 def _native_named_frame_data(pam, flat):
     """Gameplay PopAnim named-sprite queries before flattening/atlas transforms.
@@ -767,7 +811,7 @@ def _native_named_frame_data(pam, flat):
             roots.append(root_snapshot)
         if bounds_names:
             extent={name:None for name in bounds_names}
-            for img,m,_col,_add,chain,_names,_ident in flat.main_frame(main,f):
+            for img,m,_col,_add,chain,_names,_ident,_path in flat.main_frame(main,f):
                 if img >= len(pam["images"]): continue
                 matched=bounds_names.intersection(names[si] for si in chain)
                 if not matched: continue
@@ -2385,6 +2429,7 @@ class ObbAssetManager:
         sprites = pam["sprites"]
         main = pam["main"]
         flat = _Flattener(pam)
+        root_blend = _NativeRootBlendCompiler(pam, flat, [d for _, d in imgs])
         chains, chain_ix, chain_names = [], {}, {}
         obj_ix = {}
         frames = []
@@ -2392,7 +2437,8 @@ class ObbAssetManager:
         dropped_images = 0
         for f in range(nf):
             calls = []
-            for (img, m, col, add, chain, names, ident) in flat.main_frame(main, f):
+            root_blend.frame(main, f)
+            for (img, m, col, add, chain, names, ident, path) in flat.main_frame(main, f):
                 if img >= len(imgs):
                     dropped_images += 1
                     continue
@@ -2410,6 +2456,7 @@ class ObbAssetManager:
                 dc.append("#%02x%02x%02x" % rgb if rgb != (255, 255, 255) else None)
                 # the object number: a viewer tweening between two frames may only pair the same object
                 dc.append(obj_ix.setdefault(ident, len(obj_ix)))
+                dc.append(root_blend.leaf(chain, ident, path))
                 calls.append(dc)
             frames.append(calls)
         if dropped_images:
@@ -2561,7 +2608,8 @@ class ObbAssetManager:
             "clips": clips, "commandRefs": cmd_refs,
             "stats": dict(flat.stats, drawCalls=sum(len(c) for c in frames), chains=len(chains)),
             "unresolved": unresolved,
-            "drawCallLayout": ["image", "a", "b", "c", "d", "tx", "ty", "alpha", "chain", "additive", "sprite", "tint", "object"],
+            "drawCallLayout": ["image", "a", "b", "c", "d", "tx", "ty", "alpha", "chain", "additive", "sprite", "tint", "object", "nativeRootPath"],
+            "nativeRootBlend": root_blend.metadata(),
             "semantics": {
                 "matrix": "x' = a*x + c*y + tx, y' = b*x + d*y + ty; maps atlas sub-rect pixels to main-timeline PAM units",
                 "chain": "chains[i] = sprite indexes (outer -> inner) that contain the draw call; a call is hidden when any "
@@ -3377,6 +3425,8 @@ class ObbAssetManager:
             out = json.dumps(payload, separators=(",", ":")).encode("utf-8")
             return out[:-1] + b',"frames":[]}' if include_frames else out
         payload = dict(head)
+        if not include_frames:
+            payload.pop("nativeRootBlend", None)  # only useful with full draw calls
         ov = self._entity_overlay(head, ent)
         payload["clips"] = ov.pop("clips")
         payload["unresolved"] = list(head.get("unresolved") or []) + [{"kind": "entity", "reason": u} for u in ov.pop("unresolved")]

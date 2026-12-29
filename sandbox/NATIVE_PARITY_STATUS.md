@@ -700,3 +700,148 @@ clean. The earlier Cannon test now checks the actual native solver
 object, barrel start XYZ and deterministic dry-shot target XYZ, rather
 than expecting a null legacy launch helper. All game data stayed outside
 the proposed code/test/documentation changes.
+
+## Next integrated native pass (after PR #30)
+
+Base is master `784645b679ea4dd056995eab0f961251565d7c2d`; GitHub compare
+with PR #30's final head `5adbf1b9f93f3049e67fdc4c5d09becc8eec7b51`
+showed only the merge commit and no differing files. The five user-supplied
+setup-order source changes were merged onto #30 without replacing its
+native fixes, with 676/676 JS tests before this pass. They remain intact.
+
+### Independent wave RNG and authored jitter
+
+- Escalation: 0xa35928/0xa35e8c via 0xaa3184(1), 0x111b214 and
+  time@LIBC PLT 0x530660 seed distinct legacy MT constructors with epoch
+  seconds; PF placement and weighted zombie selection have independent
+  streams. 0x1557fc0 consumes a legacy31 modulo draw even for modulus1.
+  Signed cumulative wave weights, native PF-placement order and actual
+  budget loop replace artificial 200-pick cap and shared JS randomness.
+- Runtime WaveManager re-seeds its own MT at 0xa35b84..b94; 0x8d594c
+  passes it to WaveAction v13 and 0x5e011c stores it. The jitter action at
+  0x5e0214..0x5e0284 resolves authored JitterOffsets (increment and random
+  jitter, native sheet defaults 80/30); 0x5e0510 consumes the legacy modulo
+  draw for entry position. HP threshold uses 0x8d5ad8 -> 0x15580a8 float
+  and f32 multiplication. Normal 25+legacy range6 deadline uses
+  0x8d5ba8/0x155806c; the 45-second flag branch draws no extra interval.
+  Native pointer-tree iteration order cannot be reconstructed from host
+  object addresses; other WaveAction RNG consumers still need tracing.
+
+### Plant and specialized projectile branches
+
+- Homing Thistle PF 0xee0298/0xee02c4 increments angle index monotonically,
+  native forward independent shuffle 0x7c7d94, exact weak target (expired
+  becomes NULL), actual projectile allocation 0xee0478->0x1276144,
+  sampled velocity magnitude and 0xca327c negative-sine XY rotation, action
+  damage scaling. Projectile v40 0xee19bc uses strict absolute lifetime,
+  0xee1b00 null-target base motion (no reacquire), 0xee1a5c target ground Y
+  minus scaled 15, normalized XYZ direction and angular clamp; invalid
+  target clears after current trajectory. No target snapping or invented
+  lifetime. Normal plant fire and existing enemy reflection edge detection
+  are not asserted exact.
+- Missile Toe PF 0xf3702c uses kind2 zombie query and board rect, predicts
+  native v89 at k*PlantfoodFireTime; 0xf37408 implements two-pass unique
+  selection with native copied storage. Deferred (-1,-1) sentinel
+  randomizes cell at due time (0xf3bbb0..0xf3bc24), full board incl col0,
+  not preselected arbitrary distinct cells. Artillery launch/impact helper
+  and full weak-reference ownership remain unverified.
+- Turkeypult normal 0xfc3260 allocates indexed projectile 0x1276144
+  before v21 zombie scoring (negative native hit-rect left), v24 grid
+  minimum col, v90/v58 forecast and rect center. Forward clamp only for
+  valid zombie aim behind source (+32); absent target shoots x+600.
+  PF v20 queries mask0x285 and valid grid columns, native independent
+  libc++ shuffle 0x7c7d94, uses absolute target Z50/25; 0xca2ae4
+  samples height before time, signed ranges and f32, with actual supplied
+  normal/PF property variances. Factory consumes all 16 base draws then
+  two variance draws, preserves action SpawnOffset and type/damage payload.
+- Native tossed zombie ground plane 0x10b03c4->0x10b0454/v31 0xc56e18,
+  tide region v16 0x80d9a8 uses signed negative f32 depth [-1,0], authored
+  MaxTideDropoffDistance and ZombieTideMaxHeightPct fallback, exact int
+  collision height and v18. At 0x6a0584 crossing point's ground Z replaces
+  original destination Z before snap. Snorkel-specific multiplier and
+  nonzero stage offset remain unverified.
+
+### Water and common Plant Food reset
+
+- Snowie WaterProps lookup 0x7f8c0: missing sheet/disabled flag gives zero.
+  Board+0x120 is explicitly the battle-start TimeMgr stamp (0xa9a870 ctor
+  zero; 0xaab118 samples TimeMgr+0x24). 0x854ec adds now + start stamp,
+  .31*col + .77*row, then speed/phase and f32 ease14 sinusoid. Apply only
+  live aquatic eligible plants (absent ExtraProps allowed, explicit
+  CanBob=false not), and exact GridItemLilyPad RTTI gate 0x85694 ->
+  0xdedbfc. Removed invented generic/gravestone bob. Actual supplied
+  archive still has no WaterProps; synthetic authored sheets verify enabled
+  and disabled cases without adding fake game data.
+- Plant ctor 0x126e104 initial/regular zero pair; 0x12706a8 copies
+  projectile and sun, not explode/absent/special. Base PF end 0x1278904
+  must consume one degenerate RNG word. Power Lily/Gold Bloom v9 regular
+  pair 0xed4f58/0xe57b28; actual sun min=max0; v36 0xed5130/0xe57bcc
+  resamples on rejected action. Power Lily base terminal callback before
+  removal once; Gold Bloom strict deadline/no retry fudge and actual
+  registered class helper calls.
+
+### Lost City Zomboss
+
+DropSandbag v16 0xbb6f70 selects a valid trap/PlantGroup query mask36
+with libc rand modulo, moves by authored speed with native easing; actual
+PAM drop event (frame846, relative122/30) allocates the authored sandbag
+projectile at absolute Z rather than immediate random plant teleport.
+Live scheduler and both engine modes tested. DropZombie budget
+0xbb47f0..0xbb4854 is clamped stage HP loss and linear point interpolation;
+libc region and row retry 0xbb41ac/0xbb41c0/0xbb5798 traced, but component
+budget/PF state and spawn timing still require verification, not altered.
+
+### Native PopAnim root blend and verified idle variants
+
+Compiler revision 5 preserves each frame's active top-level sprite object
+index, resource name, six affine floats, four color bytes and deduplicated
+local descendant transforms/colors. PlayBlend 0x15455f8..0x15457a8
+snapshots source *root child SpriteInst* by resource definition name, not
+image, chain proximity or arbitrary leaf. 0x1548fd0 inserts equal keys to
+the right; 0x1549264 lower_bound takes the first matching source root.
+0x1545984..0x1545a14 stores matched source for each target instance.
+0x1545c04..0x1545c4c uses linear f32 matrix blending; 0x1545c50..0x1545ce0
+RGBA rounding; 0x1547128..0x1547198 multiplies channels with integer /255.
+Only the root is blended; target local child transforms are composed in
+order. Direct root images and unmatched root sprites render the target
+immediately; singular or zero-alpha root matrices retain child coordinates.
+Snapshots include roots even when the visible leaf list is empty, and
+interrupted blends inherit the previous blended root. Actual privately
+supplied timer PAM compiler input (3614 frames, 31,893 draw calls) also
+processed successfully. Existing older caches/opt-in smoother retain
+compatibility. Native per-class explicit Play vs PlayBlend durations are
+still not exhaustively mapped: the general legacy transition clock retains
+its prior heuristic until a call-site argument is verified. Dynamic external
+SpriteInst transforms and full executable APK trace comparison remain gaps.
+
+Lily Pad 0xdeeb40 weights 600/30/10 idle/idle2/idle3; idle4 weight30 gates
+on occupied flag +424 and idle5 weight20 on water +425; reflection names
+0xdefbe8/0xdefc5c and occupancy false->true direct play at 0xdefe18..
+0xdefe78. Coconut Cannon 0xeb8694 raw 0x1c05b50 weights 10/5/1, selects
+excluding immediate prior clip through 0xe2e5bc (one/two-entry direct
+branches). 0x5c8bd0 and 0x5ccfd0 select inclusive integer and strict
+cumulative threshold; no forced bounce, guessed cycle, or Math.random
+draw from Canvas on every render. Selection runs in simulation, actual
+clip stop schedules next selection, read-only rendering. Async asset
+availability can still change observed callback order vs native.
+
+### Other explicitly unverified
+
+SacrificialPlantList is reflected in libSnowie (0x5d06c; class globals
+0xd71c0..0xd71d8); exhaustive static-reference scan found no placement
+consumer, and v29 0x5c054 consumes the group unconditionally. Do not impose
+an invented restriction. SproutPlantingWaveAction v13 0x1324100/v14
+0x13241d8/v16 0x1324340 shows deferred scheduling and weighted planting;
+its complete native state machine remains unported. Remaining nontraced
+specialized PF, external sprite rig state, custom mint sheets and global
+RNG ordering residuals are unchanged. No claims of executable APK replay.
+
+### Integrated verification
+
+All final changes were tested together on the exact merged #30 tree:
+**705/705 JavaScript tests passed** (29 more than the 676-test user-upload
+integration), **2/2 Python compiler tests passed**, both default and CPP
+headless smoke returned clean, and `git diff --check` was clean. The
+root blend test exercises the live Board renderer with a synthetic
+replacement leaf. No original game archive, binary or extracted asset
+is included in the change.

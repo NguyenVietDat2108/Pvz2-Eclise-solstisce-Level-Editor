@@ -5,6 +5,8 @@
  * Binary VTable: 0x24624a8 (121 virtual slots)
  * Bound Solstice Entities: powerlily_actual
  */
+import { nativePlantRegularCooldownBounds, nativePlantResampleLaunch, finishNativePlantFood } from "./PlantConditionTracker.mjs";
+import { selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 
@@ -123,13 +125,12 @@ export class PlantPowerLily extends PlantFramework {
   onPlantAddedToBoard(_board = null, prof = null, _tierProps = null) {
     // 0xed4f58: copies m_plant+0x90 (CooldownTimeMin/Max) into m_plant+0x88 (InitialMinCooldownTime = {0, 0})
     const p = this.m_plant || this.plant;
-    const act0 = (p && p.actions && p.actions[0]) || (prof && prof.actions && prof.actions[0]) || null;
-    const cdMin = Number((act0 && act0.CooldownTimeMin) ?? 0);
-    const cdMax = Number((act0 && act0.CooldownTimeMax) ?? cdMin);
-    this.m_initialCooldownMin = cdMin;
-    this.m_initialCooldownMax = cdMax;
-    if (p) {
-      p.m_nextActionTime = 0;
+    const action=selectPlantCooldownAction(p?.actions??prof?.actions);
+    const [lo,hi]=nativePlantRegularCooldownBounds(action);
+    this.m_initialCooldownMin=lo;this.m_initialCooldownMax=hi;
+    if(p&&_board&&!this._nativeInitialTimerSet){
+      this._nativeInitialTimerSet=true;
+      p.m_nextActionTime=Math.fround(Math.fround(_board.time??0)+nativePlantResampleLaunch(_board,p,lo,hi));
     }
   }
 
@@ -176,12 +177,16 @@ export class PlantPowerLily extends PlantFramework {
     const plSt = p._powerLilyState;
     if (this.m_spawningPlantFood === 0) {
       const nextActionTime = Number(p.m_nextActionTime ?? 0);
-      const nonPlayingMode = board.mode && board.mode !== "battle";
-      if ((curTime < 0 || curTime >= nextActionTime) && !nonPlayingMode) {
-        this.m_spawningPlantFood = 1;
-        p.canPlantfood = Boolean(this.isInstantOrSingleUsePlant());
-        // sub_12714fc (0x12714fc): reschedule action timer
-        p.m_nextActionTime = Math.max(0, curTime);
+      if(curTime>nextActionTime){
+        // Raw 0xed4fe4 strict timestamp, 0xed5004 gameplay guard, and
+        // 0xed5130 regular schedule on every elapsed deadline.
+        const playing=board.mode==="battle"&&(board.battlePhase===undefined||board.battlePhase==="playing");
+        if(playing){
+          this.m_spawningPlantFood=1;
+          p.canPlantfood=Boolean(this.isInstantOrSingleUsePlant());
+        }
+        const [lo,hi]=nativePlantRegularCooldownBounds(selectPlantCooldownAction(p.actions));
+        p.m_nextActionTime=Math.fround(Math.fround(curTime)+nativePlantResampleLaunch(board,p,lo,hi));
       }
     }
 
@@ -258,8 +263,10 @@ export class PlantPowerLily extends PlantFramework {
     // 0xed5778: base onPlantFoodEnded (0x7c8cc4) then sub_1273244(m_plant, 0x800000000, 0) (0x1273244)
     const p = this.m_plant || this.plant;
     if (p) {
+      const b=board??p.m_board;
       p.pfTimer = 0;
       p._pfClipSeq = null;
+      if(b)finishNativePlantFood(b,p,b._h4_getPlantTierProps?.(p)??{},selectPlantCooldownAction(p.actions));
     }
     return cppRemovePowerLilyFromBoard(this, board);
   }

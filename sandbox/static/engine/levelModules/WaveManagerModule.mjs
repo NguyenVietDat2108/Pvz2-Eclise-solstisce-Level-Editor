@@ -988,8 +988,6 @@ export function installWaveManagerModule() {
         if (!swashId) return;
         this._getPam("zombie", swashId);
         const swashSpec = this._h3_resolveZombieSpec(swashId);
-        const minLand = swashSpec ? Number(swashSpec.getProp("MinLandingColumn") ?? 5) : 5;
-        const maxLand = swashSpec ? Math.max(minLand, Number(swashSpec.getProp("MaxLandingColumn") ?? 5)) : 5;
 
         // RaidingPartyZombieSpawnerProps defaults (schema ctor): SwashbucklerCount 0, GroupSize 1, TimeBetweenGroups 1.0
         const cnt = Math.max(0, Math.round(Number(getField("SwashbucklerCount") ?? 0) || 0));
@@ -1000,12 +998,9 @@ export function installWaveManagerModule() {
         const rng=this._h3_waveRandomStream();
         const groups=new Map();
         const hasSimCols = typeof actionRef.simColStart === "number" || typeof actionRef.simColEnd === "number";
-        const raidColLo = hasSimCols
-          ? clamp(Math.round(Number(actionRef.simColStart ?? 4)), 0, COLS - 1)
-          : clamp(Math.round(minLand >= 5 ? 4 : minLand), 0, COLS - 1);
-        const raidColHi = hasSimCols
-          ? clamp(Math.round(Number(actionRef.simColEnd ?? raidColLo)), raidColLo, COLS - 1)
-          : clamp(Math.round(maxLand), raidColLo, COLS - 1);
+        // simColStart / simColEnd: landing columns picked in the editor (not an engine field)
+        const raidColLo = clamp(Math.round(Number(actionRef.simColStart ?? 4)), 0, COLS - 1);
+        const raidColHi = clamp(Math.round(Number(actionRef.simColEnd ?? raidColLo)), raidColLo, COLS - 1);
         const simRowsRaid = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
@@ -1025,8 +1020,8 @@ export function installWaveManagerModule() {
               // Explicit editor-only landing override, not the native raid path.
               const col=raidColLo+rng.legacy31()%(raidColHi-raidColLo+1);
               const landX=LAWN_X+(col+.5)*CELL_W;
-              const z=this.spawnZombie(swashId,row,landX);
-              if(z)this._initSwashbucklerSwingState?.(z,landX,1);
+              // the ordinary street spawn hook swings (vfunc_49 0xbd2300, vfunc_204 0xbd26e0); only the column is given
+              this.spawnZombie(swashId,row,null,false,{swingLandingX:landX});
               return;
             }
             // 11e0534..56c: position at street spawn 820+HitRect width.

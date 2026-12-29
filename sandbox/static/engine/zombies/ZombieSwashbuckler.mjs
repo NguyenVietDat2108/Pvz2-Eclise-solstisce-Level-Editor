@@ -262,10 +262,15 @@ export class ZombieSwashbuckler extends Zombie {
     // sub_14a4318 (0x14a4318): uniform integer roll across ZOMBIEPROPERTIES.json [MinLandingColumn, MaxLandingColumn]
     const span = maxCol - minCol + 1;
     let colPick = span > 1 ? minCol + Math.floor(Math.random() * span) : minCol;
-    if (board && this.swingState && Number.isFinite(this.swingState.landingX)) {
-      const lawnX = Number(board.LAWN_X || 457);
-      const cellW = Number(board.CELL_W || 98.304);
-      colPick = Math.round((this.swingState.landingX - lawnX) / cellW - 0.5);
+    // landing X already chosen by the caller: the legacy swing, or a Raiding Party column picked in the editor
+    const givenLandX = this.swingState && Number.isFinite(this.swingState.landingX)
+      ? this.swingState.landingX
+      : (specOverrides && Number.isFinite(specOverrides.swingLandingX) ? specOverrides.swingLandingX : null);
+    if (board && givenLandX !== null) {
+      const landBoardX = typeof board._screenToBoardX === "function"
+        ? board._screenToBoardX(givenLandX)
+        : 200.0 + ((givenLandX - Number(board.LAWN_X || 457)) / Number(board.CELL_W || 98.304)) * 64.0;
+      colPick = Math.floor((landBoardX - 200.0) / 64.0);
     }
 
     let targetBoardX = (colPick << 6) + 232.0; // col * 64 + 232 (0xbd2300)
@@ -293,13 +298,9 @@ export class ZombieSwashbuckler extends Zombie {
 
     const cppOn = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
     if (board) {
-      const preservedLandX =
-        this.swingState && Number.isFinite(this.swingState.landingX)
-          ? this.swingState.landingX
-          : null;
       const landScreenX =
-        preservedLandX !== null
-          ? preservedLandX
+        givenLandX !== null
+          ? givenLandX
           : typeof board._h4_boardToScreenX === "function"
             ? board._h4_boardToScreenX(targetBoardX)
             : Number(board.LAWN_X || 0) + (colPick + 0.5) * Number(board.CELL_W || 98.304);

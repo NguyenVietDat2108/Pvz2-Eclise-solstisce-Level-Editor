@@ -4078,6 +4078,13 @@ export function installZombieRuntime() {
       }
       const idx = this._h3_ensureZombieEngineIndex();
       const wanted = (k) => resolveZombieCondition(idx, String(k || "").toLowerCase()) === wantEnum;
+      // without the C++ core every stun-type condition shares stunTimer (see _applyZombieCondition), so an endless
+      // one (bramblebushstunned, 9999 s) has to be cleared there too
+      if ([2, 29, 56, 61, 67, 68].includes(wantEnum) && (z.stunTimer || 0) > 9000) {
+        z.stunTimer = 0;
+        if (z.activeConditions instanceof Map) z.activeConditions.delete("stun");
+        else if (this._h3_isPlainRecord(z.activeConditions)) delete z.activeConditions.stun;
+      }
       if (this._h3_isPlainRecord(z.speedCondTimers)) {
         for (const k of Object.keys(z.speedCondTimers)) if (wanted(k)) delete z.speedCondTimers[k];
       }

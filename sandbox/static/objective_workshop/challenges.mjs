@@ -67,7 +67,7 @@ export function factsOfModel(ctx, model, { hard = 0.5, noSun = false } = {}) {
 /** facts of the level that is open in the editor (level.js levelStats) */
 export function factsOfStats(c) {
   const waves = c.stats.waves.map((w, i) => {
-    const kinds = [...w.types].map(([type, count]) => ({ z: c.idx.byType.get(type), count })).filter((k) => k.z && k.count > 0)
+    const kinds = [...(w.aliases || w.types)].map(([type, count]) => ({ z: (w.aliases ? c.idx.zombies : c.idx.byType).get(type), count })).filter((k) => k.z && k.count > 0)
       .map(({ z, count }) => ({ id: z.id, count, roles: rolesFor(z), hp: statsOf(z).hp }));
     const acts = (c.state.waves[i] && c.state.waves[i].actions) || [];
     return { kinds, count: sum(kinds.map((k) => k.count)), hp: sum(kinds.map((k) => k.count * k.hp)), flag: false,

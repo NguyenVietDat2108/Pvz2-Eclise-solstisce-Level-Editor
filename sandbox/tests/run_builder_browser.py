@@ -27,6 +27,19 @@ CATALOG = {
                                       {"id": "DefaultSunDropper", "objclass": "SunDropperProperties"}]
 }
 
+# Custom zombie edit uses the same catalog-shaped type and property objects as the real endpoint.
+for z in CATALOG["zombies"]:
+    z["typeName"] = z["id"]
+    z["speed"] = 0.18
+    z["eatDps"] = 100
+    z["properties"] = "RTID(%sProps@ZombieProperties)" % z["id"]
+    z["popAnim"] = "FIXTURE_" + z["id"]
+    z["obb"] = {"type": {"objclass": "ZombieType", "objdata": {
+        "TypeName": z["id"], "ZombieClass": z["zombieClass"], "PopAnim": z["popAnim"],
+        "Properties": z["properties"]}},
+        "props": {"objclass": "ZombiePropertySheet", "objdata": {
+            "Hitpoints": z["hp"], "Speed": z["speed"], "EatDPS": z["eatDps"], "WavePointCost": z["wavePointCost"]}}}
+
 class Fixture(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(SANDBOX/"static"), **kwargs)

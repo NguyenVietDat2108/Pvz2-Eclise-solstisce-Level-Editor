@@ -1,7 +1,7 @@
 /* "Tự chế": zombies and grid items the level declares itself (custom_defs.mjs), edited by picture. */
 import { L, P } from "./lang.js";
-import { clone, low, addZombiesToWaves, levelStats } from "./level.js";
-import { ROLE_NAME, groupCost, levelFacts, rolesOf, statsOf, strongWaves, suggestCost } from "./pricing.mjs";
+import { clone, low, addZombiesToWaves } from "./level.js";
+import { ROLE_NAME, groupCost, levelFacts, rolesOf, statsOf, strongWaves, suggestCost, waveGroups } from "./pricing.mjs";
 import { post, replaceState } from "./maker.js";
 import { readDefs, addZombie, addGrid, setProps, removeDef, usesOf, gridSlots, aliasTaken, freeAlias, isTemplateId, rtid } from "../custom_defs.mjs";
 
@@ -288,36 +288,62 @@ function priceTools() {
   };
 }
 const roleText = (roles) => [...roles].map((r) => P(ROLE_NAME[r])).join(", ");
-const groupLines = (g) => g.notes.map((n) => k.el("div", { class: "obw-dim" }, k.el("b", {}, `${k.zName(n.a.baseId || n.a.id)} + ${k.zName(n.b.baseId || n.b.id)} +${Math.round((n.value - 1) * 100)}%`), `: ${P(n.why)}`));
+const groupLines = (g) => g.notes.map((n) => k.el("div", { class: "obw-dim" }, k.el("b", {}, `${k.zName(n.a.id)} + ${k.zName(n.b.id)} +${n.bonus}`), `: ${P(n.why)}`));
+function actualGroupBox(g, id, cost, tools, props) {
+  const {el}=k;
+  if(!g)return null;
+  const after=groupCost(g.members.map(m=>{
+    if(low(m.z.id)!==low(id))return m;
+    const stats=statsOf(m.z,props,tools);
+    return {...m,cost,stats,roles:rolesOf(m.z,stats)};
+  }));
+  const loc=m=>{
+    const p=m.place||{};
+    return L("Hàng ","Row ")+(p.row??"?")+" · "+
+      (p.via==="walk"?L("đi bộ","walk"):p.columns?.length?L("cột ","col ")+p.columns.map(c=>c+1).join("/"):L("vị trí chưa rõ","unknown landing"));
+  };
+  return el("div",{class:"obw-have","data-id":"c-actual-group"},
+    el("div",{},L("Giá khai trong file / điểm theo vị trí / cộng phối hợp: ","Declared / placement pressure / with pairing: "),g.sum+" / "+g.arrivalSum+" / "+g.cost),
+    el("div",{},L("Nếu lưu chỉnh sửa hiện tại: ","If current edit is saved: "),el("b",{"data-id":"c-actual-after"},after.sum+" / "+after.arrivalSum+" / "+after.cost)),
+    ...after.members.map(m=>el("div",{class:"obw-dim"},m.z.id+" ×"+m.count+" · "+m.cost+(m.estimatedCost?L(" (ước lượng)"," (estimate)"):"")+" · "+loc(m))),
+    ...groupLines(after),
+    el("div",{class:"obw-dim"},L("Chỉ cộng phối hợp có cùng hàng, vùng xuất hiện gần và cùng pha khai trong file; vẫn chưa biết lúc chiêu thực sự xảy ra. Không lấy hàng ngẫu nhiên làm chắc chắn.", "Only matches authored same-lane, nearby arrivals in the same spawn phase; actual ability timing remains unknown. Random lanes are not treated as certain.")),
+    g.omitted.length?el("div",{class:"obw-dim"},L("Chưa tính: ","Not scored: ")+g.omitted.join(", ")):null);
+}
 /** suggested points with the reasons, redrawn while the numbers above are typed; and the price of the group it walks with */
 function priceBox() {
   const { el, btn } = k;
   const e = s.edit, tools = priceTools(), idx = k.idx(), facts = levelFacts(k.state(), idx);
-  if (!e.mates) {
-    // editing one that already walks in the level: start from the zombies of its strongest wave
-    const mine = e.def ? strongWaves(levelStats(k.state(), k.catalog(), idx), idx).find((g) => g.members.some((m) => low(m.z.id) === low(e.def.id))) : null;
-    e.mates = mine ? mine.members.filter((m) => low(m.z.id) !== low(e.def.id)).map((m) => ({ id: m.z.id, count: m.count })) : [];
-  }
+  if (!e.mates) e.mates = [];
+  const actual = e.def ? waveGroups(k.state(),idx,tools).filter(g=>g.members.some(m=>low(m.z.id)===low(e.def.id))) : [];
+  if (actual.length && !actual.some(g=>g.wave===e.priceWave)) e.priceWave=actual[0].wave;
   const box = el("div", { class: "obw-have", "data-id": "c-price" });
   const draw = () => {
-    const r = suggestCost(e.from || {}, e.props, tools, facts);
+    const base = (e.from?.custom || e.from?.baseId) ? (idx.zombies.get(low(e.from.baseId)) || e.from) : e.from;
+    const r = suggestCost(base || {}, e.props, tools, facts);
     const now = num(valueOf("WavePointCost", 0));
-    const me = { z: { ...(e.from || {}), id: e.def ? e.def.id : e.alias, baseId: (e.from && (e.from.baseId || e.from.id)) || e.alias }, count: e.mine || 1, cost: r.cost, stats: r.stats, roles: r.roles };
+    const me = { z: { ...(e.from || {}), id: e.def ? e.def.id : e.alias, baseId: (e.from && (e.from.baseId || e.from.id)) || e.alias }, count: e.mine || 1, cost: now || r.baseCost, stats: r.stats, roles: r.roles };
     const g = groupCost([me, ...e.mates.map((m) => { const z = idx.zombies.get(low(m.id)); const stats = z && statsOf(z, null, tools); return { z, count: m.count, stats, roles: z && rolesOf(z, stats) }; })]);
     const count = (get, set, id) => k.numberBox(get(), { min: 1, max: 50 }, (v) => { set(v); draw(); }, id);
     box.replaceChildren(
-      el("div", {}, L("Gợi ý: ", "Suggested: "), el("b", { "data-id": "c-price-cost" }, r.cost), ` (${r.low}–${r.high}) `,
+      el("div", {}, L("Giá cơ sở: ", "Base cost: "), el("b", {"data-id":"c-price-base"}, r.baseCost), " ",
+        now===r.baseCost ? null : btn(L("Dùng giá cơ sở","Use base price"),()=>{e.props.WavePointCost=r.baseCost;k.render();},"sm",{"data-id":"c-price-base-use"})),
+      el("div", {}, L("Gợi ý cho màn này: ", "Suggested for this level: "), el("b", { "data-id": "c-price-cost" }, r.cost), ` (${r.low}–${r.high}) `,
         now === r.cost ? el("span", { class: "obw-dim" }, L("đang dùng số này", "in use")) : btn(L("Dùng số này", "Use it"), () => { e.props.WavePointCost = r.cost; k.render(); }, "sm go", { "data-id": "c-price-use" })),
       ...r.lines.map((x) => el("div", { class: "obw-dim" }, `${P(x.text)}: `, el("b", {}, x.effect))),
       ...(r.roles.size ? [el("div", { class: "obw-dim" }, L("Kiểu: ", "Kind: "), roleText(r.roles))] : []),
       ...(r.unsure ? [el("div", { class: "obw-dim" }, L("Con gốc không có giá đáng tin nên khoảng gợi ý rộng hơn, nhớ chơi thử.", "The base has no reliable price, so the range is wider; play it."))] : []),
-      el("div", { class: "obw-sub" }, L("Đi cùng ai?", "Who walks with it?")),
+      ...(actual.length ? [el("div",{class:"obw-sub"},L("Đợt thật đang dùng con này","Authored waves using this zombie")),
+        el("select",{class:"obw-sel","data-id":"c-price-wave",onchange:ev=>{e.priceWave=Number(ev.target.value);draw();}},
+          actual.map(g=>el("option",{value:g.wave,selected:g.wave===e.priceWave?true:undefined},L("Đợt ","Wave ")+(g.wave+1)))),
+        actualGroupBox(actual.find(g=>g.wave===e.priceWave),e.def.id,now||r.baseCost,tools,e.props)] : []),
+      el("div", { class: "obw-sub" }, L("Thử nhóm đi cùng (giả sử cùng hàng và cùng lúc)", "What-if group (assume same lane and time)")),
       el("div", { class: "obw-numrow" }, el("b", {}, L("Con này", "This one")), " ×", count(() => e.mine || 1, (v) => { e.mine = v; }, "c-mine")),
       ...e.mates.map((m, i) => el("div", { class: "obw-numrow" }, k.zombiePic(m.id, "sm"), k.zName(m.id), " ×", count(() => m.count, (v) => { m.count = v; }, `c-mate-${i}`), btn("✕", () => { e.mates.splice(i, 1); draw(); }, "sm"))),
       zombieSelect((id) => { if (!e.mates.some((m) => m.id === id)) e.mates.push({ id, count: 1 }); }, null, "mates"),
-      ...(e.mates.length ? [el("div", { "data-id": "c-group" }, L(`Cộng lẻ ${g.sum} điểm, đi cùng nhau đáng `, `${g.sum} points apart, together worth `), el("b", {}, g.cost)),
+      ...(e.mates.length ? [el("div", { "data-id": "c-group" }, L(`Cộng lẻ ${g.sum} điểm, đi cùng nhau đáng `, `${g.sum} points apart, placement ${g.arrivalSum}, with pairing `), el("b", {}, g.cost)),
         ...(g.notes.length ? groupLines(g) : [el("div", { class: "obw-dim" }, L("Mấy con này không hỗ trợ nhau, tính tổng là đủ.", "These don't help each other; the plain sum is right."))])] : []),
-      el("div", { class: "obw-dim" }, L("Tốc độ, sức cắn, sân và nhóm là ước lượng thiết kế, không phải số của engine. Điểm nhóm chỉ để cân đợt, game không tự cộng.", "Speed, bite, lawn and group are design estimates, not engine values. Group points are for balancing; the game does not add them.")));
+      el("div", { class: "obw-dim" }, L("Giá chỉ được ghi vào WavePointCost khi bấm chọn và lưu. Điểm nhóm, vị trí và phụ phí cơ chế là ước lượng thiết kế; game không tự cộng chúng.", "Only a chosen, saved price writes WavePointCost. Placement, group and level adjustments are design estimates, not automatic engine charges.")));
   };
   draw();
   s.redrawPrice = draw;
@@ -488,11 +514,12 @@ function listView() {
   };
   section(L("Zombie", "Zombies"), defs.zombies, L("Chưa có con nào.", "None yet."));
   section(L("Vật trên sân", "Objects"), defs.grids.filter((d) => !TRAP(d)), L("Chưa có cái nào.", "None yet."));
-  const idx = k.idx(), strong = strongWaves(levelStats(k.state(), k.catalog(), idx), idx).slice(0, 3);
+  const idx = k.idx(), strong = strongWaves(k.state(), idx,priceTools()).slice(0, 3);
   if (strong.length) {
     box.append(el("h3", { class: "obw-h3" }, L("Nhóm zombie mạnh hơn tổng từng con", "Groups stronger than their parts")));
-    for (const g of strong) box.append(el("div", { class: "obw-have", "data-group-wave": g.wave + 1 }, el("div", {}, L(`Đợt ${g.wave + 1}: cộng lẻ ${g.sum} điểm, đi cùng nhau đáng `, `Wave ${g.wave + 1}: ${g.sum} points apart, together worth `), el("b", {}, g.cost)), groupLines(g)));
+    for (const g of strong) box.append(el("div", { class: "obw-have", "data-group-wave": g.wave + 1 }, el("div", {}, L(`Đợt ${g.wave + 1}: cộng lẻ ${g.sum} điểm, theo vị trí ${g.arrivalSum}, phối hợp `, `Wave ${g.wave + 1}: ${g.sum} points apart, placement ${g.arrivalSum}, with pairing `), el("b", {}, g.cost)), groupLines(g)));
   }
+  if(!strong.length && (k.state().waves||[]).length)box.append(el("div",{class:"obw-dim"},L("Không có cặp đủ điều kiện cùng hàng, vị trí gần và cùng pha trong dữ liệu đợt. Không có nghĩa màn dễ.","No pair meets the authored same-lane, nearby, same-phase test. That does not imply an easy level.")));
   const traps = defs.grids.filter(TRAP);
   if (traps.length) {
     const det = el("details", { class: "obw-det", open: s.traps, ontoggle: (ev) => { s.traps = ev.target.open; } }, el("summary", {}, L(`Bẫy bắn đạn của màn (${traps.length})`, `Projectile traps (${traps.length})`)));

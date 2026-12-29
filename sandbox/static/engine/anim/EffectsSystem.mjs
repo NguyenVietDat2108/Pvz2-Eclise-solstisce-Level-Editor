@@ -5,6 +5,7 @@
  */
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { PlantGroup,isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 
 export function stepBlueberryClouds(sim, dt) {
   const { CELL_H, CELL_W, LAWN_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
@@ -245,8 +246,45 @@ export function stepSplats(sim, dt) {
   }
 }
 
+// Native cold tracker (0x9a1078), constructor +8=0. Positive damage
+// adds to the current stage remainder; crossings snap to stage midpoint,
+// not an integer stage increment for each individual hit.
+export function applyNativeFrostUnits(p,amount) {
+  const stage=Math.max(0,Math.min(3,Number(p.frostStage)||0));
+  let v=Number(p._nativeFrostUnits);
+  if(!Number.isFinite(v)||Math.trunc(v/100)!==stage)
+    v=stage===0?0:stage*100+50;
+  const old=Math.trunc(v/100),rem=Math.trunc(v-old*100)+amount;
+  if(rem>=100) v=Math.min(3,old+Math.trunc(rem/100))*100+50;
+  else v=Math.min(350,Math.fround(v+amount));
+  p._nativeFrostUnits=v;
+  p.frostStage=Math.trunc(v/100);
+  return p.frostStage;
+}
+function nativeWindCell(sim,row,col) {
+  // 0x67aae0 -> PlantGroup v35 (0x13372f8), twice flags 0x08000000.
+  // 0x1337214 rejects the WHOLE group if any member is in the native
+  // PlantFrostExcludelist or already condition6 frozen. The first sorted
+  // member receives the cold accumulator (0xa51df0 bit27 -> +64).
+  const members=sim.plants.filter(p=>p&&p.hp>0&&!p.removed&&p.row===row&&p.col===col&&!isLilyPadPlant(sim,p));
+  const group=new PlantGroup(sim,col,row,members);
+  for(let i=0;i<2;i++) {
+    if(!members.length||members.some(p=>sim.frostExcludeSet?.has(String(p.id).toLowerCase())||
+      p.conditions?.has?.(6)||p.frostStage>=3))return;
+    const p=group.outermostPlant(),fw=p?.m_framework||p?.framework;
+    if(!p||p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0||fw?.isPlantUntargetableLow?.())return;
+    const before=Number(p.frostStage||0);
+    const stage=applyNativeFrostUnits(p,64);
+    if(stage!==before)p.thawProgress=0;
+    if(stage===3) {
+      const ice=sim._h2_ensureGridIndex?.()?.plantIceBlockMeta;
+      if(ice&&!sim.gridItems.some(g=>g.col===col&&g.row===row&&String(g.id).toLowerCase()===ice.lowId))
+        sim.spawnGridItem(ice.id,col,row);
+    }
+  }
+}
+
 export function stepFrostWinds(sim, dt) {
-  const { COLS } = syncSharedViewport();
   for (let i = sim.activeFrostWinds.length - 1; i >= 0; i--) {
     const fw = sim.activeFrostWinds[i];
     if (fw.delay > 0) {
@@ -254,22 +292,13 @@ export function stepFrostWinds(sim, dt) {
       continue;
     }
     fw.elapsed += dt;
-    if (!fw.applied && fw.elapsed >= 0.52) {
+    // EffectObject_FrostWind command at 0x67aa34 sets TimeMgr+.5f.
+    if (!fw.applied && fw.elapsed >= .5) {
       fw.applied = true;
-      // sub_67aae0 (0x67aae0): every PlantGroup of the wind's row is collected and hit twice with the frost damage flag
-      // (two frost stages each); nothing stops the wind part way along the row. Warm and frost-proof plants refuse the
-      // stages themselves (_advancePlantFrostStage)
-      for (let col = 0; col < COLS; col++) {
-        const cellPlants = sim.plants.filter((p) => p.col === col && p.row === fw.row && p.instantFuse <= 0);
-        const vulnerable = cellPlants.find((p) => !(typeof sim._isFrostImmunePlant === "function" && sim._isFrostImmunePlant(p.id)));
-        if (vulnerable && typeof sim._advancePlantFrostStage === "function") {
-          sim._advancePlantFrostStage(vulnerable, 2);
-        }
-      }
+      // 0x67ab1c rectangle {column0,row,width9,height1}; mask34 filters PlantGroup.
+      for(let c=0;c<9;c++)nativeWindCell(sim,fw.row,c);
     }
-    if (fw.elapsed >= fw.dur) {
-      sim.activeFrostWinds.splice(i, 1);
-    }
+    if (fw.elapsed >= fw.dur) sim.activeFrostWinds.splice(i, 1);
   }
 }
 

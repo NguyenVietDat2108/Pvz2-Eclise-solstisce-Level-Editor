@@ -65,6 +65,28 @@ function battle(cpp) {
         TriggeringEntityTypes:["zombie"],TriggerRect:{mX:-15,mY:-40,mWidth:30,mHeight:60},
         SlideDuration:1,SlideZombieLaneChangeCooldown:.1,
       }}}},
+    { ...gridRecord("test_speaker", {}),gridClass:"GridItemSpeakerZomboss",
+      classChain:["GridItemSpeakerZomboss","GridItemSpeaker","GridItemBreakableTarget","GridItemAnimation","GridItem"],
+      propsClass:"GridItemSpeakerZombossProps",hp:500,
+      obb:{type:{objdata:{GridItemClass:"GridItemSpeakerZomboss",TypeName:"test_speaker"}},props:{objdata:{
+        PopAnim:"POPANIM_EFFECTS_80S_SPEAKER",SonicDamageAmount:13,ShockWaveSpawnOffset:{x:0,y:-20},Hitpoints:500,
+      }}}},
+    { ...gridRecord("test_tent", {}),gridClass:"GridItemTent",
+      classChain:["GridItemTent","GridItemGravestone","GridItemAnimation","GridItem"],
+      propsClass:"GridItemTentProps",
+      obb:{type:{objdata:{GridItemClass:"GridItemTent",TypeName:"test_tent"}},props:{objdata:{
+        TimeBetweenSpawns:{Min:.4,Max:.4},ZombieSpawnPointOffset:-100,Hitpoints:500,
+        ZombieTypesToSpawn:[{Weight:0,ZombieTypeName:"never"},{Weight:1,ZombieTypeName:"test_shield_target"}],
+        MaxSpawnedZombies:1,
+      }}}},
+    { ...gridRecord("test_cabinet", {}),gridClass:"GridItemEightiesArcadeCabinet",
+      classChain:["GridItemEightiesArcadeCabinet","GridItemJammable","GridItemBoardEntityConditionTarget","GridItemBreakableTarget","GridItemAnimation","GridItem"],
+      propsClass:"GridItemEightiesArcadeCabinetProps",
+      obb:{type:{objdata:{GridItemClass:"GridItemEightiesArcadeCabinet",TypeName:"test_cabinet"}},props:{objdata:{
+        JamStyle:"jam_8bit",InitialPause:{Min:.25,Max:.25},TimeBetweenSpawns:{Min:.3,Max:.3},
+        TimeAfterZombieCreationWhereCabinetDoesNotMove:.1,ZombieSpawnPointOffset:-100,Hitpoints:500,
+        ZombieTypesToSpawn:[{Weight:1,ZombieTypeName:"test_shield_target"}],
+      }}}},
     { ...gridRecord("test_sap", {}), gridClass: "GridItemSap", classChain: ["GridItemSap", "GridItemAnimation", "GridItem"], propsClass: "GridItemSapProps",
       obb: { type: { objdata: { GridItemClass: "GridItemSap", TypeName: "test_sap" } }, props: { objdata: { Hitpoints: 100 } } } },
   ] });
@@ -144,6 +166,65 @@ for(const cpp of [false,true]){
    z.x=b._boardToScreenX(x);
    stepZombies(b,0,{},ensureUpdateCaches(b));
    assert.equal(z.row,1);
+ });
+ test(mode+": native speaker launches real zero-damage team3 projectile at flash command, not STOP",()=>{
+   const b=battle(cpp),g=b.spawnGridItem("test_speaker",4,2);
+   const def={InitialVelocity:[{Min:-400,Max:-500},0,0],InitialAcceleration:[0,0,0]};
+   b._h3_resolveProjectileDef=a=>{assert.equal(a,"ZombossSpeakerShockWaveDefault");return {getField:k=>def[k]};};
+   b._h2_buildProjectileSpec=a=>({projAlias:a,className:"SpeakerProjectile",baseDamage:0,hasExplicitVisual:true,
+     diesOnImpact:false,collisionFlags:["ground","plants","ground_zombies","off_ground_zombies"],collisionRect:{mX:-10,mY:-10,mWidth:20,mHeight:20}});
+   g.playSpeakerStateAnimation(5,b);
+   b._updateGridItems(94/30);assert.equal(b.projectiles.length,0);
+   b._updateGridItems(2/30);assert.equal(b.projectiles.length,1);
+   const pr=b.projectiles[0],unit=window.PvZ2ApkShared.BOARD_TO_PX;
+   assert.equal(pr.projClassName,"SpeakerProjectile");assert.equal(pr.dmg,0);
+   assert.equal(pr.m_teamFlags,3);assert.equal(pr.pierce,true);
+   assert.ok(pr.vx<=-400*unit&&pr.vx>=-500*unit);
+   assert.ok(Math.abs(pr.x-b._boardToScreenX(232+4*64))<1e-8);
+   assert.ok(Math.abs(pr.y-b._boardToScreenY(222+2*76-20))<1e-8);
+   b._updateGridItems(5/30);assert.equal(b.projectiles.length,1);
+   assert.equal(g._speakerFlashTimer,0);assert.equal(g.m_speakerState,2);assert.ok(!(g._speakerBlastTimer>0));
+ });
+ test(mode+": native speaker state4 damages only two preceding columns, exact prop amount",()=>{
+   const b=battle(cpp),g=b.spawnGridItem("test_speaker",4,2);
+   const targets=[{id:"pea",col:2,row:2,hp:100},{id:"pea",col:3,row:2,hp:100},
+     {id:"phatbeet",col:3,row:2,hp:100},{id:"pea",col:3,row:2,pfTimer:1,hp:100},
+     {id:"pea",col:1,row:2,hp:100},{id:"pea",col:3,row:1,hp:100},{id:"pea",col:4,row:2,hp:100}];
+   b.plants=targets;b._damagePlantFromEat=(_s,p,d)=>{p.hp-=d;};
+   g.playSpeakerStateAnimation(4,b);
+   assert.deepEqual(targets.map(p=>p.hp),[87,87,100,100,100,100,100]);
+   assert.equal(b.projectiles.length,0);
+   b._updateGridItems(6/30);assert.equal(g.m_speakerState,2);
+ });
+ test(mode+": native tent initial random delay, accumulated deadline and unclamped position",()=>{
+   const b=battle(cpp);
+   const prev=Math.random;Math.random=()=>.25;
+   try {
+     const g=b.spawnGridItem("test_tent",0,2);
+     b._updateGridItems(.09);assert.equal(b.zombies.length,0);
+     assert.ok(Math.abs(g._tentNextSpawnAge-.1)<1e-8);
+     b._updateGridItems(.06);assert.equal(b.zombies.length,1);
+     assert.ok(Math.abs(b.zombies[0].x-b._boardToScreenX(132))<1e-8,"native x offset can place actor left of lawn");
+     assert.ok(Math.abs(g._tentNextSpawnAge-.5)<1e-8,"old absolute deadline, not late frame time");
+     b._updateGridItems(.36);assert.equal(b.zombies.length,2,"no invented min wait or max count");
+   } finally {Math.random=prev;}
+ });
+ test(mode+": arcade requires actual jam, 2s activation, exact spawn interval and lock",()=>{
+   const b=battle(cpp),g=b.spawnGridItem("test_cabinet",0,2);
+   const pusher=b.spawnZombie("test_shield_target",3,b._boardToScreenX(500));pusher.isArcade=true;
+   b._updateGridItems(5);
+   assert.equal(g.m_cabinetState,1);assert.equal(b.zombies.length,1,"pusher alone must not activate cabinet");
+   b.activeJam="jam_8bit";b._updateGridItems(.01);
+   assert.equal(g.m_cabinetState,2);assert.ok(g._spawnLockTimer>0);
+   b._updateGridItems(2.01);assert.equal(g.m_cabinetState,3);assert.equal(g._spawnLockTimer,0);
+   b._updateGridItems(.24);assert.equal(b.zombies.length,1);
+   b._updateGridItems(.02);assert.equal(b.zombies.length,2);assert.ok(g._spawnLockTimer>0);
+   assert.ok(Math.abs(b.zombies[1].x-b._boardToScreenX(132))<1e-8);
+   assert.ok(!b.zombies[1].riseTimer,"no invented rise");
+   b._updateGridItems(.11);assert.equal(g._spawnLockTimer,0);
+   b._updateGridItems(.2);assert.equal(b.zombies.length,3,"no invented 1.5 min spawn interval");
+   b.activeJam="jam_pop";b._updateGridItems(.01);assert.equal(g.m_cabinetState,4);
+   b._updateGridItems(2.01);assert.equal(g.m_cabinetState,1);assert.equal(b.zombies.length,3);
  });
  test(mode+": trap fire timing uses supplied STOP intervals, not inclusive frame count",()=>{
    const b=battle(cpp);b._spawnTrapFire(2,2);

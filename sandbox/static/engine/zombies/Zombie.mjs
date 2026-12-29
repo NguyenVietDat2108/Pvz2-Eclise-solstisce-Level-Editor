@@ -32,6 +32,7 @@ import { ANIM_RIG_SLOT, ZOMBIE_SLOT, ZOMBIE_STATE, callCoreSlot, decodePamEvent,
 import { EntityArmor } from "./EntityArmor.mjs";
 import { zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
+import { snowieClipName } from "../core/SnowieActionEventSubsystem.mjs";
 
 // sub_7ca164 @ 0x7ca164: the DamageInfo copy constructor (attacker, amount, 64-bit flags, conditions and lists).
 // ZombieConditions (enum registered at 0x76477c), for names the board's condition index does not know.
@@ -725,10 +726,11 @@ export class Zombie extends BoardEntity {
   // (anim/PopAnimRig.mjs selectZombieClipAndTime branch 1); frame events go to vfunc_170, onDone runs at the end of a
   // one-shot clip like the Sexy::Delegate callbacks the engine passes to the rig ("onAnimationDone", ...)
   cppPlayAnim(clip, mode = "once", onDone = null) {
+    clip = snowieClipName(this,clip);
     // A native rig transition supersedes a script-started clip.
     this._snowiePamPlayback = null;
     const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : null;
-    if (rig) rig.playAnim(clip, mode, 0, true);
+    if (rig) rig.playAnim(clip, mode, 0, true, true);
     this._cppAnim = { clip, mode, onDone, t: 0, done: false, fired: new Set() };
   }
 
@@ -2523,13 +2525,17 @@ export class Zombie extends BoardEntity {
   // 118) ahead of a walking or eating zombie (state 1 or 2), toward its facing (m_facing +0x174: 0 forward, else
   // backward); any other state answers the position itself (m_position +0x18, +0x1c, +0x20).
   getPointAhead(scale = 0) {
-    const position = { x: Number(this.boardX) || 0, y: Number(this.boardY) || 0, z: Number(this.zHeightBoard) || 0 };
-    if ((this.cppState() | 2) !== 3) return position;
+    const live=Boolean(this.m_board?.zombies?.includes(this));
+    const position={x:Number(live?this.posX:(this.boardX??this.posX))||0,
+      y:Number(live?this.posY:(this.boardY??this.posY))||0,z:Number(this.posZ??this.zHeightBoard)||0};
+    const nativeState=typeof this.m_cppState==="number"?this.m_cppState:
+      this.bleedingOut?3:this.eating?2:(this.m_board?._zombieInOwnState?.(this)?16:1);
+    if ((nativeState | 2) !== 3) return position;
     // the base vfunc_118 is a bare ret: the float register still holds <scale>, so the base answer scales by it twice
     const answered = this.cppCall(ZOMBIE_SLOT.swimSpeedModifierBase);
     const modifier = typeof answered === "number" && Number.isFinite(answered) ? answered : Number(scale) || 0;
     const reach = Number(this._cppReach268) || 0;
-    const facing = Number(this.m_facing) === 0 ? 1 : -1;
+    const facing = Number(this.m_facing ?? ((this.hypnotized||this.walkingRight)?1:0)) === 0 ? 1 : -1;
     position.x += -64 * reach * modifier * (Number(scale) || 0) * facing;
     return position;
   }
@@ -2543,7 +2549,8 @@ export class Zombie extends BoardEntity {
     const width = Number(rect.mWidth) || 0;
     if (Number(scale) !== 0) {
       const ahead = this.cppCall(ZOMBIE_SLOT.getPointAhead, scale);
-      x = Math.trunc((Number(ahead.x) || 0) - (Number(this.boardX) || 0) + x);
+      const currentX=this.m_board?.zombies?.includes(this)?this.posX:(this.boardX??this.posX);
+      x = Math.trunc((Number(ahead.x) || 0) - (Number(currentX) || 0) + x);
     }
     return x + (width >> 1);
   }

@@ -31,8 +31,48 @@ function battle(cpp){
 }
 const {HelpdeskLaptopProjectile}=await import("../static/engine/projectiles/HelpdeskLaptopProjectile.mjs");
 const {ShockWaveProjectile}=await import("../static/engine/projectiles/ShockWaveProjectile.mjs");
+const {PlantAkee,nativeAkeeInitialAim,nativeAkeeLaunchParameters}=await import("../static/engine/plants/PlantAkee.mjs");
+const {SpeakerProjectile}=await import("../static/engine/projectiles/SpeakerProjectile.mjs");
+const {PlantGroup}=await import("../static/engine/boardEntities/PlantGroup.mjs");
+const {RomanBallistaProjectile}=await import("../static/engine/projectiles/RomanBallistaProjectile.mjs");
 for(const cpp of [false,true]){
  const mode=cpp?"cpp":"default";
+ test(mode+": initial Akee native v90 predicts rect center and preserves actual Y/relative Z",()=>{
+  const b=battle(cpp),row=2,p={col:1,row,worldX:b._boardToScreenX(296)};
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(450),false);
+  const r=b._getZombieCollisionRectBoard(z);
+  z.getPointAhead=t=>({x:z.posX-12*t,y:z.posY+5*t,z:0});
+  const aim=nativeAkeeInitialAim(b,p,z,1.2,false);
+  const expectedX=Math.trunc(r.mX-14.4)+Math.trunc(r.mWidth/2);
+  assert.equal(aim.x,expectedX);assert.equal(aim.y,z.posY);
+  assert.ok(Math.abs(aim.z-(z.posY-(Math.trunc(r.mY+6)+r.mHeight*.33333298563957214)))<1e-4);
+  const pf=nativeAkeeInitialAim(b,p,z,1.2,true);
+  assert.deepEqual(pf,{x:z.posX,y:z.posY,z:z.posZ});
+  assert.deepEqual(nativeAkeeLaunchParameters(350,1.2,false,()=>0),{height:350,time:1.2});
+  const max=nativeAkeeLaunchParameters(350,1.2,true,()=>1);
+  assert.equal(max.height,700);assert.ok(Math.abs(max.time-1.38)<1e-8);
+  assert.equal(nativeAkeeInitialAim(b,p,null,1.2,false).x,896);
+ });
+ test(mode+": Akee initial launch reaches actual prediction via ca2d50 and PF skips empty rows",()=>{
+  const b=battle(cpp),row=2,px=b._boardToScreenX(296),gy=b._boardToScreenY(212+76*row);
+  const p={col:1,row,worldX:px,id:"akee",baseScale:1,actions:[{SpawnOffset:{x:0,y:-65},projSpec:{className:"AkeeProjectile",baseDamage:30}},
+    {SpawnOffset:{x:0,y:-40},projSpec:{className:"AkeeProjectile",baseDamage:40}}]};
+  const fw=new PlantAkee(p), fields={ProjectileLobHeight:350,ProjectileTimeOfFlight:1.2};
+  b._makeProjectileFromPlant=()=>({dmg:30,hitSet:new Set()});
+  assert.equal(fw.setupPlantAnimRig(b,null,fields),0);
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(480),false);
+  z.getPointAhead=t=>({x:z.posX-10*t,y:z.posY,z:z.posZ});
+  const old=Math.random;Math.random=()=>0;
+  try{
+    assert.equal(fw.onPlantDying(b,z,null,fields,{usePx:px,usePy:gy}),1);
+    const shot=b.projectiles[0],aim=nativeAkeeInitialAim(b,p,z,1.2,false);
+    const v=akeeRetargetTrajectory({x:296,y:212+76*row,z:65},aim,350,1.2);
+    assert.deepEqual([shot.vxBoard,shot.vyBoard,shot.vzBoard,shot.azBoard],[v.vx,v.vy,v.vz,v.az]);
+    assert.equal(fw.setupPlantAnimRig(b,null,fields),1);
+    const pf=b.projectiles[1];assert.equal(pf._akeeNativeTarget,z);
+    assert.equal(pf.lobEndX,b._boardToScreenX(z.posX));
+  }finally{Math.random=old}
+ });
  test(mode+": Akee native mask3 before grids, reduced strict radius, fixed time, actual 3D override",()=>{
   const b=battle(cpp),row=2,by=222+76*row;
   const first=b.spawnZombie("test_z",row,b._boardToScreenX(430),false);
@@ -114,6 +154,45 @@ for(const cpp of [false,true]){
   const pr={dmg:30,damageFlags:["catapult"]};
   assert.equal(ShockWaveProjectile.prototype.onTargetImpact.call(pr,p,b),true);
   assert.equal(p.hp,120);
+ });
+ test(mode+": Speaker v35 pushes an entire group left off-board, flings zombie without v96 and remembers hits",()=>{
+  const b=battle(cpp),row=2,col=4;
+  const p={hp:150,id:"target",row,col,worldX:b._boardToScreenX(232+col*64)};
+  b.plants=[p];const group=PlantGroup.atCell(b,col,row);
+  const z=b.spawnZombie("test_z",row,b._boardToScreenX(480),false);
+  z.canBeFlickedOff=()=>false;z.zHeightBoard=200;
+  const seen=[];z.cppFlickOff=(_b,...args)=>seen.push(args);
+  const pr={projFields:{BaseDamage:0,DiesOnImpact:false},dmg:0};
+  assert.equal(SpeakerProjectile.prototype.onTargetImpact.call(pr,b,group),false);
+  assert.ok(p._relocation?.flingOffBoard||p._relocation?.offBoard||p._relocation?.endX<p.worldX);
+  assert.equal(SpeakerProjectile.prototype.onTargetImpact.call(pr,b,z),false);
+  assert.equal(seen.length,1);assert.deepEqual(seen[0],[z.posX-850,200,400,-1120]);
+  SpeakerProjectile.prototype.onTargetImpact.call(pr,b,z);assert.equal(seen.length,1);
+ });
+ test(mode+": Roman vase v41 rolls live-owner integer weights at actual impact, no fabricated direct ground damage",()=>{
+  const b=battle(cpp),row=2,col=3;
+  const owner=b.spawnZombie("test_z",row,b._boardToScreenX(700),false);
+  owner.cppProps=()=>({ZombieSpawnData:{Entries:[{TypeName:"missing",Weight:.5},{TypeName:"test_z",Weight:2}]}});
+  const p={hp:300,id:"target",row,col};b.plants=[p];
+  const pr={ownerZombie:owner,boardX:410,boardY:374,projFields:{DiesOnImpact:true},dmg:1750};
+  const before=b.zombies.length,old=Math.random;Math.random=()=>0;
+  try{
+    assert.equal(RomanBallistaProjectile.prototype.onGroundOrTargetImpact.call(pr,b,null),true);
+    assert.equal(b.zombies.length,before+1);assert.equal(p.hp,300);
+    const spawned=b.zombies[b.zombies.length-1];assert.equal(spawned.posX,410);
+    b.zombies.splice(b.zombies.indexOf(owner),1);
+    const after=b.zombies.length;
+    RomanBallistaProjectile.prototype.onGroundOrTargetImpact.call(pr,b,null);
+    assert.equal(b.zombies.length,after,"removed weak instigator cannot spawn another zombie");
+  }finally{Math.random=old}
+ });
+ test(mode+": native cull admits authored BlackBug edge origin but rejects actual out-of-bounds actor independent of direction",()=>{
+  const b=battle(cpp),row=2,y=b._boardToScreenY(374);
+  const actor=x=>({_h4Hydrated:true,projClassName:"Projectile",_offLawnNativeActor:true,x:b._boardToScreenX(x),y:y-20,groundY:y,row,
+    vx:-10*window.PvZ2ApkShared.BOARD_TO_PX,vy:0,collisionFlags:["ground_zombies"],collisionRect:{mX:-20,mY:-15,mWidth:30,mHeight:30},dmg:0,hitSet:new Set()});
+  const edge=actor(850),outside=actor(860);
+  b.projectiles=[edge,outside];stepProjectiles(b,1/60,ensureUpdateCaches(b));
+  assert.ok(b.projectiles.includes(edge));assert.equal(b.projectiles.includes(outside),false);
  });
  test(mode+": native cull exact swept horizontal extents and ground y bounds",()=>{
   const box={mX:-5,mWidth:10,mY:-5,mHeight:10},at=(x,groundY=374)=>({x,y:groundY,groundY});

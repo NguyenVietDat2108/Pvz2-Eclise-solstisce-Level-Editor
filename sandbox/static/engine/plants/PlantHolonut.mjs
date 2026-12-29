@@ -211,7 +211,7 @@ export class PlantHolonut extends PlantFramework {
       const g = board.gridItems[gi];
       if (!g || g.col !== p.col) continue;
       if (!cppIsShieldGridItem(board, g)) continue;
-      if (g._shieldOwnerPlant && g._shieldOwnerPlant !== p) continue;
+      if (g._shieldOwnerPlant !== p) continue;
       board.gridItems.splice(gi, 1);
       removed++;
     }
@@ -410,7 +410,7 @@ export class PlantHolonut extends PlantFramework {
     this.m_lastTookDamageTime = now;
     p.regenTimer = 0;
     const rawDmg = Math.max(0, Number(dmg || 0));
-    if (Number(p.hp || 0) <= rawDmg || Number(p.hp || 0) <= 1) {
+    if (Number(p.hp || 0) <= rawDmg) {
       if (this.m_state !== 10 && !p.downed) {
         p._holonutDieTimer = 19.0 / 30.0;
         p._holonutDieElapsed = 0;

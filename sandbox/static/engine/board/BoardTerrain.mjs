@@ -51,13 +51,23 @@ export function boardGroundType(sim,col,row) {
 // Board queries the cell center (0xaa3074; 0xaa2da8), and sub_aad2c0
 // is inclusive left / exclusive right. This differs from col>=tideCol
 // during a partial-column tide movement.
-export function isTideRegionAtCell(sim,col,row) {
-  if (!cellInNativeBoard(sim,col,row) || !Number.isFinite(sim?.tideCol)) return false;
-  const { COLS }=syncSharedViewport();
-  const cols=Number(sim?.COLS ?? COLS);
+// Native 0x80c594 builds region {x: truncated boundary,
+// y: BoardRect.y-200, width: BoardRect.width+400, height: BoardRect.height+400}.
+// Literal int32 pair at 0x1bab9e0 = {-200,400}. sub_aad2c0 reads
+// x/y only, inclusive left/top, exclusive right/bottom; no z subtraction.
+export function isTideRegionAtPoint(sim,x,y,_z=0) {
+  if(!Number.isFinite(sim?.tideCol)||!Number.isFinite(x)||!Number.isFinite(y))return false;
+  const {COLS,ROWS}=syncSharedViewport();
+  const cols=Number(sim?.COLS??COLS),rows=Number(sim?.ROWS??ROWS);
+  // Board init uses 99 when no TideModule/Beach region is present;
+  // native TideModule clamps its actual level to 0..columns.
+  if(sim.tideCol<0||sim.tideCol>cols)return false;
   const level=Math.fround(cols-sim.tideCol);
   const boundary=Math.trunc(Math.fround(200+cols*64+Math.fround(-64*level)));
-  return 232+col*64 >= boundary;
+  return x>=boundary&&x<boundary+cols*64+400&&y>=160-200&&y<160+rows*76+200;
+}
+export function isTideRegionAtCell(sim,col,row) {
+  return cellInNativeBoard(sim,col,row)&&isTideRegionAtPoint(sim,232+col*64,222+row*76);
 }
 
 // Native OlivePit sub_fb7f48/0xfb800c and Sapfling use the

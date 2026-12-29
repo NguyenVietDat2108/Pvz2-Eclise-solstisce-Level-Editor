@@ -10,6 +10,7 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { ZombossFanPullActionDefinition } from "./ZombossFanPullActionDefinition.mjs";
 
 import { startNativeZombossLandingStun } from "./ZombossJumpMotion.mjs";
+import { stepNativeFanPull,releaseNativeFanPull } from "./ZombossFanPullNative.mjs";
 
 function field(def,key,fallback) { return Number(def?.getField?.(key) ?? def?.[key] ?? fallback); }
 export class ZombossFanPullActionHandler extends ZombieActionHandler {
@@ -40,7 +41,7 @@ export class ZombossFanPullActionHandler extends ZombieActionHandler {
   startAction(board,zombie,actionState) {
     this.m_zombie=zombie||this.cppZombie();this.board=board?.zombies?board:this.m_zombie?.m_board;
     this.m_definition ||= actionState?.def;
-    this.m_done=false;this.m_suctionActive=false;this.phase="load";
+    this.m_done=false;this.m_suctionActive=false;this.phase="load";this.pulledZombies=new Set();this.m_lastUpdateTime=Number(this.board?.time);
     this.m_zombie.m_plantfoodDamageAccum=0;
     this.m_zombie.m_isWindEffectEnabled=false;
     this.updateAction(0);
@@ -62,6 +63,11 @@ export class ZombossFanPullActionHandler extends ZombieActionHandler {
   updateAction(dt) {
     const b=this.board,z=this.m_zombie;
     if(!b || !z || this.m_done) return;
+    // Native zombie pull uses TimeMgr +0x28, not the owner's condition-
+    // scaled action step. Plant movement separately divides by owner speed.
+    const now=Number(b.time);
+    const timeMgrDelta=Number.isFinite(now)&&Number.isFinite(this.m_lastUpdateTime)?Math.max(0,now-this.m_lastUpdateTime):Math.max(0,Number(dt)||0);
+    this.m_lastUpdateTime=now;
     if(this.phase==="load") {
       const api=globalThis.SolsticeAnimRig,pam=z.cppPam?.();
       if(!["suction_on","suction_loop","suction_off"].every(c=>api?.hasClip?.(pam,c))) return;
@@ -75,27 +81,18 @@ export class ZombossFanPullActionHandler extends ZombieActionHandler {
       return;
     }
     if(!this.m_suctionActive) return;
-    // The verified stage owns the scan, not the old instant 2500 damage.
-    // PlantGroup reservations, debris and special Tangle Kelp interruption
-    // still require the complete native actor dispatch (0xad96f8).
-    this.pullEligibleZombies(Math.max(0,Number(dt)||0));
+    stepNativeFanPull(this,timeMgrDelta);
+    if(!this.m_suctionActive)return;
     if(Number(b.time)>=this.m_endTime) {
       this.m_suctionActive=false;z.m_isWindEffectEnabled=false;this.phase="end";
+      releaseNativeFanPull(this);
       b._w5c_startSnowiePamPlayback(z,"suction_off",false,()=>this.cppFinish(),this);
     }
   }
 
-  pullEligibleZombies(dt) {
-    // 0xad96f8 query mask34, x=-2, width=currentCol+4, row-1, height2.
-    // The native movement helper converts distance to tiles and computes
-    // velocity=64/(base + linear*d + quadratic*d*d), capped at target X.
-    // Do not emulate the unresolved target/contact exclusions by killing an
-    // arbitrary front plant. Keep the actual pull actor hook explicit.
-    this.unresolvedNativePullScan=true;
-  }
-
   endAction() {
     this.m_suctionActive=false;this.m_zombie.m_isWindEffectEnabled=false;
+    releaseNativeFanPull(this);
     if(this.m_zombie?._snowiePamPlayback?.actionHandler===this) this.m_zombie.cppStopAnim?.();
   }
 

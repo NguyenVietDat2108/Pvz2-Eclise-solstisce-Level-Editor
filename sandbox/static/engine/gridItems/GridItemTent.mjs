@@ -14,46 +14,51 @@ const TENT_SPAWN_MAX_SEC = 12; // GRIDITEMPROPS.json GridItemTentDefault TimeBet
 const TENT_SPAWN_OFFSET_X = -80; // GRIDITEMPROPS.json GridItemTentDefault ZombieSpawnPointOffset
 const TENT_RENDER_ORDER_BASE = 406990; // GridItemTent::vfunc_44 @ 0xba7bd8 (sub_abb938)
 const TENT_PLANTING_REASON = 19; // GridItemTent::vfunc_68 @ 0xba7bd0
-const TENT_DEFAULT_ZOMBIE_POOL = Object.freeze([
-  { Weight: 62, ZombieTypeName: "lostcity_tent" },
-  { Weight: 31, ZombieTypeName: "lostcity_armor1_tent" },
-  { Weight: 7, ZombieTypeName: "lostcity_armor2_tent" },
-]); // GRIDITEMPROPS.json GridItemTentDefault ZombieTypesToSpawn
-
+// ba77b4..ba77dc and ba7ef4..ba7f20: sample the property range;
+// sub_14a4210 then samples [0, first sampled interval] for setup only.
 function rollTentSpawnDelay(props) {
-  const range = props && props.TimeBetweenSpawns;
-  const minVal = range && Number.isFinite(range.Min) ? range.Min : TENT_SPAWN_MIN_SEC;
-  const maxVal = range && Number.isFinite(range.Max) ? range.Max : TENT_SPAWN_MAX_SEC;
-  // sub_14ceebc MT19937 RNG over GRIDITEMPROPS.json GridItemTentDefault TimeBetweenSpawns {Min: 10, Max: 12}
-  return minVal + Math.max(0, maxVal - minVal) * Math.random();
+  const range=props.TimeBetweenSpawns;
+  if(typeof range==="number")return range;
+  const lo=Number(range?.Min??TENT_SPAWN_MIN_SEC),hi=Number(range?.Max??TENT_SPAWN_MAX_SEC);
+  return lo+(hi-lo)*Math.random();
 }
-
-function pickTentZombieType(props) {
-  const pool = (props && Array.isArray(props.ZombieTypesToSpawn) && props.ZombieTypesToSpawn.length > 0)
-    ? props.ZombieTypesToSpawn
-    : TENT_DEFAULT_ZOMBIE_POOL;
-  let total = 0;
-  for (const entry of pool) {
-    total += Math.max(0, Number(entry && entry.Weight) || 0);
-  }
-  if (total <= 0) return "lostcity_tent";
-  // sub_ba7fe0 weighted selection via sub_14ceebc over GRIDITEMPROPS.json GridItemTentDefault ZombieTypesToSpawn
-  let roll = Math.random() * total;
-  for (const entry of pool) {
-    roll -= Math.max(0, Number(entry && entry.Weight) || 0);
-    if (roll <= 0) return entry.ZombieTypeName || "lostcity_tent";
-  }
-  return pool[0].ZombieTypeName || "lostcity_tent";
+export function initializeTentSpawner(item,props) {
+  item._tentNextSpawnAge=Number(item.timer||0)+rollTentSpawnDelay(props)*Math.random();
 }
-
-function spawnTentZombieViaHook(board, zombieTypeName, row, x) {
-  // libSnowie sub_81b04 inline hook override of sub_aae9f0 (zombie spawner with RandomTypeList / VariantList)
-  if (!board || typeof board.spawnZombieById !== "function") return null;
-  const spawned = board.spawnZombieById(zombieTypeName, row, x);
-  if (spawned) {
-    spawned._fromTent = true; // sub_b97010 tent-origin marker (ZombieLostCityBasic)
+export function pickNativeGridZombieType(entries) {
+  const pool=Array.isArray(entries)?entries:[];
+  const positive=pool.filter(e=>e?.ZombieTypeName&&Number(e.Weight)>0);
+  const total=positive.reduce((n,e)=>n+Number(e.Weight),0);
+  if(!total)return "";
+  let roll=Math.random()*total;
+  for(const e of positive) {roll-=Number(e.Weight);if(roll<0)return e.ZombieTypeName;}
+  return positive.at(-1).ZombieTypeName;
+}
+export function stepNativeTentSpawner(item,board,props) {
+  if(!board||item.isDestroying||item._dying)return;
+  if(typeof item._tentNextSpawnAge!=="number") {
+    // Setup normally initializes this before the first object update.
+    item._tentNextSpawnAge=rollTentSpawnDelay(props)*Math.random();
   }
-  return spawned;
+  const age=Number(item.timer||0);
+  if(age>=item._tentNextSpawnAge&&item._tentLastStepAge!==age) {
+    item._tentLastStepAge=age;
+    // ba7de0..ba7e04: spawn then overwrite position with tent x+signed
+    // integer ZombieSpawnPointOffset and the unchanged y,z; no lawn clamp.
+    const zType=pickNativeGridZombieType(props.ZombieTypesToSpawn);
+    const bx=Number(item.posX??item.boardX??(232+64*item.col))+Math.trunc(Number(props.ZombieSpawnPointOffset??TENT_SPAWN_OFFSET_X));
+    const z=zType?board.spawnZombie?.(zType,item.row,board._boardToScreenX(bx),false):null;
+    if(z?.cppEnterTentSpawn) {
+      z.cppEnterTentSpawn(board,board._getPam?.("zombie",z.id));
+      (item._activeTentSpawns||(item._activeTentSpawns=[])).push(z);
+    }
+    // ba7f10..ba7f28: add next sampled delay to previous deadline,
+    // not current time. One spawn per update, no arbitrary maximum count.
+    item._tentNextSpawnAge+=rollTentSpawnDelay(props);
+  }
+  if(Array.isArray(item._activeTentSpawns)) {
+    item._activeTentSpawns=item._activeTentSpawns.filter(z=>z?.cppStepTentSpawn?.(board));
+  }
 }
 
 function dispatchTentAnimEvent(rig, eventName) {
@@ -84,18 +89,7 @@ export class GridItemTent extends GridItemGravestone {
     if (!board || board.mode !== "battle" || board.battlePhase !== "playing") {
       return super.updateObject ? super.updateObject(board, dt) : undefined;
     }
-    const props = (this.props || (board._h4_getGridMeta && board._h4_getGridMeta(this)?.props) || {});
-    const now = Number(board.time || 0);
-    if (!this.isDestroying && now >= (this.tentNextSpawnTime || 0)) {
-      const zType = pickTentZombieType(props);
-      const offsetX = Number.isFinite(props.ZombieSpawnPointOffset) ? props.ZombieSpawnPointOffset : TENT_SPAWN_OFFSET_X;
-      spawnTentZombieViaHook(board, zType, this.row, (Number(this.boardX) || 0) + offsetX);
-      // sub_b97570 ("onTentPlayed")
-      this.tentPlayed = true;
-      const delay = rollTentSpawnDelay(props);
-      this.tentNextSpawnTime = now + delay;
-      this.tentSpawnTimer = delay;
-    }
+    stepNativeTentSpawner(this,board,this.props||{});
     // GridItemGravestone::vfunc_29 @ 0x12671cc
     return super.updateObject ? super.updateObject(board, dt) : undefined;
   }
@@ -132,10 +126,8 @@ export class GridItemTent extends GridItemGravestone {
     this.damageStateMode = 3; // sub_1266de4(this, 3)
     this.isDestroying = false; // +0x174 u8_174 = 0
     const props = (this.props || (board && board._h4_getGridMeta && board._h4_getGridMeta(this)?.props) || {});
-    const now = Number((board && board.time) || 0);
-    const delay = rollTentSpawnDelay(props);
-    this.tentNextSpawnTime = now + delay; // sub_14a4210 + TimeMgr::m_curTime
-    this.tentSpawnTimer = delay;
+    initializeTentSpawner(this,props);
+    this.tentNextSpawnTime=Number(board?.time||0)+this._tentNextSpawnAge;
     return this.tentNextSpawnTime;
   }
 
@@ -164,12 +156,8 @@ export class GridItemTent extends GridItemGravestone {
     return (stage + 1) >= threshold;
   }
 
-  onUpdate(dt, board) {
-    if (!board || board.mode !== "battle" || board.battlePhase !== "playing") return;
-    this.tentSpawnTimer -= dt;
-    if (this.tentSpawnTimer <= 0) {
-      this.tentSpawnTimer = 13.5;
-      board.spawnZombieById("lostcity", this.row, this.boardX - 10);
-    }
+  onUpdate(_dt, board) {
+    if (board?.mode === "battle" && board.battlePhase === "playing") stepNativeTentSpawner(this,board,this.props||{});
+
   }
 }

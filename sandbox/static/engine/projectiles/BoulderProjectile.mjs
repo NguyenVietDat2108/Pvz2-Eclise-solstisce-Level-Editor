@@ -179,7 +179,7 @@ function cppOnZombieConditionClearedSnowie87458(zombie, condId = 0) {
 // sub_c52bfc (0xc52bfc) + libSnowie sub_87458 @ 0x87458:
 // clears non-persistent conditions (preserving IDs 14..19, 27, 44), sets ZS_FlickedOff kinematics (speed 400.0f, gravity -1120.0f),
 // and deals BoulderProjectileProps BaseDamage (99999, DamageFlags ["rolling", "bypass_shield"]).
-function cppFlingZombieByBoulder(self, board, zombie, props, vp) {
+export function clearProjectileFlingConditions(board,zombie) {
   const tracker=zombieConditions(board,zombie);
   if(tracker) tracker.clearExcept(id=>PERSISTENT_FLING_COND_IDS.has(id));
   else if(board?._h3_ensureZombieEngineIndex) {
@@ -204,6 +204,11 @@ function cppFlingZombieByBoulder(self, board, zombie, props, vp) {
     }
   }
 
+  return true;
+}
+
+function cppFlingZombieByBoulder(self,board,zombie,props,vp) {
+  clearProjectileFlingConditions(board,zombie);
   const bBox = cppGetBoulderCollisionBox600p(self, props, vp);
   const zBox = cppGetTargetCollisionBox600p(zombie, board, vp);
   // 0x1235e70: away from the boulder, by the side of the zombie's hit rectangle centre
@@ -248,7 +253,7 @@ function cppCanPlantBeDamagedSnowie827d0(plant, board) {
 }
 
 // sub_13388a8 (0x13388a8) -> sub_9e84dc (0x9e84dc) + sub_1279f70 (0x1279f70) + libSnowie sub_827d0 (0x827d0)
-function cppCanBoulderFlingPlantGroup(plant, board) {
+export function cppCanBoulderFlingPlantGroup(plant, board) {
   if (!plant || !board || typeof board._h4_pushPlantStack !== "function") return false;
   const members=plant.livePlants?.() ?? [plant];
   // sub_13388a8 walks every weak member, any rejection aborts.

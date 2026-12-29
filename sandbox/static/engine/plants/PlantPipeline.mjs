@@ -13,6 +13,7 @@ import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.m
 import { applyHotPotatoMeltScale } from "./PlantHotPotato.mjs";
 import { finishPlantDuplicate } from "./PlantDuplication.mjs";
 import { redStingerAttackFallbackEvents } from "./PlantRedStinger.mjs";
+import { stepPlantSnowiePamEvents } from "./PlantSnowiePamEvents.mjs";
 import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
 import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, landTossedPotatoMine, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerIceburgAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
@@ -91,12 +92,12 @@ export function stepPlants(sim, dt, caches) {
     if (p._relocation) {
       const rel = p._relocation;
       rel.elapsed += dt;
-      const uRel = clamp(rel.elapsed / Math.max(0.05, rel.dur), 0, 1);
+      const uRel = rel.nativeFan ? (rel.dur>0 ? clamp(rel.elapsed/rel.dur,0,1) : 1) : clamp(rel.elapsed / Math.max(0.05, rel.dur), 0, 1);
       p.worldX = rel.startX + (rel.endX - rel.startX) * uRel;
       p._relocRowPos = rel.startRow + (rel.endRow - rel.startRow) * uRel;
       p._relocLiftPx = Math.sin(uRel * Math.PI) * (rel.apexPx || 0);
       p._relocRot = (rel.spinRad || 0) * uRel;
-      if (uRel >= 1) {
+      if (rel.nativeFan ? rel.elapsed>rel.dur : uRel >= 1) {
         const wasFling = Boolean(rel.flingOffBoard);
         const shouldDrown = Boolean(rel.drownOnLand);
         const instig = rel.instigator || null;
@@ -1317,6 +1318,7 @@ export function stepPlants(sim, dt, caches) {
       continue;
     }
 
+    if (stepPlantSnowiePamEvents(sim,p,dt)) continue;
     if (p.instantFuse > 0) {
       p.instantElapsed = (p.instantElapsed || 0) + dt;
       p.instantFuse -= dt;

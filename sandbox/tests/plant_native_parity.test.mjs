@@ -33,8 +33,11 @@ const { throwPlantsOut } = await import("../static/engine/gridItems/PortalSystem
 const { planPlantDuplicates } = await import("../static/engine/plants/PlantDuplication.mjs");
 const { SapflingProjectile } = await import("../static/engine/projectiles/SapflingProjectile.mjs");
 const { removePlantDirect }=await import("../static/engine/plants/NativePlantRemoval.mjs");
+const { stepPlantSnowiePamEvents }=await import("../static/engine/plants/PlantSnowiePamEvents.mjs");
+const { execSnowieActorAction }=await import("../static/engine/projectiles/ProjectilePipeline.mjs");
 const { stepPlantLosses }=await import("../static/engine/levelModules/ChallengeSystem.mjs");
 const { redStingerAttackFallbackEvents }=await import("../static/engine/plants/PlantRedStinger.mjs");
+const { applyPlantDamageInfo,flushNativePlantDamageDeaths }=await import("../static/engine/boardEntities/PlantGroup.mjs");
 const { squishPlant } = await import("../static/engine/plants/PlantAbilitiesSystem.mjs");
 
 const rectangularAction = { Type: "projectile", TriggerType: "rect", RectTriggerRange: { mX: 0, mY: -70, mWidth: 10, mHeight: 20 }, InitialMinCooldownTime: 1, CooldownTimeMin: 2, CooldownTimeMax: 3, Damage: 100 };
@@ -56,6 +59,15 @@ const plantRecords = [
   { id:"redstinger",framework:"PlantRedStinger",props:{},actions:[] },
   { id:"test_pumpkin",framework:"PlantPumpkin",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id:"test_murk",framework:"PlantMurkadamia",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]},MurkArmorMax:200,MurkArmorInitial:100,MurkReflectionDamage:0.5},actions:[] },
+  { id:"test_wallnut",framework:"PlantWallnut",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
+  { id:"test_endurian",framework:"PlantEndurian",props:{},actions:[] },
+  { id:"test_holonut",framework:"PlantHolonut",props:{},actions:[] },
+  { id:"test_sage",framework:"PlantSolarSage",props:{},actions:[] },
+  { id:"test_currant",framework:"PlantElectricCurrant",props:{},actions:[] },
+  { id:"egg_raps_spawner",framework:"PlantTumbleweed",type:{PopAnim:"POPANIM_ZOMBIE_ZOMBIE_DUMMY_TUMBLEWEED"},props:{Hitpoints:1,IsConsumable:true,IsInstant:true,PlantGridType:"ground"},actions:[{Type:"projectile",Projectile:"RTID(DummyProjectile@ProjectileTypes)",InitialMinCooldownTime:0}] },
+  { id:"test_guac",framework:"PlantGuacodile",props:{},actions:[] },
+  { id:"test_parsnip",framework:"PlantParsnip",props:{},actions:[] },
+  { id:"test_explodenut",framework:"PlantExplodeONut",props:{Powers:{List:[{Type:"Shield",Props:"TestShield"}]}},actions:[] },
   { id: "test_snap", framework: "PlantSnapdragon", props: { IsHotPlant: true }, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id: "test_cabbage", framework: "PlantCabbagepult", props: {}, actions: [{ ...rectangularAction, TriggerType: "row" }] },
   { id:"test_blueberry",framework:"PlantElectricBlueberry",props:{},actions:[{Type:"projectile",TriggerType:"board",InitialMinCooldownTime:10,CooldownTimeMin:12,CooldownTimeMax:12}] },
@@ -71,11 +83,11 @@ function makeBoard(cpp) {
   globalThis.PvZ2Apk.cppCoresOn = cpp;
   const board = new Board(element(), {
     plants: plantRecords.map(r => ({
-      id: r.id, typeName: r.id, name: r.id, plantFramework: r.framework, frameworkChain: [r.framework,"PlantFramework"], typeClassChain: ["PlantType"],
+      id: r.id, typeName: r.id, name: r.id, plantFramework: r.framework, frameworkChain: [r.framework,...(r.framework==="PlantExplodeONut"?["PlantWallnut"]:[]),"PlantFramework"], typeClassChain: ["PlantType"],
       propsClass: r.framework + "Props", hp: 300, cost: 0, tiers: [{ tier: 1, hp: 300, cost: 0, cooldown: 1 }], actions: r.actions,
       obb: { type: { objdata: { TypeName:r.id, ...r.type } }, props: { objdata: { Hitpoints: 300, Actions: r.actions, ...r.props } } },
     })),
-    zombies: [{ id: "test_zombie", typeName: "test_zombie", zombieClass: "ZombieBasic", propsClass: "ZombiePropertySheet", classChain: ["ZombieBasic","Zombie","BoardEntity"], animRigClass: "ZombieAnimRig_Tutorial", hp: 1000, speed: 0, obb: { type: { objdata: { TypeName: "test_zombie", ZombieClass: "ZombieBasic" } }, props: { objdata: zombieProps } } }],
+    zombies: ["test_zombie","beghouled_armor1"].map(id=>({ id, typeName:id, zombieClass:"ZombieBasic",propsClass:"ZombiePropertySheet",classChain:["ZombieBasic","Zombie","BoardEntity"],animRigClass:"ZombieAnimRig_Tutorial",hp:1000,speed:0,obb:{type:{objdata:{TypeName:id,ZombieClass:"ZombieBasic"}},props:{objdata:zombieProps}} })),
     gridItems: [{
       id: "test_sun_grave", name: "test_sun_grave", gridClass: "GridItemGravestoneSunOnDestruction",
       classChain: ["GridItemGravestoneSunOnDestruction","GridItemGravestone","GridItemAnimation","GridItem","BoardEntity"],
@@ -105,7 +117,7 @@ function makeBoard(cpp) {
 }
 function spawnPlant(board, id, col = 2, row = 2) {
   assert.equal(board.spawnPlant(id,col,row,1),true);
-  const p = board.plants.find(p => p.id === id);
+  const p = board.plants.find(p => p.id === id&&p.col===col&&p.row===row);
   assert.ok(p?.m_framework);
   return p;
 }
@@ -115,6 +127,37 @@ function spawnZombie(board,x,row=2) {
 
 for (const cpp of [false,true]) {
   const mode = cpp ? "cpp" : "default";
+  test(mode+": nonbite native v77 shields and downed body transforms do not double-absorb",()=>{
+    const b=makeBoard(cpp),w=spawnPlant(b,"test_wallnut",1,1),e=spawnPlant(b,"test_endurian",2,1),h=spawnPlant(b,"test_holonut",3,1);
+    w.pfArmorHp=100;w.pfArmor=true;
+    assert.equal(applyPlantDamageInfo(b,w,{amount:25,flags:["shooter"]}),0);
+    assert.equal(w.pfArmorHp,75);assert.equal(w.hp,300);
+    assert.equal(applyPlantDamageInfo(b,w,{amount:100,flags:["shooter"]}),25);assert.equal(w.hp,275);
+    e.m_framework.initPlantFramework(b,null,{});e.m_framework.m_shieldHealth=100;
+    assert.equal(applyPlantDamageInfo(b,e,{amount:25,flags:["shooter"]}),0);
+    assert.equal(e.m_framework.m_shieldHealth,75);assert.equal(e.hp,300);
+    assert.equal(applyPlantDamageInfo(b,e,{amount:100,flags:["shooter"]}),25);assert.equal(e.hp,275);
+    h.m_framework.initPlantFramework(b,null,{});
+    assert.equal(applyPlantDamageInfo(b,h,{amount:400,flags:["shooter"]}),0);
+    assert.equal(h.hp,1);assert.equal(h.downed,true);assert.ok(b.plants.includes(h));
+    flushNativePlantDamageDeaths(b);assert.ok(b.plants.includes(h));
+  });
+  test(mode+": native Guacodile and Parsnip differentiate damage flag bytes, Kiwi accumulates incoming",()=>{
+    const b=makeBoard(cpp),g=spawnPlant(b,"test_guac",1,1),g2=spawnPlant(b,"test_guac",2,1),p=spawnPlant(b,"test_parsnip",3,1),p2=spawnPlant(b,"test_parsnip",4,1),k=spawnPlant(b,"test_kiwi",5,1);
+    assert.equal(applyPlantDamageInfo(b,g,{amount:20,flags:["shooter"]}),0);assert.ok(g._guacRushState);assert.equal(g.hp,300);
+    assert.equal(applyPlantDamageInfo(b,g2,{amount:20,flags:["no_death_spawns"]}),20);assert.equal(g2.hp,280);assert.ok(!g2._guacRushState);
+    assert.equal(applyPlantDamageInfo(b,p,{amount:400,flags:["shooter"]}),0);assert.ok(p._parsnipRushState);assert.equal(p.hp,300);
+    assert.equal(applyPlantDamageInfo(b,p2,{amount:400,flags:["fatal"]}),400);assert.ok(!p2._parsnipRushState);
+    k.m_framework.initPlantFramework(b,null,{});const before=k.m_framework.m_damageTaken||0;
+    assert.equal(applyPlantDamageInfo(b,k,{amount:40,flags:["shooter"]}),40);assert.equal(k.m_framework.m_damageTaken,before+40);
+  });
+  test(mode+": ExplodeONut native shield transition triggers one burst, direct removal does not invoke v77",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_explodenut",1,1);p.pfArmorHp=100;p.pfArmor=true;
+    let bursts=0;b._executeInstantPlant=()=>bursts++;
+    assert.equal(applyPlantDamageInfo(b,p,{amount:20,flags:["shooter"]}),0);assert.equal(bursts,0);
+    assert.equal(applyPlantDamageInfo(b,p,{amount:100,flags:["shooter"]}),20);assert.equal(p.hp,280);assert.equal(bursts,1);
+    removePlantDirect(b,p,{flags:2**38});assert.equal(p.hp,0);assert.equal(bursts,1);
+  });
   test(mode+": RedStinger callbacks fire once per actual command and laser open does not damage",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"redstinger",3,2),fw=p.m_framework;
     const spec={speed:300,baseDamage:10};
@@ -147,6 +190,45 @@ for (const cpp of [false,true]) {
     assert.equal(b.plantsLostCount,2);stepPlantLosses(b);assert.equal(b.plantsLostCount,2);
     const r=spawnPlant(b,"test_pea",2,2);removePlantDirect(b,r,{countLoss:false});stepPlantLosses(b);
     assert.equal(b.plantsLostCount,2);
+  });
+  test(mode+": native death dispatches class v31 once, with shovel and invalidate-only distinctions",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_sage",1,1);
+    let emitted=0;b._spawnSunOrb=(_x,_y,amount)=>emitted+=amount;
+    removePlantDirect(b,p);assert.equal(emitted,25);
+    removePlantDirect(b,p);assert.equal(emitted,25);
+    const q=spawnPlant(b,"test_sage",1,1);removePlantDirect(b,q,{flags:2**38});assert.equal(emitted,25);
+    const r=spawnPlant(b,"test_sage",1,1);removePlantDirect(b,r,{countLoss:false,graveyard:false});assert.equal(emitted,25);
+    const h=spawnPlant(b,"test_holonut",2,2),foreign={id:"holoshield",col:2,row:3},owned={id:"holoshield",col:2,row:1,_shieldOwnerPlant:h};
+    b.gridItems.push(foreign,owned);removePlantDirect(b,h);assert.equal(b.gridItems.includes(foreign),true);assert.equal(b.gridItems.includes(owned),false);
+    const c=spawnPlant(b,"test_currant",3,2);let called=0;c.m_framework.stopPlantLoopingAudio=board=>{assert.equal(board,b);called++};
+    removePlantDirect(b,c);assert.equal(called,1);
+  });
+  test(mode+": configured dummy tumbleweed attack frame zero transforms exactly once, before instant expiry",()=>{
+    for(const loaded of [false,true]){
+      const b=makeBoard(cpp),p=spawnPlant(b,"egg_raps_spawner",3,2);
+      p.instantFuse=.62;p.instantElapsed=0;p.attackClipKey="attack";
+      if(loaded)b._getPam=(kind,id)=>kind==="plant"&&id===p.id?{fps:30,clips:{attack:{start:4,end:6,stopFrame:6,fps:30,events:[[0,0,"use_action",""],[0,0,"transform","TransformArgs[Zombie, beghouled_armor1], Team:Zombie, Include[egg_raps_spawner]"]]}}}:null;
+      stepBoard(b,1/60);assert.equal(b.plants.includes(p),false);assert.equal(b.zombies.filter(z=>z.id==="beghouled_armor1").length,1);
+      stepBoard(b,1/60);assert.equal(b.zombies.filter(z=>z.id==="beghouled_armor1").length,1);
+      assert.equal(b.plantsLostCount||0,0);
+    }
+  });
+  test(mode+": actual idle frame zero spawn/destroy commands dispatch once for loaded animation",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_pea",3,2);
+    b._getPam=(kind,id)=>kind==="plant"&&id===p.id?{fps:30,clips:{idle:{start:0,end:1,stopFrame:1,fps:30,events:[[0,0,"spawn_zombie","Type:beghouled_armor1, Team:Zombie"],[0,0,"destroy",""]]}}}:null;
+    stepBoard(b,1/60);assert.equal(b.plants.includes(p),false);assert.equal(b.zombies.filter(z=>z.id==="beghouled_armor1").length,1);
+    stepBoard(b,1/60);assert.equal(b.zombies.filter(z=>z.id==="beghouled_armor1").length,1);assert.equal(b.plantsLostCount||0,0);
+  });
+  test(mode+": plant Snowie scripted playback caps one-shot and wraps loop event cursor",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"test_pea",3,2);
+    const events=[[0,0,"add_state","Type:ready"],[1,1/30,"remove_state","Type:ready"]];
+    b._getPam=()=>({fps:30,clips:{script:{start:0,end:2,stopFrame:2,fps:30,events}}});
+    execSnowieActorAction(b,p,"plant","play_anim","Type:script");
+    stepPlantSnowiePamEvents(b,p,0);assert.equal(b._snowieActionEventSubsystem.entities.get(p).has("ready"),true);
+    stepPlantSnowiePamEvents(b,p,1);assert.equal(b._snowieActionEventSubsystem.entities.get(p).has("ready"),false);assert.equal(p._snowiePlantPamPlayback.time,2/30);
+    execSnowieActorAction(b,p,"plant","loop_anim","Type:script");
+    stepPlantSnowiePamEvents(b,p,1/30);assert.equal(b._snowieActionEventSubsystem.entities.get(p).has("ready"),false);
+    stepPlantSnowiePamEvents(b,p,1/30);assert.equal(b._snowieActionEventSubsystem.entities.get(p).has("ready"),true);assert.equal(p._snowiePlantPamPlayback.time,0);
   });
   test(mode+": native Pumpkin shield is separate and initializes empty; PF, bite and smash use correct state",()=>{
     const b=makeBoard(cpp), p=spawnPlant(b,"test_pumpkin",2,2), fw=p.m_framework;

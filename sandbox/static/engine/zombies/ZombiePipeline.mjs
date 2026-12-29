@@ -1776,6 +1776,13 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     tickZombieConditions(sim, z, dt, isBallModePre && !z.ballBroken);
+    // Native Fan handler owns controlled victim position (+0x170 bits10/23)
+    // until the weak-ref cleanup. Conditions still advance above.
+    if(z._nativeFanPullOwner) {
+      const h=z._nativeFanPullOwner, owner=h.m_zombie;
+      if(!h.m_suctionActive||!owner||owner.hp<=0||!sim.zombies.includes(owner)) h.endAction();
+      if(z._nativeFanPullOwner) { z.eating=false; continue; }
+    }
     // TeleportActionHandler owns relocation and absolute TimeMgr deadlines.
     // In legacy mode condition 41 does not itself suspend movement.
     if (z._warpState?.owner) {
@@ -3455,19 +3462,8 @@ export function stepZombies(sim, dt, ch, caches) {
           const dstColB = typeof z._cppResolvedVaseCol === "number"
             ? clamp(z._cppResolvedVaseCol, 0, COLS - 2)
             : (laneTargets.length ? laneTargets[0].col : clamp(defGridX, 0, COLS - 2));
-          const entriesB = (zProps.ZombieSpawnData && Array.isArray(zProps.ZombieSpawnData.Entries)) ? zProps.ZombieSpawnData.Entries : [];
-          let pickedZB = "roman";
-          if (entriesB.length) {
-            const totWB = entriesB.reduce((s, e) => s + Math.max(0.01, Number((e && e.Weight) ?? 1)), 0);
-            let rollWB = Math.random() * totWB;
-            for (let ei = 0; ei < entriesB.length; ei++) {
-              rollWB -= Math.max(0.01, Number((entriesB[ei] && entriesB[ei].Weight) ?? 1));
-              if (rollWB <= 0) {
-                pickedZB = String(entriesB[ei].TypeName || "roman");
-                break;
-              }
-            }
-          }
+          // RomanBallistaProjectile::v41 @ be7fb4 resolves owner and rolls
+          // ZombieSpawnData on impact. Do not consume this RNG at launch.
           // sub_be61f8 -> sub_be70a0 -> sub_ca2d50 (0xca2d50): exact 3D board-space launch from (x - 10, y, z = 145 BU) with VaseShotHeight = 500 & VaseShotTime = 1.0s
           const startBoardX = 200.0 + ((z.x - LAWN_X) / BOARD_TO_PX) - 10.0;
           const endBoardX = 232.0 + dstColB * 64.0 + 16.0;
@@ -3493,7 +3489,9 @@ export function stepZombies(sim, dt, ch, caches) {
             row: z.row, vx: (exV - sxV) / ftV, vy: 0,
             dmg: 1750, splash: 0, bounces: 0, pierce: false, lob: true, enemyShot: true,
             romanBallistaVase: true, projClassName: "RomanBallistaProjectile",
-            targetCol: dstColB, vaseSpawnZombieId: pickedZB, ownerZombie: z,
+            targetCol: dstColB, ownerZombie: z,
+            collisionFlags:["normal_plants","tall_plants","griditems","ground"],_hasExplicitCFlags:true,
+            collisionRect:{mX:-4,mY:-4,mWidth:8,mHeight:8},damageFlags:["lobbed","catapult","shooter"],
             noPeaFallback: true, conds: [],
             pamId: "POPANIM_VASEBREAKER_VASE_BROWN", clipName: "idle", renderImg: "",
             impactPam: "POPANIM_VASEBREAKER_VASE_BROWN", impactClip: "break2",

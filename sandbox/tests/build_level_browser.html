@@ -18,6 +18,11 @@ try {
  q("#btnLevelMaker").click();
  q('[data-world="FutureStage"]').click();
  await wait(()=>maker().draft);
+ q(\'[data-theme="future_jetpack"]\').click();
+ change(\'[data-id="m-debut"]\',2);
+ q(\'[data-support-limit="0"]\').click();
+ if(maker().design.theme.id!=="future_jetpack"||maker().design.themeIntro!==2||maker().design.supports.length)throw Error("special controls did not reach designer");
+ if(!document.querySelector(".obw-spec-table"))throw Error("special schedule missing");
  const finale=maker().plan.length-1;
  change('[data-id="m-wave"]',finale);
  change('[data-walk-count="future"]',7);
@@ -41,7 +46,7 @@ try {
  q('[data-id="go-dice"]').click();
  await wait(()=>document.querySelector('[data-apply-idea="0"]'));
  // Wait for genuine mod example lookup, then inspect and apply without changing a wave.
- await wait(()=>!document.body.textContent.includes("Checking mod examples"));
+ await wait(()=>!document.querySelector(".obw-ideas").textContent.includes("Checking mod examples"));
  const originalWaves=JSON.stringify(state.waves);
  q('[data-adjust-idea="0"]').click();
  const thresholds=document.querySelector('[data-idea-amount="0"]');

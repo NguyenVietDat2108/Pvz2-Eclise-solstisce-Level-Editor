@@ -3,8 +3,9 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { makeContext, landingProfile, depthFactor } from "../static/objective_workshop/threat.mjs";
-import { design } from "../static/objective_workshop/designer.mjs";
+import { design, WORLD_KEY } from "../static/objective_workshop/designer.mjs";
 import { projectDraft, latestOnly } from "../static/objective_workshop/maker_draft.mjs";
+import { DATA } from "../static/objective_workshop/difficulty_data.mjs";
 import { analyze } from "../static/objective_workshop/difficulty.mjs";
 import { ideasFor, applyIdea, validateIdea, modSamples } from "../static/objective_workshop/ideas.mjs";
 import { makeIndex, levelStats, listObjectives } from "../static/objective_workshop/level.js";
@@ -224,4 +225,23 @@ test("borrow samples from actual installed level list, bounded to twelve and mat
   });
   assert.equal(seen.length,13);assert.equal(samples.length,12);
   assert.ok(samples.every(s=>s.drafts[0].kind==="saveMowers"));
+});
+
+test("all ten campaign-world synthetic rosters keep complete wave schedules at every supported length",()=>{
+ for(const [group,key] of Object.entries(WORLD_KEY)){
+  const ids=DATA.worlds[key].zombies.map(z=>z[0]);
+  const cat={...catalog,zombies:ids.map((id,i)=>({id,name:id,hp:190,wavePointCost:100*(1+i%7),zombieClass:id.includes("garg")?"ZombieGargantuar":"ZombieBasic"}))};
+  const c=makeContext({catalog:cat});
+  for(const [waves,flag] of [[8,8],[12,6],[20,10],[30,10]]){
+   const d=design(c,{...opts,group,pool:ids,waves,flag,stage:key+"Stage",percentile:72},cat);
+   const p=projectDraft(c,d);
+   assert.equal(p.plan.length,waves);
+   assert.ok(p.plan.every(w=>w.count>0));
+   if(d.theme){
+    assert.ok(p.plan[d.themeIntro].zombies.some(z=>z.id===d.theme.id));
+    assert.ok(p.plan.slice(0,d.themeIntro).every(w=>w.zombies.every(z=>z.id!==d.theme.id)));
+    assert.ok(p.plan.at(-1).zombies.some(z=>z.id===d.theme.id));
+   }
+  }
+ }
 });

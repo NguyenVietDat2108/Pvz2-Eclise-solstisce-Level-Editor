@@ -176,7 +176,9 @@ export function modSamples(stage, fetcher=globalThis.fetch) {
         if(!r.ok)return null;
         const {state}=await r.json();
         if(!state || (world&&stageLabel(state.meta?.stage)!==world))return null;
-        const drafts=listObjectives(state).map(o=>o.draft).filter(Boolean);
+        const all=listObjectives(state);
+        if(all.some(o=>!o.draft))return null;
+        const drafts=all.map(o=>o.draft);
         return drafts.length?{name:name.split("/").at(-1),drafts}:null;
       }catch{return null;}
     }));

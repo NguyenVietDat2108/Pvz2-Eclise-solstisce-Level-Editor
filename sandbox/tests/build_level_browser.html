@@ -2,8 +2,7 @@
 <meta charset="utf-8"><title>Build Level entry point smoke</title>
 <button id="btnNewLevel">New</button><input id="saveFilename"><output id="result">pending</output>
 <script type="module">
-import { mount } from "/objective_workshop/index.js";
-import { maker } from "/objective_workshop/maker_ui.js";
+let maker=()=>null;
 const result = document.querySelector("#result");
 let stage="mount";
 const fail = (e) => {result.textContent = "FAIL ("+stage+"): "+(e?.message || e);};
@@ -12,19 +11,24 @@ const q=s=>{const e=document.querySelector(s);if(!e)throw Error("No "+s);return 
 const change=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}));};
 const wait=async(pred)=>{for(let i=0;i<400;i++){if(pred())return;await new Promise(r=>setTimeout(r,25));}throw Error(maker()?.reviewError || "view timed out");};
 try {
+ stage="import workshop"; result.textContent="progress: "+stage;
+ const {mount}=await import("/objective_workshop/index.js");
+ ({maker}=await import("/objective_workshop/maker_ui.js"));
+ stage="load fixture"; result.textContent="progress: "+stage;
  const catalog=await(await fetch("/fixture/catalog")).json();
  const state=await(await fetch("/fixture/state")).json();
  let changes=0;
  mount({getCatalog:()=>catalog,getState:()=>state,getSim:()=>null,getModZombieEntry:id=>({group:"Far Future",label:id}),afterChange:()=>changes++});
+ stage="open toolbar"; result.textContent="progress: "+stage;
  q("#btnLevelMaker").click();
  q('[data-world="FutureStage"]').click();
- await wait(()=>maker().draft);
+ await wait(()=>maker().draft);result.textContent="progress: draft ready";
  q(\'[data-theme="future_jetpack"]\').click();
  change(\'[data-id="m-debut"]\',2);
  q(\'[data-support-limit="0"]\').click();
  if(maker().design.theme.id!=="future_jetpack"||maker().design.themeIntro!==2||maker().design.supports.length)throw Error("special controls did not reach designer");
  if(!document.querySelector(".obw-spec-table"))throw Error("special schedule missing");
- stage="special/landing";
+ stage="special/landing"; result.textContent="progress: "+stage;
  const finale=maker().plan.length-1;
  change('[data-id="m-wave"]',finale);
  change('[data-walk-count="future"]',7);

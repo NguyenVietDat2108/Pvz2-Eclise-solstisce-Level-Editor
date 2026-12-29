@@ -728,7 +728,7 @@ export function installWaveManagerModule() {
             if (next >= zEntries.length) return;
             const rem = Math.min(nextGroup, fullLead) - elapsed;
             if (!Number.isFinite(rem)) return;
-            const action = { rem: Math.max(0, rem), flushGridWave: flush, fn: () => {
+            const action = { rem: Math.max(0, rem), flushGridWave: flush, zombieIds: zEntries.map(e => e.id), fn: () => {
               elapsed += action.elapsed || 0;
               if (elapsed >= nextGroup) {
                 spawnGroup(groupSize);
@@ -757,7 +757,7 @@ export function installWaveManagerModule() {
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
           const spawnFn = () => spawnOnGrid(ze, zIdx, gCell);
           if (delay <= 0.02) spawnFn();
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn, zombieIds: [ze.id] });
         });
         return;
       }
@@ -787,7 +787,7 @@ export function installWaveManagerModule() {
             ...(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none" ? { forcedCondition: forcedCond } : {}),
           };
           if (delay <= 0.02) this._spawnRisingZombie(ze.id, col, lane, overrides);
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(ze.id, col, lane, overrides) });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(ze.id, col, lane, overrides), zombieIds: [ze.id] });
         });
         return;
       }
@@ -847,7 +847,7 @@ export function installWaveManagerModule() {
             }
           };
           if (delay <= 0.02) spawnFn();
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: spawnFn, zombieIds: [ze.id] });
         });
         return;
       }
@@ -1027,7 +1027,7 @@ export function installWaveManagerModule() {
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieWaveHp(zid);
           if (delay <= 0.02) this._spawnRisingZombie(zid, col, pickRow, overrides);
-          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(zid, col, pickRow, overrides) });
+          else enqueueDeferredWaveAction(this, { rem: delay, fn: () => this._spawnRisingZombie(zid, col, pickRow, overrides), zombieIds: [zid] });
         }
         return;
       }

@@ -79,6 +79,14 @@ function isClockActor(board, zombie) {
   return fromActions(zombie.classChain, (zombie._h3Actions || []).map(a => a.def), zombie.zombieInsideBall);
 }
 
+// The helpers the mod keeps out of sight (spawners, setups, triggers): ZOMBIEPROPERTIES.json ArtCenter pushed off the
+// screen (the never-drawn test of BoardRender._drawZombieEntity) or ZOMBIETYPES.json PopAnim ZOMBIE_DUMMY.
+function isInvisibleActor(obb) {
+  const art = obb?.props?.objdata?.ArtCenter;
+  if (art && (Math.abs(Number(art.x)) >= 5000 || Math.abs(Number(art.y)) >= 5000)) return true;
+  return String(obb?.type?.objdata?.PopAnim || "").toUpperCase() === "POPANIM_ZOMBIE_ZOMBIE_DUMMY";
+}
+
 let _installZombieRuntime_done = false;
 export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
@@ -5551,14 +5559,20 @@ export function installZombieRuntime() {
       }
     },
 
-    // The editor's "Clear zombies": they leave the board without dying. The level's reward is thrown from where the last
-    // zombie to leave stood (sub_5eee78), so here from the one nearest the house.
+    // The editor's "Clear zombies": what is in play leaves the board without dying. The level's hidden workings stay
+    // (user 2026-12-29): clock actors, invisible helpers, everything outside the five lanes (row 6, the dancers under
+    // the piano), what the level placed off the lawn that has not walked on, and queued spawns of invisible helpers.
+    // The level's reward is thrown from where the last zombie to leave stood (sub_5eee78), so here from the one
+    // nearest the house.
     clearAllZombies() {
+      const offLawnX = (x) => x < LAWN_X || x >= LAWN_X + COLS * CELL_W;
+      const invisibleType = (id, spec) => isInvisibleActor(this._h3_resolveZombieSpec(id, spec)?.obb);
       let last = null;
       const keep = [];
       for (const z of this.zombies || []) {
         if (!z) continue;
-        if (isClockActor(this, z)) {
+        if (isClockActor(this, z) || isInvisibleActor(z.obb) || z.row < 0 || z.row >= ROWS || z.isUnderDancerPiano ||
+            (z._placedOffLawn && offLawnX(z.x))) {
           keep.push(z); // preserve the actor, elapsed partial second, and pending expiry actions
           continue;
         }
@@ -5566,10 +5580,11 @@ export function installZombieRuntime() {
       }
       if (last) rememberLastZombie(this, last);
       this.zombies = keep;
-      this.pendingWaveSpawns = [];
+      this.pendingWaveSpawns = (this.pendingWaveSpawns || []).filter(p => p.ze && invisibleType(p.ze.id, p.ze.spec));
       // Plant Food, traps, sticky bombs, cleanup and other callbacks live in the same array.
       // Clear the explicit wave spawns only; do not cancel a plant's pending attack or state transition.
-      this.pendingAmbushActions = (this.pendingAmbushActions || []).filter(a => !isDeferredWaveAction(a));
+      this.pendingAmbushActions = (this.pendingAmbushActions || []).filter(a => !isDeferredWaveAction(a) ||
+        Boolean(a.zombieIds?.length && a.zombieIds.every(id => invisibleType(id))));
     },
 
     _dropZombieLootAndScoreOnce(z) {

@@ -43,7 +43,8 @@ export function stepGravestoneSpawner(board, g, props, dt, offLawn = false) {
         board._spawnRisingZombie(id, g.col, g.row, null);
       } else {
         const { LAWN_X,CELL_W } = syncSharedViewport();
-        board.spawnZombie(id,g.row,LAWN_X+(g.col+.5)*CELL_W,false,offLawn?{allowOffLawnRow:true}:null);
+        const z = board.spawnZombie(id,g.row,LAWN_X+(g.col+.5)*CELL_W,false,offLawn?{allowOffLawnRow:true}:null);
+        if (z && offLawn) z._placedOffLawn = true;
       }
     }
   }

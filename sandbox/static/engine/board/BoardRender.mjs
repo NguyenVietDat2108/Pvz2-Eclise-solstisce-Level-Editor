@@ -2796,7 +2796,9 @@ export function installBoardRender() {
       this._holoFrameCounter = ((this._holoFrameCounter || 0) + 1) & 0x3fffffff;
       // libSnowie sub_40c18 (0x40c18) "set_render_layer": negative layers (pharaoh_dot_back -10000+row) draw behind every
       // board entity, layers >= 100000 (pharaoh_dot) draw in front of every board entity
-      const layeredZombies = this.mode === "battle" ? (this.zombies || []).filter((zz) => zz && typeof zz._pamRenderLayer === "number" && zz._pamRenderLayer !== 0) : [];
+      // the zombie that ate the brains is drawn once, by the lose scene above the dimming (BoardHud._renderOutcomeOverlay)
+      const hudZombie = this.mode === "battle" && this.outcome === "lose" ? this.loseZombie : null;
+      const layeredZombies = this.mode === "battle" ? (this.zombies || []).filter((zz) => zz && zz !== hudZombie && typeof zz._pamRenderLayer === "number" && zz._pamRenderLayer !== 0) : [];
       layeredZombies.sort((a, b) => a._pamRenderLayer - b._pamRenderLayer);
       for (const lz of layeredZombies) {
         if (lz._pamRenderLayer < 0) this._drawZombieEntity(ctx, lz, false, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
@@ -4583,7 +4585,7 @@ export function installBoardRender() {
           : (isPrePlay ? [...streetZombies, ...(this.zombies || []).filter((zz) => zz.isPreplaced)] : (this.zombies || []));
         const rowZombiesSorted = [];
         for (const z of zList) {
-          if (!z || z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) continue;
+          if (!z || z === hudZombie || z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) continue;
           const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
           if (clamp(Math.round(zVisRow), 0, ROWS - 1) !== row) continue;
           if (!isPrePlay && typeof z._pamRenderLayer === "number" && z._pamRenderLayer !== 0) continue; // drawn in the layered passes

@@ -104,6 +104,32 @@ export function gridItemCellOk(sim, col, row, allowPlants = false, checkMold = t
   return !sim.gridItems.some((g) => gridItemOccupiesCell(sim, g, col, row) && gridItemBlocksPlacement(g));
 }
 
+// ZombieBeachSurfer sub_ad1690 (0xad1690) decides what the board does on a cell, both for the slam (vfunc_170)
+// and for the board a dying surfer lets go of (sub_ad0bf8). Its first test is sub_ad1e14 (0xad1e14): a plant
+// matching BlocksSurfboard, or a cell Board::sub_aa2d10 (0xaa2d10) refuses (rail or missing-plank terrain, tide,
+// a PF / untargetable plant, a blocking grid item; allowPlants = !hypnotized, arg4 = 0 so a mold colony does not
+// veto), shatters the board and nothing on the cell is damaged.
+export function surfboardCellOk(sim, col, row, hypnotized = false, blocksSpec = null) {
+  if (blocksSpec && sim.plants.some((p) => p && p.hp > 0 && p.col === col && p.row === row
+    && evalRestrictionSet(sim, blocksSpec, [p.id, p.typeName], getPlantMeta(sim, p)?.frameworkChain || []))) {
+    return false;
+  }
+  return gridItemCellOk(sim, col, row, !hypnotized, false);
+}
+
+// sub_ad1690 -> Board::sub_aa230c (0xaa230c): GridItemSurfboard goes on the cell unless the grid item already there
+// refuses it (GridItemsOverride).
+export function placeSurfboard(sim, col, row) {
+  const caches = ensureUpdateCaches(sim);
+  const sbId = caches.surfboardGridId || (sim.gridMap && sim.gridMap.has("surfboard") ? "surfboard" : "");
+  const item = sbId ? sim.spawnGridItemChecked(sbId, col, row) : null;
+  if (item) {
+    item._slammedIntro = true;
+    item.spawnElapsed = 0;
+  }
+  return item;
+}
+
 export function shatterSurfboardAt(sim, col, row) {
   const { CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
   const sx = LAWN_X + (clamp(col, 0, COLS - 1) + 0.5) * CELL_W;

@@ -18,9 +18,8 @@ import { completeSporeshroomZombieConversion } from "../zombies/ConditionsSystem
 import { stepDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSeedBankOrConveyor, stepSunAndCollectables } from "../levelModules/EconomySystem.mjs";
 import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "../anim/EffectsSystem.mjs";
-import { dropRomanHealerStaffAt, shatterSurfboardAt, stepMinecartsAndGridItems } from "../gridItems/GridItemSystem.mjs";
+import { dropRomanHealerStaffAt, placeSurfboard, shatterSurfboardAt, stepMinecartsAndGridItems, surfboardCellOk } from "../gridItems/GridItemSystem.mjs";
 import { stepMowers } from "../boardEntities/MowerSystem.mjs";
-import { cellHasLilyPad } from "../plants/PlantAbilitiesSystem.mjs";
 import { stepPortals } from "../gridItems/PortalSystem.mjs";
 import { stepTide } from "../levelModules/TideRuntime.mjs";
 import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
@@ -169,20 +168,9 @@ export function stepBoard(sim, dt) {
       dz.droppedSurfboard = true;
       const sCol = clamp(Number(dz.boardDropCol ?? Math.floor((dz.x - LAWN_X) / CELL_W)), 0, COLS - 1);
       const sRow = clamp(Math.round(dz.row ?? 0), 0, ROWS - 1);
-      const inWaterDrop = typeof sim.tideCol === "number" && sim.tideCol < COLS && sCol >= sim.tideCol;
-      const onLilyPadDrop = cellHasLilyPad(sim, sCol, sRow);
-      if (inWaterDrop || onLilyPadDrop) {
-        shatterSurfboardAt(sim, sCol, sRow);
-      } else {
-        const sbId = caches.surfboardGridId || (sim.gridMap && sim.gridMap.has("surfboard") ? "surfboard" : "");
-        if (sbId && !sim.gridItems.some((g) => g && g.col === sCol && g.row === sRow && String(g.id || "").toLowerCase() === sbId.toLowerCase())) {
-          const sbGi = sim.spawnGridItem(sbId, sCol, sRow);
-          if (sbGi) {
-            sbGi._slammedIntro = true;
-            sbGi.spawnElapsed = 0;
-          }
-        }
-      }
+      // sub_ad0bf8 (0xad0bf8) -> sub_ad1690: the dropped board passes the same cell test as the slam
+      if (surfboardCellOk(sim, sCol, sRow)) placeSurfboard(sim, sCol, sRow);
+      else shatterSurfboardAt(sim, sCol, sRow);
     }
     // ZombieLostCityBug::vfunc_170 (0xb9abf4) -> sub_b9a998 (0xb9a998):
     // on "spawn_basic" (f28), spawn dropped basic rider at exact rodata 0x1bcfb20 = {-11.0f, -4.0f} BU,

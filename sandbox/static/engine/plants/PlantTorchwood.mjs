@@ -1,3 +1,4 @@
+import { setNativeFrostStage } from "./PlantFrostNative.mjs";
 // PlantTorchwood.mjs
 // Pure ES6 implementation of libPVZ2.so PlantTorchwood.
 // RTTI Inheritance: PlantTorchwood -> PlantFramework -> Sexy::RtObject
@@ -445,7 +446,7 @@ function cppApplyExplosionStepRange(self, board, p, minCol, maxCol, expDmg) {
       if (!rp || rp === p || rp.row !== p.row || rp.col < minCol || rp.col > maxCol || damaged.has(rp)) continue;
       if ((rp.frostStage || 0) > 0) {
         damaged.add(rp);
-        rp.frostStage = 0;
+        setNativeFrostStage(rp,0);
         rp.thawProgress = 0;
       }
     }
@@ -781,7 +782,7 @@ export class PlantTorchwood extends PlantFramework {
         for (let pi = 0; pi < board.plants.length; pi++) {
           const tp = board.plants[pi];
           if (tp && Math.hypot(tp.col - p.col, tp.row - p.row) <= warmRad + 0.15 && (tp.frostStage || 0) > 0) {
-            tp.frostStage = 0;
+            setNativeFrostStage(tp,0);
             tp.thawProgress = 0;
             tp.encasedIceRef = null;
           }

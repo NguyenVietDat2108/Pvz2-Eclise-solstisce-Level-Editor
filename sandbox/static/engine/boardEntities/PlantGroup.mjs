@@ -15,7 +15,10 @@ import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 import { DamageFlags, parseDamageFlags, unionDamageFlags } from "../core/CombatTypes.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
-import { transformPlantDamage,writeNativePlantBodyHp } from "../plants/PlantDamageHooks.mjs";
+import { transformPlantDamage,writeNativePlantBodyHp,hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs";
+
+import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
+import { frostUnitsFromDamageFlags, applyNativePlantTemperature } from "../plants/PlantFrostNative.mjs";
 
 const ENTITY_TYPE_MASK_PLANT_GROUP = 32;
 
@@ -37,28 +40,30 @@ export function plantGroupLayerPriority(board, p) {
 // positive adjusted float damage is subtracted at 0x1278e2c..38 and flags
 // written at +0xb0. This common non-bite path never calls the bite-specific
 // trigger logic. The complex individual framework v77 branches are separate.
-export function applyPlantDamageInfo(board, plant, info) {
+export function applyPlantDamageInfo(board, plant, info, temperatureHandled = false) {
   if (!plant) return 0;
   if (plant instanceof PlantGroup) return plant.takeDamage(info);
   const amount = typeof info === "number" ? info : Number(info?.amount ?? info?.damage ?? 0);
   const flags = parseDamageFlags(typeof info === "number" ? 0 : info?.flags ?? info?.damageFlags ?? 0);
   const attacker = typeof info === "number" ? null : info?.attacker ?? null;
   if (plant.hp <= 0 || plant.removed || plant.isDead) return 0;
+  const conditions = plantConditionTracker(board, plant);
+  // Snowie fire hook 0x9cdb4 is before original Plant::takeDamage.
+  if (amount > 0 && (flags & DamageFlags.FIRE)) conditions.clear(26);
   if (plant.isInPlantFoodState || plant.pfActive || plant.pfTimer > 0) return 0;
   const fw = plant.m_framework || plant.framework;
   const untargetable = fw?.isPlantUntargetableLow?.();
   if (untargetable || (untargetable === undefined && plant.invulnerable)) return 0;
   const before = Number(plant.hp || 0);
-  if ((flags & DamageFlags.EATING) && board?._damagePlantFromEat) {
+  // Stock 0x1278ad0: apply condition records before testing damage amount.
+  for (const c of info?.conditions || []) {
+    conditions.apply(c.id ?? c.conditionId ?? c.condition ?? c.Condition ?? c.type, Number(c.duration ?? c.Duration ?? c.time ?? 0));
+  }
+  const temperature = frostUnitsFromDamageFlags(flags);
+  if (temperature && board && !temperatureHandled) applyNativePlantTemperature(board, plant, temperature);
+  if ((flags & DamageFlags.EATING) && !hasVerifiedNativePlantDamageHook(plant) && board?._damagePlantFromEat) {
     board._damagePlantFromEat(attacker, plant, amount, {damageFlags:flags});
     return Math.max(0, before - plant.hp);
-  }
-  // Apply the supplied condition records where a live native-style tracker
-  // exists; do not invent generic frost or trap state for an unknown enum.
-  for (const c of info?.conditions || []) {
-    const id = c.id ?? c.conditionId ?? c.condition ?? c.type;
-    const duration = Number(c.duration ?? c.time ?? 0);
-    if (id !== undefined && plant.conditions?.setCondition) plant.conditions.setCondition(id, duration);
   }
   if (!(Math.fround(amount) >= Math.fround(.001))) return 0;
   let damage = Math.fround(amount);
@@ -133,8 +138,26 @@ export class PlantGroup extends BoardEntity {
   _damageOne(p, info) {
     const b = this.m_board;
     const amount = typeof info === "number" ? info : Number((info && (info.amount ?? info.damage)) || 0);
-    if (!p || !(amount > 0) && !info?.conditions?.length) return 0;
-    return applyPlantDamageInfo(b, p, info);
+    const temperature=frostUnitsFromDamageFlags(parseDamageFlags(info?.flags ?? info?.damageFlags ?? 0));
+    if (!p || (!(amount > 0) && !info?.conditions?.length && !temperature)) return 0;
+    // Group v35 0x13372f8: temperature mutation precedes the Plant v35
+    // dispatch. Every member must pass 0x1337214 -> 0x127b9f8;
+    // a temperature rejection does not prevent the ordinary damage path.
+    if(temperature && b && this.livePlants().every(q=>
+      !b._isFrostImmunePlant?.(q.id) && !b.frostExcludeSet?.has(String(q.id).toLowerCase()) &&
+      !plantConditionTracker(b,q).has(6))) {
+      // 0x127bc7c rechecks owner +0x128 PF and framework v87 before
+      // updating the signed cold accumulator.
+      const fw=p.m_framework||p.framework;
+      const veto=fw?.isPlantUntargetableLow?.();
+      if(!(p.isInPlantFoodState||p.pfActive||p.pfTimer>0||veto||(veto===undefined&&p.invulnerable)))
+        applyNativePlantTemperature(b,p,temperature);
+      const t=plantConditionTracker(b,p);
+      if(t.has(6)||t.has(20))for(const q of this.livePlants()) {
+        plantConditionTracker(b,q).mirror(20,true);
+      }
+    }
+    return applyPlantDamageInfo(b, p, info, !!temperature);
   }
 
   // PlantGroup::takeDamage: the outermost plant takes the hit

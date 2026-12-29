@@ -4,7 +4,8 @@ import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { PlantGroup, isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 import { removePlantDirect } from "../plants/NativePlantRemoval.mjs";
-import { getPlantTierProps } from "../core/UpdateCaches.mjs";
+import { hasNativePlantCondition } from "../plants/PlantConditionTracker.mjs";
+import { canNativePlantBeDamagedByZombie } from "../plants/NativePlantTargeting.mjs";
 
 const f32=Math.fround;
 const MAX_FLOAT=3.4028234663852886e38;
@@ -52,12 +53,10 @@ function eligiblePlant(board,p,boss) {
   // are grid items and are not members of the queried PlantGroup.
   if(!p||p.hp<=0||p.removed||p.isDead||p._relocation||p.relocating||
     p.isInPlantFoodState||p.pfActive||Number(p.pfTimer||0)>0||p.invulnerable||
-    p.conditions?.has?.(13)||boss.hypnotized) return false;
+    hasNativePlantCondition(board,p,13)||boss.hypnotized) return false;
   const fw=p.m_framework||p.framework;
   if(fw?.isPlantUntargetableLow?.()) return false;
-  const prop=getPlantTierProps(board,p);
-  if(typeof prop?.CanBeDamagedByZombies==="boolean" ? !prop.CanBeDamagedByZombies :
-    typeof fw?.canBeDamagedByZombies==="function" && !fw.canBeDamagedByZombies(board)) return false;
+  if(!canNativePlantBeDamagedByZombie(board,p))return false;
   if(typeof fw?.canBeCrushedOrPushed==="function"&&!fw.canBeCrushedOrPushed(boss,board)) return false;
   return true;
 }
@@ -117,6 +116,29 @@ function pullPlantGroup(h,group,col,row) {
   const dur=f32(denominator(h.m_definition,col+1-group.col)/f32(speed));
   if(dur>=0)relocateGroup(b,living,nextCol,group.row,dur,boss);
 }
+// 0xadb3ec dispatches Surfer helper 0xad26b4 before arm/head drop.
+export function stripNativeFanSurfboard(board,z) {
+  const isBoard=ar=>["surfboard","surfboardsurfing"].includes(String(ar?.type||"").toLowerCase());
+  const carried=(z.armors||[]).some(ar=>String(ar?.type||"").toLowerCase()==="surfboard"&&!ar.broken&&ar.hp>0);
+  if(!carried&&Number(z._cppShieldType??z.shieldType??0)!==10)return false;
+  // 0xc3faec removes both named armors (does not invoke armor drop,
+  // which would incorrectly create a surfboard grid item).
+  z.armors=(z.armors||[]).filter(ar=>!isBoard(ar));
+  z._cppShieldType=0;z.shieldType=0;
+  z.droppedSurfboard=true;z.hasBoard=false;z.surfboardLost=true;
+  z._surferDropBoardOnDie=false;z._surferRemainingBoardHp=0;
+  z._isSurfingWater=false;z.cppSyncSurfboardDamageLayers?.();
+  // 0xad27d0..0xad2a80 weighted animations animation:9, animation2:10,
+  // animation3:5 of POPANIM_EFFECTS_SURF_BOARD_PARTICLES.
+  const pick=Math.random()*24,clip=pick<9?"animation":pick<19?"animation2":"animation3";
+  const asset="POPANIM_EFFECTS_SURF_BOARD_PARTICLES",pam=board._getPam?.("popanim",asset),api=globalThis.SolsticeAnimRig;
+  if(api?.hasClip?.(pam,clip)) {
+    const pos=zombieGroundPoint(board,z);
+    board.splats?.push({pam:asset,clip,x:board._boardToScreenX(pos.x),y:board._boardToScreenY(pos.y-pos.z),elapsed:0,
+      dur:api.getClipDuration(pam,clip,0,{oneShot:true}),scale:1});
+  }
+  return true;
+}
 function suckZombie(h,z,col,row,dt) {
   const b=h.board,boss=h.m_zombie;
   if(!h.pulledZombies.has(z)) {
@@ -141,7 +163,8 @@ function suckZombie(h,z,col,row,dt) {
   // 0xada808 rect starts at bossCol+1,row-1 with width1 height2.
   const rectX=200+(col+1)*64,rectY=160+(row-1)*76;
   if(Math.trunc(x)>=rectX&&Math.trunc(x)<rectX+64&&Math.trunc(p.y)>=rectY&&Math.trunc(p.y)<rectY+152) {
-    // adb3ec drops available body parts immediately before v36.
+    // adb3ec strips Surfer board, then drops available body parts before v36.
+    if(isSurfer(z))stripNativeFanSurfboard(b,z);
     if(z.canDropArm?.())z.cppDropArm?.();
     if(z.canEnterHeadDropState?.())z.cppDropHead?.(0x800000000);
     // c46b90 copies incoming flags and ORs FATAL, amount=current HP.

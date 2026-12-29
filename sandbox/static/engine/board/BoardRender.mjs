@@ -9,6 +9,8 @@ import {
 import { syncMoldVisualState } from "../levelModules/ChallengeSystem.mjs";
 import { drawPortalsInRow } from "../gridItems/PortalRender.mjs";
 import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
+import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
+import { butterGridPose } from "../gridItems/GridItemButter.mjs";
 import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
@@ -3121,7 +3123,10 @@ export function installBoardRender() {
               : null;
             // a dying octopus / sauce plays its death clip once (_beginGridDeathAnim)
             const dyingGrid = !isSetupStanding && g._dying ? g._dying : null;
-            const gClip = dyingGrid ? dyingGrid.clip : (isStandingHatCone || isStandingHatBucket)
+            const nativeButterPose=!isSetupStanding&&meta?.isButter?butterGridPose(g,this):null;
+            const nativeTargetingPose=!isSetupStanding&&(meta?.isHealerStaff||meta?.isEntityTargeting)?entityTargetingPose(g):null;
+            const nativeGridPose=nativeButterPose||nativeTargetingPose;
+            const gClip = dyingGrid ? dyingGrid.clip : nativeGridPose ? nativeGridPose.clip : (isStandingHatCone || isStandingHatBucket)
               ? ((g._triggered && this.mode !== "setup") ? "bouldertile_down" : "bouldertile_up")
               : (lilyIdle ? lilyIdle.clip
                   : (rigApi && gPam ? rigApi.selectGridItemClip(gForStandingClip, gPam, false) : (g.popAnimIdleAnim || "idle")));
@@ -3186,6 +3191,8 @@ export function installBoardRender() {
               : null;
             const gTime = dyingGrid
               ? dyingGrid.elapsed
+              : nativeGridPose
+              ? nativeGridPose.time
               : lilyIdle
               ? lilyIdle.t
               : isStaticOneShotGrave
@@ -3205,7 +3212,7 @@ export function installBoardRender() {
                                       : (gLowClip === "opening"
                                           ? Math.max(0, Number(g._spawnerOpeningElapsed || 0))
                                           : (wrapLoopT !== null ? wrapLoopT : (this.animTime + ((typeof g.animOffset === "number" && Number.isFinite(g.animOffset)) ? g.animOffset : 0))))))))));
-            const gRowBlend = (dyingGrid || lilyIdle || isIntroClip || isActionPulseClip || isStaticOneShotGrave)
+            const gRowBlend = (dyingGrid || nativeGridPose?.oneShot || lilyIdle || (!nativeGridPose&&isIntroClip) || isActionPulseClip || isStaticOneShotGrave)
               ? { _isOneShotSplat: true, _noRigBlend: true }
               : { _forceLoopClip: true };
             const isOctoGrid = Boolean(meta && meta.isOctoTarget);
@@ -4590,6 +4597,17 @@ export function installBoardRender() {
         for (let rzi = 0; rzi < rowZombiesSorted.length; rzi++) {
           const z = rowZombiesSorted[rzi];
           this._drawZombieEntity(ctx, z, isPrePlay && !z.isPreplaced, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
+        }
+        // Native SharkMinion's independently positioned Effect_PopAnim.
+        // Motion and clip clocks are advanced by the battle simulation only.
+        if(!isPrePlay)for(const owner of zList)for(const shark of owner.m_sharkMinions||[]) {
+          if(shark.row!==row||shark.hidden||!shark.clip||!shark.position)continue;
+          const pam=this._getPam("popanim","POPANIM_EFFECTS_ZOMBOSS_SHARK_PROJECTILE");
+          const pos=shark.position;
+          this._drawPamRig(ctx,pam,shark.clip,shark.clock,this._boardToScreenX(pos.x),
+            this._boardToScreenY(pos.y-pos.z),(CELL_H/152)/PAM_SCALE,1,null,
+            (CELL_W/64)/(CELL_H/76),this._h5_resolveCenteredEffectPamAnchor(pam),0,null,
+            {_isOneShotSplat:shark.clip!=="walk"});
         }
         // editor wave queue: a row with walk-ins past the screen's edge (or past what it stands) says how many
         if (this.mode === "setup") {

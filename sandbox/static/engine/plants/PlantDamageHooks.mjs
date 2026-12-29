@@ -4,6 +4,18 @@
  */
 function hasClass(p,name){return p.frameworkChain?.includes(name)||p.plantFramework===name;}
 
+// These v77 transforms are verified independently of the incoming damage
+// source. For EATING they use the same native DamageInfo path, including
+// the actual attacker/flag bits. Other framework-specific bite payloads
+// (e.g. ChiliBean, HypnoShroom) stay with their existing handlers.
+export function hasVerifiedNativePlantDamageHook(p){
+  const fw=p?.m_framework||p?.framework;
+  if(!fw)return false;
+  return typeof p._nativeTransformDamage==="function"||typeof fw.cppAbsorbDamage==="function"||[
+    "PlantWallnut","PlantBlockoli","PlantExplodeONut","PlantEndurian","PlantExplodeOVine","PlantHolonut","PlantGuacodile","PlantParsnip","PlantGhostPepper","PlantKiwiBeast","PlantStrawburst"
+  ].some(name=>hasClass(p,name));
+}
+
 // Shield::TakeDamage 0x143b230, Wallnut 0xe20d3c, Blockoli 0x100c99c.
 // The live armor HP is also used by legacy bite/smash paths, so synchronize
 // the actual Shield actor once and avoid re-absorbing its overflow.

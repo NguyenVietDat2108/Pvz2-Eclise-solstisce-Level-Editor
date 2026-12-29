@@ -2,7 +2,7 @@ import { execSnowieActorAction } from "../projectiles/ProjectilePipeline.mjs";
 
 // These are Snowie script commands, not PlantFramework attack callbacks.
 // Native use_action/attack/etc. keep their existing class-owned routing.
-const SCRIPT_COMMANDS=new Set(["transform","spawn_zombie","spawn_plant","spawn_grid","spawn_griditem","spawn_creature","spawn_collectable","spawn_projectile","die","destroy","play_anim","loop_anim","set_anim_prefix","remove_anim_prefix","add_state","remove_state","add_global_state","remove_global_state","set_sky_collectable","disable_sundropper","enable_sundropper"]);
+const SCRIPT_COMMANDS=new Set(["transform","spawn_zombie","spawn_plant","spawn_grid","spawn_griditem","spawn_creature","spawn_collectable","spawn_projectile","die","destroy","play_anim","loop_anim","set_anim_prefix","remove_anim_prefix","use_action_with_index","add_state","remove_state","add_global_state","remove_global_state","set_sky_collectable","disable_sundropper","enable_sundropper"]);
 const COMMAND_CLIPS=new WeakMap();
 
 function scriptClips(pam,api){

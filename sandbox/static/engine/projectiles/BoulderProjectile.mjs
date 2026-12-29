@@ -1,3 +1,5 @@
+import { hasNativePlantCondition } from "../plants/PlantConditionTracker.mjs";
+import { canNativePlantBeDamagedByZombie } from "../plants/NativePlantTargeting.mjs";
 /**
  * BoulderProjectile.mjs
  * Pure ES6 implementation of libPVZ2.so BoulderProjectile + libSnowie.so hooks.
@@ -239,17 +241,7 @@ function cppZombieCanBeFlickedOff(z, board) {
 // returns 0 if plant is already mid-bounce (+0x148 != 0), removed (+0x28 & 4), or invulnerable (+0x1e0 + 1 != 0);
 // otherwise checks libSnowie custom plant property map (sub_564fc / sub_9f530 +0x9b) before PlantFramework::vfunc_61.
 function cppCanPlantBeDamagedSnowie827d0(plant, board) {
-  if (!plant || typeof plant !== "object") return false;
-  if (plant._boulderBouncing || plant.isDead || Number(plant.hp ?? 300) <= 0) return false;
-  if (plant._invulnerable || plant.pfInvulnerable || (Number(plant.pfTimer || 0) > 0)) return false;
-  const pProps = (board && typeof board._h4_getPlantTierProps === "function" ? board._h4_getPlantTierProps(plant) : null) || {};
-  if (typeof pProps.CanBeDamagedByZombies === "boolean") {
-    return pProps.CanBeDamagedByZombies;
-  }
-  if (plant.m_framework && typeof plant.m_framework.canBeDamagedByZombies === "function") {
-    return Boolean(plant.m_framework.canBeDamagedByZombies(board));
-  }
-  return true;
+  return canNativePlantBeDamagedByZombie(board,plant);
 }
 
 // sub_13388a8 (0x13388a8) -> sub_9e84dc (0x9e84dc) + sub_1279f70 (0x1279f70) + libSnowie sub_827d0 (0x827d0)
@@ -258,7 +250,7 @@ export function cppCanBoulderFlingPlantGroup(plant, board) {
   const members=plant.livePlants?.() ?? [plant];
   // sub_13388a8 walks every weak member, any rejection aborts.
   return members.length>0 && members.every(p=>!p.isPad && !(p.instantFuse>0) && !p._boulderBouncing &&
-    cppCanPlantBeDamagedSnowie827d0(p,board));
+    !hasNativePlantCondition(board,p,13) && cppCanPlantBeDamagedSnowie827d0(p,board));
 }
 
 // sub_9e8f44 (0x9e8f44) -> sub_9e92f0 (0x9e92f0) -> sub_9e8cd8 / sub_9e9c28 / sub_9e8e04 / sub_9e8528 / sub_1271b1c (0x1271b1c):

@@ -47,15 +47,19 @@ export function pickDecks(s, state) {
   const W = v.line ? Math.min(8, Math.max(5, Math.ceil(v.line + 0.2))) : v.water ? 5 : 6, answers = [];
   if (v.water) answers.push("lilypad"); if (v.graves > 3) answers.push("gravebuster");
   answers.push(...(v.wallet >= 125 && v.heavy > 350 ? ["jalapeno", "squash"] : ["squash", "jalapeno"]), "potatomine", "iceburg", "guacodile", "chilibean");
+  // Few plants may be lost, and a mine that goes off or a Squash that jumps is a lost plant. So the slots go to guns that shoot from
+  // afar and stand at the back; of the plants that spend themselves only the one that clears a whole row comes along, for the worst moment.
+  if (v.maxLost < 25) { const far = guns.filter((g) => GUNS[g][4] > 3); answers.length = 0; if (v.water) answers.push("lilypad"); answers.push(...far.slice(0, 3), "jalapeno", "tallnut", ...far.slice(3)); }
   // the free shroom (5 s recharge, about 690 damage before it wilts) holds the opening while the sun goes into flowers
   if (can("puffshroom") && !v.water && v.maxPlants >= 30) answers.unshift("puffshroom");
-  const rescue = ["bonkchoy", "nightshade", "peashooter"].find((id) => can(id) && GUNS[id][0] <= v.wallet);
+  const rescue = (v.maxLost < 25 ? ["peashooter", "cabbagepult"] : ["bonkchoy", "nightshade", "peashooter"]).find((id) => can(id) && GUNS[id][0] <= v.wallet);
   const deck = (...ids) => { const d = [...new Set(ids.filter(Boolean))]; for (const a of answers) if (d.length < v.slots && can(a) && !d.includes(a)) d.push(a); return d.slice(0, v.slots); };
   // Order of the user's own games: flowers first, a cheap puncher per row, a wall in front of it, then the strong gun
   // behind, and at last more guns over the oldest flowers.
-  const wall0 = wall, fire = Boolean(v.fire), few = v.maxPlants < 30;
+  const frail = v.maxLost < 25, wall0 = wall, fire = Boolean(v.fire), few = v.maxPlants < 30;
   const kits = [["potatomine", "squash", "jalapeno", "iceburg"], ["jalapeno", "squash", "iceburg", "potatomine"], ["iceburg", "potatomine", "squash", "guacodile"]];
   if (fire) kits.unshift(["iceburg", "squash", "potatomine", "jalapeno"]);
+  if (frail) { const far = guns.filter((g) => GUNS[g][4] > 3); kits.length = 0; for (let i = 0; i < 3; i++) kits.push([...far.slice(i, i + 3), "jalapeno"]); }
   const make = (g, kit, tag, x = {}) => { const wall = x.wall || wall0; const reach = GUNS[g][4], near = reach < 2.5, R = few ? { rows: MID } : {}, L = [], flowers = x.flowerCols || [0, 1, 2];
     const guard = () => { for (const p of v.protect) if (!v.protect.some((q) => q.row === p.row && q.col > p.col)) L.push(S1(wall, [Math.min(8, p.col + 1)], { rows: [p.row], wall: 1 })); }; if (!maker) guard();
     if (maker) for (const c of flowers.slice(0, few ? 1 : 2)) { L.push(S1(maker, [c], R)); if (c === flowers[0]) guard(); }
@@ -66,10 +70,10 @@ export function pickDecks(s, state) {
     L.push(S1(g, [W - 2], { rows: MID }), S1(g, [W - 2], R));
     if (!few) { L.push(S1(g, near ? [W - 1] : [W - 3], { over: 1 }), S1(wall, [Math.min(8, W + 1)], { wall: 1 }), S1(g, [near ? W - 3 : 2], { over: 1 }), S1(g, [1], { over: 1 })); }
     const lone = tag === "instants", d = [...new Set([maker, x.two ? maker2 : null, g, wall, lone ? null : rescue, v.water ? "lilypad" : null, v.graves > 3 && !v.water ? "gravebuster" : null, !v.water && !few && can("puffshroom") ? "puffshroom" : null].filter(Boolean))].filter((id) => can(id));
-    for (const a of [...kit, "potatomine", "iceburg", "jalapeno", "squash", "chilibean", "celerystalker", ...["bonkchoy", "cabbagepult", "peashooter"].filter((x) => !d.includes(x)).slice(0, 2), "spikeweed"]) if (d.length < v.slots && can(a) && !d.includes(a)) d.push(a); // early worlds have few plants: no slot stays empty
-    return { name: g + "/" + tag + (x.two ? "+2suns" : ""), wall, rescue, wallFirst: v.line || v.protect.length ? 1 : 0, deck: d.slice(0, v.slots), build: L.filter((b) => can(b.id)) }; };
-  const top = [...new Set([...guns.filter((g) => GUNS[g][0] > 150).slice(0, 4), ...guns.slice(0, 2)])].sort((a, b) => worth(b) * (GUNS[b][0] > 150 ? 1.4 : 1) - worth(a) * (GUNS[a][0] > 150 ? 1.4 : 1)).slice(0, 5);
-  if (!few) for (const g of top.slice(0, 3)) out.push(make(g, ["potatomine", "squash", "chilibean"], "instants"));
+    for (const a of [...kit, ...(frail ? ["jalapeno", "tallnut"] : ["potatomine", "iceburg", "jalapeno", "squash", "chilibean", "celerystalker"]), ...(frail ? ["cabbagepult", "peashooter"] : ["bonkchoy", "cabbagepult", "peashooter"]).filter((x) => !d.includes(x)).slice(0, 2), ...(frail ? [] : ["spikeweed"])]) if (d.length < v.slots && can(a) && !d.includes(a)) d.push(a); // early worlds have few plants: no slot stays empty
+    return { ...(frail ? { auto: { safe: 4.5, first: 3, nearMax: 3, brave: 14 } } : {}) /* a gun at the front is a plant given away: four and a half cells of room before it goes down */, name: g + "/" + tag + (x.two ? "+2suns" : ""), wall, rescue, wallFirst: v.line || v.protect.length ? 1 : 0, deck: d.slice(0, v.slots), build: L.filter((b) => can(b.id)) }; };
+  const far = guns.filter((g) => !frail || GUNS[g][4] > 3), top = [...new Set([...far.filter((g) => GUNS[g][0] > 150).slice(0, 4), ...far.slice(0, 2)])].sort((a, b) => worth(b) * (GUNS[b][0] > 150 ? 1.4 : 1) - worth(a) * (GUNS[a][0] > 150 ? 1.4 : 1)).slice(0, 5);
+  if (!few && !frail) for (const g of top.slice(0, 3)) out.push(make(g, ["potatomine", "squash", "chilibean"], "instants"));
   if (!few && maker2) for (const g of top.filter((g) => roomForTwoSuns(GUNS[g], v.waves)).slice(0, 2)) out.splice(1, 0, make(g, kits[0], kits[0][0], { two: 1 }));
   for (const kit of kits) for (const g of top) out.push(make(g, kit, kit[0]));
   if (!out.length) out.push({ name: "given", deck: [], build: [], wall: s.seedPackets.map((p) => p.id).find((x) => /wallnut|tallnut|endurian|chardguard|pumpkin/.test(x)), rescue: null, wallFirst: 0 }); // nothing to choose: play what the level hands out

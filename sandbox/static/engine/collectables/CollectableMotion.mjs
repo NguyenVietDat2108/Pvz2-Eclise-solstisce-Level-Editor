@@ -78,7 +78,7 @@ export function startShrink(m, curve, seconds) {
 }
 
 // sub_650e38: the ground point stays on the board, a velocity pointing outwards is turned around
-function keepInsideBoard(m) {
+export function keepInsideBoard(m) {
   const minX = LAWN_LEFT + m.width / 2;
   const maxX = BOARD_WIDTH - m.width / 2;
   const minY = m.height / 2;

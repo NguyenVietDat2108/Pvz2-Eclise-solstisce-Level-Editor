@@ -12,7 +12,7 @@ together from three things the mod has:
 How an age-up runs:
   tap on the battery -> custom_sunobjective_kill fires RL_Script -> the script counts the taps in global states and,
   when an age is paid for, drops an InstantTrapTriggerProj from very high up over that age's hub cell. The fall is the
-  research time. It lands, sets off every trap in the hub: three shots that carry the new world's background and one
+  research time. It lands, sets off every trap in the hub: three shots that carry the new world's background (BACKDROP) and one
   more RL_Script, which swaps the zombie markers and breaks the lock on the new cards.
 
 How plants grow:
@@ -196,6 +196,9 @@ def age_script(i):
 
 
 # -------------------------------------------------------------------------------------------- backgrounds
+# Off: with these sheets, traps and resource groups in Custom.json the mod dies while it starts on a device; the same level
+# without them opens (tried on Dec 30). No shipped level uses ShadowImage or lists a DelayLoad_Background_* group.
+BACKDROP = False
 # StageModule draws a world in three textures; at 1.28 px per board unit their middles are here.
 PIECES = [("TEXTURE_LEFT", -278 / 1.28 / 2), ("TEXTURE", 400), ("TEXTURE_RIGHT", 800 + 673 / 1.28 / 2)]
 
@@ -293,7 +296,7 @@ def build():
     hubs = []
     for i, col in HUB_COL.items():
         first = (i - 1) * len(PIECES)
-        hubs += [{"GridX": col, "GridY": HUB_ROW, "TypeName": "traptile_%d" % (first + k + 1)} for k in range(len(PIECES))]
+        hubs += [{"GridX": col, "GridY": HUB_ROW, "TypeName": "traptile_%d" % (first + k + 1)} for k in range(len(PIECES) if BACKDROP else 0)]
         hubs.append({"GridX": col, "GridY": HUB_ROW, "TypeName": "custom_sunobjective_kill"})
     objects = [
         {"objclass": "LevelDefinition", "objdata": {
@@ -301,7 +304,7 @@ def build():
             "Description": "Kill zombies for sun and tap the battery to pay for the next age. Each age opens cards of a higher tier.",
             "LevelNumber": 1, "StartingSun": 600, "Loot": rtid("DefaultLoot", "LevelModules"),
             "StageModule": rtid(AGES[0]["stage"], "LevelModules"),
-            "ResourceGroupNames": [a["group"] for a in AGES if "group" in a],
+            "ResourceGroupNames": [a["group"] for a in AGES if BACKDROP and "group" in a],
             "Modules": [rtid("StandardIntro", "LevelModules"), rtid("DefaultZombieWinCondition", "LevelModules"),
                         rtid("ZombiesDeadWinCon", "LevelModules"), rtid("DinoMowers", "LevelModules"),
                         rtid("SeedBank"), rtid("Battery"), rtid("Hidden"), rtid("NewWaves")]}},
@@ -344,7 +347,7 @@ def build():
         "CollisionFlags": ["ground"], "DamageFlags": ["no_flash"], "InitialVelocity": vec(0, 0, -2000),
         "InitialScale": rng(0), "CollisionRect": {"mX": -15, "mY": -15, "mWidth": 30, "mHeight": 30},
         "EntitiesToSpawn": tap_script() + sum((age_script(i) for i in range(1, len(AGES))), [])}})
-    objects += backgrounds() + waves()
+    objects += (backgrounds() if BACKDROP else []) + waves()
     return {"version": 1, "objects": objects}
 
 

@@ -19,6 +19,9 @@ const LEVEL_TEXT = fs.readFileSync(new URL("../minigames/rise_of_the_lawn.json",
 const LEVEL = JSON.parse(LEVEL_TEXT);
 const importLevel = text => JSON.parse(python("import sys,json;from level_codec import import_level_json;print(json.dumps(import_level_json(json.load(sys.stdin))))", text));
 const STATE = importLevel(LEVEL_TEXT);
+// The same level with the backdrops the shipped one leaves out: the sandbox can still draw them.
+const PAINTED_TEXT = python("import sys;sys.path.insert(0,'minigames');import build_rise_of_the_lawn as r;r.BACKDROP=True;sys.stdout.write(r.dumps(r.build()))");
+const PAINTED = JSON.parse(PAINTED_TEXT), PAINTED_STATE = importLevel(PAINTED_TEXT);
 
 // ---------------------------------------------------------------------------------------------- stand-in catalog
 const still = { Min: 0, Max: 0 }, down = [still, still, { Min: -2000, Max: -2000 }];
@@ -134,6 +137,10 @@ test("cards have a fixed tier that rises with the ages, whatever the almanac say
   assert.deepEqual(b.seedPackets.map(p => p.tier), [1, 1, 1, 1, 1, 2, 2, 3, 3]);
 });
 
+test("the shipped level leaves out the backdrops that kill the mod while it starts", () => {
+  assert.doesNotMatch(LEVEL_TEXT, /ShadowImage|DelayLoad_Background|IMAGE_BACKGROUNDS/);
+});
+
 test("no script touches a plant", () => {
   // A script's transform spawns the new plant at the player's own tier (libSnowie 0xaee4c passes level -1), and a script that
   // destroys one plant of a cell with more plants crashes the game: the loop at libSnowie 0xb1760 keeps the old end of the list.
@@ -194,7 +201,7 @@ for (const cpp of [false, true]) {
   });
 
   test(`${mode}: a new age changes the world but not the battle`, () => {
-    const b = start(9000, cpp);
+    const b = start(9000, cpp, PAINTED_STATE);
     put(b, "wallnut", 0, 0); put(b, "wallnut", 0, 3, 2000);
     until(b, () => b.zombies.length >= 2, 80);
     const zombies = [...b.zombies], wave = b.currentWaveIdx;
@@ -225,7 +232,7 @@ test("plants never aim at the hidden items", () => {
 
 test("a trap's script shot runs on every plant group it passes over", () => {
   // Not used by the level: the first tap also sets off one more trap, whose shot goes down the lawn (sub_c9e850).
-  const level = structuredClone(LEVEL), body = alias => level.objects.find(o => o.aliases?.[0] === alias);
+  const level = structuredClone(PAINTED), body = alias => level.objects.find(o => o.aliases?.[0] === alias);
   const tile = structuredClone(body("TrapTile_1"));
   tile.aliases = ["TrapTile_10"];
   Object.assign(tile.objdata, { ProjectileFireOriginOffset: { x: -256, y: -654, z: 0 }, ProjectileTypeToSpawn: "RTID(Sweep@CurrentLevel)" });

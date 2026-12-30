@@ -1181,7 +1181,12 @@ export function installBoardHud() {
           }
         }
 
-        const lvlName = (this.state && this.state.meta && this.state.meta.name) || "";
+        const lvlMeta = (this.state && this.state.meta) || {};
+        let lvlName = lvlMeta.name || "";
+        // "[KEY]" is a LAWNSTRINGS key; a key the mod never defined has no text, so the raw key is left out
+        const nameKey = /^\[(.+)\]$/.exec(lvlName);
+        if (nameKey) lvlName = ((this.catalog && this.catalog.strings) || {})[nameKey[1]] || "";
+        lvlName = lvlName.replace("{LEVEL_NUMBER}", lvlMeta.levelNumber ?? "");
         if (lvlName) {
           const lvlCenterX = showMeter && typeof this._hudLastMeterCenterX === "number"
             ? this._hudLastMeterCenterX

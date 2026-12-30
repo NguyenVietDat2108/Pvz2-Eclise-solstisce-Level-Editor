@@ -276,3 +276,17 @@ for(const cpp of [false,true]){
    assert.equal(nativePamStopSpan(pamph,"idle3",123),19/30);
  });
 }
+
+test("the grid item goal counts graves broken outside the lawn, never the plants that trigger traps", async () => {
+  const { damageOffLawnGridEntry } = await import("../static/engine/board/OffLawnObjective.mjs");
+  const { resolveDestroyGridCount } = await import("../static/engine/levelModules/ChallengeSystem.mjs");
+  const board = battle(false);
+  board.destroyedGridByType = {};
+  board.state = { ...board.state, source: { objects: [{ objclass: "GridItemProjectileTrapProps", objdata: { TriggeringEntityTypes: ["plant"] } }] } };
+  resetOffLawnObjective(board, []);
+  addOffLawnGridItem(board, "test_no_collision", 20, 0);
+  board.plants = [1, 2, 3, 4, 5, 6].map((id) => ({ id: "sunflower" + id, hp: 300, instantFuse: 0 }));
+  assert.equal(resolveDestroyGridCount(board, "test_no_collision"), 0);
+  damageOffLawnGridEntry(board, board.offLawnItems[0], 10000);
+  assert.equal(resolveDestroyGridCount(board, "test_no_collision"), 1);
+});

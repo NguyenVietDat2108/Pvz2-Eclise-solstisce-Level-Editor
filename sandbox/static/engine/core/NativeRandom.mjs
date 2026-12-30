@@ -37,11 +37,12 @@ export class NativeMt19937 {
     return this.words[i];
   }
   uint32() {
-    // Mixing the old and rolling entry at the 624 sentinel is an actual
-    // unsafe native array access. Refuse that input rather than inserting
-    // a guessed extra twist or silently changing the RNG stream.
-    if(this.index>=N)throw new RangeError("Native rolling RNG index outside state: "+this.index);
-    const i=this.index;
+    // The old entry leaves the shared cursor at 624 after the last word. There
+    // 0x14cee00 writes over the cursor cell itself (state +0x1380) and reads
+    // words[random]: a wild address, so there is no native result to copy.
+    // The cursor wraps here: throwing stopped every board step until the next
+    // old draw.
+    const i=this.index>=N?0:this.index;
     const x=this._twistAt(i);
     this.index=(i+1)%N;
     this.drawCount++;

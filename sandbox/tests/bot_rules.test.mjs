@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { S_REWARDS, UNLOCK, accountFor, levelRank, unlocked } from "../bot/picker.mjs";
+import { S_REWARDS, UNLOCK, accountFor, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
+import { readIntent } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
+
+globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
 
 const wins = JSON.parse(readFileSync(new URL("../bot/wins.json", import.meta.url), "utf8"));
 const levels = JSON.parse(readFileSync(new URL("../bot/levels.json", import.meta.url), "utf8"));
@@ -56,4 +59,13 @@ test("training never puts a locked or excluded plant into a deck", () => {
   for (let i = 0; i < 300; i++) plan = mutate(plan, legal, 7);
   for (const id of deckOf(plan)) assert.ok(start.has(id) || legal.includes(id), id);
   for (const id of legal) assert.ok(unlocked(id, name) && id !== "wallnut", id);
+});
+
+test("a gun that costs a fortune gets decks for every job, only from plants the level allows", () => {
+  const allow = ["sunflower", "wallnut", "potatomine", "jalapeno", "iceburg", "hotpotato", "akee"], ids = [...Object.keys(UNLOCK), "akee"];
+  const state = { meta: { name: "S-9: Ackee The Archer" }, waves: [{ zombies: [], note: "iceage_hunter" }], seedBank: { includePlants: allow, presetPlants: [{ id: "akee", level: 3 }] } };
+  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: id === "akee" ? 1800 : 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, catalog: { plants: ids.map((id) => ({ id })) } };
+  const { books } = pickDecks(sim, state);
+  assert.ok(books.length > 1, "more than one way to fill the jobs");
+  for (const b of books) { assert.equal(b.deck[0], "akee"); assert.ok(b.deck.length <= 6); for (const id of b.deck) assert.ok(allow.includes(id), id); }
 });

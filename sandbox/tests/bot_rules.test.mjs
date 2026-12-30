@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { dropsOf, mayCover, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
+import { dropsOf, fitCols, mayCover, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -168,4 +168,17 @@ test("zombies that drop into the lawn are foreseen although the level names no r
   assert.equal(rowToCover({ drops: 2, bare: [0, 3], danger: [0, 0, 0, 5, 0] }), 3);
   assert.equal(rowToCover({ drops: 0, bare: [0, 3], danger: [0, 0, 0, 5, 0] }), -1);
   assert.equal(rowToCover({ drops: 4, bare: [], danger: [0, 0, 0, 0, 0] }), -1);
+});
+
+test("a plant whose cell holds a grave goes to the nearest open cell, the others stay where they were", () => {
+  const at = (wanted, shut) => Object.fromEntries(fitCols(wanted, (c) => !shut.includes(c)));
+  assert.deepEqual(at([0, 1, 5, 4], []), { 0: 0, 1: 1, 5: 5, 4: 4 });
+  assert.deepEqual(at([0, 1, 5, 4], [0, 1, 2]), { 0: 3, 1: 6, 5: 5, 4: 4 });
+  assert.deepEqual(at([0, 1, 5], [0, 1, 2, 3, 4, 6, 7, 8]), { 5: 5 });
+});
+
+test("plants the level hands out stand in every deck and the rest of the plan fits beside them", () => {
+  const gifts = ["dusklobber", "stallia"], books = decksAgainst("mummy_armor2", 40, { seedBank: { presetPlants: gifts.map((id) => ({ id })) } });
+  assert.ok(books.length > 0);
+  for (const b of books) { assert.ok(gifts.every((g) => b.deck.includes(g)), b.name); assert.ok(b.deck.length <= 6, b.name); assert.ok(b.deck.includes(b.build[0].id), b.name); }
 });

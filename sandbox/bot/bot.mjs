@@ -4,7 +4,7 @@ import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, unlocked } from "./pic
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
 // measured with tier 1 plants against pinned zombies: [damage per second on one zombie, on a crowd]
-const DPS = { peashooter: [17, 17], repeater: [28, 28], snapdragon: [22, 200], bloomerang: [13, 40], bonkchoy: [45, 45], redstinger: [28, 28], fumeshroom: [20, 100], sporeshroom: [20, 20],
+const DPS = { dusklobber: [8, 12], peashooter: [17, 17], repeater: [28, 28], snapdragon: [22, 200], bloomerang: [13, 40], bonkchoy: [45, 45], redstinger: [28, 28], fumeshroom: [20, 100], sporeshroom: [20, 20],
   homingthistle: [14, 14], splitpea: [14, 14], spikeweed: [20, 60], snowpea: [13, 14], melonpult: [40, 106], laser_bean: [19, 93], cactus: [19, 100], phatbeet: [15, 87], firepeashooter: [42, 56], pepperpult: [22, 48], cabbagepult: [17, 17], banana: [60, 120], coconutcannon: [80, 80], wasabiwhip: [60, 60], puffshroom: [10, 10], primalpeashooter: [16, 16], nightshade: [24, 48], parsnip: [61, 61], xshot: [28, 42], akee: [32, 134], citron: [57, 57], endurian: [15, 30],
   // only ever handed out by a level
   starfruit: [10, 10], kernelpult: [9, 9], chomper: [30, 30], wintermelon: [28, 84], spikerock: [40, 120], lightningreed: [6, 30], toadstool: [26, 26], pokra: [25, 125] };
@@ -18,6 +18,9 @@ export function dropsOf(wave) { let n = 0, id = "swashbuckler"; for (const a of 
 // Who walks in from the edge needs forty seconds, who drops in needs fifteen: such a wave must find a gun in every row already.
 // Which bare row comes next: the one where somebody is, else the one with the most coming. -1: none, or no such wave ahead.
 export function rowToCover({ drops, bare, danger }) { return drops > 0 && bare.length ? [...bare].sort((a, b) => danger[b] - danger[a])[0] : -1; }
+// A layout is written for an empty lawn. Where a grave stands on a wanted cell, the plant goes to the nearest open one instead of
+// waiting for ever. wanted: the columns of one row in the order they matter; the same column always gets the same new place.
+export function fitCols(wanted, open) { const cols = [...new Set(wanted)], got = new Map(cols.filter(open).map((c) => [c, c])), used = new Set(got.keys()); for (const c of cols) if (!got.has(c)) { const k = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((x) => open(x) && !used.has(x)).sort((x, y) => Math.abs(x - c) - Math.abs(y - c) || x - y)[0]; if (k !== undefined) { got.set(c, k); used.add(k); } } return got; }
 // The missing plants of a deadline goal cost `short` more sun than is there; `left` seconds remain and `inc` sun a second comes in
 // (six tenths of it reach the bank, the rest keeps the lawn alive). A new flower pays back within some 75 s.
 export const quotaPlan = ({ miss, waves, inc, left, short }) => (!miss || waves < 0 ? "met" : inc * left * 0.6 >= short ? "on time" : left > 75 ? "grow" : "save");
@@ -403,7 +406,8 @@ export async function play(s, state, geo, book, o = {}) {
     if (did) continue;
     // 2. the plan: the first thing still missing, a losing row first
     const missing = []; let order = 0;
-    for (const step of book.build) { order++; for (const c of step.cols) for (const r of step.rows || [2, 1, 3, 0, 4]) {
+    const shut = new Set((s.gridItems || []).filter((g) => /grave|tomb/.test(String(g.id))).map((g) => g.col + 9 * g.row)), seat = shut.size ? [0, 1, 2, 3, 4].map((r) => fitCols(book.build.filter((b) => !b.rows || b.rows.includes(r)).flatMap((b) => b.cols), (c) => !shut.has(c + 9 * r))) : null;
+    for (const step of book.build) { order++; for (const c0 of step.cols) for (const r of step.rows || [2, 1, 3, 0, 4]) { const c = seat ? seat[r].get(c0) : c0; if (c === undefined) continue;
       if (step.ifBlocked !== undefined && can(step.id, step.ifBlocked, r)) continue;
       if (step.alt && step.cols.some((k) => k !== c && (at(k, r).some((p) => p.id === step.id) || (step.cols.indexOf(k) < step.cols.indexOf(c) && can(step.id, k, r))))) continue;
       const h = at(c, r).filter((p) => !INSTANT.has(p.id) && p.id !== "puffshroom"), same = h.find((p) => p.id === step.id);

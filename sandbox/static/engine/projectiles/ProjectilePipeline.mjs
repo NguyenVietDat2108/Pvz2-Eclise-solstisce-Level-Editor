@@ -300,7 +300,7 @@ export function hydrateProjectileRuntime(sim, pr, caches) {
     }
   }
   if (pr.projObjClass === "SnowieProjectileProps" || pr.projClassName === "SnowieProjectile") {
-    const snLife = fields.LifeTime !== undefined ? Number(fields.LifeTime) : Number(fields.Lifetime);
+    const snLife = [fields.LifeTime, fields.Lifetime].map(Number).find((v) => v > 0);
     if (!pr.maxLifetime && Number.isFinite(snLife) && snLife > 0) {
       pr.maxLifetime = snLife;
     }
@@ -843,7 +843,11 @@ export function stepProjectiles(sim, boardDt, caches) {
       }
     }
 
-    if (!nativeBoomNormal&&!pr._isCenterBoardBalloon&&pr.projClassName!=="DartichokeLeaf"&&pr.projClassName!=="HeathSeekerProjectile"&&pr.maxLifetime && pr.maxLifetime > 0 && pr.age >= pr.maxLifetime - 1e-6) {
+    // SnowieProjectile (libSnowie sub_b0754 @ 0xb0754, slot 29): dies once curTime - spawnTime > LifeTime. A shot always
+    // gets one collision pass first: the mod's probe shots (Lifetime 0.01, zero velocity) work only by touching what
+    // they are fired over (the S-9X Akee counter; user 2026-12-30: that level runs fine in the mod).
+    const lifeOver = pr.entitiesToSpawn ? pr.age - dt > pr.maxLifetime : pr.age >= pr.maxLifetime - 1e-6;
+    if (!nativeBoomNormal&&!pr._isCenterBoardBalloon&&pr.projClassName!=="DartichokeLeaf"&&pr.projClassName!=="HeathSeekerProjectile"&&pr.maxLifetime && pr.maxLifetime > 0 && lifeOver) {
       if (pr._detonateOnExpire && (pr.splash ?? pr.splashDamage ?? 0) > 0) {
         const expFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["shooter"];
         applySplashDamage(sim, pr, pr.row, null, expFlags);
@@ -2045,27 +2049,28 @@ export function stepProjectiles(sim, boardDt, caches) {
               hunterHit=candidates[0]?.member??null;
             }
           }
-          const hitP = hunterNative?hunterHit:sim.plants.find((p) => {
+          const touchesPlant = (p) => {
             if (!p || p.row !== prRow || p.isPad || pr.hitSet.has(p)) return false;
             if (shouldSnowieIgnoreEntity(pr, "Plant", p.id)) return false;
             const group=PlantGroup.atCell(sim,p.col,p.row);
             if(!group?.canBeHitByProjectile(pr,cMask))return false;
             const pRect = sim._getPlantCollisionRectBoard(p);
             if (pRect.mWidth <= 0 || pRect.mHeight <= 0) return false;
-            const cr = pr.collisionRect || { mX: -15, mY: -10, mWidth: 30, mHeight: 20 };
+            const cr = pr.collisionRect || pr.collisionRectBoard || { mX: -15, mY: -10, mWidth: 30, mHeight: 20 };
             const prevBx = sim._screenToBoardX(prevX);
             const curBx = sim._screenToBoardX(pr.x);
             const sweptMinX = Math.min(prevBx, curBx) + Number(cr.mX || -15);
             const sweptMaxX = Math.max(prevBx, curBx) + Number(cr.mX || -15) + Math.max(2, Number(cr.mWidth || 30));
             return sweptMaxX > pRect.mX && sweptMinX < (pRect.mX + pRect.mWidth);
-          });
+          };
+          const hitP = hunterNative?hunterHit:sim.plants.find(touchesPlant);
           if (hitP || (pr.lob && pr.age >= (pr.flightTime || 0.75))) {
             const groupMembers=hitP?snowiePlantGroupMembers(sim,hitP):null;
             if(hitP&&nativeCoconut&&nativeCoconutContact(sim,pr,hitP,"plant")==="explode"){
               if(nativeCoconutStartExplosion(sim,pr))applySplashDamage(sim,pr,pr.row,null,pr.damageFlags||[]);
               continue;
             }
-            if (hitP) {
+            const strikePlant = (hitP, groupMembers) => {
               pr.hitSet.add(hitP);
               if (pr.projObjClass === "FishHookProjectileProps" || pr.projClassName === "FishHookProjectile") {
                 // FishHookProjectile::vfunc_35 @ 0xd52e70 & FishHookProjectile::vfunc_29 @ 0xd532f4
@@ -2094,6 +2099,14 @@ export function stepProjectiles(sim, boardDt, caches) {
               // Native Snowie b1390 calls base projectile v35 before actions.
               applySnowieProjectilePlantConditions(sim,pr,groupMembers);
               execSnowieProjectileActions(sim,pr,"Collision",hitP,"plant",groupMembers);
+            };
+            if (hitP) strikePlant(hitP, groupMembers);
+            // Projectile sub_c9e850 @ 0xc9e850 walks every entity in the swept box in the same frame and stops only when
+            // vfunc_35 says the shot is spent, so a piercing one touches all of them at once
+            if (hitP && pr.pierce && !pr.lob && !hunterNative) {
+              for (const more of sim.plants.filter(touchesPlant)) {
+                if (sim.plants.includes(more) && !pr.hitSet.has(more)) strikePlant(more, snowiePlantGroupMembers(sim, more));
+              }
             }
             if (!pr.pierce || (pr.lob && pr.age >= (pr.flightTime || 0.75))) {
               spawnProjectileImpactSplat(sim, pr, pr.x, pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y, null);
@@ -2419,7 +2432,10 @@ export function stepProjectiles(sim, boardDt, caches) {
         if(pr.bloomerang&&!nativeBloomerangCanHit(pr,z))continue;
         if (z.hypnotized && !pr.dualTeamShot) continue;
         if (z.bleedingOut && !cMask.allowDyingZ) continue;
-        if (z.x > maxZombieRightX && !pr.lob) continue;
+        // Projectile vfunc_51 -> sub_86f340 / sub_86f68c only compare the two boxes and Zombie::vfunc_21 (0xc4d594) has no
+        // screen test, so a trap's box shot also meets a zombie that has just spawned beyond the right edge (the S-9X
+        // final-wave check needs it; user 2026-12-30: that level runs fine in the mod). Other shots keep the old limit.
+        if (z.x > maxZombieRightX && !pr.lob && !pr.trapShot) continue;
         if ((typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(sim) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (shouldSnowieIgnoreEntity(pr, "Zombie", z.typeName || z.id)) continue;
 

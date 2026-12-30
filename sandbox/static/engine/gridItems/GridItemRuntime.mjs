@@ -1665,7 +1665,8 @@ export function installGridItemRuntime() {
       const targetsPlants = colFlagSet.has("everything") || colFlagSet.has("plants") || colFlagSet.has("normal_plants") || colFlagSet.has("tall_plants");
       const targetsZombies = colFlagSet.has("everything") || colFlagSet.has("all_zombies") || colFlagSet.has("ground_zombies") || colFlagSet.has("off_ground_zombies");
       const rawColRect = projDef.getField("CollisionRect") || null;
-      const lifeTime = Number(projDef.getField("LifeTime") ?? projDef.getField("Lifetime") ?? 0);
+      // the sheet default of LifeTime is -1 (never), and levels write either spelling: the one with a real time counts
+      const lifeTime = [projDef.getField("LifeTime"), projDef.getField("Lifetime")].map(Number).find((v) => v > 0) || 0;
       const parsedAlias = typeof this._h4_parseRtidAlias === "function"
         ? this._h4_parseRtidAlias(String(projRaw))
         : String(projRaw);
@@ -2254,8 +2255,8 @@ export function installGridItemRuntime() {
       let cur = blk;
       while (cur) {
         // GridItemBoardEntityConditionTarget::vfunc_69 (0x133ebb4): a block still relocating (vfunc_74 0x133f2d4 false)
-        // cannot be pushed
-        if (cur.sliding) return false;
+        // cannot be pushed, and neither can one a Hot Potato has landed on (m_isControlled, vfunc_70 0x133ebf4)
+        if (cur.sliding || cur.targetDestroyedFlag) return false;
         chain.push(cur);
         // the next cell is floor((position.x - 200) / 64) - 1, the cell left of the block
         const next = this._pushGridItemsAt(fields, fields.PushableGridItems, cur.col - 1, cur.row)[0] || null;

@@ -17,7 +17,7 @@ import { chiliFamilyResistance } from "../plants/PlantChilibean.mjs";
 import { destroyGridItemWithEffects,damageGridItem } from "../gridItems/GridItemSystem.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { gridToBoardY } from "../core/BoardCoordinates.mjs";
-import { zombieConditions } from "./ZombieConditionTracker.mjs";
+import { releaseLegacyConditionTargets, zombieConditions } from "./ZombieConditionTracker.mjs";
 import { isEmpStunned } from "./EmpStun.mjs";
 
 export function resolveCondEnum(sim, rawKey) {
@@ -344,6 +344,7 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
     z.updateStateMechEMPeachStun(sim, dt);
   }
   if (!tracker) {
+    releaseLegacyConditionTargets(sim, z);
     if (z.sunFxTimer > 0) z.sunFxTimer = Math.max(0, z.sunFxTimer - dt);
     if (z.headStunFxTimer > 0) z.headStunFxTimer = Math.max(0, z.headStunFxTimer - dt);
     if (z.stallFxTimer > 0) z.stallFxTimer = Math.max(0, z.stallFxTimer - dt);

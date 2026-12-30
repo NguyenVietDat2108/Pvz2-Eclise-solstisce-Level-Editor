@@ -14,6 +14,7 @@ import { nativePlantAbilityEligible, nativePlantIsLilyPad } from "../plants/Nati
 import { nativeLegacyModulo } from "../core/NativeRandom.mjs";
 import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
+import { nativePlantGroupRegistryOrder } from "../plants/NativePlantGroupRegistry.mjs";
 
 function readSpawnDefField(definition, handler, key) {
   if (definition && typeof definition.getField === "function") return definition.getField(key);
@@ -24,31 +25,21 @@ function readSpawnDefField(definition, handler, key) {
 }
 
 // sub_14918c8 @ 0x14918c8: every targetable plant on the board (sub_1274910) whose type is not in
-// PlantTargetExcludeList (sub_14921f8), sorted by 3D squared distance from the zombie
-// (sub_1494a70 @ 0x1494a70 / sub_14954c8 @ 0x14954c8)
+// PlantTargetExcludeList (sub_14921f8), one per plant group (layer 1 wins over layer 0: 0x1491cf8), newest group first:
+// the walk (sub_14ea0e8 -> sub_14e9910) starts at the list head and sub_14edb24 links every new object in at that head.
+// The engine also sorts by distance to the zombie (sub_1494a70 / sub_14954c8), but it sorts a copy (sub_9e9b28 @ 0x9e9b28)
+// that it deletes right after; the list it returns keeps the newest-first order (user-confirmed 2026-12-30).
 export function spawnActionCandidates(definition, zombie) {
   const b = zombie && zombie.m_board;
   if (!b || !Array.isArray(b.plants)) return [];
   const rawExcl = readSpawnDefField(definition, null, "PlantTargetExcludeList");
   const exclude = new Set((Array.isArray(rawExcl) ? rawExcl : []).map((s) => String(s).toLowerCase()));
-  const zx = typeof zombie.posX === "number" ? zombie.posX : Number(zombie.x || 0);
-  const zy = typeof zombie.posY === "number" ? zombie.posY : Number(zombie.y || 0);
-  const zz = typeof zombie.posZ === "number" ? zombie.posZ : 0;
   const list = b.plants.filter((p) => p && p.hp > 0
     && !nativePlantIsLilyPad(b,p) && nativePlantAbilityEligible(b,p)
     && !exclude.has(String(p.id || "").toLowerCase()));
-  list.sort((a, c) => {
-    const ax = typeof a.posX === "number" ? a.posX : Number(a.worldX || 0);
-    const ay = typeof a.posY === "number" ? a.posY : Number(a.groundY || 0);
-    const az = typeof a.posZ === "number" ? a.posZ : 0;
-    const cx = typeof c.posX === "number" ? c.posX : Number(c.worldX || 0);
-    const cy = typeof c.posY === "number" ? c.posY : Number(c.groundY || 0);
-    const cz = typeof c.posZ === "number" ? c.posZ : 0;
-    const da = (ax - zx) * (ax - zx) + (ay - zy) * (ay - zy) + (az - zz) * (az - zz);
-    const dc = (cx - zx) * (cx - zx) + (cy - zy) * (cy - zy) + (cz - zz) * (cz - zz);
-    return da - dc;
-  });
-  return list;
+  const birth = nativePlantGroupRegistryOrder(b), layer1 = (p) => Number(Boolean(p.isVine || p.isArmorPlant || p.isPumpkin));
+  list.sort((a, c) => (birth.get(c.col + ":" + c.row) ?? 0) - (birth.get(a.col + ":" + a.row) ?? 0) || layer1(c) - layer1(a));
+  return list.filter((p, i) => !i || list[i - 1].col !== p.col || list[i - 1].row !== p.row);
 }
 
 // Helper for 0x1491834 (sub_14918c8): the spawn action can start when at least one eligible plant exists
@@ -110,6 +101,11 @@ function executeWeightedZombieSpawn(handler) {
         if (tgt) {
           sz.m_doveTargetCol = Number(tgt.col ?? 0);
           sz.m_doveTargetRow = Number(tgt.row ?? z.row ?? 0);
+          // spawnZombie already ran onSpawned, which picks the first plant on the lawn for a bird without a target:
+          // sub_bcb5dc overwrites +0x460 / +0x464 with this bird's own cell.
+          sz.m_targetCol = Math.trunc(sz.m_doveTargetCol);
+          sz.m_targetRow = Math.trunc(sz.m_doveTargetRow);
+          sz._parrotTarget = null;
         }
       }
     }

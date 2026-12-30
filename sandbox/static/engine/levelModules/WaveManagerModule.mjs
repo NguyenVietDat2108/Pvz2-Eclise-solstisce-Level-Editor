@@ -1296,19 +1296,21 @@ export function installWaveManagerModule() {
 
       if (chain.has("FrostWindWaveActionProps")) {
         this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_CHILL_WIND");
+        // The wave starts all of its actions in one frame (sub_8d5820 @ 0x8d5820 calls vfunc_13 on each) and every
+        // FrostWindWaveAction lets its first wind go at once (vfunc_13 @ 0x134a1d0); only the next winds of the same action wait
+        // 0.4 s each (m_nextWindTime, sub_134a2c8 @ 0x134a2c8). Two actions on one row blow as one gust and freeze solid.
+        let turn = 0;
         for (const w of getField("Winds") || []) {
           if (!w) continue;
           const r = clamp(Number(w.Row ?? w.row ?? 0), 0, ROWS - 1);
           const dir = String(w.Direction || w.dir || "right").toLowerCase();
-          const sameRowActive = this.activeFrostWinds.filter((fw) => fw.row === r).length;
           if (!this.frostWinds) this.frostWinds = this.activeFrostWinds;
           else if (this.frostWinds !== this.activeFrostWinds) this.frostWinds = this.activeFrostWinds;
-          // FrostWindWaveAction::sub_134a2c8 (0x134a2c8): 0.4f stagger between winds, 0.8f PAM playback speed (77f / 24fps = 3.21s)
-          const totalQueuedWinds = this.activeFrostWinds.length;
+          // sub_134a2c8 (0x134a2c8): 0.8f PAM playback speed (77f / 24fps = 3.21s)
           this.activeFrostWinds.push({
             row: r,
             dir,
-            delay: totalQueuedWinds * 0.40 + sameRowActive * 0.35,
+            delay: 0.4 * turn++,
             elapsed: 0,
             dur: 3.21,
             applied: false,

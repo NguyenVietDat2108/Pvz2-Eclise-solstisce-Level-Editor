@@ -1304,6 +1304,11 @@ export function stepZombies(sim, dt, ch, caches) {
     // Only the Entering animation action can start a clock.
     if (z.m_clockRemaining !== undefined) z.cppTickLevelClock(dt);
     if (z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) {
+      // The engine updates a zombie beside the lawn like any other (its action timers, ZombieCarnieMagician sub_bf7e8c
+      // @ 0xbf7e8c, look at the column only). The old runtime runs those actions elsewhere; the class cores need this step.
+      if (cppOn && !z.isUnderDancerPiano && Array.isArray(z.m_cppActionQueue) && typeof z.cppStep === "function") {
+        z.cppStep(dt, Math.max(0, sim._getZombieConditionSpeedFactor(z)), sim);
+      }
       continue;
     }
 

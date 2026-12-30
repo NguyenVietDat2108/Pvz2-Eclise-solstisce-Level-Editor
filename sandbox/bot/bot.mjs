@@ -1,6 +1,6 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
-import { GUNS, S_REWARDS, lockedIn, unlocked } from "./picker.mjs";
+import { GUNS, S_REWARDS, accountFor, lockedIn, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
 // measured with tier 1 plants against pinned zombies: [damage per second on one zombie, on a crowd]
@@ -32,7 +32,7 @@ const FLYER = /bug(?!gy)|balloon|jetpack|pterodactyl|seagull|parrot|dodo|glider|
 export async function play(s, state, geo, book, o = {}) {
   const { LX, CW } = geo, ROWS = 5, COLS = 9, DT = 1 / 30, log = [], say = (m) => o.verbose && log.push(`${Math.round(t)}s ${m}`);
   let t = 0;
-  s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
+  s.accountUpgrades = accountFor(state.meta?.name); s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
   s.objectivesDismissed = true; s.outcome = null; s.battlePhase = "chooser";
   // the level's own rules come before the layout: what the wallet can never hold or the level forbids is swapped for something usable
   const wallet = Number(s.maxSunCurrency) || 9900, no = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...S_REWARDS]), price = (id) => { const e = s._makePacketEntry(id, 1, false, null, true); return e ? e.cost : 1e9; };

@@ -2001,3 +2001,18 @@ for(const cpp of [false,true]){
   perk.deactivate();b.time=999;assert.equal(perk.step(b).length,0);detachNativePennyShockwave(b);
  });
 }
+
+// Slot 55 of each grid item class decides whether a plant may stand on its cell (user-reported 2026-12-30: plants on sliders)
+test("grid items refuse plants the way their own slot 55 does", () => {
+  const refuses = (cls, pid, props = {}, flags = {}) => Board.prototype._gridItemRefusesPlant.call(Board.prototype, { id: "x" }, { classChain: [cls, "GridItem"], props, ...flags }, pid, []);
+  for (const cls of ["GridItemSliderTile", "GridItemSpeaker", "GridItemZombiePotion", "GridItemLava", "GridItemWhackPuddle"]) assert.equal(refuses(cls, "peashooter"), true, cls);
+  assert.equal(refuses("GridItemGravestone", "peashooter", {}, { isGravestone: true }), true);
+  for (const cls of ["GridItemGoldTile", "GridItemPowerTile", "GridItemScoreTile", "GridItemRailcart"]) assert.equal(refuses(cls, "peashooter"), false, cls);
+  assert.equal(refuses("GridItemRailcart", "banana"), true);
+  // sub_13656c0: an empty include list lets nobody in, an empty exclude list everybody, even on a crater
+  const list = (ListType, ...List) => ({ PlantingRestrictions: { ListType, List } });
+  assert.equal(refuses("GridItem_HealerStaff", "peashooter", list("includelist")), true);
+  assert.equal(refuses("GridItemCrater", "peashooter", list("excludelist"), { isCrater: true }), false);
+  assert.equal(refuses("GridItemCrater", "ghostpepper", list("includelist", "ghostpepper"), { isCrater: true }), false);
+  assert.equal(refuses("GridItemCrater", "peashooter", list("includelist", "ghostpepper"), { isCrater: true }), true);
+});

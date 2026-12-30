@@ -6,6 +6,10 @@ export const UNLOCK = {peashooter:1,sunflower:1,wallnut:1,lilypad:701,hurrikale:
 // Rank of a level from its own name. An S level counts as the numbered level it stands next to on the world map (WORLDMAP.json).
 const S_RANK = {"0":106,"1":105,"2":103,"3":205,"4":206,"5":309,"6":309,"7":405,"8":407,"9":503,"10":504,"11":605,"12":607,"13":706,"14":706,"15":804,"16":810,"17":906,"18":910,"19":1004,"20":1005};
 export function levelRank(name) { let m = /^\s*(\d+)-(\d+)(?!\d*X)/.exec(name || ""); if (m) return m[1] * 100 + Number(m[2]); m = /^\s*S-(\d+)/.exec(name || ""); return m ? S_RANK[m[1]] || Math.max(1, Math.ceil(m[1] / 2)) * 100 : 1101; }
+// The account a player has on reaching a level: FirstRewardParam of the levels before it. 3-7 +25 sun, 5-5 the 7th slot,
+// 6-8 wall-nut first aid, 9-9 mower launch, 10-10 Plant Food (none exists before it), 17-6 +25 sun, 20-7 the 8th slot.
+export const CUPS = { starting_sun_lvl1: 307, "7_slots": 505, wallnut_firstaid: 608, manual_mowers_1: 909, world_trophy_modern: 1010, startingsun2: 1706, seedslot2: 2007 };
+export const accountFor = (name) => Object.fromEntries(Object.entries(CUPS).map(([k, r]) => [k, r < levelRank(name)]));
 export const unlocked = (id, name) => id in UNLOCK && UNLOCK[id] < levelRank(name) && !S_REWARDS.has(id);
 // measured at tier 1 with every animation loaded: [cost, recharge, damage/s on one, on a crowd, reach in cells]
 // what the seed chooser itself greys out on this level: the wrong stage (Sun-shroom by day), sun makers, last stand

@@ -1869,6 +1869,26 @@ export function installPlantFrameworkRuntime() {
       return { blocked: false, hasGridPad: Boolean(gridPad) };
     },
 
+    // What a grid item says to a plant on its own cell. Every GridItem listens to the board's can-plant message
+    // (GridItem::vfunc_7 @ 0x80623c -> sub_8062d8, same column and row) and answers through slot 55; one reason is enough to
+    // refuse. The base slot (0x806e14 -> sub_13656c0) reads the PlantingRestrictions of its sheet, an empty list included.
+    _gridItemRefusesPlant(g, gm, lowPid, fwChain) {
+      const chain = Array.isArray(gm.classChain) && gm.classChain.length ? gm.classChain : (Array.isArray(g.classChain) ? g.classChain : []);
+      const is = (cls) => this._h2_hasItem(chain, cls) || gm.gridClass === cls || g.gridClass === cls;
+      // Classes whose own slot 55 always adds a reason: GridItemSliderTile 0x10b303c (45), GridItemSpeaker 0xd9ac74 (22),
+      // GridItemZombiePotion 0xd82848 (37), GridItemLava 0xef0510 (8), GridItemWhackPuddle 0x1170184 (46) and
+      // GridItemGravestone 0x1267098, which lets only Grave Buster pass (PlantGraveBuster has its own check)
+      if (gm.isGravestone || is("GridItemSliderTile") || is("GridItemSpeaker") || is("GridItemZombiePotion") || is("GridItemLava") || is("GridItemWhackPuddle")) return true;
+      // GridItemRailcart 0xd3e238: these five never stand on a cart (43, 40, 41, 42, 44)
+      if (is("GridItemRailcart") && ["missiletoe", "banana", "lavaguava", "escaperoot", "olivepit"].includes(lowPid)) return true;
+      const restr = gm.props && gm.props.PlantingRestrictions;
+      if (restr && Array.isArray(restr.List)) {
+        const listed = this._h2_evalListSpec({ List: restr.List, ListType: "includelist" }, [lowPid], fwChain);
+        return String(restr.ListType || "").toLowerCase() === "includelist" ? !listed : listed;
+      }
+      return Boolean(gm.isCrater || gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget || gm.isArcadeCabinet);
+    },
+
     canPlacePlant(pid, col, row, tier = 1) {
       if (col < 0 || col >= COLS || row < 0 || row >= ROWS || nativeOrbitalFlameAt(this,col,row)) return false;
       const lowPid = String(pid || "").toLowerCase();
@@ -1902,12 +1922,7 @@ export function installPlantFrameworkRuntime() {
         if (g.col !== col || g.row !== row) return false;
         const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
         if (!gm) return false;
-        if (gm.props && gm.props.PlantingRestrictions && Array.isArray(gm.props.PlantingRestrictions.List) && gm.props.PlantingRestrictions.List.length > 0) {
-          if (String(gm.props.PlantingRestrictions.ListType || "").toLowerCase() === "includelist") {
-            return !this._h2_evalListSpec(gm.props.PlantingRestrictions, [lowPid], fwChain);
-          }
-        }
-        return gm.isGravestone || gm.isCrater || gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget || gm.isArcadeCabinet;
+        return this._gridItemRefusesPlant(g, gm, lowPid, fwChain);
       });
       if (blockedByGrid) return false;
 
@@ -2463,12 +2478,7 @@ export function installPlantFrameworkRuntime() {
           if (g.col !== col || g.row !== row) return false;
           const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
           if (!gm) return false;
-          if (gm.props && gm.props.PlantingRestrictions && Array.isArray(gm.props.PlantingRestrictions.List) && gm.props.PlantingRestrictions.List.length > 0) {
-            if (String(gm.props.PlantingRestrictions.ListType || "").toLowerCase() === "includelist") {
-              return !this._h2_evalListSpec(gm.props.PlantingRestrictions, [lowPid], fwChain);
-            }
-          }
-          return gm.isGravestone || gm.isCrater || gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget || gm.isArcadeCabinet;
+          return this._gridItemRefusesPlant(g, gm, lowPid, fwChain);
         });
         if (blockedByGrid) return false;
       }

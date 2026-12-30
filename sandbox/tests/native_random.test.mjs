@@ -36,7 +36,7 @@ test("legacy constructor and native mask31, separately from rolling draw",()=>{
   assert.equal(rolling.index,1);
   assert.equal(rolling.drawCount,1);
 });
-test("shared native snapshot replay reproduces mixed paths and guards unsafe sentinel",()=>{
+test("shared native snapshot replay reproduces mixed paths and wraps at the unsafe sentinel",()=>{
   const b={};const m=setNativeRandomSeed(b,0xdeadbeef);
   nativeRandom32(b);nativeRandom31(b);
   const snap=m.snapshot(), expected=[nativeRandom32(b),nativeRandom31(b),nativeRandom32(b)];
@@ -44,8 +44,9 @@ test("shared native snapshot replay reproduces mixed paths and guards unsafe sen
   assert.deepEqual([nativeRandom32(other),nativeRandom31(other),nativeRandom32(other)],expected);
   const cursor=new NativeMt19937(123);cursor.index=623;cursor.legacy31();
   assert.equal(cursor.index,624);
-  assert.throws(()=>cursor.uint32(),/outside state/);
-  assert.doesNotThrow(()=>cursor.legacy31());
+  const wrapped=NativeMt19937.fromSnapshot({...cursor.snapshot(),index:0});
+  assert.equal(cursor.uint32(),wrapped.uint32());
+  assert.equal(cursor.index,1);
   assert.throws(()=>NativeMt19937.fromSnapshot({words:[1],index:0}),/Invalid/);
 });
 test("native 0x14a4210 f32 range bits, reverse endpoints and equal draw count",()=>{

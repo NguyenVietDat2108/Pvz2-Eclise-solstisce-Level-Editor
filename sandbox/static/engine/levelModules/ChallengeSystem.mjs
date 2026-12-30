@@ -69,26 +69,6 @@ export function resolveDestroyGridCount(sim, targetGridType) {
   // StarChallengeDestroyGridItems (0x91e558) counts every destroyed grid item whose type name contains GridItemType
   let direct = 0;
   for (const [k, v] of Object.entries(sim.destroyedGridByType || {})) if (k.includes(key)) direct += Number(v || 0);
-  if (direct > 0) return direct;
-
-  // Check OBB source objects for trap-coupled plant-count objectives (GridItemProjectileTrapProps -> SnapPeaMedusaProjectileProps)
-  const srcObjs = sim.state && sim.state.source && sim.state.source.objects;
-  if (Array.isArray(srcObjs)) {
-    let hasPlantTriggeredTrap = false;
-    let hasTargetGridPlaced = (sim.gridItems || []).some((g) => String(g.id || "").toLowerCase() === key);
-    if (!hasTargetGridPlaced && sim.state && sim.state.lawn && Array.isArray(sim.state.lawn.gridItems)) {
-      hasTargetGridPlaced = sim.state.lawn.gridItems.some((g) => String(g.id || "").toLowerCase() === key);
-    }
-    for (const obj of srcObjs) {
-      if (!obj || !obj.objdata) continue;
-      if (obj.objclass === "GridItemProjectileTrapProps" && hasCI(obj.objdata.TriggeringEntityTypes, "plant")) {
-        hasPlantTriggeredTrap = true;
-      }
-    }
-    if (hasPlantTriggeredTrap && !hasTargetGridPlaced) {
-      return (sim.plants || []).filter((p) => p && p.instantFuse <= 0).length;
-    }
-  }
   return direct;
 }
 

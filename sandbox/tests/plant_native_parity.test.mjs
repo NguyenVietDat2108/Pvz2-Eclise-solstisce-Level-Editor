@@ -392,6 +392,21 @@ for (const cpp of [false,true]) {
     p.m_framework.cppStepNativeSwap(b,32/30);assert.ok(a.has(13));
     p.m_framework.cppStepNativeSwap(b,1/30+.000001);assert.ok(!a.has(13));assert.equal(p.m_state,11);
   });
+  test(mode+": a plant moved by a second Escape Root while the first still recovers keeps the second effect",()=>{
+    const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),r=spawnPlant(b,"escaperoot",0,2),q=spawnPlant(b,"test_pea",3,1);
+    for(const e of [p,r]){e.armed=true;e.m_state=11;}b.time=10;
+    assert.ok(b._trySwapEscapeRootWith(p,3,1));
+    for(let i=0;i<4;i++)p.m_framework.cppStepNativeSwap(b,1/30);
+    assert.equal(p._nativeEscapeSwap.phase,"recover");
+    assert.ok(b._trySwapEscapeRootWith(r,1,0));
+    // both roots step in one frame, the finished one last
+    const both=()=>{r.m_framework.cppStepNativeSwap(b,1/30);p.m_framework.cppStepNativeSwap(b,1/30);};
+    both();assert.equal(r._nativeEscapeSwap.phase,"target-wrap");assert.equal(q._nativeEscapeOverlay?.owner,r);
+    both();assert.equal(r._nativeEscapeSwap.phase,"target-burrow");assert.equal(q._nativeEscapeOverlay?.clip,"burrow");assert.ok(q._nativeEscapeHoudini);
+    for(let i=0;i<2;i++)both();
+    assert.deepEqual([q.col,q.row,r.col,r.row],[0,2,1,0]);
+    both();assert.ok(!q._nativeEscapeHoudini&&!q._nativeEscapeOverlay);
+  });
   test(mode+": Escape Root swap target deletion and native encasement veto clear condition13",()=>{
     const b=makeBoard(cpp),p=spawnPlant(b,"escaperoot",1,0),q=spawnPlant(b,"test_pea",3,1);
     p.armed=true;p.m_state=11;b.time=10;

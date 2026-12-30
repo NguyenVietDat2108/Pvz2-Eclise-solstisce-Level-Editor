@@ -242,9 +242,12 @@ export class PlantEscapeRoot extends PlantFramework {
     delete p._erSelectElapsed;return true;
   }
 
+  // 0xf207e0 and 0xf23784 create the EffectObject of one swap, so a root only
+  // steps and ends its own effect. A plant moved again while the first root
+  // still plays "recover" already carries the effect of the second root.
   cppCancelNativeSwap(board) {
     const p=cppResolveEscapeRootEntity(this),swap=p?._nativeEscapeSwap,target=this.m_swapTarget??swap?.target;
-    eraseEscapeOverlay(target);eraseEscapeOverlay(swap?.revealTarget);
+    for(const e of [target,swap?.revealTarget])if(e&&e._nativeEscapeOverlay===swap?.overlay)eraseEscapeOverlay(e);
     if(target){
       plantConditionTracker(board,target).clear(13);
       if(target._nativeEscapeSwapOwner===p)delete target._nativeEscapeSwapOwner;
@@ -269,10 +272,10 @@ export class PlantEscapeRoot extends PlantFramework {
     let remaining=f(dt);
     for(let i=0;i<6;i++){
       swap.elapsed=f(swap.elapsed+remaining);
-      if(swap.phase==="target-wrap"||swap.phase==="target-burrow"){if(swap.target?._nativeEscapeOverlay)swap.target._nativeEscapeOverlay.t=Math.min(swap.elapsed,swap.duration);}
-      if(swap.phase==="recover"&&swap.revealTarget?._nativeEscapeOverlay){
+      if(swap.phase==="target-wrap"||swap.phase==="target-burrow"){if(swap.overlay)swap.overlay.t=Math.min(swap.elapsed,swap.duration);}
+      if(swap.phase==="recover"&&swap.overlay&&swap.revealTarget?._nativeEscapeOverlay===swap.overlay){
         if(swap.elapsed>=swap.targetRevealSec)eraseEscapeOverlay(swap.revealTarget);
-        else swap.revealTarget._nativeEscapeOverlay.t=swap.elapsed;
+        else swap.overlay.t=swap.elapsed;
       }
       if(swap.elapsed<swap.duration)return true;
       remaining=f(Math.max(0,swap.elapsed-swap.duration));
@@ -283,11 +286,12 @@ export class PlantEscapeRoot extends PlantFramework {
         // its own start_wrap calls f20b1c to start ROOT unwrap_quick.
         swap.clipElapsed=swap.duration;
         swap.phase="target-wrap";swap.elapsed=0;swap.duration=swap.targetWrapSec;
-        swap.target._nativeEscapeOverlay=nativeEscapeOverlay(board,p,"wrap");
+        delete swap.target._nativeEscapeHoudini;
+        swap.overlay=swap.target._nativeEscapeOverlay=nativeEscapeOverlay(board,p,"wrap");
       }else if(swap.phase==="target-wrap"){
         if(!board.plants.includes(swap.target)||swap.target.hp<=0){this.cppCancelNativeSwap(board);return true;}
         swap.phase="target-burrow";swap.elapsed=0;swap.duration=swap.targetBurrowSec;
-        Object.assign(swap.target._nativeEscapeOverlay,{clip:"burrow",t:0});
+        Object.assign(swap.overlay,{clip:"burrow",t:0});
         swap.target._nativeEscapeHoudini=true;
       }else if(swap.phase==="target-burrow"){
         if(!board.plants.includes(swap.target)||swap.target.hp<=0){this.cppCancelNativeSwap(board);return true;}
@@ -309,7 +313,7 @@ export class PlantEscapeRoot extends PlantFramework {
         // f23784/f237cc second effect plays unwrap_quick2 at the moved
         // plant cell, then f2b918/f2b928 restores visibility and kills it.
         swap.revealTarget=target;
-        target._nativeEscapeOverlay=nativeEscapeOverlay(board,p,"unwrap_quick2");
+        swap.overlay=target._nativeEscapeOverlay=nativeEscapeOverlay(board,p,"unwrap_quick2");
         p._erArmState=null;p.armTimer=0;p.isBurrowed=false;
         if(p.m_animRig)p.m_animRig._isBurrowed=false;
         swap.phase="recover";swap.clip="recover";swap.elapsed=0;swap.duration=swap.recoverSec;

@@ -391,6 +391,11 @@ export function damageOffLawnGridEntry(sim, entry, amount,opts={}) {
   if (item.hp > 0) return;
   item.hp = 0;
   removeOffLawnEntry(sim, entry); // "Check" no longer finds it
+  // GridItem::vfunc_56 @ 0x806e44 sends GridItemDestroyed for every item wherever it stands, and the star goal
+  // (0x91e558) counts it by type name: levels count planted Akees by breaking graves outside the lawn.
+  const typeName = low(item.id), counts = sim.destroyedGridByType || (sim.destroyedGridByType = {});
+  counts[typeName] = (counts[typeName] || 0) + 1;
+  sim.challengeModule?.notifyGridItemDestroyed?.(item, sim);
   if (meta.isGravePlantOnDestruction) { // gravestone_containmintX29Y5 plants a mint over the shooter of its column
     sim.offLawnShooters = sim.offLawnShooters.filter((s) => s.col !== item.col);
     return;

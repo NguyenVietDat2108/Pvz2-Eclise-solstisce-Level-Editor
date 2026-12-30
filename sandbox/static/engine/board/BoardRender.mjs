@@ -5943,9 +5943,10 @@ export function installBoardRender() {
           const idx0 = Math.floor(cyc) % 3;
           const idx1 = (idx0 + 1) % 3;
           const u = cyc - Math.floor(cyc);
-          // sub_7ca638(4): smoothstep u*u*(3 - 2*u), quantized to 12 steps per segment for cache stability
+          // sub_7ca638(4): smoothstep applied twice, quantized to 12 steps per segment for cache stability
           const qU = Math.round(u * 12) / 12;
-          const s = qU * qU * (3.0 - 2.0 * qU);
+          const s1 = qU * qU * (3.0 - 2.0 * qU);
+          const s = s1 * s1 * (3.0 - 2.0 * s1);
           const c0 = palette[idx0];
           const c1 = palette[idx1];
           mr = Math.round(c0[0] + (c1[0] - c0[0]) * s);

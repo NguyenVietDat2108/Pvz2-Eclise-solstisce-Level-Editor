@@ -340,8 +340,8 @@ export class ZombiePirateCannon extends Zombie {
       return this.cppSetState(PCANNON_STATE.WAITING);
     }
     const u = Math.abs(walkDur) >= 0.001 ? Math.max(0, Math.min(1, stateTime / walkDur)) : 1;
-    // 0xbc80c0: sub_7ca638(2, u) quadratic ease-out 1 - (1 - u)^2, for all three position components.
-    const ease = 1.0 - (1.0 - u) * (1.0 - u);
+    // 0xbc80c0: sub_7ca638(2, u) quadratic ease-in u * u, for all three position components.
+    const ease = u * u;
     const interpolate = (start, end) => Number(start ?? end) + ease * (Number(end) - Number(start ?? end));
     const boardX = interpolate(this.m_startBoardX, this.m_targetBoardX ?? 792.0);
     const boardY = interpolate(this.m_startBoardY, this.m_targetBoardY ?? (222.0 + Number(this.row ?? 2) * 76.0));

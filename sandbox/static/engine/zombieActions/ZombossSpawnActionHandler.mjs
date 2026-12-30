@@ -60,7 +60,7 @@ export class ZombossSpawnActionHandler extends ZombossClipActionHandler {
       const { col, top } = zombossFootprint(b, z);
       this.ball = b._spawnEffectPam?.("POPANIM_EFFECTS_ZOMBOSS_TELEPORTATION_BALL", "start", { col, row: top }, 0, 0) ?? null;
       if (this.ball) Object.assign(this.ball, {
-        x: b._boardToScreenX(col * 64 - 32), y: b._boardToScreenY(top * 76 + 82), renderOrder: 401000,
+        x: b._boardToScreenX(col * 64 - 32), y: b._boardToScreenY(top * 76 + 82), renderOrder: 401001 + top * 16000, behindRow: top, // vfunc_14 0x701d88
         _fixedDuration: true, dur: Infinity, clipSeq: [{ clip: "start", dur: 50 / 30 }, { clip: "loop", dur: 1e9, loop: true }],
       });
       this.portalOpen = true;

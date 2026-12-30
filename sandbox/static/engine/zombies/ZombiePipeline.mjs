@@ -1525,8 +1525,8 @@ export function stepZombies(sim, dt, ch, caches) {
         if (!oz || oz === z || oz.hypnotized || oz.ignoreHypnoCollision || oz.bleedingOut || oz.mowedDown || oz.isUnderDancerPiano || oz.hp <= 0) return false;
         if (Boolean(oz.flying || oz.isSpawnedFlying) !== zIsFlyingHyp) return false;
         if (typeof oz.cppIsZeroHitRectDummy === "function" ? oz.cppIsZeroHitRectDummy(sim) : (oz.isPetActor && oz.invincible)) return false; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
-        const ozTop = oz.row;
-        const ozBot = oz.isZombossMech ? clamp(ozTop + Math.max(1, oz.zombossRowSpan || 2) - 1, ozTop, ROWS - 1) : ozTop;
+        const ozBot = oz.row;
+        const ozTop = oz.isZombossMech ? ozBot + 1 - Math.max(1, oz.zombossRowSpan || 2) : ozBot; // 0x628308
         if (z.row < ozTop || z.row > ozBot) return false;
         const ozHitBoard = sim._getZombieCollisionRectBoard(oz);
         return Boolean(ozHitBoard && ozHitBoard.mWidth > 0 && ozHitBoard.mHeight > 0 && sim._rectsOverlapStrictBoard(zAtkBoardHyp, ozHitBoard));

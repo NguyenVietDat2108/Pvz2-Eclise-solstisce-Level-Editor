@@ -4417,6 +4417,8 @@ export function installPopAnimRig() {
     const hiddenSprites = new Set();
 
     _hideGroundReferenceTracks(hiddenSprites, pam, layerMap, sp);
+    // layers the effect's owner switched off (PopAnimRig::SetLayerVisible sub_9db8d0)
+    if (sp && Array.isArray(sp.hiddenLayers)) for (const name of sp.hiddenLayers) _addSpritesByName(hiddenSprites, layerMap, name);
 
     const ld = (pam && pam.layerData) || null;
     if (ld && Array.isArray(ld.particleLayerOverride)) {

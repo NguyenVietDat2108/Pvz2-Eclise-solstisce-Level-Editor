@@ -15,6 +15,8 @@ const ICE_CRUST_DAMAGE_LAYERS = Object.freeze([
   "damage_06",
 ]);
 
+const FOGGING_SECONDS = 60 / 30; // the PAM's own length;
+
 export class ZombieZombossMech_IceAge extends ZombieZombossMech {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -101,7 +103,38 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     this.i32_7c = Number(armorType || 12);
     this.armorHp = hpVal;
     this.maxArmorHp = hpVal;
+    // The board's damage step spends z.armors: the crust is the boss's helm (+0x7c / +0x80), so it takes the hits first
+    this.armors = (this.armors || []).filter((ar) => ar && !ar.isIceCrust);
+    this.armors.push({ type: "icecrust", isIceCrust: true, helm: true, hp: hpVal, maxHp: hpVal, broken: false, layers: [], activeLayer: null });
     return this.initDamageVisualStage(board);
+  }
+
+  // The glacier's parts hang on the boss as component effects (sub_7bf03c 0x7bf03c): centred PopAnims (0x6614f0) at the
+  // boss's position plus an offset, in the grid-item layer (sub_abb938(401000, row + d, -col)) of the boss's own cell.
+  cppAttachGlacier(name, pam, offsetX, offsetY, rowDelta, clipSeq, board = null) {
+    if (!(this.m_iceCrustAttachments instanceof Map)) this.m_iceCrustAttachments = new Map();
+    const b = board || this.m_board || null;
+    const part = { pam, offsetX, offsetY, rowDelta, clipSeq, startedAt: Number(b?.time || 0), playOnce: !clipSeq[clipSeq.length - 1].loop, hiddenLayers: [] };
+    this.m_iceCrustAttachments.set(name, part);
+    b?._getPam?.("popanim", pam);
+    return part;
+  }
+
+  // Draws the parts that belong to a lawn row; BoardRender calls it ahead of the row's zombies.
+  cppDrawAttachedEffects(ctx, board, row, rigApi) {
+    if (!(this.m_iceCrustAttachments instanceof Map) || !this.m_iceCrustAttachments.size) return;
+    const at = board._entityFootScreen(this);
+    const bx = Number(board.CELL_W) / 64.0, by = Number(board.CELL_H) / 76.0;
+    const ownRow = Math.trunc(Number(this.row || 0));
+    for (const part of this.m_iceCrustAttachments.values()) {
+      if (Math.max(0, Math.min(Number(board.ROWS ?? 5) - 1, ownRow + part.rowDelta)) !== row) continue;
+      const elapsed = Math.max(0, Number(board.time || 0) - part.startedAt);
+      if (part.playOnce && elapsed >= part.clipSeq.reduce((n, c) => n + c.dur, 0)) continue;
+      board._h5_drawSplatPam(ctx, {
+        pam: part.pam, clip: part.clipSeq[0].clip, clipSeq: part.clipSeq, x: at.x + part.offsetX * bx, y: at.y + part.offsetY * by,
+        scale: Number(board.CELL_H) / 152.0 / Number(globalThis.PvZ2ApkShared?.PAM_SCALE ?? 0.78), elapsed, hiddenLayers: part.hiddenLayers,
+      }, rigApi);
+    }
   }
 
   cppSyncIceCrustHelm2(board = null) {
@@ -121,7 +154,7 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     if (helm2) {
       helm2.shaderTinted = hasShaderCond;
       helm2.damageStep = step;
-      helm2.visibleDamageLayers = ICE_CRUST_DAMAGE_LAYERS.slice(0, step);
+      helm2.hiddenLayers = ICE_CRUST_DAMAGE_LAYERS.slice(step); // damage_0i shows while step >= i
     }
     this.m_iceCrustDamageStep = step;
     this.m_iceCrustShaderTinted = hasShaderCond;
@@ -131,24 +164,8 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
   cppSpawnGlacierFogging(board = null) {
     // sub_b90a30 (0xb90a30): attach one-shot "zomboss_crust_helm_2_explosion" ("POPANIM_EFFECTS_ZOMBOSS_GLACIER_FOGGING", "animation") at offset {113, -80}
     const { board: b } = this.cppResolveIceAgeProps(board);
-    const baseOrder = this.getRenderOrder();
-    const row = Math.trunc(Number(this.row || 2));
-    const col = 6;
-    const subOrder = 401000 + (row - 1) * 10 + (1 - col);
-    if (!(this.m_iceCrustAttachments instanceof Map)) {
-      this.m_iceCrustAttachments = new Map();
-    }
-    this.m_iceCrustAttachments.set("zomboss_crust_helm_2_explosion", {
-      pam: "POPANIM_EFFECTS_ZOMBOSS_GLACIER_FOGGING",
-      clip: "animation",
-      offsetX: 113.0,
-      offsetY: -80.0,
-      renderDelta: subOrder - baseOrder,
-      playOnce: true,
-    });
-    if (b && typeof b._getPam === "function") {
-      b._getPam("popanim", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_FOGGING");
-    }
+    this.cppAttachGlacier("zomboss_crust_helm_2_explosion", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_FOGGING", 113.0, -80.0, -1,
+      [{ clip: "animation", dur: FOGGING_SECONDS }], b);
     return 1;
   }
 
@@ -171,7 +188,7 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
   // ZombieZombossMech_IceAge::vfunc_44 @ 0xb90548
   getRenderOrder() {
     // 0xb90548..0xb9055c: sub_abb938(407000, 4, 0)
-    return 407004;
+    return 407000 + 4 * 16000;
   }
 
   // ZombieZombossMech_IceAge::vfunc_49 @ 0xb9030c
@@ -181,32 +198,10 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     if (this._iceAgeSpawnDone) return 1;
     this._iceAgeSpawnDone = true;
 
-    const baseOrder = this.getRenderOrder();
-    const row = Math.trunc(Number(this.row || 2));
-    const col = 6;
-    if (!(this.m_iceCrustAttachments instanceof Map)) {
-      this.m_iceCrustAttachments = new Map();
-    }
     // 0xb90380: attach "zomboss_crust_helm_1" ("POPANIM_EFFECTS_ZOMBOSS_GLACIER_TOP", "animation") at {94.0f, -228.0f}
-    this.m_iceCrustAttachments.set("zomboss_crust_helm_1", {
-      pam: "POPANIM_EFFECTS_ZOMBOSS_GLACIER_TOP",
-      clip: "animation",
-      offsetX: 94.0,
-      offsetY: -228.0,
-      renderDelta: (401000 + (row - 3) * 10 - col) - baseOrder,
-    });
+    this.cppAttachGlacier("zomboss_crust_helm_1", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_TOP", 94.0, -228.0, -3, [{ clip: "animation", dur: Infinity, loop: true }], b);
     // 0xb903e0: attach "zomboss_crust_helm_3" ("POPANIM_EFFECTS_ZOMBOSS_GLACIER_BOTTOM", "animation") at {94.0f, 12.0f}
-    this.m_iceCrustAttachments.set("zomboss_crust_helm_3", {
-      pam: "POPANIM_EFFECTS_ZOMBOSS_GLACIER_BOTTOM",
-      clip: "animation",
-      offsetX: 94.0,
-      offsetY: 12.0,
-      renderDelta: (401000 + (row + 1) * 10 - col) - baseOrder,
-    });
-    if (b && typeof b._getPam === "function") {
-      b._getPam("popanim", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_TOP");
-      b._getPam("popanim", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_BOTTOM");
-    }
+    this.cppAttachGlacier("zomboss_crust_helm_3", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_BOTTOM", 94.0, 12.0, 1, [{ clip: "animation", dur: Infinity, loop: true }], b);
 
     // Enter ZombossIntro (state 20 -> clip "intro", 141f = 4.700s @ 30fps via rig slot 72 @ 0xb923dc)
     this.m_zombossState = 20;
@@ -245,26 +240,8 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     // sync damage_01..06 (sub_b90968), set rig m_isCovered (+0x298) = 1, spawn fogging (sub_b90a30), and set body shield flag 0x1000000 (sub_c4c844)
     const { board: b } = this.cppResolveIceAgeProps(board);
     if (Number(this.i32_7c) !== 12) return 0;
-    const baseOrder = this.getRenderOrder();
-    const row = Math.trunc(Number(this.row || 2));
-    const col = 6;
-    if (!(this.m_iceCrustAttachments instanceof Map)) {
-      this.m_iceCrustAttachments = new Map();
-    }
-    this.m_iceCrustAttachments.delete("zomboss_crust_helm_2");
-    this.m_iceCrustAttachments.set("zomboss_crust_helm_2", {
-      pam: "POPANIM_EFFECTS_ZOMBOSS_GLACIER_MIDDLE",
-      clipSequence: ["animation2", "animation"],
-      clip: "animation2",
-      offsetX: 80.0,
-      offsetY: -114.0,
-      renderDelta: (401000 + (row - 1) * 10 - col) - baseOrder,
-      visibleDamageLayers: [],
-      shaderTinted: false,
-    });
-    if (b && typeof b._getPam === "function") {
-      b._getPam("popanim", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_MIDDLE");
-    }
+    this.cppAttachGlacier("zomboss_crust_helm_2", "POPANIM_EFFECTS_ZOMBOSS_GLACIER_MIDDLE", 80.0, -114.0, -1,
+      [{ clip: "animation2", dur: 40 / 30 }, { clip: "animation", dur: Infinity, loop: true }], b);
     this.cppSyncIceCrustHelm2(b);
     this.isCovered = true; // rig +0x298 = 1 -> slot 73 (0xb9238c) selects "idle"
     this.cppSpawnGlacierFogging(b);
@@ -291,8 +268,9 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     if (this.m_iceCrustAttachments instanceof Map) {
       const helm2 = this.m_iceCrustAttachments.get("zomboss_crust_helm_2");
       if (helm2) {
-        helm2.clip = "animation3";
+        helm2.clipSeq = [{ clip: "animation3", dur: 50 / 30 }]; // frames 66-115: the ice shatters once
         helm2.playOnce = true;
+        helm2.startedAt = Number(b?.time || 0);
       }
     }
     this.i32_450 = 0;
@@ -383,6 +361,7 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
         scale: 1.0,
         elapsed: 0,
         dur: 1.0,
+        layerRow: 0,
         renderOrder: 412001, // sub_a4e658 -> sub_ac46dc render order 412001
       });
     }

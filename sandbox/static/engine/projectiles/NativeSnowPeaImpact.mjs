@@ -47,7 +47,7 @@ function team(e,isZombie){
  return Number(e.cppTeamFlags?.()??e.m_teamFlags??e.teamFlags??(isZombie?(e.hypnotized?1:2):1));
 }
 function extent(e){return Math.max(1,Number(e.getGridExtents?.()?.mY??e.zombossRowSpan??1));}
-function rowAnchor(e){return Number(e.row)+(e.isZombossMech?extent(e)-1:0);}
+function rowAnchor(e){return Number(e.row);} // 0x628308: the bottom row, for a boss too
 /** SnowPea v35 ec8d64/Freezing ec9958, before base impact.
  * No damage to other actors; build DamageInfo with weak owner, amount0,
  * flag mask0 and newly sampled sheet Conditions per candidate.

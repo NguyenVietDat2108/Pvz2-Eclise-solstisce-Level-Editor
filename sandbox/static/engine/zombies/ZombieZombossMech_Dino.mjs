@@ -66,8 +66,8 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
   // ZombieZombossMech_Dino::vfunc_44 @ 0xb13c5c
   getRenderOrder() {
     // 0xb13c5c..0xb13c70 (5 instructions): sub_abb938(407000, 5, 0) -> Board::MakeRenderOrder(407000, row=5, offset=0).
-    // Renders Zombot Dinotronic Mechasaur in front of all 5 lawn rows (407000 + 5 * 10000 + 0 = 457000).
-    return 407000 + 5 * 10000 + 0;
+    // Renders Zombot Dinotronic Mechasaur in front of all 5 lawn rows (407000 + 5 * 16000 + 0 = 457000).
+    return 407000 + 5 * 16000 + 0;
   }
 
   // ZombieZombossMech_Dino::vfunc_170 @ 0xb13c88
@@ -178,6 +178,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
         scale: 1.0,
         elapsed: 0,
         dur: 1.0,
+        layerRow: 0,
         renderOrder: 412001,
       });
     }
@@ -291,7 +292,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
       const zCol = cellW > 0 ? Math.floor((Number(this.x || lawnX) - lawnX) / cellW) : 6;
       const colSpan = Math.max(1, Math.trunc(Number(this.zombossColSpan || 3)));
       const rowSpan = Math.max(1, Math.trunc(Number(this.zombossRowSpan || 2)));
-      const topRow = Math.trunc(Number(this.row || 0));
+      const topRow = Math.trunc(Number(this.row || 0)) + 1 - rowSpan; // 0x628308
       for (let i = 0; i < board.plants.length; i++) {
         const p = board.plants[i];
         if (!p || !(p.hp > 0)) continue;

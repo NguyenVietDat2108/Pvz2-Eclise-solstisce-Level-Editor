@@ -657,10 +657,10 @@ function armNativeStickybombEffect(sim,pr,z,landX,landRow){
     // world centre ± radius. Then 86f5e0 checks nominal grid extents
     // before 86fd90 evaluates signed float32 rectangle-circle overlap.
     const first=Math.floor(f(f(f(y-radius)-160)/76)),last=Math.floor(f(f(f(y+radius)-160)/76));
-    const overlaps=(e,r,isZombie=false)=>{
+    const overlaps=(e,r)=>{
       if(!r||!(radius>=0))return false;
       const height=Math.max(1,Number(e.getGridExtents?.()?.mY??e.zombossRowSpan??e.props?.GridExtents?.mY??1));
-      const row=Number(e.row)+(isZombie&&e.isZombossMech?height-1:0);
+      const row=Number(e.row); // 0x628308: the bottom row, for a boss too
       if(!(row>=first&&row+1-height<=last))return false;
       const hw=f(r.mWidth*.5),hh=f(r.mHeight*.5);
       const dx=Math.abs(f(f(f(r.mX)+hw)-f(x))),dy=Math.abs(f(f(f(r.mY)+hh)-f(y)));

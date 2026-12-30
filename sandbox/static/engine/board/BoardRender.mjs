@@ -41,6 +41,12 @@ import {
 } from "../gridItems/ProtectorShieldRender.mjs";
 
 let _installBoardRender_done = false;
+// Three Zombosses ignore their own row and take a fixed layer (vfunc_44: Dino 0xb13c5c sub_abb938(407000, 5, 0), IceAge
+// 0xb90548 (407000, 4, 0), LostCity 0xbb11cc (406990, 4, 0)): that layer as a row, null for everyone else.
+function bossLayerRow(z) {
+  return z && z.isZombossMech && typeof z.getRenderOrder === "function" ? (z.getRenderOrder() - 407000) / 16000 : null;
+}
+
 export function installBoardRender() {
   if (_installBoardRender_done) return;
   _installBoardRender_done = true;
@@ -4677,16 +4683,19 @@ export function installBoardRender() {
         const rowZombiesSorted = [];
         for (const z of zList) {
           if (!z || z === hudZombie || z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) continue;
-          const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
+          const zVisRow = bossLayerRow(z) ?? (typeof z.visualRow === "number" ? z.visualRow : z.row);
           if (clamp(Math.round(zVisRow), 0, ROWS - 1) !== row) continue;
           if (!isPrePlay && typeof z._pamRenderLayer === "number" && z._pamRenderLayer !== 0) continue; // drawn in the layered passes
           rowZombiesSorted.push(z);
         }
         rowZombiesSorted.sort((a, b) => {
-          const av = typeof a.visualRow === "number" ? a.visualRow : a.row;
-          const bv = typeof b.visualRow === "number" ? b.visualRow : b.row;
+          const av = bossLayerRow(a) ?? (typeof a.visualRow === "number" ? a.visualRow : a.row);
+          const bv = bossLayerRow(b) ?? (typeof b.visualRow === "number" ? b.visualRow : b.row);
           return (av - bv) || ((a.x || 0) - (b.x || 0));
         });
+        // Effects in a row's grid-item layer (sub_abb938(401000, row, off)): under the row's zombies
+        for (const sp of this.splats || []) if (sp && sp.behindRow === row && Number.isFinite(sp.x) && Number.isFinite(sp.y)) this._h5_drawSplatPam(ctx, sp, rigApi);
+        if (this.mode === "battle") for (const z of zList) if (z && typeof z.cppDrawAttachedEffects === "function") z.cppDrawAttachedEffects(ctx, this, row, rigApi);
         for (let rzi = 0; rzi < rowZombiesSorted.length; rzi++) {
           const z = rowZombiesSorted[rzi];
           this._drawZombieEntity(ctx, z, isPrePlay && !z.isPreplaced, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
@@ -4725,6 +4734,8 @@ export function installBoardRender() {
           }
         }
         for (let fdi = 0; fdi < rowFrontDraws.length; fdi++) rowFrontDraws[fdi]();
+        // An effect on a row's own layer (sub_abb938(412000, row, 0)) covers that row's zombies; the rows below cover it
+        for (const sp of this.splats || []) if (sp && sp.layerRow === row && Number.isFinite(sp.x) && Number.isFinite(sp.y)) this._h5_drawSplatPam(ctx, sp, rigApi);
         drawProtectorShields(this, ctx, row, "front");
         drawRevivablePlants(this, ctx, row);
         for (let mdi = 0; mdi < rowMowerDraws.length; mdi++) rowMowerDraws[mdi]();
@@ -5050,7 +5061,7 @@ export function installBoardRender() {
       }
 
       for (const sp of (this.splats || [])) {
-        if (!sp || sp.ground || sp._nativeGridWaveEffect || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
+        if (!sp || sp.ground || sp.layerRow != null || sp.behindRow != null || sp._nativeGridWaveEffect || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
         if (sp.bombeSeedArc) {
           const durArc = Math.max(0.06, Number(sp.dur || 0.18));
           const uArc = clamp((sp.elapsed || 0) / durArc, 0, 1);
@@ -6775,6 +6786,8 @@ export function installBoardRender() {
       const hr = od.HitRect;
       if (hr && ((Number(hr.mWidth) === 0 && Number(hr.mHeight) === 0) || Math.abs(Number(hr.mX) || 0) >= 9999)) return false;
       if (String((z && z.popAnim) || "").toUpperCase().startsWith("POPANIM_EFFECTS_")) return false;
+      // RealObject::vfunc_14 (0x10b0008) asks vfunc_16 first: the Frostbite (0xc0b70c) and Neon (Eighties) Zombots answer false
+      if (z && z.isZombossMech && /_(?:IceAge|Eighties)$/.test(String(z.zombieClass || ""))) return false;
       return true;
     },
 

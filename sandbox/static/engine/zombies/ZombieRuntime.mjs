@@ -2674,8 +2674,9 @@ export function installZombieRuntime() {
         if (customX === null || fromStreet) {
           z.x = z.zombossHomeX;
         }
-        const maxTopRow = Math.max(0, ROWS - z.zombossRowSpan);
-        z.row = clamp(z.row, 0, maxTopRow);
+        // The battle module puts the boss's feet on the row of ZombossSpawnGridPosition (mY * 76 + 222) and it covers the
+        // rows above (0x628308). One dropped by hand higher than its own height stands as low as it needs to fit.
+        z.row = clamp(z.row, Math.min(z.zombossRowSpan, ROWS) - 1, ROWS - 1);
         z.visualRow = z.row;
         this._h3_initZombossStage(z, 0);
       } else {

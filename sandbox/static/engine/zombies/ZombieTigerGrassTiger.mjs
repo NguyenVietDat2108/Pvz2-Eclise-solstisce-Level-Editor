@@ -180,8 +180,8 @@ export class ZombieTigerGrassTiger extends Zombie {
       for (let i = 0; i < b.zombies.length; i++) {
         const oz = b.zombies[i];
         if (!this.cppIsValidTigerTarget(oz)) continue;
-        const ozTop = Number(oz.row || 0);
-        const ozBot = oz.isZombossMech ? ozTop + Math.max(1, Number(oz.zombossRowSpan || 2)) - 1 : ozTop;
+        const ozBot = Number(oz.row || 0);
+        const ozTop = oz.isZombossMech ? ozBot + 1 - Math.max(1, Number(oz.zombossRowSpan || 2)) : ozBot; // 0x628308
         if (myRow < ozTop || myRow > ozBot) continue;
         const ozMeta = typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(oz) : null;
         const hitSpec = (ozMeta && ozMeta.props && ozMeta.props.HitRect) || oz.hitRectSpec || { mX: 0, mY: 0, mWidth: 36, mHeight: 95 };

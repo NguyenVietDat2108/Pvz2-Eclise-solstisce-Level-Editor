@@ -129,6 +129,8 @@ export class ZombieWithActions extends Zombie {
   // sub_b6f0b0 @ 0xb6f0b0 + props Actions (+0x238): the resolved action definitions in props order
   cppActionDefinitions() {
     const zm = this.cppZombieMeta();
-    return (zm && Array.isArray(zm.resolvedActions)) ? zm.resolvedActions : [];
+    if (zm && Array.isArray(zm.resolvedActions) && zm.resolvedActions.length) return zm.resolvedActions;
+    // a zombie type of the level's own (@CurrentLevel) is not in the catalog: spawnZombie resolved its Actions on the zombie
+    return Array.isArray(this._h3Actions) ? this._h3Actions.map((st) => st && st.def).filter(Boolean) : [];
   }
 }

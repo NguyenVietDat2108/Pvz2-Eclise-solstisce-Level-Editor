@@ -242,7 +242,9 @@ export class ZombiePirateParrot extends Zombie {
     }
 
     const sdt = dt * spdFactor;
-    this._parrotStepDt = sdt;
+    // sub_bcd9a0 (0xbcd9a0) and vfunc_211 (0xbce020) move the bird by TimeMgr::m_deltaTime (+0x28) itself; only the state
+    // clock runs at the zombie's own time scale (entry speed-up, chill)
+    this._parrotStepDt = dt;
     this.m_cppStateTime = (this.m_cppStateTime || 0) + sdt;
     this.cppAdvanceAnim(sdt);
 

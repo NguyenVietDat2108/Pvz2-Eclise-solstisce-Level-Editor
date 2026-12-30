@@ -110,6 +110,11 @@ function executeWeightedZombieSpawn(handler) {
         if (tgt) {
           sz.m_doveTargetCol = Number(tgt.col ?? 0);
           sz.m_doveTargetRow = Number(tgt.row ?? z.row ?? 0);
+          // spawnZombie already ran onSpawned, which picks the first plant on the lawn for a bird without a target:
+          // sub_bcb5dc overwrites +0x460 / +0x464 with this bird's own cell.
+          sz.m_targetCol = Math.trunc(sz.m_doveTargetCol);
+          sz.m_targetRow = Math.trunc(sz.m_doveTargetRow);
+          sz._parrotTarget = null;
         }
       }
     }

@@ -2248,6 +2248,14 @@ export function installPlantFrameworkRuntime() {
         const hpRawProps = (plantRef && plantRef.obb && plantRef.obb.props && plantRef.obb.props.objdata) || null;
         const hpSpec = this._resolveHotPotatoTargetSpec(col, row, hpRawProps);
         const hasIceBlockHere = Boolean(hpSpec.isIceBlock);
+        // PlantHotPotato sub_e6e488 (0xe6e488), landing state: the GridItemBreakableTarget of the cell (sub_e6f094) is told so
+        // (vfunc_70(1)). From then on a pusher leaves it alone (sub_ceb11c reads vfunc_69) and walks on.
+        const meltIdx = this._h2_ensureGridIndex();
+        const meltTarget = (this.gridItems || []).find((g) => {
+          const gm = g && g.col === col && g.row === row && meltIdx.byId.get(String(g.id || "").toLowerCase());
+          return Boolean(gm && (gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget));
+        });
+        if (meltTarget) meltTarget.targetDestroyedFlag = true;
         const steamPamHp = hasIceBlockHere
           ? "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX"
           : "POPANIM_EFFECTS_HOTPOTATO_STEAMFX";

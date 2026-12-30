@@ -1708,7 +1708,7 @@ export function installGridItemRuntime() {
         trapShot: true,
         // GridItemProjectileTrap sets its own team flags to 3 and v72 (0x12a3424) copies them to the shot. Only a script
         // carrier hands them on (what it spawns takes its team), so other trap shots keep the enemyShot view.
-        ...(projDef.objclass === "SnowieProjectileProps" ? { m_teamFlags: 3, pierceList: projDef.getField("Pierces") === true } : {}),
+        ...(projDef.objclass === "SnowieProjectileProps" ? { m_teamFlags: 3 } : {}),
         _offLawnNativeActor: true,
         ...(lifeTime > 0 ? { maxLifetime: lifeTime } : {}),
         _hasExplicitCFlags: true,

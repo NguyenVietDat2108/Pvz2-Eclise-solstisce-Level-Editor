@@ -75,11 +75,11 @@ const CATALOG = {
 };
 
 // ---------------------------------------------------------------------------------------------- driving the board
-function start(sun = 9000, cpp = false) {
+function start(sun = 9000, cpp = false, state = STATE) {
   window.PvZ2Apk.cppCoresOn = cpp;
   const b = new Board(element(), CATALOG);
   b.mode = "battle"; b._playSfx = () => {}; b._getPam = () => null;
-  b.resetWithState(structuredClone(STATE));
+  b.resetWithState(structuredClone(state));
   b._nativeBattleStartTime = 0; b.battlePhase = "playing"; b.streetPreviewZombies = []; b.paused = false; b.sun = sun;
   return b;
 }
@@ -221,4 +221,24 @@ test("plants never aim at the hidden items", () => {
   for (let r = 0; r < 5; r++) put(b, "peashooter", 1, r);
   run(b, 6);
   assert.equal(b.projectiles.filter(p => p.ownerPlant).length, 0);
+});
+
+test("a trap's script shot runs on every plant group it passes over", () => {
+  // Not used by the level: the first tap also sets off one more trap, whose shot goes down the lawn (sub_c9e850).
+  const level = structuredClone(LEVEL), body = alias => level.objects.find(o => o.aliases?.[0] === alias);
+  const tile = structuredClone(body("TrapTile_1"));
+  tile.aliases = ["TrapTile_10"];
+  Object.assign(tile.objdata, { ProjectileFireOriginOffset: { x: -256, y: -654, z: 0 }, ProjectileTypeToSpawn: "RTID(Sweep@CurrentLevel)" });
+  level.objects.push(tile, { objclass: "SnowieProjectileProps", aliases: ["Sweep"], objdata: {
+    ClassName: "SnowieProjectile", BaseDamage: 0, DiesOnImpact: false, HasShadow: false, CollisionFlags: ["plants"], DamageFlags: ["no_flash"],
+    InitialVelocity: [still, { Min: 1200, Max: 1200 }, still], InitialScale: still, CollisionRect: { mX: -288, mY: -20, mWidth: 576, mHeight: 40 },
+    EntitiesToSpawn: [{ ActionType: "destroy", ActionArgs: "Include[wallnut]", ActionOwner: "Target", ActivateOn: "Collision" }] } });
+  body("Hidden").objdata.InitialGridItemPlacements.push({ GridX: 8, GridY: 7, TypeName: "traptile_10" });
+  const act = level.objects.filter(o => o.objclass === "SnowieProjectileProps").flatMap(o => o.objdata.EntitiesToSpawn.map(a => [o, a]))
+    .find(([, a]) => /InstantTrapTriggerProj.*HasGlobalState:rl_first/.test(a.ActionArgs));
+  act[0].objdata.EntitiesToSpawn.push({ ...act[1], ActionArgs: "Type:InstantTrapTriggerProj, SetPosition, mX:744, mY:730, mZ:1000, OnXLocation:29" });
+  const b = start(9000, false, importLevel(JSON.stringify(level)));
+  for (const row of [0, 2, 4]) { put(b, "wallnut", 0, row); put(b, "wallnut", 5, row); put(b, "peashooter", 3, row); }
+  pay(b, 1); run(b, 4);
+  assert.deepEqual(b.plants.filter(p => p.hp > 0 && p.row < 5).map(p => p.id), ["peashooter", "peashooter", "peashooter"]);
 });

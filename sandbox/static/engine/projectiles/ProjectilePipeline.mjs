@@ -606,39 +606,6 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
   }
 }
 
-// A script carrier that a level's trap fires over the plants. With DiesOnImpact false (0xca065c) the shot lives on, and
-// without Pierces libSnowie b0a68 keeps no list of what it has hit, so it meets every plant group again each frame.
-function isPlantScriptSweep(pr, mask) {
-  return pr.trapShot === true && pr.projObjClass === "SnowieProjectileProps" && pr.pierce === true && pr.pierceList !== true &&
-    Array.isArray(pr.entitiesToSpawn) && pr.entitiesToSpawn.length > 0 &&
-    mask.allowNormalPlants && !mask.allowGrid && !mask.allowGroundZ && !mask.allowFlyingZ;
-}
-
-// sub_c9e850: v51 gathers every group under the swept rect, then v35 runs on each one until the shot dies.
-function stepPlantScriptSweep(sim, pr, mask, previous, box) {
-  const now = nativeProjectilePosition(sim, pr), sweep = nativeSweptProjectileRect(previous, now, box);
-  if (!sweep || !targetTeamMatches(pr, { m_teamFlags: 1 })) return;
-  const rowOf = y => Math.floor((y - 160) / 76);
-  const first = Math.min(rowOf(previous.groundY), rowOf(now.groundY)), last = Math.max(rowOf(previous.groundY), rowOf(now.groundY));
-  const hits = [];
-  for (const [key, ordinal] of nativePlantGroupRegistryOrder(sim)) {
-    const [col, row] = key.split(":").map(Number), group = PlantGroup.atCell(sim, col, row);
-    const members = group?.livePlants() ?? [];
-    if (!members.length || !group.canBeHitByProjectile(pr, mask)) continue;
-    const rect = sim._getPlantCollisionRectBoard(members.at(-1));
-    const height = Math.max(1, ...members.map(p => Number(p.getGridExtents?.()?.mY ?? p.gridHeight ?? 1)));
-    if (nativeSweptRectMatches(sweep, rect, first, last, row, height)) hits.push({ plant: members.at(-1), left: rect.mX, ordinal });
-  }
-  hits.sort((a, b) => a.left - b.left || b.ordinal - a.ordinal);
-  for (const { plant } of hits) {
-    if (pr._snowieDestroyed || !sim.plants.includes(plant)) continue;
-    const members = snowiePlantGroupMembers(sim, plant);
-    if (pr.dmg > 0) applyPlantDamageInfo(sim, members[0] || plant, { amount: pr.dmg, flags: pr.damageFlags || [], attacker: null });
-    applySnowieProjectilePlantConditions(sim, pr, members);
-    execSnowieProjectileActions(sim, pr, "Collision", plant, "plant", members);
-  }
-}
-
 // Common Snowie script interpreter entry. The Plant/Zombie animation hooks
 // have one owner, unlike Projectile ActionOwner:Target PlantGroup expansion.
 // Coordinates are the live RealObject position, not its drawing pivot.
@@ -1570,11 +1537,6 @@ export function stepProjectiles(sim, boardDt, caches) {
       if(done || (sweep && nativeProjectileCull(nativePrev,now,box))) {
         sim.projectiles.splice(i,1);
       }
-      continue;
-    }
-    if(isPlantScriptSweep(pr,cMask)) {
-      stepPlantScriptSweep(sim,pr,cMask,nativePrev,groundRect);
-      if(nativeProjectileCull(nativePrev,nativeProjectilePosition(sim,pr),groundRect))sim.projectiles.splice(i,1);
       continue;
     }
     if(pr.projClassName==="SpeakerProjectile" || pr.projectileClass==="SpeakerProjectile") {

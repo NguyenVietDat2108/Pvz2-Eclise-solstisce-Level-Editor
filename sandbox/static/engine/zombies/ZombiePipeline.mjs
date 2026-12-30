@@ -4463,6 +4463,11 @@ export function stepZombies(sim, dt, ch, caches) {
       Boolean(z._bullCharging || z._bullPendingChargeAfterSmash || z._bullNeedsEntryLeadIn || (z._bullState >= 16 && z._bullState <= 20));
     if (bullNoEat) targetPlant = null;
 
+    // ZombieBeachSurfer: riding the water is state 16 (table 0xacfe24), whose update vfunc_205 (0xad3098) only moves, looks
+    // for a GridItemPlantShield and for the end of the water; the slam starts in the walk update vfunc_124 (0xad2c88). So it
+    // rides past the plants on lily pads and first slams what its attack rect still touches when it comes ashore.
+    if (targetPlant && z._isSurfingWater && !z.droppedSurfboard && (z.isSurfer || hasExact(zChain, "ZombieBeachSurfer"))) targetPlant = null;
+
     // ZombieLostCityBug: eat a tall plant, fly over the others (stepBugFlight)
     if (z.isBug && !z.hypnotized && !z.bleedingOut && z.hp > 0 && !z.mowedDown) {
       if (cppOn && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieLostCityBug")) {

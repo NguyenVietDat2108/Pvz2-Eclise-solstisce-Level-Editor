@@ -6,6 +6,7 @@
  * Bound Solstice Entities: pirate_captain_parrot, pirate_captain_parrot_template
  */
 import { Zombie } from "./Zombie.mjs";
+import { plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
 // ZombiePirateParrot::register (0xbcc6f8) StateMachineTableBuilder states
@@ -85,6 +86,12 @@ export class ZombiePirateParrot extends Zombie {
   cppIsPlantStealable(plant, board = null) {
     const b = board || this.m_board;
     if (!b || !plant || !(plant.hp > 0) || !Array.isArray(b.plants) || !b.plants.includes(plant)) return false;
+    // sub_1271eac (0x1271eac): not a plant playing its Plant Food; sub_1279f70 (0x1279f70): not one being swapped by Escape Root
+    // (condition 13); sub_127c2c0 (0x127c2c0): not one under conditions 1, 2, 6, 16, 20, 21, 22, 24. Checked again every frame
+    // while the bird sits on the plant (vfunc_208 @ 0xbcdc14), so a swap makes it let go.
+    if ((plant.pfTimer || 0) > 0) return false;
+    const conditions = plantConditionTracker(b, plant);
+    if (conditions && [13, 1, 2, 6, 16, 20, 21, 22, 24].some((id) => conditions.has(id))) return false;
     if (plant.isPad || plant.endangered || plant.instantFuse > 0 || plant.invulnerable || plant.isMint || plant.relocating) return false;
     if (plant.parrotBy && plant.parrotBy !== this) return false;
     if (plant._parrotGrabbingBy && plant._parrotGrabbingBy !== this && plant._parrotGrabbingBy.hp > 0 && Array.isArray(b.zombies) && b.zombies.includes(plant._parrotGrabbingBy)) {
@@ -481,6 +488,11 @@ export class ZombiePirateParrot extends Zombie {
     let tRow = Math.trunc(Number(this.m_targetRow ?? -1));
     let targetPlant = this.cppFindTargetAtGrid(tCol, tRow, b);
     const hasCaptainOwner = Boolean(this._hadCaptainOwner || this.m_captain || this._captainOwner);
+    // 0xbcd950: a dove sent to a cell (sub_bcb5dc) whose plant is gone or no longer takeable leaves (state 20), it never picks another
+    if (!targetPlant && typeof this.m_doveTargetCol === "number" && this.m_doveTargetCol >= 0) {
+      this.cppSetState(PARROT_STATE.RETURNING);
+      return;
+    }
     if (!targetPlant && !hasCaptainOwner && b && Array.isArray(b.plants)) {
       // Standalone Parrot / Dove (spawned outside ZombiePirateCaptain::sub_bca474 @ 0xbca474 without m_captain):
       // acquire stealable plant via sub_bcacf8 (0xbcacf8) if present, else continue flying leftward at Speed * 64.0f BU/s (sub_bcd9a0 @ 0xbcd9a0)

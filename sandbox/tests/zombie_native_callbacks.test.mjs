@@ -1175,3 +1175,11 @@ for(const cpp of [false,true])test((cpp?"cpp":"default")+": native OrbitalStrike
  stepNativeOrbitalFlames(b,.1);assert.equal(entered.hp,9500);
  stepNativeOrbitalFlames(b,5);assert.equal(nativeOrbitalFlameAt(b,2,2),null);assert.equal(flame.visual.clip,"animation3");
 });
+
+for(const cpp of [false,true]) test((cpp?"cpp":"default")+": two FrostWind actions of one wave blow together, winds of one action 0.4 s apart",()=>{
+  const b=boardFor(cpp),act=(...rows)=>({objclass:"FrostWindWaveActionProps",objdata:{Winds:rows.map(Row=>({Direction:"right",Row:String(Row)}))}});
+  const p={id:"target",hp:100,col:3,row:0};b.plants=[p];b.activeFrostWinds=[];
+  for(const a of [act(0),act(0),act(2,3,4)])b._h3_executeRawWaveAction(a,{});
+  assert.deepEqual(b.activeFrostWinds.map(w=>[w.row,+w.delay.toFixed(2)]),[[0,0],[0,0],[2,0],[3,.4],[4,.8]]);
+  stepFrostWinds(b,.5);assert.equal(p.frostStage,3,"a doubled gust freezes solid in one blow");
+});

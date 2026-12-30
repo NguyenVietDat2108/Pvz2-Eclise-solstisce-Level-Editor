@@ -15,10 +15,12 @@ How an age-up runs:
   research time. It lands, sets off every trap in the hub: three shots that carry the new world's background and one
   more RL_Script, which swaps the zombie markers and breaks the lock on the new cards.
 
-How an upgrade runs:
-  from the Tool Age on a fourth hub sets itself off every CLOCK seconds and sends RL_Upgrade down over the lawn. Where a
-  Power Vine stands over a unit that the current age can upgrade, the script marks the unit and uses the vine up, and
-  on the next frame turns the unit into the next one.
+How plants grow:
+  every card has a fixed tier (the Level of its seed packet), so the tier picked in the almanac does not count, and each
+  age opens cards of a higher tier. Planting on top of a unit is what the game itself allows: a Pea Pod on a Pea Pod adds
+  a head, up to five, and a Shine Vine goes over any unit. No script touches a plant. A script's "transform" cannot be used
+  for upgrades: libSnowie 0xaee4c spawns the new plant with level -1, the player's own tier, and destroying one plant of a
+  cell that holds more crashes the game (loop at libSnowie 0xb1760).
 
 Run: python3 sandbox/minigames/build_rise_of_the_lawn.py
 """
@@ -50,27 +52,20 @@ def vec(x, y, z):
 PRICE = 250
 PRICE_LEVEL = [50, 100, 150, 200, 250, 300, 400, 500, 1000, 5000].index(PRICE) + 1
 AGES = [
-    {"key": "stone", "name": "Stone Age", "stage": "DinoStage"},
-    {"key": "tool", "name": "Tool Age", "taps": 1, "research": 15, "art": "IMAGE_BACKGROUNDS_EGYPT",
+    {"key": "stone", "name": "Stone Age", "stage": "DinoStage", "tier": 1},
+    {"key": "tool", "name": "Tool Age", "tier": 1, "taps": 1, "research": 15, "art": "IMAGE_BACKGROUNDS_EGYPT",
      "group": "DelayLoad_Background_Egypt_Compressed"},
-    {"key": "bronze", "name": "Bronze Age", "taps": 2, "research": 20, "art": "IMAGE_BACKGROUNDS_LOSTCITY",
+    {"key": "bronze", "name": "Bronze Age", "tier": 2, "taps": 2, "research": 20, "art": "IMAGE_BACKGROUNDS_LOSTCITY",
      "group": "DelayLoad_Background_LostCity_Compressed"},
-    {"key": "iron", "name": "Iron Age", "taps": 4, "research": 25, "art": "IMAGE_BACKGROUNDS_DARK",
+    {"key": "iron", "name": "Iron Age", "tier": 3, "taps": 3, "research": 25, "art": "IMAGE_BACKGROUNDS_DARK",
      "group": "DelayLoad_Background_Dark_Compressed"},
 ]
 TAPS = sum(a.get("taps", 0) for a in AGES)
 
-# Cards, in seed bank order, with the age that opens them (index into AGES).
-CARDS = [("peashooter", 0), ("wallnut", 0), ("powervine", 1), ("potatomine", 1), ("repeater", 1),
-         ("cabbagepult", 2), ("tallnut", 2), ("peapod", 3)]
-UPGRADE_CARD = "powervine"
-# unit, what the Power Vine turns it into, the age that allows it, full hit points when they differ
-UPGRADES = [("peashooter", "repeater", 1, None), ("repeater", "threepeater", 2, 300),
-            ("wallnut", "tallnut", 2, 3000), ("cabbagepult", "melonpult", 2, 300),
-            ("melonpult", "wintermelon", 3, None)]
-# Units that only an upgrade brings onto the lawn: the seed bank does not load their art.
-UPGRADE_ONLY_GROUPS = ["PlantThreepeater", "PlantThreepeaterAudio", "PlantMelonpult", "PlantMelonpultAudio",
-                       "PlantWinterMelon", "PlantWinterMelonAudio", "PeaEffects"]
+# Cards, in seed bank order, with the age that opens them (index into AGES). The age also sets their tier: a card's tier
+# cannot change in a running battle, so an age brings new cards instead of better old ones.
+CARDS = [("peashooter", 0), ("wallnut", 0), ("peapod", 1), ("potatomine", 1), ("shinevine", 1),
+         ("repeater", 2), ("cabbagepult", 2), ("tallnut", 3), ("threepeater", 3)]
 
 # ------------------------------------------------------------------------------------- hidden grid items
 METER = 1                                       # custom_spend_N slots
@@ -85,7 +80,6 @@ SWEEP_AT = {1: -130, 2: -30}                    # left edge of the 30 wide strip
 
 HUB_ROW = 7
 HUB_COL = {1: 2, 2: 4, 3: 6}                    # the hub of an age, two rows under the lawn
-CLOCK_COL, CLOCK = 8, 3                         # a fourth hub that sets itself off every 3 s: the upgrade sweep
 SCRIPT_OFFSET = (64, -228)                      # RL_Script lands here from its trap, as in DARK2
 TAP_COL = 29                                    # column where the script of a tap lands
 
@@ -196,40 +190,8 @@ def age_script(i):
         out.append(place(MARK[i], MARK_COL, r, here))
         if i + 1 in LOCK:
             out += [place(LOCK[i + 1], c, r, here) for c in range(COLS)]
-    if i == 1:      # the first age that has upgrades starts the clock
-        x, y = grid_center(CLOCK_COL, HUB_ROW)
-        out.append(shot("InstantTrapTriggerProj", x, y, 200, here))
     if i - 1 in SWEEPER:
         out.append(place(SWEEPER[i - 1], MARK_COL, 1, here))
-    return out
-
-
-def clock_script():
-    x, y = grid_center(CLOCK_COL, HUB_ROW)
-    return [shot("InstantTrapTriggerProj", x, y, 2000 * CLOCK, ", OnXLocation:%d" % (CLOCK_COL + 1))]
-
-
-def upgrade_script():
-    """Runs on every plant group the sweep meets. First pass: note the vine, mark the unit, use the vine up.
-    Second pass: the marked unit stands alone and turns into the next one."""
-    vine = "Include[%s]" % UPGRADE_CARD
-    out = [act("add_global_state", "Type:rl_alone"),
-           act("remove_global_state", "Type:rl_alone, " + vine, "Target")]
-    for unit, grown, _age, full in UPGRADES:
-        ready = "Include[%s], HasState:rl_up, HasGlobalState:rl_alone" % unit
-        if full:        # unhurt stays unhurt although the new unit has more hit points; a hurt one is not healed
-            out.append(act("transform", "TransformArgs[Plant, %s], HpAbove:%d, %s" % (grown, full - 1, ready), "Target"))
-            ready = "HpBelow:%d, %s" % (full, ready)
-        out.append(act("transform", "TransformArgs[Plant, %s, KeepHP], %s" % (grown, ready), "Target"))
-    for i in range(1, len(AGES)):
-        out.append(act("add_global_state", "Type:rl_vine%d, %s, HasGlobalState:rl_%s" % (i, vine, AGES[i]["key"]), "Target"))
-    for unit, _grown, age, _full in UPGRADES:
-        can = "Include[%s], HasGlobalState:rl_vine%d" % (unit, age)
-        out.append(act("add_global_state", "Type:rl_used, " + can, "Target"))
-        out.append(act("add_state", "Type:rl_up, " + can, "Target"))
-    out.append(act("destroy", "%s, HasGlobalState:rl_used" % vine, "Target"))
-    for s in ["rl_used"] + ["rl_vine%d" % i for i in range(1, len(AGES))]:
-        out.append(act("remove_global_state", "Type:" + s))
     return out
 
 
@@ -273,23 +235,23 @@ ARMY = {
                "lostcity_gargantuar"],
     "iron": ["dark", "dark_armor1", "dark_armor2", "dark_imp", "dark_imp_dragon", "dark_armor3", "dark_gargantuar"],
 }
-SUN = [25, 50, 50, 25, 50, 100, 250]
+SUN = [50, 50, 100, 25, 100, 100, 250]
 # how many of each role a wave holds (basic, cone, bucket, small, special 1, special 2, big)
 PLAN = [
     (1, 0, 0, 0, 0, 0, 0), (2, 0, 0, 0, 0, 0, 0), (2, 1, 0, 0, 0, 0, 0), (3, 1, 0, 0, 0, 0, 0),
     (3, 1, 0, 1, 0, 0, 0), (4, 2, 0, 2, 1, 0, 0),
     (3, 1, 0, 0, 0, 0, 0), (3, 2, 0, 1, 0, 0, 0), (3, 1, 1, 1, 0, 0, 0), (3, 2, 0, 0, 1, 0, 0),
     (4, 2, 1, 1, 0, 0, 0), (4, 2, 1, 2, 1, 1, 0),
-    (4, 2, 1, 0, 0, 0, 0), (4, 2, 1, 1, 1, 0, 0), (4, 3, 1, 2, 0, 1, 0), (4, 3, 2, 0, 1, 0, 0),
-    (4, 3, 2, 2, 1, 1, 0), (5, 3, 2, 2, 1, 1, 1),
-    (5, 3, 2, 0, 1, 0, 0), (5, 3, 2, 2, 1, 1, 0), (5, 4, 3, 0, 2, 1, 0), (5, 4, 3, 3, 1, 1, 0),
-    (5, 4, 4, 2, 2, 2, 1), (5, 5, 4, 4, 3, 2, 2),
+    (4, 2, 1, 0, 0, 0, 0), (4, 2, 1, 1, 0, 0, 0), (4, 2, 1, 2, 0, 1, 0), (4, 2, 2, 0, 1, 0, 0),
+    (4, 3, 1, 2, 1, 0, 0), (4, 3, 2, 2, 1, 1, 1),
+    (4, 3, 1, 0, 1, 0, 0), (4, 3, 2, 2, 0, 1, 0), (5, 3, 2, 0, 1, 1, 0), (5, 3, 2, 3, 1, 1, 0),
+    (5, 3, 3, 2, 2, 1, 1), (5, 4, 3, 3, 2, 2, 2),
 ]
 COST = [PRICE * a.get("taps", 0) for a in AGES]
 HINTS = {   # age -> {wave index: line shown when the wave starts}
     0: {0: "RISE OF THE LAWN: ZOMBIES CARRY THE SUN", 2: "TAP THE SUN BATTERY: %d SUN BRINGS THE TOOL AGE" % COST[1],
         6: "STONE AGE: THE TOOL AGE COSTS %d SUN" % COST[1], 12: "STONE AGE: THE TOOL AGE COSTS %d SUN" % COST[1]},
-    1: {5: "TOOL AGE: POWER VINE OVER A PLANT UPGRADES IT", 7: "POWER VINE OVER A PLANT UPGRADES IT",
+    1: {5: "TOOL AGE: PLANT A PEA POD ON A PEA POD TO ADD A HEAD", 7: "A PEA POD ON A PEA POD ADDS A HEAD, UP TO FIVE",
         9: "THE BRONZE AGE COSTS %d SUN" % COST[2], 12: "TOOL AGE: THE BRONZE AGE COSTS %d SUN" % COST[2]},
     2: {12: "BRONZE AGE: THE IRON AGE COSTS %d SUN" % COST[3], 15: "THE IRON AGE COSTS %d SUN" % COST[3]},
     3: {18: "IRON AGE: LAST SIEGE"},
@@ -336,16 +298,16 @@ def build():
     objects = [
         {"objclass": "LevelDefinition", "objdata": {
             "Name": "Rise of the Lawn",
-            "Description": "Kill zombies for sun, tap the battery to pay for the next age, and vine over a plant to upgrade it.",
+            "Description": "Kill zombies for sun and tap the battery to pay for the next age. Each age opens cards of a higher tier.",
             "LevelNumber": 1, "StartingSun": 600, "Loot": rtid("DefaultLoot", "LevelModules"),
             "StageModule": rtid(AGES[0]["stage"], "LevelModules"),
-            "ResourceGroupNames": [a["group"] for a in AGES if "group" in a] + UPGRADE_ONLY_GROUPS,
+            "ResourceGroupNames": [a["group"] for a in AGES if "group" in a],
             "Modules": [rtid("StandardIntro", "LevelModules"), rtid("DefaultZombieWinCondition", "LevelModules"),
                         rtid("ZombiesDeadWinCon", "LevelModules"), rtid("DinoMowers", "LevelModules"),
                         rtid("SeedBank"), rtid("Battery"), rtid("Hidden"), rtid("NewWaves")]}},
         {"objclass": "SeedBankProperties", "aliases": ["SeedBank"], "objdata": {
             "SelectionMethod": "preset", "OverrideSeedSlotsCount": len(CARDS),
-            "PresetPlantList": [{"PlantType": p} for p, _ in CARDS]}},
+            "PresetPlantList": [{"PlantType": p, "Level": AGES[a]["tier"] - 1} for p, a in CARDS]}},
         {"objclass": "ProtectThePlantChallengeProperties", "aliases": ["Battery"], "objdata": {
             "MustProtectCount": 1, "Plants": [
                 {"GridX": 29, "GridY": 5, "Level": PRICE_LEVEL, "PlantType": "sunobjective_setup"},
@@ -354,9 +316,7 @@ def build():
             {"GridX": 27, "GridY": 2, "TypeName": "custom_spend_%d" % METER},
             {"GridX": 28, "GridY": 5, "TypeName": "sunobjective_trap"},
             {"GridX": 28, "GridY": 5, "TypeName": "custom_sunobjective_kill"},
-            {"GridX": 29, "GridY": 2, "TypeName": "gravestone_containmintX29Y5"},
-            {"GridX": CLOCK_COL, "GridY": HUB_ROW, "TypeName": "traptile_10"},
-            {"GridX": CLOCK_COL, "GridY": HUB_ROW, "TypeName": "custom_sunobjective_kill"}] + hubs + [
+            {"GridX": 29, "GridY": 2, "TypeName": "gravestone_containmintX29Y5"}] + hubs + [
             {"GridX": MARK_COL, "GridY": r, "TypeName": "custom_spend_%d" % MARK[0]} for r in range(ROWS)] + [
             {"GridX": c, "GridY": r, "TypeName": "custom_spend_%d" % LOCK[1]} for r in range(ROWS) for c in range(COLS)]}},
         {"objclass": "WaveManagerModuleProperties", "aliases": ["NewWaves"], "objdata": {
@@ -383,14 +343,7 @@ def build():
         "ClassName": "SnowieProjectile", "BaseDamage": 0, "DiesOnImpact": True, "HasShadow": False,
         "CollisionFlags": ["ground"], "DamageFlags": ["no_flash"], "InitialVelocity": vec(0, 0, -2000),
         "InitialScale": rng(0), "CollisionRect": {"mX": -15, "mY": -15, "mWidth": 30, "mHeight": 30},
-        "EntitiesToSpawn": tap_script() + sum((age_script(i) for i in range(1, len(AGES))), []) + clock_script()}})
-    # The upgrade sweep: one invisible shot down over all five rows each time the clock sets its trap off.
-    objects.append(trap("TrapTile_10", "RL_Upgrade", (488 - FOOT_X - CLOCK_COL * CELL_X, 100 - FOOT_Y - HUB_ROW * CELL_Y, 0)))
-    objects.append({"objclass": "SnowieProjectileProps", "aliases": ["RL_Upgrade"], "objdata": {
-        "ClassName": "SnowieProjectile", "BaseDamage": 0, "DiesOnImpact": False, "HasShadow": False,
-        "CollisionFlags": ["plants"], "DamageFlags": ["no_flash"], "InitialVelocity": vec(0, 1200, 0),
-        "InitialScale": rng(0), "CollisionRect": {"mX": -288, "mY": -20, "mWidth": 576, "mHeight": 40},
-        "EntitiesToSpawn": upgrade_script()}})
+        "EntitiesToSpawn": tap_script() + sum((age_script(i) for i in range(1, len(AGES))), [])}})
     objects += backgrounds() + waves()
     return {"version": 1, "objects": objects}
 

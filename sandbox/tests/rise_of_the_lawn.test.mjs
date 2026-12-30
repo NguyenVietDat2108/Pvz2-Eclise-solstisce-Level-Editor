@@ -25,6 +25,7 @@ const still = { Min: 0, Max: 0 }, down = [still, still, { Min: -2000, Max: -2000
 const plant = (id, framework, hp, cost, props = {}, more = {}, levels) => ({
   id, name: id, typeName: id, plantFramework: framework, frameworkChain: [framework, "PlantFramework", "RtObject"], animRigClass: "PlantAnimRig",
   propsClass: "PlantPropertySheet", classChain: ["PlantPropertySheet", "PropertySheetBase"], hp, cost, height: "normal", plantGridType: "ground", ...more,
+  tiers: [1, 2, 3].map(tier => ({ tier, levelIndex: tier - 1, props: { Hitpoints: hp, Cost: cost, PacketCooldown: 1 } })),
   obb: { type: { objdata: { TypeName: id, PlantFramework: framework } }, props: { objdata: { Hitpoints: hp, Cost: cost, PacketCooldown: 1, ...props } }, ...(levels ? { levels } : {}) },
 });
 const pea = { Actions: [{ Type: "projectile", Projectile: "RTID(PeaDefault@ProjectileTypes)", CooldownTimeMin: 1.35, CooldownTimeMax: 1.5 }] };
@@ -49,8 +50,8 @@ const CATALOG = {
   plants: [
     plant("peashooter", "PlantPeashooter", 300, 100, pea), plant("repeater", "PlantPeashooter", 300, 200, pea), plant("threepeater", "PlantPeashooter", 600, 325, pea),
     plant("wallnut", "PlantWallnut", 3000, 50), plant("tallnut", "PlantWallnut", 6000, 125), plant("potatomine", "PlantWallnut", 300, 25),
-    plant("cabbagepult", "PlantWallnut", 300, 100), plant("melonpult", "PlantWallnut", 600, 325), plant("wintermelon", "PlantWallnut", 600, 500),
-    plant("peapod", "PlantPeapod", 300, 125, pea), plant("powervine", "PlantPowerVine", 50, 125, { MultiPlantLayer: "armor" }, { multiPlantLayer: "armor" }),
+    plant("cabbagepult", "PlantWallnut", 300, 100),
+    plant("peapod", "PlantPeapod", 300, 125, { ...pea, CanPlantAgainToUpgrade: true }), plant("shinevine", "PlantShineVine", 300, 75, { MultiPlantLayer: "armor" }, { multiPlantLayer: "armor" }),
     plant("containmint_X29Y5", "PlantContainmint", 300, 0), plant("sunobjective_dummy", "PlantMagnifyingGrass", 100000, 0, {}, { propsClass: "MagnifyingGrassProps" }),
     plant("sunobjective_setup", "PlantMagnifyingGrass", 100000, 0, {
       SunMoneyPerShot: 1000, HitRectAdjust: { mX: -1671, mY: 0, mWidth: 13, mHeight: 5 },
@@ -120,9 +121,26 @@ test("zombies carry the sun of their kind and drop it when they die", () => {
   assert.ok(b.zombies.every(z => /^dino/.test(z.typeName || z.id)), "the first age sends its own zombies");
   const z = b.zombies[0], before = b.suns.length;
   b._damageZombie(z, 99999); run(b, 0.1);
-  assert.deepEqual(b.suns.slice(before).map(s => s.val), [25]);
+  assert.deepEqual(b.suns.slice(before).map(s => s.val), [50]);
   const carried = new Set([...LEVEL_TEXT.matchAll(/"Condition":"suncarrier(\d+)"/g)].map(m => +m[1]));
   assert.deepEqual([...carried].sort((x, y) => x - y), [25, 50, 100, 250]);
+});
+
+test("cards have a fixed tier that rises with the ages, whatever the almanac says", () => {
+  const list = LEVEL.objects.find(o => o.objclass === "SeedBankProperties").objdata.PresetPlantList;
+  assert.deepEqual(list.map(p => p.Level), [0, 0, 0, 0, 0, 1, 1, 2, 2]);     // 0 is tier 1; -1 or none would be the player's own tier
+  const b = start(); b.chooserTier = 3; b.chooserPlantTiers = Object.fromEntries(list.map(p => [p.PlantType, 3]));
+  b.resetWithState(structuredClone(STATE));
+  assert.deepEqual(b.seedPackets.map(p => p.tier), [1, 1, 1, 1, 1, 2, 2, 3, 3]);
+});
+
+test("no script touches a plant", () => {
+  // A script's transform spawns the new plant at the player's own tier (libSnowie 0xaee4c passes level -1), and a script that
+  // destroys one plant of a cell with more plants crashes the game: the loop at libSnowie 0xb1760 keeps the old end of the list.
+  const shots = LEVEL.objects.filter(o => o.objclass === "SnowieProjectileProps");
+  assert.deepEqual(shots.map(o => o.objdata.CollisionFlags), [["ground"]]);
+  const acts = shots.flatMap(o => o.objdata.EntitiesToSpawn);
+  assert.deepEqual(acts.filter(a => a.ActionOwner !== "Projectile" || /^(transform|destroy|spawn_plant)$/.test(a.ActionType)), []);
 });
 
 test("no sun, no age", () => {
@@ -145,12 +163,12 @@ for (const cpp of [false, true]) {
     assert.deepEqual(cards(b), ["peashooter", "wallnut"]);
     run(b, 6);
     assert.ok(states(b).includes("rl_tool"));
-    assert.deepEqual(cards(b), ["peashooter", "wallnut", "powervine", "potatomine", "repeater"]);
+    assert.deepEqual(cards(b), ["peashooter", "wallnut", "peapod", "potatomine", "shinevine"]);
     pay(b, 1); run(b, 22);
     assert.ok(!states(b).includes("rl_bronze"), "one of two taps does not start the Bronze Age");
     pay(b, 1); run(b, 22);
-    assert.deepEqual(cards(b), ["peashooter", "wallnut", "powervine", "potatomine", "repeater", "cabbagepult", "tallnut"]);
-    pay(b, 4); run(b, 27);
+    assert.deepEqual(cards(b), ["peashooter", "wallnut", "peapod", "potatomine", "shinevine", "repeater", "cabbagepult"]);
+    pay(b, 3); run(b, 27);
     assert.deepEqual(cards(b), b.seedPackets.map(p => p.id));
     const left = b.sun;
     if (b.offLawnShooters.length) tap(b);
@@ -158,19 +176,21 @@ for (const cpp of [false, true]) {
     assert.equal(b.sun, left, "nothing more to buy");
   });
 
-  test(`${mode}: a Power Vine over a unit upgrades that unit in its cell without healing it`, () => {
+  test(`${mode}: planting on top of a unit adds to it: a Pea Pod gains a head, a Shine Vine goes over anything`, () => {
     const b = start(9000, cpp);
-    put(b, "peashooter", 2, 0, 120); put(b, "peashooter", 2, 1); put(b, "wallnut", 3, 0, 1500); put(b, "wallnut", 3, 1);
-    assert.ok(!b.canPlacePlant("powervine", 2, 0), "not in the Stone Age");
+    put(b, "wallnut", 3, 0, 1500);
+    assert.ok(!b.canPlacePlant("peapod", 2, 0) && !b.canPlacePlant("shinevine", 3, 0), "not in the Stone Age");
     pay(b, 1); run(b, 16);
-    for (const [c, r] of [[2, 0], [2, 1], [3, 0], [3, 1]]) put(b, "powervine", c, r);
-    run(b, 4);
-    assert.deepEqual(at(b, 2, 0), [["repeater", 120]]);
-    assert.deepEqual(at(b, 2, 1), [["repeater", 300]]);
-    assert.deepEqual(at(b, 3, 0).map(p => p[0]).sort(), ["powervine", "wallnut"], "waits for its age");
-    pay(b, 2); run(b, 25);
-    assert.deepEqual(at(b, 3, 0), [["tallnut", 1500]]);
-    assert.deepEqual(at(b, 3, 1), [["tallnut", 6000]]);
+    put(b, "peapod", 2, 0);
+    for (let heads = 2; heads <= 5; heads++) {
+      assert.ok(b.canPlacePlant("peapod", 2, 0), `head ${heads}`);
+      put(b, "peapod", 2, 0); run(b, 0.5);
+      assert.deepEqual(at(b, 2, 0).map(p => p[0]), ["peapod"], "still one unit");
+    }
+    assert.ok(!b.canPlacePlant("peapod", 2, 0), "five heads are the most");
+    assert.ok(b.canPlacePlant("shinevine", 3, 0) && !b.canPlacePlant("peashooter", 3, 0));
+    put(b, "shinevine", 3, 0); run(b, 4);
+    assert.deepEqual(at(b, 3, 0).sort(), [["shinevine", 300], ["wallnut", 1500]], "the unit under it stays as it was");
   });
 
   test(`${mode}: a new age changes the world but not the battle`, () => {
@@ -191,7 +211,7 @@ for (const cpp of [false, true]) {
     until(b, () => b.zombies.some(z => !zombies.includes(z) && /^mummy|^egypt/.test(z.typeName || z.id)), 80);
     pay(b, 2); run(b, 24);
     assert.deepEqual(paint(), ["LOSTCITY_TEXTURE", "LOSTCITY_TEXTURE_LEFT", "LOSTCITY_TEXTURE_RIGHT"], "the old backdrop is gone");
-    pay(b, 4); run(b, 29);
+    pay(b, 3); run(b, 29);
     assert.deepEqual(paint(), ["DARK_TEXTURE", "DARK_TEXTURE_LEFT", "DARK_TEXTURE_RIGHT"]);
   });
 }

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { S_REWARDS, UNLOCK, accountFor, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { mayCover, quietPlan, quotaPlan, readIntent, spareRow } from "../bot/bot.mjs";
+import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
+import { dropsOf, mayCover, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -115,10 +115,10 @@ test("such a zombie is spared only while the goal is open and the house is far",
   assert.equal(mayCover({ short: 0, open: 3, c: 5 }), true);
 });
 
-const decksAgainst = (zombie, n = 40) => {
+const decksAgainst = (zombie, n = 40, extra = {}, grid = []) => {
   const ids = Object.keys(UNLOCK), waves = Array.from({ length: 8 }, () => ({ actions: [{ zombies: Array.from({ length: n / 8 }, () => ({ id: zombie })) }] }));
-  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, catalog: { plants: ids.map((id) => ({ id })) } };
-  return pickDecks(sim, { meta: { name: "12-3: x" }, waves, seedBank: {} }).books;
+  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, gridItems: grid, catalog: { plants: ids.map((id) => ({ id })) } };
+  return pickDecks(sim, { meta: { name: "12-3: x" }, waves, seedBank: {}, ...extra }).books;
 };
 
 test("against fliers the slots go to guns, not to plants that wait for feet", () => {
@@ -133,4 +133,39 @@ test("who turns up behind the front plants meets a gun at the back in every row"
   const books = decksAgainst("lostcity_lostpilot");
   assert.ok(books.length > 0 && books.every((b) => b.deck.length <= 6 && new Set(b.deck).size === b.deck.length));
   assert.ok(books.some((b) => b.build.some((x) => x.c?.includes?.(3) || JSON.stringify(x).includes("[3]"))), JSON.stringify(books[0].build));
+});
+
+test("the duel table knows which plant stops which zombie", () => {
+  for (const [z, row] of Object.entries(HOLD.rows)) { assert.equal(row.length, HOLD.guns.length, z); assert.ok(row.every((q) => q >= 0 && q <= 8), z); }
+  for (const [z, k] of Object.entries(HOLD.same)) assert.ok(HOLD.rows[k], z);
+  assert.ok(holds("kernelpult", "lostcity_bug") > holds("peashooter", "lostcity_bug"), "butter fells a flying bug");
+  assert.ok(holds("melonpult", "mummy") > holds("bonkchoy", "mummy"));
+  assert.equal(holds("melonpult", "no_such_zombie"), null);
+  assert.equal(holdsLevel("melonpult", [["no_such_zombie", 5]]), null);
+  const bugs = holdsLevel("kernelpult", [["lostcity_bug", 9], ["mummy_armor2", 1]]), buckets = holdsLevel("kernelpult", [["lostcity_bug", 1], ["mummy_armor2", 9]]);
+  assert.ok(bugs > buckets);
+});
+
+test("with hardly a cell open every row starts with the plant that holds these zombies best for its price", () => {
+  const tiles = Array.from({ length: 40 }, (_, i) => ({ id: "zombiepotion_1", col: 1 + (i % 8), row: Math.floor(i / 8) }));
+  const cells = decksAgainst("lostcity_bug", 40, {}, tiles).filter((b) => /cells/.test(b.name));
+  assert.ok(cells.length > 0);
+  for (const b of cells) { assert.equal(b.deck[0], "kernelpult"); assert.ok(b.deck.length <= 6); }
+  assert.ok(!decksAgainst("lostcity_bug").some((b) => /cells/.test(b.name)));
+});
+
+test("where few plants may be lost a thorny blocker stands in front and the flowers behind it", () => {
+  const b = decksAgainst("mummy_armor2", 40, { challenges: { maxPlantsLost: 4 } })[0];
+  assert.match(b.name, /thorns/);
+  const at = (id) => b.build.filter((x) => x.id === id).flatMap((x) => x.cols), front = Math.min(...at("endurian"));
+  assert.ok(b.build.filter((x) => x.id !== "endurian").every((x) => x.cols.every((c) => c < front)));
+});
+
+test("zombies that drop into the lawn are foreseen although the level names no row", () => {
+  assert.deepEqual(dropsOf({ actions: [{ objclass: "RaidingPartyZombieSpawnerProps", fields: { SwashbucklerCount: 5 } }] }), { n: 5, id: "swashbuckler" });
+  assert.deepEqual(dropsOf({ actions: [{ objclass: "ParachuteRainZombieSpawnerProps", fields: { SpiderCount: 3, SpiderZombieName: "lostcity_lostpilot" } }] }), { n: 3, id: "lostcity_lostpilot" });
+  assert.equal(dropsOf({ actions: [{ objclass: "SpawnZombiesJitteredWaveActionProps", zombies: [{ id: "mummy" }] }] }).n, 0);
+  assert.equal(rowToCover({ drops: 2, bare: [0, 3], danger: [0, 0, 0, 5, 0] }), 3);
+  assert.equal(rowToCover({ drops: 0, bare: [0, 3], danger: [0, 0, 0, 5, 0] }), -1);
+  assert.equal(rowToCover({ drops: 4, bare: [], danger: [0, 0, 0, 0, 0] }), -1);
 });

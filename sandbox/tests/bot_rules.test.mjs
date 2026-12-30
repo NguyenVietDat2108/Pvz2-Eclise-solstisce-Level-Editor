@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { better, cures, headache, mainGun, treat } from "../bot/coach.mjs";
+import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
 import { dropsOf, fitCols, guardOrder, mayCover, meterDue, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
@@ -233,4 +233,16 @@ test("the sun meter is read from the goal, saved for in step with the waves and 
   assert.deepEqual(at({ calm: false }), { pay: false, purse: 0 }, "a falling row gets the money");
   assert.deepEqual(at({ wave: 15, calm: false }), { pay: true, purse: 1000 }, "out of time");
   assert.deepEqual(at({ paid: 4000, wave: 16 }), { pay: false, purse: 0 });
+});
+
+test("the coach can turn a deck to the other way of playing and back", () => {
+  const book = { name: "a", deck: ["sunflower", "peashooter"], build: [{ id: "sunflower", cols: [0] }] };
+  assert.deepEqual(restyle(book), { ...book, auto: {} });
+  assert.deepEqual(restyle(restyle(book)), book);
+  assert.equal(book.auto, undefined, "the deck it was given stays as it was");
+});
+
+test("what a level hands out is never swapped away for being unlocked later", () => {
+  const src = readFileSync(new URL("../bot/bot.mjs", import.meta.url), "utf8");
+  assert.match(src, /if \(!handed\.has\(id\) && !usable\(/);
 });

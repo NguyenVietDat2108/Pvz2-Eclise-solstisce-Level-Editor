@@ -21,3 +21,7 @@ export function treat(book, id, { slots, planted = {}, keep = [] }) { const b = 
   return b; }
 // Is the treated book better? Lost games are told apart by how far they got; few games are played, so it must win by a clear step.
 export const better = (a, b) => { const m = (g) => g.reduce((x, r) => x + r.wave + (r.end === "win" ? r.waves * 0.5 + 1 : 0), 0) / g.length; return a.length > 1 && b.length > 1 && m(a) > m(b) + Math.max(0.5, m(b) * 0.08); };
+
+// The same seeds can be played two ways: by the layout, or by weighing every row's need as it comes. Neither wins everywhere
+// (1-8 is better by need, 4-3 by the layout), so the other way is tried before other seeds.
+export const restyle = (book) => { const { auto, ...rest } = JSON.parse(JSON.stringify(book)); return auto ? rest : { ...rest, auto: {} }; };

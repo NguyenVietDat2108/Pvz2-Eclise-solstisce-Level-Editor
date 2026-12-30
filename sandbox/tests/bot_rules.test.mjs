@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { dropsOf, fitCols, mayCover, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
+import { better, cures, headache, mainGun, treat } from "../bot/coach.mjs";
+import { dropsOf, fitCols, guardOrder, mayCover, meterDue, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -181,4 +182,55 @@ test("plants the level hands out stand in every deck and the rest of the plan fi
   const gifts = ["dusklobber", "stallia"], books = decksAgainst("mummy_armor2", 40, { seedBank: { presetPlants: gifts.map((id) => ({ id })) } });
   assert.ok(books.length > 0);
   for (const b of books) { assert.ok(gifts.every((g) => b.deck.includes(g)), b.name); assert.ok(b.deck.length <= 6, b.name); assert.ok(b.deck.includes(b.build[0].id), b.name); }
+});
+
+test("over lost games the zombie that did most harm is named first", () => {
+  const h = headache([{ mummy: 100, explorer: 300 }, { explorer: 400, mummy_armor2: 200 }, null]);
+  assert.deepEqual(h.map((x) => x.kind), ["explorer", "mummy_armor2", "mummy"]);
+  assert.equal(h[0].share, 0.7);
+  assert.deepEqual(headache([]), []);
+});
+
+test("beaten late a stronger gun is the cure, beaten early a cheaper one, and the Almanac's word counts", () => {
+  const book = { name: "b", deck: ["sunflower", "repeater", "wallnut", "potatomine"], wall: "wallnut", rescue: null, build: [{ id: "sunflower", cols: [0] }, { id: "wallnut", cols: [6], wall: 1 }, { id: "repeater", cols: [4] }, { id: "repeater", cols: [3] }] };
+  const legal = ["sunflower", "peashooter", "repeater", "melonpult", "citron", "bonkchoy", "cabbagepult", "wallnut"];
+  assert.equal(mainGun(book), "repeater");
+  const late = cures("mummy_armor2", book, legal), early = cures("mummy_armor2", book, legal, { early: true });
+  assert.ok(late.length > 0 && late.every((g) => holds(g, "mummy_armor2") > holds("repeater", "mummy_armor2")));
+  assert.ok(early.length > 0 && early.every((g) => ["peashooter", "bonkchoy", "cabbagepult"].includes(g)));
+  assert.equal(cures("lostcity_bug", book, legal)[0], "bonkchoy");
+  assert.ok(!late.includes("squash"), "a plant that is not allowed is never a cure");
+});
+
+test("a cure takes the place of the card that was used least and the layout stays playable", () => {
+  const book = { name: "b", deck: ["akee", "sunflower", "repeater", "wallnut", "potatomine"], wall: "wallnut", rescue: null, build: [{ id: "sunflower", cols: [0] }, { id: "wallnut", cols: [6], wall: 1 }, { id: "repeater", cols: [4] }, { id: "repeater", cols: [3] }] };
+  for (const id of ["melonpult", "peashooter", "tallnut", "jalapeno"]) { const t = treat(book, id, { slots: 5, planted: { wallnut: 4, potatomine: 0, repeater: 9 }, keep: ["akee"] });
+    assert.deepEqual([...t.deck].sort(), ["akee", "sunflower", "repeater", "wallnut", id].sort());
+    assert.ok(t.build.every((s) => t.deck.includes(s.id)), id); }
+  assert.equal(book.deck.length, 5);
+  assert.ok(treat(book, "peashooter", { slots: 5 }).build.some((s) => s.id === "repeater" && s.up?.includes("peashooter")));
+  const g = (...w) => w.map((wave) => ({ wave, waves: 10, end: "lose" }));
+  assert.ok(better(g(8, 9), g(5, 6))); assert.ok(!better(g(6, 6), g(6, 6))); assert.ok(!better(g(9), g(1, 1)));
+});
+
+test("the plant to protect with somebody closest to it and nothing in his way is helped first", () => {
+  const rows = [3, 9, 6.5, 99, 5].map((front) => ({ front, zs: front < 90 ? [{}] : [] })), protect = [{ row: 0, col: 5 }, { row: 1, col: 5 }, { row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 3 }];
+  assert.deepEqual(guardOrder(protect, rows, () => false).map((q) => q.row), [2, 4, 1]);
+  assert.deepEqual(guardOrder(protect, rows, (r) => r === 2).map((q) => q.row), [4, 1]);
+  const next = [{ n: [0, 0, 0, 0, 0] }, { n: [0, 0, 0, 2, 0] }];
+  assert.deepEqual(guardOrder(protect, rows, () => false, next).map((q) => q.row), [2, 4, 1, 3], "a row the next waves name comes after those with somebody in it");
+});
+
+test("the sun meter is read from the goal, saved for in step with the waves and never while a row is in danger", () => {
+  const goal = (d) => readIntent({ challenges: { beatDescription: d } }).meter;
+  assert.equal(goal("Spend 4000 sun to fill the meter before the final wave"), 4000);
+  assert.equal(goal("Spend 9000 sun to break the statues before the final wave"), 9000);
+  assert.equal(goal("Don't spend any sun for 90 seconds"), 0);
+  const at = (o) => meterDue({ total: 4000, paid: 0, wave: 8, waves: 18, sun: 2000, price: 1000, calm: true, ...o });
+  assert.deepEqual(at({ wave: 1 }), { pay: false, purse: 0 }, "the flowers come first");
+  assert.deepEqual(at({}), { pay: true, purse: 1000 });
+  assert.deepEqual(at({ sun: 400 }), { pay: false, purse: 1000 }, "saving up");
+  assert.deepEqual(at({ calm: false }), { pay: false, purse: 0 }, "a falling row gets the money");
+  assert.deepEqual(at({ wave: 15, calm: false }), { pay: true, purse: 1000 }, "out of time");
+  assert.deepEqual(at({ paid: 4000, wave: 16 }), { pay: false, purse: 0 });
 });

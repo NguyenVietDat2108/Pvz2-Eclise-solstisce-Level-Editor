@@ -174,3 +174,17 @@ for (const cpp of [false, true]) {
     assert.equal(board.zombies.length, 0);
   });
 }
+
+test("a watcher that lives as long as its plant does not hold the win back", async () => {
+  const { hasPendingBoardActions } = await import("../static/engine/board/DeferredActions.mjs");
+  const { PlantHolonut } = await import("../static/engine/plants/PlantHolonut.mjs");
+  const p = { id: "holonut", hp: 3000, maxHp: 3000, col: 5, row: 2 };
+  const board = { plants: [p], pendingAmbushActions: [], zombies: [], time: 0, _playSfx() {} };
+  const fw = new PlantHolonut(p);
+  fw.m_board = board; p.m_board = board;
+  fw.initPlantFramework(board, null, {});
+  assert.ok(board.pendingAmbushActions.length > 0, "the Holo-nut arms its watcher");
+  assert.equal(hasPendingBoardActions(board), false);
+  board.pendingAmbushActions.push({ rem: 1, fn() {} });
+  assert.equal(hasPendingBoardActions(board), true);
+});

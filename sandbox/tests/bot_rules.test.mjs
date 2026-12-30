@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { baitSpot, dropsOf, fitCols, guardOrder, mayCover, meterDue, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
+import { baitSpot, dropsOf, fitCols, guardOrder, mayCover, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -265,4 +265,10 @@ test("a Gargantuar meets a mine for every 1800 of his health, buried where it st
   assert.equal(at({ mines: 2 }), -1);
   assert.equal(at({ hp: 1500, mines: 1 }), -1);
   assert.equal(at({ at: 1.5, front: 1.5 }), -1, "too late to arm");
+});
+
+test("a sun meter is opened with as many flowers as their price allows", () => {
+  assert.equal(meterOpening(25).first, 20, "Sun-shrooms pay back at once");
+  assert.equal(meterOpening(100).first, 12);
+  assert.ok(meterOpening(25).want > meterOpening(100).want);
 });

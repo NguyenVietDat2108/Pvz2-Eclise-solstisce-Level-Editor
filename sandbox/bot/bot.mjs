@@ -35,6 +35,7 @@ export function baitSpot({ left, front, plants, packets, free, floor }) { if (le
 // "Spend 4000 sun to fill the meter before the final wave": the player taps the meter and every tap pays its price. Paid too early the
 // lawn starves, too late the last wave ends the game. So nothing for the first third, then in step with the waves, done two waves
 // before the end; a lawn that holds with a full purse pays ahead, a falling row comes first until the time is up.
+export const meterOpening = (price) => (price <= 50 ? { want: 24, rate: 3, first: 20, brave: 4, owe: 0, calm: 20, far: 5 } : { want: 17, rate: 5, first: 12, brave: 4, owe: 0, calm: 12 });
 export function meterDue({ total, paid, wave, waves, sun, price, calm, from = 0.28 }) { if (paid >= total) return { pay: false, purse: 0 }; const q = (wave + 1) / Math.max(1, waves - 2), last = q >= 0.95, due = total * Math.min(1, Math.max(0, (q - from) / (0.9 - from))), on = last || paid + price * 0.5 <= due; if (!on || !(calm || last)) return { pay: false, purse: 0 }; return { pay: sun >= price, purse: price }; }
 // The missing plants of a deadline goal cost `short` more sun than is there; `left` seconds remain and `inc` sun a second comes in
 // (six tenths of it reach the bank, the rest keeps the lawn alive). A new flower pays back within some 75 s.
@@ -487,8 +488,11 @@ export async function play(s, state, geo, book, o = {}) {
         A.want = Math.min(A.rich || 18, (A.cap1 ?? 18) + bigs * (A.per ?? 4)); A.rate = A.grow || 6; A.owe = 0; A.calm = 0; A.rich1 = 1; }
       const owing = intent.meter > (st.paid || 0); // the meter is not full: a flower is worth more than the gun in its place
       // Half of all the sun made goes into the meter, so the lawn has to earn twice: flowers before guns as long as nobody is near
-      // (1-8: 3 of 3 games reached the last wave with 3050-3750 sun made, against 1650-2800 with the usual opening).
-      if (intent.meter && !dear) Object.assign(A, { want: 17, rate: 5, first: 12, brave: 4, owe: 0, calm: 12 }, book.auto);
+      // (1-8, 14 waves: 12 flowers first gave 7400-12300 sun a game and three of eight games paid the whole 4500).
+      // 3-2, 18 waves, Sun-shrooms at 25 sun: 12-15 of them brought 7000 sun and no win in 30 games, 20 first brought 8600-10800
+      // and won two of six; guns that only just hold also leave longer waves (30 s instead of 22) to earn in.
+      // "far": the flowers may stand up to that column, otherwise the guns take the four at the back and the income stops at 12.
+      if (intent.meter && !dear) Object.assign(A, meterOpening(Math.min(...s.seedPackets.filter((k) => SUN_PLANTS.includes(kindOf(k))).map((k) => k.cost))), book.auto);
       const gunRow = (r) => dear ? P.filter((p) => p.row === r && p.id === dear.id).length : 0, close = dear && dear.cooldownRem < 8 && s._spendableSun() > dear.cost - (A.near ?? 0);
       // a level that caps the sun spent: few flowers, and what nobody needs yet is bought no faster than the waves come
       const cap = intent.maxSun, used = s.sunUsedTotal || 0, pace = cap < 1e6 ? cap * (A.pace + (1 - A.pace) * (s.currentWaveIdx + 1) / Math.max(1, plan.length)) - used : 1e6; if (cap < 1e6) A.want = Math.min(A.want, Math.max(3, Math.round(cap / 500)));
@@ -546,7 +550,7 @@ export async function play(s, state, geo, book, o = {}) {
           for (const c of ask) for (const w of far) if (w.front > c + 2.6 && (roomy(w) > 1 || flowers < 3) && cellOk(maker.id, c, w.r)) return { id: maker.id, c, r: w.r };
           if (dearOne && !pk("escaperoot")) for (const c of [1, 2]) for (const w of far) { const old = at(c, w.r); if (w.front > c + 3.5 && old.length === 1 && old[0].id === "sunflower" && spend >= maker.cost) { s._tryShovelSweepCell(c, w.r); say(`dig sunflower c${c + 1} r${w.r + 1} for a primal`); return { id: maker.id, c, r: w.r }; } } }
         const o = [...rows].map((w) => [w, roomy(w)]).sort((a, b) => (b[1] > 2) - (a[1] > 2) || b[0].front - a[0].front).map((x) => x[0]); if (A.rich1 && windy.some((n) => n)) { const cells = o.flatMap((w) => [1, 2, 3, 4].map((c) => [c, w, c + windy[w.r] * (A.chill ?? 1)])).sort((a, b) => a[2] - b[2]); for (const [c, w] of cells) if (w.front > c + 2.6 && (roomy(w) > 1 || flowers < 3) && cellOk(maker.id, c, w.r)) return { id: maker.id, c, r: w.r }; return null; }
-        for (const c of A.rich1 || A.front1 ? [1, 2, 3, 4] : A.rear ? [2, 3, 4, 1] : [0, 1, 2, 3].slice(0, A.flowerCap + 1)) for (const w of o) if (w.front > c + 2.6 && (roomy(w) > 1 || flowers < 3) && cellOk(maker.id, c, w.r)) return { id: maker.id, c, r: w.r }; return null; };
+        for (const c of A.far ? [1, 2, 3, 4, 0, 5].filter((c) => c <= A.far) : A.rich1 || A.front1 ? [1, 2, 3, 4] : A.rear ? [2, 3, 4, 1] : [0, 1, 2, 3].slice(0, A.flowerCap + 1)) for (const w of o) if (w.front > c + 2.6 && (roomy(w) > 1 || flowers < 3) && cellOk(maker.id, c, w.r)) return { id: maker.id, c, r: w.r }; return null; };
       // Holding out until the big guns stand: what is free or cheap is used every time it is ready, where it is worth the most.
       if (dear && (A.hold ?? 1)) { const L = D.map((d) => { const f = d.w.front, wall = P.filter((p) => p.row === d.r && WALLS.has(p.id) && p.col < f + 0.3).sort((a, b) => b.col - a.col)[0], pack = d.w.zs.filter((z) => colOf(z) < f + 1.2), hp = pack.reduce((a, z) => a + Math.min(1800, hpOf(z)), 0); return { ...d, f, wall, pack, hp, cold: pack.some((z) => z.freezeTimer > 0), mined: P.some((p) => p.row === d.r && /potatomine/.test(p.id) && p.col < f), eta: Math.max(0, f - (wall ? wall.col + 1 : 0)) / 0.19 + (wall ? wall.hp / (100 * Math.max(1, Math.min(4, pack.length))) : 0) }; }), near = L.filter((d) => d.n).sort((a, b) => a.eta - b.eta || b.hp - a.hp);
         let done = false; const put = (id, c, r) => c >= (pk("escaperoot") && !(st.last0 && id === "potatomine") ? 1 : 0) && /* the back column is for the gun and the roots it swaps with */ c < 9 && ready(id) && cellOk(id, c, r) && !at(c, r).length && plant(id, c, r);

@@ -15,7 +15,7 @@ import { nativeGumPlantPayload,applyNativeGum } from "../zombies/NativeGum.mjs";
 import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import {gridToBoardY} from "../core/BoardCoordinates.mjs";
 import { nativePlantMatchesMint, nativeMintEffectiveMask } from "./NativeMintRegions.mjs";
-import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, hasNativePlantCondition, plantConditionTracker, nativeConditionRadiusContains } from "./PlantConditionTracker.mjs";
+import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, nativePlantShovelable, hasNativePlantCondition, plantConditionTracker, nativeConditionRadiusContains } from "./PlantConditionTracker.mjs";
 import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
@@ -4631,6 +4631,7 @@ export function installPlantFrameworkRuntime() {
         const p = this.plants[i];
         if (!p || p.col !== col || p.row !== row || p.isMint || p.endangered || p.canShovel === false) continue;
         if (p._stalliaTriggered || p._stunionTriggered || p._gumnutTriggered) continue;
+        if (!nativePlantShovelable(this, p)) continue;
         if (p.extraProps && (p.extraProps.CanShovel === false || p.extraProps.canShovel === false)) continue;
         const pr = prioOf(p);
         if (pr < bestPrio) {

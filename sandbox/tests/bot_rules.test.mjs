@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { S_REWARDS, UNLOCK, accountFor, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { readIntent } from "../bot/bot.mjs";
+import { mayCover, quietPlan, quotaPlan, readIntent, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -68,4 +68,69 @@ test("a gun that costs a fortune gets decks for every job, only from plants the 
   const { books } = pickDecks(sim, state);
   assert.ok(books.length > 1, "more than one way to fill the jobs");
   for (const b of books) { assert.equal(b.deck[0], "akee"); assert.ok(b.deck.length <= 6); for (const id of b.deck) assert.ok(allow.includes(id), id); }
+});
+
+test("a goal told only in words is read: so many of one plant when the last wave comes", () => {
+  const own = (d) => readIntent({ challenges: { destroyGridDesc: d } }).own;
+  assert.deepEqual(own("Have at least 5 A.K.E.E. before the final wave"), { n: 5, name: "akee" });
+  assert.equal(own("Destroy 30 gravestones"), null);
+  assert.equal(own(undefined), null);
+});
+
+test("a deadline goal is counted backwards: flowers while they still pay back, then only saving", () => {
+  const plan = (o) => quotaPlan({ miss: 1, waves: 5, inc: 12, left: 150, short: 1000, ...o });
+  assert.equal(plan({}), "on time");
+  assert.equal(plan({ inc: 6 }), "grow");
+  assert.equal(plan({ inc: 6, left: 60 }), "save");
+  assert.equal(plan({ miss: 0 }), "met");
+  assert.equal(plan({ waves: -1 }), "met", "the last wave is out, nothing counts any more");
+});
+
+test("the purse closes when the lawn holds by itself, late at the latest, and opens for a falling row", () => {
+  const plan = (o) => Boolean(quietPlan({ on: false, firm: false, flowers: true, must: false, falling: false, doomedAnyway: false, ...o }));
+  assert.equal(plan({}), false);
+  assert.equal(plan({ firm: true }), true);
+  assert.equal(plan({ firm: true, flowers: false }), false, "without a flower nothing would be saved up");
+  assert.equal(plan({ must: true }), true);
+  assert.equal(plan({ on: true }), true);
+  assert.equal(plan({ on: true, falling: true }), false);
+  assert.equal(plan({ on: true, falling: true, doomedAnyway: true }), true, "no time left to start again");
+});
+
+test("a goal that needs living zombies names who must be let live and what must be walked over", () => {
+  const cleo = readIntent({ waves: [{ actions: [{ zombies: [{ id: "cleopatra" }, { id: "mummy_armor1" }] }] }], challenges: { defeatZombieCount: 120, defeatTypesToKill: { ListType: "includelist", List: ["ra", "ra_cleo"] }, defeatZombieDesc: "Let most Cleopatras summon backup Ras at least twice to kill 120 Ras!" } });
+  assert.deepEqual(cleo.prey, { n: 120, kinds: ["ra", "ra_cleo"], makers: ["cleopatra"] });
+  assert.deepEqual(readIntent({ challenges: { destroyGridCount: 30, destroyGridType: "zombiepotion_1", destroyGridDesc: "Let the zombies trample at least 30 marked tiles" } }).tread, { n: 30, type: "zombiepotion_1" });
+  assert.equal(readIntent({ challenges: { destroyGridCount: 5, destroyGridType: "gravestone_1", destroyGridDesc: "Destroy 5 graves" } }).tread, null, "graves the plants break need no patience");
+});
+
+test("such a zombie is spared only while the goal is open and the house is far", () => {
+  assert.equal(spareRow({ short: 10, works: true, front: 6 }), true);
+  assert.equal(spareRow({ short: 10, works: true, front: 3 }), false);
+  assert.equal(spareRow({ short: 0, works: true, front: 6 }), false);
+  assert.equal(spareRow({ short: 10, works: false, front: 6 }), false);
+  assert.equal(mayCover({ short: 30, open: 40, c: 1 }), true);
+  assert.equal(mayCover({ short: 30, open: 40, c: 5 }), false);
+  assert.equal(mayCover({ short: 30, open: 34, c: 1 }), false);
+  assert.equal(mayCover({ short: 0, open: 3, c: 5 }), true);
+});
+
+const decksAgainst = (zombie, n = 40) => {
+  const ids = Object.keys(UNLOCK), waves = Array.from({ length: 8 }, () => ({ actions: [{ zombies: Array.from({ length: n / 8 }, () => ({ id: zombie })) }] }));
+  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, catalog: { plants: ids.map((id) => ({ id })) } };
+  return pickDecks(sim, { meta: { name: "12-3: x" }, waves, seedBank: {} }).books;
+};
+
+test("against fliers the slots go to guns, not to plants that wait for feet", () => {
+  const ground = decksAgainst("mummy"), air = decksAgainst("lostcity_bug"), feet = /potatomine|chilibean|iceburg/;
+  assert.ok(ground.some((b) => b.deck.some((id) => feet.test(id))));
+  assert.ok(air.length > 0);
+  for (const b of air) assert.ok(!b.deck.some((id) => feet.test(id)), b.deck.join(" "));
+});
+
+test("who turns up behind the front plants meets a gun at the back in every row", () => {
+  assert.ok(readIntent({ waves: [{ actions: [{ zombies: [{ id: "prospector" }] }] }] }).rear > 0);
+  const books = decksAgainst("lostcity_lostpilot");
+  assert.ok(books.length > 0 && books.every((b) => b.deck.length <= 6 && new Set(b.deck).size === b.deck.length));
+  assert.ok(books.some((b) => b.build.some((x) => x.c?.includes?.(3) || JSON.stringify(x).includes("[3]"))), JSON.stringify(books[0].build));
 });

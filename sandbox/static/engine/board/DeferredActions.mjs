@@ -11,6 +11,12 @@ export function enqueueDeferredWaveAction(board, action) {
   board.pendingAmbushActions.push(action);
 }
 
+// Something queued that can still change the battle. A watcher (it only looks whether its plant is still there, and queues
+// itself again for as long as the plant lives) is not: ZombiesDeadWinCon would wait for it forever.
+export function hasPendingBoardActions(board) {
+  return (board.pendingAmbushActions || []).some((action) => !action.isWatcher);
+}
+
 // Execute in the existing queue order and retain fractional time.  Do not label a plant
 // or grid callback as a wave spawn (WaveManager HP and LootTable consume m_waveSpawn).
 export function stepDeferredActions(board, dt) {

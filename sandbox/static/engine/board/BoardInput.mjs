@@ -1,5 +1,6 @@
 import {armNativeMissileToe,canAimNativeMissileToe,cancelNativeMissileToeAim,nativeMissileToeSourceHit} from "../plants/PlantMissileToe.mjs";
 import {nativeEscapeRootCanSelect} from "../plants/PlantEscapeRoot.mjs";
+import { nativePlantShovelable } from "../plants/PlantConditionTracker.mjs";
 import { endNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
 import { activeNativeSproutWave, awaitingNativeSproutPlacement, tapNativeSproutCell, nativeSproutShovelPermission, refundNativeSproutShovel } from "../levelModules/SproutWaveRuntime.mjs";
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
@@ -94,6 +95,7 @@ export function installBoardInput() {
         const p = this.plants[i];
         if (!p || p.col !== col || p.row !== row || p.isMint || p.endangered || p.canShovel === false) continue;
         if (p._stalliaTriggered || p._stunionTriggered || p._gumnutTriggered) continue;
+        if (!nativePlantShovelable(this, p)) continue;
         const ep = this._resolvePlantExtraProps(p);
         if (ep && (ep.CanShovel === false || ep.canShovel === false)) continue;
         return true;

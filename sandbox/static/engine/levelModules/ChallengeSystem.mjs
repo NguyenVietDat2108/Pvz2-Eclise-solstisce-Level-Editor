@@ -7,6 +7,7 @@
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
 import { hasCI } from "../core/RtidHelpers.mjs";
+import { hasPendingBoardActions } from "../board/DeferredActions.mjs";
 import { recordLostPlant } from "../plants/LostPlants.mjs";
 import { captureObjectiveLossRecovery } from "../board/BoardOutcome.mjs";
 
@@ -519,7 +520,7 @@ export function stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ) {
   if (sim.isVaseBreaker && (sim.vaseBreakerTotal || 0) > 0) {
     const remVases = sim._w6c_countRemainingVases();
     const liveHostiles = countLiveHostileZombies(sim);
-    const hasPending = sim.pendingWaveSpawns.length > 0 || sim.pendingAmbushActions.length > 0;
+    const hasPending = sim.pendingWaveSpawns.length > 0 || hasPendingBoardActions(sim);
     if (remVases === 0 && liveHostiles === 0 && !hasPending) {
       sim._w6c_triggerLevelVictory();
       return;

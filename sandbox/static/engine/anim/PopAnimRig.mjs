@@ -4945,7 +4945,14 @@ export function installPopAnimRig() {
     return prev.clip===sel.clip?sel:{...sel,clip:prev.clip};
   }
 
+  // remembers the last pose a plant showed while it was free, for the ice block
   function selectPlantClipAndTime(sim, p, pam) {
+    const sel = _selectLivePlantClipAndTime(sim, p, pam);
+    if (p && pam && (p.frostStage || 0) < 3) p._poseBeforeIce = { pam, sel: { ...sel } };
+    return sel;
+  }
+
+  function _selectLivePlantClipAndTime(sim, p, pam) {
     if (!pam || !pam.clips) return { clip: "idle", t: 0 };
     const modeStr = (sim && sim.mode) || "battle";
     // PlantConditionTracker::vfunc_3 (0x129bff4): frostStage 1 & 2 apply zero visual/attack slow; only stage 3 freezes
@@ -4954,7 +4961,13 @@ export function installPopAnimRig() {
     const rawIdleClock = modeStr === "setup"
       ? (animTimeVal + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0))
       : (typeof p.animClock === "number" ? p.animClock : (animTimeVal * chillRate + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0)));
-    const rawSel = _selectPlantClipAndTimeInner(sim, p, pam, modeStr, rawIdleClock);
+    // PlantConditionTracker::vfunc_3 (0x129bff4): the ice block (flag 6) only sets the animation rate to 0, so the plant keeps
+    // the clip and the frame it had: spent leaves, growth stage, charge and a half finished attack all stay as they were
+    const isIced = modeStr === "battle" && (p?.frostStage || 0) >= 3;
+    if (isIced && p._poseBeforeIce?.pam === pam) return { ...p._poseBeforeIce.sel };
+    // a plant that stood in ice before it was ever drawn rests in the pose of its own state
+    const poseOwner = isIced ? Object.create(p, { frostStage: { value: 0 }, spawnAnimTimer: { value: 0 } }) : p;
+    const rawSel = _selectPlantClipAndTimeInner(sim, poseOwner, pam, modeStr, rawIdleClock);
     const sel = p?._snowiePlantPamPlayback||p?._nativeEscapeSwap ? rawSel : observeSnowiePrefix(p,pam,rawSel);
     if(p){
       if(sel.nativeWorkArea){p._rigNativeWorkArea=true;p._rigPlayOneShot=true;p._rigPlayLoop=false;}
@@ -5072,11 +5085,6 @@ export function installPopAnimRig() {
           : [...locZoneIdleCands, setupPreviewClip, ...rigIdleClips, "idle", "idle_down", "attack"]
       );
       return { clip: setupHit || firstExistingClip(pam, Object.keys(pam.clips)) || "idle", t: idleT };
-    }
-
-    if ((p.frostStage || 0) >= 3) {
-      const frzClip = firstExistingClip(pam, [...locZoneIdleCands, ...rigIdleClips, "idle"]) || "idle";
-      return { clip: frzClip, t: p.animOffset || 0 };
     }
 
     if (p._puffVanishing && hasClip(pam, "idle_stage4")) {
@@ -7172,11 +7180,6 @@ export function installPopAnimRig() {
         if (cwDur > 0) cwT = ((cwT % cwDur) + cwDur) % cwDur;
         return { clip: cwIdle, t: cwT, forceLoop: true };
       }
-    }
-
-    if (z._garlicRegret && (z._garlicRegret.rem || 0) > 0) {
-      const grIdle = firstExistingClip(zpam, [...rigIdleClips, "idle", "idle2", "walk"]) || Object.keys(zpam.clips)[0] || "idle";
-      return { clip: grIdle, t: z._garlicRegret.elapsed || liveT, forceLoop: true };
     }
 
     if (z.isStationaryActor) {

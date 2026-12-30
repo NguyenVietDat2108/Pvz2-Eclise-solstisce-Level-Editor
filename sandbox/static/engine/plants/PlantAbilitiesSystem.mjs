@@ -565,23 +565,8 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
     return false;
   }
 
-  if (hasExact(fwChain, "PlantHolonut")) {
-    if (p.m_framework && Array.isArray(fwChain) && fwChain[0] === "PlantHolonut" && typeof p.m_framework.getWeaponSpawnOffset === "function") {
-      // PlantHolonut::vfunc_77 @ 0xe4da08 clamps lethal smash damage to 1 HP and transitions to state 10 projector
-      p.m_framework.getWeaponSpawnOffset(sim, Math.max(1, Number(p.hp || 1)), attackerZ);
-      return false;
-    }
-    if (!p.downed) {
-      p._holonutDieTimer = 19.0 / 30.0;
-      p._holonutDieElapsed = 0;
-    }
-    p.hp = 1;
-    p.downed = true;
-    p.regenTimer = 0;
-    p.pfArmor = false;
-    p.pfArmorHp = 0;
-    return false;
-  }
+  // PlantHolonut has no slot 81 of its own, so a crush kills it like any plant (PlantFramework::vfunc_81 0x7c8e18 ->
+  // Plant::sub_1273244, not a damage through vfunc_77): only bites bring it down to its projector
 
   if (hasExact(fwChain, "PlantExplodeOVine") && p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
     p.m_framework.isPlantIncapacitated(sim, attackerZ, pProps);

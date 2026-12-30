@@ -4065,10 +4065,12 @@ export function installBoardRender() {
           // 412001 + row * 16000 (sub_abb938 0xabb938), over the row's zombies at 407000 + row * 16000
           // (Zombie::vfunc_44 0xc4d804), so the tentacles and splash cover the zombie they pull under.
           const kelpOverZombies = !p.hideArtOffscreen && Boolean(p._kelpAttackState && p._kelpAttackState.phase === "grab");
-          if (kelpOverZombies) {
+          // PlantHotPotato::vfunc_12 (0xe6e42c): 409000 + row * 16000 + (800 - x), over the row's zombies as well
+          const hotPotatoOverZombies = !p.hideArtOffscreen && isHotPotatoPlant;
+          if (kelpOverZombies || hotPotatoOverZombies) {
             rowFrontDraws.push(() => withPlantWaterClip(()=>this._drawPamRig(ctx, pam, clip, t, drawPivotX, drawPivotY, pDrawScale, drawPlantAlpha, pLayerFilter, pScaleXMul, pCustomAnc, relocRot, pTint, p)));
           }
-          const drewPam = p.hideArtOffscreen || kelpOverZombies
+          const drewPam = p.hideArtOffscreen || kelpOverZombies || hotPotatoOverZombies
             ? true
             : withPlantWaterClip(()=>this._drawPamRig(ctx, pam, clip, t, drawPivotX, drawPivotY, pDrawScale, drawPlantAlpha, pLayerFilter, pScaleXMul, pCustomAnc, relocRot, pTint, p));
           if (!isBackVineOnly && deferredSheepSmokeElapsed >= 0) {
@@ -4869,13 +4871,13 @@ export function installBoardRender() {
           flipX = 1.0;
           pamFlipX = 1.0;
           rotAngle = pr.rot || 0;
-        } else if (pr.noFlipX) {
+        } else if (pr.noFlipX || pr.akeeBounce) { // the A.K.E.E. shots only turn, Plant Food ones too: m_mirrored stays false
           flipX = 1.0;
           pamFlipX = 1.0;
-          // RotateToMatchVelocity lobs (A.K.E.E.): Projectile::vfunc_40 tilts by atan2f(vz, vx) only, lane drift vy is ignored;
-          // on near-vertical bounce arcs onto an adjacent walking zombie, keep forward X denominator positive so PAM never flips upside-down
+          // RotateToMatchVelocity lobs (A.K.E.E.): Projectile::vfunc_40 tilts by atan2f(vz, vx) only, lane drift vy is ignored.
+          // vx keeps its sign (0xc9f010): a shot that bounces back towards the house turns over and flies upside down
           const tiltVy = (pr.lob && pr.rotateToVel) ? -Number(pr.dzDt || 0) : vyScreen;
-          const tiltVx = (pr.lob && pr.rotateToVel && !pr.enemyShot) ? Math.max(Math.abs(vxScreen), 24.0) : vxScreen;
+          const tiltVx = vxScreen;
           rotAngle = (Math.abs(tiltVx) > 0.01 || Math.abs(tiltVy) > 0.01)
             ? Math.atan2(tiltVy, tiltVx)
             : (pr.rot || 0);

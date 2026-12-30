@@ -18,6 +18,8 @@ import { pickNativeWizardTarget,activeNativeWizardSheep,nativeWizardDeadline,nat
 import { nativeSliderTargets } from "../gridItems/GridTriggerTileRuntime.mjs";
 import { findPotionInReach } from "../gridItems/GridItemZombiePotion.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { cppCanZombieBeAffectedByGarlic } from "../plants/PlantGarlic.mjs";
+import { isGarlicWary, stepGarlicZombies } from "../plants/GarlicSubsystem.mjs";
 import { ZOMBIE_DEATH_FX_BY_CLASS } from "./ZombieDeathFx.mjs";
 import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, getZombieWinConfig, plantHeightName, zombiePamId } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
@@ -327,6 +329,7 @@ function releaseGoneGargantuars(sim) {
 
 export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
+  stepGarlicZombies(sim, dt, cppCanZombieBeAffectedByGarlic); // GarlicSubsystem::vfunc_13 (0xe3ce18)
   // ZombiePianoSubsystem::vfunc_13 (0xc1bad4) & sub_c1c0ec (0xc1c0ec): live un-disabled ZombiePiano within boardX <= 800.0 BU keeps cowboys continuously dancing
   const pianoMaxBoardScreenX = boardToScreenXFromSim(sim, 800.0);
   const pianosPlaying = sim.zombies.filter((pz) => {
@@ -1445,68 +1448,6 @@ export function stepZombies(sim, dt, ch, caches) {
           }
         }
       }
-    }
-
-    // GarlicSubsystem::Update (sub_e3cf68 @ 0xe3cf68 -> sub_e3d18c @ 0xe3d18c & sub_e3d630 @ 0xe3d630): tick Phase 0 EatDuration even if plant died on bite
-    if (z._garlicEatPending && !z._garlicRegret) {
-      if (!z.eating) {
-        z._garlicEatPending.rem -= dt;
-        if (z._garlicEatPending.rem <= 1e-6) {
-          const pend = z._garlicEatPending.stateInfo;
-          z._garlicEatPending = null;
-          if (pend) {
-            if (pend.soundOfRegret && typeof sim._playSfx === "function") sim._playSfx(pend.soundOfRegret);
-            sim._getPam("popanim", "POPANIM_EFFECTS_GARLIC_STINK_LINES");
-            const stunPend = Math.max(0.0, Number(pend.stunDur || 0.0));
-            const regPend = Math.max(0.0, Number(pend.regretDur ?? 1.5));
-            if (stunPend > 0) sim._applyZombieCondition(z, "stun", stunPend);
-            z._garlicRegret = {
-              rem: stunPend + regPend,
-              elapsed: 0,
-              stunDur: 0,
-              laneChangeDur: Math.max(0.1, Number(pend.laneChangeDur ?? 0.5)),
-              indiffDur: Math.max(0.0, Number(pend.indiffDur ?? 1.5)),
-              soundUp: pend.soundUp || "",
-              soundDown: pend.soundDown || "",
-            };
-          }
-        }
-      }
-    }
-    if (z._garlicRegret) {
-      z.eating = false;
-      z._garlicRegret.elapsed = (z._garlicRegret.elapsed || 0) + dt;
-      z._garlicRegret.rem -= dt;
-      if (z._garlicRegret.rem <= 0) {
-        const grInfo = z._garlicRegret;
-        z._garlicRegret = null;
-        if (grInfo.stunDur > 0) {
-          sim._applyZombieCondition(z, "stun", grInfo.stunDur);
-        }
-        const prevVisEatGa = typeof z.visualRow === "number" ? z.visualRow : z.row;
-        // sub_e3d630 (0xe3d630) -> sub_da2000 (0xda2000) / sub_da2110 (0xda2110) & sub_14a4318(0, 1) uniform MT19937 sub_14ceebc
-        const nextRowGa = z.row === 0 ? 1 : z.row === ROWS - 1 ? ROWS - 2 : (Math.random() < 0.5 ? z.row - 1 : z.row + 1); // sub_14ceebc MT19937 uniform {0, 1}
-        const movedUpGa = nextRowGa < z.row;
-        z.row = nextRowGa;
-        const lcDurGa = Math.max(0.1, Number(grInfo.laneChangeDur ?? 0.5));
-        const indDurGa = Math.max(0.0, Number(grInfo.indiffDur ?? 1.5));
-        z.slideCooldown = lcDurGa + indDurGa;
-        z._garlicIndiffRem = lcDurGa + indDurGa;
-        z._laneShift = {
-          fromRow: prevVisEatGa,
-          toRow: z.row,
-          elapsed: 0,
-          dur: lcDurGa,
-        };
-        const moveSfxGa = movedUpGa ? grInfo.soundUp : grInfo.soundDown;
-        if (moveSfxGa && typeof sim._playSfx === "function") {
-          sim._playSfx(moveSfxGa);
-        }
-      } else {
-        continue;
-      }
-    } else if ((z._garlicIndiffRem || 0) > 0) {
-      z._garlicIndiffRem = Math.max(0, z._garlicIndiffRem - dt);
     }
 
     if ((z._chiliFlatulence && !z._chiliFlatulence.done) || (z.chiliPoisonTimer || 0) > 0) {
@@ -4507,6 +4448,7 @@ export function stepZombies(sim, dt, ch, caches) {
         if (hasExact(cpFw, "PlantSnapPea") && cp.m_framework && typeof cp.m_framework.canBeDamagedByZombies === "function" && (!cp.m_framework.canBeTargetedByZombieEat() || cp.m_framework.isPlantUntargetableLow() || !cp.m_framework.canBeDamagedByZombies())) {
           continue;
         }
+        if (hasExact(cpFw, "PlantGarlic") && isGarlicWary(z)) continue; // PlantGarlic::vfunc_62 (0xe3a698)
         if (sim._rectsOverlapStrictBoard(zAtkBoard, pRectBoard)) {
           targetPlant = cp;
           break;
@@ -4520,6 +4462,11 @@ export function stepZombies(sim, dt, ch, caches) {
     const bullNoEat = !z.hypnotized && Boolean(z.isBull || hasExact(zChain, "ZombieBull") || hasExact(zChain, "ZombieBullVeteran")) &&
       Boolean(z._bullCharging || z._bullPendingChargeAfterSmash || z._bullNeedsEntryLeadIn || (z._bullState >= 16 && z._bullState <= 20));
     if (bullNoEat) targetPlant = null;
+
+    // ZombieBeachSurfer: riding the water is state 16 (table 0xacfe24), whose update vfunc_205 (0xad3098) only moves, looks
+    // for a GridItemPlantShield and for the end of the water; the slam starts in the walk update vfunc_124 (0xad2c88). So it
+    // rides past the plants on lily pads and first slams what its attack rect still touches when it comes ashore.
+    if (targetPlant && z._isSurfingWater && !z.droppedSurfboard && (z.isSurfer || hasExact(zChain, "ZombieBeachSurfer"))) targetPlant = null;
 
     // ZombieLostCityBug: eat a tall plant, fly over the others (stepBugFlight)
     if (z.isBug && !z.hypnotized && !z.bleedingOut && z.hp > 0 && !z.mowedDown) {
@@ -5678,7 +5625,7 @@ export function stepZombies(sim, dt, ch, caches) {
         sim._playZombieEatSfx(z, targetPlant, true);
       }
 
-      // PlantGarlic::vfunc_62 (0xe3a698) & PlantGarlic::vfunc_77 (0xe3a8d8): FromEating.EatDuration (0.5s) -> StunDuration -> RegretfulDuration (1.5s) -> LaneChangeDuration (0.5s) -> IndifferenceDuration (1.5s)
+      // PlantGarlic::vfunc_77 (0xe3a8d8): the first bite puts the zombie in the GarlicSubsystem, the damage stays
       if (hasExact(tpFw, "PlantGarlic")) {
         const hasCppGarlic = Boolean(targetPlant.m_framework && Array.isArray(tpFw) && tpFw[0] === "PlantGarlic");
         if (hasCppGarlic && typeof targetPlant.m_framework.canBeCrushedOrPushed === "function" && !targetPlant.m_framework.canBeCrushedOrPushed(z, sim)) {
@@ -5687,7 +5634,7 @@ export function stepZombies(sim, dt, ch, caches) {
           sim._damagePlantFromEat(z, targetPlant, biteDmg, {damageFlags:["eating"]});
           playSwallowSfx(sim, z, targetPlant);
           if (hasCppGarlic && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
-            targetPlant.m_framework.getWeaponSpawnOffset(sim, z, biteDmg, tpProps, dt, biteCondFactor);
+            targetPlant.m_framework.getWeaponSpawnOffset(sim, z, biteDmg, tpProps);
           }
         }
       } else {

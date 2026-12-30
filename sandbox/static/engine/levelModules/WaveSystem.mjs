@@ -10,6 +10,7 @@ import { evaluateEndOfLevelChallenges, triggerObjectiveFail, zombieAtFlowerLine 
 import { stepStreetPreviewDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSplats } from "../anim/EffectsSystem.mjs";
 import { hasActiveZombieSpawner } from "../gridItems/PortalSystem.mjs";
+import { hasPendingBoardActions } from "../board/DeferredActions.mjs";
 import { launchRewardBag, stepRewardBag, stepRewardOutro } from "../collectables/RewardBag.mjs";
 
 export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
@@ -72,7 +73,7 @@ export function stepWaveProgression(sim, dt) {
     !sim.isZombossBattle &&
     sim.currentWaveIdx >= 0 &&
     sim.pendingWaveSpawns.length === 0 &&
-    sim.pendingAmbushActions.length === 0
+    !hasPendingBoardActions(sim)
   ) {
     // ZombieSurrenderSubsystem (0x67ec60): with every wave sent, once no zombie left is a blocker (it cannot surrender
     // and is neither hypnotized nor icecubed / present_boxed / stoneblocked), all of them die (0x67f24c), the hidden

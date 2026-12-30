@@ -3,7 +3,7 @@
  * What happens after the last zombie (libPVZ2 Board sub_ab3960, reward drop sub_5eee78, reward collected sub_5efc90,
  * VictoryOutroModule sub_5f2684). board.endLevelBag is the bag from the drop until the white fade.
  */
-import { EASING_CURVE, boardToWorld, createMotion, startBallistic, startShrink, stepMotion } from "./CollectableMotion.mjs";
+import { EASING_CURVE, boardToWorld, createMotion, keepInsideBoard, startBallistic, startShrink, stepMotion } from "./CollectableMotion.mjs";
 import { burstMoneyBag, collectAllLawnItems, throwCoin, zombieGroundPoint } from "./LawnCoins.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 
@@ -47,8 +47,12 @@ export function launchRewardBag(board) {
   const { COLS, ROWS } = syncSharedViewport();
   collectEverythingOnLawn(board);
   const spec = resolveBagSpec(board);
-  const start = board.lastKilledZombiePos || DEFAULT_DROP_START;
-  const motion = createMotion(start.x, start.y, start.z, { width: spec.width, height: spec.height, keepOnBoard: true });
+  const from = board.lastKilledZombiePos || DEFAULT_DROP_START;
+  const motion = createMotion(from.x, from.y, from.z, { width: spec.width, height: spec.height, keepOnBoard: true });
+  // sub_aac8f8 (0xaac8f8) calls sub_650e38 first: the throw is aimed from inside the board, also when the last to leave
+  // was a hidden actor far below or beside the lawn (the parrot casters of a custom level stand in row 8)
+  keepInsideBoard(motion);
+  const start = { x: motion.x, y: motion.y, z: motion.z };
   const target = { x: Math.floor(COLS / 2) * 64 + 232, y: Math.floor(ROWS / 2) * 76 + 146 - 76 / 3 };
   const gravity = -Math.min(160 - start.z, 160) / 0.495;
   startBallistic(

@@ -7,6 +7,7 @@
  */
 import { PlantFramework } from "./PlantFramework.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { addGarlicZombie, isGarlicWary } from "./GarlicSubsystem.mjs";
 
 const FLT_MAX_SENTINEL = 3.4028235e38; // 0x7f7fffff (PlantGarlic::vfunc_7 @ 0xe3a684, PlantGarlic::vfunc_38 @ 0xe3b3fc)
 
@@ -51,12 +52,13 @@ function cppIsIntactPharaohSarcophagus(z) {
   return false;
 }
 
-function cppCanZombieBeAffectedByGarlic(board, z, listSpec) {
+export function cppCanZombieBeAffectedByGarlic(board, z, listSpec) {
   // sub_e3b088 (0xe3b088) + sub_e3ab2c (0xe3ab2c) + sub_e3b270 (0xe3b270) + sub_c4d588 (0xc4d588)
   if (!z || Number(z.hp || 0) <= 0 || z.bleedingOut || z.mowedDown) return false;
   if (z.hypnotized || z.isUnderDancerPiano || z._thymeWarp || z.flying) return false;
   if (z.isStationaryActor || z.isBoss || z.isZombossMech || z.isGeneralActor || z.isGumObstacle || z.isStatueObstacle) return false;
   if (cppIsIntactPharaohSarcophagus(z)) return false;
+  if (typeof z.canBeLuredAcrossLanes === "function" && !z.canBeLuredAcrossLanes()) return false; // Zombie::vfunc_100
   const zm = board && typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(z) : null;
   const zChain = (zm && zm.classChain) || z.classChain || [];
   if (listSpec) {
@@ -69,55 +71,18 @@ function cppCanZombieBeAffectedByGarlic(board, z, listSpec) {
   return true;
 }
 
-function cppEnterGarlicRegretAndStun(board, z, stateInfo, playRegretSfx = true) {
-  // GarlicSubsystem::sub_e3d18c (0xe3d18c): transitions out of Phase 0 (EatDuration), plays SoundOfRegret,
-  // spawns Effect_GarlicStinkLines (sub_e3dd6c @ 0xe3dd6c), and applies StunDuration condition 2 (sub_c43614 @ 0xc43614)
-  if (!board || !z || !stateInfo) return;
-  const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-  const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
-  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
-  const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
-  const zombieCellY = shared && typeof shared.ZOMBIE_CELL_Y === "number" ? shared.ZOMBIE_CELL_Y : 0.816;
-  const boardToPx = cellW / 64.0;
-  const bpxY = cellH / 76.0;
-
-  z.eating = false;
-  z._garlicEatPending = null;
-  if (playRegretSfx && stateInfo.soundOfRegret && typeof board._playSfx === "function") {
-    board._playSfx(stateInfo.soundOfRegret);
-  }
-  if (typeof board._getPam === "function") {
-    board._getPam("popanim", "POPANIM_EFFECTS_GARLIC_STINK_LINES");
-  }
-  const stunDur = Math.max(0.0, Number(stateInfo.stunDur || 0.0));
-  const regretDur = Math.max(0.0, Number(stateInfo.regretDur ?? 1.5));
-  if (Array.isArray(board.splats)) {
-    const zScale = (z.shrunk ? 0.55 : 1.0) * Number(z.artScale || 1.0);
-    const visRow = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
-    board.splats.push({
-      pam: "POPANIM_EFFECTS_GARLIC_STINK_LINES",
-      clip: "stink",
-      x: Number(z.x || 0) - 14.0 * boardToPx * zScale,
-      y: lawnY + ((visRow + zombieCellY) * cellH) - 58.0 * bpxY * zScale,
-      scale: zScale,
-      elapsed: 0,
-      dur: Math.min(3.9, Math.max(1.6, stunDur + regretDur + 0.35)),
-    });
-  }
-  if (stunDur > 0 && typeof board._applyZombieCondition === "function") {
-    const stunTok = typeof board._h2_condName === "function" ? (board._h2_condName(2) || "stun") : "stun";
-    // Garlic / Garlimite Plant Food stun never shows the green Chili Bean gas cloud on the zombie (only the stink lines)
-    board._applyZombieCondition(z, stunTok, stunDur, { stunGasFx: false });
-  }
-  z._garlicRegret = {
-    rem: stunDur + regretDur,
-    elapsed: 0,
-    stunDur: 0,
-    regretDur,
-    laneChangeDur: Math.max(0.1, Number(stateInfo.laneChangeDur ?? 0.5)),
-    indiffDur: Math.max(0.0, Number(stateInfo.indiffDur ?? 1.5)),
-    soundUp: stateInfo.soundUp || "",
-    soundDown: stateInfo.soundDown || "",
+// GarlicStateInfo of FromEating (props +0x1c8) or FromPlantfood (props +0x230)
+function garlicStateInfo(src) {
+  const sec = (v) => Math.max(0, Number(v ?? 0));
+  return {
+    eatDur: sec(src.EatDuration),
+    regretDur: sec(src.RegretfulDuration),
+    laneChangeDur: sec(src.LaneChangeDuration),
+    stunDur: sec(src.StunDuration),
+    indiffDur: sec(src.IndifferenceDuration),
+    soundOfRegret: String(src.SoundOfRegret || ""),
+    soundUp: String(src.SoundOfMoveUp || ""),
+    soundDown: String(src.SoundOfMoveDown || ""),
   };
 }
 
@@ -213,28 +178,14 @@ export class PlantGarlic extends PlantFramework {
     // sub_e3b6bc (0xe3b6bc) -> sub_86f180 (0x86f180) & sub_e3b850 (0xe3b850): query row zombies from plant col rightward
     const pfAff = props.ZombiesAffectedByPlantfood || null;
     const fromPf = props.FromPlantfood || {};
-    const stateInfoPf = {
-      eatDur: Math.max(0.0, Number(fromPf.EatDuration ?? 0.0)),
-      stunDur: Math.max(0.0, Number(fromPf.StunDuration ?? (isGarlimite ? 2.0 : 30.0))),
-      regretDur: Math.max(0.0, Number(fromPf.RegretfulDuration ?? 1.5)),
-      laneChangeDur: Math.max(0.1, Number(fromPf.LaneChangeDuration ?? 0.5)),
-      indiffDur: Math.max(0.0, Number(fromPf.IndifferenceDuration ?? 1.5)),
-      soundOfRegret: fromPf.SoundOfRegret !== undefined ? String(fromPf.SoundOfRegret) : (isGarlimite ? "" : "Play_Plant_Garlic_Breath_Move_Zombie"),
-      soundUp: fromPf.SoundOfMoveUp !== undefined ? String(fromPf.SoundOfMoveUp) : (fromPf.SoundOnMoveUp || (isGarlimite ? "" : "Play_Plant_Garlic_Breath_Move_Zombie_Up")),
-      soundDown: fromPf.SoundOfMoveDown !== undefined ? String(fromPf.SoundOfMoveDown) : (fromPf.SoundOnMoveDown || (isGarlimite ? "" : "Play_Plant_Garlic_Breath_Move_Zombie_Down")),
-      fromPlantfood: true,
-    };
+    const stateInfoPf = garlicStateInfo(fromPf);
     const minTileLeftX = lawnX + Number(p.col || 0) * cellW;
-    let playedPfRegretSfx = false;
     if (Array.isArray(b.zombies)) {
       for (let zi = 0; zi < b.zombies.length; zi++) {
         const gz = b.zombies[zi];
         if (!gz || gz.row !== p.row || Number(gz.x || 0) < minTileLeftX) continue;
         if (!cppCanZombieBeAffectedByGarlic(b, gz, pfAff)) continue;
-        // sub_e3af54 (0xe3af54): GarlicSubsystem skips duplicate registration if zombie is already active in GarlicSubsystem
-        if (gz._garlicRegret || gz._garlicEatPending) continue;
-        cppEnterGarlicRegretAndStun(b, gz, stateInfoPf, !playedPfRegretSfx);
-        playedPfRegretSfx = true;
+        addGarlicZombie(gz, stateInfoPf); // sub_e3b850 (0xe3b850)
       }
     }
     return 1;
@@ -322,57 +273,23 @@ export class PlantGarlic extends PlantFramework {
       targetEntity.typeName !== undefined
     );
     if (!isZombie) return 1;
-    if (targetEntity._garlicRegret || Number(targetEntity._garlicIndiffRem || 0) > 0 || Number(targetEntity.slideCooldown || 0) > 0) {
-      return 0;
-    }
+    if (isGarlicWary(targetEntity)) return 0;
     return 1;
   }
 
   // PlantGarlic::vfunc_77 @ 0xe3a8d8
-  getWeaponSpawnOffset(board = null, attacker = null, _biteDmg = 0, tpProps = null, dt = 0, biteCondFactor = 1) {
+  getWeaponSpawnOffset(board = null, attacker = null, _biteDmg = 0, tpProps = null) {
     // 0xe3a8d8: checks direct bite flag (dmgInfo->flags_0x12 & 1) and sub_e3ab2c (0xe3ab2c), builds FromEating (+0x1c8 = 456)
     // GarlicAffectedZombieRecord via sub_e3aca0 (0xe3aca0), and registers in GarlicSubsystem via sub_e3af54 (0xe3af54)
     const p = cppResolvePlantEntity(this);
     const b = board || (p && p.m_board) || null;
     if (!p || !b || !attacker) return 0;
-    if (attacker._garlicRegret || Number(attacker._garlicIndiffRem || 0) > 0 || Number(attacker.slideCooldown || 0) > 0) {
-      return 0;
-    }
     const props = cppResolveGarlicProps(b, p, tpProps);
     const eatAff = props.ZombiesAffectedByEating || null;
     if (!cppCanZombieBeAffectedByGarlic(b, attacker, eatAff)) {
       return 0;
     }
-    const isGarlimite = String(p.id || "").toLowerCase() === "ailmint";
-    const fromEat = props.FromEating || {};
-    const eatDurReq = Math.max(0.0, Number(fromEat.EatDuration ?? 0.5));
-    const stateInfoEat = {
-      eatDur: eatDurReq,
-      stunDur: Math.max(0.0, Number(fromEat.StunDuration ?? (isGarlimite ? 1.5 : 0.0))),
-      regretDur: Math.max(0.0, Number(fromEat.RegretfulDuration ?? 1.5)),
-      laneChangeDur: Math.max(0.1, Number(fromEat.LaneChangeDuration ?? 0.5)),
-      indiffDur: Math.max(0.0, Number(fromEat.IndifferenceDuration ?? 1.5)),
-      soundOfRegret: fromEat.SoundOfRegret !== undefined ? String(fromEat.SoundOfRegret) : (isGarlimite ? "" : "Play_Plant_Garlic_Bite_Move_Zombie"),
-      soundUp: fromEat.SoundOfMoveUp !== undefined ? String(fromEat.SoundOfMoveUp) : (isGarlimite ? "" : "Play_Plant_Garlic_Bite_Move_Zombie_Up"),
-      soundDown: fromEat.SoundOfMoveDown !== undefined ? String(fromEat.SoundOfMoveDown) : (isGarlimite ? "" : "Play_Plant_Garlic_Bite_Move_Zombie_Down"),
-      fromPlantfood: false,
-    };
-
-    // sub_e3af54 (0xe3af54) & sub_e3cf68 (0xe3cf68): register Phase 0 record once per zombie in GarlicSubsystem
-    if (!attacker._garlicEatPending) {
-      attacker._garlicEatPending = {
-        rem: eatDurReq,
-        stateInfo: stateInfoEat,
-      };
-    }
-    if (dt > 0) {
-      attacker._garlicEatPending.rem -= dt * Math.max(0.0, Number(biteCondFactor || 1.0));
-    }
-    if (attacker._garlicEatPending.rem <= 1e-6) {
-      const info = attacker._garlicEatPending.stateInfo;
-      attacker._garlicEatPending = null;
-      cppEnterGarlicRegretAndStun(b, attacker, info, true);
-    }
+    addGarlicZombie(attacker, garlicStateInfo(props.FromEating || {}));
     return 1;
   }
 }

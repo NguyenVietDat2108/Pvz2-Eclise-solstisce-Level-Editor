@@ -181,6 +181,13 @@ export function plantConditionTracker(board,p) {
  t.mirror(16,activeTrap("planttarget_sauce"));
  return t;
 }
+/** Plant::vfunc_41 (0x1274a44): no shovel during Plant Food, nor while the plant is hidden (+0x28 bit 2: octopus,
+ * sheep, sauce). An ice block does not hide the plant (0x127a3f0 leaves that bit alone), so an iced plant can be dug up. */
+export function nativePlantShovelable(board,p){
+ if(Number(p?.pfTimer)>0)return false;
+ const t=plantConditionTracker(board,p);
+ return !HIDE.some(i=>t?.has(i));
+}
 export function nativePlantShadowPowered(board,p){const t=plantConditionTracker(board,p);return !!(t?.has(11)||t?.has(12));}
 export function hasNativePlantCondition(board,p,id){return !!plantConditionTracker(board,p)?.has(id);}
 export function nativePlantLaunchInterval(board,p,seconds){return f(f(seconds)/(plantConditionTracker(board,p)?.plantRateFactor??1));}

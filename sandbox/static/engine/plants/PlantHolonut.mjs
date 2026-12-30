@@ -131,9 +131,9 @@ function cppRegisterRemovalWatcher(board, p, fw) {
       fw.stopPlantLoopingAudio(board);
       return;
     }
-    board.pendingAmbushActions.push({ rem: 0.05, fn: pollRemoval });
+    board.pendingAmbushActions.push({ rem: 0.05, isWatcher: true, fn: pollRemoval });
   };
-  board.pendingAmbushActions.push({ rem: 0.05, fn: pollRemoval });
+  board.pendingAmbushActions.push({ rem: 0.05, isWatcher: true, fn: pollRemoval });
 }
 
 export class PlantHolonut extends PlantFramework {

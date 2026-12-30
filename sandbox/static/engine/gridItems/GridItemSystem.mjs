@@ -270,6 +270,21 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
         g.row = wp.row;
       }
     }
+    // The ice block sits in the frozen plant's AttachedBoardEntityManager (+0x220, "icecubed", sub_127a0bc). When the
+    // plant leaves the board, Plant::vfunc_12 (0x1276c38) empties that manager (0x6632d0 -> sub_6611a4 -> sub_8aeb28):
+    // the block goes at once, with no break effect. A second plant frozen in the same cell keeps the shared block.
+    if (gm && gm.isFreezeEncase) {
+      const inside = (p) => p && p.hp > 0 && (p.frostStage || 0) >= 3 && (p.encasedIceRef === g || (p.col === g.col && p.row === g.row));
+      const held = g._frozenPlant;
+      if (!held || !(held.hp > 0) || !sim.plants.includes(held)) {
+        const next = sim.plants.find(inside) || null;
+        if (held && !next) {
+          sim.gridItems.splice(i, 1);
+          continue;
+        }
+        if (next !== held) Object.defineProperty(g, "_frozenPlant", { writable: true, enumerable: false, configurable: true, value: next });
+      }
+    }
     if (g._dying) {
       g._dying.elapsed += dt;
       if (g._dying.elapsed >= g._dying.dur) sim._destroyGridItemAt(i, { deathAnimDone: true });

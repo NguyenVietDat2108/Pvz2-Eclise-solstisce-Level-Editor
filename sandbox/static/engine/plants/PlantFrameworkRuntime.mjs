@@ -15,7 +15,7 @@ import { nativeGumPlantPayload,applyNativeGum } from "../zombies/NativeGum.mjs";
 import {configureNativeLob,nativeZombieLobPoint,nativePlantGroundPoint} from "../projectiles/NativeLobLaunch.mjs";
 import {gridToBoardY} from "../core/BoardCoordinates.mjs";
 import { nativePlantMatchesMint, nativeMintEffectiveMask } from "./NativeMintRegions.mjs";
-import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, hasNativePlantCondition, plantConditionTracker, nativeConditionRadiusContains } from "./PlantConditionTracker.mjs";
+import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadowPowered, nativePlantShovelable, hasNativePlantCondition, plantConditionTracker, nativeConditionRadiusContains } from "./PlantConditionTracker.mjs";
 import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
@@ -62,17 +62,16 @@ export function installPlantFrameworkRuntime() {
       },
     });
 
-    // PlantHotPotato::vfunc_7 (0xe6e238) & PlantFramework::vfunc_10: requires iceblock / octopus / zombie-cond target or frosted plant on (col, row)
+    // PlantTypeHotPotato::vfunc_12 (0xe703d8): sub_e70bcc takes the first GridItemBreakableTarget of the cell, its type must be
+    // in TargetableGridItemTypes, and no other Hot Potato may be melting there. A plant that is only chilled (stage 1 or 2)
+    // has no ice block yet, so it cannot be thawed (user 2026-12-30).
     Reg.defineVirtualMethods("PlantHotPotato", "PlantFramework", {
       vfunc_10_CanPlantAt(board, col, row, gridIdx) {
-        return (
-          board.gridItems.some((g) => {
-            if (g.col !== col || g.row !== row) return false;
-            const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
-            return Boolean(gm && (gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget));
-          }) ||
-          board.plants.some((tp) => tp.col === col && tp.row === row && (tp.frostStage || 0) > 0)
-        );
+        return board.gridItems.some((g) => {
+          if (g.col !== col || g.row !== row) return false;
+          const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
+          return Boolean(gm && (gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget));
+        }) && !board.plants.some((tp) => tp.col === col && tp.row === row && tp.hp > 0 && tp.id === "hotpotato");
       },
     });
 
@@ -4632,6 +4631,7 @@ export function installPlantFrameworkRuntime() {
         const p = this.plants[i];
         if (!p || p.col !== col || p.row !== row || p.isMint || p.endangered || p.canShovel === false) continue;
         if (p._stalliaTriggered || p._stunionTriggered || p._gumnutTriggered) continue;
+        if (!nativePlantShovelable(this, p)) continue;
         if (p.extraProps && (p.extraProps.CanShovel === false || p.extraProps.canShovel === false)) continue;
         const pr = prioOf(p);
         if (pr < bestPrio) {
@@ -5390,76 +5390,6 @@ export function installPlantFrameworkRuntime() {
           });
           return;
         }
-        const isGarlimite = String(p.id || "").toLowerCase() === "ailmint" || Boolean(pam && pam.clips && pam.clips.plantfood4);
-        const pfDurGa = isGarlimite
-          ? (156.0 / 30.0)
-          : ((rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 3.0) : 3.0);
-        const pamEvtGa = (rigApi && pam && typeof rigApi.getClipEventTime === "function")
-          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], -1)
-          : -1;
-        const gasDelayGa = isGarlimite
-          ? (pamEvtGa > 0 ? pamEvtGa : (59.0 / 30.0))
-          : (pamEvtGa > 0 ? pamEvtGa : Math.max(0.05, Number(tierProps.PlantFoodGasEffectDelay ?? 1.0)));
-        if (isGarlimite) {
-          p._garlimitePfSeq = [
-            { clip: "plantfood", dur: 89.0 / 30.0 },
-            { clip: "plantfood2", dur: 20.0 / 30.0 },
-            { clip: "plantfood3", dur: 17.0 / 30.0 },
-            { clip: "plantfood4", dur: 30.0 / 30.0 },
-          ];
-          p.pfAnimClip = null;
-        } else {
-          p._garlimitePfSeq = null;
-          p.pfAnimClip = "plantfood";
-        }
-        p.pfTimer = Math.max(pfDurGa, gasDelayGa + 0.35);
-        this.pendingAmbushActions.push({
-          rem: gasDelayGa,
-          fn: () => {
-            if (!this._h2_hasItem(this.plants, p)) return;
-            this._getPam("popanim", "POPANIM_EFFECTS_CHILIBEAN_GAS_ATTACK");
-            this._getPam("popanim", "POPANIM_EFFECTS_GARLIC_STINK_LINES");
-            const bpxYGaPf = CELL_H / 76.0;
-            const pfAff = tierProps.ZombiesAffectedByPlantfood || null;
-            const fromPf = tierProps.FromPlantfood || {};
-            const pfStunGa = Math.max(0, Number(fromPf.StunDuration ?? (isGarlimite ? 2.0 : 30.0)));
-            const regretDurGa = Math.max(0.0, Number(fromPf.RegretfulDuration ?? 1.5));
-            const stunTokGa = this._h2_condName(2);
-            let playedRegret = false;
-            for (let zi = 0; zi < this.zombies.length; zi++) {
-              const gz = this.zombies[zi];
-              if (!gz || gz.hp <= 0 || gz.hypnotized || gz.isUnderDancerPiano || gz.flying || gz.row !== p.row) continue;
-              if (gz.x < LAWN_X + p.col * CELL_W) continue;
-              if (pfAff && !this._h2_evalListSpec(pfAff, [gz.id, gz.typeName], gz.classChain)) continue;
-              if (!playedRegret && fromPf.SoundOfRegret && typeof this._playSfx === "function") {
-                this._playSfx(fromPf.SoundOfRegret);
-                playedRegret = true;
-              }
-              this.splats.push({
-                pam: "POPANIM_EFFECTS_GARLIC_STINK_LINES",
-                clip: "stink",
-                x: gz.x - 12 * BOARD_TO_PX,
-                y: LAWN_Y + (((typeof gz.visualRow === "number" ? gz.visualRow : gz.row) + ZOMBIE_CELL_Y) * CELL_H) - 56 * bpxYGaPf,
-                scale: 1.0,
-                elapsed: 0,
-                dur: Math.min(3.9, Math.max(1.6, pfStunGa + regretDurGa)),
-              });
-              if (stunTokGa && pfStunGa > 0) {
-                this._applyZombieCondition(gz, stunTokGa, pfStunGa, { stunGasFx: false }); // no green gas cloud on Garlic / Garlimite PF
-              }
-              gz.eating = false;
-              gz._garlicRegret = {
-                rem: pfStunGa + regretDurGa,
-                elapsed: 0,
-                stunDur: 0,
-                laneChangeDur: Math.max(0.1, Number(fromPf.LaneChangeDuration ?? 0.5)),
-                indiffDur: Math.max(0.0, Number(fromPf.IndifferenceDuration ?? 1.5)),
-                soundUp: fromPf.SoundOfMoveUp ?? "Play_Plant_Garlic_Breath_Move_Zombie_Up",
-                soundDown: fromPf.SoundOfMoveDown ?? "Play_Plant_Garlic_Breath_Move_Zombie_Down",
-              };
-            }
-          },
-        });
         return;
       }
 

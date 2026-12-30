@@ -108,7 +108,7 @@ function cppSpawnIceBlockPuddle(self, board, p) {
   });
 }
 
-function cppApplyProximityMeltDps(board, p, pProps, meltDt) {
+export function cppApplyProximityMeltDps(board, p, pProps, meltDt) {
   // sub_e6edf4 (0xe6edf4): queries overlapping lane zombies against plant hit rect and deals HotPotatoProps::ProximityDPS * dt (+0x1c8)
   if (!board || !p || !(meltDt > 0)) return;
   const pcatHp = board.plantMap ? board.plantMap.get(String(p.id || "").toLowerCase()) : null;
@@ -135,7 +135,9 @@ function cppApplyProximityMeltDps(board, p, pProps, meltDt) {
       ? board._rectsOverlapStrictBoard(hpRectBoard, zRectBoard)
       : (Math.abs(z.x - hx) <= cellW * 0.72);
     if (hitsZ && typeof board._damageZombie === "function") {
-      board._damageZombie(z, proxDps * meltDt, true, [], true, { damageFlags: ["fire", "bypass_shield"], noFlash: true });
+      // 0xe6ee68 `mov w8, #0x8000`, 0xe6ee84 stores it as the whole 64-bit flag word: no_sound is the only flag. So the
+      // zombie flashes, its shield and helmet take the hit first, and it is not a fire hit (a chilled zombie stays chilled)
+      board._damageZombie(z, proxDps * meltDt, false, [], false, { damageFlags: ["no_sound"] });
     }
   }
 }

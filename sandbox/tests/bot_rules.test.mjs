@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { dropsOf, fitCols, guardOrder, mayCover, meterDue, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
+import { baitSpot, dropsOf, fitCols, guardOrder, mayCover, meterDue, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -233,6 +233,7 @@ test("the sun meter is read from the goal, saved for in step with the waves and 
   assert.deepEqual(at({ calm: false }), { pay: false, purse: 0 }, "a falling row gets the money");
   assert.deepEqual(at({ wave: 15, calm: false }), { pay: true, purse: 1000 }, "out of time");
   assert.deepEqual(at({ paid: 4000, wave: 16 }), { pay: false, purse: 0 });
+  assert.deepEqual(at({ wave: 1, from: 0 }), { pay: true, purse: 1000 }, "a book may start paying sooner");
 });
 
 test("the coach can turn a deck to the other way of playing and back", () => {
@@ -245,4 +246,23 @@ test("the coach can turn a deck to the other way of playing and back", () => {
 test("what a level hands out is never swapped away for being unlocked later", () => {
   const src = readFileSync(new URL("../bot/bot.mjs", import.meta.url), "utf8");
   assert.match(src, /if \(!handed\.has\(id\) && !usable\(/);
+});
+
+test("a Ra is fed the cheapest plant, in front of everything it could take instead", () => {
+  const packets = [{ id: "sunflower", cooldownRem: 0 }, { id: "potatomine", cooldownRem: 0 }, { id: "wallnut", cooldownRem: 0 }];
+  const at = (o) => baitSpot({ left: 5, front: 8.2, plants: [{ id: "sunflower", col: 3 }], packets, free: () => true, floor: 0, ...o });
+  assert.deepEqual(at({}), { id: "potatomine", c: 7 });
+  assert.equal(at({ left: 12 }), null, "too early: it would be wasted on another zombie");
+  assert.equal(at({ plants: [{ id: "sunflower", col: 3 }, { id: "wallnut", col: 5 }] }), null, "a cheap one stands in front already");
+  assert.equal(at({ front: 4.5 }), null, "no room before the flower");
+  assert.deepEqual(at({ packets: [{ id: "potatomine", cooldownRem: 9 }, packets[2]] }), { id: "wallnut", c: 7 });
+});
+
+test("a Gargantuar meets a mine for every 1800 of his health, buried where it still arms", () => {
+  const at = (o) => mineSpot({ hp: 3600, at: 9.5, front: 9.5, mines: 0, free: () => true, floor: 0, ...o });
+  assert.equal(at({}), 7);
+  assert.equal(at({ at: 6.4, front: 6.4 }), 4);
+  assert.equal(at({ mines: 2 }), -1);
+  assert.equal(at({ hp: 1500, mines: 1 }), -1);
+  assert.equal(at({ at: 1.5, front: 1.5 }), -1, "too late to arm");
 });

@@ -1,5 +1,5 @@
 // Trainable player: a genome is a deck plus the limits and priorities the bot plays it with.
-import { GUNS, S_REWARDS, accountFor, lockedIn, unlocked } from "./picker.mjs";
+import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, unlocked } from "./picker.mjs";
 const POOL = ["puffshroom", "potatomine", "celerystalker", "wallnut", "iceburg", "chilibean", "squash", "jalapeno", "guacodile", "bonkchoy", "nightshade", "snowpea", "bowlingbulb", "snapdragon", "banana", "primalsunflower", "tallnut", "melonpult", "firepeashooter", "repeater", "cabbagepult", "citron", "peashooter", "pepperpult", "cactus", "lilypad", "gravebuster"];
 const NEAR = new Set(["bonkchoy", "nightshade", "snapdragon"]), ACTS = ["potatomine", "iceburg", "celerystalker", "wall", "chilibean", "squash", "gun", "guacodile", "jalapeno"];
 export function toBook(g) { if (g.raw) return JSON.parse(JSON.stringify(g.raw)); if (g.script) return { name: "script", deck: g.deck, build: [], script: g.script, cheap: g.cheap, rescue: g.deck.find((d) => ["snowpea", "cabbagepult", "firepeashooter", "repeater"].includes(d)) || "none", flowers: 0, tune: g.tune }; if (g.user) { // the user's S-20 (recording of 2026-12-29): flowers, buried mines, peas that slow, stalkers, bananas over the flowers

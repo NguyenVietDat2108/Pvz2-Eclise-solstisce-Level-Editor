@@ -1,6 +1,6 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
-import { GUNS, S_REWARDS, accountFor, lockedIn, unlocked } from "./picker.mjs";
+import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
 // measured with tier 1 plants against pinned zombies: [damage per second on one zombie, on a crowd]
@@ -12,7 +12,6 @@ const DPS = { peashooter: [17, 17], repeater: [28, 28], snapdragon: [22, 200], b
 for (const [k, v] of Object.entries(GUNS)) DPS[k] ||= [v[2], v[3]];
 const SHORT = { starfruit: 2, chomper: 1.5, toadstool: 2.5, pokra: 2 }, reach = (id) => GUNS[id]?.[4] || SHORT[id];
 
-const STRAIGHT = new Set(["peashooter", "repeater", "snowpea", "splitpea", "firepeashooter", "redstinger", "threepeater", "primalpeashooter", "puffshroom", "citron", "xshot"]);
 // The missing plants of a deadline goal cost `short` more sun than is there; `left` seconds remain and `inc` sun a second comes in
 // (six tenths of it reach the bank, the rest keeps the lawn alive). A new flower pays back within some 75 s.
 export const quotaPlan = ({ miss, waves, inc, left, short }) => (!miss || waves < 0 ? "met" : inc * left * 0.6 >= short ? "on time" : left > 75 ? "grow" : "save");
@@ -37,7 +36,7 @@ export function readIntent(state, zmap) {
     line: Number(c.zombieDistance) > 0 ? Number(c.zombieDistance) : 0, maxPlants: has(c.maxSimultaneousPlants) ? Number(c.maxSimultaneousPlants) : 99, maxSun: has(c.maxSunUsed) ? Number(c.maxSunUsed) : Infinity,
     sunGoal: Number(c.sunProduced) || 0, maxLost: has(c.maxPlantsLost) ? Number(c.maxPlantsLost) : Infinity, quiet: Number(c.sunHoldoutSeconds) || 0,
     // a goal made of hidden parts is only told in words: "Have at least 5 A.K.E.E. before the final wave"
-    own: ((m) => (m ? { n: Number(m[1]), name: m[2].toLowerCase().replace(/[^a-z]/g, "") } : null))(/at least (\d+) (.+?) (?:before|by|at) the final wave/i.exec(String(c.destroyGridDesc || ""))), timer: Number(c.levelTimer) || 0, score: Number(c.targetScore) || 0, gargs: any(/garg/), back: any(/prospector/), jump: any(/swashbuckler/), fire: any(/explorer/), air: any(/seagull|bug|balloon|jetpack/) };
+    own: ((m) => (m ? { n: Number(m[1]), name: m[2].toLowerCase().replace(/[^a-z]/g, "") } : null))(/at least (\d+) (.+?) (?:before|by|at) the final wave/i.exec(String(c.destroyGridDesc || ""))), timer: Number(c.levelTimer) || 0, score: Number(c.targetScore) || 0, gargs: any(/garg/), back: any(/prospector/), rear: any(/prospector|lostpilot|swashbuckler/) /* they land or turn up behind the front plants */, jump: any(/swashbuckler/), fire: any(/explorer/), air: any(/seagull|bug|balloon|jetpack/) };
 }
 
 // Animations load over the network. Stepping on without them freezes every actor whose move ends with its clip
@@ -418,6 +417,14 @@ export async function play(s, state, geo, book, o = {}) {
       goal = same.find(ok);
       // waiting on a recharge is no reason to idle: take the next thing, and keep enough for the plan
       if (!goal && pk(first.id).cooldownRem > 1) goal = missing.find((m) => m.order > first.order && ok(m) && s._spendableSun() >= cost(m) + (book.reserve || 0)); } }
+    // Somebody walks down a row that has no gun and the layout has nothing for it (its cells may be closed): the best gun at hand
+    // goes where it can stand, far shooters at the back, short ones before the enemy; a flower makes room if no cell is left.
+    if (!goal && !book.script && !onBelt) for (const w of [...rows].filter((w) => w.zs.length && w.dps < 15 && w.front < (missing.some((m) => m.r === w.r && DPS[m.id]) ? 4.5 : 8.5) /* the layout still has one for it: only when that comes too late */ && !P.some((p) => /potatomine/.test(p.id) && p.row === w.r && w.zs.every((z) => !FLYER.test(z.id)))).sort((a, b) => a.front - b.front)) {
+      const arms = s.seedPackets.map(kindOf).filter((id, i, a) => GUNS[id] && a.indexOf(id) === i && ready(id)).sort((a, b) => GUNS[b][2] - GUNS[a][2]);
+      for (const id of arms) { const near = GUNS[id][4] < 3.5, lim = Math.floor(w.front - 1.2), cells = []; for (let c = 0; c <= lim; c++) cells.push(c); if (near) cells.reverse();
+        const c = cells.find((c) => !at(c, w.r).length && can(id, c, w.r)); if (c !== undefined) { goal = { id, c, r: w.r }; break; }
+        if (w.front < 6) { const f = cells.find((c) => at(c, w.r).length === 1 && SUN_PLANTS.includes(at(c, w.r)[0].id)); if (f !== undefined) { goal = { id, c: f, r: w.r, fix: at(f, w.r)[0] }; break; } } }
+      if (goal) { say(`no gun r${w.r + 1}: ${goal.id} c${goal.c + 1}`); break; } }
     // a player who follows a known order of planting: the first thing on the list that is not standing yet. While saving
     // for something dear only cheap flowers go in, and only as long as they still pay for themselves in time.
     if (book.script) { goal = null; const safe = (r, c) => rows[r].front > c + 1.5, hasBetter = (c, r, i) => book.script.slice(i + 1).some(([id2, c2, r2]) => c2 === c && r2 === r && at(c, r).some((p) => p.id === id2));

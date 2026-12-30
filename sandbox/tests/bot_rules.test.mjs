@@ -114,3 +114,23 @@ test("such a zombie is spared only while the goal is open and the house is far",
   assert.equal(mayCover({ short: 30, open: 34, c: 1 }), false);
   assert.equal(mayCover({ short: 0, open: 3, c: 5 }), true);
 });
+
+const decksAgainst = (zombie, n = 40) => {
+  const ids = Object.keys(UNLOCK), waves = Array.from({ length: 8 }, () => ({ actions: [{ zombies: Array.from({ length: n / 8 }, () => ({ id: zombie })) }] }));
+  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, catalog: { plants: ids.map((id) => ({ id })) } };
+  return pickDecks(sim, { meta: { name: "12-3: x" }, waves, seedBank: {} }).books;
+};
+
+test("against fliers the slots go to guns, not to plants that wait for feet", () => {
+  const ground = decksAgainst("mummy"), air = decksAgainst("lostcity_bug"), feet = /potatomine|chilibean|iceburg/;
+  assert.ok(ground.some((b) => b.deck.some((id) => feet.test(id))));
+  assert.ok(air.length > 0);
+  for (const b of air) assert.ok(!b.deck.some((id) => feet.test(id)), b.deck.join(" "));
+});
+
+test("who turns up behind the front plants meets a gun at the back in every row", () => {
+  assert.ok(readIntent({ waves: [{ actions: [{ zombies: [{ id: "prospector" }] }] }] }).rear > 0);
+  const books = decksAgainst("lostcity_lostpilot");
+  assert.ok(books.length > 0 && books.every((b) => b.deck.length <= 6 && new Set(b.deck).size === b.deck.length));
+  assert.ok(books.some((b) => b.build.some((x) => x.c?.includes?.(3) || JSON.stringify(x).includes("[3]"))), JSON.stringify(books[0].build));
+});

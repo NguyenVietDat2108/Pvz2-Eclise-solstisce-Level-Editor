@@ -42,7 +42,7 @@ export async function play(s, state, geo, book, o = {}) {
   const given = state.seedBank?.mode === "preset"; // the level hands out its plants: nothing may be added
   const preset = given ? [...s.seedPackets] : s.seedPackets.filter((p) => p.locked), deck = given ? preset.map((p) => p.id) : [...preset.map((p) => p.id), ...book.deck.filter((d) => !preset.some((p) => p.id === d))].slice(0, s.maxSeedSlots);
   const onBelt = s.seedMode === "conveyor"; if (!onBelt) s.seedPackets = [...preset, ...deck.slice(preset.length).map((id) => s._makePacketEntry(id, (book.tiers || {})[id] || 1, false, null, true))];
-  const banned = onBelt ? new Set() : new Set((state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase())); s.seedPackets = s.seedPackets.filter((p) => !banned.has(p.id));
+  const gift = new Set((state.seedBank?.presetPlants || []).map((x) => String(x.id || x).toLowerCase())), /* a plant the level hands out may still be on its list of plants not to choose (S-9X: Akee) */ banned = onBelt ? new Set() : new Set((state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()).filter((x) => !gift.has(x))); s.seedPackets = s.seedPackets.filter((p) => !banned.has(p.id));
   if (state.challenges?.lastStand) { s.battlePhase = "last_stand_setup"; for (const p of s.seedPackets) p.cooldownRem = 0; for (const b of book.build) for (const c of b.cols) for (const r of b.rows || [2, 1, 3, 0, 4]) { const k = s.seedPackets.find((p) => p.id === b.id); if (k && s.sun - k.cost >= 300 && s.canPlacePlant(b.id, c, r, 1)) s.tryPlantFromPacket(k, c, r); } }
   s.battlePhase = "playing"; s._startLawnMowerEntry && s._startLawnMowerEntry();
   for (const p of s.seedPackets) p.cooldownRem = p.startingCooldown || 0;

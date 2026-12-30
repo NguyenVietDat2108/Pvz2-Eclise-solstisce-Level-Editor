@@ -68,12 +68,38 @@ export async function play(s, state, geo, book, o = {}) {
     // Garlic on the belt: the rows without a strong gun are only there to turn zombies away, the others do the killing.
     // Garlic goes into the first, walls and mines into the second (the user's 10-3 layout).
     // Any other belt: every packet goes where it does most. Rows are ranked by how soon someone gets through what stands there.
-    if (!intent.sunGoal && !(state.seedBank?.conveyorPlants || []).some((p) => p.id === "garlic" || p.id === "jalapeno") && !B.plain) {
+    if (!intent.sunGoal && !(state.seedBank?.conveyorPlants || []).some((p) => p.id === "garlic" || (p.id === "jalapeno" && !B.v2)) && !B.plain) {
       const q = { hold: 1, wallCol: 6, slack: 8, ...(book.beltPlan || {}) }, full = () => P.length >= intent.maxPlants;
       const D = rows.map((w) => { const n = w.zs.length, speed = n ? Math.max(0.12, ...w.zs.slice(0, 3).map((z) => Math.min(0.6, Number(z.speed) || 0.18))) : 0.19, left = n ? Math.max(0, w.front - Math.max(0, floorOf)) / speed + (w.air ? 0 : wallAt(w.r) / (100 * Math.min(4, n))) : 60; return { r: w.r, w, n, left, gap: n ? w.hp - w.dps * Math.max(0, left - q.slack) : 0, soon: ahead[w.r] }; });
       const danger = D.filter((d) => d.gap > 30).sort((a, b) => a.left - b.left), calm = [...D].sort((a, b) => (a.w.hp - a.w.dps * 25) - (b.w.hp - b.w.dps * 25));
       // no room left: the plant whose row needs it least gives up its place
       const make = (r, urgent) => { if (!full()) return true; if (!urgent) return false; const v = P.filter((p) => p.row !== r && !(D[p.row].n && D[p.row].gap > -60)).sort((a, b) => D[a.row].n - D[b.row].n || (DPS[a.id]?.[0] || 0) - (DPS[b.id]?.[0] || 0))[0] || P.filter((p) => p.row === r && !DPS[p.id] && p.col > rows[r].front)[0]; if (!v || !s._canShovelPlantAt(v.col, v.row)) return false; s._tryShovelSweepCell(v.col, v.row); return true; };
+      // Worth of a packet on a cell: the damage it will really do there (or the time it buys the guns of its row), capped by
+      // what the row still needs. The best pair is planted; small gains wait in hand while the belt is short.
+      if (q.v2) {
+        const T0 = q.look || 30, graves = s.gridItems.filter((g) => !g.isDead && /grave/i.test(g.id)), isStraight = (id) => STRAIGHT.has(id), water = s.tideCol ?? 99;
+        const blocked = (id, c, r) => isStraight(id) && graves.some((g) => g.row === r && g.col > c && g.col < rows[r].front);
+        const R = D.map((d) => { const zs = d.w.zs, r = d.r, mine = P.filter((p) => p.row === r && DPS[p.id]), T = d.n ? Math.max(1, Math.min(T0, d.left)) : T0;
+          const eff = mine.reduce((a, p) => { const near = reach(p.id) || 9; if (p.col > d.w.front && d.n && near < 3) return a; return a + (blocked(p.id, p.col, r) ? 0.1 : near < 2.6 ? 0.5 : 1) * v0(p.id); }, 0);
+          const later = d.soon * 400 * (q.later ?? 0.6) + (q.base ?? 120); return { ...d, zs, mine, T, eff, later, need: Math.max(0, d.w.hp + later - eff * T), hot: (d.n ? 1 + (q.rush ?? 10) / (d.left + 2) : 1) * (d.n && d.w.hp > eff * Math.max(0, d.left - 3) ? (q.leak ?? 1) : 1) }; });
+        const head = (d) => { const f = d.w.front; return d.zs.filter((z) => colOf(z) < f + 1).reduce((a, z) => a + hpOf(z), 0); };
+        let top = null; const offer = (k, c, d, v) => { if (v > 0 && (!top || v > top.v) && c >= 0 && c < 9 && free(c, d.r) && s._w6c_canBattlePlantAtCell(k.id, c, d.r) && s.canPlacePlant(k.id, c, d.r, 1)) top = { k, c, d, v }; };
+        const seen = new Set();
+        for (const k of belt) { if (seen.has(k.id)) continue; seen.add(k.id);
+          for (const d of R) { const f = d.n ? d.w.front : 9.5, sp = d.n ? Math.max(0.12, Number(d.zs[0].speed) || 0.18) : 0.18, r = d.r;
+            if (k.id === "gravebuster") { for (const g of graves) if (g.row === r && !P.some((p) => p.col === g.col && p.row === r) && (g.col < f - 1.2 || g.col > f + 1)) { const lost = d.mine.filter((p) => isStraight(p.id) && p.col < g.col).reduce((a, p) => a + v0(p.id), 0); const n = graves.filter((h) => h.row === r).length; const v = (40 + Math.min(d.need, lost * d.T)) / n; if (!top || v > top.v) { if (s.canPlacePlant(k.id, g.col, r, 1)) top = { k, c: g.col, d, v }; } } continue; }
+            if (k.id === "squash" || k.id === "tanglekelp" || k.id === "chilibean") { if (!d.n || f > 8.6) continue; const v = Math.min(1800, k.id === "squash" ? head(d) : hpOf(d.zs[0])); if (v < (q.bomb ?? 350) && d.left > 9) continue; for (const c of [Math.floor(f - 0.4), Math.floor(f - 1.2)]) offer(k, c, d, Math.min(v, Math.max(d.need, v * 0.3)) * d.hot); continue; }
+            if (/potatomine/.test(k.id)) { if (P.some((p) => p.row === r && /potatomine/.test(p.id) && p.col < f)) continue; const arm = k.id === "potatomine" ? 15 : 7; const c = d.n ? Math.min(6, Math.floor(f - sp * arm - 0.3)) : 5; for (const e of [c, c - 1, c + 1]) if (e >= 0 && (!d.n || (f - e) / sp > arm)) offer(k, e, d, Math.min(d.need, 1200) * 0.6 * d.hot); continue; }
+            if (k.id === "iceburg" || k.id === "springbean") { if (!d.n || f > 8.4 || d.zs[0].freezeTimer > 0) continue; for (const c of [Math.floor(f - 0.35), Math.floor(f - 1.35)]) offer(k, c, d, (10 * d.eff * Math.min(1, d.w.hp / (d.eff * d.T + 1)) + (d.left < 8 ? 200 : 0)) * d.hot); continue; }
+            if (k.id === "jalapeno") { const v = d.zs.reduce((a, z) => a + Math.min(1800, hpOf(z)), 0); if (v > 900 || (d.n && d.left < 9)) offer(k, 0, d, v), offer(k, 1, d, v), offer(k, 8, d, v); continue; }
+            if (WALLS.has(k.id)) { const g = Math.max(0, ...d.mine.map((p) => p.col + 1)), have = wallAt(r); if (have > 2500) continue; for (const c of [6, 5, 4, 7, 3, 2]) if (c >= g && c < f - 0.7) { offer(k, c, d, (Math.min(30 * d.eff, d.need) + (d.n && d.left < 12 ? 150 : 5)) * (have > 0 ? 0.4 : 1) * d.hot); break; } continue; }
+            const gun = DPS[k.id]; if (!gun) { if (k.id !== "lilypad" || belt.length > 3) for (const c of [6, 5, 4]) offer(k, c, d, 8); continue; }
+            const near = reach(k.id) || 9, n = d.zs.length, power = n > 2 ? Math.min(gun[1], gun[0] * 3) : gun[0];
+            for (let c = 0; c < 8; c++) { if (c > f - (near < 2.6 ? 1.1 : q.safe ?? 2.2) && !(near < 2.6 && c < f - 0.6)) continue; const lone = !d.mine.length && d.n ? 1.5 : 1, time = near < 2.6 ? (near / sp + 3 + (P.some((p) => p.row === r && WALLS.has(p.id) && p.col > c && p.col <= c + near) ? 25 : 0)) : near < 5 ? Math.min(d.T, (near / sp + 4)) : d.T;
+              const v = Math.min(d.need, power * time * (blocked(k.id, c, r) ? 0.25 : 1)) * d.hot * lone * (near < 2.6 ? 1 - Math.abs(c - Math.min(4, f - 1.5)) * 0.03 : near < 5 ? 1 - Math.abs(c - Math.min(4, f - 3)) * 0.03 : 1 - Math.abs(c - 1.5) * 0.02); offer(k, c, d, v); } } }
+        if (top && ((DPS[top.k.id] ? top.v > 5 : top.v > (q.wait ?? 60)) || belt.length > q.hold + 2) && make(top.d.r, top.d.n && top.d.gap > 30)) put(top.k, top.c, top.d.r);
+        return;
+      }
       const cellFor = (k, d) => { const f = d.n ? d.w.front : 9, near = (reach(k.id) || 9) < 2.6; let cells;
         if (k.id === "iceburg") { if (!d.n || f > 8.4 || d.w.zs[0].freezeTimer > 0) return -1; cells = [Math.floor(f - 0.35), Math.floor(f - 1.35)]; }
         else if (/potatomine/.test(k.id)) cells = d.n ? [Math.floor(f - 3.2), Math.floor(f - 4.2), Math.floor(f - 5.2)].map((c) => Math.min(c, 5)) : [4, 3, 5];

@@ -75,6 +75,12 @@ Choose an exact signature variant (or no signature), a debut wave, its emphasis 
 
 Step 3 imports the draft, applies the selected objective to a private copy, compiles it and shows the resulting wave count and estimated difficulty. **Build this level** uses that reviewed copy. The open level is not changed until you press Build; Undo restores it. Save or Play as usual.
 
+### Custom zombie point advice
+
+The **Custom / Tự chế** editor separates the suggested stock-relative price and a level-specific suggestion. Only an explicit choice and Save writes the native WavePointCost; the group score is an estimate, not a cost charged by the game. The actual-wave review retains exact aliases (even when several aliases share a native TypeName used by kill objectives), distinguishes declared cost from depth-weighted threat, and adds a conservative pairing estimate only where authoring specifies the same lane, nearby placement, and the same spawn phase. Unknown lanes, arbitrary portal contents, and dynamic spawns are not treated as confirmed pairs. The manual what-if group explicitly assumes co-location. Level adjustments recognize protected plants, flower-line restrictions, expenditure/plant caps, fixed decks, forbidden Plant Food and blocked cells where the existing editor exposes them.
+
+Design evidence: the supplied Solstice PACKAGES archive contained 1,513 readable level documents and 18,826 jittered walking spawn action records. 16,975 contained explicitly numbered rows and 14,987 covered multiple rows, so a whole-wave composition is not evidence of a single formation. Native objective examples include GOLDCAPTURE (gold-tile income), COWBOY13 (spending holdout), BEACH_NIGHT4 (sun production), EGYPT_NIGHT13 (protected plants), and EPIC_CITRON5 (wave-triggered conveyor changes). These are references, not shipped game levels. Cost coefficients and pairing rules remain design estimates rather than a native formula or an Android playtest.
+
 ## Updates
 
 An installed copy looks at this repository's `master` branch each time it starts. When there is a newer commit it

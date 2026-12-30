@@ -62,8 +62,8 @@
     "Tắt tiếng": "Muted",
     "Xóa đối tượng (hỗ trợ Nhấn giữ & Quét liên tục hoặc giữ Chuột phải)":
       "Delete objects (supports Press-and-Hold continuous sweep or holding Right-Click)",
-    "Kích hoạt Event thật của màn (kèm tên Zom + Hàng/Cột) hoặc Event thử nhanh ngay trên sân 60FPS":
-      "Trigger actual level events (with Zombie names + Row/Col) or quick sandbox test events on the 60FPS lawn",
+    "Kích hoạt Event thật của màn (kèm tên Zom + Hàng/Cột) hoặc Event thử nhanh ngay trên sân":
+      "Trigger actual level events (with Zombie names + Row/Col) or quick sandbox test events on the lawn",
     "Xem chi tiết toàn bộ Event của màn: tên từng Zombie, Hàng (R1..R5), Cột (C1..C9), Plant Food và kích hoạt 1 chạm":
       "Inspect all level events: Zombie names, Row (R1..R5), Col (C1..C9), Plant Food, and 1-click trigger",
     "Trong trận (Đặt tự do): thả khủng long đã thuần hóa (Charmed) hoặc thuần hóa khủng long đang đứng trên hàng":
@@ -425,7 +425,7 @@
     "Xuất JSON": "Export JSON",
         "Nhập ELM (.xlsx)": "Import ELM (.xlsx)",
     "Xuất ELM (.xlsx)": "Export ELM (.xlsx)",
-    "Nhập bảng tính ELM Ver-9.2 (.xlsx) trực tiếp vào Editor & 60FPS Sandbox": "Import an ELM Ver-9.2 (.xlsx) workbook directly into the Editor & 60FPS Sandbox",
+    "Nhập bảng tính ELM Ver-9.2 (.xlsx) trực tiếp vào Editor & Sandbox": "Import an ELM Ver-9.2 (.xlsx) workbook directly into the Editor & Sandbox",
     "Xuất màn chơi hiện tại ra bảng tính ELM Ver-9.2 (.xlsx)": "Export the current level to an ELM Ver-9.2 (.xlsx) workbook",
     "Bộ công cụ ELM Ver-9.2: Autopoints Point Guide, Ma trận 5 hàng + ngẫu nhiên, 18 Event ELM, Sân mở rộng & Bảng Tổng Kết": "ELM Ver-9.2 Suite: Autopoints Point Guide, 5-Row + Random Matrix, 18 ELM Events, Extended Grid & Summary",
     "Đang xuất bảng tính ELM Ver-9.2 (.xlsx)...": "Exporting ELM Ver-9.2 (.xlsx) workbook...",
@@ -455,7 +455,7 @@
     "Đổi sân đấu (StageModule)": "Change stage (StageModule)",
     "Đang nạp OBB...": "Loading OBB...",
     "THIẾT KẾ": "DESIGN",
-    "VÀO TRẬN 60FPS": "PLAY 60FPS",
+    "VÀO TRẬN": "PLAY",
     "Chọn bài": "Test Chooser",
     "Chạy thử từ màn chọn cây (Seed Chooser)": "Test level from the Seed Chooser",
     "Đang thử từ màn chọn cây (Seed Chooser).": "Testing from Seed Chooser.",
@@ -622,7 +622,7 @@
     "Âm lượng": "Volume",
     "Tua tới đoạn bất kỳ": "Seek to any point",
     "Trạng thái phát trực tiếp:": "Live Playback Telemetry:",
-    "(Đang chờ vào trận / Audition)": "(Idle — enter 60FPS battle or click Audition)",
+    "(Đang chờ vào trận / Audition)": "(Idle — enter battle or click Audition)",
     "Sân thế giới (StageModule):": "World Stage (StageModule):",
     "Chủ đề nhạc / Minigame:": "Music Theme / Minigame:",
     "Pha cường độ đợt quái:": "Wave Intensity Phase:",

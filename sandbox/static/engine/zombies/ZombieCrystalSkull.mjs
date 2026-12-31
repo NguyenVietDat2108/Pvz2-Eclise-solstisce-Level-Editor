@@ -178,42 +178,11 @@ export class ZombieCrystalSkull extends Zombie {
     return false;
   }
 
-  // ZombieRaSubSystem::Update bridge driving slots 109, 110, 112, 113 on board.suns in ?engine=cpp
-  cppUpdateSunSteal(board, dt) {
-    const b = board || this.m_board;
-    if (!b || !Array.isArray(b.suns)) return;
-    const cellH = Number(b.CELL_H || 96);
-    const lawnY = Number(b.LAWN_Y || 190);
-    const visRow = typeof this.visualRow === "number" ? this.visualRow : Number(this.row || 0);
-    const targetX = Number(this.x || 0);
-    const targetY = lawnY + (visRow + 0.5) * cellH - 36.0;
-
-    for (let i = b.suns.length - 1; i >= 0; i--) {
-      const s = b.suns[i];
-      if (!s || s.isBomb) continue;
-      if (s._cppSkullOwner === this) {
-        if (this.canAbsorbSunBeam() || !(this.hp > 0) || this.bleedingOut || this.hypnotized) {
-          s._cppSkullOwner = null;
-          continue;
-        }
-        const dx = targetX - Number(s.x || 0);
-        const dy = targetY - Number(s.y || 0);
-        const dist = Math.hypot(dx, dy);
-        const step = 460.0 * Math.max(0, Number(dt || 1 / 60));
-        if (dist <= Math.max(20.0, step)) {
-          this.stopResourceSteal(Number(s.val || 25));
-          b.suns.splice(i, 1);
-        } else {
-          s.x = Number(s.x || 0) + (dx / dist) * step;
-          s.y = Number(s.y || 0) + (dy / dist) * step;
-        }
-      } else if (!s.collecting && !s._cppSkullOwner && !s.stolenBy) {
-        if (this.canStealResource(b)) {
-          s._cppSkullOwner = this;
-          this.startResourceSteal(s);
-        }
-      }
-    }
+  // state 16 (ZS_SKULL_Charging); the default runtime keeps it as the power_up / power clips
+  cppIsChargingSkull() {
+    return typeof this.cppIsCoreClass === "function" && this.cppIsCoreClass("ZombieCrystalSkull")
+      ? this.cppState() === ZS_SKULL_CHARGING
+      : this.smashClip === "power_up" || this.smashClip === "power";
   }
 
   cppStep(dt, spdFactor, board) {
@@ -227,19 +196,14 @@ export class ZombieCrystalSkull extends Zombie {
     if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless || this.hypnotized || this.walkingRight) {
       return false;
     }
-    const isCharging = (typeof this.cppIsCoreClass === "function" && this.cppIsCoreClass("ZombieCrystalSkull"))
-      ? this.cppState() === ZS_SKULL_CHARGING
-      : Boolean(this.smashClip === "power_up" || this.smashClip === "power");
-    if (!isCharging) {
-      return false;
-    }
+    if (!this.cppIsChargingSkull()) return false;
     const posX = b && typeof b._screenToBoardX === "function" ? b._screenToBoardX(this.x) : Number(this.boardX || 0);
     return posX >= STEAL_MIN_BOARD_X && posX <= STEAL_MAX_BOARD_X;
   }
 
   // ZombieCrystalSkull::vfunc_110 @ 0xb9d848
   canAbsorbSunBeam() {
-    return this.cppState() !== ZS_SKULL_CHARGING;
+    return !this.cppIsChargingSkull();
   }
 
   // ZombieCrystalSkull::vfunc_112 @ 0xb9d634
@@ -257,7 +221,21 @@ export class ZombieCrystalSkull extends Zombie {
     const decPerFive = Number(props.ChargingTimeDecrementPerFiveSun ?? 0.2);
     const fiveUnits = Math.trunc(Number(sunAmount || 0) / 5);
     this._timeLeftToCharge -= decPerFive * fiveUnits;
+    this.cppShortenCharge(decPerFive * fiveUnits);
     return props;
+  }
+
+  // The default runtime times the charge with the windup of its clips: bring everything after it forward
+  cppShortenCharge(seconds) {
+    const w = this._pendingWindupAction;
+    if (!w || !this.cppIsChargingSkull()) return;
+    const charging = w.kind === "crystal_skull_charge";
+    if (!charging && w.kind !== "crystal_skull_power_down") return;
+    const key = charging ? "powerDownSec" : "fireSec";
+    const earliest = Math.max(Number(this.smashElapsed || 0), charging ? Number(w.fireSec || 0) : 0);
+    const cut = Math.max(0, Math.min(seconds, Number(w[key]) - earliest));
+    for (const k of [key, "attackStartSec", "laserFireSec"]) w[k] = Number(w[k]) - cut;
+    this.smashTimer -= cut;
   }
 
   // ZombieCrystalSkull::vfunc_124 @ 0xb9d90c

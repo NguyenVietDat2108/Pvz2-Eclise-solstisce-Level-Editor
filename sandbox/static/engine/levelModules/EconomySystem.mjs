@@ -6,9 +6,10 @@
 
 import { nativeIntRange,nativeFloatRange } from "../core/NativeRandom.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
-import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { stepNativePlantfoodPickup,stepNativePlantfoodCollect,nativePlantfoodIdleAlpha } from "../collectables/NativePlantfoodMotion.mjs";
 import { stepLawnItems } from "../collectables/LawnCoins.mjs";
+import { stepSunOwners } from "../collectables/SunOwners.mjs";
 import { stepZombieLoot } from "./LootTable.mjs";
 
 export function stepSeedBankOrConveyor(sim, dt) {
@@ -110,20 +111,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
   if (activeRa && typeof activeRa.cppClaimAvailableSuns === "function") {
     activeRa.cppClaimAvailableSuns(sim);
   }
-    if (globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn) {
-      for (const z of sim.zombies) {
-        if (z && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCrystalSkull") && typeof z.cppUpdateSunSteal === "function") {
-          z.cppUpdateSunSteal(sim, dt);
-        }
-      }
-    }
-    const activeSkulls = sim.zombies.filter((z) => {
-      if (!z || !(z.isCrystalSkull || (Array.isArray(z.classChain) && z.classChain.includes("ZombieCrystalSkull"))) || z.hp <= 0 || z.hypnotized || z.bleedingOut) return false;
-      if (typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCrystalSkull")) return false;
-      if (typeof z.canStealResource === "function") return Boolean(z.canStealResource(sim));
-      const bxSk = sim._screenToBoardX(z.x);
-      return bxSk >= 262.0 && bxSk <= 774.0;
-    });
+  stepSunOwners(sim, dt);
 
   for (let i = sim.suns.length - 1; i >= 0; i--) {
     const s = sim.suns[i];
@@ -163,20 +151,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
       }
       continue;
     }
-    if (activeSkulls.length > 0 && !s.isBomb) {
-      const nearSkull = activeSkulls.find((sk) => Math.hypot(sk.x - s.x, (LAWN_Y + (sk.row + ZOMBIE_CELL_Y) * CELL_H - 36) - s.y) <= CELL_W * 0.95);
-      if (nearSkull) {
-        const skMeta = getZombieMeta(sim, nearSkull);
-        const decPer5 = Number((skMeta && skMeta.props && skMeta.props.ChargingTimeDecrementPerFiveSun) ?? 0.2);
-        const sunVal = Math.max(5, Number(s.val || 50));
-        nearSkull.specialTimer = Math.max(0, Number(nearSkull.specialTimer ?? 5.0) - (sunVal / 5.0) * decPer5);
-        nearSkull.stolenSun = (nearSkull.stolenSun || 0) + sunVal;
-        // ZombieCrystalSkull::vfunc_112 (0xb9d634): every stolen sun posts the power-suck sound
-        sim._playSfx("Play_Zomb_LostCity_CrystalSkull_PowerSuck", (nearSkull.x - LAWN_X) / CELL_W);
-        sim.suns.splice(i, 1);
-        continue;
-      }
-    }
+    if (s._owner && !sim.autoSun) continue; // on its way to a crystal skull
     if (activeRa && !s.isBomb && (activeRa.stolenSun || 0) < Number(activeRa.maxClaimedSun ?? 250)) {
       s.raStealTime = (s.raStealTime || 0) + dt;
       const rx = activeRa.x - 18;

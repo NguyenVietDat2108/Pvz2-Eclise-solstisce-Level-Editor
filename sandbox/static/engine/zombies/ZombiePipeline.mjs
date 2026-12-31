@@ -1298,6 +1298,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       // the dying segment stays in its camel train until the death clip ends (_camelNeighbour)
       if (z._camelTrain) z._camelDyingCopy = dzEntry;
+      if (z._onSetPath) z._pathDyingCopy = dzEntry; // it keeps its place in the lane (CannonMinigamePath.mjs)
       if(dzEntry._rigNativeWorkArea)advanceNativeRigSamples(sim,dzEntry,pam,dieKey,dieCarryover,dzEntry);
       sim.dyingZombies.push(dzEntry);
       cppLeaveBoard(z); sim.zombies.splice(i, 1);

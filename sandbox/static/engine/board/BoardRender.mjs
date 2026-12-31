@@ -28,6 +28,7 @@ import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
 import { drawFlyingItems, drawLawnItems, drawRewardBag,drawPlantfoodPickups } from "../collectables/CollectableRender.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
+import { sunClip } from "../collectables/SunOwners.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
 import { getWarpInLook,nativeStickybombVisualPose,nativeStickybombPositions } from "../zombies/ConditionsSystem.mjs";
 import { PamClipEvaluator } from "../pam/PamClipEvaluator.mjs";
@@ -5324,6 +5325,7 @@ export function installBoardRender() {
       const sunBombPam = this._getPam("popanim", "POPANIM_EFFECTS_SUN_BOMB");
       const sunBombBeamPam = this._getPam("popanim", "POPANIM_EFFECTS_SUN_BOMB_BEAM");
       const hudSunIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SUN.png");
+      const sunBlueIn = rigApi && sunPam ? rigApi.getClipDuration(sunPam, "transition_blue", 0) : 0;
       const sunFilter = rigApi && sunPam ? rigApi.buildEffectRigLayerFilter(null, sunPam) : null;
       const sunBombFilter = rigApi && sunBombPam ? rigApi.buildEffectRigLayerFilter(null, sunBombPam) : null;
       const sunBombBeamFilter = rigApi && sunBombBeamPam ? rigApi.buildEffectRigLayerFilter(null, sunBombBeamPam) : null;
@@ -5363,8 +5365,9 @@ export function installBoardRender() {
             : lawnSunRatio;
           const arriveFade = (s.collecting && collectProg > 0.88) ? clamp((1.0 - collectProg) / 0.12, 0.25, 1.0) : 1.0;
           const sunScale = effSunRatio * pamBaseScaleY;
-          const sClip = (s.raStealTime || 0) > 0.5 ? "red" : (s.raStealTime || 0) > 0 ? "transition_red" : "animation";
-          if (!this._drawPamRig(ctx, sunPam, sClip, s.age, s.x, s.y, sunScale, sunAlpha * arriveFade, sunFilter, pamAnisoX)) {
+          const own = sunClip(s, sunBlueIn);
+          const sClip = (s.raStealTime || 0) > 0.5 ? "red" : (s.raStealTime || 0) > 0 ? "transition_red" : own.clip;
+          if (!this._drawPamRig(ctx, sunPam, sClip, own.time, s.x, s.y, sunScale, sunAlpha * arriveFade, sunFilter, pamAnisoX)) {
             if (hudSunIcon) {
               const d = Math.round(70 * effSunRatio);
               ctx.save();

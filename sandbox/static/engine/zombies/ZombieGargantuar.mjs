@@ -801,7 +801,9 @@ export class ZombieGargantuar extends Zombie {
 
     const hasClip = (name) => Boolean(api && pam && typeof api.hasClip === "function" && api.hasClip(pam, name));
     const impactClip = (!hasClip("smash_left") && hasClip("smash_righ")) ? "smash_righ" : "smash_left";
-    const windupClip = hasClip("eat") ? "eat" : impactClip;
+    // ZombieAnimRig::vfunc_38 plays "eat" (0xb543bc) and runs on into "smash_left"; an animation that is not here yet says nothing about
+    // its clips, so the blow keeps the usual lengths instead of falling at once
+    const windupClip = (!pam || hasClip("eat")) ? "eat" : impactClip;
     const windupDur = (api && pam && typeof api.getClipDuration === "function") ? api.getClipDuration(pam, windupClip, 38 / 30) : 38 / 30;
     const impactDur = (api && pam && typeof api.getClipDuration === "function") ? api.getClipDuration(pam, impactClip, 52 / 30) : 52 / 30;
 
@@ -873,7 +875,7 @@ export class ZombieGargantuar extends Zombie {
 
     const hasClip = (name) => Boolean(api && pam && typeof api.hasClip === "function" && api.hasClip(pam, name));
     const impactClip = "cannon_fire";
-    const windupClip = hasClip("fire") ? "fire" : impactClip;
+    const windupClip = (!pam || hasClip("fire")) ? "fire" : impactClip;
     const windupDur = (api && pam && typeof api.getClipDuration === "function") ? api.getClipDuration(pam, windupClip, 29 / 30) : 29 / 30;
     const impactDur = (api && pam && typeof api.getClipDuration === "function") ? api.getClipDuration(pam, impactClip, 16 / 30) : 16 / 30;
     const impactSample = readClipFrameZeroSample(pam, impactClip);

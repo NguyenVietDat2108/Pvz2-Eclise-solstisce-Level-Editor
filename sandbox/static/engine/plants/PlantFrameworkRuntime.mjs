@@ -13247,7 +13247,7 @@ export function installPlantFrameworkRuntime() {
       if (z.hasExplicitIsBasic && typeof z.isBasicZombie === "boolean") {
         return z.isBasicZombie ? "normal" : "other";
       }
-      const zCat = (this.zombieMap && z.id) ? this.zombieMap.get(String(z.id).toLowerCase()) : null;
+      const zCat = (this.zombieMap && z.id) ? this.zombieMap.get(String(z.recordKey || z.id).toLowerCase()) : null;
       const catTypeOd = (zCat && zCat.obb && zCat.obb.type && zCat.obb.type.objdata) || null;
       if (catTypeOd && typeof catTypeOd.IsBasicZombie === "boolean") {
         return catTypeOd.IsBasicZombie ? "normal" : "other";

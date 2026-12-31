@@ -2266,6 +2266,8 @@ export function installZombieRuntime() {
       const z = {
         _snowieBornTime:Math.fround(this.time||0),
         id: zSpec.id,
+        // set when the level defines a zombie of the same name: the key of the game's own record (Board._nameStockZombies)
+        recordKey: /@ZombieTypes$/.test(String(zid)) ? String(zid) : null,
         assetId: zSpec.assetId,
         typeName: zSpec.typeName,
         zombieClass: zSpec.zombieClass,
@@ -3632,7 +3634,7 @@ export function installZombieRuntime() {
         dmg >= 500
       ) {
         const isEscapeRootTarget = pFw === "PlantEscapeRoot" || pFwChain.includes("PlantEscapeRoot");
-        const zCatEat = (z && this.zombieMap) ? this.zombieMap.get(String(z.id || "").toLowerCase()) : null;
+        const zCatEat = (z && this.zombieMap) ? this.zombieMap.get(String(z.recordKey || z.id || "").toLowerCase()) : null;
         const zChainEat = (zCatEat && Array.isArray(zCatEat.classChain))
           ? zCatEat.classChain
           : ((z && Array.isArray(z.classChain)) ? z.classChain : []);
@@ -5387,7 +5389,7 @@ export function installZombieRuntime() {
           }
         }
       }
-      const zCatHyp = this.zombieMap && z.id ? this.zombieMap.get(String(z.id).toLowerCase()) : null;
+      const zCatHyp = this.zombieMap && z.id ? this.zombieMap.get(String(z.recordKey || z.id).toLowerCase()) : null;
       const zOdHyp = (zCatHyp && zCatHyp.obb && zCatHyp.obb.props && zCatHyp.obb.props.objdata) || {};
       const hypOffInit = zOdHyp.HypnoshroomEffectOffset || null;
       const hBodyMul = z.isGarg ? 1.45 : z.isImp ? 0.65 : 1.0;

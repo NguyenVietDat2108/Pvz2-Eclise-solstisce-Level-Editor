@@ -2872,6 +2872,13 @@ export function installBoard() {
               armors,
               obb: { type: o, props: pObj },
             }, classDefaults, this.levelCustomArmorMap, zombieActionsRaw, this._extraZombieMap);
+            // COWBOY4.json waves name both RTID(piano@ZombieTypes) (the game's own, 1600 health) and
+            // RTID(piano@CurrentLevel) (the level's hidden one, 10 health): the game's record stays reachable beside the
+            // level's under the domain it is asked for with
+            for (const nm of new Set([customId, ...aliases].map((a) => String(a).toLowerCase()))) {
+              const stock = this._baseZombieMap.get(nm);
+              if (stock && !this.zombieMap.has(`${nm}@zombietypes`)) this.zombieMap.set(`${nm}@zombietypes`, this.zombieMap.get(nm) || stock);
+            }
             this.zombieMap.set(customId.toLowerCase(), customZ);
             for (let ai = 0; ai < aliases.length; ai++) {
               this.zombieMap.set(String(aliases[ai]).toLowerCase(), customZ);
@@ -3383,6 +3390,7 @@ export function installBoard() {
       for (let wi = 0; wi < rawWaves.length; wi++) {
         const w = rawWaves[wi] ? { ...rawWaves[wi] } : { actions: [] };
         const acts = Array.isArray(w.actions) ? w.actions : [];
+        for (const act of acts) this._nameStockZombies(act, localByAlias);
         const bridgedZombies = Array.isArray(w.zombies) ? [...w.zombies] : [];
         const bridgedAmbushes = Array.isArray(w.ambushes) ? [...w.ambushes] : [];
 
@@ -3467,6 +3475,22 @@ export function installBoard() {
       simState.waves = mappedWaves;
       simState.waveConfig = wc;
       return simState;
+    }
+
+    // The level view keeps only the alias of "RTID(piano@ZombieTypes)". Where the level also defines a zombie of that name,
+    // the entries that ask for the game's own one get its key ("piano@ZombieTypes"); one that was edited since keeps the
+    // reading of the action's other entries of that name
+    _nameStockZombies(act, localByAlias) {
+      const list = Array.isArray(act && act.zombies) ? act.zombies : [];
+      const raw = act && act.alias && localByAlias.get(act.alias);
+      const src = (raw && raw.objdata && Array.isArray(raw.objdata.Zombies)) ? raw.objdata.Zombies : [];
+      if (!src.length) return;
+      const refs = src.map((e) => this._h1_parseRtid(e && e.Type));
+      list.forEach((ze, i) => {
+        if (!ze || !ze.id || !this.zombieMap.has(`${String(ze.id).toLowerCase()}@zombietypes`)) return;
+        const ref = (refs[i] && refs[i].alias === ze.id) ? refs[i] : refs.find((r) => r && r.alias === ze.id);
+        if (ref && ref.domain === "ZombieTypes") ze.id = `${ze.id}@ZombieTypes`;
+      });
     }
 
     _h1_bridgeWaveActionAmbush(act) {

@@ -1991,7 +1991,7 @@ export function installBoardRender() {
       const u = clamp((Number(z.x) - this._tideSeaEdgeX) / (40.0 * CELL_W / 64.0), 0, 1);
       if (u <= 0) return null;
       const depthFrac = u * u * (3.0 - 2.0 * u);
-      const zc = this.zombieMap ? this.zombieMap.get(String(z.id || "").toLowerCase()) : null;
+      const zc = this.zombieMap ? this.zombieMap.get(String(z.recordKey || z.id || "").toLowerCase()) : null;
       const od = (z.obb && z.obb.props && z.obb.props.objdata) || (zc && zc.obb && zc.obb.props && zc.obb.props.objdata) || {};
       if (od.IgnoreWaterLine === true) return null;
       const pctRaw = Number(od.MaxTideLoweredPercent);
@@ -7266,7 +7266,7 @@ export function installBoardRender() {
       const bpxRender = CELL_W / 64.0;
       const bpxYRender = CELL_H / 76.0;
       const zBodyMul = z.isGarg ? 1.45 : z.isImp ? 0.65 : 1.0;
-      const zCat = this.zombieMap && z.id ? this.zombieMap.get(String(z.id).toLowerCase()) : null;
+      const zCat = this.zombieMap && z.id ? this.zombieMap.get(String(z.recordKey || z.id).toLowerCase()) : null;
       const zOd = (zCat && zCat.obb && zCat.obb.props && zCat.obb.props.objdata) || {};
       const hypOff = zOd.HypnoshroomEffectOffset || null;
       const suppressHeadFx = Boolean(hypOff && (Math.abs(Number(hypOff.x || 0)) >= 2000 || Math.abs(Number(hypOff.y || 0)) >= 2000));

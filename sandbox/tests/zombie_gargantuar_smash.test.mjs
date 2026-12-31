@@ -204,3 +204,30 @@ test("native specialized v97 forwards unchanged toss kind and base condition gat
   state=17;assert.equal(ZombiePirateParrot.prototype.canBePlantTossed.call(target,0),false);
   state=18;assert.equal(ZombiePirateParrot.prototype.canBePlantTossed.call(target,0),false);
 });
+
+test("a level's own zombie does not take the place of the game's zombie of the same name", () => {
+  const board = createBoard(false), RT = (d) => `RTID(${gargId}@${d})`;
+  const view = board._h1_buildSimStateView({
+    meta: { fields: {} }, seedBank: { mode: "chooser" }, lawn: {}, challenges: {}, waveConfig: {},
+    // as the level reader gives it: only the alias is left (COWBOY4.json: piano@ZombieTypes beside piano@CurrentLevel)
+    waves: [{ actions: [{ alias: "W1", domain: "CurrentLevel", objclass: "SpawnZombiesJitteredWaveActionProps", fields: {}, zombies: [{ id: gargId, row: 1, count: 1 }, { id: gargId, row: 2, count: 1 }] }] }],
+    source: { objects: [
+      { aliases: ["W1"], objclass: "SpawnZombiesJitteredWaveActionProps", objdata: { Zombies: [{ Type: RT("ZombieTypes") }, { Type: RT("CurrentLevel") }] } },
+      { aliases: [gargId], objclass: "ZombieType", objdata: { TypeName: "other", ZombieClass: "ZombieGargantuar", Properties: "RTID(Hidden@CurrentLevel)" } },
+      { aliases: ["Hidden"], objclass: "ZombieGargantuarProps", objdata: { ...gargProps, Hitpoints: 10 } },
+    ] },
+  });
+  assert.deepEqual(view.waves[0].zombies.map((z) => z.id), [`${gargId}@ZombieTypes`, gargId]);
+  assert.equal(board.zombieMap.get(`${gargId}@zombietypes`).hp, gargProps.Hitpoints);
+  assert.equal(board.zombieMap.get(gargId).hp, 10);
+});
+
+test("a Gargantuar winds up before the blow also while its animation file is still on the way", () => {
+  const board = createBoard(false);
+  board._getPam = () => null;
+  const g = board.spawnZombie(gargId, 2, 900);
+  g.enterStateGargantuarSmashing(1);
+  assert.equal(g._gargAnimSeq.phase, "windup");
+  assert.equal(g._gargAnimSeq.firedImpact, false);
+  assert.ok(Math.abs(g._gargAnimSeq.windupDur - 38 / 30) < 0.05); // the 38 frames of "eat"
+});

@@ -2142,7 +2142,7 @@ export function installZombieActionRuntime() {
       const idx = this._h3_ensureZombieEngineIndex();
       const source = this.catalog?.armorMap?.[type] || idx.localObjectsByAlias.get(type);
       if (!source) return null;
-      const spec = this._h3_resolveZombieSpec(z.id);
+      const spec = this._h3_resolveZombieSpec(z.recordKey || z.id);
       if (!spec) return null;
       const ar = this._h3_buildRuntimeArmors([type],spec).find(a => a.id === type);
       if (!ar) return null;

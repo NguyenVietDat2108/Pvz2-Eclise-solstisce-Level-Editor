@@ -2830,10 +2830,6 @@ export function installBoardRender() {
       const iceZombieFrontPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE");
       const iceZombieBackPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE_BEHIND");
 
-      const squishedSource = (Array.isArray(this.squishedPlants) && this.squishedPlants.length > 0)
-        ? this.squishedPlants
-        : (Array.isArray(this.crushedPlants) ? this.crushedPlants : []);
-
       this._holoFrameCounter = ((this._holoFrameCounter || 0) + 1) & 0x3fffffff;
       // libSnowie sub_40c18 (0x40c18) "set_render_layer": negative layers (pharaoh_dot_back -10000+row) draw behind every
       // board entity, layers >= 100000 (pharaoh_dot) draw in front of every board entity
@@ -3467,56 +3463,8 @@ export function installBoardRender() {
           }
         }
 
-        // Squished plants flattened on lawn (scaleX = 1.25, scaleY = 0.25, fading in final 0.20s of 0.95s)
-        if (squishedSource.length > 0) {
-          for (const sp of squishedSource) {
-            if (!sp) continue;
-            const spRow = typeof sp.row === "number"
-              ? sp.row
-              : clamp(Math.floor(((sp.y ?? LAWN_Y) - LAWN_Y) / CELL_H), 0, ROWS - 1);
-            if (spRow !== row) continue;
-            const spDur = (typeof sp.dur === "number" && sp.dur > 0)
-              ? sp.dur
-              : ((typeof sp.maxLife === "number" && sp.maxLife > 0) ? sp.maxLife : 0.95);
-            const remLife = typeof sp.elapsed === "number"
-              ? Math.max(0, spDur - sp.elapsed)
-              : (typeof sp.life === "number" ? sp.life : spDur);
-            const sAlpha = remLife < 0.20 ? clamp(remLife / 0.20, 0, 1) : 1.0;
-            if (sAlpha <= 0.005) continue;
-
-            const sx = sp.x ?? sp.worldX ?? (LAWN_X + ((sp.col ?? 0) + 0.5) * CELL_W);
-            const sy = sp.y ?? sp.worldY ?? (LAWN_Y + (row + PLANT_CELL_Y) * CELL_H);
-            const spPam = this._getPam("plant", sp.id);
-            const spCat = this.plantMap ? this.plantMap.get(String(sp.id || "").toLowerCase()) : null;
-            const spFilter = (rigApi && spPam)
-              ? rigApi.buildPlantLayerFilter(
-                {
-                  id: sp.id,
-                  animRigClass: sp.animRigClass || (spCat && spCat.animRigClass),
-                  hp: 1,
-                  maxHp: 1,
-                  heads: sp.heads || 1,
-                  costumeTag: sp.costumeTag || 0,
-                _erMorphType:sp._erMorphType,
-                },
-                spPam
-              )
-              : null;
-            const drewSquished = this._drawPamRig(ctx, spPam, "idle", 0, sx, sy, 0.25, sAlpha, spFilter, 5.0, null, 0, null, sp);
-            if (!drewSquished) {
-              const spImg = this._getImg(`/api/asset/plant/${sp.id}.png`);
-              if (spImg) {
-                const flatW = 88 * 1.25;
-                const flatH = 76 * 0.25;
-                ctx.save();
-                ctx.globalAlpha = sAlpha;
-                ctx.drawImage(spImg, sx - flatW * 0.5, sy - flatH, flatW, flatH);
-                ctx.restore();
-              }
-            }
-          }
-        }
-
+        // A crushed plant leaves no picture: Plant::Die (0x1273244) removes it at once (sub_8aeb28); only fire (damage flag bit 9) leaves
+        // POPANIM_EFFECTS_PLANT_BURNT behind (user-confirmed 2026-12-31).
         drawNativeGridWaveEffectsInRow(this,ctx,rigApi,row,false);
         const rowPlants = [];
         const mainColsInRow = new Set();

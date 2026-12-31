@@ -3476,18 +3476,7 @@ export function installZombieRuntime() {
         return;
       }
       const effDmg = (plant.plantSmashDamage || 0) > 0 ? plant.plantSmashDamage : rawDmg;
-      const snapX = plant.worldX ?? (LAWN_X + (plant.col + 0.5) * CELL_W);
-      const snapY = LAWN_Y + (((plant.cartRef && typeof plant.cartRef.rowPos === "number") ? plant.cartRef.rowPos : plant.row) + PLANT_CELL_Y) * CELL_H - (plant.cartRef ? 10 : 0);
       this._damagePlantFromEat(z, plant, effDmg);
-      if (plant.hp <= 0 && !plant.rushedOnce && !plant._detonatedOnSmash && this.crushedPlants) {
-        this.crushedPlants.push({
-          ...plant,
-          x: snapX,
-          y: snapY,
-          life: 0.95,
-          maxLife: 0.95,
-        });
-      }
     },
 
     // Zombie eat tick (sub_c508f8 @ 0xc508f8): while a bite deals damage, at most once per second (next time = TimeMgr

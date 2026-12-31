@@ -1295,7 +1295,9 @@ export function installWaveManagerModule() {
           spawnNativeGridWaveEffect(this,grid,fxPam,fxClip);
         }
         if(items.length){
-          this._playSfx("Play_UI_Grave_Spawn");
+          // user-confirmed 2026-12-31: nothing is heard when a level only sets the hidden clocks of its script.
+          // UNVERIFIED: SpawnGridItemsWaveAction::vfunc_13 posts the event without such a check.
+          if(candidates.some(c=>c.col>=0&&c.col<COLS&&c.row>=0&&c.row<ROWS))this._playSfx("Play_UI_Grave_Spawn");
           if(getField("ShakeScreen"))this._shakeBoard(5,-6,0);
         }
         return;

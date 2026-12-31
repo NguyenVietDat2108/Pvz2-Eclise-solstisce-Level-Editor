@@ -542,7 +542,9 @@ export function installGridItemRuntime() {
 
       const propsCls = String((localPropsObj && localPropsObj.objclass) || g.propsClass || (peer && peer.propsClass) || "GridItemPropertySheet");
       const baseDefs = classDefs[propsCls] || classDefs.GridItemPropertySheet || {};
-      const peerRawProps = (!g.obb || !g.obb.props) && peer && peer.obb && peer.obb.props && peer.obb.props.objdata
+      // A sheet of the level's own starts from the class defaults only (GridItemBreakableTargetProps: BreakEffectSound ""),
+      // not from the sheet of another item of that class
+      const peerRawProps = !localPropsObj && (!g.obb || !g.obb.props) && peer && peer.obb && peer.obb.props && peer.obb.props.objdata
         ? peer.obb.props.objdata
         : {};
       const catRawProps = (g.obb && g.obb.props && g.obb.props.objdata) || {};

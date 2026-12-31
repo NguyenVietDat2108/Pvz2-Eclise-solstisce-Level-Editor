@@ -96,7 +96,8 @@ export function installStageModule() {
         }
       }
       const clearEnterEv = isClearJam ? (enterMap[ev] || enterMap.none || enterMap.jam_none || (changedJam ? "Play_Eighties_Genre_Transition_None" : "")) : enterMap[ev];
-      if (clearEnterEv) {
+      // the sting of the change is heard on an Eighties stage only (user-confirmed 2026-12-31: ages change in silence)
+      if (clearEnterEv && levelLoadsGroup(this, "Eighties_Background_Effects")) {
         this._playSfx(clearEnterEv);
       }
       if (window.PvZ2Audio && typeof window.PvZ2Audio.syncBoardState === "function") {

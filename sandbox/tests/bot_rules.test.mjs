@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { baitSpot, dropsOf, fitCols, guardOrder, mayCover, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
+import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -200,6 +200,15 @@ test("one big bill is saved for only when the flowers cannot make it in time", (
   assert.equal(at({ later: 0, wave: 1 }).purse, 0, "nothing is kept back while the first flowers go down");
   assert.ok(at({ later: 1000, calm: false }).purse < at({ later: 1000 }).purse);
   assert.equal(at({ sun: 5000 }).pay, true);
+});
+
+test("where only so many plants may stand the one that does least gives way to a better gun", () => {
+  const lawn = [{ id: "bonkchoy", row: 0, power: 22 }, { id: "bonkchoy", row: 1, power: 22 }, { id: "threepeater", row: 1, power: 35 }, { id: "sunflower", row: 2, power: 0, flower: true }, { id: "squash", row: 3, power: 0, keep: true }], gun = { id: "threepeater", power: 35 };
+  assert.equal(upgradeFor({ plants: lawn, gun, flowersPay: false }).id, "sunflower", "late flowers go first");
+  const early = upgradeFor({ plants: lawn, gun, flowersPay: true });
+  assert.deepEqual([early.id, early.row], ["bonkchoy", 1], "of two alike the one in the better armed row");
+  assert.equal(upgradeFor({ plants: lawn.slice(2, 3), gun, flowersPay: true }), null, "never like for like");
+  assert.equal(upgradeFor({ plants: lawn, gun: null, flowersPay: false }), null);
 });
 
 test("over lost games the zombie that did most harm is named first", () => {

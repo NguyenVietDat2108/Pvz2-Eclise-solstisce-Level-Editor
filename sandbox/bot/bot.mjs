@@ -29,6 +29,10 @@ export function guardOrder(protect, rows, shielded, next = []) { const open = pr
 // Where a mine still arms (14 s; a Gargantuar who has plants to smash needs some 10 s for a cell) before he is on it; one for every 1800 of his health.
 // Plant Food wins by itself, so an ordinary game is won without it: never in the first level of a world, elsewhere only where the level
 // is a special one (a conveyor, a boss, plants that are handed out, or a goal of its own).
+// The next wave comes when its clock runs out, or at once when only about a third of this wave's health is left. While the lawn
+// is still growing a player therefore does not throw a card at the last walkers far out: they are left to the guns, or frozen.
+// share: health of the newest wave that still walks; ready: how much of the planned lawn stands; ahead: waves still to come.
+export function stallWave({ share, ready, ahead, near }) { return ahead >= 2 && ready < 0.85 && near > 1.25 && share > 0.32 && share < 0.75; }
 export function mayFeed(name, intent, given) {
   if (/^\w+-1\b/.test(String(name || "").trim())) return false;
   const i = intent || {};
@@ -424,6 +428,8 @@ export async function play(s, state, geo, book, o = {}) {
         for (const id of ORDER) if (act[id] && act[id]()) { did = true; break; } if (did) break;
         if (arrive < K.late) { const soonReady = (id, g) => id && pk(id) && gap > g && pk(id).cooldownRem < arrive ? pk(id).cost : 0, next = [soonReady("celerystalker", 0), wall ? 0 : soonReady(book.wall, 0), soonReady("squash", 350), soonReady("chilibean", 700), soonReady("jalapeno", 900), soonReady(book.rescue, 0)].filter(Boolean); if (next.length) { keep = Math.max(keep, Math.min(...next)); if (arrive < (K.hold ?? 8)) urgent = true; } } } }
     if (did) continue;
+    const wantF = Math.min(book.auto?.want ?? 12, 14), grown = (Math.min(1, P.filter((p) => SUN_PLANTS.includes(p.id)).length / wantF) + [0, 1, 2, 3, 4].filter((r) => P.some((p) => p.row === r && DPS[p.id] && (reach(p.id) || 9) > 2.5)).length / 5) / 2;
+    const share = s.currentWaveMaxHp > 0 ? s._h3_currentWaveRemainingHp() / s.currentWaveMaxHp : 0, toCome = plan.length - 1 - s.currentWaveIdx, mayStall = !!book.auto && !book.script && (book.auto.stall ?? 1) && !intent.meter;
     const mineAt = (r) => P.some((p) => /potatomine/.test(p.id) && p.row === r);
     for (const w of [...rows].sort((a, b) => (a.front - a.base) - (b.front - b.base))) {
       if (!w.zs.length) continue; const z = w.zs[0], f = w.front, near = f - w.base, h = hpOf(z), c = Math.floor(f), low = w.dps < 25, big = [...w.zs].sort((a, b) => hpOf(b) - hpOf(a))[0];
@@ -435,7 +441,11 @@ export async function play(s, state, geo, book, o = {}) {
         if (!(giant.freezeTimer > 0) && !P.some((p) => p.id === "iceburg" && p.row === w.r) && hit("iceburg", [g - k < 0.35 ? k - 1 : k])) { did = true; break; }
         if (left > 900 && (hit("squash", n) || hit("cherry_bomb", n) || g - w.base < 4 && hit("jalapeno", [8, 7, 6, 5, 4, 3]))) { did = true; break; } }
       const panic = near < 1.25 || f < 1.6, here = [c, c - 1, c + 1].filter((k) => k >= 0 && k > w.base - 1), use = (id, cells) => ready(id) && cells.some((k) => free(k, w.r) && plant(id, k, w.r)) && (say(`${id} r${w.r + 1} on ${z.id}@${(f + 1).toFixed(1)}`), true);
-      if (f > 8.6 || weak && !panic) continue;
+      if (f > 8.6) continue;
+      if (mayStall && !panic && stallWave({ share, ready: grown, ahead: toCome, near }) && w.zs.some((q) => q.waveIdx === s.currentWaveIdx)) { st.stalls = (st.stalls || 0) + 1;
+        if (near < 4 && !(z.freezeTimer > 0) && !(z.chillTimer > 0) && !P.some((p) => p.id === "iceburg" && p.row === w.r) && use("iceburg", [c - (f - c < 0.35 ? 1 : 0)])) { say(`stall w${s.currentWaveIdx + 1} ${share.toFixed(2)}`); did = true; break; }
+        if (w.hp < w.dps * 18 || near > 2.4) continue; }
+      if (weak && !panic) continue;
       if (!book.rescue && ((panic && w.hp > 500) || w.hp > 1500 && near < 3.5 || w.hp > 3000) && use("jalapeno", [8, 7, 6, 5, 4, 3, 2, 1, 0])) { did = true; break; }
       if (ready("cherry_bomb") && near < 4) { const area = Z.filter((q) => Math.abs(q.row - w.r) <= 1 && Math.abs(colOf(q) - f) < 1.5).reduce((a, q) => a + Math.min(1800, hpOf(q)), 0); if ((area > 2800 || panic && area > 900) && use("cherry_bomb", here)) { did = true; break; } }
       // a puncher next to whoever got in: cheap, ready every three seconds, hits both ways

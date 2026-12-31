@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
+import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -318,4 +318,13 @@ test("guns fill the back, the sun plants stand in front of them", () => {
 test("the bot moves the clock of the pictures along with the game", () => {
   const src = readFileSync(new URL("../bot/bot.mjs", import.meta.url), "utf8");
   assert.match(src, /s\.animTime = \(s\.animTime \|\| 0\) \+ DT;.*s\.step\(DT\)/);
+});
+
+test("the next wave is held back only while the lawn is still growing and nobody is at the door", () => {
+  const at = { share: 0.5, ready: 0.5, ahead: 5, near: 4 };
+  assert.equal(stallWave(at), true);
+  assert.equal(stallWave({ ...at, near: 1 }), false); // at the plants: everything is thrown
+  assert.equal(stallWave({ ...at, share: 0.2 }), false); // the next wave is already called
+  assert.equal(stallWave({ ...at, ready: 0.95 }), false); // the lawn stands
+  assert.equal(stallWave({ ...at, ahead: 1 }), false); // before the last wave there is nothing left to grow for
 });

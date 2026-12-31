@@ -85,26 +85,27 @@ Design evidence: the supplied Solstice PACKAGES archive contained 1,513 readable
 
 A trip through history in the spirit of Age of Empires: ten flags, and every flag is one period with its own world, zombies, flag carrier, mowers, music and mechanic.
 
-| Flag | Period | Only here | Sun bar | Opens (tier) |
+| Flag | Period | Only here | Sun bar | New cards (tier) |
 |---|---|---|---|---|
-| 1 | Jurassic Marsh | raptors kick zombies forward | 500 | Sunflower, Peashooter, Wall-nut (1) |
-| 2 | Frostbite Caves | freezing winds | 500 | Pepper-pult, Potato Mine (1) |
-| 3 | Ancient Egypt | sandstorms | 1250 | |
-| 4 | Dark Ages | zombies climb out of tombstones | 1250 | |
-| 5 | Lost City | parachute drops | 1250 | Snapdragon, Repeater (2) |
-| 6 | Pirate Seas | raiding parties | 1250 | |
-| 7 | Wild West | bull and chicken stampedes | 1750 | |
-| 8 | Neon Mixtape Tour | a new jam every wave | 1750 | Melon-pult, Tall-nut (3) |
-| 9 | Modern Day | portals to other worlds | 1750 | |
-| 10 | Far Future | bot swarms | 1750 | |
+| 1 | Jurassic Marsh | raptors kick zombies forward | 500 | Peashooter, Wall-nut, Cabbage-pult, Potato Mine (1) |
+| 2 | Frostbite Caves | freezing winds | 1000 | Repeater, Pepper-pult (1) |
+| 3 | Ancient Egypt | sandstorms | 1000 | Kernel-pult, Snapdragon (1) |
+| 4 | Dark Ages | zombies climb out of tombstones | 1500 | Snow Pea, Endurian, Spikerock (2) |
+| 5 | Lost City | parachute drops | 2000 | Melon-pult, Phat Beet (2) |
+| 6 | Pirate Seas | raiding parties | 2000 | Fire Peashooter, Bonk Choy (2) |
+| 7 | Wild West | bull and chicken stampedes | 2500 | Lightning Reed, Laser Bean (2) |
+| 8 | Neon Mixtape Tour | a new jam every wave | 2500 | Threepeater, Tall-nut, Primal Potato Mine (3) |
+| 9 | Modern Day | portals to other worlds | 3000 | Winter Melon, Primal Peashooter (3) |
+| 10 | Far Future | bot swarms | 3000 | Citron, Cold Snapdragon (3) |
 
+- **Cards:** they come on a conveyor belt and cost nothing. Each period takes the old cards off the belt and brings better ones. Their tier is fixed, whatever tier the almanac shows.
+- **Sun:** it only comes out of beaten zombies, and only the sun bar takes it. No card makes sun and none falls from the sky.
 - **The sun bar:** a tap on the battery under the lawn pays 250 sun. A full bar disappears, and the next period brings an empty one. The bar has to be full when the flag wave comes, or the level is lost. Taps on a full bar count for the next one.
 - **Mowers:** each period parks five new ones in the look of its world, and each clears its row once.
-- **Tiers are locked:** later periods open cards of a higher tier, whatever tier the almanac shows.
 - **In the editor:** **Mở màn... / Open level...**, tab **Minigame có sẵn / Built-in minigames**, then play it.
-- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or copy `sandbox/minigames/rise_of_the_lawn.json` to `Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, and start the custom level on the world map. Keep the file's line breaks: the same level with whole objects on one line closes the app while it starts.
+- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or send `sandbox/minigames/rise_of_the_lawn.json` with `adb push` to `/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, then start the custom level on the world map. Copying by hand in a file manager can leave a file the game sees but cannot read, and then the game closes while it starts.
 
-Limits of the mod: only the middle of the lawn's picture changes, since a level may define eleven trap tiles and the pictures use nine of them; the left and right edges stay Jurassic. A mower that runs always looks like the Player's House one. The music comes from the jukebox and plays once per period.
+Limits of the mod: cards that already wait on the belt when a period ends stay there until they are planted, and plants on the lawn stay as they are. A mower that runs always looks like the Player's House one. A level can only change its song through the jams of Neon Mixtape Tour, so those are the songs of all periods.
 
 The file is generated: change `sandbox/minigames/build_rise_of_the_lawn.py` (prices, waves, cards and their tiers) and run it.
 

@@ -98,6 +98,7 @@ function buildShooter(sim, rec) {
 export function resetOffLawnObjective(sim, shooters) {
   sim.offLawnShooters = (shooters || []).map((rec) => buildShooter(sim, rec)).filter(Boolean);
   sim.offLawnItems = [];
+  sim.offLawnPlants = [];
   sim.offLawnShots = [];
   sim.offLawnTraps = [];
   for (const source of sim.offLawnSimGrids || []) adopt(sim, source);
@@ -135,6 +136,12 @@ function removeOffLawnEntry(sim, entry) {
   sim.offLawnItems = (sim.offLawnItems || []).filter(e => e !== entry);
   sim.offLawnTraps = (sim.offLawnTraps || []).filter(e => e !== entry);
   sim.offLawnSimGrids = (sim.offLawnSimGrids || []).filter(s => s !== entry.source);
+}
+
+/** Snowie spawn_plant wrapper 0xaee4c -> Board::0x9bb46c: with IgnoreGridLayers a plant grows on any cell, off the lawn
+ *  too. Nothing reaches it there, but the board counts it like any other (0xabafa4), which the conveyor belt asks for. */
+export function growOffLawnPlant(sim, id, col, row) {
+  (sim.offLawnPlants ||= []).push({ id, col, row });
 }
 
 /** Snowie spawn_grid wrapper 0xaeee8 -> Board::sub_aa230c -> sub_aa2550.

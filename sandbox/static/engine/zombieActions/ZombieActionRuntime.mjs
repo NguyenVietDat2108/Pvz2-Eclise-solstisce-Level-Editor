@@ -47,6 +47,7 @@ import { decodePamEvent, ZOMBIE_SLOT } from "../core/CppCores.mjs";
 import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, snowieClipName, applySnowieAnimPrefix } from "../core/SnowieActionEventSubsystem.mjs";
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { spawnActionGridItem, execSnowieActorAction } from "../projectiles/ProjectilePipeline.mjs";
+import { growOffLawnPlant } from "../board/OffLawnObjective.mjs";
 import { spawnNativeProjectileFromSheet } from "../projectiles/NativeProjectileSpawn.mjs";
 const SNOWIE_PAM_COMMANDS = new Set([
   "spawn_zombie", "transform", "play_anim", "loop_anim", "spawn_projectile",
@@ -2302,6 +2303,8 @@ export function installZombieActionRuntime() {
             if(this.spawnPlant(parsedType,pos.col,pos.row,1,false,false,!snowieFlag(argsMap,"IgnoreGridLayers"),true)) {
               const planted=this.plants.find(p=>!prior.has(p));if(planted)applySnowieSpawnTeam(planted,team,"plant");
             }
+          } else if(snowieFlag(argsMap,"IgnoreGridLayers")) {
+            growOffLawnPlant(this,parsedType,pos.col,pos.row);
           }
         } else if ((aType === "spawn_grid" || aType === "spawn_griditem") && parsedType && typeof this.spawnGridItem === "function") {
           const g=spawnActionGridItem(this,parsedType,pos.col,pos.row,snowieFlag(argsMap,"IgnoreGridLayers"),snowieFlag(argsMap,"DisplacePlant"));

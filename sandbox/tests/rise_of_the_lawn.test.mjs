@@ -20,6 +20,7 @@ const LEVEL = JSON.parse(LEVEL_TEXT);
 const importLevel = text => JSON.parse(python("import sys,json;from level_codec import import_level_json;print(json.dumps(import_level_json(json.load(sys.stdin))))", text));
 const STATE = importLevel(LEVEL_TEXT);
 const sheet = alias => LEVEL.objects.find(o => o.aliases?.[0] === alias);
+const POOL = sheet("ConveyorBelt").objdata.InitialPlantList;
 const WAVES = sheet("WaveManager").objdata.Waves.map(w => w.map(r => sheet(r.slice(5, r.indexOf("@")))));
 
 // ---------------------------------------------------------------------------------------------- stand-in catalog
@@ -51,8 +52,7 @@ const TRAP = ["GridItemTriggerTile"], STAFF = ["GridItemEntityTargeting", "GridI
 const CATALOG = {
   plants: [
     plant("peashooter", "PlantPeashooter", 300, 100, pea), plant("repeater", "PlantPeashooter", 300, 200, pea),
-    plant("wallnut", "PlantWallnut", 3000, 50), plant("tallnut", "PlantWallnut", 6000, 125), plant("potatomine", "PlantWallnut", 300, 25),
-    ...["sunflower", "pepperpult", "snapdragon", "melonpult"].map(id => plant(id, "PlantWallnut", 300, 100)),
+    ...POOL.map(c => c.PlantType).filter(id => !/^(peashooter|repeater)$/.test(id)).map(id => plant(id, "PlantWallnut", 3000, 50)),
     plant("containmint_X29Y2", "PlantContainmint", 300, 0), plant("sunobjective_dummy", "PlantMagnifyingGrass", 100000, 0, {}, { propsClass: "MagnifyingGrassProps" }),
     plant("sunobjective_setup", "PlantMagnifyingGrass", 100000, 0, {
       SunMoneyPerShot: 1000, HitRectAdjust: { mX: -1671, mY: 0, mWidth: 13, mHeight: 5 },
@@ -69,7 +69,7 @@ const CATALOG = {
     ...Array.from({ length: 10 }, (_, i) => levelGrid(`entity_targeting_${i + 1}`, "GridItemEntityTargeting", STAFF.slice(1), `EntityTargeting_${i + 1}`)),
     ...Array.from({ length: 3 }, (_, i) => levelGrid(`gravestone_${i + 1}`, "GridItemGravestone", [], `Gravestone_${i + 1}`)),
     ...Array.from({ length: 5 }, (_, i) => levelGrid(`gravestonePlantOnDestruction_${i + 1}`, "GridItemGravestonePlantOnDestruction", ["GridItemGravestone"], `GravestonePlantOnDestruction_${i + 1}`)),
-    grid("gravestone_dark", "GridItemGravestone", [], { Hitpoints: 700 }),
+    grid("gravestone_dark", "GridItemGravestone", [], { Hitpoints: 700 }), grid("boulder_trap_falling_forward", "GridItemProjectileTrap", TRAP, {}),
   ],
   projectiles: Object.fromEntries([
     shot("InstantTrapTriggerProj", "SandbagProjectileProps", "SandbagProjectile", { BaseDamage: 0, DiesOnImpact: true, CollisionFlags: ["ground"], InitialVelocity: down, CollisionRect: { mX: -20, mY: -20, mWidth: 40, mHeight: 40 } }),
@@ -109,14 +109,15 @@ function tap(b) {
 const pay = (b, times) => { for (let i = 0; i < times; i++) { assert.ok(tap(b), "the battery takes a tap"); run(b, 0.6); } };
 const states = b => [...(b._snowieActionEventSubsystem?.global || [])];
 const hidden = (b, id) => b.offLawnItems.filter(e => e.item.id === id).map(e => e.item);
-const bars = b => [1, 2, 3].flatMap(n => hidden(b, `custom_spend_${n}`));
+const bars = b => [1, 2, 3, 4, 5, 6].flatMap(n => hidden(b, `custom_spend_${n}`));
 const mowers = b => b.offLawnItems.map(e => e.item).filter(i => /^entity_targeting/.test(i.id)).map(i => `${i.id.slice(17)}/${i.row}`).sort();
 const five = n => [0, 1, 2, 3, 4].map(r => `${n}/${r}`);
-const music = b => b.heard.splice(0).filter(id => /Music/.test(id));
 const put = (b, id, col, row, hp) => { b.spawnPlant(id, col, row, 1, false, false, true); const p = b.plants.find(q => q.id === id && q.col === col && q.row === row); assert.ok(p, id); if (hp) p.hp = hp; };
-const cards = b => b.seedPackets.map(p => p.id).filter(id => b.canPlacePlant(id, 4, 2));
+/** What the conveyor belt can bring now, as plant and tier. */
+const cards = b => b.conveyorPool.filter(c => b._beltEntryWeight(c) > 0).map(c => `${c.id} ${c.tier}`);
 const types = objs => objs.flatMap(o => o.objdata.Zombies || []).map(z => z.Type.slice(5, z.Type.indexOf("@")));
-const lawn = b => { const seen = []; b._getImg = url => ({ width: 100, height: 100, url }); drawGroundImages(b, { drawImage: i => seen.push(i.url.match(/BACKGROUNDS_(\w+)\.png/)[1]) }); return seen; };
+const lawn = b => { const seen = []; b._getImg = url => ({ width: 100, height: 100, url }); drawGroundImages(b, { drawImage: i => seen.push(i.url.match(/BACKGROUNDS_(\w+)\.png/)[1]) }); return seen.sort(); };
+const world = name => ["", "_LEFT", "_RIGHT"].map(side => `${name}_TEXTURE${side}`);
 
 test("the level is built from classes and types of the game, by the generator beside it", () => {
   const again = python("import sys;sys.path.insert(0,'minigames');import build_rise_of_the_lawn as r;sys.stdout.write(r.dumps(r.build()))");
@@ -129,8 +130,15 @@ test("the level is built from classes and types of the game, by the generator be
   for (const [, alias] of LEVEL_TEXT.matchAll(/RTID\((\w+)@CurrentLevel\)/g)) assert.ok(aliases.has(alias), alias);
 });
 
-test("the file has one value a line: with whole objects on a line the mod closes while it starts", () => {
+test("the file has one value a line, like the mod's own levels", () => {
   assert.ok(LEVEL_TEXT.split("\n").every(l => l.length < 200));
+});
+
+test("an item type the level makes itself never takes the name of one it places by name", () => {
+  // InitialGridItemPlacements finds a type by its TypeName, and one of the level's own hides the mod's type of that name.
+  const own = LEVEL.objects.filter(o => o.objclass === "GridItemType"), placed = new Set(sheet("Hidden").objdata.InitialGridItemPlacements.map(g => g.TypeName));
+  assert.equal(own.length, 18);
+  assert.deepEqual(own.filter(o => placed.has(o.objdata.TypeName) || LEVEL_TEXT.includes(`${o.objdata.TypeName}@GridItemTypes`)), []);
 });
 
 test("opening and saving the level in the editor keeps every object", () => {
@@ -147,40 +155,73 @@ test("ten flags are ten periods in the order of history, each with its own flag 
     waves.forEach((w, i) => assert.deepEqual(types(w).filter(z => /_flag$/.test(z)), i === 4 ? [`${world}_flag`] : [], `wave ${p * 5 + i + 1}`));
     assert.ok(waves.every(w => types(w).includes(world)), world);
   });
-  const own = p => [...new Set(WAVES.slice(p * 5, p * 5 + 5).flat().map(o => o.objdata.NotificationEvents ? "jam" : o.objdata.SpiderCount === 0 || /_(Check|Clock)$/.test(o.aliases[0]) ? "" : o.objdata.Type || o.objclass))]
-    .filter(k => k && k !== "SpawnZombiesJitteredWaveActionProps");
-  const mechanics = worlds.map((_, p) => own(p).join("+"));
-  assert.deepEqual(mechanics, ["DinoWaveActionProps", "FrostWindWaveActionProps", "sandstorm", "SpawnGravestonesWaveActionProps+SpawnZombiesFromGridItemSpawnerProps",
-    "ParachuteRainZombieSpawnerProps", "RaidingPartyZombieSpawnerProps", "", "jam", "SpawnModernPortalsWaveActionProps", "SpiderRainZombieSpawnerProps"]);
+  const helpers = /_(Check|Clock|Belt|Sides|Text|\d+)$/;
+  const own = p => [...new Set(WAVES.slice(p * 5, p * 5 + 5).flat().filter(o => !helpers.test(o.aliases[0])).map(o => o.objdata.Type || o.objclass))];
+  assert.deepEqual(worlds.map((_, p) => own(p).join("+")), ["DinoWaveActionProps", "FrostWindWaveActionProps", "sandstorm",
+    "SpawnGravestonesWaveActionProps+SpawnZombiesFromGridItemSpawnerProps", "ParachuteRainZombieSpawnerProps", "RaidingPartyZombieSpawnerProps",
+    "SpawnZombiesJitteredWaveActionProps", "", "SpawnModernPortalsWaveActionProps", "SpiderRainZombieSpawnerProps"]);     // Neon has its jams
   assert.ok(types(WAVES[33]).filter(z => /west_bull|chicken_farmer/.test(z)).length >= 4, "the Wild West stampede");
   const texts = [...LEVEL_TEXT.matchAll(/"WaveStartMessage": "(.*)"/g)].map(m => m[1]);
-  assert.ok(texts.length > 30 && texts.every(t => /^[A-Z0-9 :,!-]+$/.test(t)), "English capitals only");
+  assert.ok(texts.length > 30 && texts.every(t => /^[A-Z0-9 :,!-]{1,34}$/.test(t)), "short English capitals: a second line would cover the lawn");
 });
 
-test("zombies carry sun and drop it when they die", () => {
-  const b = start();
+test("the song changes with every period, the only way a level can do it: by the jams of an Eighties stage", () => {
+  const jams = WAVES.map(w => w.flatMap(o => o.objdata.NotificationEvents || []));
+  jams.forEach((j, w) => assert.equal(j.length, w >= 35 && w < 40 || w % 5 === 0 && w ? 1 : 0, `wave ${w + 1}`));
+  const first = jams.filter((_, w) => w % 5 === 0).map(j => j[0]);
+  first.slice(1).forEach((j, i) => assert.notEqual(j, first[i]));
+  assert.equal(new Set(jams.slice(35, 40).flat()).size, 5, "Neon Mixtape Tour plays another one each wave");
+  assert.deepEqual([sheet("Stage").objclass, sheet("Stage").objdata.MusicSuffix, LEVEL.objects[0].objdata.StageModule],
+    ["EightiesStageProperties", "Eighties", "RTID(Stage@CurrentLevel)"]);
+  assert.ok(!/MusicWorld_Track/.test(LEVEL_TEXT), "the mod's sound banks have no such events");
+});
+
+test("sun comes from beaten zombies only", () => {
+  const def = LEVEL.objects[0].objdata;
+  assert.deepEqual([def.StartingSun, def.AddBonusStartingSun, def.Modules.filter(m => /Sun|SeedBank/.test(m))], [0, false, []]);
+  assert.ok(!POOL.some(c => /sun|shroom|lily|gold/.test(c.PlantType)), "no plant that makes sun");
+  const b = start(0); run(b, 20, false);
+  assert.equal(b.sun + b.suns.reduce((n, s) => n + s.val, 0), 0);
   toWave(b, 2);
   const z = b.zombies.find(q => q.hp > 0), before = b.suns.length;
   b._damageZombie(z, 99999); run(b, 0.1);
-  assert.deepEqual(b.suns.slice(before).map(s => s.val), [25]);
+  assert.deepEqual(b.suns.slice(before).map(s => s.val), [50]);
 });
 
-test("cards have a fixed tier that rises with the periods, whatever the almanac says", () => {
-  const list = sheet("SeedBank").objdata.PresetPlantList;
-  assert.deepEqual(list.map(p => p.Level), [0, 0, 0, 0, 0, 1, 1, 2, 2]);     // 0 is tier 1; -1 or none would be the player's own tier
-  assert.ok(!list.some(p => p.PlantType === "peapod"));
-  const b = start(); b.chooserTier = 3; b.chooserPlantTiers = Object.fromEntries(list.map(p => [p.PlantType, 3]));
+test("each period brings its own cards, better than the last ones and at a tier the almanac cannot change", () => {
+  const wm = p => WAVES[p * 5].flatMap(o => o.objclass === "ModifyConveyorWaveActionProps" ? o.objdata.Remove.map(r => r.Type.slice(5, r.Type.indexOf("@"))) : []);
+  assert.ok(LEVEL.objects.every(o => o.objclass !== "ModifyConveyorWaveActionProps" || o.objdata.Add.length === 0), "a card a wave adds has the player's own tier");
+  assert.ok(!POOL.some(c => c.PlantType === "peapod"));
+  const script = sheet("RL_Script").objdata.EntitiesToSpawn.filter(a => a.ActionType === "spawn_plant").map(a => a.ActionArgs);
+  let now = POOL.filter(c => !c.MinCount), tier = 0;
+  const kinds = { shooter: /pea|peater|laser|citron/, wall: /nut$|endurian/ };
+  for (let p = 0; p < 10; p++) {
+    if (p) {
+      const col = 30 + 2 * p + 1, fresh = script.filter(a => a.endsWith(`OnXLocation:${col}`)).map(a => a.match(/Type:(\w+)/)[1]);
+      const next = now.filter(c => !wm(p).includes(c.PlantType)).concat(POOL.filter(c => fresh.includes(c.PlantType)));
+      assert.ok(fresh.length && next.length !== 0 && next.some(c => !now.includes(c)), `new cards in period ${p + 1}`);
+      now = next;
+    }
+    const mean = now.reduce((n, c) => n + c.Level, 0) / now.length;
+    assert.ok(mean >= tier, `tier of period ${p + 1}`); tier = mean;
+    for (const [kind, re] of Object.entries(kinds)) assert.ok(now.some(c => re.test(c.PlantType)), `${kind} in period ${p + 1}`);
+    assert.ok(now.length >= 3 && now.length <= 6, `${now.length} cards in period ${p + 1}`);
+  }
+  assert.deepEqual([POOL[0].Level, tier], [0, 2]);       // Level 0 is tier 1; -1 or none would be the player's own tier
+  const b = start(); b.chooserTier = 3; b.chooserPlantTiers = Object.fromEntries(POOL.map(c => [c.PlantType, 3]));
   b.resetWithState(structuredClone(STATE));
-  assert.deepEqual(b.seedPackets.map(p => p.tier), [1, 1, 1, 1, 1, 2, 2, 3, 3]);
+  assert.deepEqual(b.conveyorPool.map(c => c.tier), POOL.map(c => c.Level + 1));
 });
 
-test("no script touches a plant", () => {
+test("no script touches a plant on the lawn", () => {
   // A script's transform spawns the new plant at the player's own tier (libSnowie 0xaee4c passes level -1), and a script that
   // destroys one plant of a cell with more plants crashes the game: the loop at libSnowie 0xb1760 keeps the old end of the list.
   const shots = LEVEL.objects.filter(o => o.objclass === "SnowieProjectileProps");
   assert.deepEqual(shots.map(o => o.objdata.CollisionFlags), [["ground"]]);
   const acts = shots.flatMap(o => o.objdata.EntitiesToSpawn);
-  assert.deepEqual(acts.filter(a => a.ActionOwner !== "Projectile" || /^(transform|destroy|spawn_plant)$/.test(a.ActionType)), []);
+  assert.deepEqual(acts.filter(a => a.ActionOwner !== "Projectile" || /^(transform|destroy)$/.test(a.ActionType)), []);
+  const grown = acts.filter(a => a.ActionType === "spawn_plant").map(a => a.ActionArgs);
+  assert.ok(grown.length === POOL.filter(c => c.MinCount).length && grown.every(a => /IgnoreGridLayers, mX:[4-6]\d, mY:6,/.test(a)), "only far off the lawn");
 });
 
 test("a flag that finds the bar short of full ends the game", () => {
@@ -199,23 +240,25 @@ for (const cpp of [false, true]) {
   const mode = cpp ? "?engine=cpp" : "default engine";
   test(`${mode}: a full bar leaves, and the next period brings it back empty with new mowers, music, lawn and cards`, () => {
     const b = start(9000, cpp);
-    assert.deepEqual([bars(b).length, states(b), mowers(b), cards(b)], [1, ["rl_left2"], five(1), ["sunflower", "peashooter", "wallnut"]]);
+    const first = ["peashooter 1", "wallnut 1", "cabbagepult 1", "potatomine 1"];
+    assert.deepEqual([bars(b).length, states(b), mowers(b), cards(b)], [1, ["rl_left2"], five(1), first]);
     pay(b, 1);
     assert.deepEqual([bars(b).map(i => i.hp), states(b)], [[10000], ["rl_left1"]]);
     pay(b, 1);
     assert.deepEqual([bars(b).length, states(b)], [0, ["rl_full"]]);
     toWave(b, 5);
     assert.ok(!b.zombies.some(z => /death_cannon/.test(z.typeName || z.id)));
-    assert.deepEqual([bars(b).length, mowers(b), lawn(b), cards(b).length], [0, five(1), [], 3], "nothing changes before the flag wave is over");
-    put(b, "wallnut", 3, 2, 1500); music(b);
+    assert.deepEqual([bars(b).length, mowers(b), lawn(b), cards(b), b.activeJam || ""], [0, five(1), [], first, ""], "nothing changes before the flag wave is over");
+    put(b, "wallnut", 3, 2, 1500);
     toWave(b, 6);
-    assert.deepEqual([bars(b).map(i => i.hp), states(b), mowers(b), lawn(b)], [[20000], ["rl_left2"], five(2), ["ICEAGE_TEXTURE"]]);
-    assert.deepEqual(music(b).sort(), ["Play_MusicWorld_Track_08_IceAge_Once", "Stop_Music_World"]);
-    assert.deepEqual(cards(b), ["sunflower", "peashooter", "wallnut", "pepperpult", "potatomine"]);
-    assert.deepEqual(b.plants.filter(p => p.id === "wallnut").map(p => p.hp), [1500]);
-    pay(b, 2); toWave(b, 11);
-    assert.deepEqual([bars(b).map(i => i.hp), states(b), mowers(b), lawn(b)], [[50000], ["rl_left5"], five(3), ["EGYPT_TEXTURE"]]);
-    assert.deepEqual(music(b).sort(), ["Play_MusicWorld_Track_02_Egypt_Once", "Stop_MusicWorld_Track_08_IceAge_Once"]);
+    assert.deepEqual([bars(b).map(i => i.hp), states(b), mowers(b), lawn(b)], [[40000], ["rl_left4"], five(2), world("ICEAGE")]);
+    assert.deepEqual(cards(b), ["wallnut 1", "potatomine 1", "repeater 1", "pepperpult 1"]);
+    assert.equal(b.activeJam, "jam_ballad");
+    assert.deepEqual(b.plants.filter(p => p.id === "wallnut").map(p => p.hp), [1500], "what stands on the lawn stays");
+    assert.ok(b.plants.every(p => p.col < 9 || /sunobjective/.test(p.id)));
+    pay(b, 4); toWave(b, 11);
+    assert.deepEqual([bars(b).map(i => i.hp), states(b), mowers(b), lawn(b)], [[40000], ["rl_left4"], five(3), world("EGYPT")]);
+    assert.deepEqual([cards(b), b.activeJam], [["wallnut 1", "repeater 1", "kernelpult 1", "snapdragon 1"], "jam_rap"]);
   });
 }
 
@@ -224,8 +267,8 @@ test("taps on a full bar count for the next one", () => {
   pay(b, 3);
   assert.deepEqual(states(b), ["rl_ahead1"]);
   toWave(b, 6);
-  assert.deepEqual([states(b), bars(b).map(i => i.hp)], [["rl_left1"], [9500]]);
-  pay(b, 1);
+  assert.deepEqual([states(b), bars(b).map(i => i.hp)], [["rl_left3"], [29500]]);
+  pay(b, 3);
   assert.deepEqual([states(b), bars(b).length], [["rl_full"], 0]);
 });
 

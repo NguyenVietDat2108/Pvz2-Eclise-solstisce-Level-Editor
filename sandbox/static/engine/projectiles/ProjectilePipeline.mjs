@@ -80,7 +80,7 @@ import { throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, applySnowieAnimPrefix, snowieClipName } from "../core/SnowieActionEventSubsystem.mjs";
 import { spawnNativeProjectileFromSheet,fireNativeIndexedPlantAction } from "./NativeProjectileSpawn.mjs";
 import { copyNativePlantConditions, applySnowieProjectilePlantConditions } from "../plants/PlantConditionTracker.mjs";
-import { addOffLawnGridItem, offLawnGridRect, damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
+import { addOffLawnGridItem, growOffLawnPlant, offLawnGridRect, damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
 // Projectile::vfunc_42 @ 0xc9ff2c calls sub_86fae0 with sqrt(SplashRadius)*64,
@@ -700,7 +700,7 @@ export function execSnowieActorAction(sim, owner, kind, command, rawArgs, preche
       const prior=new Set(sim.plants);
       if(sim.spawnPlant(type,spot.col,spot.row,1,false,false,!snowieFlag(args,"IgnoreGridLayers"),true))
         applySnowieSpawnTeam(sim.plants.find(p=>!prior.has(p)),team,"plant");
-    }
+    } else if(snowieFlag(args,"IgnoreGridLayers"))growOffLawnPlant(sim,type,spot.col,spot.row);
   } else if((command==="spawn_grid"||command==="spawn_griditem")&&type) {
     const g=spawnActionGridItem(sim,type,spot.col,spot.row,snowieFlag(args,"IgnoreGridLayers"),snowieFlag(args,"DisplacePlant"));
     if(g)applySnowieSpawnTeam(g,team,"griditem");

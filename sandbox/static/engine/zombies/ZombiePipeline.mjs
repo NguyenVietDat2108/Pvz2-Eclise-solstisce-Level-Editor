@@ -5598,6 +5598,17 @@ export function stepZombies(sim, dt, ch, caches) {
         continue;
       }
 
+      // ZombiePiano::vfunc_127 (0xaed8a0): a plant of PlantsWhichBreakPianoOnCollision (ZOMBIEPROPERTIES ZombiePianoDefault:
+      // spikeweed, spikerock, cactus, iceweed) kills the piano (0xc3e730) and takes one smash (0x12796dc); others are bitten
+      if (isPianoEntity && zProps.PlantsWhichBreakPianoOnCollision
+        && evalRestrictionSet(sim, zProps.PlantsWhichBreakPianoOnCollision, [targetPlant.id])) {
+        z.updateStateEat?.(sim, targetPlant, zProps);
+        squishPlant(sim, targetPlant, z, 1500);
+        z.eating = false;
+        z.hp = 0;
+        continue;
+      }
+
       // Chill condition speed factor (0.6x slows eating by 40%); the plant flash is in _damagePlantFromEat
       const biteCondFactor = sim._getZombieConditionSpeedFactor(z);
       let eatMult = (z.shrunk ? 0.5 : 1.0) * biteCondFactor;

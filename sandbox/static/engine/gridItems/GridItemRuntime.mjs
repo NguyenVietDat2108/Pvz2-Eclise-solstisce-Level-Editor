@@ -993,8 +993,22 @@ export function installGridItemRuntime() {
 
     _syncCartMountedPlants(ct) {
       if (!ct) return;
-      const snapRow = clamp(Math.round(ct.rowPos ?? ct.row), 0, ROWS - 1);
+      const snapRow = clamp(Math.round(ct.rowPos ?? ct.row), 0, ROWS - 1), fromRow = ct.row;
       ct.row = snapRow;
+      // sub_d3d620: every grid item of the cart's cell (sub_86f2ec, mask 4) goes along (sub_806c9c), so the ice block of a
+      // frozen plant does too; only the types in GRIDITEMPROPS.json RailcartGlobalProperties StationaryGridItems stay
+      // behind (sub_d3e168 -> sub_1363ee8)
+      if (fromRow !== snapRow && this.mode !== "setup" && Array.isArray(this.gridItems)) {
+        const idx = this._h2_ensureGridIndex();
+        const stay = idx && idx.railGlobalProps && idx.railGlobalProps.StationaryGridItems;
+        for (const g of this.gridItems) {
+          if (!g || g.isDead || g.col !== ct.col || g.row !== fromRow) continue;
+          const meta = idx && idx.byId.get(String(g.id || "").toLowerCase());
+          const type = String((meta && meta.obb && meta.obb.type && meta.obb.type.objdata && meta.obb.type.objdata.TypeName) || g.id || "").toLowerCase();
+          if (stay && this._h2_evalListSpec(stay, [type, String(g.id || "").toLowerCase()], [])) continue;
+          g.row = snapRow;
+        }
+      }
       for (const p of this.plants) {
         if (p.cartRef !== ct) continue;
         if(p.row!==snapRow){

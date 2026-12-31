@@ -2669,7 +2669,8 @@
   // GRIDITEMTYPES.json still names these, but the game has no picture for them: there is no PAM for the PopAnim of their
   // properties (POPANIM_GRAVESTONES_DINO_GRAVESTONE, _ICEAGE_GRAVESTONE, _EIGHTIES_GRAVESTONE) and no level uses them.
   // The lawn drew the Dark Ages grave in their place, so they are not offered (user's decision 2026-12-31).
-  const GRID_ITEMS_WITHOUT_ART = new Set(["gravestone_dino", "gravestone_iceage", "gravestone_eighties", "test_damage_object"]);
+  // gravestone_pirate: the mod painted its sheep sign over the picture (PIRATE_GRAVESTONE atlas), no grave is left (same day).
+  const GRID_ITEMS_WITHOUT_ART = new Set(["gravestone_dino", "gravestone_iceage", "gravestone_eighties", "gravestone_pirate", "test_damage_object"]);
 
   function sortGridItemsBySolsticeCodename(allG) {
     allG = allG.filter((g) => !GRID_ITEMS_WITHOUT_ART.has(String((g && g.id) || "").toLowerCase()));

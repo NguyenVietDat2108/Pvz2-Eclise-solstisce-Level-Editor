@@ -1,3 +1,4 @@
+import { rangedShotSpent } from "./RangedPlantProjectile.mjs";
 import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
 import {nativePlantGroupRegistryOrder} from "../plants/NativePlantGroupRegistry.mjs";
 import {prepareNativeSporeshroomHit,finishNativeSporeshroomHit,clearNativeSporeshroomTargetMarker} from "./NativeSporeshroom.mjs";
@@ -812,6 +813,7 @@ export function stepProjectiles(sim, boardDt, caches) {
     // SnowieProjectile (libSnowie sub_b0754 @ 0xb0754, slot 29): dies once curTime - spawnTime > LifeTime. A shot always
     // gets one collision pass first: the mod's probe shots (Lifetime 0.01, zero velocity) work only by touching what
     // they are fired over (the S-9X Akee counter; user 2026-12-30: that level runs fine in the mod).
+    if (rangedShotSpent(pr)) { sim.projectiles.splice(i, 1); continue; }
     const lifeOver = pr.entitiesToSpawn ? pr.age - dt > pr.maxLifetime : pr.age >= pr.maxLifetime - 1e-6;
     if (!nativeBoomNormal&&!pr._isCenterBoardBalloon&&pr.projClassName!=="DartichokeLeaf"&&pr.projClassName!=="HeathSeekerProjectile"&&pr.maxLifetime && pr.maxLifetime > 0 && lifeOver) {
       if (pr._detonateOnExpire && (pr.splash ?? pr.splashDamage ?? 0) > 0) {

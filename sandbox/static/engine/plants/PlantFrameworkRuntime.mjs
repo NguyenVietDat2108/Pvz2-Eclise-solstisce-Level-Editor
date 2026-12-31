@@ -12759,10 +12759,6 @@ export function installPlantFrameworkRuntime() {
       if (this._h2_hasItem(fwChain, "PlantPuffshroom")) {
         if (Array.isArray(fwChain) && fwChain[0] === "PlantPuffshroom" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
           p.m_framework.onPlantDying(this, p, firstPr);
-        } else {
-          const pAct0 = p.actions && p.actions[0] && p.actions[0].RectTriggerRange;
-          const reachPx = Number((pAct0 && pAct0.mWidth) ?? 226) * BOARD_TO_PX;
-          firstPr.maxLifetime = Math.max(0.40, reachPx / Math.max(180, baseSpd));
         }
       }
       if (this._h2_hasItem(fwChain, "PlantElectricPeashooter") && p.m_framework && typeof p.m_framework.onPlantDying === "function") {

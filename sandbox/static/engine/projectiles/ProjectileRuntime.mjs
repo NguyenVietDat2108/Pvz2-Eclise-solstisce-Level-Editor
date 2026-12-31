@@ -1,3 +1,4 @@
+import { startRangedShot } from "./RangedPlantProjectile.mjs";
 import { nativeSlotInfo } from "../core/NativeSlotDispatch.mjs";
 import {nativeProjectileInitSample} from "./NativeProjectileInit.mjs";
 /* APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs) */
@@ -1280,6 +1281,7 @@ export function installProjectileRuntime() {
         });
       }
       pr.launchElevBu = _ownerLaunchElevBu;
+      if (clsName === "RangedPlantProjectile") startRangedShot(pr, p);
       if (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
         window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
       }

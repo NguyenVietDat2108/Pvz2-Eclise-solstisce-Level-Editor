@@ -206,20 +206,11 @@ export class PlantPuffshroom extends PlantFramework {
 
   // PlantPuffshroom::vfunc_18 @ 0xe0eb20
   onPlantDying(board = null, pArg = null, projArg = null) {
-    // 0xe0eb20: if !PlantFramework::vfunc_39 (not in Plant Food), spawns normal PuffSporeDefault via sub_1276144
-    // bounded to Actions[0].RectTriggerRange.mWidth (226.0 BU).
+    // 0xe0eb20: if !PlantFramework::vfunc_39 (not in Plant Food), spawns normal PuffSporeDefault via sub_1276144.
+    // How far it flies is the shot's own business: RangedPlantProjectile.mjs.
     const p = pArg || cppResolvePuffPlant(this);
-    const b = board || (p && p.m_board) || null;
     if (!p || Number(p.pfTimer || 0) > 0) return 0;
-    if (projArg) {
-      const { bpxX } = cppGetPuffLayout(b);
-      const act0 = p.actions && p.actions[0] && p.actions[0].RectTriggerRange;
-      const reachPx = Number((act0 && act0.mWidth) ?? 226.0) * bpxX;
-      const spdPx = Math.max(180.0, Math.abs(Number(projArg.vx || p.projSpeed || 300.0)));
-      projArg.maxLifetime = Math.max(0.40, reachPx / spdPx);
-      return projArg;
-    }
-    return 1;
+    return projArg || 1;
   }
 
   // PlantPuffshroom::vfunc_24 @ 0xe0eb7c

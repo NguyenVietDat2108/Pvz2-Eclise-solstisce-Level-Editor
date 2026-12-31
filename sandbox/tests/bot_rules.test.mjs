@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { S_REWARDS, UNLOCK, accountFor, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { mayCover, quietPlan, quotaPlan, readIntent, spareRow } from "../bot/bot.mjs";
+import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
+import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
+import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -115,10 +116,10 @@ test("such a zombie is spared only while the goal is open and the house is far",
   assert.equal(mayCover({ short: 0, open: 3, c: 5 }), true);
 });
 
-const decksAgainst = (zombie, n = 40) => {
+const decksAgainst = (zombie, n = 40, extra = {}, grid = []) => {
   const ids = Object.keys(UNLOCK), waves = Array.from({ length: 8 }, () => ({ actions: [{ zombies: Array.from({ length: n / 8 }, () => ({ id: zombie })) }] }));
-  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, catalog: { plants: ids.map((id) => ({ id })) } };
-  return pickDecks(sim, { meta: { name: "12-3: x" }, waves, seedBank: {} }).books;
+  const sim = { _buildChooserPool() { this._chooserRawPool = []; }, _makePacketEntry: (id) => ({ id, cost: 100 }), plantMap: new Map(ids.map((id) => [id, {}])), zombieMap: new Map(), maxSeedSlots: 6, gridItems: grid, catalog: { plants: ids.map((id) => ({ id })) } };
+  return pickDecks(sim, { meta: { name: "12-3: x" }, waves, seedBank: {}, ...extra }).books;
 };
 
 test("against fliers the slots go to guns, not to plants that wait for feet", () => {
@@ -133,4 +134,197 @@ test("who turns up behind the front plants meets a gun at the back in every row"
   const books = decksAgainst("lostcity_lostpilot");
   assert.ok(books.length > 0 && books.every((b) => b.deck.length <= 6 && new Set(b.deck).size === b.deck.length));
   assert.ok(books.some((b) => b.build.some((x) => x.c?.includes?.(3) || JSON.stringify(x).includes("[3]"))), JSON.stringify(books[0].build));
+});
+
+test("the duel table knows which plant stops which zombie", () => {
+  for (const [z, row] of Object.entries(HOLD.rows)) { assert.equal(row.length, HOLD.guns.length, z); assert.ok(row.every((q) => q >= 0 && q <= 8), z); }
+  for (const [z, k] of Object.entries(HOLD.same)) assert.ok(HOLD.rows[k], z);
+  assert.ok(holds("kernelpult", "lostcity_bug") > holds("peashooter", "lostcity_bug"), "butter fells a flying bug");
+  assert.ok(holds("melonpult", "mummy") > holds("bonkchoy", "mummy"));
+  assert.equal(holds("melonpult", "no_such_zombie"), null);
+  assert.equal(holdsLevel("melonpult", [["no_such_zombie", 5]]), null);
+  const bugs = holdsLevel("kernelpult", [["lostcity_bug", 9], ["mummy_armor2", 1]]), buckets = holdsLevel("kernelpult", [["lostcity_bug", 1], ["mummy_armor2", 9]]);
+  assert.ok(bugs > buckets);
+});
+
+test("with hardly a cell open every row starts with the plant that holds these zombies best for its price", () => {
+  const tiles = Array.from({ length: 40 }, (_, i) => ({ id: "zombiepotion_1", col: 1 + (i % 8), row: Math.floor(i / 8) }));
+  const cells = decksAgainst("lostcity_bug", 40, {}, tiles).filter((b) => /cells/.test(b.name));
+  assert.ok(cells.length > 0);
+  for (const b of cells) { assert.equal(b.deck[0], "kernelpult"); assert.ok(b.deck.length <= 6); }
+  assert.ok(!decksAgainst("lostcity_bug").some((b) => /cells/.test(b.name)));
+});
+
+test("where few plants may be lost a thorny blocker stands in front and the flowers behind it", () => {
+  const b = decksAgainst("mummy_armor2", 40, { challenges: { maxPlantsLost: 4 } })[0];
+  assert.match(b.name, /thorns/);
+  const at = (id) => b.build.filter((x) => x.id === id).flatMap((x) => x.cols), front = Math.min(...at("endurian"));
+  assert.ok(b.build.filter((x) => x.id !== "endurian").every((x) => x.cols.every((c) => c < front)));
+});
+
+test("zombies that drop into the lawn are foreseen although the level names no row", () => {
+  assert.deepEqual(dropsOf({ actions: [{ objclass: "RaidingPartyZombieSpawnerProps", fields: { SwashbucklerCount: 5 } }] }), { n: 5, id: "swashbuckler" });
+  assert.deepEqual(dropsOf({ actions: [{ objclass: "ParachuteRainZombieSpawnerProps", fields: { SpiderCount: 3, SpiderZombieName: "lostcity_lostpilot" } }] }), { n: 3, id: "lostcity_lostpilot" });
+  assert.equal(dropsOf({ actions: [{ objclass: "SpawnZombiesJitteredWaveActionProps", zombies: [{ id: "mummy" }] }] }).n, 0);
+  assert.equal(rowToCover({ drops: 2, bare: [0, 3], danger: [0, 0, 0, 5, 0] }), 3);
+  assert.equal(rowToCover({ drops: 0, bare: [0, 3], danger: [0, 0, 0, 5, 0] }), -1);
+  assert.equal(rowToCover({ drops: 4, bare: [], danger: [0, 0, 0, 0, 0] }), -1);
+});
+
+test("a plant whose cell holds a grave goes to the nearest open cell, the others stay where they were", () => {
+  const at = (wanted, shut) => Object.fromEntries(fitCols(wanted, (c) => !shut.includes(c)));
+  assert.deepEqual(at([0, 1, 5, 4], []), { 0: 0, 1: 1, 5: 5, 4: 4 });
+  assert.deepEqual(at([0, 1, 5, 4], [0, 1, 2]), { 0: 3, 1: 6, 5: 5, 4: 4 });
+  assert.deepEqual(at([0, 1, 5], [0, 1, 2, 3, 4, 6, 7, 8]), { 5: 5 });
+});
+
+test("plants the level hands out stand in every deck and the rest of the plan fits beside them", () => {
+  const gifts = ["dusklobber", "stallia"], books = decksAgainst("mummy_armor2", 40, { seedBank: { presetPlants: gifts.map((id) => ({ id })) } });
+  assert.ok(books.length > 0);
+  for (const b of books) { assert.ok(gifts.every((g) => b.deck.includes(g)), b.name); assert.ok(b.deck.length <= 6, b.name); if (!b.auto) assert.ok(b.deck.includes(b.build[0].id), b.name); }
+});
+
+test("an ordinary level opens with two kinds of sun plants and a dozen flowers before the guns", () => {
+  const [b] = decksAgainst("mummy_armor2");
+  assert.match(b.name, /flowers/);
+  assert.deepEqual(b.deck.slice(0, 2), ["primalsunflower", "sunflower"]);
+  assert.ok(b.auto.first >= 12 && b.auto.want > b.auto.first);
+  assert.ok(b.deck.length <= 6 && new Set(b.deck).size === b.deck.length);
+  assert.ok(!decksAgainst("mummy_armor2", 40, { challenges: { maxPlantsLost: 4 } }).some((x) => /flowers/.test(x.name)), "not where few plants may be lost");
+});
+
+test("one big bill is saved for only when the flowers cannot make it in time", () => {
+  const at = (o) => meterDue({ total: 5000, paid: 0, wave: 11, waves: 20, sun: 900, price: 5000, calm: true, later: 9000, ...o });
+  assert.deepEqual(at({}), { pay: false, purse: 0 });
+  assert.ok(at({ later: 1000 }).purse > 1500, "too little is still to come: part of the sun is kept");
+  assert.equal(at({ later: 0, wave: 1 }).purse, 0, "nothing is kept back while the first flowers go down");
+  assert.ok(at({ later: 1000, calm: false }).purse < at({ later: 1000 }).purse);
+  assert.equal(at({ sun: 5000 }).pay, true);
+});
+
+test("where only so many plants may stand the one that does least gives way to a better gun", () => {
+  const lawn = [{ id: "bonkchoy", row: 0, power: 22 }, { id: "bonkchoy", row: 1, power: 22 }, { id: "threepeater", row: 1, power: 35 }, { id: "sunflower", row: 2, power: 0, flower: true }, { id: "squash", row: 3, power: 0, keep: true }], gun = { id: "threepeater", power: 35 };
+  assert.equal(upgradeFor({ plants: lawn, gun, flowersPay: false }).id, "sunflower", "late flowers go first");
+  const early = upgradeFor({ plants: lawn, gun, flowersPay: true });
+  assert.deepEqual([early.id, early.row], ["bonkchoy", 1], "of two alike the one in the better armed row");
+  assert.equal(upgradeFor({ plants: lawn.slice(2, 3), gun, flowersPay: true }), null, "never like for like");
+  assert.equal(upgradeFor({ plants: lawn, gun: null, flowersPay: false }), null);
+});
+
+test("over lost games the zombie that did most harm is named first", () => {
+  const h = headache([{ mummy: 100, explorer: 300 }, { explorer: 400, mummy_armor2: 200 }, null]);
+  assert.deepEqual(h.map((x) => x.kind), ["explorer", "mummy_armor2", "mummy"]);
+  assert.equal(h[0].share, 0.7);
+  assert.deepEqual(headache([]), []);
+});
+
+test("beaten late a stronger gun is the cure, beaten early a cheaper one, and the Almanac's word counts", () => {
+  const book = { name: "b", deck: ["sunflower", "repeater", "wallnut", "potatomine"], wall: "wallnut", rescue: null, build: [{ id: "sunflower", cols: [0] }, { id: "wallnut", cols: [6], wall: 1 }, { id: "repeater", cols: [4] }, { id: "repeater", cols: [3] }] };
+  const legal = ["sunflower", "peashooter", "repeater", "melonpult", "citron", "bonkchoy", "cabbagepult", "wallnut"];
+  assert.equal(mainGun(book), "repeater");
+  const late = cures("mummy_armor2", book, legal), early = cures("mummy_armor2", book, legal, { early: true });
+  assert.ok(late.length > 0 && late.every((g) => holds(g, "mummy_armor2") > holds("repeater", "mummy_armor2")));
+  assert.ok(early.length > 0 && early.every((g) => ["peashooter", "bonkchoy", "cabbagepult"].includes(g)));
+  assert.equal(cures("lostcity_bug", book, legal)[0], "bonkchoy");
+  assert.ok(!late.includes("squash"), "a plant that is not allowed is never a cure");
+});
+
+test("a cure takes the place of the card that was used least and the layout stays playable", () => {
+  const book = { name: "b", deck: ["akee", "sunflower", "repeater", "wallnut", "potatomine"], wall: "wallnut", rescue: null, build: [{ id: "sunflower", cols: [0] }, { id: "wallnut", cols: [6], wall: 1 }, { id: "repeater", cols: [4] }, { id: "repeater", cols: [3] }] };
+  for (const id of ["melonpult", "peashooter", "tallnut", "jalapeno"]) { const t = treat(book, id, { slots: 5, planted: { wallnut: 4, potatomine: 0, repeater: 9 }, keep: ["akee"] });
+    assert.deepEqual([...t.deck].sort(), ["akee", "sunflower", "repeater", "wallnut", id].sort());
+    assert.ok(t.build.every((s) => t.deck.includes(s.id)), id); }
+  assert.equal(book.deck.length, 5);
+  assert.ok(treat(book, "peashooter", { slots: 5 }).build.some((s) => s.id === "repeater" && s.up?.includes("peashooter")));
+  const g = (...w) => w.map((wave) => ({ wave, waves: 10, end: "lose" }));
+  assert.ok(better(g(8, 9), g(5, 6))); assert.ok(!better(g(6, 6), g(6, 6))); assert.ok(!better(g(9), g(1, 1)));
+});
+
+test("the plant to protect with somebody closest to it and nothing in his way is helped first", () => {
+  const rows = [3, 9, 6.5, 99, 5].map((front) => ({ front, zs: front < 90 ? [{}] : [] })), protect = [{ row: 0, col: 5 }, { row: 1, col: 5 }, { row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 3 }];
+  assert.deepEqual(guardOrder(protect, rows, () => false).map((q) => q.row), [2, 4, 1]);
+  assert.deepEqual(guardOrder(protect, rows, (r) => r === 2).map((q) => q.row), [4, 1]);
+  const next = [{ n: [0, 0, 0, 0, 0] }, { n: [0, 0, 0, 2, 0] }];
+  assert.deepEqual(guardOrder(protect, rows, () => false, next).map((q) => q.row), [2, 4, 1, 3], "a row the next waves name comes after those with somebody in it");
+});
+
+test("the sun meter is read from the goal, saved for in step with the waves and never while a row is in danger", () => {
+  const goal = (d) => readIntent({ challenges: { beatDescription: d } }).meter;
+  assert.equal(goal("Spend 4000 sun to fill the meter before the final wave"), 4000);
+  assert.equal(goal("Spend 9000 sun to break the statues before the final wave"), 9000);
+  assert.equal(goal("Don't spend any sun for 90 seconds"), 0);
+  const at = (o) => meterDue({ total: 4000, paid: 0, wave: 8, waves: 18, sun: 2000, price: 1000, calm: true, ...o });
+  assert.deepEqual(at({ wave: 1 }), { pay: false, purse: 0 }, "the flowers come first");
+  assert.deepEqual(at({}), { pay: true, purse: 1000 });
+  assert.deepEqual(at({ sun: 400 }), { pay: false, purse: 1000 }, "saving up");
+  assert.deepEqual(at({ calm: false }), { pay: false, purse: 0 }, "a falling row gets the money");
+  assert.deepEqual(at({ wave: 15, calm: false }), { pay: true, purse: 1000 }, "out of time");
+  assert.deepEqual(at({ paid: 4000, wave: 16 }), { pay: false, purse: 0 });
+  assert.deepEqual(at({ wave: 1, from: 0 }), { pay: true, purse: 1000 }, "a book may start paying sooner");
+});
+
+test("the coach can turn a deck to the other way of playing and back", () => {
+  const book = { name: "a", deck: ["sunflower", "peashooter"], build: [{ id: "sunflower", cols: [0] }] };
+  assert.deepEqual(restyle(book), { ...book, auto: {} });
+  assert.deepEqual(restyle(restyle(book)), book);
+  assert.equal(book.auto, undefined, "the deck it was given stays as it was");
+});
+
+test("what a level hands out is never swapped away for being unlocked later", () => {
+  const src = readFileSync(new URL("../bot/bot.mjs", import.meta.url), "utf8");
+  assert.match(src, /if \(!handed\.has\(id\) && !usable\(/);
+});
+
+test("a Ra is fed the cheapest plant, in front of everything it could take instead", () => {
+  const packets = [{ id: "sunflower", cooldownRem: 0 }, { id: "potatomine", cooldownRem: 0 }, { id: "wallnut", cooldownRem: 0 }];
+  const at = (o) => baitSpot({ left: 5, front: 8.2, plants: [{ id: "sunflower", col: 3 }], packets, free: () => true, floor: 0, ...o });
+  assert.deepEqual(at({}), { id: "potatomine", c: 7 });
+  assert.equal(at({ left: 12 }), null, "too early: it would be wasted on another zombie");
+  assert.equal(at({ plants: [{ id: "sunflower", col: 3 }, { id: "wallnut", col: 5 }] }), null, "a cheap one stands in front already");
+  assert.equal(at({ front: 4.5 }), null, "no room before the flower");
+  assert.deepEqual(at({ packets: [{ id: "potatomine", cooldownRem: 9 }, packets[2]] }), { id: "wallnut", c: 7 });
+});
+
+test("a Gargantuar meets a mine for every 1800 of his health, buried where it still arms", () => {
+  const at = (o) => mineSpot({ hp: 3600, at: 9.5, front: 9.5, mines: 0, free: () => true, floor: 0, ...o });
+  assert.equal(at({}), 7);
+  assert.equal(at({ at: 6.4, front: 6.4 }), 4);
+  assert.equal(at({ mines: 2 }), -1);
+  assert.equal(at({ hp: 1500, mines: 1 }), -1);
+  assert.equal(at({ at: 1.5, front: 1.5 }), -1, "too late to arm");
+});
+
+test("a sun meter is opened with as many flowers as their price allows", () => {
+  assert.equal(meterOpening(25).first, 20, "Sun-shrooms pay back at once");
+  assert.equal(meterOpening(100).first, 12);
+  assert.ok(meterOpening(25).want > meterOpening(100).want);
+});
+
+test("an ordinary game and the first level of a world are won without Plant Food", () => {
+  const plain = readIntent({ waves: [], challenges: {} }), goal = readIntent({ waves: [], challenges: { sunProduced: 3000 } });
+  assert.equal(mayFeed("3-4: Someplace", plain, false), false);
+  assert.equal(mayFeed("3-4: Someplace", goal, false), true);
+  assert.equal(mayFeed("3-4: Someplace", plain, true), true); // a conveyor, a boss or plants handed out
+  assert.equal(mayFeed("20-1: The Start", goal, true), false);
+  assert.equal(mayFeed("20-10: The Middle", goal, false), true);
+});
+
+test("guns fill the back, the sun plants stand in front of them", () => {
+  assert.deepEqual(seatsOf("gun").slice(0, 2), [0, 1]);
+  assert.deepEqual(seatsOf("flower", 4), [2, 3, 4, 1, 0]);
+  assert.deepEqual(seatsOf("flower", 5).slice(0, 4), [2, 3, 4, 5]);
+});
+
+test("the bot moves the clock of the pictures along with the game", () => {
+  const src = readFileSync(new URL("../bot/bot.mjs", import.meta.url), "utf8");
+  assert.match(src, /s\.animTime = \(s\.animTime \|\| 0\) \+ DT;.*s\.step\(DT\)/);
+});
+
+test("the next wave is held back only while the lawn is still growing and nobody is at the door", () => {
+  const at = { share: 0.5, ready: 0.5, ahead: 5, near: 4 };
+  assert.equal(stallWave(at), true);
+  assert.equal(stallWave({ ...at, near: 1 }), false); // at the plants: everything is thrown
+  assert.equal(stallWave({ ...at, share: 0.2 }), false); // the next wave is already called
+  assert.equal(stallWave({ ...at, ready: 0.95 }), false); // the lawn stands
+  assert.equal(stallWave({ ...at, ahead: 1 }), false); // before the last wave there is nothing left to grow for
 });

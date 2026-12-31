@@ -333,8 +333,8 @@ export class ZombieZcorpRacer extends Zombie {
       }
       if (oz.isPetActor && oz.invincible && (oz.artScale ?? 1) === 0) continue;
       if (Boolean(oz.hypnotized) === isHypno) continue;
-      const ozTop = Number(oz.row || 0);
-      const ozBot = oz.isZombossMech ? Math.min(rowsCount - 1, ozTop + Math.max(1, Number(oz.zombossRowSpan || 2)) - 1) : ozTop;
+      const ozBot = Number(oz.row || 0);
+      const ozTop = oz.isZombossMech ? ozBot + 1 - Math.max(1, Number(oz.zombossRowSpan || 2)) : ozBot; // 0x628308
       if (zRow < ozTop || zRow > ozBot) continue;
 
       const ozRect = typeof b._baseGetZombieCollisionRectBoard === "function"

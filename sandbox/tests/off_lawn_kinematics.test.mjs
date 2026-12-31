@@ -26,6 +26,7 @@ globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({})
 
 await import("../static/engine/SolsticeBootstrap.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
+const { GridItem } = await import("../static/engine/gridItems/GridItem.mjs");
 const { ensureUpdateCaches } = await import("../static/engine/core/UpdateCaches.mjs");
 const { addOffLawnGridItem, resetOffLawnObjective, stepOffLawnObjective } = await import("../static/engine/board/OffLawnObjective.mjs");
 const { nativeProjectileGroundContact, nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, applySplashDamage, stepProjectiles, execSnowieProjectileActions } = await import("../static/engine/projectiles/ProjectilePipeline.mjs");
@@ -266,3 +267,11 @@ for (const cpp of [false, true]) {
     assert.equal(board.projectiles.length, 0);
   });
 }
+
+test("a grid type whose sheet lives in the level is hit where the level puts it (DARK2 sun meter)", () => {
+  const item = { id: "custom_spend_2", col: 27, row: 2, props: { HitRectOffsetX: -4273, HitRectOffsetWidth: -30 } };
+  const rect = (props) => GridItem.prototype.getCollisionRect.call({ ...item }, { _h4_getGridMeta: () => ({ props }) });
+  // the hidden trap at column 28 fires from 232 + 28 * 64 - 4352 = -2328 (SunObjectiveTrap ProjectileFireOriginOffset)
+  assert.deepEqual([rect({}).mX, rect({}).mWidth], [-2345, 34]);
+  assert.equal(rect({ HitRectOffsetX: 10 }).mX, 1938, "a stock sheet still counts");
+});

@@ -7,6 +7,7 @@
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
 import {createNativeZombossRetreatWalk} from "../zombieActions/ZombossWalkActionHandler.mjs";
+import { spawnNativeOrbitalFlame } from "../zombieActions/NativeZombossRocket.mjs";
 import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
 const DARK_MAGNET_STUN_EXCLUDED_STATES = new Set([20, 22, 23, 24, 25, 26]);
@@ -111,44 +112,13 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
       // 0xb0644c..0xb06560: spawn permanent (3.4028235e+38f) GridSquareCoveringFlame (0x11d7814 / 0x11d8804)
       // on column (boardCols - 2) with flame type 2 (POPANIM_EFFECTS_SCORCHED_EARTH_EDGE, clip "animation2")
       // and column (boardCols - 1) with flame type 1 (POPANIM_EFFECTS_SCORCHED_EARTH, clip "animation2").
-      const boardCols = Math.max(2, Math.trunc(Number((board && board.COLS) || 9)));
-      const boardRows = Math.max(1, Math.trunc(Number((board && board.ROWS) || 5)));
-      const lawnX = Number((board && board.LAWN_X) ?? 457.0);
-      const lawnY = Number((board && board.LAWN_Y) ?? 107.36);
-      const cellW = Number((board && board.CELL_W) ?? 98.304);
-      const cellH = Number((board && board.CELL_H) ?? 116.736);
-      const edgeCol = boardCols - 2;
-      const backCol = boardCols - 1;
+      const cols = Math.max(2, Math.trunc(Number(board?.COLS ?? 9)));
+      const rows = Math.max(1, Math.trunc(Number(board?.ROWS ?? 5)));
       let scorchedCount = 0;
-
-      for (let row = 0; row < boardRows; row++) {
-        scorchedCount += 1;
-        if (board && Array.isArray(board.splats)) {
-          board.splats.push({
-            pam: "POPANIM_EFFECTS_SCORCHED_EARTH_EDGE",
-            clip: "animation2",
-            x: lawnX + (edgeCol + 0.5) * cellW,
-            y: lawnY + (row + 0.5) * cellH,
-            scale: 1.0,
-            elapsed: 0,
-            dur: 1.5,
-            renderOrder: 300100 + row,
-          });
-        }
-      }
-      for (let row = 0; row < boardRows; row++) {
-        scorchedCount += 1;
-        if (board && Array.isArray(board.splats)) {
-          board.splats.push({
-            pam: "POPANIM_EFFECTS_SCORCHED_EARTH",
-            clip: "animation2",
-            x: lawnX + (backCol + 0.5) * cellW,
-            y: lawnY + (row + 0.5) * cellH,
-            scale: 1.0,
-            elapsed: 0,
-            dur: 1.5,
-            renderOrder: 300100 + row,
-          });
+      for (const [col, pam] of [[cols - 2, "POPANIM_EFFECTS_SCORCHED_EARTH_EDGE"], [cols - 1, "POPANIM_EFFECTS_SCORCHED_EARTH"]]) {
+        for (let row = 0; row < rows; row++) {
+          scorchedCount += 1;
+          if (board) spawnNativeOrbitalFlame(board, col, row, 3.4028235e38, pam);
         }
       }
       this.m_scorchedBackColumns = scorchedCount;
@@ -319,7 +289,7 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
       const zCol = cellW > 0 ? Math.floor((Number(this.x || lawnX) - lawnX) / cellW) : 6;
       const colSpan = Math.max(1, Math.trunc(Number(this.zombossColSpan || 3)));
       const rowSpan = Math.max(1, Math.trunc(Number(this.zombossRowSpan || 2)));
-      const topRow = Math.trunc(Number(this.row || 0));
+      const topRow = Math.trunc(Number(this.row || 0)) + 1 - rowSpan; // 0x628308
       for (let i = 0; i < board.plants.length; i++) {
         const p = board.plants[i];
         if (!p || !(p.hp > 0)) continue;

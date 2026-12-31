@@ -80,6 +80,7 @@ export class ZombieZombossMech_Cowboy extends ZombieZombossMech {
         scale: 1.0,
         elapsed: 0,
         dur: 1.0,
+        layerRow: 0,
         renderOrder: 412001, // sub_a4e658 -> sub_ac46dc render order 412001
       });
     }

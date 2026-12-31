@@ -180,8 +180,8 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
 
   // ZombieZombossMech_LostCity::vfunc_44 @ 0xbb11cc
   getRenderOrder() {
-    // 0xbb11cc..0xbb11e0 (5 instructions): sub_abb938(406990, 4, 0) -> render layer 406994
-    return 406994;
+    // 0xbb11cc..0xbb11e0 (5 instructions): sub_abb938(406990, 4, 0) 
+    return 406990 + 4 * 16000;
   }
 
   // ZombieZombossMech_LostCity::vfunc_50 @ 0xbb11f4
@@ -282,6 +282,7 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
         scale: 1.0,
         elapsed: 0,
         dur: 1.0,
+        layerRow: 0,
         renderOrder: 412001, // sub_a4e658 -> sub_ac46dc render order 412001
       });
     }

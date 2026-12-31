@@ -6,6 +6,7 @@ import {noteNativePlantGroupBirth} from "./NativePlantGroupRegistry.mjs";
 // Bound Solstice Entities: squash, custom_squash
 
 import { installCppCores } from "../core/CppCores.mjs";
+import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { isInDeepWater, splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
@@ -139,15 +140,6 @@ function cppBoardYToRow(board, boardY) {
   const m = cppBoardMetrics(board);
   const raw = Math.round((Number(boardY) - 212.0) / 76.0);
   return Math.max(0, Math.min(m.rows - 1, raw));
-}
-
-function cppEvalEaseCurve(curveType, u) {
-  // sub_7ca638 (0x7ca638): curve 4 = ease-out quadratic blend; curve 1 = ease-in quadratic u^2
-  const t = Math.max(0.0, Math.min(1.0, Number(u) || 0.0));
-  if (curveType === 1) {
-    return t * t;
-  }
-  return 1.0 - (1.0 - t) * (1.0 - t);
 }
 
 function cppIsPfActive(self) {
@@ -601,7 +593,7 @@ function cppUpdateFlightTrajectory(self, board, p) {
     if (uX <= 0.0) {
       nextX = self.m_jumpStartX;
     } else if (uX < 1.0) {
-      const easeX = cppEvalEaseCurve(4, uX);
+      const easeX = evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH, uX);
       nextX = self.m_jumpStartX + easeX * (self.m_jumpTargetX - self.m_jumpStartX);
     }
   }
@@ -618,7 +610,7 @@ function cppUpdateFlightTrajectory(self, board, p) {
       nextY = self.m_jumpStartY;
       groundY = self.m_jumpStartY;
     } else if (uY < 1.0) {
-      const easeY = cppEvalEaseCurve(4, uY);
+      const easeY = evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH, uY);
       nextY = self.m_jumpStartY + easeY * (apexTargetY - self.m_jumpStartY);
       groundY = self.m_jumpStartY + easeY * (self.m_jumpTargetY - self.m_jumpStartY);
     }
@@ -628,7 +620,7 @@ function cppUpdateFlightTrajectory(self, board, p) {
 }
 
 function cppUpdateSlamDive(self, board, p) {
-  // sub_ece8ac (0xece8ac): interpolates vertical plunge from (m_jumpTargetY - apexLift) down to m_jumpTargetY over 0.15s via sub_7ca638(1)
+  // sub_ece8ac (0xece8ac): interpolates vertical plunge from (m_jumpTargetY - apexLift) down to m_jumpTargetY over 0.15s via sub_7ca638(1), which is linear
   const diveDur = 0.15;
   const startTime = self.m_stateEndTime - diveDur;
   const apexLift = self.m_returningHome && !cppIsPfActive(self)
@@ -641,7 +633,7 @@ function cppUpdateSlamDive(self, board, p) {
     if (u <= 0.0) {
       nextY = startY;
     } else if (u < 1.0) {
-      const ease = cppEvalEaseCurve(1, u);
+      const ease = evalEasingCurve(EASING_CURVE.LINEAR, u);
       nextY = startY + ease * (self.m_jumpTargetY - startY);
     }
   }
@@ -1011,12 +1003,12 @@ export class PlantSquash extends PlantFramework {
     const state = Number(this.m_state ?? 4);
     if (state >= 14 && state <= 17) {
       if (state === 14 || state === 15) {
-        const dur = Math.max(0.001, Number(this.m_phaseDuration || 0.25));
+        const dur = 0.25; // 0xecfa90: the last quarter second, also in the 0.5 s jump without Plant Food
         const start = this.m_stateEndTime - dur;
         const u = (this.m_clock - start) / dur;
         if (u <= 0.0) return this.m_jumpStartY;
         if (u >= 1.0) return this.m_jumpTargetY;
-        const ease = cppEvalEaseCurve(4, u);
+        const ease = evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH, u);
         return this.m_jumpStartY + ease * (this.m_jumpTargetY - this.m_jumpStartY);
       }
       return this.m_jumpTargetY;

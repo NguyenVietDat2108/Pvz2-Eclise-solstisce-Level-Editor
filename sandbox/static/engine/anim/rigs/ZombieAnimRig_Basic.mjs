@@ -10,14 +10,14 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
-// Helper: compute fade-out alpha using TimeMgr::m_curTime curve (1.5s fade, sub_7ca638(2)).
+// Helper: compute fade-out alpha using TimeMgr::m_curTime curve (1.5s fade): 1 - u^2, sub_7ca638(2) at 0x1343f20.
 function computeBasicFadeAlpha(rig, nowSec) {
   const start = rig._fadeStartTime ?? nowSec;
   const elapsed = Math.max(0, nowSec - start);
   const duration = 1.5;
   if (elapsed >= duration) return 0;
-  const t = 1 - elapsed / duration;
-  return Math.max(0, Math.min(255, Math.round(t * t * 255.0)));
+  const u = elapsed / duration;
+  return Math.max(0, Math.min(255, Math.round((1 - u * u) * 255.0)));
 }
 
 // Helper: libSnowie inline hook sub_8d494 replacing orig_pvz2_0xb16770.

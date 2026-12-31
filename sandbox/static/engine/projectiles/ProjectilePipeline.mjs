@@ -1,3 +1,4 @@
+import { rangedShotSpent } from "./RangedPlantProjectile.mjs";
 import {nativeGridRegistryOrder} from "../gridItems/NativeGridRegistry.mjs";
 import {nativePlantGroupRegistryOrder} from "../plants/NativePlantGroupRegistry.mjs";
 import {prepareNativeSporeshroomHit,finishNativeSporeshroomHit,clearNativeSporeshroomTargetMarker} from "./NativeSporeshroom.mjs";
@@ -385,8 +386,7 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
     }
     const zRect = sim._getZombieCollisionRectBoard(oz);
     const extent = Math.max(1, Number(oz.getGridExtents?.()?.mY ?? oz.zombossRowSpan ?? 1));
-    // Boss actors in the sandbox store their first row; convert to the native last-row anchor.
-    const rowAnchor = oz.isZombossMech ? oz.row + extent - 1 : oz.row;
+    const rowAnchor = oz.row; // 0x628308: the bottom row, for a boss too
     if (!nativeProjectileSplashMatches(circleX, impactRow, rawR, zRect, rowAnchor, extent)) continue;
     const insideCutoff = !hasCutoff || nativeProjectileSplashMatches(circleX, impactRow, cutoffR, zRect, rowAnchor, extent);
     const sDmg = insideCutoff ? splashDmg : 0;
@@ -813,6 +813,7 @@ export function stepProjectiles(sim, boardDt, caches) {
     // SnowieProjectile (libSnowie sub_b0754 @ 0xb0754, slot 29): dies once curTime - spawnTime > LifeTime. A shot always
     // gets one collision pass first: the mod's probe shots (Lifetime 0.01, zero velocity) work only by touching what
     // they are fired over (the S-9X Akee counter; user 2026-12-30: that level runs fine in the mod).
+    if (rangedShotSpent(pr)) { sim.projectiles.splice(i, 1); continue; }
     const lifeOver = pr.entitiesToSpawn ? pr.age - dt > pr.maxLifetime : pr.age >= pr.maxLifetime - 1e-6;
     if (!nativeBoomNormal&&!pr._isCenterBoardBalloon&&pr.projClassName!=="DartichokeLeaf"&&pr.projClassName!=="HeathSeekerProjectile"&&pr.maxLifetime && pr.maxLifetime > 0 && lifeOver) {
       if (pr._detonateOnExpire && (pr.splash ?? pr.splashDamage ?? 0) > 0) {
@@ -1597,7 +1598,7 @@ export function stepProjectiles(sim, boardDt, caches) {
             const fly=Boolean(z.flying||z.isSpawnedFlying);
             if(fly?!cMask.allowFlyingZ:!cMask.allowGroundZ)continue;
             const height=Math.max(1,Number(z.getGridExtents?.()?.mY??z.zombossRowSpan??1));
-            candidates.push({entity:z,kind:"zombie",rect:sim._getZombieCollisionRectBoard(z),row:z.isZombossMech?z.row+height-1:z.row,height});
+            candidates.push({entity:z,kind:"zombie",rect:sim._getZombieCollisionRectBoard(z),row:z.row,height});
           }
           if(cMask.allowGrid)for(const g of sim.gridItems){
             if(!g?.destructible||g.hp<=0||g.hasDirectHitRect===false||!targetTeamMatches(pr,g))continue;
@@ -2471,16 +2472,15 @@ export function stepProjectiles(sim, boardDt, caches) {
 
         if (allowNativeSweep) {
           const height = Math.max(1, Number(z.getGridExtents?.()?.mY ?? z.zombossRowSpan ?? 1));
-          const rowAnchor = z.isZombossMech ? z.row + height - 1 : z.row;
-          hitThisZombie = nativeSweptRectMatches(nativeSweep, zHitBoard, nativeFirstRow, nativeLastRow, rowAnchor, height);
+          hitThisZombie = nativeSweptRectMatches(nativeSweep, zHitBoard, nativeFirstRow, nativeLastRow, z.row, height);
           if (hitThisZombie) {
           if(nativeBoomNormal&&nativeBoomBalloonRejectsZombie(z))continue;
             hitImpactX = clamp(pr.x, zHitLeftPx, zHitRightPx);
             hitImpactY = pr.lob ? pr.y - (pr.zHeight || 0) : pr.y;
           }
         } else if (pr.isHomingLeaf || isDiag2D) {
-          const zRowTop2D = z.isZombossMech ? Math.round(zVisRow) : zVisRow;
-          const zRowBot2D = z.isZombossMech ? clamp(Math.round(zVisRow) + Math.max(1, z.zombossRowSpan || 2) - 1, Math.round(zVisRow), ROWS - 1) : zVisRow;
+          const zRowBot2D = z.isZombossMech ? Math.round(zVisRow) : zVisRow;
+          const zRowTop2D = z.isZombossMech ? Math.max(0, zRowBot2D + 1 - Math.max(1, z.zombossRowSpan || 2)) : zVisRow;
           const planeCellY = PLANT_CELL_Y;
           const topGroundY = LAWN_Y + (zRowTop2D + planeCellY) * CELL_H;
           const botGroundY = LAWN_Y + (zRowBot2D + planeCellY) * CELL_H;
@@ -2491,8 +2491,8 @@ export function stepProjectiles(sim, boardDt, caches) {
             hitImpactY = pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y;
           }
         } else {
-          const zRowTop = Math.round(zVisRow);
-          const zRowBot = z.isZombossMech ? clamp(zRowTop + Math.max(1, z.zombossRowSpan || 2) - 1, zRowTop, ROWS - 1) : zRowTop;
+          const zRowBot = Math.round(zVisRow);
+          const zRowTop = z.isZombossMech ? Math.max(0, zRowBot + 1 - Math.max(1, z.zombossRowSpan || 2)) : zRowBot; // 0x628308
           if (prRow >= zRowTop && prRow <= zRowBot) {
             if (pr.lob && pr._true3DLob) {
               const prScreenBoardY = pr.boardY - Math.max(0.0, pr.boardZ);

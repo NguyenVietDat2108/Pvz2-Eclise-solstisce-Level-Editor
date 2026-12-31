@@ -2266,6 +2266,8 @@ export function installZombieRuntime() {
       const z = {
         _snowieBornTime:Math.fround(this.time||0),
         id: zSpec.id,
+        // set when the level defines a zombie of the same name: the key of the game's own record (Board._nameStockZombies)
+        recordKey: /@ZombieTypes$/.test(String(zid)) ? String(zid) : null,
         assetId: zSpec.assetId,
         typeName: zSpec.typeName,
         zombieClass: zSpec.zombieClass,
@@ -2674,8 +2676,9 @@ export function installZombieRuntime() {
         if (customX === null || fromStreet) {
           z.x = z.zombossHomeX;
         }
-        const maxTopRow = Math.max(0, ROWS - z.zombossRowSpan);
-        z.row = clamp(z.row, 0, maxTopRow);
+        // The battle module puts the boss's feet on the row of ZombossSpawnGridPosition (mY * 76 + 222) and it covers the
+        // rows above (0x628308). One dropped by hand higher than its own height stands as low as it needs to fit.
+        z.row = clamp(z.row, Math.min(z.zombossRowSpan, ROWS) - 1, ROWS - 1);
         z.visualRow = z.row;
         this._h3_initZombossStage(z, 0);
       } else {
@@ -3475,18 +3478,7 @@ export function installZombieRuntime() {
         return;
       }
       const effDmg = (plant.plantSmashDamage || 0) > 0 ? plant.plantSmashDamage : rawDmg;
-      const snapX = plant.worldX ?? (LAWN_X + (plant.col + 0.5) * CELL_W);
-      const snapY = LAWN_Y + (((plant.cartRef && typeof plant.cartRef.rowPos === "number") ? plant.cartRef.rowPos : plant.row) + PLANT_CELL_Y) * CELL_H - (plant.cartRef ? 10 : 0);
       this._damagePlantFromEat(z, plant, effDmg);
-      if (plant.hp <= 0 && !plant.rushedOnce && !plant._detonatedOnSmash && this.crushedPlants) {
-        this.crushedPlants.push({
-          ...plant,
-          x: snapX,
-          y: snapY,
-          life: 0.95,
-          maxLife: 0.95,
-        });
-      }
     },
 
     // Zombie eat tick (sub_c508f8 @ 0xc508f8): while a bite deals damage, at most once per second (next time = TimeMgr
@@ -3642,7 +3634,7 @@ export function installZombieRuntime() {
         dmg >= 500
       ) {
         const isEscapeRootTarget = pFw === "PlantEscapeRoot" || pFwChain.includes("PlantEscapeRoot");
-        const zCatEat = (z && this.zombieMap) ? this.zombieMap.get(String(z.id || "").toLowerCase()) : null;
+        const zCatEat = (z && this.zombieMap) ? this.zombieMap.get(String(z.recordKey || z.id || "").toLowerCase()) : null;
         const zChainEat = (zCatEat && Array.isArray(zCatEat.classChain))
           ? zCatEat.classChain
           : ((z && Array.isArray(z.classChain)) ? z.classChain : []);
@@ -5397,7 +5389,7 @@ export function installZombieRuntime() {
           }
         }
       }
-      const zCatHyp = this.zombieMap && z.id ? this.zombieMap.get(String(z.id).toLowerCase()) : null;
+      const zCatHyp = this.zombieMap && z.id ? this.zombieMap.get(String(z.recordKey || z.id).toLowerCase()) : null;
       const zOdHyp = (zCatHyp && zCatHyp.obb && zCatHyp.obb.props && zCatHyp.obb.props.objdata) || {};
       const hypOffInit = zOdHyp.HypnoshroomEffectOffset || null;
       const hBodyMul = z.isGarg ? 1.45 : z.isImp ? 0.65 : 1.0;

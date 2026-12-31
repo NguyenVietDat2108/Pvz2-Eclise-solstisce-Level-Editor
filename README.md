@@ -1,6 +1,6 @@
-# PvZ2 ECLISE: Solstice 1.0.2 — Level Editor & 60FPS Sandbox
+# PvZ2 ECLISE: Solstice 1.0.2 — Level Editor & Sandbox
 
-A browser-based level editor and 60FPS simulation sandbox for *Plants vs. Zombies 2 ECLISE: Solstice*, built on the
+A browser-based level editor and simulation sandbox for *Plants vs. Zombies 2 ECLISE: Solstice*, built on the
 class structure of the game's native code.
 
 ---

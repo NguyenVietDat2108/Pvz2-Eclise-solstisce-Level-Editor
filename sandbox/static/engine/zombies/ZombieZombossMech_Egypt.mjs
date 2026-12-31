@@ -116,6 +116,7 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
         scale: 1.0,
         elapsed: 0,
         dur: 1.0,
+        layerRow: 0,
         renderOrder: 412001,
       });
     }

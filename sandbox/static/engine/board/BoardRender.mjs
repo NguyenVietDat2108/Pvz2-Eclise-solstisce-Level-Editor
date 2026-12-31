@@ -42,6 +42,12 @@ import {
 } from "../gridItems/ProtectorShieldRender.mjs";
 
 let _installBoardRender_done = false;
+// Three Zombosses ignore their own row and take a fixed layer (vfunc_44: Dino 0xb13c5c sub_abb938(407000, 5, 0), IceAge
+// 0xb90548 (407000, 4, 0), LostCity 0xbb11cc (406990, 4, 0)): that layer as a row, null for everyone else.
+function bossLayerRow(z) {
+  return z && z.isZombossMech && typeof z.getRenderOrder === "function" ? (z.getRenderOrder() - 407000) / 16000 : null;
+}
+
 export function installBoardRender() {
   if (_installBoardRender_done) return;
   _installBoardRender_done = true;
@@ -889,7 +895,7 @@ export function installBoardRender() {
         return false;
       }
 
-      if (this.railMask && this.railMask[col] && this.railMask[col][row] && !(pcat && pcat.isInstant)) {
+      if (this.railMask && this.railMask[col] && this.railMask[col][row]) {
         if (typeof this._getCartAt === "function" && !this._getCartAt(col, row)) {
           return false;
         }
@@ -1986,7 +1992,7 @@ export function installBoardRender() {
       const u = clamp((Number(z.x) - this._tideSeaEdgeX) / (40.0 * CELL_W / 64.0), 0, 1);
       if (u <= 0) return null;
       const depthFrac = u * u * (3.0 - 2.0 * u);
-      const zc = this.zombieMap ? this.zombieMap.get(String(z.id || "").toLowerCase()) : null;
+      const zc = this.zombieMap ? this.zombieMap.get(String(z.recordKey || z.id || "").toLowerCase()) : null;
       const od = (z.obb && z.obb.props && z.obb.props.objdata) || (zc && zc.obb && zc.obb.props && zc.obb.props.objdata) || {};
       if (od.IgnoreWaterLine === true) return null;
       const pctRaw = Number(od.MaxTideLoweredPercent);
@@ -2451,11 +2457,9 @@ export function installBoardRender() {
       // When a PlantCursor moves onto any mold colony with intent to plant, ALL mold colonies flatten synchronously ("zombies", loop=0, holding frame 112),
       // restoring "idle" when moved off/deselected, and playing "win" on victory!
       if (this.mold) {
-        const stgLowMold = String(this.stageId || "").toLowerCase();
-        const wantAltMold = /(dark|night|egypt|west|cowboy|dino)/.test(stgLowMold);
-        const moldAltPam = wantAltMold ? this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD_ALT") : null;
-        const moldBasePam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD");
-        const moldPam = (moldAltPam && this._isPamAtlasReady(moldAltPam)) ? moldAltPam : moldBasePam;
+        // sub_131ec38 (0x131ec38): a cell of type 5 (rail) gets the ALT picture on the minecart that stands there (sub_131ef00),
+        // every other cell the normal one, in every world
+        const moldPam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD");
         const moldImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png");
         const moldFilter = rigApi && moldPam ? rigApi.buildEffectRigLayerFilter(null, moldPam) : null;
 
@@ -2482,12 +2486,15 @@ export function installBoardRender() {
         const moldScaleMul = (CELL_H / 152.0) / PAM_SCALE;
         const moldAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
         const moldOpts = moldOneShot ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true, _noRigBlend: true };
+        this._moldDraw = { clip: moldClip, oneShot: moldOneShot, t: moldOneShot ? moldElapsed : nowMoldT, opts: moldOpts };
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            if (this.mold[r] && this.mold[r][c]) {
+            if (this.mold[r] && this.mold[r][c] && !(this.railMask && this.railMask[c] && this.railMask[c][r])) {
+              // sub_131ec6c (0x131ec6c): corner of the 195 unit picture at (232 + 64c - 97.5, 222 + 76r - 130), so its middle is 8.5
+              // board units above the middle of the cell (198 + 76r); all colonies are started together (sub_131d6a8)
               const mx = LAWN_X + (c + 0.5) * CELL_W;
-              const my = LAWN_Y + (r + 0.5) * CELL_H;
-              const tMold = moldOneShot ? moldElapsed : (nowMoldT + (r * 0.25 + c * 0.15));
+              const my = LAWN_Y + (r + 0.5 - 8.5 / 76.0) * CELL_H;
+              const tMold = moldOneShot ? moldElapsed : nowMoldT;
               if (!this._drawPamRig(ctx, moldPam, moldClip, tMold, mx, my, moldScaleMul, 1.0, moldFilter, moldAnisoX, [195.0, 195.0], 0, null, moldOpts) && moldImg) {
                 const flatSquash = nextMoldState === 1 ? 0.52 : 1.0;
                 const dh = Math.round((CELL_H - 28) * flatSquash);
@@ -2827,10 +2834,6 @@ export function installBoardRender() {
       const chillPlantPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_CHILL_PLANT");
       const iceZombieFrontPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE");
       const iceZombieBackPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE_BEHIND");
-
-      const squishedSource = (Array.isArray(this.squishedPlants) && this.squishedPlants.length > 0)
-        ? this.squishedPlants
-        : (Array.isArray(this.crushedPlants) ? this.crushedPlants : []);
 
       this._holoFrameCounter = ((this._holoFrameCounter || 0) + 1) & 0x3fffffff;
       // libSnowie sub_40c18 (0x40c18) "set_render_layer": negative layers (pharaoh_dot_back -10000+row) draw behind every
@@ -3462,59 +3465,21 @@ export function installBoardRender() {
             const cRowPos = ct.rowPos ?? ct.row;
             if (clamp(Math.round(cRowPos), 0, ROWS - 1) !== row) continue;
             this._h5_drawRailcartSprite(ctx, cartImg, ct.col, cRowPos);
-          }
-        }
-
-        // Squished plants flattened on lawn (scaleX = 1.25, scaleY = 0.25, fading in final 0.20s of 0.95s)
-        if (squishedSource.length > 0) {
-          for (const sp of squishedSource) {
-            if (!sp) continue;
-            const spRow = typeof sp.row === "number"
-              ? sp.row
-              : clamp(Math.floor(((sp.y ?? LAWN_Y) - LAWN_Y) / CELL_H), 0, ROWS - 1);
-            if (spRow !== row) continue;
-            const spDur = (typeof sp.dur === "number" && sp.dur > 0)
-              ? sp.dur
-              : ((typeof sp.maxLife === "number" && sp.maxLife > 0) ? sp.maxLife : 0.95);
-            const remLife = typeof sp.elapsed === "number"
-              ? Math.max(0, spDur - sp.elapsed)
-              : (typeof sp.life === "number" ? sp.life : spDur);
-            const sAlpha = remLife < 0.20 ? clamp(remLife / 0.20, 0, 1) : 1.0;
-            if (sAlpha <= 0.005) continue;
-
-            const sx = sp.x ?? sp.worldX ?? (LAWN_X + ((sp.col ?? 0) + 0.5) * CELL_W);
-            const sy = sp.y ?? sp.worldY ?? (LAWN_Y + (row + PLANT_CELL_Y) * CELL_H);
-            const spPam = this._getPam("plant", sp.id);
-            const spCat = this.plantMap ? this.plantMap.get(String(sp.id || "").toLowerCase()) : null;
-            const spFilter = (rigApi && spPam)
-              ? rigApi.buildPlantLayerFilter(
-                {
-                  id: sp.id,
-                  animRigClass: sp.animRigClass || (spCat && spCat.animRigClass),
-                  hp: 1,
-                  maxHp: 1,
-                  heads: sp.heads || 1,
-                  costumeTag: sp.costumeTag || 0,
-                _erMorphType:sp._erMorphType,
-                },
-                spPam
-              )
-              : null;
-            const drewSquished = this._drawPamRig(ctx, spPam, "idle", 0, sx, sy, 0.25, sAlpha, spFilter, 5.0, null, 0, null, sp);
-            if (!drewSquished) {
-              const spImg = this._getImg(`/api/asset/plant/${sp.id}.png`);
-              if (spImg) {
-                const flatW = 88 * 1.25;
-                const flatH = 76 * 0.25;
-                ctx.save();
-                ctx.globalAlpha = sAlpha;
-                ctx.drawImage(spImg, sx - flatW * 0.5, sy - flatH, flatW, flatH);
-                ctx.restore();
-              }
+            // sub_131ef00 / sub_131e5f4: mold laid on the cell of a cart belongs to the cart and rides with it, one layer above it; its
+            // corner is at the cart's position (-97.5, -115), so its middle is 6.5 below the middle of the cell (222 + 76r - 17.5)
+            if (ct._moldBound === undefined || this.mode === "edit") {
+              const mr = Math.round(cRowPos);
+              ct._moldBound = Boolean(this.mold && this.mold[mr] && this.mold[mr][ct.col]);
+            }
+            if (ct._moldBound && this._moldDraw) {
+              const mAlt = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD_ALT"), md = this._moldDraw;
+              if (mAlt) this._drawPamRig(ctx, mAlt, md.clip, md.t, LAWN_X + (ct.col + 0.5) * CELL_W, LAWN_Y + (cRowPos + 0.5 + 6.5 / 76.0) * CELL_H, (CELL_H / 152.0) / PAM_SCALE, 1.0, rigApi ? rigApi.buildEffectRigLayerFilter(null, mAlt) : null, (CELL_W / 64.0) / (CELL_H / 76.0), [195.0, 195.0], 0, null, md.opts);
             }
           }
         }
 
+        // A crushed plant leaves no picture: Plant::Die (0x1273244) removes it at once (sub_8aeb28); only fire (damage flag bit 9) leaves
+        // POPANIM_EFFECTS_PLANT_BURNT behind (user-confirmed 2026-12-31).
         drawNativeGridWaveEffectsInRow(this,ctx,rigApi,row,false);
         const rowPlants = [];
         const mainColsInRow = new Set();
@@ -4681,16 +4646,19 @@ export function installBoardRender() {
         const rowZombiesSorted = [];
         for (const z of zList) {
           if (!z || z === hudZombie || z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) continue;
-          const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
+          const zVisRow = bossLayerRow(z) ?? (typeof z.visualRow === "number" ? z.visualRow : z.row);
           if (clamp(Math.round(zVisRow), 0, ROWS - 1) !== row) continue;
           if (!isPrePlay && typeof z._pamRenderLayer === "number" && z._pamRenderLayer !== 0) continue; // drawn in the layered passes
           rowZombiesSorted.push(z);
         }
         rowZombiesSorted.sort((a, b) => {
-          const av = typeof a.visualRow === "number" ? a.visualRow : a.row;
-          const bv = typeof b.visualRow === "number" ? b.visualRow : b.row;
+          const av = bossLayerRow(a) ?? (typeof a.visualRow === "number" ? a.visualRow : a.row);
+          const bv = bossLayerRow(b) ?? (typeof b.visualRow === "number" ? b.visualRow : b.row);
           return (av - bv) || ((a.x || 0) - (b.x || 0));
         });
+        // Effects in a row's grid-item layer (sub_abb938(401000, row, off)): under the row's zombies
+        for (const sp of this.splats || []) if (sp && sp.behindRow === row && Number.isFinite(sp.x) && Number.isFinite(sp.y)) this._h5_drawSplatPam(ctx, sp, rigApi);
+        if (this.mode === "battle") for (const z of zList) if (z && typeof z.cppDrawAttachedEffects === "function") z.cppDrawAttachedEffects(ctx, this, row, rigApi);
         for (let rzi = 0; rzi < rowZombiesSorted.length; rzi++) {
           const z = rowZombiesSorted[rzi];
           this._drawZombieEntity(ctx, z, isPrePlay && !z.isPreplaced, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
@@ -4729,6 +4697,8 @@ export function installBoardRender() {
           }
         }
         for (let fdi = 0; fdi < rowFrontDraws.length; fdi++) rowFrontDraws[fdi]();
+        // An effect on a row's own layer (sub_abb938(412000, row, 0)) covers that row's zombies; the rows below cover it
+        for (const sp of this.splats || []) if (sp && sp.layerRow === row && Number.isFinite(sp.x) && Number.isFinite(sp.y)) this._h5_drawSplatPam(ctx, sp, rigApi);
         drawProtectorShields(this, ctx, row, "front");
         drawRevivablePlants(this, ctx, row);
         for (let mdi = 0; mdi < rowMowerDraws.length; mdi++) rowMowerDraws[mdi]();
@@ -5054,7 +5024,7 @@ export function installBoardRender() {
       }
 
       for (const sp of (this.splats || [])) {
-        if (!sp || sp.ground || sp._nativeGridWaveEffect || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
+        if (!sp || sp.ground || sp.layerRow != null || sp.behindRow != null || sp._nativeGridWaveEffect || !Number.isFinite(sp.x) || !Number.isFinite(sp.y)) continue;
         if (sp.bombeSeedArc) {
           const durArc = Math.max(0.06, Number(sp.dur || 0.18));
           const uArc = clamp((sp.elapsed || 0) / durArc, 0, 1);
@@ -5947,9 +5917,10 @@ export function installBoardRender() {
           const idx0 = Math.floor(cyc) % 3;
           const idx1 = (idx0 + 1) % 3;
           const u = cyc - Math.floor(cyc);
-          // sub_7ca638(4): smoothstep u*u*(3 - 2*u), quantized to 12 steps per segment for cache stability
+          // sub_7ca638(4): smoothstep applied twice, quantized to 12 steps per segment for cache stability
           const qU = Math.round(u * 12) / 12;
-          const s = qU * qU * (3.0 - 2.0 * qU);
+          const s1 = qU * qU * (3.0 - 2.0 * qU);
+          const s = s1 * s1 * (3.0 - 2.0 * s1);
           const c0 = palette[idx0];
           const c1 = palette[idx1];
           mr = Math.round(c0[0] + (c1[0] - c0[0]) * s);
@@ -6778,6 +6749,8 @@ export function installBoardRender() {
       const hr = od.HitRect;
       if (hr && ((Number(hr.mWidth) === 0 && Number(hr.mHeight) === 0) || Math.abs(Number(hr.mX) || 0) >= 9999)) return false;
       if (String((z && z.popAnim) || "").toUpperCase().startsWith("POPANIM_EFFECTS_")) return false;
+      // RealObject::vfunc_14 (0x10b0008) asks vfunc_16 first: the Frostbite (0xc0b70c) and Neon (Eighties) Zombots answer false
+      if (z && z.isZombossMech && /_(?:IceAge|Eighties)$/.test(String(z.zombieClass || ""))) return false;
       return true;
     },
 
@@ -7308,7 +7281,7 @@ export function installBoardRender() {
       const bpxRender = CELL_W / 64.0;
       const bpxYRender = CELL_H / 76.0;
       const zBodyMul = z.isGarg ? 1.45 : z.isImp ? 0.65 : 1.0;
-      const zCat = this.zombieMap && z.id ? this.zombieMap.get(String(z.id).toLowerCase()) : null;
+      const zCat = this.zombieMap && z.id ? this.zombieMap.get(String(z.recordKey || z.id).toLowerCase()) : null;
       const zOd = (zCat && zCat.obb && zCat.obb.props && zCat.obb.props.objdata) || {};
       const hypOff = zOd.HypnoshroomEffectOffset || null;
       const suppressHeadFx = Boolean(hypOff && (Math.abs(Number(hypOff.x || 0)) >= 2000 || Math.abs(Number(hypOff.y || 0)) >= 2000));

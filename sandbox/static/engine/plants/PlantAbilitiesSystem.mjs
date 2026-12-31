@@ -684,6 +684,7 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
   const snapY = LAWN_Y + (effRow + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 10 : 0);
 
   sim.squishedPlants = sim.squishedPlants || [];
+  // a record of what was just crushed, for the classes that ask (Endurian, Strawburst); it is not drawn
   const squishedRec = {
     id: p.id,
     col: p.col,

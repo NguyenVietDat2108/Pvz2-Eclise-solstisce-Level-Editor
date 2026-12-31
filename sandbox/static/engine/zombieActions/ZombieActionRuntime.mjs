@@ -952,9 +952,20 @@ export function installZombieActionRuntime() {
         && !colFlagSet.has("tall_plants");
       if (targetsGroundZombiesOnly && vxBoard === 0 && Array.isArray(this.zombies)) {
         const hitRadPx = Math.max(40, CELL_W * 0.85);
+        // A shot that starts far below the ground (ZombieBarrelSpawnerKiller, SpawnOffset.z -190) is meant for the zombie whose
+        // HitRect lies there (barrel_*_spawner, HitRect.mY 190), and for nobody who walks above. DiesOnImpact (+0x69, true
+        // unless the sheet says no) ends it at its first target when it has no splash: the two killers of a barrel, 5000000 each,
+        // together take one of its two spawners (10000000 health), and the other one lets the zombie out.
+        const under = -Number((def.getField("SpawnOffset") || {}).z) || 0;
+        const reaches = (oz) => {
+          if (under <= 150) return true;
+          const hr = (this._h4_getZombieMeta?.(oz)?.props || {}).HitRect || {};
+          return Number(hr.mY) + Number(hr.mHeight) >= under - 1 && Number(hr.mY) <= under + 1;
+        };
+        const single = under > 150 && projDef.getField("DiesOnImpact") !== false && !splashDmg;
         for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
           const oz = this.zombies[zi];
-          if (!oz || oz === z || oz.hp <= 0) continue;
+          if (!oz || oz === z || oz.hp <= 0 || !reaches(oz)) continue;
           if (oz.row === dstRow && Math.abs(oz.x - sx) <= hitRadPx) {
             for (let ci = 0; ci < condSpecs.length; ci++) {
               this._applyZombieCondition(oz, condSpecs[ci].cond, condSpecs[ci].dur);
@@ -965,6 +976,7 @@ export function installZombieActionRuntime() {
               this._damageZombie(oz, baseDmg, true, [], false, { damageFlags: dmgFlags, condSpecs });
               if (oz.hp > 0) oz.invincible = prevInv;
             }
+            if (single) break;
           }
         }
         return true;
@@ -2142,7 +2154,7 @@ export function installZombieActionRuntime() {
       const idx = this._h3_ensureZombieEngineIndex();
       const source = this.catalog?.armorMap?.[type] || idx.localObjectsByAlias.get(type);
       if (!source) return null;
-      const spec = this._h3_resolveZombieSpec(z.id);
+      const spec = this._h3_resolveZombieSpec(z.recordKey || z.id);
       if (!spec) return null;
       const ar = this._h3_buildRuntimeArmors([type],spec).find(a => a.id === type);
       if (!ar) return null;

@@ -179,8 +179,9 @@ export function rayHitsGroundPlane2D(sim, sx, groundSy, vx, vy, collisionFlags =
       if (!isFly && !mask.allowGroundZ) continue;
 
       const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
-      const zRowTop = z.isZombossMech ? Math.round(zVisRow) : zVisRow;
-      const zRowBot = z.isZombossMech ? clamp(Math.round(zVisRow) + Math.max(1, z.zombossRowSpan || 2) - 1, Math.round(zVisRow), ROWS - 1) : zVisRow;
+      // BoardEntity::GetGridRect (0x628308): a boss stands on its bottom row and covers GridExtents.mY rows up from it
+      const zRowBot = z.isZombossMech ? Math.round(zVisRow) : zVisRow;
+      const zRowTop = z.isZombossMech ? Math.max(0, zRowBot + 1 - Math.max(1, z.zombossRowSpan || 2)) : zVisRow;
       // Ground hellbird (HitRect.mY = 135) sits below straight-shooter ray height; submerged ZombieBeachSnorkel honors TargetByIncludelist (0xace620)
       if (!isFly && Math.abs(vy || 0) < 1e-3 && Number(z.hitRect && z.hitRect.mY) >= 120) continue;
       if (!isFly && (z.isSnorkel || (Array.isArray(z.classChain) && z.classChain.includes("ZombieBeachSnorkel")))) {

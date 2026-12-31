@@ -59,13 +59,24 @@ export class ZombieCarnieImpTwins extends ZombieImp {
     const shiftPx = (SPLIT_OFFSET_BOARD_X / 64.0) * cellW;
     const spawnX = Math.max(lawnX + 20.0, Math.min(lawnX + cols * cellW - 10.0, Number(this.x || 0) + shiftPx));
 
-    const imp = board.spawnZombie(spawnId, clampedRow, spawnX, false);
-    if (imp && clampedRow !== curRow) {
+    // The spawned zombie is put on the parent's own point (sub_628058) and only then asked to hop, through its slot 206. That is
+    // the launch in ZombieImp (0xb564c8), but an empty function in ZombieWithActions (0x107be0c). What the mod keeps in its barrels
+    // is a ZombieGeneralCaesar: it stays in the barrel's row, at the barrel's place.
+    const hops = !this.cppSpawnIgnoresHop(board, spawnId);
+    const imp = board.spawnZombie(spawnId, hops ? clampedRow : curRow, spawnX, false);
+    if (hops && imp && clampedRow !== curRow) {
       imp.visualRow = curRow;
       imp._splitSlideToRow = clampedRow;
       imp._splitSlideDur = 0.5;
     }
     return imp;
+  }
+
+  // Whether the class of the spawned zombie comes from ZombieWithActions, whose slot 206 does nothing
+  cppSpawnIgnoresHop(board, spawnId) {
+    const rec = board.zombieMap && board.zombieMap.get(String(spawnId).toLowerCase());
+    const chain = (rec && (rec.classChain || rec.cppChain)) || [];
+    return /^ZombieGeneral/.test(String((rec && rec.zombieClass) || "")) || (Array.isArray(chain) && chain.includes("ZombieWithActions") && !chain.includes("ZombieImp"));
   }
 
   // ZombieCarnieImpTwins::vfunc_172 @ 0xbf2d40

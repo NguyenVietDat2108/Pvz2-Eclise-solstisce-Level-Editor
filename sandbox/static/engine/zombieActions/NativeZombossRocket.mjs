@@ -245,7 +245,7 @@ export function advanceNativeBossRocket(board,r,dt){
   const explosion=effect(board,z,clip,r);
   if(explosion){
    explosion._fixedDuration=false;explosion.dur=.1;
-   explosion.renderOrder=412001;
+   explosion.renderOrder=412001;explosion.layerRow=0;
   }
   (z._nativeOrbitalImpactHistory??=[]).push({col:r.col,row:r.row});
   board._playSfx?.("Play_Zomb_Future_Zomboss_Attack_Projectile_Impact",r.col+.5);
@@ -275,9 +275,12 @@ const cellEffect=(board,pam,clip,col,row,renderOrder,extra)=>{
 export function nativeOrbitalFlameAt(board,col,row){
  return board._nativeOrbitalFlames?.find(g=>g.col===col&&g.row===row)??null;
 }
-export function spawnNativeOrbitalFlame(board,col,row,seconds){
+// 0x11d8804 draws them at sub_abb948(row, 1) = 300001 - (5 - row) * 16000: the ground layer, under every plant and zombie.
+// sub_11d8bb0 names the art of flame type 0 / 1 / 2: SCORCHED_EARTH_TILE / SCORCHED_EARTH / SCORCHED_EARTH_EDGE.
+const scorchOrder=row=>300001-(5-row)*16000;
+export function spawnNativeOrbitalFlame(board,col,row,seconds,pam=SCORCH_PAM){
  if(nativeOrbitalFlameAt(board,col,row))return null;
- const visual=cellEffect(board,SCORCH_PAM,"animation2",col,row,300001+(5-row)*-16000,{_fixedDuration:true,dur:Infinity,loop:true});
+ const visual=cellEffect(board,pam,"animation2",col,row,scorchOrder(row),{ground:true,_fixedDuration:true,dur:Infinity,loop:true});
  const flame={col,row,remaining:Math.fround(seconds),visual,dps:5000};
  (board._nativeOrbitalFlames??=[]).push(flame);
  return flame;
@@ -287,7 +290,7 @@ export function spawnNativeOrbitalFlame(board,col,row,seconds){
 // second) and Dino Zomboss's GridSquareLaser (0x81b4d8, POPANIM_EFFECTS_ZOMBOSS_DINO_LASERSQUARE, slot 54 = no damage).
 export function spawnNativeBossFlame(board,col,row,seconds,kind,owner=null){
  const laser=kind==="laser";
- const impact=cellEffect(board,laser?"POPANIM_EFFECTS_ZOMBOSS_DINO_LASERSQUARE":"POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL","impact",col,row,412000+row);
+ const impact=cellEffect(board,laser?"POPANIM_EFFECTS_ZOMBOSS_DINO_LASERSQUARE":"POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL","impact",col,row,412000+row*16000,{layerRow:row}); // sub_abb938(412000, row, 0)
  const flame={col,row,remaining:Math.fround(seconds),visual:null,scorchIn:.4,dps:laser?0:5000,impact,owner};
  (board._nativeOrbitalFlames??=[]).push(flame);
  return flame;
@@ -310,7 +313,7 @@ export function stepNativeOrbitalFlames(board,dt){
  for(let i=(board._nativeOrbitalFlames?.length??0)-1;i>=0;i--){
   const f=board._nativeOrbitalFlames[i];
   if(f.scorchIn>0&&(f.scorchIn-=dt)<=0)
-   f.visual=cellEffect(board,SCORCH_PAM,"animation",f.col,f.row,300001+(5-f.row)*-16000,{_fixedDuration:true,dur:Infinity,clipSeq:[{clip:"animation",dur:4/30},{clip:"animation2",dur:1e9,loop:true}]});
+   f.visual=cellEffect(board,SCORCH_PAM,"animation",f.col,f.row,scorchOrder(f.row),{ground:true,_fixedDuration:true,dur:Infinity,clipSeq:[{clip:"animation",dur:4/30},{clip:"animation2",dur:1e9,loop:true}]});
   // 11d99a0 -> rodata1c2093c=5000 DPS; 11d8eb4 multiplies
   // by actual board dt and 11d8edc writes flags 0x100a00.
   if(f.dps>0)PlantGroup.atCell(board,f.col,f.row)?.takeDamage({amount:Math.fround(f.dps*Math.fround(dt)),flags:0x100a00});

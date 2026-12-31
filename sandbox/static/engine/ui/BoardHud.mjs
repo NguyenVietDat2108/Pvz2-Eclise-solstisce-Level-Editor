@@ -1071,71 +1071,11 @@ export function installBoardHud() {
           );
         }
 
-        const activeSolsticeBoss = !this.isZombossBattle
-          ? (this.zombies || []).find((zb) => zb && zb.isBoss && !zb.hypnotized && zb.hp > 0)
-          : null;
-        if (this.isZombossBattle || activeSolsticeBoss) {
-          const boss = this.isZombossBattle
-            ? (this.zombies || []).find((zb) => zb && zb.isZombossMech && zb.hp > 0)
-            : activeSolsticeBoss;
-          let totalPhases = Math.max(1, (boss && boss.zombossStageCount) || (this.isZombossBattle ? (this.zombossPhaseCount || 3) : 1));
-          let curIdx = boss ? clamp(boss.zombossStageIdx || 0, 0, totalPhases - 1) : totalPhases;
-          if (boss && !boss.isZombossMech && boss.isSolsticeBossPhase && this.zombieMap) {
-            const mPh = /^((?:boss|general)_[a-z0-9]+_phase)(\d+)(?:_thev)?$/i.exec(String(boss.id || ""));
-            if (mPh) {
-              const prefix = mPh[1].toLowerCase();
-              const curNum = Math.max(1, Number(mPh[2]) || 1);
-              let maxNum = curNum;
-              while (maxNum < 6 && this.zombieMap.has(`${prefix}${maxNum + 1}`)) maxNum++;
-              totalPhases = maxNum;
-              curIdx = clamp(curNum - 1, 0, totalPhases - 1);
-            }
-          }
-          const remPhases = boss ? Math.max(0, totalPhases - curIdx) : 0;
-          const bossCurHp = boss ? (Math.max(0, boss.hp || 0) + Math.max(0, boss.armorHp || 0)) : 0;
-          const bossMaxHp = boss ? Math.max(1, (boss.maxHp || 1) + (boss.maxArmorHp || 0)) : 1;
-          const phaseFrac = boss ? clamp(bossCurHp / bossMaxHp, 0, 1) : 0;
-          const bx = 410;
-          const by = 10;
-          const bw = 356;
-          const bh = 30;
-          ctx.fillStyle = "rgba(17, 24, 39, 0.90)";
-          ctx.fillRect(bx, by, bw, bh);
-          const segW = (bw - 6) / totalPhases;
-          for (let pi = 0; pi < totalPhases; pi++) {
-            const sx = bx + 3 + pi * segW;
-            const stageNumFromRight = totalPhases - 1 - pi;
-            let fillFrac = 0;
-            if (boss) {
-              if (stageNumFromRight > curIdx) fillFrac = 1;
-              else if (stageNumFromRight === curIdx) fillFrac = phaseFrac;
-            }
-            if (fillFrac > 0) {
-              ctx.fillStyle = (boss && (boss.stunTimer || 0) > 0) ? "#38bdf8" : (remPhases <= 1 ? "#ef4444" : "#22c55e");
-              ctx.fillRect(sx + 1, by + 3, Math.max(0, (segW - 2) * fillFrac), bh - 6);
-            }
-            if (pi > 0) {
-              ctx.fillStyle = "rgba(255,255,255,0.55)";
-              ctx.fillRect(Math.round(sx), by + 2, 2, bh - 4);
-            }
-          }
-          ctx.strokeStyle = "#f8fafc";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(bx, by, bw, bh);
-          ctx.lineWidth = 1;
-          const stunTag = (boss && (boss.stunTimer || 0) > 0) ? " [STUNNED]" : "";
-          const rawBossTitle = (boss && !boss.isZombossMech && boss.bossDisplayName)
-            ? String(boss.bossDisplayName).toUpperCase()
-            : "DR. ZOMBOSS";
-          const phaseSuffix = totalPhases > 1 ? `  (${remPhases}/${totalPhases})` : `  (${Math.ceil(bossCurHp)})`;
-          this._drawPvzText(
-            ctx,
-            `${rawBossTitle}${phaseSuffix}${stunTag}`,
-            bx + bw * 0.5,
-            by + 21,
-            "19px 'PvZCafeteria', sans-serif",
-            PVZ_TXT.counter
-          );
+        // ZombossBattleModule 0x114e530 hides UIProgressBar and puts UIBossProgressBar in its place. Only a Zomboss battle
+        // has this meter: nothing in the engine shows one for the other bosses, which come in ordinary waves
+        if (this.isZombossBattle && !isPreBattle) {
+          const slot = this._arrangeTopHud(this._getObjectiveItems());
+          this._drawBossProgressMeter(ctx, slot.meterX, HUD_METER_RECT.y, slot.meterW || HUD_METER_RECT.w, isSetup);
         }
 
         if (showMeter) {
@@ -1241,7 +1181,12 @@ export function installBoardHud() {
           }
         }
 
-        const lvlName = (this.state && this.state.meta && this.state.meta.name) || "";
+        const lvlMeta = (this.state && this.state.meta) || {};
+        let lvlName = lvlMeta.name || "";
+        // "[KEY]" is a LAWNSTRINGS key; a key the mod never defined has no text, so the raw key is left out
+        const nameKey = /^\[(.+)\]$/.exec(lvlName);
+        if (nameKey) lvlName = ((this.catalog && this.catalog.strings) || {})[nameKey[1]] || "";
+        lvlName = lvlName.replace("{LEVEL_NUMBER}", lvlMeta.levelNumber ?? "");
         if (lvlName) {
           const lvlCenterX = showMeter && typeof this._hudLastMeterCenterX === "number"
             ? this._hudLastMeterCenterX
@@ -1412,6 +1357,99 @@ export function installBoardHud() {
         ctx.restore();
       }
       ctx.textAlign = "left";
+    },
+
+    // What BossProgressMeter shows: phase 0 is the rightmost piece and drains first. Returns the phase and each piece's
+    // percent (+0x1a8), which walks down to its target (+0x1c0) at 100 a second, one piece at a time, and jumps up to it
+    // at once (vfunc_35, 0x64b6e0)
+    _updateBossMeter(isSetup) {
+      const boss = (this.zombies || []).find((zb) => zb && zb.isZombossMech && zb.hp > 0) || null;
+      const now = Number(this.animTime || 0);
+      let m = this._bossMeter;
+      const phases = Math.max(1, (boss && boss.zombossStageCount) || this.zombossPhaseCount || 3);
+      if (!m || m.phases !== phases || m.setup !== isSetup || now < m.last) {
+        m = this._bossMeter = {
+          phases, setup: isSetup, last: now, start: now, sound: 0, hp: null, flashAt: Infinity,
+          phase: 0, shown: new Array(phases).fill(100),
+        };
+      }
+      const dt = clamp(now - m.last, 0, 0.1);
+      m.last = now;
+      if (isSetup) return m;
+
+      if (boss) m.phase = clamp(Number(boss.zombossStageIdx) || 0, 0, phases - 1);
+      const hpPct = boss ? clamp((100 * Math.max(0, boss.hp || 0)) / Math.max(1, boss.maxHp || 1), 0, 100) : 0;
+      const target = m.shown.map((_, i) => (i < m.phase ? 0 : i === m.phase ? hpPct : 100));
+
+      // ZombieZombossMech::vfunc_35 (0xb5bc0c) sends 0x649690 with every hit, and the meter flashes (0x64a868)
+      const hp = boss ? boss.hp : 0;
+      if (m.hp !== null && hp < m.hp) m.flashAt = now;
+      m.hp = hp;
+
+      // ZombossBattleIntro (0x149f250, 0x149ece4): empty for 1 s, then filled evenly from the left over 2 s (curve 1).
+      // The game does this before the battle starts; the sandbox has no Zomboss intro, so it runs as the battle opens
+      const t = now - m.start;
+      if (t < 3) {
+        const u = clamp((t - 1) / 2, 0, 1);
+        const whole = u * phases;
+        for (let i = 0; i < phases; i++) m.shown[i] = Math.min(target[i], 100 * clamp(whole - (phases - 1 - i), 0, 1));
+        if (t >= 1 && m.sound === 0) { m.sound = 1; this._playSfx("Play_UI_Game_Boss_Meter_Start"); }
+        return m;
+      }
+      if (m.sound === 1) { m.sound = 2; this._playSfx("Play_UI_Game_Boss_Meter_Stop"); }
+
+      const k = m.shown.findIndex((v, i) => Math.abs(v - target[i]) >= 0.001);
+      if (k >= 0) m.shown[k] = Math.max(m.shown[k] - 100 * dt, target[k]);
+      return m;
+    },
+
+    // BossProgressMeter::vfunc_13 (0x64a8d8). S = 1.28 (0x6d0e74 whole pixels, 0x6d0e88 not)
+    _drawBossProgressMeter(ctx, mx, my, mw, isSetup) {
+      const S = (v) => Math.trunc(v * 1.28);
+      const ui = (n) => this._getImg(`/api/asset/ui/IMAGE_UI_HUD_INGAME_${n}.png`);
+      const base = ui("PROGRESS_METER");
+      const frame = ui("ZOMBOSS_PROGRESS_METER");
+      const fill = ui("PROGRESS_METER_ZOMBOSS_FILL");
+      const notch = ui("PROGRESS_METER_ZOMBOSS_NOTCH");
+      const head = ui("PROGRESS_METER_ZOMBOSS_HEAD");
+      const m = this._updateBossMeter(isSetup);
+      if (![base, frame, fill, notch, head].every((im) => im && im.width > 1)) return;
+
+      const pad = 5.5 * 1.28;
+      const inner = Math.trunc(mw - pad * 2);
+      const seg = Math.trunc(inner / m.phases);
+      const fy = my + Math.trunc((7 - 1.5) * 1.28);
+      const fh = S(3) + fill.height;
+      // the flash is white at alpha 150, gone in 0.25 s on curve 3 (2u - u^2)
+      const u = clamp(((Number(this.animTime) || 0) - m.flashAt) / 0.25, 0, 1);
+      const flash = m.flashAt < Infinity ? (1 - (2 * u - u * u)) * (150 / 255) : 0;
+      for (let i = 0; i < m.phases; i++) {
+        const w = Math.trunc(Math.min((m.shown[i] / 100) * seg, seg));
+        if (w <= 0) continue;
+        const x = mx + Math.trunc(pad + inner - (i + 1) * seg);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, fy, w, fh);
+        ctx.clip();
+        this._draw3SliceHorizontal(ctx, fill, x, fy, seg, fh, Math.trunc(fill.width / 3));
+        if (flash > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${flash})`;
+          ctx.fillRect(x, fy, seg, fh);
+        }
+        ctx.restore();
+      }
+
+      // the frame is as much wider than the wave meter's as its art is, and sticks out to the left to hold the head
+      const fw = Math.trunc((mw / base.width) * frame.width);
+      this._draw3SliceHorizontal(ctx, frame, mx + mw - fw, my, fw, base.height, Math.trunc(frame.width / 3));
+      for (let i = m.phase; i < m.phases; i++) {
+        ctx.drawImage(notch, mx + Math.trunc(mw - pad - (i + 1) * seg + S(-1)), my + S(7));
+      }
+      ctx.drawImage(
+        head,
+        mx + S(-7) + S(-5) - (head.width >> 1),
+        my + (base.height >> 1) - (head.height >> 1)
+      );
     },
 
     // Board::ArrangeChallengeUI (0xab7e08): the counters, in the order of the engine's widget name list (built at

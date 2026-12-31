@@ -30,7 +30,9 @@ function resolveGridPropertySheet(self, board) {
   if (self && self.m_props && typeof self.m_props === "object") return self.m_props;
   if (board && typeof board._h4_getGridMeta === "function") {
     const gm = board._h4_getGridMeta(self);
-    if (gm && gm.props) return gm.props;
+    // A type whose sheet lives in the level (DARK2.json custom_spend_2 -> CustomSpend_2@CurrentLevel) has no fields in the stock table:
+    // the actor carries the level's own sheet, so an empty stock sheet must not hide it.
+    if (gm && gm.props && Object.keys(gm.props).length > 0) return gm.props;
   }
   if (self && self.props && typeof self.props === "object") return self.props;
   if (self && self.rawProps && typeof self.rawProps === "object") return self.rawProps;

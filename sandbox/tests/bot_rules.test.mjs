@@ -361,7 +361,7 @@ test("Star Fruit hits behind it, in its column and on two shallow diagonals, not
 
 test("a troll deck has one gun; Celery Stalker, bombs and walls may help, future S rewards may not", () => {
   for (const id of ["peashooter", "celerystalker", "tallnut", "iceburg", "cherry_bomb", "gumnut", "sunflower"]) assert.equal(trollDeck(id, "peashooter"), true, id);
-  for (const id of ["snowpea", "repeater", "torchwood", "akee", "bonkchoy", "endurian", "coldsnapdragon", "puffshroom", "phatbeet"]) assert.equal(trollDeck(id, "peashooter"), false, id);
+  for (const id of ["snowpea", "repeater", "torchwood", "akee", "bonkchoy", "endurian", "coldsnapdragon", "puffshroom", "phatbeet", "stickybombrice"]) assert.equal(trollDeck(id, "peashooter"), false, id);
   assert.equal(trollMay("cherry_bomb", "S-12: Rodeo Rampage"), true);
   assert.equal(trollMay("shrinkingviolet", "S-12: Rodeo Rampage"), false);
 });

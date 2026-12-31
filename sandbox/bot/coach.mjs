@@ -25,3 +25,19 @@ export const better = (a, b) => { const m = (g) => g.reduce((x, r) => x + r.wave
 // The same seeds can be played two ways: by the layout, or by weighing every row's need as it comes. Neither wins everywhere
 // (1-8 is better by need, 4-3 by the layout), so the other way is tried before other seeds.
 export const restyle = (book) => { const { auto, ...rest } = JSON.parse(JSON.stringify(book)); return auto ? rest : { ...rest, auto: {} }; };
+// Does a deck smell of a loss before it is played? Every kind of zombie needs an answer, two guns with the same job are a wasted slot,
+// and a level has jobs no lane shooter does: felling a giant, reaching those who land behind, holding the first walkers for little sun.
+export function smell(deck, kinds, slots = 7) { const guns = deck.filter((d) => GUNS[d]), has = (...a) => a.some((x) => deck.includes(x)), is = (re) => kinds.some(([k]) => re.test(k)), why = [];
+  const worth = (g, k) => { const q = holds(g, k); return q === null ? 0.3 : Math.min(3, q) / 3 / Math.max(1, GUNS[g][0] / 200) ** 0.35; };
+  // the tougher a kind is for everybody, the more its answer counts
+  const heavy = kinds.map(([k, c]) => { const all = Object.keys(GUNS).map((g) => holds(g, k)).filter((q) => q !== null); return [k, c * (1 + 2 / (0.5 + (all.length ? all.reduce((a, x) => a + x, 0) / all.length : 1)))]; }), sum = heavy.reduce((a, x) => a + x[1], 0) || 1;
+  const cover = (gs) => heavy.reduce((a, [k, w]) => a + w * Math.max(0, ...gs.map((g) => worth(g, k))), 0) / sum; let v = cover(guns);
+  if (guns.length > 1) for (const g of guns) if (GUNS[g][4] > 2.5 && v - cover(guns.filter((x) => x !== g)) < 0.03 && guns.some((x) => x !== g && GUNS[x][4] > 2.5)) { why.push(`${g} has no job of its own`); }
+  v -= 0.1 * why.length;
+  const miss = (n, t) => { v -= n; why.push(t); };
+  if (is(/garg/) && !has("squash", "jalapeno", "cherry_bomb", "hypnoshroom", "tanglekelp", "chilibean")) miss(0.15, "nothing against a giant");
+  if (is(/prospector|excavator|swashbuckler|bullrider|west_bull/) && !has("bonkchoy", "nightshade", "wasabiwhip", "celerystalker", "splitpea", "starfruit", "squash", "stunion")) miss(0.12, "nothing for those who land behind");
+  if (is(/west_bull/) && !has("tallnut")) miss(0.12, "bulls need a Tall-nut");
+  if (!has("potatomine", "iceburg", "squash", "peashooter", "cabbagepult", "puffshroom", "bonkchoy", "wallnut")) miss(0.1, "nothing cheap for the first walkers");
+  if (deck.length < slots) miss(0.08 * (slots - deck.length), "empty slots");
+  return { v, why }; }

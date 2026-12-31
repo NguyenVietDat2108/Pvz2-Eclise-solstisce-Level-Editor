@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
+import { HOLD, S_REWARDS, UNLOCK, trollMay, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
+import { better, cures, headache, mainGun, restyle, smell, treat } from "../bot/coach.mjs";
+import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -334,4 +334,41 @@ test("a Bonk Choy stands behind the wall of its row, never in front of it", () =
   assert.equal(armFits("bonkchoy", 4, [5]), true);
   assert.equal(armFits("bonkchoy", 6, []), true);
   assert.equal(armFits("potatomine", 6, [5]), true);
+});
+
+test("a mine is buried ahead of the sun plants, never in the two columns at the back", () => {
+  assert.equal(mineFits(1, []), false);
+  assert.equal(mineFits(3, [4]), false);
+  assert.equal(mineFits(4, [2, 3]), true);
+});
+
+test("a cart takes its gun to the crowded row, and a plant about to be bitten rides away", () => {
+  const quiet = { hp: 0, next: 0, front: 9.6, dps: 0 }, rows = [quiet, quiet, { ...quiet, dps: 28 }, quiet, { hp: 900, next: 0, front: 7, dps: 0 }];
+  const cart = { col: 2, row: 2, lo: 0, hi: 4, dps: 28, far: 9, plant: true };
+  assert.equal(cartMove([cart], rows).row, 4);
+  assert.equal(cartMove([cart], rows.map((w, r) => (r === 4 ? quiet : w))), null);
+  const flower = { ...cart, dps: 0 }, bite = rows.map((w, r) => (r === 2 ? { hp: 300, next: 0, front: 3, dps: 0 } : r === 4 ? quiet : w));
+  assert.equal(cartMove([flower], bite).bitten, true);
+});
+
+test("Star Fruit hits behind it, in its column and on two shallow diagonals, not straight ahead", () => {
+  const k = { id: "starfruit", col: 4, dps: 14, far: 9 };
+  assert.equal(hitsFrom(k, 2, { row: 2, col: 7 }), false);
+  assert.equal(hitsFrom(k, 2, { row: 2, col: 1 }), true);
+  assert.equal(hitsFrom(k, 2, { row: 0, col: 4.5 }), true);
+  assert.equal(hitsFrom(k, 2, { row: 3, col: 6.9 }), true);
+});
+
+test("a troll deck has one gun; Celery Stalker, bombs and walls may help, future S rewards may not", () => {
+  for (const id of ["peashooter", "celerystalker", "tallnut", "iceburg", "cherry_bomb", "gumnut", "sunflower"]) assert.equal(trollDeck(id, "peashooter"), true, id);
+  for (const id of ["snowpea", "repeater", "torchwood", "akee", "bonkchoy", "endurian", "coldsnapdragon", "puffshroom", "phatbeet"]) assert.equal(trollDeck(id, "peashooter"), false, id);
+  assert.equal(trollMay("cherry_bomb", "S-12: Rodeo Rampage"), true);
+  assert.equal(trollMay("shrinkingviolet", "S-12: Rodeo Rampage"), false);
+});
+
+test("three lane shooters with one job smell worse than a deck with an answer for everybody", () => {
+  const kinds = [["cowboy", 28], ["prospector", 22], ["cowboy_armor1", 28], ["cowboy_armor2", 20], ["cowboy_gargantuar", 4]], d = (x) => x.split(" ");
+  const bad = smell(d("sunflower pepperpult cabbagepult potatomine squash threepeater jalapeno"), kinds), good = smell(d("sunflower pepperpult bonkchoy potatomine squash jalapeno chilibean"), kinds);
+  assert.ok(good.v > bad.v + 0.1); assert.ok(bad.why.length > 0); assert.equal(good.why.length, 0);
+  assert.ok(smell(d("sunflower firepeashooter bonkchoy squash jalapeno potatomine wallnut"), [["west_bull", 10]]).why.some((w) => /Tall-nut/.test(w)));
 });

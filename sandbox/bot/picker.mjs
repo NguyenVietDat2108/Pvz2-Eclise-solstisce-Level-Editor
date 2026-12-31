@@ -11,6 +11,9 @@ export function levelRank(name) { let m = /^\s*(\d+)-(\d+)(?!\d*X)/.exec(name ||
 // The account a player has on reaching a level: FirstRewardParam of the levels before it. 3-7 +25 sun, 5-5 the 7th slot,
 // 6-8 wall-nut first aid, 9-9 mower launch, 10-10 Plant Food (none exists before it), 17-6 +25 sun, 20-7 the 8th slot.
 export const CUPS = { starting_sun_lvl1: 307, "7_slots": 505, wallnut_firstaid: 608, manual_mowers_1: 909, world_trophy_modern: 1010, startingsun2: 1706, seedslot2: 2007 };
+// Troll decks (one weak gun carries the level) may use the reward of an S level, but only of one that stands before this level on the map.
+export const S_OF = { cherry_bomb: 1, torchwood: 2, stallia: 3, shinevine: 4, hypnoshroom: 5, witchhazel: 6, coldsnapdragon: 7, gumnut: 8, akee: 9, phatbeet: 10, stickybombrice: 11, explodeonut: 12, missiletoe: 13, escaperoot: 14, peanut: 15, shrinkingviolet: 16, grapeshot: 17, wintermelon: 18, thymewarp: 19, pokra: 20 };
+export const trollMay = (id, name) => id in S_OF && S_RANK[S_OF[id]] < levelRank(name);
 export const accountFor = (name) => Object.fromEntries(Object.entries(CUPS).map(([k, r]) => [k, r < levelRank(name)]));
 export const unlocked = (id, name) => id in UNLOCK && UNLOCK[id] < levelRank(name) && !S_REWARDS.has(id);
 // measured at tier 1 with every animation loaded: [cost, recharge, damage/s on one, on a crowd, reach in cells]

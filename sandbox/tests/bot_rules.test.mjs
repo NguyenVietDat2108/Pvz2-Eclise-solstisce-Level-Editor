@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, trollMay, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, smell, treat } from "../bot/coach.mjs";
-import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, cartDodge, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
+import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, holdsFire, bankSize, cellWorth, stalkSpot, cartDodge, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -381,4 +381,30 @@ test("a cart waits for the raised club, rides away and comes back to bait the gi
   assert.equal(cartDodge([{ ...k, row: 1 }], [{ row: 3, col: 8, charge: true }], [{ row: 3, col: 0 }]).go.row, 3);
   assert.equal(cartDodge([k], [{ row: 2, col: 4.8 }], plants).go.why, "rides off");
   assert.equal(cartDodge([k], [], plants).go, null);
+});
+
+test("a Chomper bites a piano from two cells away and rides off before it is crushed", () => {
+  const k = { id: "chomper", col: 2, far: 9 }, piano = (col) => [{ row: 1, col, hp: 1600, big: true, roll: true }];
+  assert.ok(cellWorth(k, 1, piano(4)) > 5); assert.ok(cellWorth({ ...k, busy: true }, 1, piano(3.9)) > 5, "it waits for the next bite");
+  assert.ok(cellWorth(k, 1, piano(3.6)) < 0); assert.ok(cellWorth({ ...k, id: "peashooter", dps: 17 }, 1, piano(4)) < 0, "a gun has nothing to win there");
+});
+test("Celery Stalker goes one cell ahead of the plant they stop to eat", () => {
+  assert.equal(stalkSpot([{ col: 0 }, { col: 3 }]), 4); assert.equal(stalkSpot([{ col: 3 }, { col: 4, hides: true }]), 5);
+  assert.equal(stalkSpot([{ col: 3 }, { col: 4, hides: true }, { col: 5, hides: true }]), -1); assert.equal(stalkSpot([]), -1);
+});
+test("where only ten plants may stand, strong guns beat cheap ones", () => {
+  const kinds = [["cowboy", 28], ["prospector", 22], ["cowboy_armor1", 28], ["cowboy_armor2", 20]], d = (x) => x.split(" ");
+  assert.ok(smell(d("sunflower melonpult firepeashooter bonkchoy squash jalapeno potatomine"), kinds, 7, 10).v > smell(d("sunflower cabbagepult peashooter bonkchoy squash jalapeno potatomine"), kinds, 7, 10).v + 0.2);
+});
+
+test("packets may be saved up where waiting does not slow the belt", () => {
+  assert.equal(bankSize([{ MaxPackets: 0, Delay: 6 }]), 7);
+  assert.equal(bankSize([{ MaxPackets: 0, Delay: 2.5 }, { MaxPackets: 3, Delay: 6 }, { MaxPackets: 5, Delay: 9 }]), 2);
+  assert.equal(bankSize([{ MaxPackets: 0, Delay: 6 }], 0), 3, "the last wave is what they were kept for");
+});
+
+test("a bomb that would call the next wave early waits while nobody is close", () => {
+  const o = { left: 500, full: 1000, kill: 300, clock: 15, near: 4, front: 6, giant: false, ahead: 5 };
+  assert.ok(holdsFire(o)); assert.ok(!holdsFire({ ...o, kill: 100 }), "the wave does not end by it");
+  assert.ok(!holdsFire({ ...o, front: 2.5 }), "danger comes first"); assert.ok(!holdsFire({ ...o, giant: true })); assert.ok(!holdsFire({ ...o, clock: 3 })); assert.ok(!holdsFire({ ...o, ahead: 0 }));
 });

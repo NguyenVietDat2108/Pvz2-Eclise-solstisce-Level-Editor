@@ -27,8 +27,8 @@ export const better = (a, b) => { const m = (g) => g.reduce((x, r) => x + r.wave
 export const restyle = (book) => { const { auto, ...rest } = JSON.parse(JSON.stringify(book)); return auto ? rest : { ...rest, auto: {} }; };
 // Does a deck smell of a loss before it is played? Every kind of zombie needs an answer, two guns with the same job are a wasted slot,
 // and a level has jobs no lane shooter does: felling a giant, reaching those who land behind, holding the first walkers for little sun.
-export function smell(deck, kinds, slots = 7) { const guns = deck.filter((d) => GUNS[d]), has = (...a) => a.some((x) => deck.includes(x)), is = (re) => kinds.some(([k]) => re.test(k)), why = [];
-  const worth = (g, k) => { const q = holds(g, k); return q === null ? 0.3 : Math.min(3, q) / 3 / Math.max(1, GUNS[g][0] / 200) ** 0.35; };
+export function smell(deck, kinds, slots = 7, cap = 99) { /* cap: how many plants may stand at once. With ten cells sun is left over, so what counts is the strength of a cell and not its price */ const guns = deck.filter((d) => GUNS[d]), has = (...a) => a.some((x) => deck.includes(x)), is = (re) => kinds.some(([k]) => re.test(k)), why = [];
+  const worth = (g, k) => { const q = holds(g, k); return q === null ? 0.3 : cap < 30 ? Math.min(6, q) / 6 : Math.min(3, q) / 3 / Math.max(1, GUNS[g][0] / 200) ** 0.35; };
   // the tougher a kind is for everybody, the more its answer counts
   const heavy = kinds.map(([k, c]) => { const all = Object.keys(GUNS).map((g) => holds(g, k)).filter((q) => q !== null); return [k, c * (1 + 2 / (0.5 + (all.length ? all.reduce((a, x) => a + x, 0) / all.length : 1)))]; }), sum = heavy.reduce((a, x) => a + x[1], 0) || 1;
   const cover = (gs) => heavy.reduce((a, [k, w]) => a + w * Math.max(0, ...gs.map((g) => worth(g, k))), 0) / sum; let v = cover(guns);

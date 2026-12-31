@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, trollMay, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
-import { better, cures, headache, mainGun, restyle, smell, treat } from "../bot/coach.mjs";
-import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, holdsFire, bankSize, cellWorth, stalkSpot, cartDodge, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
+import { better, cures, headache, mainGun, restyle, smell, treat, twins } from "../bot/coach.mjs";
+import { armFits, gunsCope, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, holdsFire, bankSize, cellWorth, stalkSpot, cartDodge, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -407,4 +407,19 @@ test("a bomb that would call the next wave early waits while nobody is close", (
   const o = { left: 500, full: 1000, kill: 300, clock: 15, near: 4, front: 6, giant: false, ahead: 5 };
   assert.ok(holdsFire(o)); assert.ok(!holdsFire({ ...o, kill: 100 }), "the wave does not end by it");
   assert.ok(!holdsFire({ ...o, front: 2.5 }), "danger comes first"); assert.ok(!holdsFire({ ...o, giant: true })); assert.ok(!holdsFire({ ...o, clock: 3 })); assert.ok(!holdsFire({ ...o, ahead: 0 }));
+});
+
+test("a card is kept back when the guns fell the row in time", () => {
+  assert.ok(gunsCope({ dps: 45, hp: 560, near: 4 }));
+  assert.ok(!gunsCope({ dps: 45, hp: 560, near: 1 }), "too close");
+  assert.ok(gunsCope({ dps: 45, hp: 560, near: 1, chew: 20 }), "a wall buys the time");
+  assert.ok(!gunsCope({ dps: 0, hp: 10, near: 8 })); assert.ok(!gunsCope({ dps: 45, hp: 100, near: 4, air: true }));
+});
+
+test("guns with the same job do not share a deck, a cheap opener and its heir may", () => {
+  assert.equal(twins(["sunflower", "peashooter", "repeater", "cabbagepult"]), 1);
+  assert.equal(twins(["sunflower", "peashooter", "cabbagepult"]), 1);
+  assert.equal(twins(["sunflower", "peashooter", "repeater", "bonkchoy"]), 0);
+  const kinds = [["tutorial", 20], ["tutorial_armor2", 5]];
+  assert.ok(smell(["sunflower", "repeater", "cabbagepult", "peashooter", "potatomine"], kinds, 5).v < smell(["sunflower", "repeater", "squash", "iceburg", "potatomine"], kinds, 5).v);
 });

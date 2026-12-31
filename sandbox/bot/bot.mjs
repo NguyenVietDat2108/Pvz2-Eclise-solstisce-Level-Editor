@@ -41,6 +41,8 @@ export function mayFeed(name, intent, given) {
   const i = intent || {};
   return Boolean(given || i.prey || i.tread || i.combo || i.protect?.length || i.line || i.maxPlants < 99 || i.maxSun < Infinity || i.meter || i.sunGoal || i.maxLost < Infinity || i.quiet || i.own || i.timer || i.score);
 }
+// near: cells between the first zombie and the plants, walked at 0.19 a second; a quarter of the fire is lost on the way (misses, armor, a second row).
+export const gunsCope = ({ dps, hp, near, chew = 0, air = false }) => !air && dps >= 15 && hp <= dps * 0.75 * (Math.max(0, near) / 0.19 + Math.min(20, chew));
 // How the lawn is laid out: what shoots far fills the two columns at the back, the sun plants stand in full columns right in front of
 // it, and the short arms, walls and mines make one line ahead of them. A flower takes a gun's seat only when nothing else is left.
 export const seatsOf = (kind, far = 4) => (kind === "gun" ? [0, 1, 2, 3, 4] : [2, 3, 4, 5].filter((c) => c <= Math.max(3, far)).concat([1, 0]));
@@ -529,6 +531,9 @@ export async function play(s, state, geo, book, o = {}) {
     for (const w of [...rows].sort((a, b) => (a.front - a.base) - (b.front - b.base))) {
       if (!w.zs.length) continue; const z = w.zs[0], f = w.front, near = f - w.base, h = hpOf(z), c = Math.floor(f), low = w.dps < 25, big = [...w.zs].sort((a, b) => hpOf(b) - hpOf(a))[0];
       const pack = w.zs.filter((q) => colOf(q) < f + 1.2).reduce((a, q) => a + hpOf(q), 0), weak = pack < 250 && !low, mined = P.some((p) => /potatomine|guacodile|squash/.test(p.id) && p.row === w.r && p.col < f);
+      // Does the row need a card at all? The guns have until the first zombie reaches the plants, and as long again as it takes to chew
+      // through what stands in front. What they fell in that time gets nothing: the card is kept for a row that cannot help itself.
+      const chew = P.filter((p) => p.row === w.r && WALLS.has(p.id) && p.col < f + 0.3).reduce((a, p) => a + p.hp, 0) / (100 * Math.max(1, Math.min(4, w.zs.length))), copes = gunsCope({ dps: w.dps, hp: w.hp, near, chew, air: FLYER.test(z.id) || /explorer/.test(z.id) });
       // A Gargantuar is met far out, not at the line: once it is there every swing costs a plant. Frozen at the first step it stands in the
       // fire of the whole row, and what fells it (squash, cherry, mines) falls on it while it stands.
       const giant = w.zs.find((q) => /garg/.test(q.id) && colOf(q) < 8.6 && hpOf(q) > 400);
@@ -538,9 +543,9 @@ export async function play(s, state, geo, book, o = {}) {
       const panic = near < 1.25 || f < 1.6, here = [c, c - 1, c + 1].filter((k) => k >= 0 && k > w.base - 1), use = (id, cells) => ready(id) && cells.some((k) => free(k, w.r) && plant(id, k, w.r)) && (say(`${id} r${w.r + 1} on ${z.id}@${(f + 1).toFixed(1)}`), true);
       if (f > 8.6) continue;
       if (mayStall && !panic && stallWave({ share, ready: grown, ahead: toCome, near }) && w.zs.some((q) => q.waveIdx === s.currentWaveIdx)) { st.stalls = (st.stalls || 0) + 1;
-        if (near < 4 && !(z.freezeTimer > 0) && !(z.chillTimer > 0) && !P.some((p) => p.id === "iceburg" && p.row === w.r) && use("iceburg", [c - (f - c < 0.35 ? 1 : 0)])) { say(`stall w${s.currentWaveIdx + 1} ${share.toFixed(2)}`); did = true; break; }
+        if (near < 4 && !copes && !(z.freezeTimer > 0) && !(z.chillTimer > 0) && !P.some((p) => p.id === "iceburg" && p.row === w.r) && use("iceburg", [c - (f - c < 0.35 ? 1 : 0)])) { say(`stall w${s.currentWaveIdx + 1} ${share.toFixed(2)}`); did = true; break; }
         if (w.hp < w.dps * 18 || near > 2.4) continue; }
-      if (weak && !panic) continue;
+      if (weak && !panic || copes) continue;
       if (!book.rescue && ((panic && w.hp > 500) || w.hp > 1500 && near < 3.5 || w.hp > 3000) && use("jalapeno", [8, 7, 6, 5, 4, 3, 2, 1, 0])) { did = true; break; }
       if (ready("cherry_bomb") && near < 4) { const area = Z.filter((q) => Math.abs(q.row - w.r) <= 1 && Math.abs(colOf(q) - f) < 1.5).reduce((a, q) => a + Math.min(1800, hpOf(q)), 0); if ((area > 2800 || panic && area > 900) && use("cherry_bomb", here)) { did = true; break; } }
       if (ready("bonkchoy") && w.hp > w.zs.length * 60) { const wl = P.filter((p) => p.row === w.r && p.col > 2 && WALLS.has(p.id) && p.col <= f + 0.2 && f - p.col < 1.6).sort((a, b) => b.col - a.col)[0], k = wl ? wl.col - 1 : -1;
@@ -627,11 +632,15 @@ export async function play(s, state, geo, book, o = {}) {
       // and won two of six; guns that only just hold also leave longer waves (30 s instead of 22) to earn in.
       // "far": the flowers may stand up to that column, otherwise the guns take the four at the back and the income stops at 12.
       if (intent.meter && !dear) Object.assign(A, meterOpening(Math.min(...s.seedPackets.filter((k) => SUN_PLANTS.includes(kindOf(k))).map((k) => k.cost))), book.auto);
+      // The opening of an ordinary level is sun: two full columns before the guns get their second round, a third while the lawn holds. A row that is
+      // about to be reached still comes first (brave), and mines or lettuces hold the first walkers. One flower every 11 s (the old default)
+      // left 2-1 with two flowers after 35 s. Not where the level counts plants or sun, and not where one gun costs a fortune.
+      if (!dear && A.open !== 0 && !intent.meter && !intent.line /* a line far out has to be held from the first zombie on */ && intent.maxSun >= 1e6 && !(intent.maxPlants < 25)) { A.want = Math.max(A.want, 15); A.rate = Math.min(A.rate, 4); A.first = Math.max(A.first, 8); A.calm = Math.max(A.calm, 8); A.owe = 0; A.brave = Math.min(A.brave, 6); A.far = Math.max(A.far || 0, 4); A.opening = 1; }
       const gunRow = (r) => dear ? P.filter((p) => p.row === r && p.id === dear.id).length : 0, close = dear && dear.cooldownRem < 8 && s._spendableSun() > dear.cost - (A.near ?? 0);
       // a level that caps the sun spent: few flowers, and what nobody needs yet is bought no faster than the waves come
       const cap = intent.maxSun, used = s.sunUsedTotal || 0, pace = cap < 1e6 ? cap * (A.pace + (1 - A.pace) * (s.currentWaveIdx + 1) / Math.max(1, plan.length)) - used : 1e6; if (cap < 1e6) A.want = Math.min(A.want, Math.max(3, Math.round(cap / 500)));
       const nextUp = (r, k) => { const nx = plan.slice(Math.max(0, s.currentWaveIdx + 1), s.currentWaveIdx + 1 + k); return nx.reduce((a, w, i) => a + (w.hp[r] + (w.loose || 0) / 5) * ([0.8, 0.5, 0.3][i] || 0.3), 0); }, line = Math.max(floorCol, 0.5);
-      const cellOk = (id, c, r) => can(id, c, r) && !at(c, r).some((p) => !INSTANT.has(p.id) && p.id !== "puffshroom"), wallHp = (r, f) => P.filter((p) => p.row === r && WALLS.has(p.id) && p.col < f).reduce((a, p) => a + p.hp, 0);
+      const cellOk = (id, c, r) => can(id, c, r) && !at(c, r).some((p) => !INSTANT.has(p.id) && p.id !== "puffshroom" || /potatomine/.test(p.id) && rows[r].zs.length /* it is waiting for them: nothing is planted there now, so asking for the cell would block every other purchase */), wallHp = (r, f) => P.filter((p) => p.row === r && WALLS.has(p.id) && p.col < f).reduce((a, p) => a + p.hp, 0);
       // seconds until the first zombie of the row reaches what must not fall, walls in its way included
       const D = [0, 1, 2, 3, 4].map((r) => { const w = rows[r], n = w.zs.length, speed = n ? Math.max(0.12, ...w.zs.slice(0, 3).map((z) => Math.min(0.6, Number(z.speed) || 0.18))) : 0.19, stop = Math.max(line, Math.min(w.base, 3) + 0.8), left = n ? Math.max(0, w.front - stop) / speed + (w.air ? 0 : wallHp(r, w.front) / (100 * Math.min(4, n))) : 60; return { r, w, n, left, gap: n ? w.hp - w.dps * Math.max(0, left - A.slack) : 0, lack: (w.hp + nextUp(r, 3)) / (A.sec * (9.5 - line) / 9) - w.dps, crowd: n > 2 || (plan[s.currentWaveIdx + 1]?.n?.[r] || 0) > 2 }; });
       // One gun costs a fortune, five rows want one each. Garlic (50 sun) makes a row that needs none: whoever bites it walks over
@@ -783,7 +792,8 @@ export async function play(s, state, geo, book, o = {}) {
             if (old && spare && row.w.front > old.col + 2.4 && s._trySwapEscapeRootWith(spare, old.col, old.row)) { st.reseat = t; say(`seat r${row.r + 1} by swap`); continue; }
             if (mid !== undefined && plant("escaperoot", mid, row.r)) { st.reseat = t; say(`seat r${row.r + 1} c${mid + 1}`); continue; }
             const dig = [0, 1].map((c) => at(c, row.r)).find((x) => x.length === 1 && (x[0].id === "sunflower" || A.dig && x[0].id === "primalsunflower"))?.[0]; /* the seat; the flower dies with the row anyway */ if (dig && row.w.front < (A.digAt ?? 5.5) && spend >= 100 && ready("escaperoot")) { s._tryShovelSweepCell(dig.col, dig.row); st.reseat = t; if (plant("escaperoot", dig.col, dig.row)) say(`seat r${row.r + 1} dug`); continue; } } } }
-      const scared = D.filter((d) => d.gap > 40 && (d.left < 30 || flowers >= A.first)).sort((a, b) => a.left - b.left), due = makers.length > 1 ? Math.min(A.want + (A.twin ?? 5), 2 + t / (A.rate * 0.55)) : Math.min(A.want, 2 + t / A.rate);
+      const minded = (d) => A.opening && d.n && d.n < 3 && d.left > 4 && d.w.hp < 1500 && P.some((p) => p.row === d.r && /potatomine/.test(p.id) && p.col < d.w.front - 0.3 && (!d.w.air)); /* a mine lies in wait for the first walkers */
+      const scared = D.filter((d) => d.gap > 40 && !minded(d) && (d.left < (A.opening && flowers < A.first ? Math.min(30, 5 + d.w.hp / 17) : 30) || flowers >= A.first)).sort((a, b) => a.left - b.left), due = makers.length > 1 ? Math.min(A.want + (A.twin ?? 5), 2 + t / (A.rate * 0.55)) : Math.min(A.want, 2 + t / A.rate);
       const bare = A.spread ? D.filter((d) => !(d.w.dps >= 15) && (d.w.hp > 0 || nextUp(d.r, 2) > 0) && gunFor(d)).sort((a, b) => a.left - b.left || b.lack - a.lack)[0] : null;
       if (bare && scared[0] && scared[0].r !== bare.r && scared[0].w.dps >= 30 && scared[0].left > 6 && flowers >= 2) goal = gunFor(bare);
       if (!goal) for (const d of scared) { goal = d.w.dps > 0 ? wallFor(d) || gunFor(d) : gunFor(d) || (d.left < 14 ? wallFor(d) : null); if (goal) break; }
@@ -804,6 +814,10 @@ export async function play(s, state, geo, book, o = {}) {
         const old = upgradeFor({ gun: gun && { id: gun.id, power: might(gun.id) }, flowersPay: s.currentWaveIdx < plan.length * (A.fewTill ?? 0.6) && spend < 450 /* the bank is full and the lawn too: a gun does more with the cell */, plants: P.map((p) => ({ p, id: p.id, row: p.row, col: p.col, power: might(p.id), flower: SUN_PLANTS.includes(p.id), keep: /potatomine|squash|iceburg|chilibean/.test(p.id) || rows[p.row].front < p.col + 1.5 && rows[p.row].dps > 0 && p.hp < 100 })) });
         if (old) { const need = [...D].filter((d) => d.w.front > 3).sort((a, b) => P.filter((p) => p !== old.p && p.row === a.r && might(p.id) >= might(gun.id) * 0.8).length - P.filter((p) => p !== old.p && p.row === b.r && might(p.id) >= might(gun.id) * 0.8).length || b.lack - a.lack)[0], c = need && [0, 1, 2, 3].find((c) => cellOk(gun.id, c, need.r) && (c !== 0 || !at(0, need.r).length)); if (need && c !== undefined && s._canShovelPlantAt(old.col, old.row)) { s._tryShovelSweepCell(old.col, old.row); P.splice(P.indexOf(old.p), 1); say(`swap ${old.id} r${old.row + 1} for ${gun.id} r${need.r + 1}`); goal = { id: gun.id, c, r: need.r }; } } }
       if (!goal && spend > 250 && pace > 0 && !saveUp && flowers < A.want && room && pays && (!dear || grow)) goal = flowerSpot();
+      // Until the two columns stand the next flower is already paid for: a gun is bought only with what is left over when the packet
+      // comes back, or for a row that cannot wait. A cheaper gun does instead of the dear one, else the sun stays in the purse.
+      if (A.opening && goal && goal.id !== maker?.id && grow && flowers < A.first && !(scared[0] && scared[0].r === goal.r && scared[0].left < 12)) { const over = spend + (2 + flowers * 2.3) * maker.cooldownRem - maker.cost, cost = pk(goal.id)?.cost ?? 0;
+        if (cost > over) { const less = DPS[goal.id] && guns.filter((k) => k.cost <= over && (reach(k.id) || 9) > 2.5).sort((a, b) => b.cost - a.cost)[0]; goal = less && D[0] ? { ...goal, id: less.id } : null; } }
       if (!goal && pace > 0 && spend > (book.tune?.rich ?? 400)) for (const d of [...D].sort(D.fair)) { goal = gunFor(d); if (goal) break; }
       if (o.trace && !goal && spend > 600 && Math.round(t * 5) % 50 === 0) log.push(`  WHY spend${spend} guns ${guns.map((k) => k.id)} pk ${s.seedPackets.map((k) => k.id + (DPS[k.id] ? 1 : 0) + "/" + k.cost + "/" + Math.round(k.cooldownRem))} ` + [0, 1, 2, 3, 4].map((r) => Array.from({ length: 9 }, (_, c) => (s.canPlacePlant("bowlingbulb", c, r, 1) ? "+" : "-") + (at(c, r)[0]?.id || "").slice(0, 3)).join("")).join(" | ") + " " + (s.gridItems || []).map((g) => g.id + g.col + g.row).join());
       if (o.trace && Math.round(t * 5) % 10 === 0) log.push(`  auto due${due.toFixed(0)} fl${flowers} ` + D.map((d) => `${d.r + 1}:L${Math.round(d.left)} g${Math.round(d.gap)} k${Math.round(d.lack)}`).join(' '));

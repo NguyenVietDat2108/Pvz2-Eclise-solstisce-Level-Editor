@@ -2666,7 +2666,13 @@
       });
   }
 
+  // GRIDITEMTYPES.json still names these, but the game has no picture for them: there is no PAM for the PopAnim of their
+  // properties (POPANIM_GRAVESTONES_DINO_GRAVESTONE, _ICEAGE_GRAVESTONE, _EIGHTIES_GRAVESTONE) and no level uses them.
+  // The lawn drew the Dark Ages grave in their place, so they are not offered (user's decision 2026-12-31).
+  const GRID_ITEMS_WITHOUT_ART = new Set(["gravestone_dino", "gravestone_iceage", "gravestone_eighties", "test_damage_object"]);
+
   function sortGridItemsBySolsticeCodename(allG) {
+    allG = allG.filter((g) => !GRID_ITEMS_WITHOUT_ART.has(String((g && g.id) || "").toLowerCase()));
     if (!MOD_GRID_INDEX || MOD_GRID_INDEX.size === 0) {
       return allG.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
     }

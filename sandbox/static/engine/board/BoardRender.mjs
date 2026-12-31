@@ -894,7 +894,7 @@ export function installBoardRender() {
         return false;
       }
 
-      if (this.railMask && this.railMask[col] && this.railMask[col][row] && !(pcat && pcat.isInstant)) {
+      if (this.railMask && this.railMask[col] && this.railMask[col][row]) {
         if (typeof this._getCartAt === "function" && !this._getCartAt(col, row)) {
           return false;
         }
@@ -2453,11 +2453,9 @@ export function installBoardRender() {
       // When a PlantCursor moves onto any mold colony with intent to plant, ALL mold colonies flatten synchronously ("zombies", loop=0, holding frame 112),
       // restoring "idle" when moved off/deselected, and playing "win" on victory!
       if (this.mold) {
-        const stgLowMold = String(this.stageId || "").toLowerCase();
-        const wantAltMold = /(dark|night|egypt|west|cowboy|dino)/.test(stgLowMold);
-        const moldAltPam = wantAltMold ? this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD_ALT") : null;
-        const moldBasePam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD");
-        const moldPam = (moldAltPam && this._isPamAtlasReady(moldAltPam)) ? moldAltPam : moldBasePam;
+        // sub_131ec38 (0x131ec38): a cell of type 5 (rail) gets the ALT picture on the minecart that stands there (sub_131ef00),
+        // every other cell the normal one, in every world
+        const moldPam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD");
         const moldImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png");
         const moldFilter = rigApi && moldPam ? rigApi.buildEffectRigLayerFilter(null, moldPam) : null;
 
@@ -2484,12 +2482,15 @@ export function installBoardRender() {
         const moldScaleMul = (CELL_H / 152.0) / PAM_SCALE;
         const moldAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
         const moldOpts = moldOneShot ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true, _noRigBlend: true };
+        this._moldDraw = { clip: moldClip, oneShot: moldOneShot, t: moldOneShot ? moldElapsed : nowMoldT, opts: moldOpts };
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            if (this.mold[r] && this.mold[r][c]) {
+            if (this.mold[r] && this.mold[r][c] && !(this.railMask && this.railMask[c] && this.railMask[c][r])) {
+              // sub_131ec6c (0x131ec6c): corner of the 195 unit picture at (232 + 64c - 97.5, 222 + 76r - 130), so its middle is 8.5
+              // board units above the middle of the cell (198 + 76r); all colonies are started together (sub_131d6a8)
               const mx = LAWN_X + (c + 0.5) * CELL_W;
-              const my = LAWN_Y + (r + 0.5) * CELL_H;
-              const tMold = moldOneShot ? moldElapsed : (nowMoldT + (r * 0.25 + c * 0.15));
+              const my = LAWN_Y + (r + 0.5 - 8.5 / 76.0) * CELL_H;
+              const tMold = moldOneShot ? moldElapsed : nowMoldT;
               if (!this._drawPamRig(ctx, moldPam, moldClip, tMold, mx, my, moldScaleMul, 1.0, moldFilter, moldAnisoX, [195.0, 195.0], 0, null, moldOpts) && moldImg) {
                 const flatSquash = nextMoldState === 1 ? 0.52 : 1.0;
                 const dh = Math.round((CELL_H - 28) * flatSquash);
@@ -3460,6 +3461,16 @@ export function installBoardRender() {
             const cRowPos = ct.rowPos ?? ct.row;
             if (clamp(Math.round(cRowPos), 0, ROWS - 1) !== row) continue;
             this._h5_drawRailcartSprite(ctx, cartImg, ct.col, cRowPos);
+            // sub_131ef00 / sub_131e5f4: mold laid on the cell of a cart belongs to the cart and rides with it, one layer above it; its
+            // corner is at the cart's position (-97.5, -115), so its middle is 6.5 below the middle of the cell (222 + 76r - 17.5)
+            if (ct._moldBound === undefined || this.mode === "edit") {
+              const mr = Math.round(cRowPos);
+              ct._moldBound = Boolean(this.mold && this.mold[mr] && this.mold[mr][ct.col]);
+            }
+            if (ct._moldBound && this._moldDraw) {
+              const mAlt = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD_ALT"), md = this._moldDraw;
+              if (mAlt) this._drawPamRig(ctx, mAlt, md.clip, md.t, LAWN_X + (ct.col + 0.5) * CELL_W, LAWN_Y + (cRowPos + 0.5 + 6.5 / 76.0) * CELL_H, (CELL_H / 152.0) / PAM_SCALE, 1.0, rigApi ? rigApi.buildEffectRigLayerFilter(null, mAlt) : null, (CELL_W / 64.0) / (CELL_H / 76.0), [195.0, 195.0], 0, null, md.opts);
+            }
           }
         }
 

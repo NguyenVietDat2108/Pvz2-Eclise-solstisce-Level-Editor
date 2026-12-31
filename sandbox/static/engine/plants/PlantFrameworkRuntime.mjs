@@ -1888,6 +1888,29 @@ export function installPlantFrameworkRuntime() {
       return Boolean(gm.isCrater || gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget || gm.isArcadeCabinet);
     },
 
+    // What the ground itself says to a plant, whichever plant it is. The board collects one reason after the other and any reason
+    // refuses (sub_9bbb04; the mod's detour libSnowie sub_85e2c only adds a switch that allows everything, off in play):
+    // - RailcartSubSystem 0x1086010: a rail cell without a cart on it, reason 24 (ADVICE_PLANT_NOT_ON_RAIL "You can't plant on tracks
+    //   without a cart."). The plant is not even looked at; StationaryPlants only says who stays behind when the cart moves.
+    // - PirateStage 0x11dd768: column 5 and up in a row without a plank, reason 17, again for every plant.
+    // - BoardRegionTideWater::vfunc_15 0x80ce68: water without a lily pad, unless the sheet has CanLiveOnWaves (+0x193), reason 32.
+    // GridItemRailcart::vfunc_55 0xd3e238: five plants never stand on a cart either (reasons 43, 40, 41, 42, 44; the carts are kept in
+    // this.carts, not among the grid items).
+    _groundRefusesPlant(col, row, tierProps, lowPid = "") {
+      if (this.railMask && this.railMask[col] && this.railMask[col][row]) {
+        if (!this._getCartAt(col, row)) return true;
+        if (["missiletoe", "banana", "lavaguava", "escaperoot", "olivepit"].includes(lowPid)) return true;
+      }
+      const stageMod = (this.stageId && this.catalog && this.catalog.levelModules) ? this.catalog.levelModules[this.stageId] : null;
+      if (stageMod && stageMod.objclass === "PirateStageProperties" && col >= 5 && !this._h2_hasItem(this.plankRows || [], row)) return true;
+      if (col >= this.tideCol && !(tierProps && tierProps.CanLiveOnWaves)) {
+        const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
+        const pad = this.plants.some((p) => p.col === col && p.row === row && p.isPad) || this._h2_lilyPadPlantingCheck("", [], col, row, gridIdx).hasGridPad;
+        if (!pad) return true;
+      }
+      return false;
+    },
+
     canPlacePlant(pid, col, row, tier = 1) {
       if (col < 0 || col >= COLS || row < 0 || row >= ROWS || nativeOrbitalFlameAt(this,col,row)) return false;
       const lowPid = String(pid || "").toLowerCase();
@@ -1898,6 +1921,7 @@ export function installPlantFrameworkRuntime() {
       const prof = this._h2_resolvePlantTierProfile(pcat, tier);
       const fwChain = prof.fwChain;
       const tierProps = prof.tierProps;
+      if (this._groundRefusesPlant(col, row, tierProps, lowPid)) return false;
 
       const gridArea = tierProps && tierProps.RestrictPlantingToGridArea;
       if (gridArea && Number(gridArea.mWidth) > 0 && Number(gridArea.mHeight) > 0) {
@@ -1927,15 +1951,9 @@ export function installPlantFrameworkRuntime() {
 
       const stageMod = (this.stageId && this.catalog && this.catalog.levelModules) ? this.catalog.levelModules[this.stageId] : null;
       if (stageMod && stageMod.objclass === "PirateStageProperties" && col >= 5) {
-        const hasPlank = this._h2_hasItem(this.plankRows || [], row);
-        if (!hasPlank) {
-          const canHoverGap = this._h2_hasItem(fwChain, "PlantXShot") || this._h2_hasItem(fwChain, "PlantGhostPepper") || this._h2_hasItem(fwChain, "PlantCaulipower") || prof.isPowerMint;
-          if (!canHoverGap) return false;
-        } else {
-          const stOd = (stageMod.obb && stageMod.obb.objdata) || {};
-          if (stOd.PlantsWhichCannotBePlantedOnPlanks && this._h2_evalListSpec(stOd.PlantsWhichCannotBePlantedOnPlanks, [lowPid], fwChain)) {
-            return false;
-          }
+        const stOd = (stageMod.obb && stageMod.obb.objdata) || {};
+        if (stOd.PlantsWhichCannotBePlantedOnPlanks && this._h2_evalListSpec(stOd.PlantsWhichCannotBePlantedOnPlanks, [lowPid], fwChain)) {
+          return false;
         }
       }
 
@@ -1960,13 +1978,6 @@ export function installPlantFrameworkRuntime() {
           return Boolean((gm && gm.isPowerTile) || POWER_TILE_COLORS[g.id]);
         });
         if (hasPowerTile) return false;
-      }
-
-      const onRailCell = !!(this.railMask && this.railMask[col] && this.railMask[col][row]);
-      if (onRailCell && !isInstant && slotKind !== "mint" && !isPowerSpell) {
-        const railGlobal = gridIdx && gridIdx.railGlobalProps;
-        const isStationaryOnRail = Boolean(railGlobal && railGlobal.StationaryPlants && this._h2_evalListSpec(railGlobal.StationaryPlants, [lowPid], fwChain));
-        if (!isStationaryOnRail && !this._getCartAt(col, row)) return false;
       }
 
       if (slotKind === "mint" || slotKind === "utility" || isPowerSpell) {
@@ -2480,6 +2491,8 @@ export function installPlantFrameworkRuntime() {
       );
       const isSandboxConsumableOverlay = Boolean(this._sandboxPlantDropActive && (isInstantCandidate || isThymeWarpCandidate || isPowerMint));
 
+      if (!isPreplaced && checkOccupancy && this._groundRefusesPlant(col, row, tierProps, lowPid)) return false;
+
       if (!isPreplaced && checkOccupancy && !isSandboxConsumableOverlay && !isGraveBuster && !isHotPotato) {
         const blockedByGrid = this.gridItems.some((g) => {
           if (g.col !== col || g.row !== row) return false;
@@ -2494,19 +2507,9 @@ export function installPlantFrameworkRuntime() {
         ? this.catalog.levelModules[this.stageId]
         : null;
       if (!isPreplaced && checkOccupancy && stageMod && stageMod.objclass === "PirateStageProperties" && col >= 5) {
-        const hasPlank = this._h2_hasItem(this.plankRows || [], row);
-        if (!hasPlank) {
-          const canHoverGap =
-            this._h2_hasItem(fwChain, "PlantXShot") ||
-            this._h2_hasItem(fwChain, "PlantGhostPepper") ||
-            this._h2_hasItem(fwChain, "PlantCaulipower") ||
-            isPowerMint;
-          if (!canHoverGap) return false;
-        } else {
-          const stOd = (stageMod.obb && stageMod.obb.objdata) || {};
-          if (stOd.PlantsWhichCannotBePlantedOnPlanks && this._h2_evalListSpec(stOd.PlantsWhichCannotBePlantedOnPlanks, [lowPid], fwChain)) {
-            return false;
-          }
+        const stOd = (stageMod.obb && stageMod.obb.objdata) || {};
+        if (stOd.PlantsWhichCannotBePlantedOnPlanks && this._h2_evalListSpec(stOd.PlantsWhichCannotBePlantedOnPlanks, [lowPid], fwChain)) {
+          return false;
         }
       }
 

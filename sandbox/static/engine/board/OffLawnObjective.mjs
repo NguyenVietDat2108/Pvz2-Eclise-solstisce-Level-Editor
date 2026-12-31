@@ -102,6 +102,17 @@ export function resetOffLawnObjective(sim, shooters) {
   sim.offLawnPlants = [];
   sim.offLawnTraps = [];
   for (const source of sim.offLawnSimGrids || []) adopt(sim, source);
+  preloadLevelArt(sim);
+}
+
+/** The backgrounds and item animations the level's own sheets name are fetched with the level, as the game loads its
+ *  resource groups before the battle: fetched on their first frame, the stage's own lawn shows through when they change. */
+export function preloadLevelArt(sim) {
+  for (const o of sim.state?.source?.objects || []) {
+    const od = o?.objdata || {};
+    if (String(od.ShadowImage || "").startsWith("IMAGE_BACKGROUNDS_")) sim._getImg?.(`/api/asset/sprite/${od.ShadowImage}.png`);
+    if (od.PopAnim) sim._getPam?.("popanim", od.PopAnim);
+  }
 }
 
 function adopt(sim, source) {

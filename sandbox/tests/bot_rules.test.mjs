@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, spareRow } from "../bot/bot.mjs";
+import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -298,4 +298,24 @@ test("a sun meter is opened with as many flowers as their price allows", () => {
   assert.equal(meterOpening(25).first, 20, "Sun-shrooms pay back at once");
   assert.equal(meterOpening(100).first, 12);
   assert.ok(meterOpening(25).want > meterOpening(100).want);
+});
+
+test("an ordinary game and the first level of a world are won without Plant Food", () => {
+  const plain = readIntent({ waves: [], challenges: {} }), goal = readIntent({ waves: [], challenges: { sunProduced: 3000 } });
+  assert.equal(mayFeed("3-4: Someplace", plain, false), false);
+  assert.equal(mayFeed("3-4: Someplace", goal, false), true);
+  assert.equal(mayFeed("3-4: Someplace", plain, true), true); // a conveyor, a boss or plants handed out
+  assert.equal(mayFeed("20-1: The Start", goal, true), false);
+  assert.equal(mayFeed("20-10: The Middle", goal, false), true);
+});
+
+test("guns fill the back, the sun plants stand in front of them", () => {
+  assert.deepEqual(seatsOf("gun").slice(0, 2), [0, 1]);
+  assert.deepEqual(seatsOf("flower", 4), [2, 3, 4, 1, 0]);
+  assert.deepEqual(seatsOf("flower", 5).slice(0, 4), [2, 3, 4, 5]);
+});
+
+test("the bot moves the clock of the pictures along with the game", () => {
+  const src = readFileSync(new URL("../bot/bot.mjs", import.meta.url), "utf8");
+  assert.match(src, /s\.animTime = \(s\.animTime \|\| 0\) \+ DT;.*s\.step\(DT\)/);
 });

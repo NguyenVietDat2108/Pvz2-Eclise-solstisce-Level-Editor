@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, trollMay, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, smell, treat } from "../bot/coach.mjs";
-import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
+import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow, mineFits, cartDodge, cartMove, hitsFrom, trollDeck } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -371,4 +371,14 @@ test("three lane shooters with one job smell worse than a deck with an answer fo
   const bad = smell(d("sunflower pepperpult cabbagepult potatomine squash threepeater jalapeno"), kinds), good = smell(d("sunflower pepperpult bonkchoy potatomine squash jalapeno chilibean"), kinds);
   assert.ok(good.v > bad.v + 0.1); assert.ok(bad.why.length > 0); assert.equal(good.why.length, 0);
   assert.ok(smell(d("sunflower firepeashooter bonkchoy squash jalapeno potatomine wallnut"), [["west_bull", 10]]).why.some((w) => /Tall-nut/.test(w)));
+});
+
+test("a cart waits for the raised club, rides away and comes back to bait the giant", () => {
+  const k = { col: 4, row: 2, lo: 0, hi: 4, plant: true }, giant = { row: 2, col: 5.1, garg: true }, plants = [{ row: 2, col: 0 }, { row: 1, col: 4 }];
+  const wait = cartDodge([k], [giant], plants); assert.equal(wait.go, null); assert.ok(wait.hold.has(0));
+  const dodge = cartDodge([k], [{ ...giant, swing: true }], plants).go; assert.ok(dodge.club); assert.notEqual(dodge.row, 2);
+  assert.equal(cartDodge([{ ...k, row: 1 }], [giant], plants).go.row, 2);
+  assert.equal(cartDodge([{ ...k, row: 1 }], [{ row: 3, col: 8, charge: true }], [{ row: 3, col: 0 }]).go.row, 3);
+  assert.equal(cartDodge([k], [{ row: 2, col: 4.8 }], plants).go.why, "rides off");
+  assert.equal(cartDodge([k], [], plants).go, null);
 });

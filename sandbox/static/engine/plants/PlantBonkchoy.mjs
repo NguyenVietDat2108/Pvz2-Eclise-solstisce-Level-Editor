@@ -266,7 +266,9 @@ export class PlantBonkchoy extends PlantFramework {
     const act0 = (p.actions && p.actions[0]) || {};
     const baseDmg = Number(act0.Damage ?? p.dmg ?? 15);
     const rawFlagMask = this.blocksPlantFoodActivation(0);
-    const dmgFlags = rawFlagMask ? ["melee", "bypass_shield"] : ["bypass_shield"];
+    // PlantBonkchoy::vfunc_58 (0xe2c8f0) gives 0x400000000 alone: no bit 2, so Armor::vfunc_13 (0x11519a0) keeps the
+    // punch on whatever the zombie carries in front of it (the Pharaoh's sarcophagus) instead of reaching the body.
+    const dmgFlags = rawFlagMask ? ["melee"] : [];
     p._bonkPreselected = false;
 
     if (sideZombies.length > 0) {
@@ -275,7 +277,7 @@ export class PlantBonkchoy extends PlantFramework {
       const isKillFinisher = isUppercut && cppIsKillingBlowOnZombie(p, targetZ, baseDmg);
       const dealDmg = isKillFinisher ? 2000.0 : baseDmg;
       if (typeof b._damageZombie === "function") {
-        b._damageZombie(targetZ, dealDmg, true, [], false, { damageFlags: dmgFlags, attacker: p });
+        b._damageZombie(targetZ, dealDmg, false, [], false, { damageFlags: dmgFlags, attacker: p });
       }
       if (typeof b._playSfx === "function") {
         b._playSfx(isKillFinisher ? "Play_Plant_BonkChoy_Impact_Final" : "Play_Bonk");
@@ -374,7 +376,7 @@ export class PlantBonkchoy extends PlantFramework {
     const maxBx = minBx + Number(pfRect.mWidth);
     const rowSpan = Number(pfRect.mHeight) > 110 ? 1 : 0;
     const rawFlags = this.blocksPlantFoodActivation(1);
-    const pfDmgFlags = rawFlags ? ["melee", "bypass_shield", "plantfood_effect"] : ["bypass_shield", "plantfood_effect"];
+    const pfDmgFlags = rawFlags ? ["melee", "plantfood_effect"] : ["plantfood_effect"];
 
     let hitCount = 0;
     let killCount = 0;
@@ -389,7 +391,7 @@ export class PlantBonkchoy extends PlantFramework {
         if (zBx >= minBx - 6.0 && zBx <= maxBx + 6.0) {
           hitCount += 1;
           if (typeof b._damageZombie === "function") {
-            b._damageZombie(z, tickDmg, true, [], false, { damageFlags: pfDmgFlags, attacker: p });
+            b._damageZombie(z, tickDmg, false, [], false, { damageFlags: pfDmgFlags, attacker: p });
           }
           if (Number(z.hp || 0) <= 0 || z.bleedingOut) {
             killCount += 1;

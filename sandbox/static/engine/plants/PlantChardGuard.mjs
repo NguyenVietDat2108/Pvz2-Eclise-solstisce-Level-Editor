@@ -567,7 +567,8 @@ export class PlantChardGuard extends PlantFramework {
     const rawDmg = Number((act.DamagePF ?? act.Damage ?? propAct.DamagePF ?? propAct.Damage) ?? (actionIdx === 1 ? (p.pfDamage ?? 900) : 0));
 
     const dmgFlagsMask = this.blocksPlantFoodActivation(actionIdx);
-    const damageFlags = dmgFlagsMask !== 0 ? ["bypass_shield", "plantfood_effect"] : ["bypass_shield"];
+    // PlantChardGuard::vfunc_58 (0xe75f4c) gives 0, or 0x400001000 for Plant Food: no bit 2, armor takes the hit first (0x11519a0)
+    const damageFlags = dmgFlagsMask !== 0 ? ["plantfood_effect"] : [];
 
     const { posX, posY } = cppGetPlantBoardPos(b, p);
     const actRectB = {
@@ -594,7 +595,7 @@ export class PlantChardGuard extends PlantFramework {
 
         this.canPlantFlingZombieTarget(z, b);
         if (rawDmg > 0 && typeof b._damageZombie === "function") {
-          b._damageZombie(z, rawDmg, true, [], false, { damageFlags });
+          b._damageZombie(z, rawDmg, false, [], false, { damageFlags });
         }
         hitZombieCount += 1;
       }

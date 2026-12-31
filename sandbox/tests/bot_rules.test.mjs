@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOLD, S_REWARDS, UNLOCK, accountFor, holds, holdsLevel, levelRank, pickDecks, unlocked } from "../bot/picker.mjs";
 import { better, cures, headache, mainGun, restyle, treat } from "../bot/coach.mjs";
-import { upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
+import { armFits, upgradeFor, baitSpot, dropsOf, fitCols, guardOrder, mayCover, mayFeed, stallWave, meterDue, meterOpening, mineSpot, quietPlan, quotaPlan, readIntent, rowToCover, seatsOf, spareRow } from "../bot/bot.mjs";
 import { legalFor, mutate, toBook } from "../bot/genome.mjs";
 
 globalThis.readIntent = readIntent; // in the page the bot's files are one script, so the picker calls it by name
@@ -327,4 +327,11 @@ test("the next wave is held back only while the lawn is still growing and nobody
   assert.equal(stallWave({ ...at, share: 0.2 }), false); // the next wave is already called
   assert.equal(stallWave({ ...at, ready: 0.95 }), false); // the lawn stands
   assert.equal(stallWave({ ...at, ahead: 1 }), false); // before the last wave there is nothing left to grow for
+});
+
+test("a Bonk Choy stands behind the wall of its row, never in front of it", () => {
+  assert.equal(armFits("bonkchoy", 6, [5]), false);
+  assert.equal(armFits("bonkchoy", 4, [5]), true);
+  assert.equal(armFits("bonkchoy", 6, []), true);
+  assert.equal(armFits("potatomine", 6, [5]), true);
 });

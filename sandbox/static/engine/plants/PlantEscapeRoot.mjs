@@ -11,6 +11,7 @@ import { plantConditionTracker, PLANT_CONDITION_MAX_TIME } from "./PlantConditio
 import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
 import { circleIntersectsRectBoard } from "../core/Collision2D.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { findCellObstacle } from "./PlantPotatomine.mjs";
 
 function cppResolveEscapeRootEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -394,25 +395,8 @@ export class PlantEscapeRoot extends PlantFramework {
     }
 
     if (Array.isArray(board.gridItems) && typeof board._detonatePotatoMine === "function") {
-      const hitShieldOrShakeGrid = board.gridItems.some((gg) => {
-        if (!gg || !this.canTriggerAbilityNow(gg)) return false;
-        const gidLow = String(gg.id || "").toLowerCase();
-        if (gidLow === "boardshake" && gg.col === p.col && gg.row === p.row) return true;
-        const ggMeta = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(gg) : null;
-        const ggCh = (ggMeta && ggMeta.classChain) || gg.classChain || [];
-        if (
-          (gidLow === "protectorshield" ||
-            gidLow === "protectorshieldsegment" ||
-            (typeof board._h4_hasExact === "function" &&
-              (board._h4_hasExact(ggCh, "GridItemProtectorShield") ||
-                board._h4_hasExact(ggCh, "GridItemProtectorShieldSegment")))) &&
-          gg.col === p.col &&
-          gg.row === p.row
-        ) {
-          return true;
-        }
-        return false;
-      });
+      const hitShieldOrShakeGrid = findCellObstacle(board, p) || board.gridItems.some((gg) =>
+        gg && String(gg.id || "").toLowerCase() === "boardshake" && gg.col === p.col && gg.row === p.row);
       if (hitShieldOrShakeGrid) {
         this.m_morphTypeName = nativeEscapeRootMorph(board,props);
         p._erMorphType = this.m_morphTypeName;

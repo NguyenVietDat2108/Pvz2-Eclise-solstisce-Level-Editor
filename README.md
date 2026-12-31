@@ -81,33 +81,44 @@ The **Custom / Tự chế** editor separates the suggested stock-relative price 
 
 Design evidence: the supplied Solstice PACKAGES archive contained 1,513 readable level documents and 18,826 jittered walking spawn action records. 16,975 contained explicitly numbered rows and 14,987 covered multiple rows, so a whole-wave composition is not evidence of a single formation. Native objective examples include GOLDCAPTURE (gold-tile income), COWBOY13 (spending holdout), BEACH_NIGHT4 (sun production), EGYPT_NIGHT13 (protected plants), and EPIC_CITRON5 (wave-triggered conveyor changes). These are references, not shipped game levels. Cost coefficients and pairing rules remain design estimates rather than a native formula or an Android playtest.
 
-## Minigame: Rise of the Lawn
+## Minigame: Rise of the Lawn (card unlock)
 
-A trip through history in the spirit of Age of Empires: ten flags, and every flag is one period with its own world, zombies, flag carrier, mowers, music and mechanic.
+A trip through history in the spirit of Age of Empires: ten flags, and every flag is one period with its own world, lawn, zombies, flag carrier, mowers and mechanic.
 
-| Flag | Period | Only here | Sun bar | New cards (tier) |
+| Flag | Period | Only here | Sun bar | Cards that open (tier) |
 |---|---|---|---|---|
-| 1 | Jurassic Marsh | raptors kick zombies forward | 500 | Peashooter, Wall-nut, Cabbage-pult, Potato Mine (1) |
-| 2 | Frostbite Caves | freezing winds | 1000 | Repeater, Pepper-pult (1) |
-| 3 | Ancient Egypt | sandstorms | 1000 | Kernel-pult, Snapdragon (1) |
-| 4 | Dark Ages | zombies climb out of tombstones | 1500 | Snow Pea, Endurian, Spikerock (2) |
-| 5 | Lost City | parachute drops | 2000 | Melon-pult, Phat Beet (2) |
-| 6 | Pirate Seas | raiding parties | 2000 | Fire Peashooter, Bonk Choy (2) |
-| 7 | Wild West | bull and chicken stampedes | 2500 | Lightning Reed, Laser Bean (2) |
-| 8 | Neon Mixtape Tour | a new jam every wave | 2500 | Threepeater, Tall-nut, Primal Potato Mine (3) |
-| 9 | Modern Day | portals to other worlds | 3000 | Winter Melon, Primal Peashooter (3) |
-| 10 | Far Future | bot swarms | 3000 | Citron, Cold Snapdragon (3) |
+| 1 | Jurassic Marsh | raptors kick zombies forward | 500 | Peashooter, Wall-nut, Potato Mine (1) |
+| 2 | Frostbite Caves | freezing winds | 500 | Pepper-pult (1) |
+| 3 | Ancient Egypt | sandstorms | 1250 | |
+| 4 | Dark Ages | zombies climb out of tombstones | 1250 | Kernel-pult, Snapdragon (2) |
+| 5 | Lost City | parachute drops | 1250 | |
+| 6 | Pirate Seas | raiding parties | 1250 | Melon-pult (2), Tall-nut (3) |
+| 7 | Wild West | bull and chicken stampedes | 1250 | |
+| 8 | Neon Mixtape Tour | a new jam every wave | 2500 | Threepeater (3) |
+| 9 | Modern Day | portals to other worlds | 2500 | |
+| 10 | Far Future | bot swarms | 2500 | |
 
-- **Cards:** they come on a conveyor belt and cost nothing. Each period takes the old cards off the belt and brings better ones. Their tier is fixed, whatever tier the almanac shows.
-- **Sun:** it only comes out of beaten zombies, and only the sun bar takes it. No card makes sun and none falls from the sky.
+- **Cards:** nine seed packets with fixed tiers, whatever tier the almanac shows. When a deck opens, early cards close, and the game refuses to plant them.
+- **Sun:** the level starts with 500, and after that it only comes out of beaten zombies. No card makes sun and none falls from the sky.
 - **The sun bar:** a tap on the battery under the lawn pays 250 sun. A full bar disappears, and the next period brings an empty one. The bar has to be full when the flag wave comes, or the level is lost. Taps on a full bar count for the next one.
 - **Mowers:** each period parks five new ones in the look of its world, and each clears its row once.
 - **In the editor:** **Mở màn... / Open level...**, tab **Minigame có sẵn / Built-in minigames**, then play it.
-- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or send `sandbox/minigames/rise_of_the_lawn.json` with `adb push` to `/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, then start the custom level on the world map. Copying by hand in a file manager can leave a file the game sees but cannot read, and then the game closes while it starts.
+- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or send `sandbox/minigames/rise_of_the_lawn_unlock.json` with `adb push` to `/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, then start the custom level on the world map. Copying by hand in a file manager can leave a file the game sees but cannot read, and then the game closes while it starts.
 
-Limits of the mod: cards that already wait on the belt when a period ends stay there until they are planted, and plants on the lawn stay as they are. A mower that runs always looks like the Player's House one. A level can only change its song through the jams of Neon Mixtape Tour, so those are the songs of all periods.
+Limits of the mod: a level fills its seed packets and picks its world's song once, when it starts, so all nine packets stay in the bar and the Jurassic song plays to the end. A mower that runs always looks like the Player's House one.
 
-The file is generated: change `sandbox/minigames/build_rise_of_the_lawn.py` (prices, waves, cards and their tiers) and run it.
+### Your own level from it
+
+The file is generated by `sandbox/minigames/build_rise_of_the_lawn.py`. Change the tables at its top, run it, and play the result:
+
+| Table | What it sets |
+|---|---|
+| `PERIODS` | the worlds in their order: name, zombies, lawn pictures (`art`, `group`), mowers, taps that fill the sun bar (at most three different numbers) |
+| `CARDS`, `DECKS` | the seed packets with their tiers (at most nine), and which of them may be planted from which period on (at most five decks) |
+| `PLAN`, `SUN` | how many zombies of each role a wave has, and the sun they carry |
+| `gimmick()` | the wave actions only one period has |
+
+By hand in the editor: open the level, save it under a new name and change its waves. The change of lawn, sun bar, mowers and deck sits in one action, `Wnn_Clock`, in the first wave of a period. Move that action to another wave and everything changes there instead; only keep the periods in their order.
 
 ## Updates
 

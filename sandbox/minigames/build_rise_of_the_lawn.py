@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes rise_of_the_lawn.json, the "Rise of the Lawn" minigame: ten periods in the order of history, one flag each.
+"""Writes rise_of_the_lawn_unlock.json, the "Rise of the Lawn" minigame: ten periods in the order of history, one flag each.
 
 The level runs in the original mod too, so it may only hold what the shipped mod already knows: its object classes, its
 registered grid item types and its own art, music and mowers. There is no custom module here. Every rule is put together
@@ -13,20 +13,19 @@ One period is WAVES_PER_FLAG waves, and the last of them is its flag wave:
   * a tap on the battery pays one part of the sun bar. A full bar breaks, so it leaves the screen;
   * the flag wave looks for the bar. If it is still there, a death_cannon comes out of it and the level is lost (this is how
     the mod's own levels hold a player to the price). So a period can only end with a full bar;
-  * the first wave of the next period takes the old cards off the conveyor belt and puts a hidden "clock" item next to that
-    period's hub. The traps of the hub answer to it: three shots carry the new lawn, one is RL_Script, which puts the empty
-    bar back, changes the mowers and lets the new cards onto the belt.
+  * the first wave of the next period puts a hidden "clock" item next to that period's hub. The traps of the hub answer to
+    it: three shots carry the new lawn, one is RL_Script, which puts the empty bar back, changes the mowers and swaps the
+    cards that may be planted.
   Taps after the bar is full count for the next bar.
 
-The cards come on a conveyor belt and cost nothing, so sun has one use: the bar. It only comes out of beaten zombies. No card
-makes sun and none falls from the sky.
-  * Every plant stands in the belt's list from the start with its fixed tier (Level), so the almanac's tier does not count.
-    A card that a wave adds later (ModifyConveyorWaveActionProps "Add") would come with the almanac's tier, so waves only remove.
-  * A card of a later period has weight 0 until its plant stands somewhere on the board (MinCount 1, MinWeightFactor 0). The
-    script of the period grows one far off the lawn, and from then on the belt brings that card.
+Sun only comes out of beaten zombies, for the cards and for the bar. No card makes sun and none falls from the sky.
+  * Every seed packet has a fixed tier (Level), so the almanac's tier does not count.
+  * The game fills its seed packets once, when the level starts (SeedBankNew 0x12d29f8). So all cards are there from the start,
+    and one hidden item on every cell says which of them may be planted (PlantingRestrictions). A period with a new deck
+    changes those items: the new cards open and the old ones close.
 
-The song changes with each period through the jams of Neon Mixtape Tour (NotificationEvents). They are the only songs the game
-can change in the middle of a level: a world's own song is chosen once, when the level starts (StageModule 0x8226b0).
+The level plays the song of its first world. A world's own song is chosen once, when the level starts (StageModule 0x8226b0),
+and the only songs a level can change later are the jams of Neon Mixtape Tour.
 
 Run: python3 sandbox/minigames/build_rise_of_the_lawn.py
 """
@@ -34,7 +33,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "rise_of_the_lawn.json")
+OUT = os.path.join(HERE, "rise_of_the_lawn_unlock.json")
 
 ROWS, COLS = 5, 9
 CELL_X, CELL_Y, X0, Y0 = 64, 76, 200, 160      # board units
@@ -71,52 +70,46 @@ PERIODS = [
     {"key": "dino", "name": "JURASSIC MARSH", "taps": 2, "mower": ("DINO", "Dino"),
      "about": "RAPTORS",
      "zombies": ["dino", "dino_armor1", "dino_armor2", "dino_flag", "dino_imp", None, None]},
-    {"key": "iceage", "name": "FROSTBITE CAVES", "taps": 4, "mower": ("ICEAGE", "Iceage"),
+    {"key": "iceage", "name": "FROSTBITE CAVES", "taps": 2, "mower": ("ICEAGE", "Iceage"),
      "art": "ICEAGE", "group": "Iceage_Compressed", "about": "ICE WINDS",
      "zombies": ["iceage", "iceage_armor1", "iceage_armor2", "iceage_flag", "iceage_hunter", None, None]},
-    {"key": "egypt", "name": "ANCIENT EGYPT", "taps": 4, "mower": ("EGYPT", "Egypt"),
+    {"key": "egypt", "name": "ANCIENT EGYPT", "taps": 5, "mower": ("EGYPT", "Egypt"),
      "art": "EGYPT", "group": "Egypt_Compressed", "about": "SANDSTORMS",
      "zombies": ["mummy", "mummy_armor1", "mummy_armor2", "mummy_flag", "explorer", None, None]},
-    {"key": "dark", "name": "DARK AGES", "taps": 6, "mower": ("DARK", "Dark"),
+    {"key": "dark", "name": "DARK AGES", "taps": 5, "mower": ("DARK", "Dark"),
      "art": "DARK", "group": "Dark_Compressed", "about": "TOMBSTONES",
      "zombies": ["dark", "dark_armor1", "dark_armor2", "dark_flag", "dark_imp_dragon", None, "dark_gargantuar"]},
-    {"key": "lostcity", "name": "LOST CITY", "taps": 8, "mower": ("LOSTCITY", "LostCity"),
+    {"key": "lostcity", "name": "LOST CITY", "taps": 5, "mower": ("LOSTCITY", "LostCity"),
      "art": "LOSTCITY", "group": "LostCity_Compressed", "about": "PARACHUTES",
      "zombies": ["lostcity", "lostcity_armor1", "lostcity_armor2", "lostcity_flag", "lostcity_excavator", None, "lostcity_gargantuar"]},
-    {"key": "pirate", "name": "PIRATE SEAS", "taps": 8, "mower": ("PIRATE", "Pirate"),
+    {"key": "pirate", "name": "PIRATE SEAS", "taps": 5, "mower": ("PIRATE", "Pirate"),
      "art": "PIRATE", "group": "Pirate_Compressed", "about": "RAIDERS",
      "zombies": ["pirate", "pirate_armor1", "pirate_armor2", "pirate_flag", "barrelroller", None, None]},
-    {"key": "cowboy", "name": "WILD WEST", "taps": 10, "mower": ("WILDWEST", "West"),
+    {"key": "cowboy", "name": "WILD WEST", "taps": 5, "mower": ("WILDWEST", "West"),
      "art": "OLDWEST", "group": "West_Compressed", "about": "STAMPEDE",
      "zombies": ["cowboy", "cowboy_armor1", "cowboy_armor2", "cowboy_flag", "chicken_farmer", "west_bull", None]},
     {"key": "eighties", "name": "NEON MIXTAPE TOUR", "taps": 10, "mower": ("EIGHTIES", "Eighties"),
      "art": "EIGHTIES", "group": "Eighties_Compressed", "about": "JAMS",
      "zombies": ["eighties", "eighties_armor1", "eighties_armor2", "eighties_flag", "eighties_punk", "eighties_mc", None]},
-    {"key": "modern", "name": "MODERN DAY", "taps": 12, "mower": ("MODERN", "Modern"),
+    {"key": "modern", "name": "MODERN DAY", "taps": 10, "mower": ("MODERN", "Modern"),
      "art": "FRONTLAWN", "group": "FrontLawn", "about": "PORTALS",
      "zombies": ["tutorial", "tutorial_armor1", "tutorial_armor2", "tutorial_flag", "modern_newspaper", "modern_allstar", None]},
-    {"key": "future", "name": "FAR FUTURE", "taps": 12, "mower": ("FUTURE", "Future"),
+    {"key": "future", "name": "FAR FUTURE", "taps": 10, "mower": ("FUTURE", "Future"),
      "art": "FUTURE_TEMP", "group": "Future_Compressed", "about": "BOT SWARM",
      "zombies": ["future", "future_armor1", "future_armor2", "future_flag", "future_protector", "mech_cone", "future_gargantuar"]},
 ]
 LAST = len(PERIODS) - 1
 
-# Cards of the belt: plant, the period that brings it, the period that takes it away, its fixed tier, how often it comes, how
-# many on the lawn and the belt before it gets rare. Each line of units gets better: shooters, walls, lobbers, close combat.
-CARDS = [
-    ("peashooter", 0, 1, 1, 30, 10), ("wallnut", 0, 3, 1, 18, 5), ("cabbagepult", 0, 1, 1, 20, 6), ("potatomine", 0, 2, 1, 14, 3),
-    ("repeater", 1, 3, 1, 30, 10), ("pepperpult", 1, 2, 1, 22, 6),
-    ("kernelpult", 2, 3, 1, 20, 5), ("snapdragon", 2, 4, 1, 18, 5),
-    ("snowpea", 3, 5, 2, 28, 10), ("endurian", 3, 7, 2, 18, 5), ("spikerock", 3, 6, 2, 12, 5),
-    ("melonpult", 4, 8, 2, 20, 8), ("phatbeet", 4, 5, 2, 16, 5),
-    ("firepeashooter", 5, 7, 2, 28, 10), ("bonkchoy", 5, 6, 2, 16, 5),
-    ("lightningreed", 6, 7, 2, 14, 5), ("laser_bean", 6, 7, 2, 18, 6),
-    ("threepeater", 7, 8, 3, 28, 10), ("tallnut", 7, 10, 3, 18, 6), ("primalpotatomine", 7, 9, 3, 14, 4),
-    ("wintermelon", 8, 10, 3, 24, 10), ("primalpeashooter", 8, 9, 3, 26, 10),
-    ("citron", 9, 10, 3, 26, 10), ("coldsnapdragon", 9, 10, 3, 20, 8),
-]
-# The jam of each period; Neon Mixtape Tour changes it every wave (JAMS). The first period has the song the level starts with.
-JAM = [None, "jam_ballad", "jam_rap", "jam_metal", "jam_pop", "jam_punk", "jam_ballad", None, "jam_metal", "jam_8bit"]
+# The seed packets from top to bottom: plant, its fixed tier.
+CARDS = [("peashooter", 1), ("wallnut", 1), ("potatomine", 1), ("pepperpult", 1), ("kernelpult", 2), ("snapdragon", 2),
+         ("melonpult", 2), ("tallnut", 3), ("threepeater", 3)]
+# The cards that may be planted, from the period on that is written in front of them.
+DECKS = {0: ["peashooter", "wallnut", "potatomine"],
+         1: ["peashooter", "wallnut", "potatomine", "pepperpult"],
+         3: ["wallnut", "pepperpult", "kernelpult", "snapdragon"],
+         5: ["kernelpult", "snapdragon", "melonpult", "tallnut"],
+         7: ["snapdragon", "melonpult", "tallnut", "threepeater"]}
+NEW_CARDS = {1: "PEPPER-PULT", 3: "KERNEL-PULT, SNAPDRAGON", 5: "MELON-PULT, TALL-NUT", 7: "THREEPEATER"}
 
 # ------------------------------------------------------------------------------------------- hidden grid items
 # The level may define 11 trap tiles, 10 custom_spend, 10 entity_targeting and a few tombstones. This is who uses which.
@@ -129,7 +122,9 @@ MOWER_TRAP = "traptile_10"                      # traptile_1 .. 9 carry the lawn
 HUB_ROW, HUB_COL = 1, [30 + 2 * p for p in range(len(PERIODS))]     # the clock comes one cell to the right
 SCRIPT_OFFSET = (64, -228)                      # RL_Script lands one column right of its trap, as in DARK2
 TAP_COL = 29                                    # column where the script of a tap lands
-SPROUT_COL, SPROUT_ROW = 40, 6                  # where the plants stand that let later cards onto the belt
+LOCK = {p: 4 + k for k, p in enumerate(DECKS)}  # one on every cell: first period of a deck -> custom_spend_N
+# Hidden items keep their hit rectangle far off the lawn, like the bar of DARK2 does, so no pea or zombie meets them.
+LOCK_SHIFT = {p: 6000 + 1200 * k for k, p in enumerate(DECKS)}
 METER_AT = (27, 2)
 METER_HIT = (FOOT_X + 28 * CELL_X - 4352, FOOT_Y + 5 * CELL_Y - 228)     # where sunobjective_trap fires at the bar
 
@@ -144,6 +139,11 @@ SWEEP_COL, SWEEP_AT, SWEEP_WIDTH = 9, -130, 30
 
 def strip(p):
     return SWEEP_AT + p % 2 * CELL_X
+
+
+def lock_x(deck):
+    """A point all nine hit rectangles of a row of locks share."""
+    return X0 + LOCK_SHIFT[deck] + 8 * CELL_X + 32
 
 
 def staff(slot, **over):
@@ -235,10 +235,11 @@ def period_script(p):
         for row in range(ROWS):
             out += [smash(MOWER_HIT[(p - 1) % 2] + MOWER_HIT_WIDTH / 2, FOOT_Y + row * CELL_Y, guard=here),
                     place(MOWER % (p + 1), MOWER_COL, row, guard=here), place(MOWER_TRAP, MOWER_TRAP_COL, row, guard=here)]
-        for i, (plant, comes, *_) in enumerate(CARDS):
-            if comes == p:
-                out.append(act("spawn_plant", "Type:%s, SetPosition, IgnoreGridLayers, mX:%d, mY:%d%s" % (
-                    plant, SPROUT_COL + i, SPROUT_ROW, here)))
+        if p in DECKS:
+            old = max(q for q in DECKS if q < p)
+            for row in range(ROWS):
+                out.append(smash(lock_x(old), FOOT_Y + row * CELL_Y, guard=here))
+                out += [place("custom_spend_%d" % LOCK[p], c, row, guard=here) for c in range(COLS)]
     clock = foot(HUB_COL[p] + 1, HUB_ROW)
     out.append(smash(*clock, guard=here))
     return out
@@ -315,19 +316,21 @@ def mower_run():
 
 
 # -------------------------------------------------------------------------------------------------- waves
-SUN = [50, 50, 50, None, 50, 100, 100]         # sun a zombie of each role carries; the flag carrier has none
+# Sun a zombie of each role carries; the flag carrier has none. Plain zombies carry less when they come in crowds.
+SUN = [100, 100, 100, None, 100, 250, 250]
+CROWD, CROWD_SUN = 7, [50, 50, 100, None, 100, 250, 250]       # from this period on
 # how many of each role a wave holds: basic, cone, bucket, flag, special 1, special 2, big one
 PLAN = [
-    [(2, 0, 0, 0, 0, 0, 0), (3, 0, 0, 0, 0, 0, 0), (3, 1, 0, 0, 0, 0, 0), (4, 1, 0, 0, 1, 0, 0), (4, 1, 0, 1, 1, 0, 0)],
-    [(3, 0, 0, 0, 0, 0, 0), (3, 1, 0, 0, 0, 0, 0), (3, 1, 0, 0, 1, 0, 0), (3, 2, 0, 0, 1, 0, 0), (4, 2, 1, 1, 1, 0, 0)],
-    [(3, 1, 0, 0, 0, 0, 0), (3, 2, 0, 0, 1, 0, 0), (3, 1, 1, 0, 0, 0, 0), (4, 2, 1, 0, 1, 0, 0), (4, 3, 1, 1, 2, 0, 0)],
-    [(3, 2, 0, 0, 0, 0, 0), (4, 2, 0, 0, 1, 0, 0), (3, 2, 1, 0, 1, 0, 0), (4, 2, 1, 0, 2, 0, 0), (4, 3, 2, 1, 2, 0, 1)],
-    [(4, 2, 0, 0, 0, 0, 0), (4, 2, 1, 0, 1, 0, 0), (4, 3, 1, 0, 1, 0, 0), (4, 3, 2, 0, 2, 0, 0), (5, 3, 2, 1, 2, 0, 1)],
-    [(4, 3, 0, 0, 0, 0, 0), (4, 3, 1, 0, 1, 0, 0), (4, 3, 2, 0, 2, 0, 0), (5, 3, 2, 0, 2, 0, 0), (5, 4, 3, 1, 3, 0, 0)],
-    [(4, 3, 1, 0, 0, 0, 0), (5, 3, 1, 0, 1, 0, 0), (4, 3, 2, 0, 2, 1, 0), (5, 3, 3, 0, 2, 1, 0), (6, 4, 3, 1, 2, 2, 0)],
-    [(4, 3, 2, 0, 0, 0, 0), (5, 3, 2, 0, 1, 1, 0), (5, 4, 2, 0, 2, 1, 0), (5, 4, 3, 0, 2, 2, 0), (6, 4, 4, 1, 3, 3, 0)],
-    [(5, 3, 2, 0, 0, 0, 0), (5, 4, 2, 0, 2, 0, 0), (5, 4, 3, 0, 2, 1, 0), (6, 4, 3, 0, 2, 2, 0), (7, 5, 4, 1, 3, 3, 0)],
-    [(5, 4, 2, 0, 0, 0, 0), (6, 4, 2, 0, 1, 1, 0), (6, 4, 3, 0, 2, 2, 0), (6, 5, 4, 0, 2, 2, 1), (7, 6, 5, 1, 3, 3, 2)],
+    [(1, 0, 0, 0, 0, 0, 0), (2, 0, 0, 0, 0, 0, 0), (2, 1, 0, 0, 0, 0, 0), (2, 1, 0, 0, 1, 0, 0), (3, 1, 0, 1, 1, 0, 0)],
+    [(2, 0, 0, 0, 0, 0, 0), (2, 1, 0, 0, 0, 0, 0), (2, 1, 0, 0, 1, 0, 0), (3, 1, 0, 0, 1, 0, 0), (3, 2, 1, 1, 1, 0, 0)],
+    [(2, 1, 0, 0, 0, 0, 0), (3, 1, 0, 0, 1, 0, 0), (2, 1, 1, 0, 0, 0, 0), (3, 2, 0, 0, 1, 0, 0), (3, 2, 1, 1, 2, 0, 0)],
+    [(2, 1, 0, 0, 0, 0, 0), (3, 2, 0, 0, 1, 0, 0), (3, 1, 1, 0, 1, 0, 0), (3, 2, 1, 0, 1, 0, 0), (3, 2, 1, 1, 2, 0, 1)],
+    [(3, 1, 0, 0, 0, 0, 0), (3, 2, 0, 0, 1, 0, 0), (3, 2, 1, 0, 1, 0, 0), (3, 2, 1, 0, 2, 0, 0), (4, 3, 2, 1, 1, 0, 1)],
+    [(3, 2, 0, 0, 0, 0, 0), (3, 2, 1, 0, 1, 0, 0), (4, 2, 1, 0, 1, 0, 0), (3, 2, 2, 0, 2, 0, 0), (4, 3, 2, 1, 2, 0, 0)],
+    [(3, 2, 0, 0, 0, 0, 0), (4, 2, 1, 0, 1, 0, 0), (3, 2, 1, 0, 1, 1, 0), (4, 2, 2, 0, 1, 1, 0), (4, 3, 2, 1, 2, 2, 0)],
+    [(3, 2, 1, 0, 0, 0, 0), (4, 2, 1, 0, 1, 0, 0), (3, 3, 2, 0, 1, 1, 0), (4, 3, 2, 0, 2, 1, 0), (5, 3, 3, 1, 2, 2, 0)],
+    [(3, 2, 1, 0, 0, 0, 0), (4, 3, 1, 0, 1, 0, 0), (4, 3, 2, 0, 1, 1, 0), (4, 3, 2, 0, 2, 1, 0), (5, 4, 3, 1, 2, 2, 0)],
+    [(4, 2, 1, 0, 0, 0, 0), (4, 3, 1, 0, 1, 1, 0), (4, 3, 2, 0, 1, 1, 0), (5, 3, 3, 0, 1, 1, 1), (5, 4, 3, 1, 2, 2, 2)],
 ]
 
 
@@ -385,8 +388,9 @@ JAMS = ["jam_pop", "jam_rap", "jam_metal", "jam_8bit", "jam_punk"]       # Neon 
 def message(p, w):
     """The big red line in the middle of the screen. A longer one breaks into two and covers the lawn."""
     period = PERIODS[p]
-    return {0: "%s: %s" % (period["name"], period["about"]), 1: "SUN BAR: %d SUN" % (PRICE * period["taps"]),
-            3: "FILL THE SUN BAR!"}.get(w, "")
+    new = NEW_CARDS.get(p)
+    return {0: "%s: %s" % (period["name"], period["about"]), 1 if new is None else 2: "SUN BAR: %d SUN" % (PRICE * period["taps"]),
+            3: "FILL THE SUN BAR!"}.get(w, "NEW: %s" % new if new and w == 1 else "")
 
 
 def waves():
@@ -410,8 +414,6 @@ def waves():
                     "SpawnPositionsPool": [{"mX": HUB_COL[p] + 1, "mY": HUB_ROW}], "SpawnEffectAnimID": "",
                     "SpawnSoundID": "Play_Zomb_Egypt_TombRaiser_Grave_Rise", "DisplacePlants": True,
                     "RandomPlacement": False, "ShakeScreen": False, "GridClassesToDestroy": []})
-                add(names, tag + "_Belt", "ModifyConveyorWaveActionProps", {
-                    "Add": [], "Remove": [{"Type": rtid(c[0], "PlantTypes")} for c in CARDS if c[2] == p]})
             if w == 0 and not p:
                 sides = [t for q in range(1, len(PERIODS)) for t in lawn_traps(q).values() if not t[0].startswith("traptile")]
                 add(names, tag + "_Sides", "SpawnGravestonesWaveActionProps", {
@@ -426,12 +428,12 @@ def waves():
             groups = {}
             for role, count in enumerate(PLAN[p][w]):
                 if count:
-                    groups.setdefault(SUN[role], []).extend([period["zombies"][role]] * count)
+                    groups.setdefault((CROWD_SUN if p >= CROWD else SUN)[role], []).extend([period["zombies"][role]] * count)
             for i, (sun, group) in enumerate(sorted(groups.items(), key=lambda g: g[0] or 0)):
                 od = {"AdditionalPlantfood": 1 if i == 0 and w == 2 else 0, "Zombies": zombies(*group)}
                 if sun:
                     od["ForcedCondition"] = {"Condition": "suncarrier%d" % sun, "Duration": 99999}
-                jam = JAMS[w] if period["key"] == "eighties" else JAM[p] if w == 0 else None
+                jam = JAMS[w] if period["key"] == "eighties" else None
                 if i == 0 and jam:
                     od["NotificationEvents"] = [jam]
                 add(names, "%s_%d" % (tag, i + 1), "SpawnZombiesJitteredWaveActionProps", od)
@@ -455,20 +457,21 @@ def build():
         hidden += [at(HUB_COL[p], HUB_ROW, "traptile_%d" % p)] if p else []
         hidden.append(at(HUB_COL[p], HUB_ROW, "custom_sunobjective_kill"))
     hidden.append(at(HUB_COL[0] + 1, HUB_ROW, "custom_spend_%d" % CLOCK))
+    hidden += [at(c, r, "custom_spend_%d" % LOCK[0]) for r in range(ROWS) for c in range(COLS)]
     for row in range(ROWS):
         hidden += [at(MOWER_COL, row, MOWER % 1), at(MOWER_TRAP_COL, row, MOWER_TRAP)]
 
     objects = [
         {"objclass": "LevelDefinition", "objdata": {
-            "Name": "Rise of the Lawn",
+            "Name": "Rise of the Lawn: Card Unlock",
             "Description": "Ten ages, ten flags. Fill the sun bar in every age before its flag comes.",
-            "LevelNumber": 1, "StartingSun": 0, "AddBonusStartingSun": False, "Loot": rtid("DefaultLoot", "LevelModules"),
+            "LevelNumber": 1, "StartingSun": 500, "AddBonusStartingSun": False, "Loot": rtid("DefaultLoot", "LevelModules"),
             "StageModule": rtid("Stage"),
             "ResourceGroupNames": ["DelayLoad_Background_%s" % p["group"] for p in PERIODS if "group" in p] + [
                 "%sMowerGroup" % p["mower"][1] for p in PERIODS] + ["FrontLawnMowerGroup"],
             "Modules": [rtid(m, "LevelModules") for m in (
                 "StandardIntro", "DefaultZombieWinCondition", "ZombiesDeadWinCon")] + [
-                rtid(m) for m in ("ConveyorBelt", "Battery", "Hidden", "NewWaves")]}},
+                rtid(m) for m in ("SeedBank", "Battery", "Hidden", "NewWaves")]}},
         # A stage of the class that plays jams, with the pictures of Jurassic Marsh: BeachNightStage and others are built like this.
         {"objclass": "EightiesStageProperties", "aliases": ["Stage"], "objdata": {
             "ResourceGroupNames": ["DelayLoad_Background_Dino_Compressed", "Dirt_Spawn_Grass", "PlantExplodeONutAudio", "AudioDino",
@@ -479,13 +482,10 @@ def build():
             "FlagVeteranZombieTypeNames": ["dino_flag_veteran"], "Armor1ZombieTypeName": "dino_armor1",
             "Armor2ZombieTypeName": "dino_armor2", "RailcartDefaultTypeName": "railcart_egypt",
             "GravestoneDefaultTypeName": "gravestone_egypt", "DirtSpawnEffectName": "POPANIM_EFFECTS_DIRT_SPAWN_GRASS",
-            "MusicSuffix": "Eighties", "DisabledStreetCells": []}},
-        {"objclass": "ConveyorSeedBankProperties", "aliases": ["ConveyorBelt"], "objdata": {
-            "DropDelayConditions": [{"Delay": d, "MaxPackets": n} for d, n in ((3, 0), (5, 3), (7, 5), (10, 8))],
-            "SpeedConditions": [{"Speed": 100, "MaxPackets": 0}],
-            "InitialPlantList": [dict(
-                {"PlantType": plant, "Level": tier - 1, "Weight": 100 * weight, "MaxCount": most + (comes > 0), "MaxWeightFactor": 0.1},
-                **({"MinCount": 1, "MinWeightFactor": 0} if comes else {})) for plant, comes, _, tier, weight, most in CARDS]}},
+            "MusicSuffix": "Dino", "DisabledStreetCells": []}},
+        {"objclass": "SeedBankProperties", "aliases": ["SeedBank"], "objdata": {
+            "SelectionMethod": "preset", "OverrideSeedSlotsCount": len(CARDS),
+            "PresetPlantList": [{"PlantType": plant, "Level": tier - 1} for plant, tier in CARDS]}},
         {"objclass": "ProtectThePlantChallengeProperties", "aliases": ["Battery"], "objdata": {
             "MustProtectCount": 1, "Plants": [
                 {"GridX": 29, "GridY": 5, "Level": PRICE_LEVEL, "PlantType": "sunobjective_setup"},
@@ -502,6 +502,9 @@ def build():
                 {"Layers": ["solar_battery_empty"], "StartAtHealthPercent": 0.901}] + [
                 {"Layers": ["solar_battery_gauge_%d" % k], "StartAtHealthPercent": round(0.901 - k / 10, 3) if k < 9 else 0}
                 for k in range(1, 10)]}))
+    for deck, slot in LOCK.items():
+        objects.append(staff(slot, HitRectOffsetX=LOCK_SHIFT[deck], HitRectOffsetWidth=(COLS - 1) * CELL_X,
+                             PlantingRestrictions=dict(nobody, List=DECKS[deck])))
     objects.append(staff(CLOCK))
     objects.append(staff(SWEEPER, Hitpoints=len(PIECES), HitRectOffsetX=SWEEP_AT - X0 - SWEEP_COL * CELL_X, HitRectOffsetWidth=SWEEP_WIDTH - CELL_X))
     # A tap sets the script trap off through InstantTrapTriggerProj, a clock through the trigger rectangle. The clock is gone

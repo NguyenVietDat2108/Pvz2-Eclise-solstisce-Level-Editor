@@ -17,7 +17,8 @@ import {
 import { syncMoldVisualState } from "../levelModules/ChallengeSystem.mjs";
 import { drawNativeGridWaveEffectsInRow } from "../gridItems/NativeGridWaveEffect.mjs";
 import { drawPortalsInRow } from "../gridItems/PortalRender.mjs";
-import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
+import { levelLoadsGroup } from "../core/LevelResourceGroups.mjs";
+import { drawBackgroundShadows, drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
 import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
 import { butterGridPose } from "../gridItems/GridItemButter.mjs";
 import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
@@ -2123,8 +2124,10 @@ export function installBoardRender() {
         }
       }
 
+      if (this.mode === "battle") drawBackgroundShadows(this, ctx);
+
       // 1a. EightiesStage Jam top environmental border (1536p stage panorama origin [STAGE_DRAW_X + 2.0, -142.5])
-      if (this.mode === "battle" && (this.activeJam || (this._jamEnvPrevJam && ((this.time || 0) - (this._jamEnvStartTime || 0)) < 1.0))) {
+      if (this.mode === "battle" && levelLoadsGroup(this, "Eighties_Background_Effects") && (this.activeJam || (this._jamEnvPrevJam && ((this.time || 0) - (this._jamEnvStartTime || 0)) < 1.0))) {
         const envTopPam = this._getPam("popanim", "POPANIM_BACKGROUNDS_BACKGROUND_EIGHTIES_ENVIRONMENTAL_EFFECTS_TOP");
         if (envTopPam && window.SolsticeAnimRig) {
           const jamEl = Math.max(0, (this.time || 0) - (this._jamEnvStartTime || 0));
@@ -4726,7 +4729,7 @@ export function installBoardRender() {
       }
 
       // 9a. EightiesStage Jam bottom environmental border (pyrotechnics, lasers, arcade equalizer, fog)
-      if (this.mode === "battle" && (this.activeJam || (this._jamEnvPrevJam && ((this.time || 0) - (this._jamEnvStartTime || 0)) < 1.0))) {
+      if (this.mode === "battle" && levelLoadsGroup(this, "Eighties_Background_Effects") && (this.activeJam || (this._jamEnvPrevJam && ((this.time || 0) - (this._jamEnvStartTime || 0)) < 1.0))) {
         const envBtmPam = this._getPam("popanim", "POPANIM_BACKGROUNDS_BACKGROUND_EIGHTIES_ENVIRONMENTAL_EFFECTS_BTM");
         if (envBtmPam && rigApi) {
           const jamEl = Math.max(0, (this.time || 0) - (this._jamEnvStartTime || 0));

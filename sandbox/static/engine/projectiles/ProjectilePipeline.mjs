@@ -700,6 +700,9 @@ export function execSnowieActorAction(sim, owner, kind, command, rawArgs, preche
       const prior=new Set(sim.plants);
       if(sim.spawnPlant(type,spot.col,spot.row,1,false,false,!snowieFlag(args,"IgnoreGridLayers"),true))
         applySnowieSpawnTeam(sim.plants.find(p=>!prior.has(p)),team,"plant");
+    } else {
+      // outside the lawn it is only counted: the belt's MinCount / MaxCount count every plant of the board (0xabafa4)
+      (sim.offLawnPlants ||= []).push({id:type.toLowerCase(),col:spot.col,row:spot.row});
     }
   } else if((command==="spawn_grid"||command==="spawn_griditem")&&type) {
     const g=spawnActionGridItem(sim,type,spot.col,spot.row,snowieFlag(args,"IgnoreGridLayers"),snowieFlag(args,"DisplacePlant"));

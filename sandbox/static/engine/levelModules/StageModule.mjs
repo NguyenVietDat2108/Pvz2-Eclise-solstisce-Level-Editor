@@ -1,4 +1,5 @@
 /* APK StageModule & MusicalJam Subsystem (engine/levelModules/StageModule.mjs) */
+import { levelLoadsGroup } from "../core/LevelResourceGroups.mjs";
 import { LevelModule as CppLevelModule } from "../boardEntities/LevelModule.mjs";
 import { StageModule as CppStageModule } from "../boardEntities/StageModule.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
@@ -76,7 +77,9 @@ export function installStageModule() {
       const condMap = jamOd.JamsToZombieConditionApplied || {};
       const prevCond = this._r4ActiveJamCond || "";
       const isClearJam = ev.toLowerCase() === "none" || ev.toLowerCase() === "jam_none";
-      const nextCondRaw = isClearJam ? "" : condMap[ev];
+      // user-confirmed 2026-12-31: in a level on another world's stage (no Eighties_Background_Effects) a jam is only music.
+      // UNVERIFIED: JamStageMechanic (0x10f2c14, 0x10f22f0) shows no such check.
+      const nextCondRaw = isClearJam || !levelLoadsGroup(this, "Eighties_Background_Effects") ? "" : condMap[ev];
       const nextCond = (typeof nextCondRaw === "string" && nextCondRaw !== "none") ? nextCondRaw : "";
 
       const prevJamBeforeApply = this.activeJam || "";

@@ -1,3 +1,4 @@
+import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
 import { beginNativeSunWave } from "./EconomySystem.mjs";
 import { beginNativeSproutWave } from "./SproutWaveRuntime.mjs";
 import {nativeShuffle,nativeIntRange,NativeMt19937} from "../core/NativeRandom.mjs";
@@ -1243,7 +1244,9 @@ export function installWaveManagerModule() {
           for(const pt of rawPos){
             if(!pt)continue;
             const cx=Number(pt.mX??pt.col??-1),cy=Number(pt.mY??pt.row??-1);
-            if(cx>=0&&cx<COLS&&cy>=0&&cy<ROWS)candidates.push({col:cx,row:cy});
+            // the pool is taken as it is (0xd04768); only RandomPlacement checks the cells (0xaa2d10): levels put the traps
+            // and clocks of their scripts outside the lawn this way
+            if(getField("RandomPlacement")===false||(cx>=0&&cx<COLS&&cy>=0&&cy<ROWS))candidates.push({col:cx,row:cy});
           }
         }
         const useRandom=getField("RandomPlacement")!==false;
@@ -1281,6 +1284,10 @@ export function installWaveManagerModule() {
           // Native final check d035e8 passes checkMold=false (initial candidate gates use true).
           if (useRandom && !gridItemCellOk(this, cell.col, cell.row, displacePlants, false)) continue;
           cellIdx++;
+          if (cell.col < 0 || cell.col >= COLS || cell.row < 0 || cell.row >= ROWS) {
+            addOffLawnGridItem(this, gid, cell.col, cell.row);
+            continue;
+          }
           // the plants in the cell are moved to another one before the item appears (sub_1336828); without
           // RandomPlacement and DisplacePlants the item appears under them (Lost City gold tiles)
           if (displacePlants) throwPlantsOut(this, cell.col, cell.row);

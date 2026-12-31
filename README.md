@@ -83,21 +83,30 @@ Design evidence: the supplied Solstice PACKAGES archive contained 1,513 readable
 
 ## Minigame: Rise of the Lawn
 
-A sun battle through four ages, in the spirit of Age of Empires. Nothing falls from the sky: zombies carry the sun (25 for a small one, 50 for an ordinary one, 100 for a tough or special one, 250 for a Gargantuar), and it pays for plants and the next age.
+A trip through history in the spirit of Age of Empires: ten flags, and every flag is one period with its own world, zombies, flag carrier, mowers, music and mechanic.
 
-| Age | World | Tap the sun battery | Opens | Tier |
+| Flag | Period | Only here | Sun bar | Opens (tier) |
 |---|---|---|---|---|
-| Stone | Jurassic Marsh | start | Peashooter, Wall-nut | 1 |
-| Tool | Ancient Egypt | 1 x 250 sun | Pea Pod, Potato Mine, Shine Vine | 1 |
-| Bronze | Lost City | 2 x 250 sun | Repeater, Cabbage-pult | 2 |
-| Iron | Dark Ages | 3 x 250 sun | Tall-nut, Threepeater | 3 |
+| 1 | Jurassic Marsh | raptors kick zombies forward | 500 | Sunflower, Peashooter, Wall-nut (1) |
+| 2 | Frostbite Caves | freezing winds | 500 | Pepper-pult, Potato Mine (1) |
+| 3 | Ancient Egypt | sandstorms | 1250 | |
+| 4 | Dark Ages | zombies climb out of tombstones | 1250 | |
+| 5 | Lost City | parachute drops | 1250 | Snapdragon, Repeater (2) |
+| 6 | Pirate Seas | raiding parties | 1250 | |
+| 7 | Wild West | bull and chicken stampedes | 1750 | |
+| 8 | Neon Mixtape Tour | a new jam every wave | 1750 | Melon-pult, Tall-nut (3) |
+| 9 | Modern Day | portals to other worlds | 1750 | |
+| 10 | Far Future | bot swarms | 1750 | |
 
-The battery under the lawn fills with every tap. When an age is paid for, its research runs for 15 to 25 seconds; then the cards and the zombies of the coming waves change, while plants, zombies, sun and the wave stay as they are. The lawn keeps the picture of Jurassic Marsh: with the other backgrounds in the level file the mod crashed while it started. **Tiers are locked**: each age opens cards of a higher tier, and the tier picked in the almanac does not count. **Planting on top of a unit adds to it**: a Pea Pod on a Pea Pod gains a head, up to five, and a Shine Vine goes over any unit. There are 24 waves.
-
+- **The sun bar:** a tap on the battery under the lawn pays 250 sun. A full bar disappears, and the next period brings an empty one. The bar has to be full when the flag wave comes, or the level is lost. Taps on a full bar count for the next one.
+- **Mowers:** each period parks five new ones in the look of its world, and each clears its row once.
+- **Tiers are locked:** later periods open cards of a higher tier, whatever tier the almanac shows.
 - **In the editor:** **Mở màn... / Open level...**, tab **Minigame có sẵn / Built-in minigames**, then play it.
-- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or copy `sandbox/minigames/rise_of_the_lawn.json` to `Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, and start the custom level on the world map.
+- **In the game itself:** the level only uses classes, art and sounds the mod already has. Open it in the editor and press **Đẩy giả lập / Emulator push**, or copy `sandbox/minigames/rise_of_the_lawn.json` to `Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json`, and start the custom level on the world map. Keep the file's line breaks: the same level with whole objects on one line closes the app while it starts.
 
-The file is generated: change `sandbox/minigames/build_rise_of_the_lawn.py` (prices, waves, cards and their tiers) and run it. So far it has only been played on the headless engine, not on a phone.
+Limits of the mod: only the middle of the lawn's picture changes, since a level may define eleven trap tiles and the pictures use nine of them; the left and right edges stay Jurassic. A mower that runs always looks like the Player's House one. The music comes from the jukebox and plays once per period.
+
+The file is generated: change `sandbox/minigames/build_rise_of_the_lawn.py` (prices, waves, cards and their tiers) and run it.
 
 ## Updates
 

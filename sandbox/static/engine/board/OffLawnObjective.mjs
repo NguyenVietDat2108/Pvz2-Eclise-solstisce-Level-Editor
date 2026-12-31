@@ -397,6 +397,7 @@ export function damageOffLawnGridEntry(sim, entry, amount,opts={}) {
   counts[typeName] = (counts[typeName] || 0) + 1;
   sim.challengeModule?.notifyGridItemDestroyed?.(item, sim);
   if (meta.isGravePlantOnDestruction) { // gravestone_containmintX29Y5 plants a mint over the shooter of its column
+    if (item.props?.BreakEffectSound) sim._playSfx(item.props.BreakEffectSound);
     sim.offLawnShooters = sim.offLawnShooters.filter((s) => s.col !== item.col);
     return;
   }

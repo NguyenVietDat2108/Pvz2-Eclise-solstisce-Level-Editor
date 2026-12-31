@@ -1733,6 +1733,10 @@ export function installGridItemRuntime() {
         impactPam,
         impactClip,
         impactClips,
+        // sub_c9f570: a trap's shot plays its sheet's impact sound like any other
+        impactSound: String(projDef.getField("ImpactSoundEvent") || ""),
+        impactSoundThrottle: Number(projDef.getField("ImpactSoundThrottleTimer") || 0),
+        impactSoundForce: projDef.getField("ImpactSoundForce") === true,
         scale: attScale,
         age: 0,
         rot: 0,

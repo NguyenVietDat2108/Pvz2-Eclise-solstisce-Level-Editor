@@ -1,3 +1,4 @@
+import { beginLawnSetup } from "../levelModules/LawnSetupModules.mjs";
 import { beginNativeBoardShake } from "../anim/NativeBoardShake.mjs";
 import {setNativePlantCollisionPassThrough} from "../plants/NativePlantCollisionByte.mjs";
 import { beginNativeJoustPlantLocks, resetNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
@@ -5458,6 +5459,7 @@ export function installBoard() {
           this._applyZombieCondition(spawnedZ, String(iz.condition).toLowerCase(), 3.4028234663852886e38);
         }
       }
+      beginLawnSetup(this);
       this._initialEndangeredCount = Math.max(
         Number(ch.protectPlantCount || 0),
         this.plants.filter((p) => p.endangered).length + (this.state.offLawnProtectedPlants || []).length

@@ -37,6 +37,7 @@ import { launchRewardBag } from "../collectables/RewardBag.mjs";
 import { stepOffLawnObjective } from "./OffLawnObjective.mjs";
 import { stepLevelScoring } from "../levelModules/LevelScoring.mjs";
 import { stepSetPaths } from "../levelModules/CannonMinigamePath.mjs";
+import { stepLawnSetup } from "../levelModules/LawnSetupModules.mjs";
 
 export function stepBoard(sim, dt) {
   if (sim.outcome) return;
@@ -337,6 +338,7 @@ export function stepBoard(sim, dt) {
   else stepZombies(sim, dt, ch, caches);
   if (sim.outcome) return;
   stepSetPaths(sim, dt);
+  stepLawnSetup(sim);
   stepNativeZombieRestVariants(sim);
   stepSunBeanSubsystem(sim, dt);
   if (sim.outcome) return;

@@ -340,6 +340,39 @@ function nativeAppleMortarStun(sim,pr,z){
   if(pr.projClassName!=="AppleMortarProjectile"||!z||z.isZombossMech||z.classChain?.includes("ZombieZombossMech"))return;
   const dur=Number(pr.nativeAppleStunDuration??pr.stunDur??0);if(dur>0)sim._applyZombieCondition(z,sim._h2_condName?.(2)||"stun",dur,projectileDamageSource(sim,pr));
 }
+// Projectile::vfunc_51 (0xca2dc8) sweeps the box at (x, y - z) over the plant groups of the rows its ground point crossed,
+// sorted by left edge; sub_c9e850 hands each one to vfunc_35 (0xc9f50c), whose DamageInfo keeps the shot's damage flags
+// (frost_whole_stage chills, fire thaws). Returns true when the shot is spent.
+function strikePlantGroups(sim, pr, sweep, previous, cMask) {
+  if (!targetTeamMatches(pr, { m_teamFlags: 1 })) return false; // PlantGroup ctor 0x1335e74: team 1
+  const now = nativeProjectilePosition(sim, pr);
+  const rowOf = (y) => Math.floor((y - 160) / 76);
+  const first = Math.min(rowOf(previous.groundY), rowOf(now.groundY));
+  const last = Math.max(rowOf(previous.groundY), rowOf(now.groundY));
+  const hits = [];
+  for (const [key, ordinal] of nativePlantGroupRegistryOrder(sim)) {
+    const [col, row] = key.split(":").map(Number);
+    const group = PlantGroup.atCell(sim, col, row);
+    const members = group?.livePlants() ?? [];
+    if (!members.length || !group.canBeHitByProjectile(pr, cMask)) continue;
+    const member = members.at(-1);
+    if (members.some((p) => pr.hitSet.has(p)) || shouldSnowieIgnoreEntity(pr, "Plant", member.id)) continue;
+    const rect = sim._getPlantCollisionRectBoard(member);
+    const height = Math.max(1, ...members.map((p) => Number(p.getGridExtents?.()?.mY ?? p.gridHeight ?? 1)));
+    if (!(rect?.mWidth > 0 && rect?.mHeight > 0) || !nativeSweptRectMatches(sweep, rect, first, last, row, height)) continue;
+    hits.push({ group, members, left: rect.mX, ordinal });
+  }
+  const leftToRight = pr.m_collideLeftToRight ?? pr.collideLeftToRight ?? true;
+  hits.sort((a, b) => (leftToRight ? a.left - b.left : b.left - a.left) || b.ordinal - a.ordinal);
+  for (const { group, members } of hits) {
+    for (const p of members) pr.hitSet.add(p);
+    sampleNativeProjectileDamageConditions(sim, pr);
+    applyPlantDamageInfo(sim, group, { amount: pr.dmg ?? 0, flags: pr.damageFlags || [], attacker: pr.instigator ?? null });
+    if (!pr.pierce) return true;
+  }
+  return false;
+}
+
 export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, allowExtraBurst = false) {
   const { CELL_W, LAWN_X, ROWS } = syncSharedViewport();
   if (!pr) return;
@@ -1644,7 +1677,19 @@ export function stepProjectiles(sim, boardDt, caches) {
     }
     // Dual-team plant collision (BoulderProjectile, SpeakerProjectile, etc.)
     if (pr.dualTeamShot && !pr.enemyShot && (cMask.allowNormalPlants || cMask.allowTallPlants || cMask.allowLowPlants)) {
-      if (!pr._isBoulder || pr._boulderRolling) {
+      const trapSweep = !pr.lob && !pr._isBoulder && pr.projClassName !== "SpeakerProjectile"
+        ? nativeSweptProjectileRect(nativePrev, nativeProjectilePosition(sim, pr), groundRect)
+        : null;
+      if (trapSweep) {
+        // a shot high above the lawn touches nothing until its projected box (y - z) reaches the plant
+        const spent = strikePlantGroups(sim, pr, trapSweep, nativePrev, cMask);
+        if (spent) {
+          applySplashDamage(sim, pr, prRow, null, pr.damageFlags || []);
+          spawnProjectileImpactSplat(sim, pr, pr.x, pr.y, null);
+          sim.projectiles.splice(i, 1);
+          continue;
+        }
+      } else if (!pr._isBoulder || pr._boulderRolling) {
         for (let pi = sim.plants.length - 1; pi >= 0; pi--) {
           const dp = sim.plants[pi];
           if (!dp || dp.row !== prRow || dp.instantFuse > 0 || dp.isPad || pr.hitSet.has(dp)) continue;
@@ -2338,7 +2383,10 @@ export function stepProjectiles(sim, boardDt, caches) {
           // Base v50 samples the ZombieConditions vector even though
           // GridItem consumes the distinct DamageInfo+48 vector.
           if(!isBloomingGrid)sampleNativeProjectileDamageConditions(sim,pr);
-          if (hidden) damageOffLawnGridEntry(sim,hidden,gDmg);
+          // HunterSnowballProjectile::vfunc_35 (0xb8d1c4) -> vfunc_46 (0xc9f858): on planttarget_iceblock the damage is -HealAmount
+          const healsIce=!hidden&&pr.projClassName==="HunterSnowballProjectile"&&String(g.id||g.typeName||"").toLowerCase()==="planttarget_iceblock";
+          if (healsIce) g.hp=clamp(g.hp+Number(pr.healAmount??pFields.HealAmount??0),0,g.maxHp??g.hp);
+          else if (hidden) damageOffLawnGridEntry(sim,hidden,gDmg);
           else damageGridItem(sim,g,gDmg,{source:projectileDamageSource(sim,pr).attacker??pr.ownerZombie,damageFlags:pr.damageFlags});
           clearNativeSporeshroomTargetMarker(pr);
           if(isNativeInferno(pr)&&pFields.MeltableGridItems&&evalRestrictionSet(sim,pFields.MeltableGridItems,[g.id,g.typeName])) {

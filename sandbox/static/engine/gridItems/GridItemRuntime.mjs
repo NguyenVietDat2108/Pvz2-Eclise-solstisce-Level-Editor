@@ -1717,6 +1717,7 @@ export function installGridItemRuntime() {
         vx: vxBoard * BOARD_TO_PX,
         vy: vyBoard * bpxY,
         dmg: baseDmg,
+        healAmount: Number(projDef.getField("HealAmount") ?? 0),
         splash: splashDmg,
         splashRadius: splashRad,
         rawSplashR: splashRad,

@@ -11,7 +11,7 @@ const DPS = { dusklobber: [8, 12], peashooter: [17, 17], repeater: [28, 28], sna
 // every gun the picker may choose is known to the player
 for (const [k, v] of Object.entries(GUNS)) DPS[k] ||= [v[2], v[3]];
 // A troll deck has one plant that shoots and nothing else that hurts by itself or makes the gun stronger; bombs, walls, stallers and Celery Stalker may help.
-export const trollDeck = (id, gun) => id === gun || id === "celerystalker" || !(DPS[id] || GUNS[id] || /^(torchwood|endurian|puffshroom|coldsnapdragon|stickybombrice|spikeweed|spikerock|hypnoshroom|tanglekelp|electricblueberry)$/.test(id));
+export const trollDeck = (id, gun) => id === gun || id === "celerystalker" || !(DPS[id] || GUNS[id] || /^(torchwood|endurian|puffshroom|coldsnapdragon|stickybombrice|shinevine|witchhazel|spikeweed|spikerock|hypnoshroom|tanglekelp|electricblueberry)$/.test(id));
 const PEAS = new Set(["peashooter", "repeater", "splitpea", "threepeater", "primalpeashooter"]);
 const SHORT = { starfruit: 2, chomper: 1.5, toadstool: 2.5, pokra: 2 }, reach = (id) => GUNS[id]?.[4] || SHORT[id];
 

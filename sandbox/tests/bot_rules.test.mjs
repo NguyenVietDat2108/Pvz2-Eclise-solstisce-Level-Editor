@@ -181,7 +181,25 @@ test("a plant whose cell holds a grave goes to the nearest open cell, the others
 test("plants the level hands out stand in every deck and the rest of the plan fits beside them", () => {
   const gifts = ["dusklobber", "stallia"], books = decksAgainst("mummy_armor2", 40, { seedBank: { presetPlants: gifts.map((id) => ({ id })) } });
   assert.ok(books.length > 0);
-  for (const b of books) { assert.ok(gifts.every((g) => b.deck.includes(g)), b.name); assert.ok(b.deck.length <= 6, b.name); assert.ok(b.deck.includes(b.build[0].id), b.name); }
+  for (const b of books) { assert.ok(gifts.every((g) => b.deck.includes(g)), b.name); assert.ok(b.deck.length <= 6, b.name); if (!b.auto) assert.ok(b.deck.includes(b.build[0].id), b.name); }
+});
+
+test("an ordinary level opens with two kinds of sun plants and a dozen flowers before the guns", () => {
+  const [b] = decksAgainst("mummy_armor2");
+  assert.match(b.name, /flowers/);
+  assert.deepEqual(b.deck.slice(0, 2), ["primalsunflower", "sunflower"]);
+  assert.ok(b.auto.first >= 12 && b.auto.want > b.auto.first);
+  assert.ok(b.deck.length <= 6 && new Set(b.deck).size === b.deck.length);
+  assert.ok(!decksAgainst("mummy_armor2", 40, { challenges: { maxPlantsLost: 4 } }).some((x) => /flowers/.test(x.name)), "not where few plants may be lost");
+});
+
+test("one big bill is saved for only when the flowers cannot make it in time", () => {
+  const at = (o) => meterDue({ total: 5000, paid: 0, wave: 11, waves: 20, sun: 900, price: 5000, calm: true, later: 9000, ...o });
+  assert.deepEqual(at({}), { pay: false, purse: 0 });
+  assert.ok(at({ later: 1000 }).purse > 1500, "too little is still to come: part of the sun is kept");
+  assert.equal(at({ later: 0, wave: 1 }).purse, 0, "nothing is kept back while the first flowers go down");
+  assert.ok(at({ later: 1000, calm: false }).purse < at({ later: 1000 }).purse);
+  assert.equal(at({ sun: 5000 }).pay, true);
 });
 
 test("over lost games the zombie that did most harm is named first", () => {

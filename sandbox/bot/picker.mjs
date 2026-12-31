@@ -39,6 +39,7 @@ export function readLevel(s, state) {
 // It can pay only when the guns are dear and the first waves leave time to grow. Always taking two is no better than one
 // (nine levels, 2026-12-30: 0.44 against 0.46), so such a deck is offered next to the plain one and the games decide.
 export function roomForTwoSuns(gun, waves) { const hp = waves.map((w) => w[1]), start = hp.slice(0, 4).reduce((a, x) => a + x, 0) / Math.max(1, Math.min(4, hp.length)), peak = Math.max(0, ...hp); return Boolean(gun) && gun[0] >= 300 && hp.length >= 8 && peak > 3 * start; }
+export const FLOWERS = { far: 4, want: 18, first: 12, calm: 12, rate: 4, brave: 5 };
 export function pickDecks(s, state) {
   const v = readLevel(s, state), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && unlocked(id, state.meta?.name)), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
   // A gun that costs a fortune (S-9's Akee, 1800) wins once it stands, so every other card has one job: pay for it, carry it
@@ -101,6 +102,11 @@ export function pickDecks(s, state) {
   // behind it, and the guns between the two are the ones that held these zombies best.
   if (frail && !few && can("endurian")) { const E = "endurian", gs = far.filter((g) => GUNS[g][0] > 150 && GUNS[g][0] <= 300).slice(0, 3), low = far.filter((g) => GUNS[g][0] <= 100)[0];
     out.unshift(...gs.map((g) => { const d = [...new Set([maker, E, g, low, "jalapeno", ...far, "tallnut"].filter((x) => x && can(x)))].slice(0, v.slots); return { name: g + "/thorns", wall: null, rescue: null, wallFirst: 0, deck: d, build: [...(maker ? [S1(maker, [0])] : []), S1(E, [4]), ...(maker ? [S1(maker, [1])] : []), S1(g, [2]), S1(g, [3]), S1(E, [5])] }; })); }
+  // Flowers first: 9-3 with one and the same deck died in wave 9 with 6 flowers and was won with 14. Two kinds of sun plants recharge
+  // side by side (Sunflower 12 s, Primal 25 s at tier 1), a dozen stand before the guns are paid, a cheap puncher in front holds meanwhile.
+  if (!few && !frail && !lofty && maker) { const two = [...new Set(["primalsunflower", "sunflower", "sunshroom"].filter(can))].slice(0, 2), fist = ["bonkchoy", "nightshade", "wasabiwhip"].find(can), aim = far.filter((g) => GUNS[g][4] > 2.5).sort((a, b) => (holdsLevel(b, v.kinds) || 0) / GUNS[b][0] ** 0.4 - (holdsLevel(a, v.kinds) || 0) / GUNS[a][0] ** 0.4).slice(0, 3);
+    const list = [0, 1].flatMap((w) => aim.map((g) => { const d = [...new Set([...two, v.water ? "lilypad" : null, g, fist || aim.find((x) => x !== g && GUNS[x][0] <= 150), w ? wall0 : null, "potatomine", "squash", "jalapeno", "chilibean", "iceburg"].filter((x) => x && can(x)))].slice(0, v.slots); return { name: g + "/flowers" + (w ? "+wall" : ""), deck: d, build: [], auto: { ...FLOWERS }, wall: wall0, rescue: "none", wallFirst: 0 }; }));
+    out.unshift(...list); }
   if (!out.length) out.push({ name: "given", deck: [], build: [], wall: s.seedPackets.map((p) => p.id).find((x) => /wallnut|tallnut|endurian|chardguard|pumpkin/.test(x)), rescue: null, wallFirst: 0 }); // nothing to choose: play what the level hands out
   if (gifts.length) for (const b of out) b.deck = [...new Set([...gifts, ...b.deck])];
   return { level: { ...v, waves: undefined, bans: undefined, types: undefined }, books: out.slice(0, 15) };

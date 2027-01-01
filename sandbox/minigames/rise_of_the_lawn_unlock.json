@@ -208,6 +208,12 @@
       "GridY": 4,
       "Level": 0,
       "TypeName": "primalpotatomine"
+     },
+     {
+      "GridX": 6,
+      "GridY": 2,
+      "Level": 0,
+      "TypeName": "primalpotatomine"
      }
     ]
    }
@@ -16083,7 +16089,8 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(dino@ZombieTypes)"
+      "Type": "RTID(dino@ZombieTypes)",
+      "Row": "2"
      }
     ],
     "ForcedCondition": {
@@ -16101,7 +16108,8 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(dino@ZombieTypes)"
+      "Type": "RTID(dino@ZombieTypes)",
+      "Row": "4"
      }
     ],
     "ForcedCondition": {
@@ -16141,10 +16149,12 @@
       "Row": "4"
      },
      {
-      "Type": "RTID(dino@ZombieTypes)"
+      "Type": "RTID(dino@ZombieTypes)",
+      "Row": "2"
      },
      {
-      "Type": "RTID(dino@ZombieTypes)"
+      "Type": "RTID(dino@ZombieTypes)",
+      "Row": "4"
      },
      {
       "Type": "RTID(dino_imp@ZombieTypes)"
@@ -16176,10 +16186,12 @@
     "AdditionalPlantfood": 1,
     "Zombies": [
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "2"
      },
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "4"
      },
      {
       "Type": "RTID(dino_imp@ZombieTypes)"
@@ -16268,7 +16280,8 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "4"
      },
      {
       "Type": "RTID(dino_imp@ZombieTypes)"
@@ -16305,7 +16318,8 @@
       "Row": "4"
      },
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "2"
      }
     ],
     "ForcedCondition": {
@@ -16378,10 +16392,12 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "4"
      },
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "5"
      }
     ],
     "ForcedCondition": {
@@ -16411,10 +16427,12 @@
       "Row": "4"
      },
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "1"
      },
      {
-      "Type": "RTID(dino_imp@ZombieTypes)"
+      "Type": "RTID(dino_imp@ZombieTypes)",
+      "Row": "2"
      }
     ],
     "ForcedCondition": {
@@ -16552,12 +16570,6 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(iceage_armor1@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
-     {
       "Type": "RTID(iceage_hunter@ZombieTypes)"
      }
     ],
@@ -16575,6 +16587,9 @@
    "objdata": {
     "AdditionalPlantfood": 0,
     "Zombies": [
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
+     },
      {
       "Type": "RTID(iceage@ZombieTypes)"
      }
@@ -16714,20 +16729,11 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(iceage_armor1@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
-     {
       "Type": "RTID(iceage_hunter@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
-     "Condition": "suncarrier100",
+     "Condition": "suncarrier50",
      "Duration": 99999
     }
    }
@@ -16740,6 +16746,27 @@
    "objdata": {
     "AdditionalPlantfood": 0,
     "Zombies": [
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
+     }
+    ],
+    "ForcedCondition": {
+     "Condition": "suncarrier100",
+     "Duration": 99999
+    }
+   }
+  },
+  {
+   "objclass": "SpawnZombiesJitteredWaveActionProps",
+   "aliases": [
+    "W07_3"
+   ],
+   "objdata": {
+    "AdditionalPlantfood": 0,
+    "Zombies": [
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
+     },
      {
       "Type": "RTID(iceage@ZombieTypes)"
      }
@@ -16779,7 +16806,11 @@
      {
       "Type": "RTID(iceage_hunter@ZombieTypes)"
      }
-    ]
+    ],
+    "ForcedCondition": {
+     "Condition": "suncarrier50",
+     "Duration": 99999
+    }
    }
   },
   {
@@ -16790,9 +16821,6 @@
    "objdata": {
     "AdditionalPlantfood": 0,
     "Zombies": [
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
      {
       "Type": "RTID(iceage@ZombieTypes)"
      }
@@ -16857,29 +16885,50 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(iceage_armor1@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage_armor1@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage_hunter@ZombieTypes)"
-     },
-     {
       "Type": "RTID(iceage_weaselhoarder@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
+     "Condition": "suncarrier50",
+     "Duration": 99999
+    }
+   }
+  },
+  {
+   "objclass": "SpawnZombiesJitteredWaveActionProps",
+   "aliases": [
+    "W09_2"
+   ],
+   "objdata": {
+    "AdditionalPlantfood": 0,
+    "Zombies": [
+     {
+      "Type": "RTID(iceage_hunter@ZombieTypes)"
+     }
+    ],
+    "ForcedCondition": {
      "Condition": "suncarrier100",
+     "Duration": 99999
+    }
+   }
+  },
+  {
+   "objclass": "SpawnZombiesJitteredWaveActionProps",
+   "aliases": [
+    "W09_3"
+   ],
+   "objdata": {
+    "AdditionalPlantfood": 0,
+    "Zombies": [
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
+     }
+    ],
+    "ForcedCondition": {
+     "Condition": "suncarrier250",
      "Duration": 99999
     }
    }
@@ -16894,10 +16943,6 @@
      {
       "Direction": "left",
       "Row": "0"
-     },
-     {
-      "Direction": "left",
-      "Row": "2"
      },
      {
       "Direction": "left",
@@ -16935,9 +16980,6 @@
     "Zombies": [
      {
       "Type": "RTID(iceage_flag@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(iceage_hunter@ZombieTypes)"
      }
     ]
    }
@@ -16954,38 +16996,20 @@
       "Type": "RTID(iceage_troglobite_1block@ZombieTypes)"
      },
      {
-      "Type": "RTID(iceage_armor1@ZombieTypes)"
-     },
-     {
       "Type": "RTID(iceage@ZombieTypes)"
      },
      {
       "Type": "RTID(iceage@ZombieTypes)"
      },
      {
-      "Type": "RTID(iceage@ZombieTypes)"
-     }
-    ],
-    "ForcedCondition": {
-     "Condition": "suncarrier100",
-     "Duration": 99999
-    }
-   }
-  },
-  {
-   "objclass": "SpawnZombiesJitteredWaveActionProps",
-   "aliases": [
-    "W10_3"
-   ],
-   "objdata": {
-    "AdditionalPlantfood": 0,
-    "Zombies": [
+      "Type": "RTID(iceage_hunter@ZombieTypes)"
+     },
      {
       "Type": "RTID(iceage_hunter@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
-     "Condition": "suncarrier250",
+     "Condition": "suncarrier100",
      "Duration": 99999
     }
    }
@@ -17002,9 +17026,6 @@
     "TimeBetweenGroups": 1,
     "Type": "snowstorm",
     "Zombies": [
-     {
-      "Type": "RTID(iceage_armor1@ZombieTypes)"
-     },
      {
       "Type": "RTID(iceage_armor1@ZombieTypes)"
      },
@@ -17027,15 +17048,7 @@
      },
      {
       "Direction": "left",
-      "Row": "1"
-     },
-     {
-      "Direction": "left",
       "Row": "2"
-     },
-     {
-      "Direction": "left",
-      "Row": "3"
      },
      {
       "Direction": "left",
@@ -17140,11 +17153,7 @@
      {
       "Type": "RTID(mummy@ZombieTypes)"
      }
-    ],
-    "ForcedCondition": {
-     "Condition": "suncarrier50",
-     "Duration": 99999
-    }
+    ]
    }
   },
   {
@@ -17157,12 +17166,6 @@
     "Zombies": [
      {
       "Type": "RTID(camel_onehump@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(mummy@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(mummy@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
@@ -17180,7 +17183,10 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(mummy_armor1@ZombieTypes)"
+      "Type": "RTID(camel_onehump@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(mummy@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
@@ -17274,7 +17280,7 @@
     "W12_Own1"
    ],
    "objdata": {
-    "ColumnStart": 3,
+    "ColumnStart": 4,
     "ColumnEnd": 6,
     "GroupSize": 1,
     "TimeBetweenGroups": 1,
@@ -17287,7 +17293,7 @@
       "Type": "RTID(mummy_armor1@ZombieTypes)"
      },
      {
-      "Type": "RTID(mummy_armor2@ZombieTypes)"
+      "Type": "RTID(mummy_armor1@ZombieTypes)"
      }
     ]
    }
@@ -17322,10 +17328,7 @@
       "Type": "RTID(camel_twohump@ZombieTypes)"
      },
      {
-      "Type": "RTID(camel_onehump@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(mummy_armor1@ZombieTypes)"
+      "Type": "RTID(mummy@ZombieTypes)"
      },
      {
       "Type": "RTID(mummy@ZombieTypes)"
@@ -17394,24 +17397,6 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(explorer@ZombieTypes)"
-     }
-    ],
-    "ForcedCondition": {
-     "Condition": "suncarrier50",
-     "Duration": 99999
-    }
-   }
-  },
-  {
-   "objclass": "SpawnZombiesJitteredWaveActionProps",
-   "aliases": [
-    "W14_2"
-   ],
-   "objdata": {
-    "AdditionalPlantfood": 0,
-    "Zombies": [
-     {
       "Type": "RTID(camel_onehump@ZombieTypes)"
      },
      {
@@ -17421,29 +17406,17 @@
       "Type": "RTID(mummy@ZombieTypes)"
      },
      {
+      "Type": "RTID(mummy@ZombieTypes)"
+     },
+     {
       "Type": "RTID(ra@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(explorer@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
      "Condition": "suncarrier100",
-     "Duration": 99999
-    }
-   }
-  },
-  {
-   "objclass": "SpawnZombiesJitteredWaveActionProps",
-   "aliases": [
-    "W14_3"
-   ],
-   "objdata": {
-    "AdditionalPlantfood": 0,
-    "Zombies": [
-     {
-      "Type": "RTID(mummy@ZombieTypes)"
-     }
-    ],
-    "ForcedCondition": {
-     "Condition": "suncarrier250",
      "Duration": 99999
     }
    }
@@ -17504,9 +17477,6 @@
     "Zombies": [
      {
       "Type": "RTID(mummy_flag@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(tomb_raiser@ZombieTypes)"
      }
     ]
    }
@@ -17520,9 +17490,6 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(camel_twohump@ZombieTypes)"
-     },
-     {
       "Type": "RTID(mummy@ZombieTypes)"
      },
      {
@@ -17532,11 +17499,14 @@
       "Type": "RTID(mummy@ZombieTypes)"
      },
      {
-      "Type": "RTID(mummy@ZombieTypes)"
+      "Type": "RTID(explorer@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(tomb_raiser@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
-     "Condition": "suncarrier100",
+     "Condition": "suncarrier50",
      "Duration": 99999
     }
    }
@@ -17550,11 +17520,14 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(explorer@ZombieTypes)"
+      "Type": "RTID(camel_twohump@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(mummy@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
-     "Condition": "suncarrier250",
+     "Condition": "suncarrier100",
      "Duration": 99999
     }
    }
@@ -18215,11 +18188,7 @@
      {
       "Type": "RTID(lostcity_bug@ZombieTypes)"
      }
-    ],
-    "ForcedCondition": {
-     "Condition": "suncarrier50",
-     "Duration": 99999
-    }
+    ]
    }
   },
   {
@@ -18244,16 +18213,28 @@
      },
      {
       "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_bug@ZombieTypes)"
-     },
+     }
+    ],
+    "ForcedCondition": {
+     "Condition": "suncarrier100",
+     "Duration": 99999
+    }
+   }
+  },
+  {
+   "objclass": "SpawnZombiesJitteredWaveActionProps",
+   "aliases": [
+    "W21_3"
+   ],
+   "objdata": {
+    "AdditionalPlantfood": 0,
+    "Zombies": [
      {
       "Type": "RTID(lostcity_bug@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
-     "Condition": "suncarrier100",
+     "Condition": "suncarrier250",
      "Duration": 99999
     }
    }
@@ -18266,18 +18247,6 @@
    "objdata": {
     "AdditionalPlantfood": 0,
     "Zombies": [
-     {
-      "Type": "RTID(lostcity_armor2@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_bug@ZombieTypes)"
-     },
      {
       "Type": "RTID(lostcity_bug@ZombieTypes)"
      },
@@ -18317,6 +18286,12 @@
       "Type": "RTID(lostcity@ZombieTypes)"
      },
      {
+      "Type": "RTID(lostcity@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(lostcity@ZombieTypes)"
+     },
+     {
       "Type": "RTID(lostcity_bug@ZombieTypes)"
      }
     ],
@@ -18339,7 +18314,7 @@
     "TimeBeforeFullSpawn": "1",
     "ZombieFallTime": "1.5",
     "SpiderZombieName": "lostcity_lostpilot",
-    "SpiderCount": 3
+    "SpiderCount": 2
    }
   },
   {
@@ -18351,19 +18326,7 @@
     "AdditionalPlantfood": 1,
     "Zombies": [
      {
-      "Type": "RTID(lostcity_armor2@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_armor2@ZombieTypes)"
-     },
-     {
       "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_jane@ZombieTypes)"
      },
      {
       "Type": "RTID(lostcity_jane@ZombieTypes)"
@@ -18397,6 +18360,12 @@
      },
      {
       "Type": "RTID(lostcity_armor1@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(lostcity_armor2@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(lostcity@ZombieTypes)"
      },
      {
       "Type": "RTID(lostcity@ZombieTypes)"
@@ -18439,18 +18408,6 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(lostcity_armor1@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_armor2@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_armor2@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_bug_armor1@ZombieTypes)"
-     },
-     {
       "Type": "RTID(lostcity_bug_armor1@ZombieTypes)"
      },
      {
@@ -18487,6 +18444,12 @@
       "Type": "RTID(lostcity_armor1@ZombieTypes)"
      },
      {
+      "Type": "RTID(lostcity_armor2@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(lostcity_bug_armor1@ZombieTypes)"
+     },
+     {
       "Type": "RTID(lostcity_bug_armor1@ZombieTypes)"
      },
      {
@@ -18505,14 +18468,14 @@
     "W24_Own1"
    ],
    "objdata": {
-    "ColumnStart": 3,
+    "ColumnStart": 4,
     "ColumnEnd": 7,
     "GroupSize": 1,
     "TimeBetweenGroups": "0.5",
     "TimeBeforeFullSpawn": "1",
     "ZombieFallTime": "1.5",
     "SpiderZombieName": "lostcity_lostpilot",
-    "SpiderCount": 4
+    "SpiderCount": 3
    }
   },
   {
@@ -18557,12 +18520,6 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(lostcity_gargantuar@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_armor1@ZombieTypes)"
-     },
-     {
       "Type": "RTID(lostcity_armor1@ZombieTypes)"
      },
      {
@@ -18572,22 +18529,10 @@
       "Type": "RTID(lostcity_armor2@ZombieTypes)"
      },
      {
-      "Type": "RTID(lostcity_armor2@ZombieTypes)"
-     },
-     {
       "Type": "RTID(lostcity@ZombieTypes)"
      },
      {
       "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_bug@ZombieTypes)"
-     },
-     {
-      "Type": "RTID(lostcity_bug@ZombieTypes)"
      },
      {
       "Type": "RTID(lostcity_bug@ZombieTypes)"
@@ -18609,19 +18554,43 @@
    }
   },
   {
+   "objclass": "SpawnZombiesJitteredWaveActionProps",
+   "aliases": [
+    "W25_3"
+   ],
+   "objdata": {
+    "AdditionalPlantfood": 0,
+    "Zombies": [
+     {
+      "Type": "RTID(lostcity_gargantuar@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(lostcity@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(lostcity_bug@ZombieTypes)"
+     }
+    ],
+    "ForcedCondition": {
+     "Condition": "suncarrier100",
+     "Duration": 99999
+    }
+   }
+  },
+  {
    "objclass": "ParachuteRainZombieSpawnerProps",
    "aliases": [
     "W25_Own1"
    ],
    "objdata": {
-    "ColumnStart": 3,
+    "ColumnStart": 4,
     "ColumnEnd": 7,
     "GroupSize": 1,
     "TimeBetweenGroups": "0.5",
     "TimeBeforeFullSpawn": "1",
     "ZombieFallTime": "1.5",
     "SpiderZombieName": "lostcity_lostpilot",
-    "SpiderCount": 6
+    "SpiderCount": 4
    }
   },
   {
@@ -18701,32 +18670,16 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "1"
-     },
-     {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "3"
-     },
-     {
-      "Type": "RTID(pirate_armor2@ZombieTypes)",
-      "Row": "5"
-     },
-     {
       "Type": "RTID(pirate@ZombieTypes)",
       "Row": "1"
      },
      {
       "Type": "RTID(pirate@ZombieTypes)",
       "Row": "3"
-     },
-     {
-      "Type": "RTID(pirate@ZombieTypes)",
-      "Row": "5"
      },
      {
       "Type": "RTID(barrelroller@ZombieTypes)",
-      "Row": "1"
+      "Row": "5"
      }
     ],
     "ForcedCondition": {
@@ -18745,6 +18698,10 @@
     "Zombies": [
      {
       "Type": "RTID(pirate_armor1@ZombieTypes)",
+      "Row": "1"
+     },
+     {
+      "Type": "RTID(pirate_armor1@ZombieTypes)",
       "Row": "3"
      },
      {
@@ -18754,6 +18711,10 @@
      {
       "Type": "RTID(pirate@ZombieTypes)",
       "Row": "1"
+     },
+     {
+      "Type": "RTID(pirate@ZombieTypes)",
+      "Row": "3"
      }
     ],
     "ForcedCondition": {
@@ -18779,32 +18740,16 @@
       "Row": "3"
      },
      {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "5"
-     },
-     {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "1"
-     },
-     {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "3"
-     },
-     {
       "Type": "RTID(pirate_armor2@ZombieTypes)",
       "Row": "5"
      },
      {
-      "Type": "RTID(pirate_armor2@ZombieTypes)",
+      "Type": "RTID(pirate@ZombieTypes)",
       "Row": "1"
      },
      {
       "Type": "RTID(pirate@ZombieTypes)",
       "Row": "3"
-     },
-     {
-      "Type": "RTID(pirate@ZombieTypes)",
-      "Row": "5"
      },
      {
       "Type": "RTID(seagull@ZombieTypes)"
@@ -18831,8 +18776,16 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(pirate@ZombieTypes)",
+      "Type": "RTID(pirate_armor1@ZombieTypes)",
+      "Row": "5"
+     },
+     {
+      "Type": "RTID(pirate_armor1@ZombieTypes)",
       "Row": "1"
+     },
+     {
+      "Type": "RTID(pirate@ZombieTypes)",
+      "Row": "3"
      }
     ],
     "ForcedCondition": {
@@ -18861,18 +18814,6 @@
     "AdditionalPlantfood": 1,
     "Zombies": [
      {
-      "Type": "RTID(cannon@ZombieTypes)",
-      "Row": "1"
-     },
-     {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "3"
-     },
-     {
-      "Type": "RTID(pirate_armor1@ZombieTypes)",
-      "Row": "5"
-     },
-     {
       "Type": "RTID(pirate_armor1@ZombieTypes)",
       "Row": "1"
      },
@@ -18881,7 +18822,7 @@
       "Row": "3"
      },
      {
-      "Type": "RTID(pirate_armor2@ZombieTypes)",
+      "Type": "RTID(pirate_armor1@ZombieTypes)",
       "Row": "5"
      },
      {
@@ -18907,10 +18848,6 @@
      {
       "Type": "RTID(barrelroller@ZombieTypes)",
       "Row": "5"
-     },
-     {
-      "Type": "RTID(barrelroller@ZombieTypes)",
-      "Row": "1"
      }
     ],
     "ForcedCondition": {
@@ -18928,8 +18865,16 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(pirate@ZombieTypes)",
+      "Type": "RTID(cannon@ZombieTypes)",
+      "Row": "1"
+     },
+     {
+      "Type": "RTID(pirate_armor1@ZombieTypes)",
       "Row": "3"
+     },
+     {
+      "Type": "RTID(pirate@ZombieTypes)",
+      "Row": "5"
      }
     ],
     "ForcedCondition": {
@@ -23132,6 +23077,7 @@
      [
       "RTID(W07_1@CurrentLevel)",
       "RTID(W07_2@CurrentLevel)",
+      "RTID(W07_3@CurrentLevel)",
       "RTID(W07_Own1@CurrentLevel)"
      ],
      [
@@ -23142,13 +23088,14 @@
      ],
      [
       "RTID(W09_1@CurrentLevel)",
+      "RTID(W09_2@CurrentLevel)",
+      "RTID(W09_3@CurrentLevel)",
       "RTID(W09_Own1@CurrentLevel)"
      ],
      [
       "RTID(W10_Check@CurrentLevel)",
       "RTID(W10_1@CurrentLevel)",
       "RTID(W10_2@CurrentLevel)",
-      "RTID(W10_3@CurrentLevel)",
       "RTID(W10_Own1@CurrentLevel)",
       "RTID(W10_Own2@CurrentLevel)"
      ],
@@ -23175,8 +23122,6 @@
      ],
      [
       "RTID(W14_1@CurrentLevel)",
-      "RTID(W14_2@CurrentLevel)",
-      "RTID(W14_3@CurrentLevel)",
       "RTID(W14_Own1@CurrentLevel)"
      ],
      [
@@ -23222,7 +23167,8 @@
       "RTID(W21_Shut@CurrentLevel)",
       "RTID(W21_Text@CurrentLevel)",
       "RTID(W21_1@CurrentLevel)",
-      "RTID(W21_2@CurrentLevel)"
+      "RTID(W21_2@CurrentLevel)",
+      "RTID(W21_3@CurrentLevel)"
      ],
      [
       "RTID(W22_1@CurrentLevel)",
@@ -23243,6 +23189,7 @@
       "RTID(W25_Check@CurrentLevel)",
       "RTID(W25_1@CurrentLevel)",
       "RTID(W25_2@CurrentLevel)",
+      "RTID(W25_3@CurrentLevel)",
       "RTID(W25_Own1@CurrentLevel)"
      ],
      [

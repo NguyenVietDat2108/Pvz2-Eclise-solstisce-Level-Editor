@@ -126,8 +126,9 @@ DECKS = [[plant for plant, _, when in CARDS if p in when or p == RIFT] for p in 
 # (card, period): when a card opens after the start, and when it closes. In the Time Rift all nine are open.
 OPENS, CLOSES = [[(k, p) for p in range(1, len(PERIODS)) for k, card in enumerate(CARDS) if (card[0] in DECKS[p]) == new
                   and (card[0] in DECKS[p - 1]) != new] for new in (True, False)]
-# What grows on the lawn when the level starts: column, row, plant, tier.
-GARDEN = [(1, row, "primalpeashooter", 1) for row in range(ROWS)] + [(5, row, "primalpotatomine", 1) for row in (0, 2, 4)]
+# What grows on the lawn when the level starts: column, row, plant, tier. A mine takes 2400 off a bully or a Gargantuar (5400), so the
+# Gargantuar of the third row meets two.
+GARDEN = [(1, row, "primalpeashooter", 1) for row in range(ROWS)] + [(5, row, "primalpotatomine", 1) for row in (0, 2, 4)] + [(6, 2, "primalpotatomine", 1)]
 # Six kinds of lock, and which of them lie on every cell in each period. A cell takes a plant that all of its locks let through. Every
 # card is on the lists of the two locks of its own period, and no two periods have the same two, so two locks leave one card. Modern
 # Day has a lock for itself, and the Time Rift has none. From one period to the next one of the two stays, where it can.
@@ -626,20 +627,20 @@ JAMS = {("eighties", 0): "jam_pop", ("eighties", 1): "jam_rap", ("eighties", 2):
 # For each period: the zombies of its five waves, and the sun each wave carries. The flag carrier is added to the last one.
 # The first waves bring the zombie that the new card beats, the later ones more of it, and the rest only fills up.
 PLAN = {
-    # a pack of imps, kicked forward by raptors. What the three Primal Potato Mines are for comes right over them: two bullies and a
+    # a pack of imps, kicked forward by raptors. What the Primal Potato Mines are for comes right over them: two bullies and a
     # Gargantuar, each in a row of its own (1, 5, 3). The others keep to the two rows without a mine, so that nobody else sets one off
-    "dino": ([("dino*2 dino_imp"), ("dino*2 dino_armor1/4 dino_imp*2"), ("dino/2 dino/4 dino_armor1/2 dino_imp*3 dino_bully/1"),
-              ("dino/2 dino/4 dino_armor1/4 dino_imp*3 dino_bully/5"), ("dino/2 dino/4 dino_imp*4 dino_gargantuar/3")],
+    "dino": ([("dino/2 dino/4 dino_imp"), ("dino/2 dino/4 dino_armor1/4 dino_imp*2"), ("dino/2 dino/4 dino_armor1/2 dino_imp/2 dino_imp/4 dino_imp dino_bully/1"),
+              ("dino/2 dino/4 dino_armor1/4 dino_imp/2 dino_imp/4 dino_imp dino_bully/5"), ("dino/2 dino/4 dino_imp/1 dino_imp/2 dino_imp/4 dino_imp/5 dino_gargantuar/3")],
              [350, 450, 550, 600, 600]),
     # hunters and winds freeze plants
-    "iceage": ([("iceage*2 iceage_armor1 iceage_hunter"), ("iceage*3 iceage_armor1 iceage_hunter"), ("iceage*3 iceage_armor1 iceage_hunter"),
-                ("iceage*3 iceage_armor1*2 iceage_hunter iceage_weaselhoarder"),
-                ("iceage*3 iceage_armor1 iceage_hunter*2 iceage_troglobite_1block")],
-               [550, 650, 700, 700, 750]),
+    "iceage": ([("iceage*2 iceage_hunter"), ("iceage*3 iceage_hunter"), ("iceage*2 iceage_armor1 iceage_hunter"),
+                ("iceage*2 iceage_hunter iceage_weaselhoarder"),
+                ("iceage*2 iceage_hunter*2 iceage_troglobite_1block")],
+               [600, 650, 650, 650, 500]),
     # caravans; one torch a wave at most, for no card here puts it out. In the waves with a sandstorm (GIMMICKS) it is the storm that hurts
-    "egypt": ([("mummy*3 mummy_armor1 camel_onehump"), ("mummy*3 camel_onehump ra"), ("mummy*2 mummy_armor1*2 camel_twohump camel_onehump"),
+    "egypt": ([("mummy*2 camel_onehump*2"), ("mummy*3 camel_onehump ra"), ("mummy*3 mummy_armor1 camel_twohump"),
                ("mummy*3 camel_onehump ra explorer"), ("mummy*4 camel_twohump explorer tomb_raiser")],
-              [600, 650, 700, 700, 750]),
+              [600, 650, 600, 600, 450]),
     # jesters catch every shot, so somebody has to stand in their way. None in the first wave and one in the second: a row of
     # Endurians takes 75 s to plant
     "dark": ([("dark*3 dark_armor1"), ("dark*3 dark_armor1*2 dark_juggler"), ("dark*3 dark_armor1*2 dark_juggler*2"),
@@ -648,14 +649,14 @@ PLAN = {
              [550, 600, 600, 650, 700]),
     # bugs carry zombies over the plants, parasols and shovels stop what is shot at them. The skulls come early: one that is pulling
     # a sun when the water takes it is gone at once, and its sun hangs in the air for good (ZombieRaSubSystem 0x108c904)
-    "lostcity": ([("lostcity*3 lostcity_armor1*2 lostcity_bug*3"), ("lostcity*3 lostcity_armor1*2 lostcity_armor2 lostcity_bug*4 lostcity_crystalskull*2"),
-                  ("lostcity*3 lostcity_armor1*2 lostcity_armor2*2 lostcity_jane*2 lostcity_bug*3 lostcity_excavator"),
-                  ("lostcity*3 lostcity_armor1*3 lostcity_armor2*2 lostcity_bug_armor1*3 lostcity_jane lostcity_relichunter"),
-                  ("lostcity*3 lostcity_armor1*3 lostcity_armor2*2 lostcity_bug*4 lostcity_jane lostcity_impporter lostcity_gargantuar")],
+    "lostcity": ([("lostcity*3 lostcity_armor1*2 lostcity_bug*2"), ("lostcity*3 lostcity_armor1*2 lostcity_bug*3 lostcity_crystalskull*2"),
+                  ("lostcity*3 lostcity_armor1*2 lostcity_armor2 lostcity_jane lostcity_bug*3 lostcity_excavator"),
+                  ("lostcity*3 lostcity_armor1*2 lostcity_armor2 lostcity_bug_armor1*3 lostcity_jane lostcity_relichunter"),
+                  ("lostcity*3 lostcity_armor1*2 lostcity_armor2 lostcity_bug*3 lostcity_jane lostcity_impporter lostcity_gargantuar")],
                  [750, 800, 850, 850, 750]),
     # a crowd packed on three planks; few barrels, for no card here breaks them
-    "pirate": ([("pirate*4 pirate_armor1*4 pirate_armor2 barrelroller"), ("pirate*3 pirate_armor1*5 pirate_armor2*2 seagull*3"),
-                ("pirate*4 pirate_armor1*4 pirate_armor2*3 barrelroller*2 cannon"),
+    "pirate": ([("pirate*4 pirate_armor1*3 barrelroller"), ("pirate*3 pirate_armor1*4 pirate_armor2 seagull*3"),
+                ("pirate*4 pirate_armor1*4 pirate_armor2*2 barrelroller cannon"),
                 ("pirate*3 pirate_armor1*4 pirate_armor2*4 pirate_captain*2 pelican*3 seagull*2"),
                 ("pirate*4 pirate_armor1*5 pirate_armor2*4 barrelroller*2 cannon pirate_gargantuar")],
                [650, 700, 750, 750, 600]),
@@ -807,12 +808,13 @@ GIMMICKS = {
     # dinosaurs: raptors kick zombies forward, a stegosaurus throws them, a pteranodon carries them off, a tyrannosaurus roars
     "dino": [[], [dino("raptor", 1)], [dino("stego", 1), put("egg", [(7, 2)])],
              [dino("ptero", 0), dino("raptor", 3)], [dino("tyranno", 2, 3), dino("raptor", 1), put("egg", [(7, 0), (7, 4)])]],
-    # ice floes push zombies into other rows, frozen winds, blizzards. Floes and their pictures share a cell.
+    # ice floes push zombies into other rows, frozen winds, blizzards. Floes and their pictures share a cell. They push many
+    # into the middle row, so the winds only freeze that row in the last wave
     "iceage": [[put("slider_up", FLOES["up"]), put("slider_down", FLOES["down"]),
                 put("RL_ice_up", FLOES["up"], table="CurrentLevel"), put("RL_ice_down", FLOES["down"], table="CurrentLevel")], [winds(1, 3)],
-               [storm("snowstorm", *["iceage"] + ["iceage_armor1"] * 2)], [winds(0, 2, 4)], [storm("snowstorm", *["iceage_armor1"] * 2 + ["iceage_armor2"]), winds(0, 1, 2, 3, 4)]],
+               [storm("snowstorm", *["iceage"] + ["iceage_armor1"] * 2)], [winds(0, 4)], [storm("snowstorm", "iceage_armor1", "iceage_armor2"), winds(0, 2, 4)]],
     # tombs, and sandstorms that set armour down in the middle of the lawn
-    "egypt": [[put("gravestone_egypt", [(6, 0), (6, 2), (6, 4)])], [storm("sandstorm", *["mummy_armor1"] * 2 + ["mummy_armor2"], cols=(3, 6))],
+    "egypt": [[put("gravestone_egypt", [(6, 0), (6, 2), (6, 4)])], [storm("sandstorm", *["mummy_armor1"] * 3, cols=(4, 6))],
               [put("gravestone_egypt", [(7, 1), (7, 3)])], [storm("sandstorm", *["mummy_armor1"] * 2 + ["mummy_armor2"] + ["pharaoh"], cols=(3, 6))],
               [storm("sandstorm", *["mummy_armor1"] * 3 + ["mummy_armor2"] * 2 + ["pharaoh"], cols=(3, 6))]],
     # graves, and zombies that rise out of them; some graves hold plant food
@@ -820,8 +822,8 @@ GIMMICKS = {
              [put("gravestone_dark", [(8, 0), (5, 2), (8, 4)], effect=TOMB), put("gravestonePlantfoodOnDestruction", [(8, 2)], effect=TOMB)],
              [necromancy(*["dark"] * 3 + ["dark_armor1"] * 2)], [necromancy(*["dark"] * 3 + ["dark_armor1"] * 2)]],
     # parachutes, diggers that come up on the lawn, bugs that carry zombies over the plants, skulls that eat sun
-    "lostcity": [[], [rain(PARACHUTES, "lostcity_lostpilot", 3, (4, 7), "1.5")], [rise(*["lostcity_excavator"] * 2)], [rain(PARACHUTES, "lostcity_lostpilot", 4, (3, 7), "1.5")],
-                 [rain(PARACHUTES, "lostcity_lostpilot", 6, (3, 7), "1.5")]],
+    "lostcity": [[], [rain(PARACHUTES, "lostcity_lostpilot", 2, (4, 7), "1.5")], [rise(*["lostcity_excavator"] * 2)], [rain(PARACHUTES, "lostcity_lostpilot", 3, (4, 7), "1.5")],
+                 [rain(PARACHUTES, "lostcity_lostpilot", 4, (4, 7), "1.5")]],
     # planks in three rows and water that drowns in the other two come with the lawn (planks(), drown());
     # raiders on ropes, and imps shot over the lawn
     "pirate": [[], [raid(4)], [rain(SWARM, "pirate_imp", 4, (4, 7), "2")], [raid(6)], [raid(8)]],

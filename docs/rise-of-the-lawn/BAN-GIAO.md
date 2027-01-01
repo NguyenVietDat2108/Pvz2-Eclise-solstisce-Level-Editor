@@ -246,7 +246,7 @@ set L=/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels
   - Mìn: với bốn quả, cả hai Bully và Gargantuar giẫm đúng mìn của mình ở hai trong ba ván, và Gargantuar chết ở hai quả mìn hàng 3.
   - Bot `bot17.mjs`, ba thời kỳ đầu: tám trong mười một ván của ba bản cuối (chỉ khác nhau một hai zombie giáp ở Frostbite) qua được, phần lớn còn bốn tới năm máy. Ván thua đều gãy ở đợt 8 tới 10, và một phần là do bot chỉ trồng cột 1 tới 4.
   - Bot, file cuối, từ đầu: ba ván thua ở đợt 10, 15 và 40. Ván tới đợt 40 còn đủ năm máy cho tới giữa Neon Mixtape Tour.
-  - Bot bắt đầu từ Pirate Seas với sân mạnh (`late_level.py 6`): một ván tới đợt 55 là đợt cuối, một ván thua ở đợt 40. Hàng 2 và 4 ở Neon dễ gãy nhất, vì nước ở Pirate Seas đã lấy mất cây của hai hàng đó.
+  - Bot bắt đầu từ Pirate Seas với sân mạnh (`late_level.py 6`): một ván thua ở đợt 55 là đợt cuối, một ván thua ở đợt 40. Chưa bot nào thắng trọn màn ở bản này. Hàng 2 và 4 ở Neon dễ gãy nhất, vì nước ở Pirate Seas đã lấy mất cây của hai hàng đó.
 - `libPVZ2.so` và `libSnowie.so` thật, chạy với hình thay thế:
   - Chạy liền đợt đầu của chín thời kỳ đầu (hết giờ ở Modern Day), rồi Pirate Seas, Wild West và Time Rift, rồi Modern Day, Far Future và Time Rift, rồi đủ năm đợt Time Rift: không sập. Mỗi thời kỳ chỉ có ba tấm nền của nó, ván mất ở đợt 31. Khi ca thử nhảy cóc thời kỳ, vật chắn đặt cho tấm nền bị bỏ qua sẽ phá nhầm nền của thời kỳ sau; chơi liền mạch thì không có chuyện này.
   - Băng trên thẻ vẽ ở lớp 720992 trở lên, thẻ ở 700000. Pepper-pult hết băng ở đợt 6, các thẻ đóng hết băng ở đợt 51.

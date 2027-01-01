@@ -197,6 +197,19 @@ export function tapOffLawnObjective(sim, wx, wy) {
   return false;
 }
 
+/** The same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime). */
+export function stepHiddenTraps(sim, dt) {
+  for (const {item,meta} of sim.offLawnTraps || []) {
+    if (meta.isProjectileTrap) sim._r4_stepProjectileTrap(item,meta,item.props,dt);
+    else if (meta.isAoeTrap) sim._stepGridRegionTrap(item,item.props,dt);
+    else if (meta.isSlider) {
+      for (const z of nativeSliderTargets(sim,item,item.props)) sim._slideZombieOnSliderTile(z,item,item.props);
+      stepSliderTileAnimation(sim,item);
+    }
+  }
+  hitByTrapShots(sim);
+}
+
 export function stepOffLawnObjective(sim, dt) {
   if (dt > 0 && sim.battlePhase === "playing") {
     // v57 fading is replacement/removal, not a damage event. At completion
@@ -210,16 +223,7 @@ export function stepOffLawnObjective(sim, dt) {
       // including the actual off-lawn protectionrune/EntityTargeting actors.
       if((meta.isEntityTargeting||meta.isHealerStaff)&&item.hp>0)sim._stepGridEntityTargeting?.(item,meta,item.props,dt);
     }
-    // the same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime)
-    for (const {item,meta} of sim.offLawnTraps || []) {
-      if (meta.isProjectileTrap) sim._r4_stepProjectileTrap(item,meta,item.props,dt);
-      else if (meta.isAoeTrap) sim._stepGridRegionTrap(item,item.props,dt);
-      else if (meta.isSlider) {
-        for (const z of nativeSliderTargets(sim,item,item.props)) sim._slideZombieOnSliderTile(z,item,item.props);
-        stepSliderTileAnimation(sim,item);
-      }
-    }
-    hitByTrapShots(sim);
+    stepHiddenTraps(sim,dt);
   }
   for (const s of sim.offLawnShooters || []) {
     if (s.wait < 0) continue;

@@ -1242,8 +1242,9 @@ export function installGridItemRuntime() {
         ...(extra && extra.vaseCollectableId ? { vaseCollectableId: extra.vaseCollectableId } : {}),
         ...(extra && extra.vaseColorKind ? { vaseColorKind: extra.vaseColorKind } : {}),
       };
-      // The custom_spend_N slots get their property sheet from the level (sub_8065b4 reads the actor's own sheet).
-      if (gm.gridClass === "GridItem_HealerStaff") {
+      // sub_8065b4 reads the actor's own sheet: a type of the level's own can share its TypeName with one of the game, whose
+      // sheet must not stand in for it
+      if (gm.gridClass === "GridItem_HealerStaff" || gm.isEntityTargeting) {
         Object.defineProperty(item, "m_props", { value: mergedItemProps, writable: true, configurable: true, enumerable: false });
         // A hit rect moved off the lawn is not a target of the row; splash still finds it by its rect.
         if (Math.abs(Number(mergedItemProps.HitRectOffsetX || 0)) >= 1000) item.hasDirectHitRect = false;

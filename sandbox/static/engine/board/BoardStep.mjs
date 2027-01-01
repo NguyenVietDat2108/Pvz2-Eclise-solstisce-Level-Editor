@@ -34,10 +34,18 @@ import { stepTide } from "../levelModules/TideRuntime.mjs";
 import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
 import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 import { launchRewardBag } from "../collectables/RewardBag.mjs";
-import { stepOffLawnObjective } from "./OffLawnObjective.mjs";
+import { stepHiddenTraps, stepOffLawnObjective } from "./OffLawnObjective.mjs";
 import { stepLevelScoring } from "../levelModules/LevelScoring.mjs";
 import { stepSetPaths } from "../levelModules/CannonMinigamePath.mjs";
 import { stepLawnSetup } from "../levelModules/LawnSetupModules.mjs";
+
+/** The game steps its grid items and shots from the first frame on, while the camera still pans (board state 3, the battle is
+ *  state 5): by then a level's hidden traps have fired, and the lawn one of them lays covers the stage's own. */
+export function stepBoardBeforeStart(sim, dt) {
+  if (!(dt > 0) || !sim.offLawnTraps?.length) return;
+  stepHiddenTraps(sim, dt);
+  if (sim.projectiles?.length) stepProjectiles(sim, dt, ensureUpdateCaches(sim));
+}
 
 export function stepBoard(sim, dt) {
   if (sim.outcome) return;

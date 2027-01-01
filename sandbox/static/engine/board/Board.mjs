@@ -40,7 +40,7 @@ import {
 import { resetSpawnLanes } from "./SpawnLanes.mjs";
 import { stepCoinCounter } from "../collectables/LawnCoins.mjs";
 import { launchRewardBag, tapRewardBag } from "../collectables/RewardBag.mjs";
-import { stepBoard } from "./BoardStep.mjs";
+import { stepBoard, stepBoardBeforeStart } from "./BoardStep.mjs";
 import { stepPlayingFrame, stepBrainsLossActor } from "./BoardOutcome.mjs";
 import { getPortalMeta } from "../gridItems/PortalSystem.mjs";
 import { PIRATE_STAGE_IMAGE_URLS } from "../boardEntities/PirateStageRender.mjs";
@@ -5968,6 +5968,8 @@ export function installBoard() {
         // stepBoard counts banners down only while the battle runs, so one raised before it (a wave called from the
         // editor, "not enough sun" during the Last Stand setup) stayed on screen
         if (!this.paused && this.bannerTimer > 0 && this.battlePhase !== "playing") this.bannerTimer -= rawDt;
+
+        if (this.mode === "battle" && !this.paused && this.battlePhase !== "playing") stepBoardBeforeStart(this, rawDt);
 
         if (this.battlePhase !== "intro_pan" && this.battlePhase !== "chooser_outro" && this.battlePhase !== "objectives_modal") {
           const diffCam = (this.cameraTargetX || 0) - (this.cameraX || 0);

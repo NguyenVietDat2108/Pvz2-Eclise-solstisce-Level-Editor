@@ -10,6 +10,7 @@ import { Board, stepBoard, element } from "./_live_boot.mjs";
 window.SolsticeSchemaInspector ??= { getSchema: () => ({ classes: {} }) };   // none here: do not look for it again each frame
 const SANDBOX = fileURLToPath(new URL("..", import.meta.url));
 const { tapOffLawnObjective } = await import("../static/engine/board/OffLawnObjective.mjs");
+const { stepBoardBeforeStart } = await import("../static/engine/board/BoardStep.mjs");
 const { syncSharedViewport } = await import("../static/engine/core/ViewportState.mjs");
 const { drawGroundImages } = await import("../static/engine/projectiles/GroundImageRender.mjs");
 
@@ -555,6 +556,31 @@ test("Pirate Seas: two rows are water, and who stands on it when the lawn change
   const after = sendTo(b, 1, 600); run(b, 1.5, false);
   assert.ok(after.hp > 0, "the water goes with the period");
   assert.deepEqual(cards(b, 7, 1), DECKS[6]);
+});
+
+test("the rails lie under Jurassic Marsh's lawn while the camera still pans, as in the game (board state 3)", () => {
+  const b = new Board(element(), CATALOG); b.mode = "battle"; b.resetWithState(structuredClone(STATE));
+  assert.notEqual(b.battlePhase, "playing");
+  assert.ok(b.railMask?.[8]?.some(Boolean), "the level has rails from the start");
+  stepBoardBeforeStart(b, 1 / 30);
+  assert.deepEqual(lawn(b), ["DINO_TEXTURE"]);
+  for (let t = 0; t < 180; t++) stepBoardBeforeStart(b, 1 / 30);
+  assert.deepEqual(lawn(b), ["DINO_TEXTURE"], "one lawn, however long the intro takes");
+});
+
+test("a straight shot flies over the ice floes of Frostbite Caves", () => {
+  const b = start(99999); pay(b, PERIOD_TAPS[0]); toWave(b, 6);
+  const ice = b.gridItems.filter(g => g.id === "nae13_destroyable_1");
+  assert.equal(ice.length, 4, "every floe has its picture");
+  for (const g of ice) assert.ok(g.getCollisionRect(b).mX > 9000, "its hit box stands off the lawn, as its own sheet says");
+  const shot = ice[0]; b.gridItems = b.gridItems.filter(g => g.id !== "egg");
+  b.zombies = []; b.plants = []; b.pendingWaveSpawns = []; b.projectiles = b.projectiles.filter(q => q.groundImg);
+  put(b, "peashooter", 1, shot.row);
+  const z = b.spawnZombie("iceage", shot.row) || b.zombies.at(-1), V = syncSharedViewport(), hp = z.hp;
+  z.x = V.LAWN_X + 8 * V.CELL_W; z.speed = 0;
+  for (let t = 0; t < 120; t++) { b.waveCountdown = 99; stepBoard(b, 1 / 30); }
+  assert.ok(z.hp < hp, "the zombie behind the ice is hit");
+  assert.ok(ice.every(g => g.hp === ice[0].hp && g.hp === g.maxHp), "and the ice is not");
 });
 
 test("Wild West: two mine carts on a rail carry plants, and nobody plants on the rail without one", () => {

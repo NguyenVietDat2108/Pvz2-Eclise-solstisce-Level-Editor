@@ -84,7 +84,7 @@ Mới nhất đè lên cũ nhất.
 |---|---|
 | `sandbox/minigames/build_rise_of_the_lawn.py` | script tạo màn, các bảng ở đầu file |
 | `sandbox/minigames/rise_of_the_lawn_unlock.json` | màn mở khoá thẻ, chạy trong mod gốc. Đừng sửa tay, sửa script rồi chạy lại |
-| `sandbox/tests/rise_of_the_lawn.test.mjs` | 31 test của màn |
+| `sandbox/tests/rise_of_the_lawn.test.mjs` | 33 test của màn |
 | `docs/rise-of-the-lawn/tools/` | công cụ thử, mục "Công cụ" bên dưới |
 
 | Cờ | Thời kỳ | Cơ chế riêng | Thanh sun | Thẻ trồng được (tier) và zombie nó khắc |
@@ -240,8 +240,12 @@ set L=/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels
 
 ## Đã kiểm tra
 
+- Hai lỗi chủ dự án báo lúc 18:54 ngày 01/01, **đều là lỗi của sandbox, file màn không đổi**:
+  - **Ray hiện ra lúc vừa vào màn.** Game cho vật trên sân chạy từ khung hình đầu, cả khi camera còn lia (state 3), nên nền của Jurassic che ray ngay (`cases/t_rift.py`: đồng hồ vỡ ở khung 1, nền được vẽ khi state còn là 3). Sandbox chỉ cho trap ẩn chạy khi trận bắt đầu. Nay có `stepBoardBeforeStart`. Ở chế độ chỉnh sửa của level editor thì ray vẫn hiện, vì màn có ray thật.
+  - **Đạn thẳng bị băng chặn.** Hình băng (`RL_ice_*`) dùng chung `TypeName` với `nae13_destroyable_1`, và sandbox lấy bảng thuộc tính của món đó thay cho bảng của màn, nên vùng trúng đạn nằm ngay trên ô băng. Trên code thật vùng đó ở x = 17520 (`0x806550`), ngoài đường đạn. Đã sửa trong `GridItemRuntime.mjs`.
+  - Các số đo của bot ở dưới là lúc đạn còn bị băng chặn, nên khó hơn thật. Sau khi sửa, ba ván bot đều qua ba thời kỳ đầu, không mất máy cắt cỏ nào.
 - Bản tối 01/01, sau khi gộp master:
-  - Test: toàn bộ test của repo, kể cả 31 test của màn, đều qua (1274 test).
+  - Test: toàn bộ test của repo, kể cả 33 test của màn, đều qua (1276 test, tính cả hai test mới cho ray và băng).
   - Code thật (`cases/t_rift.py`): trọn năm đợt của Jurassic Marsh, Frostbite Caves, Ancient Egypt và Lost City trên đúng file cuối, không sập. Ca thử không trả thanh sun, nên trận nào cũng kết thúc bằng thua ở đợt cờ, đúng như thiết kế.
   - Mìn: với bốn quả, cả hai Bully và Gargantuar giẫm đúng mìn của mình ở hai trong ba ván, và Gargantuar chết ở hai quả mìn hàng 3.
   - Bot `bot17.mjs`, ba thời kỳ đầu: tám trong mười một ván của ba bản cuối (chỉ khác nhau một hai zombie giáp ở Frostbite) qua được, phần lớn còn bốn tới năm máy. Ván thua đều gãy ở đợt 8 tới 10, và một phần là do bot chỉ trồng cột 1 tới 4.

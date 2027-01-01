@@ -36,6 +36,8 @@ import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 import { launchRewardBag } from "../collectables/RewardBag.mjs";
 import { stepOffLawnObjective } from "./OffLawnObjective.mjs";
 import { stepLevelScoring } from "../levelModules/LevelScoring.mjs";
+import { stepSetPaths } from "../levelModules/CannonMinigamePath.mjs";
+import { stepLawnSetup } from "../levelModules/LawnSetupModules.mjs";
 
 export function stepBoard(sim, dt) {
   if (sim.outcome) return;
@@ -335,6 +337,8 @@ export function stepBoard(sim, dt) {
   if (typeof sim._h4_stepZombies === "function") sim._h4_stepZombies(dt, ch, caches);
   else stepZombies(sim, dt, ch, caches);
   if (sim.outcome) return;
+  stepSetPaths(sim, dt);
+  stepLawnSetup(sim);
   stepNativeZombieRestVariants(sim);
   stepSunBeanSubsystem(sim, dt);
   if (sim.outcome) return;

@@ -1,9 +1,9 @@
+import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
 import { beginNativeSunWave } from "./EconomySystem.mjs";
 import { beginNativeSproutWave } from "./SproutWaveRuntime.mjs";
 import {nativeShuffle,nativeIntRange,NativeMt19937} from "../core/NativeRandom.mjs";
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
-import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
 import { enqueueDeferredWaveAction, isDeferredWaveAction } from "../board/DeferredActions.mjs";
 import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave, throwPlantsOut } from "../gridItems/PortalSystem.mjs";
@@ -1244,9 +1244,9 @@ export function installWaveManagerModule() {
           for(const pt of rawPos){
             if(!pt)continue;
             const cx=Number(pt.mX??pt.col??-1),cy=Number(pt.mY??pt.row??-1);
-            // 0xd03278 asks whether a cell is fit (sub_aa2d10) only with RandomPlacement: without it an item also goes to a
-            // cell off the lawn (Inscryption puts its craters in column 20)
-            if(cx>=0&&cx<COLS&&cy>=0&&cy<ROWS||getField("RandomPlacement")===false)candidates.push({col:cx,row:cy});
+            // the pool is taken as it is (0xd04768); only RandomPlacement checks the cells (0xaa2d10): levels put the traps
+            // and clocks of their scripts outside the lawn this way
+            if(getField("RandomPlacement")===false||(cx>=0&&cx<COLS&&cy>=0&&cy<ROWS))candidates.push({col:cx,row:cy});
           }
         }
         const useRandom=getField("RandomPlacement")!==false;
@@ -1284,7 +1284,7 @@ export function installWaveManagerModule() {
           // Native final check d035e8 passes checkMold=false (initial candidate gates use true).
           if (useRandom && !gridItemCellOk(this, cell.col, cell.row, displacePlants, false)) continue;
           cellIdx++;
-          if (!(cell.col >= 0 && cell.col < COLS && cell.row >= 0 && cell.row < ROWS)) {
+          if (cell.col < 0 || cell.col >= COLS || cell.row < 0 || cell.row >= ROWS) {
             addOffLawnGridItem(this, gid, cell.col, cell.row);
             continue;
           }
@@ -1299,7 +1299,9 @@ export function installWaveManagerModule() {
           spawnNativeGridWaveEffect(this,grid,fxPam,fxClip);
         }
         if(items.length){
-          this._playSfx("Play_UI_Grave_Spawn");
+          // user-confirmed 2026-12-31: nothing is heard when a level only sets the hidden clocks of its script.
+          // UNVERIFIED: SpawnGridItemsWaveAction::vfunc_13 posts the event without such a check.
+          if(candidates.some(c=>c.col>=0&&c.col<COLS&&c.row>=0&&c.row<ROWS))this._playSfx("Play_UI_Grave_Spawn");
           if(getField("ShakeScreen"))this._shakeBoard(5,-6,0);
         }
         return;

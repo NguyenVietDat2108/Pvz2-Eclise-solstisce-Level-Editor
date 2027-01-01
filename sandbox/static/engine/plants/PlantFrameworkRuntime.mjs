@@ -22,6 +22,7 @@ import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNat
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 import { planPlantDuplicates } from "./PlantDuplication.mjs";
+import { plantRestOfColumn } from "../levelModules/LawnSetupModules.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
 import { PlantAkee } from "./PlantAkee.mjs";
 import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown, selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
@@ -1761,6 +1762,7 @@ export function installPlantFrameworkRuntime() {
           spawned.plantedCost = pkt.cost || 0;
         }
       }
+      plantRestOfColumn(this, pkt.imitaterOf || pkt.id, col, pkt.tier || 1, Boolean(pkt.imitaterOf));
       if (this.seedMode !== "conveyor" && !this.infSun) spendSun(this, pkt.cost);
       pkt.cooldownRem = this.battlePhase === "last_stand_setup" ? 0 : pkt.cooldownMax;
       return true;

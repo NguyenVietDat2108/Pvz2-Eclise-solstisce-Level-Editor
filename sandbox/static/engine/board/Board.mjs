@@ -1,3 +1,4 @@
+import { beginLawnSetup } from "../levelModules/LawnSetupModules.mjs";
 import { beginNativeBoardShake } from "../anim/NativeBoardShake.mjs";
 import {setNativePlantCollisionPassThrough} from "../plants/NativePlantCollisionByte.mjs";
 import { beginNativeJoustPlantLocks, resetNativeJoustPlantLocks } from "../levelModules/NativeJoustPlantLocks.mjs";
@@ -3477,12 +3478,22 @@ export function installBoard() {
       return simState;
     }
 
+    // The palette shows the game's own zombies: in a level that defines one of the same name (COWBOY4.json's hidden `piano`,
+    // hit rect at 10000) the game's is the one that is dropped
+    _stockZombieKey(id) {
+      return this.zombieMap.has(`${String(id).toLowerCase()}@zombietypes`) ? `${id}@ZombieTypes` : id;
+    }
+
     // The level view keeps only the alias of "RTID(piano@ZombieTypes)". Where the level also defines a zombie of that name,
     // the entries that ask for the game's own one get its key ("piano@ZombieTypes"); one that was edited since keeps the
     // reading of the action's other entries of that name
     _nameStockZombies(act, localByAlias) {
       const list = Array.isArray(act && act.zombies) ? act.zombies : [];
       const raw = act && act.alias && localByAlias.get(act.alias);
+      if (!raw) { // an action made in the editor: its zombies come from the palette
+        for (const ze of list) if (ze && ze.id) ze.id = this._stockZombieKey(ze.id);
+        return;
+      }
       const src = (raw && raw.objdata && Array.isArray(raw.objdata.Zombies)) ? raw.objdata.Zombies : [];
       if (!src.length) return;
       const refs = src.map((e) => this._h1_parseRtid(e && e.Type));
@@ -5448,6 +5459,7 @@ export function installBoard() {
           this._applyZombieCondition(spawnedZ, String(iz.condition).toLowerCase(), 3.4028234663852886e38);
         }
       }
+      beginLawnSetup(this);
       this._initialEndangeredCount = Math.max(
         Number(ch.protectPlantCount || 0),
         this.plants.filter((p) => p.endangered).length + (this.state.offLawnProtectedPlants || []).length

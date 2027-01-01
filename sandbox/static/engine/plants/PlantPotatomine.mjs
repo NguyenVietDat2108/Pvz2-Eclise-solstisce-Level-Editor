@@ -57,6 +57,21 @@ function cppCountLiveHostileZombies(board) {
   return count;
 }
 
+// PlantFramework::vfunc_24 (0x7c8610 -> sub_86f180 mask 4, sub_7d77d0): a grid item in the plant's own cell whose
+// GridItem::vfunc_52 (0x6bd05c) holds: it has health and belongs to the zombies' team. An armed Potato Mine (0xe2364c) and an
+// armed Escape Root (0xf1eabc) go off on it just as on a zombie, so a Protector's shield walking over them sets them off.
+export function findCellObstacle(board, p) {
+  if (!board || !p || !Array.isArray(board.gridItems)) return null;
+  return board.gridItems.find((g) => {
+    if (!g || g.isDead || g._dying || g.col !== p.col || g.row !== p.row) return false;
+    const meta = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(g) : null;
+    // ice blocks and octopuses hold the plant itself, which does nothing while they do (PlantFramework::vfunc_39 gate)
+    if (meta && meta.isPlantCondTarget) return false;
+    return typeof g.isCrushableOrActiveObstacle === "function" ? g.isCrushableOrActiveObstacle()
+      : Boolean(g.destructible) && Number(g.hp) > 0 && ((Number(g.teamFlags ?? 2) >> 1) & 1) === 1;
+  }) || null;
+}
+
 function cppFindTriggeringZombieInRect(board, p, explodeSpec) {
   // 0xe2364c -> 0x7c855c: scans hostile ground zombies overlapping Actions[0].RectTriggerRange in Board Space
   if (!board || !p || !Array.isArray(board.zombies)) return null;
@@ -282,7 +297,7 @@ export class PlantPotatomine extends PlantFramework {
     }
 
     if (this.m_state === 11 && this.canBeTargetedByZombieEat()) {
-      const hitZ = cppFindTriggeringZombieInRect(b, p, this.m_explodeRadius);
+      const hitZ = cppFindTriggeringZombieInRect(b, p, this.m_explodeRadius) || findCellObstacle(b, p);
       if (hitZ) {
         this.isPlantIncapacitated(b);
         return "handled";

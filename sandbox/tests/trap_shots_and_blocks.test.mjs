@@ -38,18 +38,22 @@ const trap = (projectile) => ({ id: "test_trap", name: "test_trap", typeName: "t
   obb: { type: { objdata: { GridItemClass: "GridItemProjectileTrap", TypeName: "test_trap" } },
     props: { objdata: { ProjectileTypeToSpawn: projectile, TimeBetweenTriggersInSeconds: 60 } } } });
 
+const wallnut = { id: "wallnut", name: "wallnut", typeName: "wallnut", plantFramework: "PlantWallnut", frameworkChain: ["PlantWallnut", "PlantFramework"], typeClassChain: ["PlantType"],
+  propsClass: "PlantPropertySheet", hp: 4000, cost: 0, tiers: [{ tier: 1, hp: 4000, cost: 0, cooldown: 1 }], actions: [{}],
+  obb: { props: { objdata: { Hitpoints: 4000, HitRect: { mX: -20, mY: -35, mWidth: 42, mHeight: 45 } } } } };
+
 function battle(cpp, projectile) {
   window.PvZ2Apk.cppCoresOn = cpp;
-  const board = new Board(element(), { zombies: [zombie], classDefaults: { ZombiePropertySheet: { CanTriggerZombieWin: true } }, gridItems: [trap(projectile)] });
+  const board = new Board(element(), { zombies: [zombie], classDefaults: { ZombiePropertySheet: { CanTriggerZombieWin: true } }, gridItems: [trap(projectile)], plants: [wallnut] });
   board.mode = "battle"; board.battlePhase = "playing"; board.godSandbox = false;
   board._playSfx = noop; board._getPam = () => null;
   board._h3_resolveProjectileDef = (ref) => ({ objclass: "SnowieProjectileProps", getField: (field) => ref[field] });
   return board;
 }
-function fire(board, col, row) {
+function fire(board, col, row, z = 0) {
   const g = board.spawnGridItem("test_trap", col, row) || board.gridItems.find((it) => it.id === "test_trap");
   const gm = board._h2_ensureGridIndex().byId.get("test_trap");
-  board._r4_fireGridTrapProjectile(g, gm, trap(board._testShot).obb.props.objdata);
+  board._r4_fireGridTrapProjectile(g, gm, { ...trap(board._testShot).obb.props.objdata, ProjectileFireOriginOffset: { x: 0, y: 0, z } });
   return board.projectiles[board.projectiles.length - 1];
 }
 
@@ -82,5 +86,39 @@ for (const cpp of [false, true]) {
     assert.equal(board._pushCanPushChain({}, {}, block), true);
     block.targetDestroyedFlag = true;
     assert.equal(board._pushCanPushChain({}, {}, block), false);
+  });
+}
+
+for (const cpp of [false, true]) {
+  const mode = cpp ? "cpp" : "default";
+  const snow = (extra) => shot({ ClassName: "HunterSnowballProjectile", Pierces: false, DiesOnImpact: true, BaseDamage: 1, HealAmount: 50,
+    CollisionFlags: ["normal_plants", "tall_plants", "all_zombies", "griditems", "ground"], DamageFlags: ["frost_whole_stage", "heals_iceblocks"],
+    CollisionRect: { mX: -15, mY: -15, mWidth: 30, mHeight: 30 }, InitialVelocity: [0, 0, { Min: -300, Max: -300 }], ...extra });
+  const plantAt = (board, col, row) => {
+    assert.equal(board.spawnPlant("wallnut", col, row, 1), true);
+    return board.plants.find((q) => q.col === col && q.row === row);
+  };
+  // SECRET10 (S-10) TrapTile_1 / Icepop
+  test(`${mode}: falling snow passes over a plant until it comes down on it, then chills it`, () => {
+    const spec = snow();
+    const board = battle(cpp, spec); board._testShot = spec;
+    const p = plantAt(board, 4, 2);
+    const pr = fire(board, 4, 2, 400);
+    board.step(1 / 60);
+    assert.ok(board.projectiles.includes(pr), "400 units up it touches nothing");
+    assert.equal(p.frostStage || 0, 0);
+    for (let i = 0; i < 180 && board.projectiles.includes(pr); i++) board.step(1 / 60);
+    assert.ok(!board.projectiles.includes(pr));
+    assert.ok((p.frostStage || 0) > 0, "frost_whole_stage reaches the plant");
+  });
+
+  test(`${mode}: snow leaves the plants of other rows alone`, () => {
+    const spec = snow();
+    const board = battle(cpp, spec); board._testShot = spec;
+    const p = plantAt(board, 4, 1);
+    fire(board, 4, 3);
+    for (let i = 0; i < 60; i++) board.step(1 / 60);
+    assert.equal(p.frostStage || 0, 0);
+    assert.equal(p.hp, 4000);
   });
 }

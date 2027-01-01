@@ -98,10 +98,21 @@ function buildShooter(sim, rec) {
 export function resetOffLawnObjective(sim, shooters) {
   sim.offLawnShooters = (shooters || []).map((rec) => buildShooter(sim, rec)).filter(Boolean);
   sim.offLawnItems = [];
-  sim.offLawnPlants = [];
   sim.offLawnShots = [];
+  sim.offLawnPlants = [];
   sim.offLawnTraps = [];
   for (const source of sim.offLawnSimGrids || []) adopt(sim, source);
+  preloadLevelArt(sim);
+}
+
+/** The backgrounds and item animations the level's own sheets name are fetched with the level, as the game loads its
+ *  resource groups before the battle: fetched on their first frame, the stage's own lawn shows through when they change. */
+export function preloadLevelArt(sim) {
+  for (const o of sim.state?.source?.objects || []) {
+    const od = o?.objdata || {};
+    if (String(od.ShadowImage || "").startsWith("IMAGE_BACKGROUNDS_")) sim._getImg?.(`/api/asset/sprite/${od.ShadowImage}.png`);
+    if (od.PopAnim) sim._getPam?.("popanim", od.PopAnim);
+  }
 }
 
 function adopt(sim, source) {
@@ -438,6 +449,21 @@ export function drawOffLawnTraps(sim, ctx) {
   if (!traps || !traps.length) return;
   const ordered = [...traps].sort((a, b) => a.item.row - b.item.row || b.item.col - a.item.col);
   for (const { meta, item } of ordered) drawHiddenItem(sim, ctx, meta, item);
+}
+
+/** Projectile::vfunc_28 (0xca1300) draws ShadowImage (props +0x130) centred on the shot's ground position, m_scale, gone
+ *  above a height of 200..800. Levels lay another age's lawn over their own with it: a still shot whose shadow is the
+ *  background texture. Later shots lie over earlier ones. */
+export function drawBackgroundShadows(sim, ctx) {
+  for (const pr of sim.projectiles || []) {
+    if (!pr.shadowImage || pr.hasShadow === false) continue;
+    const img = sim._getImg(`/api/asset/sprite/${pr.shadowImage}.png`);
+    if (!img || !(img.width > 2)) continue;
+    const { BOARD_TO_PX, CELL_H } = syncSharedViewport();
+    const k = num(pr.scale, 1) / 1.28; // the served art is the 768 px set: 1.28 px to a board unit
+    const w = img.width * k * BOARD_TO_PX, h = img.height * k * (CELL_H / CELL_Y);
+    ctx.drawImage(img, pr.x - w / 2, pr.groundY - h / 2, w, h);
+  }
 }
 
 function drawHiddenItem(sim, ctx, meta, item) {

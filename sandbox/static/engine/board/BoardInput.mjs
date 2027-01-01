@@ -1310,7 +1310,7 @@ export function installBoardInput() {
             this.applySandboxDrop(activeSandboxBr, c.col, c.row);
           }
         } else if (c.onStreet && activeSandboxBr && activeSandboxBr.kind === "zombie") {
-          this.spawnZombie(activeSandboxBr.id, c.streetRow - 1, c.wx, false);
+          this.spawnZombie(this._stockZombieKey(activeSandboxBr.id), c.streetRow - 1, c.wx, false);
         } else if (c.onStreet && activeSandboxBr && activeSandboxBr.kind === "dino" && typeof this.spawnDino === "function") {
           this.spawnDino(activeSandboxBr.dinoType || activeSandboxBr.id, c.streetRow - 1, { charmed: !!activeSandboxBr.charmed });
         }
@@ -1676,7 +1676,7 @@ export function installBoardInput() {
             if (c.valid) {
               this.applySandboxDrop(item, c.col, c.row);
             } else if (c.onStreet && item.kind === "zombie") {
-              this.spawnZombie(item.id, c.streetRow - 1, c.wx, false);
+              this.spawnZombie(this._stockZombieKey(item.id), c.streetRow - 1, c.wx, false);
             } else if (c.onStreet && item.kind === "dino" && typeof this.spawnDino === "function") {
               this.spawnDino(item.dinoType || item.id, c.streetRow - 1, { charmed: !!item.charmed });
             }
@@ -1750,7 +1750,7 @@ export function installBoardInput() {
         }
       } else if (item.kind === "zombie") {
         const x = LAWN_X + col * CELL_W + CELL_W * 0.65;
-        this.spawnZombie(item.id, row, x, false);
+        this.spawnZombie(this._stockZombieKey(item.id), row, x, false);
       } else if (item.kind === "dino" && typeof this.spawnDino === "function") {
         this.spawnDino(item.dinoType || item.id, row, { charmed: !!item.charmed, col });
       } else if (item.kind === "grid") {

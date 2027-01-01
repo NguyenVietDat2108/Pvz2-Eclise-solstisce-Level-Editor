@@ -23,6 +23,19 @@ import { stepNativeSacrificeTile } from "./GridItemSacrificeTile.mjs";
 import { stepNativeSauceTarget } from "./Sauced_GridItemPlantConditionTarget.mjs";
 import { stepZombossSpeakerFlash } from "./GridSpeakerRuntime.mjs";
 import { startSliderTileAnimation, stepSliderTileAnimation, nativeSliderTargets, nativePamStopSpan } from "./GridTriggerTileRuntime.mjs";
+import { levelLoadsGroup } from "../core/LevelResourceGroups.mjs";
+
+// The event's only sound, wem 259386874, is in LostCity_Zombie_Amb_World.bnk, which the group AudioLostCity brings (RESOURCES
+// .json): the plates are silent in every level that does not load it.
+function playTriggerPlate(sim, col) {
+  if (levelLoadsGroup(sim, "AudioLostCity")) sim._playSfx("Play_LostCity_Trap_TriggerPlate", col);
+}
+
+// ShadowImage (default IMAGE_PEA_SHADOWS): only the art of a background is kept, the small ones are drawn as ovals
+function backgroundShadow(projDef) {
+  const image = String(projDef.getField("ShadowImage") || "");
+  return image.startsWith("IMAGE_BACKGROUNDS_") ? image : "";
+}
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
   if (_installGridItemRuntime_done) return;
@@ -530,7 +543,9 @@ export function installGridItemRuntime() {
 
       const propsCls = String((localPropsObj && localPropsObj.objclass) || g.propsClass || (peer && peer.propsClass) || "GridItemPropertySheet");
       const baseDefs = classDefs[propsCls] || classDefs.GridItemPropertySheet || {};
-      const peerRawProps = (!g.obb || !g.obb.props) && peer && peer.obb && peer.obb.props && peer.obb.props.objdata
+      // A sheet of the level's own starts from the class defaults only (GridItemBreakableTargetProps: BreakEffectSound ""),
+      // not from the sheet of another item of that class
+      const peerRawProps = !localPropsObj && (!g.obb || !g.obb.props) && peer && peer.obb && peer.obb.props && peer.obb.props.objdata
         ? peer.obb.props.objdata
         : {};
       const catRawProps = (g.obb && g.obb.props && g.obb.props.objdata) || {};
@@ -1713,6 +1728,7 @@ export function installGridItemRuntime() {
         vx: vxBoard * BOARD_TO_PX,
         vy: vyBoard * bpxY,
         dmg: baseDmg,
+        healAmount: Number(projDef.getField("HealAmount") ?? 0),
         splash: splashDmg,
         splashRadius: splashRad,
         rawSplashR: splashRad,
@@ -1722,9 +1738,8 @@ export function installGridItemRuntime() {
         enemyShot: targetsPlants && !targetsZombies,
         dualTeamShot: targetsPlants && targetsZombies,
         trapShot: true,
-        // GridItemProjectileTrap sets its own team flags to 3 and v72 (0x12a3424) copies them to the shot. Only a script
-        // carrier hands them on (what it spawns takes its team), so other trap shots keep the enemyShot view.
-        ...(projDef.objclass === "SnowieProjectileProps" ? { m_teamFlags: 3 } : {}),
+        // the trap is on both teams (GridItemProjectileTrap::vfunc_61 0x12a2fc0) and its shot takes that over (0xca1e14)
+        m_teamFlags: 3,
         _offLawnNativeActor: true,
         ...(lifeTime > 0 ? { maxLifetime: lifeTime } : {}),
         _hasExplicitCFlags: true,
@@ -1736,6 +1751,8 @@ export function installGridItemRuntime() {
         entitiesToSpawn: Array.isArray(projDef.getField("EntitiesToSpawn")) ? projDef.getField("EntitiesToSpawn") : null,
         ignoreList: Array.isArray(projDef.getField("IgnoreList")) ? projDef.getField("IgnoreList") : null,
         noPeaFallback: true,
+        hasShadow: projDef.getField("HasShadow") !== false,
+        shadowImage: backgroundShadow(projDef),
         conds: condNames,
         condSpecs,
         pamId: attPam,
@@ -1768,7 +1785,7 @@ export function installGridItemRuntime() {
       if ((g._trapCooldown || 0) > 0) return false;
       g._trapCooldown = Math.max(0, Number(props.TimeBetweenTriggersInSeconds ?? 7.5));
       g._projectileTrapCooling = true;
-      this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+      playTriggerPlate(this, g.col);
       this._r4_fireGridTrapProjectile(g, gm, props);
       return true;
     },
@@ -1777,7 +1794,7 @@ export function installGridItemRuntime() {
         g._trapCooldown = Math.max(0, (g._trapCooldown || 0) - dt);
         if (g._trapCooldown <= 0) {
           g._projectileTrapCooling = false;
-          this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+          playTriggerPlate(this, g.col);
         }
         return;
       }
@@ -1845,7 +1862,7 @@ export function installGridItemRuntime() {
       }
       cells.sort((a,b)=>b.ring-a.ring);
       g._aoeTrapCells=cells; g._aoeTrapState=1; g._aoeTrapWait=0; g._trapCooldown=Infinity;
-      this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+      playTriggerPlate(this, g.col);
       return true;
     },
     _stepGridRegionTrap(g, props, dt) {
@@ -1869,7 +1886,7 @@ export function installGridItemRuntime() {
         g._trapCooldown=Math.max(0,(g._trapCooldown || 0)-dt);
         if (g._trapCooldown<=0) {
           g._aoeTrapState=0;
-          this._playSfx("Play_LostCity_Trap_TriggerPlate",g.col);
+          playTriggerPlate(this, g.col);
         }
         return;
       }

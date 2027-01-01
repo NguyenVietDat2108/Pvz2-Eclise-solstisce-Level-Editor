@@ -1298,6 +1298,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       // the dying segment stays in its camel train until the death clip ends (_camelNeighbour)
       if (z._camelTrain) z._camelDyingCopy = dzEntry;
+      if (z._onSetPath) z._pathDyingCopy = dzEntry; // it keeps its place in the lane (CannonMinigamePath.mjs)
       if(dzEntry._rigNativeWorkArea)advanceNativeRigSamples(sim,dzEntry,pam,dieKey,dieCarryover,dzEntry);
       sim.dyingZombies.push(dzEntry);
       cppLeaveBoard(z); sim.zombies.splice(i, 1);
@@ -5595,6 +5596,17 @@ export function stepZombies(sim, dt, ch, caches) {
         z.smashTargetCol = targetPlant.col;
         z.smashTargetRow = targetPlant.row;
         startGargSmashClips(sim, z);
+        continue;
+      }
+
+      // ZombiePiano::vfunc_127 (0xaed8a0): a plant of PlantsWhichBreakPianoOnCollision (ZOMBIEPROPERTIES ZombiePianoDefault:
+      // spikeweed, spikerock, cactus, iceweed) kills the piano (0xc3e730) and takes one smash (0x12796dc); others are bitten
+      if (isPianoEntity && zProps.PlantsWhichBreakPianoOnCollision
+        && evalRestrictionSet(sim, zProps.PlantsWhichBreakPianoOnCollision, [targetPlant.id])) {
+        z.updateStateEat?.(sim, targetPlant, zProps);
+        squishPlant(sim, targetPlant, z, 1500);
+        z.eating = false;
+        z.hp = 0;
         continue;
       }
 

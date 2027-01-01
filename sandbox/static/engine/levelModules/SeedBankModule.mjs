@@ -61,9 +61,9 @@ export function installSeedBankModule() {
 
     _getSeedSlotLayout() {
       const n = Math.max(1, this.maxSeedSlots || 7);
-      const availH = 588;
-      const h = n > 8 ? Math.floor(availH / n) : SEED_PKT_H;
-      return { count: n, w: SEED_PKT_W, h, gap: SEED_PKT_GAP };
+      // SeedBankNew::vfunc_58 (0x12d3608): packet i stands at i * packet height (UIWidget m_boundingRect +0x64). However
+      // many slots there are, the packets keep their size.
+      return { count: n, w: SEED_PKT_W, h: SEED_PKT_H, gap: SEED_PKT_GAP };
     },
 
     _getSeedPacketTargetY(i) {

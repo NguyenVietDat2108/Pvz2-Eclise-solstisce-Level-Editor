@@ -39,6 +39,10 @@ export function spawnNativeGridWaveEffect(board,grid,animId,clip="animation"){
 export function removeNativeGridWaveClasses(board,classes,animId,clip){
   if(!Array.isArray(classes)||!classes.length)return;
   for(const cls of classes){
+    if(cls==="GridItem"||cls==="GridItemRailcart"){      // the carts are kept apart from the other grid items
+      for(const plant of board.plants??[])if(plant.cartRef)plant.cartRef=null;
+      board.carts=[];
+    }
     for(const grid of [...board.gridItems]){
       const chain=grid.classChain??board.gridMap?.get(String(grid.id).toLowerCase())?.classChain??[];
       if(grid.gridClass!==cls&&!chain.includes(cls))continue;

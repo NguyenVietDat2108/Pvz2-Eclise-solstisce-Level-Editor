@@ -1642,13 +1642,17 @@ export function stepProjectiles(sim, boardDt, caches) {
     // Dual-team plant collision (BoulderProjectile, SpeakerProjectile, etc.)
     if (pr.dualTeamShot && !pr.enemyShot && (cMask.allowNormalPlants || cMask.allowTallPlants || cMask.allowLowPlants)) {
       if (!pr._isBoulder || pr._boulderRolling) {
+        // a trap's shot meets plants with its own CollisionRect, as it meets zombies (Projectile::v51, 0xca2dc8)
+        const trapRect = pr.trapShot && !pr._isBoulder && pr.collisionRectBoard
+          ? nativeSweptProjectileRect(nativePrev, nativeProjectilePosition(sim, pr), groundRect) : null;
         for (let pi = sim.plants.length - 1; pi >= 0; pi--) {
           const dp = sim.plants[pi];
           if (!dp || dp.row !== prRow || dp.instantFuse > 0 || dp.isPad || pr.hitSet.has(dp)) continue;
           if (shouldSnowieIgnoreEntity(pr, "Plant", dp.id)) continue;
           if(!nativePlantMatchesCollisionMask(sim,dp,cMask)||!nativePlantProjectileEligible(sim,dp))continue;
           const dpx = dp.worldX != null ? dp.worldX : (LAWN_X + (dp.col + 0.5) * CELL_W);
-          if (Math.abs(dpx - pr.x) < 34) {
+          if (trapRect ? nativeSweptRectMatches(trapRect, sim._getPlantCollisionRectBoard(dp), prRow, prRow, dp.row, dp.gridHeight ?? 1)
+            : Math.abs(dpx - pr.x) < 34) {
             pr.hitSet.add(dp);
             if (typeof pr.vfunc_35_OnPlantImpact === "function" && pr.vfunc_35_OnPlantImpact(sim, dp, pi)) {
               // Handled polymorphically by SpeakerProjectile::vfunc_35 (0xd9d478)

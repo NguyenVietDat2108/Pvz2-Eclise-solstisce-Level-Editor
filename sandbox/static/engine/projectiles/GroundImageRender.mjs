@@ -3,11 +3,11 @@
 // plants and zombies. A level can use it to lay the backdrop of another world over its own while the battle goes on.
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 
-// Only pictures of a stage: the small blob shadow (IMAGE_PLANTSHADOW) of ordinary shots is not drawn here.
+// Only pictures of a stage and of rails: the small blob shadow (IMAGE_PLANTSHADOW) of ordinary shots is not drawn here.
 export function groundImageOf(sheetField) {
   if (sheetField("HasShadow") === false) return "";
   const id = String(sheetField("ShadowImage") || "");
-  return /^IMAGE_BACKGROUNDS_\w+$/.test(id) ? id : "";
+  return /^IMAGE_(BACKGROUNDS|RAILCART)_\w+$/.test(id) ? id : "";
 }
 
 export function drawGroundImages(sim, ctx) {

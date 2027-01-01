@@ -3,8 +3,8 @@ and all zombies but Roman Medusa, whose class the emulator cannot read. Add name
 a plant that is missing here has one tier only."""
 import json
 P, OUT = "/home/claude/pkgs/PACKAGES/", "/home/claude/emu/"
-PLANTS = {"peashooter", "wallnut", "cabbagepult", "potatomine", "repeater", "threepeater", "melonpult", "tallnut", "wintermelon", "peapod",
-          "magni_sunobjective", "containmint", "sunobjective_setup", "magnifyinggrass"}
+PLANTS = {"homingthistle", "peashooter", "wallnut", "dusklobber", "pepperpult", "endurian", "kernelpult", "snapdragon", "splitpea", "electricblueberry", "nightshade", "citron", "snowpea", "primalpeashooter", "hurrikale", "primalpotatomine","peashooter", "wallnut", "cabbagepult", "potatomine", "repeater", "threepeater", "melonpult", "tallnut", "wintermelon", "peapod",
+          "bloomerang", "fumeshroom", "bonkchoy", "spikeweed", "magni_sunobjective", "containmint", "sunobjective_setup", "magnifyinggrass"}
 name = lambda o: (o.get("aliases") or ["?"])[0]
 levels = json.load(open(P + "PLANTLEVELS.json", encoding="utf-8-sig"))
 levels["objects"] = [o for o in levels["objects"] if name(o) in PLANTS]

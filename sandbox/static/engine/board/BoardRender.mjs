@@ -730,6 +730,34 @@ export function installBoardRender() {
       return g;
     },
 
+    // Railcart tracks resolved from GridItemRailcartPropertySheet.ImagePrefix
+    _h5_drawRailTracks(ctx) {
+      const { rTop, rMid, rBot } = this._h5_getRailSprites();
+      // screen pixels per pixel of the 768p art
+      const artPx = CELL_W / (64.0 * 1.28);
+      if (this.railMask) {
+        for (let col = 0; col < COLS; col++) {
+          const colMask = this.railMask[col];
+          if (!colMask) continue;
+          for (let rr = 0; rr < ROWS; rr++) {
+            if (!colMask[rr]) continue;
+            const hasAbove = rr > 0 && colMask[rr - 1];
+            const hasBelow = rr < ROWS - 1 && colMask[rr + 1];
+            // sub_1086740 (0x1086740): each piece at its own size from the cell's left edge; the upper end (no rail
+            // above, also a lone cell) stands on the cell's bottom, the others start at its top
+            // UNVERIFIED: the FRONTLAWN pieces may shift 1 px sideways (image field +0x84)
+            const rx = LAWN_X + col * CELL_W;
+            const ry = LAWN_Y + rr * CELL_H;
+            const piece = !hasAbove ? rTop : (hasBelow ? rMid : rBot);
+            if (piece && piece.width > 1) {
+              const ph = piece.height * artPx;
+              ctx.drawImage(piece, rx, hasAbove ? ry : ry + CELL_H - ph, piece.width * artPx, ph);
+            }
+          }
+        }
+      }
+    },
+
     _h5_getRailSprites() {
       const lk = this._h5_ensureRenderLookups();
       const rcLow = String(this.railcartType || "").toLowerCase();
@@ -2181,6 +2209,8 @@ export function installBoardRender() {
       }
 
       // 2a. A backdrop that a shot carries as its shadow (layer 300002)
+      const coversRails = (this.projectiles || []).some((pr) => pr?.groundImg);
+      if (coversRails) this._h5_drawRailTracks(ctx);
       drawGroundImages(this, ctx);
 
       // ground ambushes: the cells they come up on, and the columns of an ambush spread over several
@@ -2566,31 +2596,9 @@ export function installBoardRender() {
         ctx.restore();
       }
 
-      // 7. Railcart tracks resolved from GridItemRailcartPropertySheet.ImagePrefix
-      const { rTop, rMid, rBot, cartImg } = this._h5_getRailSprites();
-      // screen pixels per pixel of the 768p art
-      const artPx = CELL_W / (64.0 * 1.28);
-      if (this.railMask) {
-        for (let col = 0; col < COLS; col++) {
-          const colMask = this.railMask[col];
-          if (!colMask) continue;
-          for (let rr = 0; rr < ROWS; rr++) {
-            if (!colMask[rr]) continue;
-            const hasAbove = rr > 0 && colMask[rr - 1];
-            const hasBelow = rr < ROWS - 1 && colMask[rr + 1];
-            // sub_1086740 (0x1086740): each piece at its own size from the cell's left edge; the upper end (no rail
-            // above, also a lone cell) stands on the cell's bottom, the others start at its top
-            // UNVERIFIED: the FRONTLAWN pieces may shift 1 px sideways (image field +0x84)
-            const rx = LAWN_X + col * CELL_W;
-            const ry = LAWN_Y + rr * CELL_H;
-            const piece = !hasAbove ? rTop : (hasBelow ? rMid : rBot);
-            if (piece && piece.width > 1) {
-              const ph = piece.height * artPx;
-              ctx.drawImage(piece, rx, hasAbove ? ry : ry + CELL_H - ph, piece.width * artPx, ph);
-            }
-          }
-        }
-      }
+      // 7. Railcart tracks (layer 199999): a backdrop that a shot carries lies over them, so then they come before it (2a)
+      const { cartImg } = this._h5_getRailSprites();
+      if (!coversRails) this._h5_drawRailTracks(ctx);
 
       // 8. Ground-height grid items & off-lawn PopAnimRenderOffset plates
       const shadowImg = this._getImg("/api/asset/ui/IMAGE_PLANTSHADOW.png");

@@ -34,6 +34,9 @@ const BAG_FAN_SECONDS = 1.0;
 // sub_894668: loot never comes to rest below this line (the last row's ground line is 526)
 const LOOT_MAX_GROUND_Y = 490;
 
+// A plantable packet nobody gave a plant (the mod's vasebreaker_packet dropped by a script, libSnowie 0xa6f7c) holds a Snow Pea
+const PACKET_DEFAULT_PLANT = "snowpea";
+
 // Loot enum -> collectable type, jump table 0x1bb20e4 of sub_894668
 const LOOT_COLLECTABLE = Object.freeze({
   silvercoin: "coin_silver",
@@ -119,6 +122,10 @@ export function spawnLawnCollectable(board, typeId, point, { velocity = null, af
   if (spec.objclass === "CollectablePlantfoodType") {
     const at = boardToWorld(point.x, point.y, point.z);
     return board._spawnPfDrop(at.x, at.y);
+  }
+  if (spec.collectableClass === "CollectableSeedPacketPlantable") {
+    const at = boardToWorld(point.x, point.y, point.z || 0);
+    return board._dropPlantablePacket(at.x, at.y, PACKET_DEFAULT_PLANT, spec.expireDuration).drop;
   }
   const motion = createMotion(point.x, point.y, point.z || 0, { width: spec.width, height: spec.height, keepOnBoard: true });
   if (!velocity || afterToss) startToss(motion);

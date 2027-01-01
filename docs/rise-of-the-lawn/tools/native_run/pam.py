@@ -15,7 +15,7 @@ def mkpam():
     if globals().get('ONLY') is not None: L=[x for x in L if x in ONLY]
     st=lambda s: struct.pack('<H',len(s))+s
     o=struct.pack('<IiBhhHH',0xBAF01954,6,30,0,0,2000,2000)+struct.pack('<H',0)+struct.pack('<H',0)
-    fr=b''.join(b'\x08'+st(l)+b'\x00' for l in L); n=2*len(L)
+    act=b'\x20\x02'+st(b'use_action')+st(b'')+st(b'use_special')+st(b''); fr=b''.join(b'\x08'+st(l)+(act if globals().get('CMD') and _re.match(rb'attack|punch|shoot|special|plantfood',l) else b'\x00') for l in L); n=2*len(L)
     o+=b'\x01'+st(b'main')+st(b'')+struct.pack('<iHHH',30*65536,n,0,n-1)+fr
     return o,len(L)
 PAMLIB=LIBD; PAMJS=['/home/claude/pkgs/PACKAGES/GRIDITEMPROPS.json','/home/claude/pkgs/PACKAGES/GRIDITEMTYPES.json','/home/claude/pvz2-eclise-solstisce-level-editor/sandbox/minigames/rise_of_the_lawn_unlock.json']

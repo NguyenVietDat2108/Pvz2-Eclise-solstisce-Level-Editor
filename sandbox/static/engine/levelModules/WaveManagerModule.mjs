@@ -1291,6 +1291,10 @@ export function installWaveManagerModule() {
           // the plants in the cell are moved to another one before the item appears (sub_1336828); without
           // RandomPlacement and DisplacePlants the item appears under them (Lost City gold tiles)
           if (displacePlants) throwPlantsOut(this, cell.col, cell.row);
+          if (this._h2_ensureGridIndex().byId.get(gid.toLowerCase())?.isRailcart) {   // carts live in this.carts
+            if (!this._getCartAt(cell.col, cell.row)) (this.carts ??= []).push({ col: cell.col, row: cell.row, rowPos: cell.row, targetRow: cell.row });
+            continue;
+          }
           const grid=this.spawnGridItem(gid,cell.col,cell.row);
           spawnNativeGridWaveEffect(this,grid,fxPam,fxClip);
         }

@@ -1713,7 +1713,8 @@ export function installPlantFrameworkRuntime() {
         return false;
       }
 
-      this._packetBoost = Boolean(pkt.forceBoosted); // a ForceBoosted belt packet, spent by spawnPlant
+      // a ForceBoosted belt packet, or any boostable plant in a Boosterama level; spent by spawnPlant
+      this._packetBoost = Boolean(pkt.forceBoosted) || this._boosteramaBoosts(pkt.id);
       if (pkt.imitaterOf && this.mode === "battle" && this.battlePhase !== "last_stand_setup") {
         let imCat = this.plantMap ? this.plantMap.get(String(pkt.id || "").toLowerCase()) : null;
         if (!imCat || !this._h2_hasItem(imCat.frameworkChain || [], "PlantImitater")) {

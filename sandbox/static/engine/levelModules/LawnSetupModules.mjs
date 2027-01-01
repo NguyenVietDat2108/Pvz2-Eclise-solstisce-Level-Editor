@@ -15,6 +15,22 @@ function pick(board, count) {
   return nativeRandom31(board) % count;
 }
 
+// LevelDifficultyScalingSubsystem (sub_149a29c): the last ZombieLevelSwaps entry at or below the current level that
+// names this zombie replaces it with a random entry of its To list. The level is 0 outside survival rounds.
+export function difficultySwap(board, zid) {
+  const id = String(zid || "").toLowerCase();
+  const named = (ref) => (String(ref || "").match(/^RTID\(([^@)]+)@/)?.[1] ?? String(ref || "")).toLowerCase();
+  for (const props of modulesOf(board, "LevelDifficultyScalingModuleProperties")) {
+    const entries = props.ZombieLevelSwaps || [];
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (Number(entries[i]?.Level ?? 0) > 0) continue;
+      const swap = (entries[i].Swaps || []).find((s) => named(s?.From) === id && s.To?.length);
+      if (swap) return named(swap.To[pick(board, swap.To.length)]);
+    }
+  }
+  return zid;
+}
+
 // sub_81275c (0x81275c): GravestoneTypeName, else the stage's GravestoneDefaultTypeName, else "gravestone_egypt".
 function defaultGravestone(board, props) {
   if (props.GravestoneTypeName) return String(props.GravestoneTypeName);
@@ -102,6 +118,7 @@ export function beginLawnSetup(board) {
     speedy: modulesOf(board, "ZombieModifierProperties").some((p) => p.Speedy === true),
     seen: new WeakSet(),
     potions: modulesOf(board, "ZombiePotionModuleProperties").map((props) => ({ props, next: null })),
+    olafs: modulesOf(board, "CrazyOlafTestProperties").map((props) => ({ props, next: null })),
   };
   setups.set(board, setup);
   if (board.mode !== "battle") return;
@@ -112,10 +129,33 @@ export function beginLawnSetup(board) {
   }
 }
 
+// CrazyOlafTest (SURVIVAL_DINO): one of the listed actions, by weight (sub_a6bac4). SpawnCreature takes a random lane
+// and a random creature with fewer than MaxCountInRow there; no level uses the free-plant actions
+function crazyOlafAct(board, props) {
+  const actions = (props.Actions || []).filter((a) => Number(a?.Weight) > 0);
+  let roll = pick(board, actions.reduce((sum, a) => sum + Number(a.Weight), 0) || 1);
+  if (actions.find((a) => (roll -= Number(a.Weight)) < 0)?.Action !== "SpawnCreature") return;
+  const { ROWS } = syncSharedViewport();
+  const row = pick(board, ROWS);
+  const choices = (props.CreatureList || []).filter((c) => {
+    const type = board._h3_resolveDinoSpec(c.CreatureTypeName).dinoType;
+    const inRow = (board.activeDinos || []).filter((d) => d && d.row === row && !d._exiting && d.dinoType === type);
+    return inRow.length < Number(c.MaxCountInRow ?? 1);
+  });
+  if (choices.length) board.spawnDino(choices[pick(board, choices.length)].CreatureTypeName, row, { keepRowmates: true });
+}
+
 export function stepLawnSetup(board) {
   const setup = setups.get(board);
   if (!setup) return;
   const now = Number(board.time || 0);
+  for (const olaf of setup.olafs) {
+    // vfunc_17 / sub_a6b898: the first action comes ActionTimer after the start, then one every ActionTimer
+    olaf.next ??= now + Number(olaf.props.ActionTimer ?? 0);
+    if (now <= olaf.next) continue;
+    olaf.next = now + Number(olaf.props.ActionTimer ?? 0);
+    crazyOlafAct(board, olaf.props);
+  }
   for (const potion of setup.potions) {
     potion.next ??= now + potionDelay(board, potion.props);
     if (now <= potion.next) continue; // sub_8fc1c0 (0x8fc1c0)

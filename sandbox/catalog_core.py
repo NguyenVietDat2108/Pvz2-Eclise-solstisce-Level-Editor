@@ -208,6 +208,11 @@ class PackageSet(object):
         if alias in pkg.by_alias:
             return (pkg, pkg.by_alias[alias]), None
         if alias in pkg.duplicate_aliases:
+            # A shared package file answers with its first copy. The one duplicated alias whose copies differ,
+            # ZombieIZWinCon, has 5 Hitpoints first and 10000000 later: the 54 I, Zombie levels are won by five
+            # 1-damage brain traps and carry their own 5-Hitpoint copy.
+            if domain not in SAME_FILE_DOMAINS:
+                return (pkg, pkg.duplicate_aliases[alias][0]), None
             return None, "alias carried by several objects of %s" % pkg.file
         if domain in SAME_FILE_DOMAINS:
             return None, "addresses an object of the current level (not defined in %s)" % pkg.file

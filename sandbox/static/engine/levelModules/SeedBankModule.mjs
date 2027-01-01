@@ -1853,8 +1853,16 @@ export function installSeedBankModule() {
         isSetup,
         dimmed: lsDisabled,
         selected: this.selectedSeedIdx === i,
-        boosted: Boolean(pkt && pkt.forceBoosted),
+        boosted: Boolean(pkt && pkt.forceBoosted) || this._boosteramaBoosts(pkt && pkt.id),
       });
+    },
+
+    // BoosteramaModule (WARP/PARTY69) keeps PlantBoostMgr +0x40 on while the level plays: every plant that can sprout
+    // in the Zen Garden (ZenGardenSproutWeight > 0, sub_c6d914) shows and plants boosted (SeedPacket sub_12255d8)
+    _boosteramaBoosts(plantId) {
+      if (!(this.state?.runtimeModules || []).some((m) => m.objclass === "BoosteramaModuleProperties")) return false;
+      const plant = this.plantMap?.get(String(plantId || "").toLowerCase());
+      return Number(plant?.propsMerged?.ZenGardenSproutWeight ?? 0) > 0;
     },
 
     _isChooserHiddenLayerToken(rawName) {
@@ -4452,7 +4460,7 @@ export function installSeedBankModule() {
       );
 
       const pb = CHOOSER_PREVIEW_RECT;
-      const isBoosted = this.chooserBoostedPlants && this.chooserBoostedPlants.has(inspLow);
+      const isBoosted = (this.chooserBoostedPlants && this.chooserBoostedPlants.has(inspLow)) || this._boosteramaBoosts(inspLow);
       const bgImg = this._getImg(this._resolveCardBackdropUrl(inspCat, isBoosted ? { boost: true } : null)) ||
         this._getImg("/api/asset/ui/IMAGE_UI_CARDS_BACKGROUNDS_CARD_PLANT_BG_MODERN.png");
       ctx.save();
@@ -4569,7 +4577,7 @@ export function installSeedBankModule() {
         const imUnavailable = isIm && !picked && !canPickImitaterNow;
         const isSel = low === inspLow;
         const isPlantFav = this.chooserFavorites && this.chooserFavorites.has(low);
-        const isPlantBoosted = this.chooserBoostedPlants && this.chooserBoostedPlants.has(low);
+        const isPlantBoosted = (this.chooserBoostedPlants && this.chooserBoostedPlants.has(low)) || this._boosteramaBoosts(low);
         const rCard = { x: rx, y: ry, w: SEED_PKT_W, h: SEED_PKT_H };
 
         const cardData = {

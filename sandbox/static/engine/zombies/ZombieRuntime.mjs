@@ -9,6 +9,7 @@ import { popPirateBarrelImps } from "./PirateBarrelImps.mjs";
 import { isDeferredWaveAction } from "../board/DeferredActions.mjs";
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
+import { difficultySwap } from "../levelModules/LawnSetupModules.mjs";
 import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { rememberLastZombie } from "../collectables/RewardBag.mjs";
 import { assignZombieLoot, dropZombieLoot, initNativeZombossLoot } from "../levelModules/LootTable.mjs";
@@ -1511,6 +1512,12 @@ export function installZombieRuntime() {
       ar.activeLayer = layers[idx] || null;
     },
 
+    // LevelDefinition Name "11-1: ..." and up (1-1 to 10-10 are the new mod's levels)
+    _isOldVersionLevel() {
+      const m = /^\s*(\d+)-\d+\s*:/.exec(String(this.state?.meta?.name || ""));
+      return Boolean(m) && Number(m[1]) >= 11;
+    },
+
     _h3_buildRuntimeArmors(rawArmorsSrc, zSpec, specOverrides = null) {
       const idx = this._h3_ensureZombieEngineIndex();
       const catalogArmorMap = (this.catalog && this.catalog.armorMap) || {};
@@ -1606,6 +1613,15 @@ export function installZombieRuntime() {
           activeLayerIndex: -1,
           activeLayer: null,
         };
+        // Levels 11-1 to 20-10 and 21-x are the mod's old-version levels. The user's report from the real game
+        // (2027-01-01): their pharaoh has about 2100 health and does not burn, while 1-1 to 10-10 keep the fire pharaoh.
+        // Nothing in the level files or ArmorTypes tells them apart, so the level number decides: a 1900 coffin over
+        // the 200 body and no transform into pharaoh_idle, which leaves ZombiePharaoh's own break-out.
+        if (rtAr.objclass === "EntityArmorPropertySheet" && this._isOldVersionLevel() &&
+            /pharaoh_idle/i.test(JSON.stringify(rtAr.entitiesToSpawn || []))) {
+          rtAr.hp = rtAr.maxHp = 1900;
+          rtAr.entitiesToSpawn = null;
+        }
         this._h3_syncArmorDamageLayer(rtAr);
         runtimeArmors.push(rtAr);
       }
@@ -1876,6 +1892,7 @@ export function installZombieRuntime() {
     },
 
     spawnZombie(zid, row, customX = null, hasPf = false, specOverrides = null) {
+      if (this.m_waveSpawn) zid = difficultySwap(this, zid); // the wave lists' zombies only
       const zSpec = this._h3_resolveZombieSpec(zid, specOverrides);
       if (!zSpec) return null;
       const idx = this._h3_ensureZombieEngineIndex();
@@ -4746,7 +4763,11 @@ export function installZombieRuntime() {
           // per-armor result; do not treat all lobbed/fire hits alike.
           const isRomanShield = z.classChain?.includes("ZombieRomanShield") || z.classChain?.includes("ZombieRomanTopShield");
           const romanResult = isRomanShield && z.onArmorDamaged?.(new DamageInfo({ ...scaledInfo, amount:dmg }), ar.type);
-          const isShieldSkipped = isRomanShield
+          // The coffin (libSnowie EntityArmor) keeps Armor::vfunc_13 (0x11519a0), which lets only bypass_shield past it:
+          // lobbed, fire and ash hits have to break it, and breaking it is what starts the fire
+          const isShieldSkipped = ar.objclass === "EntityArmorPropertySheet"
+            ? (flagSet.has("bypass_shield") || Boolean(conds?.includes?.("bypass_shield")) || isFatalFlag || isSuperFatal || isMowerFlag)
+            : isRomanShield
             ? (scaledInfo.hasFlag(DamageFlags.BYPASS_SHIELD) || Boolean(romanResult?.flags & DamageFlags.BYPASS_ARMOR_INTERNAL))
             : ar.isNewspaperSheet
             ? (flagSet.has("bypass_shield") || zapBypassesShield || isFatalFlag || isSuperFatal || isMowerFlag)

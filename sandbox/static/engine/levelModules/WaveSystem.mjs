@@ -41,6 +41,15 @@ export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
   }
 }
 
+// ZombiesDeadWinCon (delegate 0x119f5fc) asks only whether any zombie is left, so a level that lists no wave is won when
+// the board is empty: I, Zombie once its hidden 5-health zombie has taken five brain traps, the checkpoints at once.
+// Vasebreaker, Beghouled, boss and scripted tutorial levels have their own ends
+function wavelessDeadWin(sim) {
+  if (!Array.isArray(sim.runtimeWaves) || sim.runtimeWaves.length) return false;
+  const mods = sim.state?.runtimeModules || [];
+  return mods.some((m) => m?.objclass === "ZombiesDeadWinConProperties") && !mods.some((m) => /^Tutorial/.test(m?.objclass || ""));
+}
+
 export function stepWaveProgression(sim, dt) {
   if (sim.endLevelBag) {
     stepRewardBag(sim, dt);
@@ -71,7 +80,7 @@ export function stepWaveProgression(sim, dt) {
     !sim.isBeghouled &&
     !sim.isVaseBreaker &&
     !sim.isZombossBattle &&
-    sim.currentWaveIdx >= 0 &&
+    (sim.currentWaveIdx >= 0 || wavelessDeadWin(sim)) &&
     sim.pendingWaveSpawns.length === 0 &&
     !hasPendingBoardActions(sim)
   ) {

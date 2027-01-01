@@ -189,7 +189,8 @@ export function installBoardHud() {
           sheet: "UIChallengeZombieCombo",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD.png",
           txt: `${rem} Left`,
-          combo: true,
+          // the kills still inside the Time window, as a share of the goal (drawn as a bar, not as the text above)
+          meter: this.killInTimeAchieved ? 1 : Math.min(1, this.recentKillTimestamps.length / ch.killCount),
           ok: !!this.killInTimeAchieved,
           fail: false,
         });
@@ -1527,6 +1528,24 @@ export function installBoardHud() {
         if (icReady) ctx.drawImage(ic, ox + pad, oy + pad, iw, Math.round(ic.height * k));
         const mark = it.fail ? failImg : it.ok ? okImg : null;
         if (mark && mark.width > 1) ctx.drawImage(mark, ox + Math.floor(-5 * S), oy + Math.floor(15 * S));
+
+        // ChallengeZombieComboUI::vfunc_47 (0x6386cc): no number. The ZOMBIE_TICK strip is drawn black after the head,
+        // then again as wide as the kills still counted are of the goal (StarChallengeKillZombiesInTime 0x114c060)
+        if (it.meter !== undefined) {
+          const tick = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_TICK.png");
+          if (tick && tick.width > 1) {
+            const bx = ox + Math.trunc(4 * S) + iw;
+            const bw = pillW - Math.trunc(4 * S) - iw - Math.trunc(8 * S);
+            ctx.save();
+            ctx.filter = "brightness(0)";
+            ctx.drawImage(tick, bx, oy + Math.trunc((oh - Math.trunc(S) - tick.height) / 2), bw, Math.trunc(S) + tick.height);
+            ctx.restore();
+            const fill = Math.trunc(it.meter * bw);
+            if (fill > 0) ctx.drawImage(tick, bx, oy + Math.trunc((oh - tick.height) / 2), fill, tick.height);
+          }
+          ctx.restore();
+          continue;
+        }
 
         const tx = ox + iw + Math.floor(7 * S);
         const tw = pillW - iw - Math.floor(7 * S);

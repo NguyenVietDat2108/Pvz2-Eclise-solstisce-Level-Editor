@@ -9,6 +9,7 @@ import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave, throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { spawnNativeGridWaveEffect,removeNativeGridWaveClasses } from "../gridItems/NativeGridWaveEffect.mjs";
 import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
+import { difficultySwap } from "./LawnSetupModules.mjs";
 import { registeredWhackPuddles, resetWhackPuddleReservation } from "./WhackPuddleRegistry.mjs";
 
 // The jam names JamStageMechanic accepts from wave events (static list at 0x258b080 in libPVZ2.so)
@@ -530,7 +531,11 @@ export function installWaveManagerModule() {
       const listed = manual.length && waveCountCfg > 0 ? Math.min(waveCountCfg, manual.length) : manual.length;
       const escCfg = this._h3_escalationConfig();
       const escTotal = escCfg ? escCfg.flagCount * escCfg.wavesPerFlag : 0;
-      const total = explicitZeroWaves
+      // An imported level that lists no wave and sets no WaveCount sends none, with or without a wave manager (I, Zombie,
+      // boss, Vasebreaker, checkpoints). Danger rooms generate theirs at run time, not ported: they keep one stand-in
+      const listsNone = !!this.state.source && manual.length === 0 && !(waveCountCfg > 0) && !escCfg
+        && !(this.state.source.objects || []).some((o) => /^DangerRoom/.test(o?.objclass || ""));
+      const total = explicitZeroWaves || listsNone
         ? 0
         : (manual.length < escTotal ? escTotal : Math.max(1, listed || waveCountCfg || 1));
       const extraFlags = ((wc.fields && wc.fields.AdditionalFlagWaves) || wc.additionalFlagWaves || []);
@@ -1564,6 +1569,7 @@ export function installWaveManagerModule() {
         const vetNames = vetNo >= 1 ? this._h3_getStageModuleObjdata().FlagVeteranZombieTypeNames : null;
         let flagId = String((Array.isArray(vetNames) && vetNames[vetNo - 1]) || "");
         if (!flagId || !this.zombieMap.has(flagId.toLowerCase())) flagId = this._h3_pickStageEntityId("flag");
+        if (flagId) flagId = difficultySwap(this, flagId);
         // The wave builder (0x8d14d4) gives the flag zombie a jittered spawn action of its own (row unspecified), so
         // it comes in at the stage's spawn x with the rest of the wave
         const flagLane = flagId ? this._h3_resolveStatefulRow(null, null, flagId,this._h3_waveRandomStream()) : -1;
@@ -2131,7 +2137,8 @@ export function installWaveManagerModule() {
       }
 
       // Replace any existing active dinosaur occupying this exact lane so two dinosaurs do not stack on top of each other
-      for (let di = opts?.snowieSpawn ? -1 : this.activeDinos.length - 1; di >= 0; di--) {
+      // (a level module that adds creatures keeps the ones already there)
+      for (let di = opts?.snowieSpawn || opts?.keepRowmates ? -1 : this.activeDinos.length - 1; di >= 0; di--) {
         if (this.activeDinos[di] && this.activeDinos[di].row === r) {
           const oldDn = this.activeDinos[di];
           if (typeof oldDn.cppDropHeldZombie === "function") oldDn.cppDropHeldZombie();

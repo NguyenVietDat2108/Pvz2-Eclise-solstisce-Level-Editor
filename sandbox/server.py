@@ -6,6 +6,7 @@ import io
 import json
 import mimetypes
 import os
+import random
 import re
 import signal
 import socket
@@ -3211,6 +3212,25 @@ def _get_cached_file_bytes(fpath: str):
     return raw, gz, etag
 
 
+def _pick_random_level(raw_doc, rel, base):
+    """A danger room or tick-down entry holds only RandomLevelSet: the game plays one of them at random (a name listed
+    twice is twice as likely). Returns the picked level and its path under LEVELS."""
+    objs = raw_doc.get("objects") if isinstance(raw_doc, dict) else None
+    ld = next((o.get("objdata") or {} for o in objs or [] if isinstance(o, dict) and o.get("objclass") == "LevelDefinition"), None)
+    names = ld.get("RandomLevelSet") if ld else None
+    if not names or ld.get("Modules"):
+        return raw_doc, rel
+    pick = str(random.choice(names)).replace("\\", "/").lower()
+    for root, _dirs, files in os.walk(base):  # top folder first
+        for fn in files:
+            r = os.path.relpath(os.path.join(root, fn), base).replace("\\", "/")
+            stem = r[:-5].lower() if r.lower().endswith(".json") else ""
+            if stem == pick or ("/" not in pick and stem.rsplit("/", 1)[-1] == pick):
+                with open(os.path.join(root, fn), "r", encoding="utf-8") as f:
+                    return json.load(f), r
+    return raw_doc, rel
+
+
 def _invalidate_catalog_http_cache():
     with _cache_lock:
         _catalog_payload_cache["raw"] = None
@@ -3953,6 +3973,8 @@ class SandboxHandler(BaseHTTPRequestHandler):
             try:
                 with open(full, "r", encoding="utf-8") as f:
                     raw_doc = json.load(f)
+                if src == "obb":
+                    raw_doc, rel = _pick_random_level(raw_doc, rel, base)
                 state = import_level_json(raw_doc)
                 clean_doc = (
                     state.get("source")

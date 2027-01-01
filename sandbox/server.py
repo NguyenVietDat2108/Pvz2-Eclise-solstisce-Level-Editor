@@ -28,6 +28,8 @@ ROOT_DIR = os.path.dirname(SANDBOX_DIR)
 # The server may run without a console (pythonw). A console program it starts would open a window of its own.
 _NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}  # CREATE_NO_WINDOW
 STATIC_DIR = os.path.join(SANDBOX_DIR, "static")
+# the parts of the test player (sandbox/bot) the page loads to play a level itself
+BOT_FILES = ("/bot/bot.mjs", "/bot/picker.mjs", "/bot/genome.mjs", "/bot/wins.json")
 DECOMP_ROOT_DIR = os.path.join(ROOT_DIR, "decompiled_apk_obb")
 _DECOMP_LEVELS_DIR = os.path.join(DECOMP_ROOT_DIR, "obb", "compiled", "rton_json", "PACKAGES", "LEVELS")
 OBB_LEVELS_DIR = (
@@ -41,6 +43,7 @@ STATIC_SCHEMA_PATH = os.path.join(STATIC_DIR, "compiled_editor_schema.json")
 DECOMP_SCHEMA_PATH = os.path.join(DECOMP_ROOT_DIR, "compiled_editor_schema.json")
 
 sys.path.insert(0, SANDBOX_DIR)
+import danger_room
 import elm_codec
 import updater
 import obb_assets
@@ -73,6 +76,7 @@ def _compute_server_build_id() -> str:
         "catalog_core.py",
         "level_codec.py",
         "level_codec_core.py",
+        "danger_room.py",
         "obb_assets.py",
         "wwise_vorbis.py",
         "updater.py",
@@ -3995,6 +3999,8 @@ class SandboxHandler(BaseHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             fpath = os.path.join(STATIC_DIR, "index.html")
+        elif path in BOT_FILES:
+            fpath = os.path.join(SANDBOX_DIR, path.lstrip("/"))
         else:
             rel_s = path.lstrip("/")
             fpath = os.path.normpath(os.path.join(STATIC_DIR, rel_s))
@@ -4094,6 +4100,38 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 )
                 report = validate_level_json(clean_doc, ext_sets)
                 self._send_json({"state": state, "validation": report})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 400)
+            return
+
+        if path == "/api/danger_room/generate":
+            # one Danger Room level of a run: {path: the world's entry level, level, seed, plants,
+            # cards: {mowers, plantFood, maxPlantFood} to get the reward cards offered before this level}
+            try:
+                body = self._read_body_json()
+                rel = str(body.get("path") or "").replace("\\", "/").lstrip("/")
+                full = os.path.normpath(os.path.join(OBB_LEVELS_DIR, rel))
+                if not full.startswith(os.path.normpath(OBB_LEVELS_DIR) + os.sep) or not os.path.isfile(full):
+                    self._send_json({"error": f"Không tìm thấy file: {rel}"}, 404)
+                    return
+                with open(full, "r", encoding="utf-8") as f:
+                    entry = json.load(f)
+                doc, info = danger_room.generate(entry, level=body.get("level") or 1, seed=body.get("seed"),
+                                                 plants=body.get("plants"))
+                offer = body.get("cards")
+                if isinstance(offer, dict):
+                    info["cards"] = danger_room.reward_cards(
+                        doc, info["plants"], int(offer.get("mowers", 5)), int(offer.get("plantFood", 0)),
+                        int(offer.get("maxPlantFood", 3)), info["seed"] + 1)
+                state = import_level_json(doc)
+                clean_doc = (
+                    state.get("source")
+                    if isinstance(state, dict) and state.get("source") is not None
+                    else strip_comments(doc)
+                )
+                report = validate_level_json(clean_doc, ext_sets)
+                self._send_json({"state": state, "rawJson": doc, "validation": report, "source": "obb",
+                                 "path": rel, "dangerRoom": info})
             except Exception as e:
                 self._send_json({"error": str(e)}, 400)
             return

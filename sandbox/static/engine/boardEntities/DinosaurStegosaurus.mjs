@@ -7,7 +7,7 @@
  * ActivationGridRangeStartX and throws them back into a lane up to two away; a charmed tail crushes them instead. After
  * NumTimesToToss throws, at Timeout or on its leave wave it goes back down.
  */
-import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
+import { keepClipWhileTossed, makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { Dinosaur, ZCOND } from "./Dinosaur.mjs";
 
@@ -258,7 +258,8 @@ export class DinosaurStegosaurus extends Dinosaur {
     const start = Number(props.ActivationGridRangeStartX ?? 6.6) - 0.5;
     const middle = start * 64 + 232 + Number(props.ActivationGridRangeWidth ?? 0.7) * 32;
     const { CELL_H } = syncSharedViewport();
-    z.launchArc = {
+    // vfunc_61 (called by the grab) has put it in its idle state
+    z.launchArc = keepClipWhileTossed(z, {
       startX: z.x,
       endX: board._boardToScreenX(x + (x < middle ? stagger : -stagger)),
       dur: GRAB_HOP_TIME,
@@ -266,7 +267,7 @@ export class DinosaurStegosaurus extends Dinosaur {
       apexPx: GRAB_HOP_HEIGHT * (CELL_H / 76),
       parabolic: true,
       noTallBlock: true,
-    };
+    }, "idle");
   }
 
   // the release of sub_13579f0 / sub_1357440: seen, hittable and no longer stunned
@@ -303,8 +304,8 @@ export class DinosaurStegosaurus extends Dinosaur {
       const row = Math.max(0, Math.min(4, Math.round(Number(z.row || 0)) + spread));
       z.eating = false;
       z._gsActive = false;
-      z.launchArc = makeTosserLaunchArc(z.x, board._boardToScreenX(x - dist), 0, 0, Number(props.TossHeight ?? 130),
-        Number(props.TossTime ?? 0.5), z.row, row);
+      z.launchArc = keepClipWhileTossed(z, makeTosserLaunchArc(z.x, board._boardToScreenX(x - dist), 0, 0,
+        Number(props.TossHeight ?? 130), Number(props.TossTime ?? 0.5), z.row, row));
     }
   }
 

@@ -764,6 +764,8 @@ export function installBoardInput() {
               return;
             }
             if (this._hitRect(c.sx, c.sy, { x: 754, y: 653, w: 198, h: 85 })) {
+              // a lost Danger Room run cannot replay its level: the editor takes the click and shows the run screen
+              if (this.hooks.onLoseRestart && this.hooks.onLoseRestart()) return;
               this.resetWithState(this.editorRef);
               this._playSfx("Play_UI_Menu_Replay_Release");
               if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();

@@ -7,6 +7,7 @@
  */
 import { Zombie } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { keepClipWhileTossed } from "../core/Collision2D.mjs";
 
 // ZombieEightiesBreakDancer states registered by sub_b2d484 (0xb2d484):
 //   16 -> ZS_StartToss (enter: 204 @ 0xb2e7f0, update: 205 @ 0xb2eb2c, exit: 206 @ 0xb2eb30)
@@ -282,7 +283,8 @@ export class ZombieEightiesBreakDancer extends Zombie {
     if (typeof target.cppState === "function" && target.cppState() === ZOMBIE_STATE.EAT) {
       target.m_cppState = ZOMBIE_STATE.WALK;
     }
-    target.launchArc = b._h4_makeTosserLaunchArc(target.x, dstX, 0.0, 0.0, apexBu, tossTime, target.row, target.row);
+    target.launchArc = keepClipWhileTossed(target,
+      b._h4_makeTosserLaunchArc(target.x, dstX, 0.0, 0.0, apexBu, tossTime, target.row, target.row));
     return true;
   }
 

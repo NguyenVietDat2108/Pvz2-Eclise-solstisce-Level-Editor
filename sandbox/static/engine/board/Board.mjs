@@ -5234,6 +5234,16 @@ export function installBoard() {
 
       const meta = this.state.meta || {};
       const metaFields = meta.fields || {};
+      // A Danger Room level (LevelDefinition.IsDangerRoom, set by every <WORLD>_DANGERROOM level). The run's state
+      // comes from the editor's run screen (dangerRoomRun); without it the level plays on its own.
+      this.isDangerRoom = Boolean(metaFields.IsDangerRoom);
+      // the Danger Room level number picks the music (StageModule, sub_81fdd8 reading DangerRoomInfo sub_12443f4)
+      this.endlessLevelIndex = this.isDangerRoom ? Number(meta.levelNumber || 1) : undefined;
+      // only in a battle of the level the run screen generated (editorRef is that very state)
+      const drRun =
+        this.isDangerRoom && this.mode === "battle" && this.dangerRoomRun && this.dangerRoomRun.state === this.editorRef
+          ? this.dangerRoomRun
+          : null;
       const ch = this.state.challenges || {};
       this.stageId = meta.stage || this._defaultStageId || "";
       if (this.stageId) this._getImg(`/api/asset/stage/${this._stageArtId()}.jpg?native=1&v=${ASSET_VER}`);
@@ -5294,6 +5304,15 @@ export function installBoard() {
       const pfCapBase = this._profilePlantFoodSlots();
       this.maxPlantFood = this._plantFoodUnlocked() ? clamp(Math.max(pfCapBase, baseStartPf), 3, 5) : 0;
       this.plantFood = this._plantFoodUnlocked() ? baseStartPf : 0;
+      if (drRun) {
+        // DangerRoomModule::vfunc_18 (0x13e1358) sets the carried Plant Food (sub_aa390c clamps to the slots), then
+        // the picked card adds its own (sub_d6b648: plant food cards +1..+3, sun cards +200..+600 via sub_aa4070)
+        this.plantFood = clamp(Number(drRun.plantFood || 0) + Number(drRun.rewardPlantFood || 0), 0, this.maxPlantFood);
+        this.sun = Math.min(this.maxSunCurrency || 19900, this.sun + Number(drRun.rewardSun || 0));
+        this._sunDisp = this.sun;
+        this._sunSeen = this.sun;
+        this._sunTarget = this.sun;
+      }
       this.isWhackAZombie = Boolean(this.state.whackModule || metaFields.IsWhackAZombie);
       this.whackConfig = this.state.whackModule || null;
       this.swappingEscapeRoot = null;
@@ -5377,6 +5396,16 @@ export function installBoard() {
             used: false,
             activeTime: 0,
           });
+        }
+      }
+      // LawnMowerModule::vfunc_18 (0x13b8060): in a run, a row has its mower only while its bit of DangerRoomInfo.l
+      // is set (sub_d6b99c); the others start already used
+      if (drRun && Array.isArray(drRun.mowerRows)) {
+        for (const m of this.mowers) {
+          if (!drRun.mowerRows[m.row]) {
+            m.used = true;
+            m.hiddenPreStart = false;
+          }
         }
       }
 

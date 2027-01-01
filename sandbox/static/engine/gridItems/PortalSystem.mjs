@@ -109,6 +109,13 @@ export function openPortalFromWave(sim, fields) {
   if(cell){
     if(fields.displacePlants)throwPlantsOut(sim,cell.col,cell.row);
     portal=sim.spawnGridItem(meta.id,cell.col,cell.row);
+    // SpawnModernPortalsWaveAction::vfunc_18 (0xd048b0) copies the action's +0xe8/+0xec/+0xf0 to the portal's
+    // +0x164/+0x168/+0x16c (built as -1, 0x7e26cc): the spawn count and the list range
+    if (portal) {
+      portal.m_spawnCountOverride = Number(fields.spawnCount ?? -1);
+      portal.m_listStartOverride = Number(fields.listStart ?? -1);
+      portal.m_listEndOverride = Number(fields.listEnd ?? -1);
+    }
     spawnNativeGridWaveEffect(sim,portal,fields.effectAnim,fields.effectClip);
   }
   // d03694..d0371c global grave sound after processing nonempty item vector.

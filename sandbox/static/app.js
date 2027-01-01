@@ -989,8 +989,18 @@
         if (c.valid) eraseEditorCell(c.col, c.row);
       },
       onTelemetry: renderSimTelemetry,
-      onHudUpdate: syncSimToolbarControls,
+      onHudUpdate: () => {
+        syncSimToolbarControls();
+        if (window.SolsticeDangerRoom) window.SolsticeDangerRoom.poll();
+      },
       onExitToSetup: () => setMode("edit"),
+      onRewardBagTapped: () => window.SolsticeDangerRoom && window.SolsticeDangerRoom.onLevelWon(),
+      onLoseRestart: () => {
+        const dr = window.SolsticeDangerRoom;
+        if (!dr || !dr.takesRestart()) return false;
+        setMode("edit");
+        return true;
+      },
       clearActiveBrush: () => {
         if (activeBrush) setBrush(null);
       },
@@ -998,6 +1008,18 @@
         $("chkShowStreetZombies").checked = !!val;
       },
     });
+    // the Danger Room run screen (danger_room.js), over the stage between the levels of a run
+    if (window.SolsticeDangerRoom) {
+      window.SolsticeDangerRoom.mount({
+        getState: () => STATE,
+        getCatalog: () => CATALOG,
+        getSim: () => SIM,
+        loadLevel: showOpenedLevel,
+        play: () => setMode("play"),
+        edit: () => setMode("edit"),
+        status: setStatus,
+      });
+    }
     // Objective workshop (objective_workshop/): goals by picture, ready-made recipes and a checker, all written to STATE
     if (window.SolsticeObjectiveWorkshop) {
       window.SolsticeObjectiveWorkshop.mount({
@@ -1544,7 +1566,10 @@
       syncSimToolbarControls();
       renderSimTelemetry();
     } else {
+      // a Danger Room run reads how its battle ended before the reset, then shows what comes next
+      if (window.SolsticeDangerRoom) window.SolsticeDangerRoom.poll();
       SIM.setMode("setup", STATE);
+      if (window.SolsticeDangerRoom) window.SolsticeDangerRoom.afterExit();
     }
   }
 
@@ -1917,6 +1942,24 @@
       recorder = mod.initRecorder({ getCanvas: () => $("simCanvas"), getName: recordingName, button: $("btnRecord"), setStatus });
       $("btnRecord").onclick = () => recorder.toggle();
     }).catch((err) => console.warn("recording unavailable:", err));
+    import(`/bot_play.mjs${assetVerQuery}`).then((mod) => {
+      if (!$("btnBotPlay")) return;
+      mod.initBotPlay({
+        getSim: () => SIM,
+        getState: () => STATE,
+        button: $("btnBotPlay"),
+        setStatus,
+        enterBattle: () => {
+          SIM.paused = false;
+          SIM.setMode("battle", STATE);
+        },
+        mowersParked: finalizeSimMowersParked,
+        onEnd: () => {
+          syncSimToolbarControls();
+          renderSimTelemetry();
+        },
+      });
+    }).catch((err) => console.warn("bot unavailable:", err));
     import(`/keymap.mjs${assetVerQuery}`).then((mod) => {
       keymap = mod.initKeymap({ getSim: () => SIM, setStatus, showButton: $("btnKeyShow") });
       if (keymap && $("btnKeymap")) $("btnKeymap").onclick = () => keymap.toggle();
@@ -6526,6 +6569,7 @@
   }
 
   function syncUIFromState() {
+    if (window.SolsticeDangerRoom) window.SolsticeDangerRoom.stateChanged();
     if (refreshCustomDefs()) rebuildCategoryFilter();
     const m = STATE.meta || {};
     $("inpLevelName").value = m.name ?? "";
@@ -7251,6 +7295,8 @@
         }
         showOpenedLevel(out);
         setStatus(`Đã mở: ${item.path} (${STATE.waves.length} đợt)`);
+        // a <WORLD>_DANGERROOM level of the game: its run screen (the server answers with one of its variants)
+        if (modalSource === "obb" && window.SolsticeDangerRoom) window.SolsticeDangerRoom.open(item.path);
       });
       frag.appendChild(div);
     }

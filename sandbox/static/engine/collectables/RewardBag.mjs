@@ -168,6 +168,8 @@ export function tapRewardBag(board) {
     startShrink(bag.motion, EASING_CURVE.LINEAR, BAG_SHRINK_SECONDS);
   }
   scheduleMowerShower(board, bag);
+  // the editor's Danger Room run takes what it carries over here, while the unused mowers are still parked
+  if (board.hooks && board.hooks.onRewardBagTapped) board.hooks.onRewardBagTapped();
 }
 
 /** After the tap; the caller fades the board out from bag.fadeStart on. */

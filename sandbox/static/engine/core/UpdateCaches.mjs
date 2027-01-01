@@ -709,7 +709,9 @@ export function getGridMeta(sim, gOrId) {
   if (!gOrId) return null;
   const id = typeof gOrId === "string" ? gOrId : gOrId.id;
   if (!id) return null;
-  return ensureUpdateCaches(sim).gridMetaMap.get(String(id).toLowerCase()) || null;
+  // the keys are lower case: an id that already is needs no new string
+  const map = ensureUpdateCaches(sim).gridMetaMap;
+  return map.get(id) || map.get(String(id).toLowerCase()) || null;
 }
 
 // GridItem::vfunc_20 (0x806550; the gravestone override 0x1267c24 gives the same rect): x = col * 64 + 200 +

@@ -80,7 +80,15 @@ export function drawLawnItems(board, ctx) {
 
 /** Collected ones on their way to the bank; they are drawn over the HUD. */
 export function drawFlyingItems(board, ctx) {
-  for (const item of board.flyingCoins) drawItem(board, ctx, item);
+  for (const item of board.flyingCoins ?? []) drawItem(board, ctx, item);
+  // user-confirmed 2027-01-01: a collected Plant Food leaf flies into its bank over the seed packets
+  for (const item of board.pfDrops ?? []) {
+    if (item.collecting) drawPlantfood(board, ctx, item);
+  }
+}
+
+export function hasFlyingItems(board) {
+  return Boolean(board.flyingCoins?.length || board.pfDrops?.some((item) => item.collecting));
 }
 
 export function drawRewardBag(board, ctx) {
@@ -103,8 +111,13 @@ export function drawRewardBag(board, ctx) {
 
 // Same native centered effect path as every other Collectable. No
 // synthetic shadow, decorative gradient or emerge scaling.
+function drawPlantfood(board,ctx,item){
+  drawCentredPam(board,ctx,item.popAnim,item.animation||"idle",item.age,item.x,item.y,(item.scale??1)*(item._nativeVisualScale??1),item.alpha??1,LOOP);
+}
+
+/** Plant Food leaves lying on the lawn; collected ones are drawn by drawFlyingItems. */
 export function drawPlantfoodPickups(board,ctx){
   for(const item of board.pfDrops??[]){
-    drawCentredPam(board,ctx,item.popAnim,item.animation||"idle",item.age,item.x,item.y,(item.scale??1)*(item._nativeVisualScale??1),item.alpha??1,LOOP);
+    if(!item.collecting)drawPlantfood(board,ctx,item);
   }
 }

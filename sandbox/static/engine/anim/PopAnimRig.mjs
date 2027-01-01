@@ -6497,7 +6497,10 @@ export function installPopAnimRig() {
     }
     const rigInfo = getRigClassInfo(z, zpam, "ZombieAnimRig_Basic");
     const picked = pickZombieLocomotionClip(z, zpam, rigInfo);
-    if(stepNativeGroundMotion(sim,z,zpam,picked.clip,targetPxPerSec,dt))return;
+    // ZombieDarkJuggler::vfunc_207 (0xaf6874) starts "spin_walk" with a plain rig play (sub_9dbedc), so the rate the walk
+    // set (ZombieAnimRig::vfunc_33 0x8dc460: speed * 64 / the walk's ground speed) stays and the jester goes faster
+    const rateClip = z._jesterSpinState && picked.clip === "spin_walk" ? "walk" : picked.clip;
+    if(stepNativeGroundMotion(sim,z,zpam,picked.clip,targetPxPerSec,dt,rateClip))return;
     clearNativeGroundMotion(z);
     const clipObj = resolveClip(zpam, picked.clip);
     const gx = _extractClipGroundTrackX(zpam, picked.clip, clipObj, z.groundTrackName);
@@ -6982,7 +6985,9 @@ export function installPopAnimRig() {
       const js = z._jesterSpinState;
       const wantJClip = js.phase === "spinup" ? "spinup" : (js.phase === "spindown" ? "spindown" : (js.moving ? "spin_walk" : "spin"));
       const hitJClip = firstExistingClip(zpam, [wantJClip, "spin", "spin_walk"]);
-      const isJLoop = js.phase === "spin";
+      // spin_walk is driven by the walk's ground motion (ZombieDarkJuggler::vfunc_207): the same frame for the feet
+      if (wantJClip === "spin_walk" && z._gsActive && z._nativeGroundCursor && z.walkClipName === hitJClip) return { clip: hitJClip, t: z.walkAnimTime, forceOneShot: true, nativeWorkArea: true };
+      const isJLoop = js.phase === "spin" || wantJClip === "spin_walk";
       if (hitJClip) return { clip: hitJClip, t: js.phaseElapsed || 0, forceLoop: isJLoop, forceOneShot: !isJLoop };
     }
     // ZombiePirateBarrel::vfunc_204 (0xbc2c1c) & vfunc_206 (0xbc2cb0): standalone barrel advances "roll" only while pushed and not grinding (mPaused = 0), holding its angle when idle (mPaused = 1)

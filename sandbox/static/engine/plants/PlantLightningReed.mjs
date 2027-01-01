@@ -7,6 +7,7 @@
  */
 import { PlantFramework } from "./PlantFramework.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { zombieOnLawnGrid } from "./PlantCombatQueries.mjs";
 
 const LAWN_ORIGIN_X_600 = 200.0;
 const LAWN_ORIGIN_Y_600 = 160.0;
@@ -324,7 +325,8 @@ export function cppStepLightningReedCloud(board, p, dt, tierProps) {
     let bestD2 = Infinity;
     for (let i = 0; i < board.zombies.length; i++) {
       const cand = board.zombies[i];
-      if (!cand || cand.hp <= 0 || cand.hypnotized || cand.bleedingOut || cand.mowedDown || cand.isUnderDancerPiano) continue;
+      // LightningCloud is a CloudBase: sub_a479ac asks the lawn query sub_86ea20
+      if (!cand || cand.hp <= 0 || cand.hypnotized || cand.bleedingOut || cand.mowedDown || cand.isUnderDancerPiano || !zombieOnLawnGrid(board, cand)) continue;
       const cx600 = LAWN_ORIGIN_X_600 + ((cand.x - lawnX) / cellW) * CELL_W_600;
       const cy600 = LAWN_ORIGIN_Y_600 + (cand.row + 0.5) * CELL_H_600;
       const d2 = (cx600 - p.reedCloudX) * (cx600 - p.reedCloudX) + (cy600 - p.reedCloudY) * (cy600 - p.reedCloudY);

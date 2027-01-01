@@ -110,7 +110,7 @@ export function resetOffLawnObjective(sim, shooters) {
 export function preloadLevelArt(sim) {
   for (const o of sim.state?.source?.objects || []) {
     const od = o?.objdata || {};
-    if (String(od.ShadowImage || "").startsWith("IMAGE_BACKGROUNDS_")) sim._getImg?.(`/api/asset/sprite/${od.ShadowImage}.png`);
+    if (od.ShadowImage && od.ShadowImage !== "IMAGE_PEA_SHADOWS" && od.ShadowImage !== "IMAGE_PLANTSHADOW") sim._getImg?.(`/api/asset/sprite/${od.ShadowImage}.png`);
     if (od.PopAnim) sim._getPam?.("popanim", od.PopAnim);
   }
 }

@@ -26,7 +26,7 @@ import { nativeExtraPlantTideLowering, nativePlantWaterBobBU, nativeLilyPadWater
 import { nativePlantConditionEffectPose, plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
-import { drawFlyingItems, drawLawnItems, drawRewardBag,drawPlantfoodPickups } from "../collectables/CollectableRender.mjs";
+import { drawFlyingItems, drawLawnItems, drawRewardBag,drawPlantfoodPickups, hasFlyingItems } from "../collectables/CollectableRender.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
 import { sunClip } from "../collectables/SunOwners.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
@@ -2125,6 +2125,37 @@ export function installBoardRender() {
         }
       }
 
+      // 1a. The engine draws these under a level's own lawn pictures (projectile shadows, layer 300002: RealObject::vfunc_14
+      // 0x10b0008): rails at 199999 (sub_1085f6c 0x1085f6c), the pirate planks at 220000 (sub_abb948 from
+      // GridItemPlank::vfunc_44 0x13915d8). A picture of another age's lawn laid over the board covers them.
+      // Rails: GridItemRailcartPropertySheet.ImagePrefix pieces
+      const { rTop, rMid, rBot, cartImg } = this._h5_getRailSprites();
+      // screen pixels per pixel of the 768p art
+      const artPx = CELL_W / (64.0 * 1.28);
+      if (this.railMask) {
+        for (let col = 0; col < COLS; col++) {
+          const colMask = this.railMask[col];
+          if (!colMask) continue;
+          for (let rr = 0; rr < ROWS; rr++) {
+            if (!colMask[rr]) continue;
+            const hasAbove = rr > 0 && colMask[rr - 1];
+            const hasBelow = rr < ROWS - 1 && colMask[rr + 1];
+            // sub_1086740 (0x1086740): each piece at its own size from the cell's left edge; the upper end (no rail
+            // above, also a lone cell) stands on the cell's bottom, the others start at its top
+            // UNVERIFIED: the FRONTLAWN pieces may shift 1 px sideways (image field +0x84)
+            const rx = LAWN_X + col * CELL_W;
+            const ry = LAWN_Y + rr * CELL_H;
+            const piece = !hasAbove ? rTop : (hasBelow ? rMid : rBot);
+            if (piece && piece.width > 1) {
+              const ph = piece.height * artPx;
+              ctx.drawImage(piece, rx, hasAbove ? ry : ry + CELL_H - ph, piece.width * artPx, ph);
+            }
+          }
+        }
+      }
+      // Pirate Seas water beside the deck and the planks over it
+      drawPirateStage(this, ctx);
+
       if (this.mode === "battle") drawBackgroundShadows(this, ctx);
 
       // 1a. EightiesStage Jam top environmental border (1536p stage panorama origin [STAGE_DRAW_X + 2.0, -142.5])
@@ -2157,9 +2188,6 @@ export function installBoardRender() {
 
       // DarkStage render key 150100, behind the actors.
       this._drawDarkBrazier(ctx, "POPANIM_BACKGROUNDS_BACKGROUND_DARK_BRAZIER_TOP", 675, -15);
-
-      // 1b. Pirate Seas water beside the deck and the planks over it
-      drawPirateStage(this, ctx);
 
       // 2. TideModule sea + BeachStage foreground, then the wave of a Low Tide ambush
       const rigApi = window.SolsticeAnimRig;
@@ -2564,32 +2592,6 @@ export function installBoardRender() {
           ctx.stroke();
         }
         ctx.restore();
-      }
-
-      // 7. Railcart tracks resolved from GridItemRailcartPropertySheet.ImagePrefix
-      const { rTop, rMid, rBot, cartImg } = this._h5_getRailSprites();
-      // screen pixels per pixel of the 768p art
-      const artPx = CELL_W / (64.0 * 1.28);
-      if (this.railMask) {
-        for (let col = 0; col < COLS; col++) {
-          const colMask = this.railMask[col];
-          if (!colMask) continue;
-          for (let rr = 0; rr < ROWS; rr++) {
-            if (!colMask[rr]) continue;
-            const hasAbove = rr > 0 && colMask[rr - 1];
-            const hasBelow = rr < ROWS - 1 && colMask[rr + 1];
-            // sub_1086740 (0x1086740): each piece at its own size from the cell's left edge; the upper end (no rail
-            // above, also a lone cell) stands on the cell's bottom, the others start at its top
-            // UNVERIFIED: the FRONTLAWN pieces may shift 1 px sideways (image field +0x84)
-            const rx = LAWN_X + col * CELL_W;
-            const ry = LAWN_Y + rr * CELL_H;
-            const piece = !hasAbove ? rTop : (hasBelow ? rMid : rBot);
-            if (piece && piece.width > 1) {
-              const ph = piece.height * artPx;
-              ctx.drawImage(piece, rx, hasAbove ? ry : ry + CELL_H - ph, piece.width * artPx, ph);
-            }
-          }
-        }
       }
 
       // 8. Ground-height grid items & off-lawn PopAnimRenderOffset plates
@@ -3395,7 +3397,7 @@ export function installBoardRender() {
               const railPref = meta && meta.isRailcart ? (meta.imagePrefix || "IMAGE_RAILCART_COWBOY") : null;
               const cartSprite = railPref ? this._h5_getRailcartCartSprite(railPref) : null;
               if (cartSprite) {
-                this._h5_drawRailcartSprite(ctx, cartSprite, g.col, g.row);
+                this._h5_drawRailcartSprite(ctx, cartSprite, g.col, g.rowPos ?? g.row);
               } else if (meta && meta.isProtectorShield) {
                 if (this.mode === "setup") drawPlacedProtectorShield(this, ctx, g.id, g.col, g.row);
               } else if (meta && meta.isScoreTile) {
@@ -5460,8 +5462,8 @@ export function installBoardRender() {
         this._renderPvz2Hud(ctx);
       }
 
-      // Collected coins and gems fly to the coin bank in front of the HUD
-      if (this.flyingCoins && this.flyingCoins.length) {
+      // Collected coins, gems and Plant Food fly to their banks in front of the HUD
+      if (hasFlyingItems(this)) {
         ctx.save();
         ctx.translate(-camX, 0);
         this._renderOffsetX = -camX;

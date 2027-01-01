@@ -33,6 +33,16 @@ export function plantRectOverlapsGridItem(board, rect, gridItem) {
   return Boolean(hitRect && board._rectsOverlapStrictBoard(rect, hitRect));
 }
 
+// The lawn target query sub_86ea20 (Electric Blueberry and Lightning Reed clouds through CloudBase sub_a479ac,
+// Shadow-shroom vfunc_86, Boingsetta sub_fc8f84, Teleportato Mine sub_10019e0, Strawburst's Plant Food object
+// sub_f04804) keeps only entities whose grid rect overlaps (0,0,9,5): the rect is read from .rodata 0x1bb0160 and
+// tested by sub_86eb90 against BoardEntity::GetGridRect (0x628308, Board._getZombieGridRect). A hidden piano on
+// row 9 or a zombie that has not walked onto the lawn yet is never picked.
+export function zombieOnLawnGrid(board, zombie) {
+  const r = board._getZombieGridRect(zombie);
+  return r.mX < 9 && r.mX + r.mWidth > 0 && r.mY < 5 && r.mY + r.mHeight > 0;
+}
+
 // sub_c56a54 (0xc56a54), query mask 0x200.
 export function plantTargetingXThreshold(board) {
   const sheet = (board.catalog?.propertySheets || []).find(e => e?.id === "DefaultBoardProps");

@@ -1055,7 +1055,7 @@ export function installBoardInput() {
               return;
             }
           } else if (c.valid && this.railMask[c.col] && this.railMask[c.col][c.row]) {
-            const candCarts = this.carts.filter((ct) => ct.col === c.col && !this._isCartLockedByPlant(ct));
+            const candCarts = this._cartList().filter((ct) => ct.col === c.col && !this._isCartLockedByPlant(ct));
             for (const ct of candCarts) {
               const seg = this._getRailSegmentBounds(ct.col, Math.round(ct.rowPos ?? ct.row), ct);
               if (seg && c.row >= seg.segStart && c.row <= seg.segEnd) {

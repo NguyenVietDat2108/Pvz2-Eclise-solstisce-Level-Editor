@@ -30,10 +30,12 @@ function playTriggerPlate(sim, col) {
   if (levelLoadsGroup(sim, "AudioLostCity")) sim._playSfx("Play_LostCity_Trap_TriggerPlate", col);
 }
 
-// ShadowImage (default IMAGE_PEA_SHADOWS): only the art of a background is kept, the small ones are drawn as ovals
-function backgroundShadow(projDef) {
+// ShadowImage (ProjectilePropertySheet +0x130, default IMAGE_PEA_SHADOWS): Projectile::vfunc_28 (0xca1300) draws
+// whatever picture it names. The two small shadows are drawn as ovals here; any other one is level art (Custom.json
+// lays another age's lawn, the pirate planks and the Wild West rails this way)
+function pictureShadow(projDef) {
   const image = String(projDef.getField("ShadowImage") || "");
-  return image.startsWith("IMAGE_BACKGROUNDS_") ? image : "";
+  return image === "IMAGE_PEA_SHADOWS" || image === "IMAGE_PLANTSHADOW" ? "" : image;
 }
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
@@ -678,7 +680,7 @@ export function installGridItemRuntime() {
         // GridItem::vfunc_21: plants cannot aim at a portal
         hasDirectHitRect: !isPortal &&
           (64 + Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetWidth) || 0))) > 0 &&
-          Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetX) || 0)) > -1000 &&
+          Math.abs(Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetX) || 0))) < 1000 &&
           lowId !== "gravestone_tutorial",
         isGravestone,
         isBreakableTarget,
@@ -972,32 +974,39 @@ export function installGridItemRuntime() {
       });
     },
 
+    // Every cart is a GridItemRailcart that takes touches on its own (vfunc_7 0xd3cea0 registers a Touch delegate),
+    // whether the Rails module placed it (this.carts) or a wave did (a grid item). The editor only moves the first kind.
+    _cartList() {
+      const list = this.carts || [];
+      if (this.mode === "setup" || !this.gridItems || !this.gridItems.length) return list;
+      const idx = this._h2_ensureGridIndex();
+      const placed = this.gridItems.filter((g) => g && !g.isDead && idx.byId.get(String(g.id || "").toLowerCase())?.isRailcart);
+      return placed.length ? list.concat(placed) : list;
+    },
+
     _getRailSegmentBounds(col, row, excludeCart = null) {
       if (!this.railMask || !this.railMask[col] || !this.railMask[col][row]) return null;
       let segStart = row;
       let segEnd = row;
       while (segStart > 0 && this.railMask[col][segStart - 1]) segStart--;
       while (segEnd < ROWS - 1 && this.railMask[col][segEnd + 1]) segEnd++;
-      if (this.carts) {
-        for (const oc of this.carts) {
-          if (oc === excludeCart || oc.col !== col) continue;
-          const orow = Math.round(oc.rowPos ?? oc.row);
-          if (orow < row && orow >= segStart) segStart = orow + 1;
-          else if (orow > row && orow <= segEnd) segEnd = orow - 1;
-        }
+      for (const oc of this._cartList()) {
+        if (oc === excludeCart || oc.col !== col) continue;
+        const orow = Math.round(oc.rowPos ?? oc.row);
+        if (orow < row && orow >= segStart) segStart = orow + 1;
+        else if (orow > row && orow <= segEnd) segEnd = orow - 1;
       }
       return { segStart, segEnd };
     },
 
     _getCartAt(col, row) {
-      if (!this.carts) return null;
-      return this.carts.find((ct) => ct.col === col && Math.round(ct.rowPos ?? ct.row) === row) || null;
+      return this._cartList().find((ct) => ct.col === col && Math.round(ct.rowPos ?? ct.row) === row) || null;
     },
 
     _hitMinecartWorld(wx, wy) {
-      if (!this.carts || !this.carts.length) return null;
-      for (let i = this.carts.length - 1; i >= 0; i--) {
-        const ct = this.carts[i];
+      const carts = this._cartList();
+      for (let i = carts.length - 1; i >= 0; i--) {
+        const ct = carts[i];
         const cx = LAWN_X + (ct.col + 0.5) * CELL_W;
         const cy = LAWN_Y + ((ct.rowPos ?? ct.row) + 0.5) * CELL_H;
         if (Math.abs(wx - cx) <= 46 && Math.abs(wy - cy) <= 58) return ct;
@@ -1223,7 +1232,7 @@ export function installGridItemRuntime() {
             ? Boolean(gm.hasDirectHitRect)
             : (
                 (64 + Math.trunc(Number((mergedItemProps && mergedItemProps.HitRectOffsetWidth) || 0))) > 0 &&
-                Math.trunc(Number((mergedItemProps && mergedItemProps.HitRectOffsetX) || 0)) > -1000 &&
+                Math.abs(Math.trunc(Number((mergedItemProps && mergedItemProps.HitRectOffsetX) || 0))) < 1000 &&
                 lowGid !== "gravestone_tutorial"
               ),
         timer: 0,
@@ -1741,7 +1750,7 @@ export function installGridItemRuntime() {
         ignoreList: Array.isArray(projDef.getField("IgnoreList")) ? projDef.getField("IgnoreList") : null,
         noPeaFallback: true,
         hasShadow: projDef.getField("HasShadow") !== false,
-        shadowImage: backgroundShadow(projDef),
+        shadowImage: pictureShadow(projDef),
         conds: condNames,
         condSpecs,
         pamId: attPam,
@@ -1791,8 +1800,13 @@ export function installGridItemRuntime() {
     // The same row's footprint must overlap; slot29 0xa83d78 skips zombies
     // whose flag6 is set or state is 8 (sub_c3e430/sub_c4d664).
     _r4_hasTriggeringEntityOnTile(g, gProps) {
-      const types = new Set((Array.isArray(gProps.TriggeringEntityTypes) ? gProps.TriggeringEntityTypes : [])
-        .map(t => String(t || "").toLowerCase()));
+      let onPlant = false, onZombie = false, onGridItem = false;
+      for (const t of Array.isArray(gProps.TriggeringEntityTypes) ? gProps.TriggeringEntityTypes : []) {
+        const kind = String(t || "").toLowerCase();
+        if (kind === "plant") onPlant = true;
+        else if (kind === "zombie") onZombie = true;
+        else if (kind === "griditem") onGridItem = true;
+      }
       const rect = gProps.TriggerRect || { mX:0, mY:0, mWidth:0, mHeight:0 };
       const x = Math.trunc(232 + g.col * 64 + Number(rect.mX || 0));
       const y = Math.trunc(222 + g.row * 76 + Number(rect.mY || 0));
@@ -1802,13 +1816,13 @@ export function installGridItemRuntime() {
         const ex=r.mX ?? r.x, ey=r.mY ?? r.y, ew=r.mWidth ?? r.width, eh=r.mHeight ?? r.height;
         return x+w > ex && x < ex+ew && y+h > ey && y < ey+eh;
       };
-      if (types.has("plant")) {
+      if (onPlant) {
         for (const p of this.plants || []) {
           if (!p || p.hp <= 0 || isGridBackedPlant(p) || !gridItemOccupiesCell(this,p,p.col,g.row)) continue;
           if (overlaps(this._getPlantCollisionRectBoard(p))) return true;
         }
       }
-      if (types.has("zombie")) {
+      if (onZombie) {
         for (const z of this.zombies || []) {
           if (!z || z.hp <= 0 || z.flying || z.cppZombieFlag?.(6) || z.cppState?.() === 8) continue;
           const extent = z.getGridExtents?.()?.mY ?? 1;
@@ -1816,10 +1830,12 @@ export function installGridItemRuntime() {
           if (overlaps(this._getZombieCollisionRectBoard(z))) return true;
         }
       }
-      if (types.has("griditem")) {
+      if (onGridItem) {
         // Native non-zombie targets pass directly; no pushable-only or
         // self-exclusion check in the slot29 predicates.
-        for (const og of [...(this.gridItems||[]),...(this.offLawnItems||[]).map(e=>e.item)]) {
+        const on = this.gridItems || [], off = this.offLawnItems || [];
+        for (let i = 0; i < on.length + off.length; i++) {
+          const og = i < on.length ? on[i] : off[i - on.length].item;
           if (!og || og._dying || og._r4DestructionHandled || !gridItemOccupiesCell(this,og,og.col,g.row)) continue;
           if (overlaps(og.getCollisionRect?.(this) ?? {mX:200+og.col*64,mY:159+og.row*76,mWidth:64,mHeight:76})) return true;
         }

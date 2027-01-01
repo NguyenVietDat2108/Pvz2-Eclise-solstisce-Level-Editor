@@ -5101,7 +5101,7 @@ export function installBoard() {
     const props = g.props || (g.obb && g.obb.props && g.obb.props.objdata) || null;
     if (props) {
       if (64 + Math.trunc(Number(props.HitRectOffsetWidth || 0)) <= 0) return false;
-      if (Math.trunc(Number(props.HitRectOffsetX || 0)) <= -1000) return false;
+      if (Math.abs(Math.trunc(Number(props.HitRectOffsetX || 0))) >= 1000) return false;
     }
     return true;
   }
@@ -6210,9 +6210,10 @@ export function installBoard() {
             this._updateLawnMowersEntry(rawDt);
             this.seedBankSlide = 1;
             this.hudSlide = 1;
-            if (this.carts && this.carts.length) {
+            const carts = this._cartList();
+            if (carts.length) {
               const draggingCart = this.dragInteraction && this.dragInteraction.kind === "cart_slide" ? this.dragInteraction.cart : null;
-              for (const ct of this.carts) {
+              for (const ct of carts) {
                 if (ct !== draggingCart && typeof ct.targetRow === "number") {
                   const cur = ct.rowPos ?? ct.row;
                   const diff = ct.targetRow - cur;

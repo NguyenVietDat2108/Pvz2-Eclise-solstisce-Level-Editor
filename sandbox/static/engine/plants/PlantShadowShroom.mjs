@@ -11,6 +11,7 @@ import { boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoard
 import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { nativePlantShadowPowered } from "./PlantConditionTracker.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { zombieOnLawnGrid } from "./PlantCombatQueries.mjs";
 
 function cppResolveShadowShroomPoisonStats(board, p, prof, tierProps) {
   const cat = (board && board.plantMap) ? board.plantMap.get(String((p && p.id) || "").toLowerCase()) : null;
@@ -251,7 +252,8 @@ export class PlantShadowShroom extends PlantFramework {
       const pz = zombies[i];
       // e94148..e9416c: enemy team, not dying, bits 12 and 25 clear.
       // The normal-bite CannotBePoisoned list is NOT consulted by PF.
-      if (!pz||!((pz.cppTeamFlags?.()??(pz.hypnotized?1:2))&2)||
+      // vfunc_86 gathers them with the lawn query sub_86ea20(out, 2).
+      if (!pz||!zombieOnLawnGrid(board,pz)||!((pz.cppTeamFlags?.()??(pz.hypnotized?1:2))&2)||
           !(pz.hp>0)||[3,4,5,6,7,8,14].includes(pz.cppState?.())||
           (Number(pz._cppFlags170||0)&0x02001000))continue;
       const rec=poison45(board,pz);

@@ -204,9 +204,12 @@ export function dropRomanHealerStaffAt(sim, z, dropGid, col, row) {
 
 export function stepMinecartsAndGridItems(sim, dt, caches) {
   const { BOARD_TO_PX, CELL_W, LAWN_X } = syncSharedViewport();
-  if (sim.carts && sim.carts.length) {
+  const carts = sim._cartList();
+  // a plant whose cart a wave took off the board stands on the ground again
+  for (const p of sim.plants || []) if (p.cartRef && !carts.includes(p.cartRef)) p.cartRef = null;
+  if (carts.length) {
     const draggingCart = sim.dragInteraction && sim.dragInteraction.kind === "cart_slide" ? sim.dragInteraction.cart : null;
-    for (const ct of sim.carts) {
+    for (const ct of carts) {
       if (ct !== draggingCart && typeof ct.targetRow === "number") {
         const cur = ct.rowPos ?? ct.row;
         const diff = ct.targetRow - cur;

@@ -20,7 +20,7 @@ import { hasVerifiedNativePlantDamageHook } from "../plants/PlantDamageHooks.mjs
 import { applyPlantDamageInfo } from "../boardEntities/PlantGroup.mjs";
 import { nativePlantIsLilyPad } from "../plants/NativePlantTargeting.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
-import { resolveZombieCondition, spawnConditionTarget, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
+import { resolveZombieCondition, spawnConditionTarget, zombieConditions, nativeZombieConditionDamageFactor, SUSPENDING } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
 import { cppLeaveBoard } from "./ZombieCppDeathBridge.mjs";
 import { DamageFlags, DamageInfo, damageFlagNames, parseDamageFlags } from "../core/CombatTypes.mjs";
@@ -3294,6 +3294,18 @@ export function installZombieRuntime() {
     // sub_88f500 (0x88f6ac): the entry speed-up (condition 6) doubles the condition factor. sub_aae9f0 puts it on every
     // zombie it creates whose ZombieType.HastyOnStart is set (the ctor default, +0xe9 written 0x101 at 0x1068114), and
     // Zombie::vfunc_29 (0xc3d7a0) takes it off once the zombie stands at board x <= 792
+    // ZombieConditionTracker::vfunc_3 (0x677b40): is the zombie held still (frozen, stunned, buttered ...)? Without the
+    // C++ tracker some effects write the freeze, butter, stun and warp-in timers on their own.
+    _isZombieSuspended(z) {
+      if (!z) return false;
+      this._h3_syncZombieConditions(z);
+      const tracker = zombieConditions(this, z);
+      if (tracker) return tracker.isSuspended();
+      if (this._r4_hasZombieConditionEnum(z, 33)) return false;
+      return (z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (z.warpInTimer || 0) > 0 ||
+        SUSPENDING.some((id) => this._r4_hasZombieConditionEnum(z, id));
+    },
+
     _getZombieConditionSpeedFactor(z, ignoreGum = false) {
       if (!z) return 1.0;
       if (z.entryHaste && this._screenToBoardX(z.x) <= 792) z.entryHaste = false;

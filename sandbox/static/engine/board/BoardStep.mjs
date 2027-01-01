@@ -49,6 +49,7 @@ export function stepBoard(sim, dt) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
   const caches = ensureUpdateCaches(sim);
   sim.time += dt;
+  sim._stepSerial = (sim._stepSerial | 0) + 1; // per-step caches (trap rects, grid item kinds)
   stepNativeSproutWaves(sim);
   if (sim.autoFillPf && sim._plantFoodUnlocked()) sim.plantFood = Math.max(sim.plantFood || 0, sim.maxPlantFood || 0);
   if (Array.isArray(sim.projectiles)) {

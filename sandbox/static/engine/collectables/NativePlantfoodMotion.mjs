@@ -75,16 +75,18 @@ export function stepNativePlantfoodPickup(board,pickup,dt) {
 }
 
 
-// Board a9d464..534 reads the UIPlantfood widget rectangle position and
-// transforms it into board coordinates, then starts motion3 curve3 for 1s.
-// UI layout widget/zoom runtime is not represented in the sandbox, so use
-// its live editor HUD rect origin, or an explicitly supplied native point.
+// Board a9d464..534 asks the UIPlantfood widget for its slot 20 point
+// (PlantfoodUI 0x13128d8 -> sub_5c18c8: position plus half its width and
+// height, i.e. the centre of the bank; vfunc_30 0x1312b0c sets the width from
+// the slot count), turns it into board coordinates, then starts motion3
+// curve3 for 1s. The sandbox bank is its HUD rect, or a supplied native point.
 export function startNativePlantfoodCollect(board,pickup) {
   const {HUD_PF_RECT}=syncSharedViewport();
   const src=worldToBoard(pickup.x,pickup.y);
+  const bankW=board._getPlantFoodBankWidth?.()??HUD_PF_RECT?.w;
   const target=typeof board.hooks?.nativeCollectableHudPoint==="function"
     ?board.hooks.nativeCollectableHudPoint(board,"UIPlantfood")
-    :HUD_PF_RECT?worldToBoard(HUD_PF_RECT.x+(board.cameraX??0),HUD_PF_RECT.y):null;
+    :HUD_PF_RECT?worldToBoard(HUD_PF_RECT.x+bankW/2+(board.cameraX??0),HUD_PF_RECT.y+HUD_PF_RECT.h/2):null;
   pickup.collecting=true;
   pickup._nativePfCollect={x:f(src.x),y:f(src.y),target:target?{x:f(target.x),y:f(target.y)}:null,elapsed:0};
   pickup.alpha=1;

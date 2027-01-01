@@ -381,8 +381,9 @@
     const plant = plantEntry(card.plant);
     const pam = plant && sim._getPam("plant", plant.id);
     if (!pam || !sim._isPamAtlasReady(pam)) return;
-    // the plant at its own size (1 PopAnim unit = 0.5 * S pixels), standing on its ArtCenter; size and feet measured on
-    // the Gumnut and Missile Toe of the user's screenshot of 2027-01-02
+    // DangerRoomStatScreen::vfunc_37 (0x10ab898..0x10aba30): x = card middle - S * ArtCenter.x, y = card middle + S(20)
+    // - S * ArtCenter.y (PlantPropertySheet +0xe0 / +0xe4), for every plant, whatever its height. The plant keeps its own
+    // size (1 PopAnim unit = 0.5 * S pixels).
     const art = plant.obb.props.objdata.ArtCenter;
     const scale = (0.5 * S) / window.PvZ2ApkShared.PAM_SCALE;
     const box = sim._dangerCardCanvas || (sim._dangerCardCanvas = Object.assign(document.createElement("canvas"), { width: CARD_W * 4, height: CARD_H * 4 }));

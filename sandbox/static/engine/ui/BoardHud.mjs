@@ -1984,6 +1984,7 @@ export function installBoardHud() {
     },
 
     _isDangerRoomEndlessLevel() {
+      if (this.isDangerRoom) return true;
       const st = this.state || this.editorRef || {};
       const meta = st.meta || {};
       if (meta.isEndlessZone || st.isEndlessZone) return true;

@@ -1036,6 +1036,7 @@
     [/^Ô cây (\d+)$/, (_, n) => `Seed slot ${n}`],
     [/^Đã gán phím (.+)$/, (_, k) => `Bound ${k}`],
     [/^Đã lưu video (.+) vào thư mục Tải xuống\.$/, (_, f) => `Saved video ${f} to your Downloads folder.`],
+    [/^Chưa đủ xu để lật lá thứ tư: cần (.+), đang có (.+)$/, (_, a, b) => `Not enough coins for the fourth card: it costs ${a}, you have ${b}`],
     [/^Không tạo được màn Danger Room: (.+)$/, (_, e) => `Could not generate the Danger Room level: ${e}`],
     // === v284 Dynamic Status, Wave, ELM, Cursor & Level Settings Patterns ===
     [/^APK (\d+\/\d+) \+ OBB (\d+\/\d+) \| (\d+) cây \| (\d+) quái \| (\d+) màn$/, (_, a, o, p, z, l) => `APK ${a} + OBB ${o} | ${p} plants | ${z} zombies | ${l} levels`],

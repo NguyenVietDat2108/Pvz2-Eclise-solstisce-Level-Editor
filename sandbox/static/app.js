@@ -993,7 +993,10 @@
         syncSimToolbarControls();
         if (window.SolsticeDangerRoom) window.SolsticeDangerRoom.poll();
       },
-      onExitToSetup: () => setMode("edit"),
+      onExitToSetup: () => {
+        setMode("edit");
+        if (window.SolsticeDangerRoom) window.SolsticeDangerRoom.onLevelLeft();
+      },
       onRewardBagTapped: () => window.SolsticeDangerRoom && window.SolsticeDangerRoom.onLevelWon(),
       onLoseRestart: () => {
         const dr = window.SolsticeDangerRoom;

@@ -1,17 +1,19 @@
 # Bàn giao: Rise of the Lawn cho mod ECLISE Solstice
 
-Cập nhật 01/01/2027, 15:00 (sau các góp ý từ 14:38 tới 14:48). Tên màn trong game là **Change of Scene-datngvi**. File này viết cho người hoặc AI làm tiếp, đọc một mình là đủ. Nhánh `minigame/rise-of-the-lawn`, PR #37.
+Cập nhật 01/01/2027, tối. Tên màn trong game là **Change of Scene-datngvi**. File này viết cho người hoặc AI làm tiếp, đọc một mình là đủ. Nhánh `minigame/rise-of-the-lawn`, PR #37.
 
 Đọc theo thứ tự: việc cần làm ngay, yêu cầu của chủ dự án, những điều không được làm lại. Phần còn lại để tra khi cần.
 
 ## Việc cần làm ngay
 
-**Đang dở.** Lúc 15:00 ngày 01/01 chủ dự án bảo dừng và chuyển việc cho AI khác, nên bản trong nhánh là bản đang chỉnh. File màn chạy được, 31 test của màn đều qua. Còn lại, theo thứ tự:
+Phần dở của bản 15:00 ngày 01/01 đã làm xong tối cùng ngày: độ khó ba thời kỳ đầu, xung đột với master, và lượt chạy trọn năm đợt của Jurassic Marsh và Ancient Egypt trên code thật (xem "Đã kiểm tra"). Còn lại:
 
-1. **Chỉnh độ khó ba thời kỳ đầu.** Thanh sun vừa tăng mạnh nên đầu màn khó hơn trước. Với mức sun cuối cùng (`PLAN`), ba ván bot đang chơi dở thì dừng: cả ba tới đợt 12, còn bốn tới năm máy cắt cỏ. Với mức thấp hơn 250 sun mỗi thời kỳ, ba ván thua ở đợt 6, đợt 11 và còn sống ở đợt 16. Chạy `bots/bot16.mjs` vài ván trọn vẹn rồi chỉnh `PLAN`, `GIMMICKS` và `taps` trong `PERIODS`.
-2. **Chạy lại trên code thật:** trọn năm đợt của Jurassic Marsh (Bully, Gargantuar, mìn) và Ancient Egypt (bão cát), bằng `cases/t_rift.py TÊN 0 620 340` và `cases/t_rift.py TÊN 9 620 340`. Hai lượt này bị dừng giữa chừng ở đợt 1. Phần zombie bay (`cases/t_fly.py`) đã chạy đúng. Đợt đầu của đủ mười một thời kỳ chạy đúng ở bản 14:27, chưa chạy lại sau các sửa này.
-3. **Đưa file màn cho chủ dự án chơi thử trên Nox.** Chưa ai chơi bản này trên máy thật.
-4. Hai điều chủ dự án từng báo mà chưa tái hiện được: plant food phá trigger, và nghe nhạc Jurassic dù chưa cài gói nhạc. Nếu còn gặp thì hỏi cây nào, thời kỳ nào, và tên màn đang hiện.
+1. **Đưa file màn cho chủ dự án chơi thử trên Nox.** Chưa ai chơi bản này trên máy thật. Chưa merge PR #37 cho tới khi họ nói màn chơi ổn.
+2. Hai điều chủ dự án từng báo mà chưa tái hiện được: plant food phá trigger, và nghe nhạc Jurassic dù chưa cài gói nhạc. Nếu còn gặp thì hỏi cây nào, thời kỳ nào, và tên màn đang hiện.
+
+**Đã chốt (01/01, 15:57): không sửa file nào của mod, và cả màn phát Ultimate Battle của Modern Day.** Bản hiện tại đúng như vậy. Hai bản vá trong `tools/mod_swap_fix` và `tools/mod_music_fix` chỉ giữ lại làm tài liệu, đừng đề nghị lại.
+
+**Đã dò xong (01/01, tối): file màn không thả được seed packet theo ý mình.** Xem "Seed packet rơi ra sân" bên dưới, đừng dò lại.
 
 Chủ dự án báo các điều sau từ 14:38 tới 14:48 ngày 01/01, bản trong nhánh đã sửa hết:
 
@@ -87,7 +89,7 @@ Mới nhất đè lên cũ nhất.
 
 | Cờ | Thời kỳ | Cơ chế riêng | Thanh sun | Thẻ trồng được (tier) và zombie nó khắc |
 |---|---|---|---|---|
-| 1 | Jurassic Marsh | raptor, stego, ptero, tyranno, trứng | 1250 | Primal Peashooter (1) làm choáng đám imp. Có sẵn năm cây đó ở cột 2 và ba Primal Potato Mine ở cột 6, mỗi quả chờ một con to |
+| 1 | Jurassic Marsh | raptor, stego, ptero, tyranno, trứng | 1250 | Primal Peashooter (1) làm choáng đám imp. Có sẵn năm cây đó ở cột 2 và bốn Primal Potato Mine ở cột 6 và 7: hàng 1 và 5 mỗi hàng một quả chờ Bully, hàng 3 hai quả chờ Gargantuar |
 | 2 | Frostbite Caves | ô băng trượt, gió lạnh, bão tuyết | 1250 | Pepper-pult (1) giữ ấm cho cây trước gió và thợ săn |
 | 3 | Ancient Egypt | bia mộ, bão cát chở zombie giáp và Pharaoh | 1250 | Bloomerang (1) xuyên đoàn lạc đà; mỗi đợt nhiều nhất một Explorer |
 | 4 | Dark Ages | mộ, mộ có plant food, zombie chui ra từ mộ | 2250 | Endurian (2), sạc 15 giây: đứng chặn Jester, gai đâm ngược, không có đạn để bị hất lại |
@@ -148,13 +150,25 @@ Tier ở mod này là biến thể chứ không phải lúc nào cũng mạnh l�
 - Far Future: `disco_mech`, `future_jetpack`, `future_protector`, `mech_cone`, `future_gargantuar`, các `zombieportal_future_*`.
 - Dùng chung: `SpawnZombiesFromGroundSpawnerProps` (chui lên giữa sân), `StormZombieSpawnerProps`, `ZombieHeroSpawnerProps`, `ForcedCondition` cho cả đợt.
 
-**Thanh sun.** Sun chỉ tới từ zombie nên tổng sun mỗi thời kỳ cố định (`PLAN`): 2550, 3350, 3400, 3100, 4000, 3450, 3600, 3700, 4650, 4900, 3850. Thẻ bị chặn bởi thời gian sạc, mỗi thời kỳ dài chừng 135 giây, nên số sun thẻ tiêu được cũng có trần (Endurian 1125, Bonk Choy 1750, Electric Blueberry 750). Thanh lấy phần thẻ không tiêu hết: 5 nấc hoặc 9 nấc, mỗi nấc 250. Chỉ có hai cỡ vì chỉ còn hai slot `custom_spend` cho bình sun. Bot vào thời kỳ mới thường chỉ còn vài trăm sun. Đổi thẻ hay đổi `PLAN` thì tính lại.
+**Thanh sun.** Sun chỉ tới từ zombie nên tổng sun mỗi thời kỳ cố định (`PLAN`): 2550, 3050, 2900, 3100, 4000, 3450, 3600, 3700, 4650, 4900, 3850. Thẻ bị chặn bởi thời gian sạc, mỗi thời kỳ dài chừng 135 giây, nên số sun thẻ tiêu được cũng có trần (Endurian 1125, Bonk Choy 1750, Electric Blueberry 750). Thanh lấy phần thẻ không tiêu hết: 5 nấc hoặc 9 nấc, mỗi nấc 250. Chỉ có hai cỡ vì chỉ còn hai slot `custom_spend` cho bình sun. Bot vào thời kỳ mới thường chỉ còn vài trăm sun. Đổi thẻ hay đổi `PLAN` thì tính lại.
 
-**Độ khó hiện tại.** Mỗi thời kỳ chỉ còn một thẻ và máy cắt cỏ không đặt lại, nên wave được chỉnh theo: sun đầu màn 850; Frostbite Caves và Ancient Egypt thêm sun và bớt zombie đi bộ ở đợt có bão; Dark Ages mở đầu nhẹ (đợt 16 không có Jester, đợt 17 một con, cả thời kỳ tám con), vì Endurian sạc 15 giây nên trồng đủ một hàng mất 75 giây; Lost City bớt giáp, bọ và phi công. Electric Blueberry sạc 50 giây ở cả ba tier nên cả Neon Mixtape Tour chỉ trồng được khoảng ba cây, sức đánh ở đó là nhờ cây cũ trên sân.
+**Độ khó hiện tại.** Mỗi thời kỳ chỉ còn một thẻ và máy cắt cỏ không đặt lại, nên wave được chỉnh theo. Sun đầu màn 850.
+
+- **Jurassic Marsh:** một quả mìn trừ 2400, Gargantuar có 5400 máu, nên hàng 3 có hai quả. Trước đó nó thường sống sang Frostbite Caves và phá luôn hàng giữa. Zombie nhỏ đi hàng 2 và 4, mỗi đợt chỉ một hai imp đi hàng bất kỳ.
+- **Frostbite Caves:** đợt nào cũng có thợ săn, đợt 10 hai con. Bớt giáp nón đi bộ, giáp nón và giáp xô để bão tuyết chở. Băng trôi đẩy nhiều zombie vào hàng giữa, nên gió lạnh chỉ thổi hàng đó ở đợt 10. Bản trước thổi cả ở đợt 9, và gần như ván thua nào cũng thua từ hàng giữa.
+- **Ancient Egypt:** đợt 12 bão cát chở ba giáp nón, từ đợt 14 mới có giáp xô và Pharaoh. Đợt 13 bớt một lạc đà.
+- **Sun đợt cuối của thời kỳ 2 và 3 ít hơn các đợt khác,** vì đó là phần mang sang thời kỳ sau. Bot vào Frostbite với 50 tới 250 sun, vào Egypt với 650 tới 900, vào Dark Ages với 750 tới 1300, không lần nào lấp được thanh ngay.
+- **Dark Ages** mở đầu nhẹ (đợt 16 không có Jester, đợt 17 một con), vì Endurian sạc 15 giây nên trồng đủ một hàng mất 75 giây.
+- **Lost City và đầu Pirate Seas** bớt giáp xô và bọ: Bonk Choy tier 2 chỉ có 100 máu.
+- **Neon Mixtape Tour:** Electric Blueberry sạc 50 giây ở cả ba tier nên chỉ trồng được khoảng ba cây, sức đánh ở đó là nhờ cây cũ trên sân.
 
 **Độ khó của bản trước.** Bot thua ở đợt 29 tới 48 với thẻ cũ. Số sun rất nhạy: bớt 50 tới 100 sun mỗi đợt ở thời kỳ 2 tới 5 là bot thua ở đợt 25 tới 29.
 
-**Seed packet rơi ra sân, mới thử một nửa.** Script của màn có lệnh `spawn_collectable`. Trên code gốc của game, `Type:vasebreaker_packet` thả ra một seed packet thật, chạm vào là trồng được, miễn phí và luôn là tier 1. Vấn đề còn lại: packet đó luôn là Snow Pea. libSnowie `0xa6f7c` lấy cây từ danh sách `PlantTypes` của loại packet, nhưng loại do màn tự định nghĩa chưa được nhận: tên mới thì thành món đồ thường, còn trùng tên `vasebreaker_packet` thì game vẫn dùng bản của mod. Nếu tìm được cách cho màn đưa `PlantTypes` vào, mỗi thời kỳ sẽ có bộ seed packet riêng mà không phải sửa mod. Màn hiện dùng đúng cách này ở Ancient Egypt, vì Snow Pea là cây của thế giới đó. Sandbox đã có phần này.
+**Seed packet rơi ra sân: không dùng được nếu không sửa mod.** Script có lệnh `spawn_collectable`, và `Type:vasebreaker_packet` thả ra một seed packet thật, miễn phí, chạm vào là trồng được. Nhưng nó luôn là Snow Pea tier 1, và file màn không đổi được cả hai:
+
+- **Cây.** libSnowie `0xa6f7c` lấy cây từ danh sách `PlantTypes` của loại packet, danh sách trống thì là Snow Pea. Game dựng bảng loại đồ nhặt đúng một lần lúc mở app (`0x9506d4`, chỉ được gọi từ `LawnApp` `0x949a38`), trước khi đọc bất kỳ file màn nào. Mọi chỗ thả đồ, kể cả lệnh của script, đều tra bảng đó bằng tên (`0xaa3bc0`), nên loại do màn tự định nghĩa không bao giờ có trong bảng: tên lạ thì game thả đồng xu bạc, tên trùng thì game dùng bản của mod. Mod chỉ có một loại packet trồng được và nó không có `PlantTypes`. Lệnh `spawn_collectable` chỉ nhận tên và vị trí.
+- **Tier.** Khi trồng, game lấy tier từ ô seed packet trên thanh thẻ mà con trỏ đang gắn vào (`0x10c697c`). Packet nhặt dưới sân không gắn với ô nào nên tier là 0, tức tier 1. Chỉ `FixedPlantLevel` đổi được, mà nó ép mọi cây trong màn về một tier.
+- **Bình của Vasebreaker** chứa được cây tùy chọn (`VaseBreakerPresetProperties`), nhưng chỉ vỡ khi ngón tay chạm vào (`0xa3083c` là chỗ duy nhất gọi `0xa322b8`), không có đường cho script; game xáo ngẫu nhiên bình nào nằm ô nào (`0x11eeb04`), chỉ đặt một lần đầu màn, và cây ra vẫn là tier 1.
 
 ## Đổi thẻ và nhạc tự động: cần sửa một file của mod
 
@@ -167,7 +181,7 @@ File màn không tự làm được: game nạp seed packet và chọn nhạc th
 - Đã thử trên code thật của game trong máy mô phỏng: sáu thẻ đổi cùng lúc ở đợt đầu thời kỳ, tier đúng với những cây có trong bảng rút gọn, nhạc dừng rồi phát lại đúng thế giới (Frostbite, Lost City, Pirate, Far Future), không sập.
 - Chưa thử trên máy thật: chưa nghe tiếng, chưa thấy hình thẻ, chưa rõ hình cây mới có nạp kịp không.
 - Cài vào Nox (chưa thử): bật Root trong cài đặt Nox rồi chép đè `libSnowie.so` trong thư mục lib của app, nhớ giữ bản gốc. Cách khác là ký lại APK, nhưng phải gỡ app nên có thể mất save.
-- Màn dùng lệnh này sẽ sập lúc nạp nếu mở bằng mod chưa sửa, nên phải để thành màn riêng. Chủ dự án chưa chọn có sửa file của mod hay không.
+- Màn dùng lệnh này sẽ sập lúc nạp nếu mở bằng mod chưa sửa, nên phải để thành màn riêng. Chủ dự án đã chọn không sửa file của mod (01/01, 15:57).
 
 **Nhạc, đã chốt từ kho âm thanh của game:** các event `Play_MusicWorld_Track_...` vẫn còn nhưng bài mà chúng gọi đã bị gỡ, nên im lặng. Nhạc thế giới chỉ nằm dưới `Play_Music_World`, chọn bằng công tắc `LevelStarted`, và công tắc đó chỉ được đặt khi stage bắt đầu (`0x8226b0`, `0x1412734`). Một màn chỉ chọn được một bài bằng `MusicSuffix`.
 
@@ -226,7 +240,13 @@ set L=/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels
 
 ## Đã kiểm tra
 
-- 31 test của màn này chạy trên file cuối và đều qua. 1208 test còn lại của repo chạy lại ngày 01/01, sau lần sửa engine sandbox gần nhất, và đều qua.
+- Bản tối 01/01, sau khi gộp master:
+  - Test: toàn bộ test của repo, kể cả 31 test của màn, đều qua (1274 test).
+  - Code thật (`cases/t_rift.py`): trọn năm đợt của Jurassic Marsh, Frostbite Caves, Ancient Egypt và Lost City trên đúng file cuối, không sập. Ca thử không trả thanh sun, nên trận nào cũng kết thúc bằng thua ở đợt cờ, đúng như thiết kế.
+  - Mìn: với bốn quả, cả hai Bully và Gargantuar giẫm đúng mìn của mình ở hai trong ba ván, và Gargantuar chết ở hai quả mìn hàng 3.
+  - Bot `bot17.mjs`, ba thời kỳ đầu: tám trong mười một ván của ba bản cuối (chỉ khác nhau một hai zombie giáp ở Frostbite) qua được, phần lớn còn bốn tới năm máy. Ván thua đều gãy ở đợt 8 tới 10, và một phần là do bot chỉ trồng cột 1 tới 4.
+  - Bot, file cuối, từ đầu: ba ván thua ở đợt 10, 15 và 40. Ván tới đợt 40 còn đủ năm máy cho tới giữa Neon Mixtape Tour.
+  - Bot bắt đầu từ Pirate Seas với sân mạnh (`late_level.py 6`): một ván tới đợt 55 là đợt cuối, một ván thua ở đợt 40. Hàng 2 và 4 ở Neon dễ gãy nhất, vì nước ở Pirate Seas đã lấy mất cây của hai hàng đó.
 - `libPVZ2.so` và `libSnowie.so` thật, chạy với hình thay thế:
   - Chạy liền đợt đầu của chín thời kỳ đầu (hết giờ ở Modern Day), rồi Pirate Seas, Wild West và Time Rift, rồi Modern Day, Far Future và Time Rift, rồi đủ năm đợt Time Rift: không sập. Mỗi thời kỳ chỉ có ba tấm nền của nó, ván mất ở đợt 31. Khi ca thử nhảy cóc thời kỳ, vật chắn đặt cho tấm nền bị bỏ qua sẽ phá nhầm nền của thời kỳ sau; chơi liền mạch thì không có chuyện này.
   - Băng trên thẻ vẽ ở lớp 720992 trở lên, thẻ ở 700000. Pepper-pult hết băng ở đợt 6, các thẻ đóng hết băng ở đợt 51.
@@ -250,7 +270,7 @@ set L=/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels
   - Zombie bay, trên code thật (`cases/t_fly.py`): hải âu, bọ và một zombie được gắn cờ bay tới cửa nhà ở ba hàng, máy của cả ba hàng chạy và cán chết chúng, mỗi hàng một lần.
   - Bot từ Dark Ages với thẻ Bonk Choy tier 2 tới được đợt 28 còn bốn máy.
 - Số đợt của bot dưới đây là của bản 14:27.
-- Bot `bot15.mjs` chơi ba ván từ đầu trên file chiều 01/01: thua ở đợt 11, thua ở đợt 23, ván thứ ba còn đủ năm máy ở đợt 30 thì dừng. Chơi từ Dark Ages (`late_level.py 3`): thua ở đợt 25, hai ván kia tới đợt 30 còn đủ năm máy. Chơi từ Wild West: thua ở đợt 47. Bản trước, hai ván từ đầu với `bot14.mjs` thua ở đợt 21 và 25.
+- Bot `bot15.mjs` của bản 14:27 chơi ba ván từ đầu trên file chiều 01/01: thua ở đợt 11, thua ở đợt 23, ván thứ ba còn đủ năm máy ở đợt 30 thì dừng. Chơi từ Dark Ages (`late_level.py 3`): thua ở đợt 25, hai ván kia tới đợt 30 còn đủ năm máy. Chơi từ Wild West: thua ở đợt 47. Bản trước, hai ván từ đầu với `bot14.mjs` thua ở đợt 21 và 25.
 - Endurian và Jester trong sandbox: Jester dừng lại gặm Endurian, chết sau khoảng 17 giây, Endurian mất chừng 1300 trong 3000 máu.
 - Bản thẻ sáng 01/01 (bộ thẻ trước) chạy trên code thật: đợt đầu của đủ mười một thời kỳ (`t_all.py`, chia hai lượt), thêm một lượt Egypt rồi Modern Day để thẻ 1 đóng rồi mở lại. Không sập, mỗi thời kỳ chỉ có nền của nó, băng của đúng thẻ tan (Modern Day: sáu thẻ cùng lúc).
 - Từng cây đấu với zombie nó khắc, trên code thật, cũng với bộ thẻ trước nên còn Spikeweed (`cases/t_deck.py`, zombie đứng yên vì hình thay thế không có bước đi):
@@ -269,7 +289,7 @@ Tất cả là script viết riêng cho việc này, không có dữ liệu game
 
 - `native_run/`: chạy `libPVZ2.so` và `libSnowie.so` thật trong Unicorn. Chạy `make_small_tables.py` một lần, mở `srv.py` (nạp khoảng hai phút, để chạy nền), rồi `rl.sh TÊN script giây file_màn`. `make_runs.py` (chép `run_template.py` thành `/tmp/z0.py`, `run_hooks.py` thành `/tmp/n1.py`) tạo mười script `/tmp/f0.py` tới `/tmp/f9.py`, mỗi cái nhảy tới một thời kỳ, và `/tmp/v6.json`. `native_run/cases/` là các ca thử của bản này (chép vào `/tmp/tst`): `t_all.py` chạy liền mười một thời kỳ, `t_shut.py` băng trên thẻ, `t_sink.py` nước ở Pirate Seas, `t_mow.py` và `t_mow2.py` máy cắt cỏ, `t_rift.py` Time Rift, `t_deck.py ĐỢT FRAME TÊN CÂY [bare]` cho cây đấu với zombie (`bare` bỏ hết vật ẩn cho nhanh). `t_deck.py` đặt `CMD=1` để hình thay thế phát lệnh `use_action`, `use_special`; thiếu hai lệnh đó thì cây không bắn. `srv2.py` cùng `rl2.sh` làm y vậy với bản `libSnowie.so` đã sửa trong `/tmp/plib`.
 - `native_run/make_packet_drop_level.py`, `try_packet_drop.py`: thử seed packet rơi ra sân.
-- `bots/`: `state.py màn.json state.json`, rồi `node bot12.mjs state.json 1 v 0.8 400`. `bot16.mjs state.json 1 v 0.8 1500 decks.json` chia tiền giữa cây và thanh sun như người chơi, và biết bộ thẻ từng thời kỳ của bản này (`decks.json` là bảng `DECKS` của script); `bot13.mjs`, `bot14.mjs`, `bot15.mjs` là của các bản trước. `late_level.py 3 late.json` tạo màn bắt đầu từ thời kỳ thứ tư và in ra số đợt phải cộng thêm, đưa vào cuối lệnh chạy bot. Cần `/home/claude/catalog.json`, lấy từ `obb_catalog.build_full_catalog()`.
+- `bots/`: `state.py màn.json state.json`, rồi `node bot12.mjs state.json 1 v 0.8 400`. `bot17.mjs state.json 1 v 0.8 1500 decks.json` chia tiền giữa cây và thanh sun như người chơi, và biết bộ thẻ từng thời kỳ của bản này (`decks.json` là bảng `DECKS` của script); `STOP=17` thì dừng ở đợt 17; mỗi lần máy cắt cỏ chạy và lúc thua nó in từng hàng có cây gì, zombie nào. `bot13.mjs` tới `bot16.mjs` là của các bản trước. `late_level.py 3 late.json` tạo màn bắt đầu từ thời kỳ thứ tư và in ra số đợt phải cộng thêm, đưa vào cuối lệnh chạy bot. Cần `/home/claude/catalog.json`, lấy từ `obb_catalog.build_full_catalog()`.
 - `reverse/`: `fn.py PVZ2 0xđịa_chỉ` in code dịch ngược, `dsm.py` in lệnh máy, `who.py` tìm chỗ gọi kèm tên lớp, `sx.py` tìm chỗ gọi trong libSnowie.
 - `sound/`: đọc các file `.BNK`. `lay-am-thanh.py` chạy trên máy có OBB để lấy danh mục âm thanh.
 

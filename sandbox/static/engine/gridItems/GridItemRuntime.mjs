@@ -834,11 +834,20 @@ export function installGridItemRuntime() {
         }
       }
 
+      // Several types of a level may carry one TypeName (MEATSHIELD_EASY's two boulder traps, FUTURE9's portals). An RTID
+      // names the alias (RTID(boulder_trap_falling_forward_2@CurrentLevel)), so only the first keeps the TypeName as its id
+      // and no type takes a name another one has as its alias.
+      const localNames = new Set();
+      const localAliases = new Set(localGridTypes.flatMap((lt) => (Array.isArray(lt.aliases) ? lt.aliases : []).map((a) => String(a || "").toLowerCase())));
       for (let i = 0; i < localGridTypes.length; i++) {
         const lt = localGridTypes[i];
         const td = lt.objdata || {};
-        const primaryId = String(td.TypeName || (Array.isArray(lt.aliases) && lt.aliases[0]) || "");
+        const ownAlias = String((Array.isArray(lt.aliases) && lt.aliases[0]) || "");
+        const typeLow = String(td.TypeName || "").toLowerCase();
+        const taken = localNames.has(typeLow) || (localAliases.has(typeLow) && !(lt.aliases || []).some((a) => String(a || "").toLowerCase() === typeLow));
+        const primaryId = String((taken && ownAlias) || td.TypeName || ownAlias || "");
         if (!primaryId) continue;
+        localNames.add(typeLow);
         const synth = {
           id: primaryId,
           name: primaryId,

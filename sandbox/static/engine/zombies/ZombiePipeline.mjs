@@ -30,6 +30,7 @@ import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombie
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { carriedSurfboardHp, destroyGridItemWithEffects, landSurfboard, shatterSurfboardAt } from "../gridItems/GridItemSystem.mjs";
 import { applyNativeRomanNet, isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { checkGeneralCollisionCrush } from "./ZombieGeneralBase.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
 import { cppBeginBleedingOut, cppBeginDieClip, cppBeginPlantify, cppLeaveBoard, cppStepBleedingOut } from "./ZombieCppDeathBridge.mjs";
@@ -1365,6 +1366,10 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       continue;
     }
+
+    // ZombieGeneralBase::vfunc_29 (0xb6f1c4): a general crushes the plants it touches (sub_b6f1e8) before
+    // Zombie::vfunc_29 (0xc3d7a0) looks at TimeToKillInSeconds, so the mod's instant_plant_killer (1e-05 s) still kills
+    if (z.isGeneralActor && z.hp > 0) checkGeneralCollisionCrush(z, sim);
 
     if (z.killTimerRem && z.killTimerRem > 0) {
       z.killTimerRem -= dt;

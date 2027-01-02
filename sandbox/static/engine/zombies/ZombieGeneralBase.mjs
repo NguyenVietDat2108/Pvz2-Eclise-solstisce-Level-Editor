@@ -11,7 +11,7 @@
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
 import { NATIVE_ACTION_PHASES, nativeActionPhaseId } from "../zombieActions/ZombieActionPicker.mjs";
 import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
+import { DamageFlags, DamageInfo, Zombie, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 const FLT_MAX = 3.4028235e38;
 const GENERAL_DEATH_STRIP_FLAGS = 0x81400; // 529408 in sub_b6f81c
@@ -92,11 +92,12 @@ function updateGeneralDamageStateLayers(entity, board) {
 // ZombieGeneralProps CollidePlants (+0x258, default "crush"): crush smashes its whole PlantGroup (sub_1337020), ignore
 // leaves it. Hypnotized zombies (+0x25c) are met by the old runtime's zombie contact code.
 // UNVERIFIED: "burn" for plants (sub_1336b30); no object of the mod uses it.
-function checkGeneralCollisionCrush(entity, board) {
+export function checkGeneralCollisionCrush(entity, board) {
   if (!entity || !board || typeof entity.canGeneralCrushCollidingEntities !== "function") return 0;
   if (!entity.canGeneralCrushCollidingEntities()) return 0;
   if (String(readPropsObjdata(entity).CollidePlants ?? "crush").toLowerCase() !== "crush") return 0;
-  const target = typeof entity.findEatTargetAhead === "function" ? entity.findEatTargetAhead() : null;
+  // The live entity does not carry vfunc_108 itself (Zombie::vfunc_108 @ 0xc41910)
+  const target = (entity.findEatTargetAhead || Zombie.prototype.findEatTargetAhead).call(entity);
   if (!target || typeof board._squishPlant !== "function") return 0;
   const crushed = smashPlantStack(board, target.col, target.row, (p) => board._squishPlant(p, entity, 999999));
   entity._lastCrushCheckCount = crushed;

@@ -6455,7 +6455,27 @@ export function installPopAnimRig() {
     return null;
   }
 
+  // Zombie::vfunc_29 (0xc3da7c) moves a walking zombie by its rig's ground-track step only (+0x268), and sub_8dd084
+  // (0x8dd084) sets that step to 0 when the PAM has no such layer: GroundTrackName "none" stands still at any Speed
+  // (the mod's rainbow, triggerer_once, zombie_mover...). These classes drive themselves instead (sub_c4c7b8(this, 0)
+  // or their own update), so the rule is not theirs.
+  const SELF_MOVING_CLASSES = ["ZombieBull", "ZombieChicken", "ZombieDarkJuggler", "ZombiePiano", "ZombieTigerGrassTiger",
+    "ZombieTreasureYeti", "ZombieTurkeypultBasic", "ZombieZcorpRacer", "ZombieHamsterBall", "ZombieGum", "ZombieCamel", "ZombieLNYDragonWall"];
+  function standsWithoutGroundTrack(z) {
+    if (z._standsNoTrack === undefined) {
+      const track = z.groundTrackName ?? z.obb?.props?.objdata?.GroundTrackName;
+      const name = String((track && typeof track === "object" ? track.value : track) ?? "").toLowerCase();
+      const chain = z.classChain || [];
+      z._standsNoTrack = name === "none" && !SELF_MOVING_CLASSES.some((c) => chain.includes(c));
+    }
+    return z._standsNoTrack;
+  }
+
   function stepZombieRootMotion(sim, z, zpam, targetPxPerSec, dt, pamScale) {
+    if (standsWithoutGroundTrack(z)) {
+      z._cppReach268 = 0;
+      return;
+    }
     const walkDir = (z.hypnotized || z.walkingRight) ? 1.0 : -1.0;
     const isFlying = !!(z.flying || z.isSpawnedFlying);
     if (!zpam || !zpam.clips || isFlying) {

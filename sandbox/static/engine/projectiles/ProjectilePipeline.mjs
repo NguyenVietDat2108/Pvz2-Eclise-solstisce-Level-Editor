@@ -2462,7 +2462,7 @@ export function stepProjectiles(sim, boardDt, caches) {
         // screen test, so a trap's box shot also meets a zombie that has just spawned beyond the right edge (the S-9X
         // final-wave check needs it; user 2026-12-30: that level runs fine in the mod). Other shots keep the old limit.
         if (z.x > maxZombieRightX && !pr.lob && !pr.trapShot) continue;
-        if ((typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(sim) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
+        if (!allowNativeSweep && (typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(sim) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (shouldSnowieIgnoreEntity(pr, "Zombie", z.typeName || z.id)) continue;
 
         if (!nativeLeafAllows(z)) continue;
@@ -2515,7 +2515,7 @@ export function stepProjectiles(sim, boardDt, caches) {
             hitThisZombie = true;
           }
         }
-        if (zHitBoard.mWidth <= 0 || zHitBoard.mHeight <= 0) continue;
+        if (zHitBoard.mWidth <= 0 || zHitBoard.mHeight < 0 || (!allowNativeSweep && zHitBoard.mHeight === 0)) continue;
         const zHitLeftPx = sim._boardToScreenX(zHitBoard.mX);
         const zHitRightPx = sim._boardToScreenX(zHitBoard.mX + zHitBoard.mWidth);
         const pCr = pr.collisionRect || { mX: -15, mY: -10, mWidth: 30, mHeight: 20 };

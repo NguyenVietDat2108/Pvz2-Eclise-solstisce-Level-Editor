@@ -1243,6 +1243,13 @@ export function stepPlants(sim, dt, caches) {
       continue;
     }
 
+    // PlantConditionTracker::vfunc_3 (0x129bff4): a plant shut in an ice block runs at rate 0, its fuse too (Cryosiege's
+    // Grapeshot, Cherry Bombs and Jalapenos wait inside their blocks)
+    if (p.instantFuse > 0 && sim._isPlantFrozenSolid?.(p)) {
+      if (p.frostStage !== 3) setNativeFrostStage(p, 3);
+      continue;
+    }
+
     if (stepPlantSnowiePamEvents(sim,p,dt)) continue;
     if (hasExact(fwChain,"PlantHeathSeeker")) { stepNativeHeathSeeker(sim,p,pProps,dt); continue; }
     if (p.instantFuse > 0) {

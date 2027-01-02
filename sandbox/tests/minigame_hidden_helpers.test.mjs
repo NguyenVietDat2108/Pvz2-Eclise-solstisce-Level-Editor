@@ -21,7 +21,7 @@ define("fetch", async () => ({ ok: false, status: 404, json: async () => ({}), t
 const load = (file) => import(pathToFileURL(path.resolve("sandbox/static/engine/" + file)).href);
 const boot = await load("SolsticeBootstrap.mjs");
 boot.bootSolsticeEngine();
-const { buildOffLawnLilies, stepOffLawnObjective } = await load("board/OffLawnObjective.mjs");
+const { buildOffLawnLilies, isOffLawnDriven, stepOffLawnObjective } = await load("board/OffLawnObjective.mjs");
 const sharedMethods = (name) => {
   for (let o = globalThis.PvZ2Apk.Board.prototype; o; o = Object.getPrototypeOf(o)) if (Object.hasOwn(o, name)) return o[name];
   throw new Error("missing " + name);
@@ -62,7 +62,7 @@ test("hidden Power Lilies wait for the battle", () => {
 
 test("zombies bought on top of a level's waves follow its start, step, cap and suppressed waves", () => {
   const asked = [];
-  const sim = { _h3_escalationRandom: () => () => 0, _h3_wavePointTypes: () => [], _h3_flagWaveInterval: () => 4, state: {},
+  const sim = { _h3_levelRandom: () => () => 0, _h3_wavePointTypes: () => [], _h3_flagWaveInterval: () => 4, state: {},
     _h3_buyWaveZombies: (points) => asked.push(points) };
   const cfg = { start: 100, inc: 100, max: 400, firstWave: 1, pool: [], suppressed: new Set([2]) };
   const waves = sharedMethods("_h3_buildDynamicZombies").call(sim, cfg, 6);
@@ -93,4 +93,49 @@ test("a zombie whose sheet names no ground track stands still unless its class d
   assert.equal(at("none", ["ZombieEightiesGlitter", "Zombie"]), 500);
   assert.equal(at("none", ["ZombieChicken", "Zombie"]), 470);
   assert.equal(at("_ground", ["Zombie"]), 470);
+});
+
+test("hidden protected plants grow as real plants, except the ones the off-lawn objective plays", () => {
+  const sim = { plantMap: new Map([["powerlily", sprout], ["powerlily_actual", lily], ["sunshroom", { frameworkChain: ["PlantSunShroom"] }],
+    ["sunobjective_setup", { frameworkChain: ["PlantMagnifyingGrass"] }]]) };
+  assert.equal(isOffLawnDriven(sim, "sunshroom", 1, 8), false);
+  for (const id of ["powerlily", "powerlily_actual", "sunobjective_setup"]) assert.equal(isOffLawnDriven(sim, id, 0, 6), true, id);
+});
+
+test("a level's random zombies stay the same for the whole session", () => {
+  const seedOf = (name, always) => {
+    const sim = { hooks: { nativeAppStartUnixSeconds: () => 1000, nativeEscalationUnixSeconds: () => 5 },
+      state: { source: { objects: [{ objclass: "LevelDefinition", objdata: { Name: name } },
+        { objclass: "WaveManagerProperties", objdata: { WavesAlwaysRandomized: always } }] } },
+      _h3_escalationRandom: sharedMethods("_h3_escalationRandom") };
+    return sharedMethods("_h3_levelRandom").call(sim).legacy31();
+  };
+  assert.equal(seedOf("a", false), seedOf("a", false));
+  assert.notEqual(seedOf("a", false), seedOf("b", false));
+  assert.equal(seedOf("a", true), seedOf("b", true));
+});
+
+test("a zombie type of the level's own brings its own props and actions", async () => {
+  const { getZombieMeta } = await load("core/UpdateCaches.mjs");
+  const push = { objclass: "ZombiePushGridItemActionDefinition", aliases: ["Push"], classChain: [], obb: { objdata: { RelocationDuration: 2 } } };
+  const base = { id: "iceage_hunter", classChain: ["Zombie"], obb: { props: { objdata: { Hitpoints: 1 } } } };
+  const sim = { catalog: { zombies: [base], zombieActions: { Push: push }, classDefaults: {} }, _baseZombieMap: new Map([["iceage_hunter", base]]) };
+  sim.zombieMap = new Map(sim._baseZombieMap);
+  assert.equal(getZombieMeta(sim, "iceage_hunter").props.Hitpoints, 1);
+  sim.zombieMap.set("trog1", { id: "trog1", classChain: ["ZombieIceAgeTroglobite"], actions: [{ id: "Push" }], obb: { props: { objdata: { Hitpoints: 560 } } } });
+  sim.zombieMap.set("iceage_hunter", { ...base, obb: { props: { objdata: { Hitpoints: 9 } } } });
+  assert.equal(getZombieMeta(sim, { id: "trog1" }).resolvedActions[0].fields.RelocationDuration, 2);
+  assert.equal(getZombieMeta(sim, "iceage_hunter").props.Hitpoints, 9);
+  assert.equal(getZombieMeta(sim, "nobody"), null);
+});
+
+test("power tiles keep the game clock and flash once when a plant comes", async () => {
+  const { powerTilePose } = await load("gridItems/GridItemPowerTile.mjs");
+  const clips = { animation: 1, animation2: 1, animation3: 1, animation4: 1, animation5: 1 };
+  const board = { animTime: 7, plants: [] };
+  const tiles = [{ id: "powertile_alpha", col: 1, row: 1 }, { id: "powertile_alpha", col: 4, row: 2 }];
+  const poses = tiles.map((t) => powerTilePose(t, board, { clips }));
+  assert.deepEqual(poses.map((p) => [p.clip, p.time]), [["animation", 7], ["animation", 7]]);
+  board.animTime = 20; // still waiting for the battle: no flash comes back
+  assert.equal(powerTilePose(tiles[0], board, { clips }).clip, "animation");
 });

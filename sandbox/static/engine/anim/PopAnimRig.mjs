@@ -7534,9 +7534,6 @@ export function installPopAnimRig() {
       if (g && (g.pfPulseTimer || 0) > 0 && hasClip(gpam, "animation4")) {
         return _findActualClipKey(gpam, "animation4");
       }
-      if (spawnEl < 0.45 && hasClip(gpam, "animation2")) {
-        return _findActualClipKey(gpam, "animation2");
-      }
       return occupiedByPlantOrZombie
         ? (firstExistingClip(gpam, ["active_idle", "animation3", entityIdle, "idle", "loop", "animation"]) || clipKeys[0])
         : (firstExistingClip(gpam, ["inactive_unused", "inactive_idle", "animation", entityIdle, "idle"]) || clipKeys[0]);

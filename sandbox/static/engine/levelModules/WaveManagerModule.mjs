@@ -15,6 +15,18 @@ import { registeredWhackPuddles, resetWhackPuddleReservation } from "./WhackPudd
 // The jam names JamStageMechanic accepts from wave events (static list at 0x258b080 in libPVZ2.so)
 const ENGINE_JAM_NAMES = Object.freeze(["jam_ballad", "jam_metal", "jam_pop", "jam_punk", "jam_rap", "jam_8bit"]);
 
+// g_app +0x9f8: time(0) kept once when the app starts
+const APP_START_SECONDS = Math.floor(Date.now() / 1000);
+
+function crc32(text) {
+  let c = ~0;
+  for (const byte of new TextEncoder().encode(text)) {
+    c ^= byte;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+  }
+  return ~c >>> 0;
+}
+
 let _installWaveManagerModule_done = false;
 export function installWaveManagerModule() {
   if (_installWaveManagerModule_done) return;
@@ -419,8 +431,7 @@ export function installWaveManagerModule() {
     // sub_8d2900 as called by sub_8d10dc: the zombies bought for each wave of the list. Points only start to grow at
     // StartingWave; a suppressed wave buys nothing but still grows them
     _h3_buildDynamicZombies(cfg, size) {
-      // UNVERIFIED: sub_aa3184(26) seeds from the board seed (+0x9f8), a CRC and the profile, which the sandbox lacks
-      const rng = this._h3_escalationRandom();
+      const rng = this._h3_levelRandom();
       const types = this._h3_wavePointTypes(cfg.pool);
       const unseen = new Set(types);
       const interval = this._h3_flagWaveInterval();
@@ -475,6 +486,19 @@ export function installWaveManagerModule() {
 
     // 0xa35928 / 0xa35e8c -> aa3184(1) -> 111b214 -> time(NULL)
     // independently seed legacy Sexy MTRand instances for PF and zombie picks.
+    // sub_aa3184(26), the seed of a level's own random zombies: the time the app started + crc32(level name) + 1 once the
+    // level is beaten, so every try in one session meets the same zombies. WavesAlwaysRandomized (+0x64) asks for
+    // sub_aa3184(1), the current time. The sandbox keeps no beaten levels, so nothing is added for them
+    _h3_levelRandom() {
+      const source = (this.state && this.state.source) || {};
+      const mgr = (source.objects || []).find((o) => o && o.objclass === "WaveManagerProperties");
+      if (mgr && mgr.objdata && mgr.objdata.WavesAlwaysRandomized) return this._h3_escalationRandom();
+      const start = typeof this.hooks?.nativeAppStartUnixSeconds === "function"
+        ? this.hooks.nativeAppStartUnixSeconds() : APP_START_SECONDS;
+      const def = (source.objects || []).find((o) => o && o.objclass === "LevelDefinition");
+      return new NativeMt19937((start + crc32(String((def && def.objdata && def.objdata.Name) || ""))) | 0, { legacy: true });
+    },
+
     _h3_escalationRandom() {
       const seconds = typeof this.hooks?.nativeEscalationUnixSeconds === "function"
         ? this.hooks.nativeEscalationUnixSeconds() : Math.floor(Date.now() / 1000);

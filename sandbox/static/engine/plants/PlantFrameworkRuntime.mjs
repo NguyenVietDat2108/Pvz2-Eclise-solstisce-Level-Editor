@@ -4785,6 +4785,7 @@ export function installPlantFrameworkRuntime() {
               row: dstRow,
               fn: () => {
                 this._playSfx("Play_UI_Future_PowerTile_Nitro_Transfer");
+                g._tileFlash = { clip: "animation2", at: Number(this.animTime || 0) }; // sub_c93400, drawn by powerTilePose
                 const linked = this.plants.find((lp) => lp.col === dstCol && lp.row === dstRow && canReceivePf(lp));
                 if (linked) this._activateSinglePlantPF(linked, true);
               },

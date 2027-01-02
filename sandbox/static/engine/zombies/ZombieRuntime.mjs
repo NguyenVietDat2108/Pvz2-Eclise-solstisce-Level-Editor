@@ -2812,6 +2812,12 @@ export function installZombieRuntime() {
         // The native rise path does not call the cannon's vfunc_49. In particular, do not let its first
         // cppStep run the normal spawn initialization after it surfaces.
         z.cppInitRiseSpawn(this);
+      } else if (risesFromGround && hasClass("ZombieWithPushingAction")) {
+        // Zombie::vfunc_57 (0xc4cad4) never runs vfunc_49, unlike a street spawn (sub_628058): the pusher keeps its cell
+        // and brings no block. Cryosiege raises Troglobites on column 19, behind the blocks the level placed there
+        z._cppPusherSpawned = true;
+        z.blocksRemainingToSpawn = 0;
+        if (this.mode === "battle" && typeof z.setupFromProps === "function") z.setupFromProps(this);
       } else if (!risesFromGrid && typeof z.vfunc_49_Init === "function") {
         z.vfunc_49_Init(this, zSpec, fromStreet, customX, specOverrides);
       }
@@ -2992,7 +2998,7 @@ export function installZombieRuntime() {
         }
       }
 
-      if (iceblocksToPush > 0 && this.mode === "battle") {
+      if (iceblocksToPush > 0 && !risesFromGround && this.mode === "battle") {
         if (isTroglobite) {
           this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE");
           this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE_BEHIND");

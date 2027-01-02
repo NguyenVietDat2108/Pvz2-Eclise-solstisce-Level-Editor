@@ -8,6 +8,52 @@ import { syncSharedViewport, clamp } from "./ViewportState.mjs";
 import { hasExact, parseRtidAlias } from "./RtidHelpers.mjs";
 import { boardToScreenX as boardToScreenXFromCoordinates } from "./BoardCoordinates.mjs";
 
+/** What the board reads of a zombie type: its merged props, class chain and resolved actions. */
+function buildZombieMeta(z, classDefaults, zaByAlias) {
+  const od = (z.obb && z.obb.props && z.obb.props.objdata) || {};
+  const cd = classDefaults[z.propsClass] || {};
+  const props = { ...cd, ...od };
+  delete props._src;
+  const chain = z.classChain || (z.zombieClass ? [z.zombieClass] : []);
+  const resolvedActions = [];
+  for (const aRef of z.actions || []) {
+    const za = zaByAlias.get(aRef.id) || zaByAlias.get(String(aRef.id || "").toLowerCase());
+    if (za) resolvedActions.push(za);
+  }
+  return {
+    id: z.id,
+    typeName: z.typeName || z.id,
+    zombieClass: z.zombieClass || "",
+    classChain: chain,
+    propsClass: z.propsClass || "",
+    homeWorld: z.homeWorld || "",
+    props,
+    extraProps: z.extraProps || null,
+    resolvedActions,
+    armors: z.armors || [],
+    isGarg: Boolean(
+      z.isGarg ||
+      hasExact(chain, "ZombieGargantuar") ||
+      hasExact(chain, "ZombieGargantuarMech") ||
+      hasExact(chain, "ZombieEightiesGargantuar") ||
+      hasExact(chain, "ZombieLostCityGargantuar") ||
+      hasExact(chain, "ZombieZCorpGargantuar") ||
+      hasExact(chain, "ZombieBigHeadGargantuar") ||
+      hasExact(chain, "ZombieZoybeanPodGargantuar")
+    ),
+    isImp: Boolean(
+      (z.isImp ||
+      hasExact(chain, "ZombieImp") ||
+      hasExact(chain, "ZombieFutureImp") ||
+      hasExact(chain, "ZombieRomanImp") ||
+      hasExact(chain, "ZombieZCorpImp") ||
+      hasExact(chain, "ZombieBigHeadImp") ||
+      hasExact(chain, "ZombieBigHeadSuperfan")) &&
+      !hasExact(chain, "ZombieZcorpRacerZombie")
+    ),
+  };
+}
+
 export function ensureUpdateCaches(sim) {
   const cat = sim.catalog || {};
   const rigsRoot = globalThis.APK_COMPILED_RIGS || {};
@@ -338,48 +384,10 @@ export function ensureUpdateCaches(sim) {
   let zcorpRacerPassengerId = "";
 
   for (const z of cat.zombies || []) {
+    const zMeta = buildZombieMeta(z, classDefaults, zaByAlias);
     const od = (z.obb && z.obb.props && z.obb.props.objdata) || {};
-    const cd = classDefaults[z.propsClass] || {};
-    const props = { ...cd, ...od };
-    delete props._src;
-    const chain = z.classChain || (z.zombieClass ? [z.zombieClass] : []);
-    const resolvedActions = [];
-    for (const aRef of z.actions || []) {
-      const za = zaByAlias.get(aRef.id) || zaByAlias.get(String(aRef.id || "").toLowerCase());
-      if (za) resolvedActions.push(za);
-    }
-    const zMeta = {
-      id: z.id,
-      typeName: z.typeName || z.id,
-      zombieClass: z.zombieClass || "",
-      classChain: chain,
-      propsClass: z.propsClass || "",
-      homeWorld: z.homeWorld || "",
-      props,
-      extraProps: z.extraProps || null,
-      resolvedActions,
-      armors: z.armors || [],
-      isGarg: Boolean(
-        z.isGarg ||
-        hasExact(chain, "ZombieGargantuar") ||
-        hasExact(chain, "ZombieGargantuarMech") ||
-        hasExact(chain, "ZombieEightiesGargantuar") ||
-        hasExact(chain, "ZombieLostCityGargantuar") ||
-        hasExact(chain, "ZombieZCorpGargantuar") ||
-        hasExact(chain, "ZombieBigHeadGargantuar") ||
-        hasExact(chain, "ZombieZoybeanPodGargantuar")
-      ),
-      isImp: Boolean(
-        (z.isImp ||
-        hasExact(chain, "ZombieImp") ||
-        hasExact(chain, "ZombieFutureImp") ||
-        hasExact(chain, "ZombieRomanImp") ||
-        hasExact(chain, "ZombieZCorpImp") ||
-        hasExact(chain, "ZombieBigHeadImp") ||
-        hasExact(chain, "ZombieBigHeadSuperfan")) &&
-        !hasExact(chain, "ZombieZcorpRacerZombie")
-      ),
-    };
+    const props = zMeta.props;
+    const chain = zMeta.classChain;
     zombieMetaMap.set(String(z.id).toLowerCase(), zMeta);
     if (z.typeName) zombieMetaMap.set(String(z.typeName).toLowerCase(), zMeta);
 
@@ -568,6 +576,7 @@ export function ensureUpdateCaches(sim) {
     catRef: cat,
     rigsRef: rigsRoot,
     levelActionsRef: sim._levelZombieActions,
+    zaByAlias,
     classDefaults,
     board: {
       gridOriginX,
@@ -698,11 +707,26 @@ export function getPlantTierProps(sim, p) {
   return meta.props;
 }
 
+const levelZombieMeta = new WeakMap(); // level zombie record -> its meta
+
 export function getZombieMeta(sim, zOrId) {
   if (!zOrId) return null;
   const id = typeof zOrId === "string" ? zOrId : (zOrId.id || zOrId.typeName);
   if (!id) return null;
-  return ensureUpdateCaches(sim).zombieMetaMap.get(String(id).toLowerCase()) || null;
+  const key = String(id).toLowerCase();
+  const cache = ensureUpdateCaches(sim);
+  // A type the level declares or overlays (RTID(...@CurrentLevel)) replaces the catalog's: its own props and Actions.
+  // Cryosiege's trog1..3 push ice blocks only through their sheet's ZombiePushGridItemAction
+  const own = sim.zombieMap && typeof sim.zombieMap.get === "function" ? sim.zombieMap.get(key) : null;
+  if (own && sim._baseZombieMap && own !== sim._baseZombieMap.get(key)) {
+    let kept = levelZombieMeta.get(own);
+    if (!kept || kept.cache !== cache) {
+      kept = { cache, meta: buildZombieMeta(own, sim.catalog?.classDefaults || {}, cache.zaByAlias) };
+      levelZombieMeta.set(own, kept);
+    }
+    return kept.meta;
+  }
+  return cache.zombieMetaMap.get(key) || null;
 }
 
 export function getGridMeta(sim, gOrId) {

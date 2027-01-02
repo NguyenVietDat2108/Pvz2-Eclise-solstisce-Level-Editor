@@ -1,10 +1,12 @@
 import importlib.util
+import sys
 import json
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase, mock
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"bot"))
 spec=importlib.util.spec_from_file_location("bot_pipeline",Path(__file__).resolve().parents[1]/"bot"/"bot.py")
 bot=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bot)
@@ -32,7 +34,7 @@ class Pipeline(TestCase):
         with tempfile.TemporaryDirectory() as d:
             o=SimpleNamespace(mode="solver",engine="a"*64,seed=10,eval_games=3,registry=str(Path(d)/"registry.json"))
             level={"path":"PACKAGES/LEVELS/X.json"}
-            key=bot.digest(["rev",o.mode,level["path"],o.seed])
+            key=bot.digest(["rev",o.mode,"t1-no-s",level["path"],o.seed])
             plan={"raw":{"deck":["sunflower"]}}
             base={"path":level["path"],"phase":"eval","suite":key,"fingerprint":"b"*64,"rulesVersion":"1","engine":o.engine,"mode":o.mode,"implementation":"rev","plan":plan,"planId":bot.digest(plan),"outcome":"win","result":{"err":0,"end":"win"}}
             rs=[dict(base,seed=bot.seed_for("eval",i,o.seed),attemptId=str(i)) for i in range(3)]
@@ -44,12 +46,19 @@ class Pipeline(TestCase):
                 bad=[dict(r,plan=p,planId=bot.digest(p)) for r in rs]
                 self.assertEqual(bot.promote(o,[level],bad,"rev"),0)
             self.assertEqual(bot.promote(o,[level],rs,"rev"),1)
-            rec=json.loads(Path(o.registry).read_text())["entries"]["b"*64+":solver"]
+            rec=json.loads(Path(o.registry).read_text())["entries"]["b"*64+":solver:t1-no-s"]
             self.assertEqual(rec["evaluation"]["wins"],3)
             # A player certificate must not overwrite a solver certificate.
             op=SimpleNamespace(**{**vars(o),"mode":"player"})
-            keyp=bot.digest(["rev","player",level["path"],o.seed])
+            keyp=bot.digest(["rev","player","t1-no-s",level["path"],o.seed])
             rp=[dict(r,mode="player",suite=keyp) for r in rs]
             self.assertEqual(bot.promote(op,[level],rp,"rev"),1)
             entries=json.loads(Path(o.registry).read_text())["entries"]
-            self.assertEqual(set(entries),{"b"*64+":solver","b"*64+":player"})
+            self.assertEqual(set(entries),{"b"*64+":solver:t1-no-s","b"*64+":player:t1-no-s"})
+            ot=SimpleNamespace(**{**vars(o),"profile":"t2-no-s"})
+            keyt=bot.digest(["rev","solver","t2-no-s",level["path"],o.seed])
+            upgraded={"raw":{"deck":["sunflower"],"tiers":{"sunflower":2}}}
+            rt=[dict(r,profile="t2-no-s",suite=keyt,plan=upgraded,planId=bot.digest(upgraded),profileVerified=True) for r in rs]
+            self.assertEqual(bot.promote(ot,[level],rt,"rev"),1)
+            self.assertEqual(bot.promote(ot,[level],[dict(r,profileVerified=False) for r in rt],"rev"),0)
+            self.assertEqual(bot.promote(ot,[level],[*rt[:2],dict(rt[-1],profile="t1-no-s")],"rev"),0)

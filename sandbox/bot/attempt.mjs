@@ -46,7 +46,7 @@ export async function attemptObjectives(board,state,result) {
 }
 export function attemptRecord(args, fingerprint, plan, r, elapsed, sourceFingerprint=null) {
   const outcome=attemptOutcome(r);
-  return {schema:1,path:args.path,fingerprint,mode:args.mode,rulesVersion:BOT_RULES_VERSION,engine:args.engine,
+  return {schema:1,path:args.path,fingerprint,mode:args.mode,profile:resolveBotProfile(args.profile).id,profileVerified:r.profileVerified===true,rulesVersion:BOT_RULES_VERSION,engine:args.engine,
     seed:args.seed,phase:args.phase,sourceFingerprint,plan,outcome,elapsedMs:Math.round(elapsed),
     score:outcome==="win"||outcome==="lose"?scoreOf(r):-1,
     result:r};

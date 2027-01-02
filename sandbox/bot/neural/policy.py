@@ -14,8 +14,10 @@ import tempfile
 import torch
 from torch import nn
 
-VERSION = 1
+VERSION = 2
 HIDDEN = 64
+PROFILES=tuple(f"{tier}-{reward}" for tier in ("t1","t2","t3","any-tier") for reward in ("no-s","with-s"))
+DEFAULT_PROFILE="t1-no-s"
 FEATURES = {"board": 8, "entities": 12, "objectives": 12, "globals": 16, "candidates": 16}
 
 
@@ -69,6 +71,7 @@ class AttentionPool(nn.Module):
 
 
 class ActorCritic(nn.Module):
+    version = 1
     def __init__(self):
         super().__init__()
         self.board = nn.Sequential(nn.Conv2d(8, 24, 3, padding=1), nn.ReLU(),
@@ -107,12 +110,15 @@ class ActorCritic(nn.Module):
         logits = logits.masked_fill(~mask, -torch.inf)
         return logits, self.critic(h).squeeze(), h
 
+    def greedy_index(self, obs, logits):
+        return int(logits.argmax().item())
+
     @torch.no_grad()
     def act(self, obs, hidden=None, deterministic=False, seed=None):
         logits, value, h = self(obs, hidden)
         lp = logits.log_softmax(0)
         if deterministic:
-            index = int(logits.argmax().item())
+            index = self.greedy_index(obs, logits)
         else:
             if not isinstance(seed, int) or not 0 <= seed < 2**63:
                 raise ValueError("stochastic action requires integer seed in 0..2**63-1")
@@ -122,11 +128,24 @@ class ActorCritic(nn.Module):
 
 
 def policy_id(model):
-    h = hashlib.sha256(f"schema:{VERSION}".encode())
+    h = hashlib.sha256(f"schema:{model.version}".encode())
     for key, value in sorted(model.state_dict().items()):
         h.update(key.encode())
         h.update(value.detach().cpu().contiguous().numpy().tobytes())
     return h.hexdigest()
+
+
+def cpu_tree(x):
+    """Copy every tensor for portable checkpoints, including AdamW moments."""
+    if isinstance(x,torch.Tensor):
+        return x.detach().cpu()
+    if isinstance(x,dict):
+        return {k:cpu_tree(v) for k,v in x.items()}
+    if isinstance(x,list):
+        return [cpu_tree(v) for v in x]
+    if isinstance(x,tuple):
+        return tuple(cpu_tree(v) for v in x)
+    return x
 
 
 def save(path, model, optimizer=None, updates=0, metadata=None):
@@ -136,8 +155,8 @@ def save(path, model, optimizer=None, updates=0, metadata=None):
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".pt.tmp")
     os.close(fd)
     try:
-        torch.save({"version": VERSION, "model": model.state_dict(), "optimizer": optimizer.state_dict() if optimizer else None,
-                    "updates": updates, "rng": torch.get_rng_state(), "policy_id": policy_id(model), "metadata": metadata or {}}, tmp)
+        torch.save({"version": model.version, "model": cpu_tree(model.state_dict()), "optimizer": cpu_tree(optimizer.state_dict()) if optimizer else None,
+                    "updates": updates, "rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all() if next(model.parameters()).is_cuda else None, "policy_id": policy_id(model), "metadata": metadata or {}}, tmp)
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
@@ -147,9 +166,13 @@ def save(path, model, optimizer=None, updates=0, metadata=None):
 def load(path, optimizer=False):
     # weights_only prevents loading arbitrary code from a checkpoint.
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    if checkpoint["version"] != VERSION:
+    if checkpoint["version"] == 1:
+        model = ActorCritic()
+    elif checkpoint["version"] == VERSION:
+        from .spatial import SpatialActorCritic
+        model = SpatialActorCritic()
+    else:
         raise ValueError("checkpoint schema unsupported")
-    model = ActorCritic()
     model.load_state_dict(checkpoint["model"], strict=True)
     if policy_id(model) != checkpoint["policy_id"]:
         raise ValueError("checkpoint policy checksum mismatch")

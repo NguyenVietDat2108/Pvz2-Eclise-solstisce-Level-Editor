@@ -1,5 +1,7 @@
 """Serve a frozen checkpoint on loopback for the editor and headless collector."""
 import argparse
+import hashlib
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import time
@@ -7,7 +9,7 @@ from urllib.parse import urlsplit
 
 import torch
 
-from .policy import load
+from .policy import load, DEFAULT_PROFILE
 
 
 def local_origin(origin):
@@ -24,6 +26,13 @@ def run(checkpoint, port):
     torch.set_num_threads(1)
     model, _, info = load(checkpoint)
     identity = info["policy_id"]
+    profile=info.get("metadata",{}).get("profile",DEFAULT_PROFILE)
+    # Weight ID remains stable for PPO; runtime ID invalidates cached scores
+    # whenever inference implementation or numerical runtime changes.
+    h=hashlib.sha256(f"{model.version}:{torch.__version__}:cpu".encode())
+    for name in ("policy.py","spatial.py","serve.py"):
+        h.update((Path(__file__).parent/name).read_bytes())
+    runtime_id=h.hexdigest()
     model.eval()
 
     class Handler(BaseHTTPRequestHandler):
@@ -59,7 +68,7 @@ def run(checkpoint, port):
         def do_GET(self):
             if self.authorized():
                 if self.path == "/health":
-                    self.reply(200, {"policy_id": identity, "updates": info["updates"], "version": info["version"], "training_sources": info.get("metadata",{}).get("training_sources",[])})
+                    self.reply(200, {"policy_id": identity,"runtime_id":runtime_id, "updates": info["updates"], "version": info["version"],"profile":profile, "training_sources": info.get("metadata",{}).get("training_sources",[])})
                 else:
                     self.reply(404, {"error": "not found"})
 
@@ -81,8 +90,12 @@ def run(checkpoint, port):
                     raise ValueError("deterministic must be boolean")
                 if req.get("policy_id") not in (None, identity):
                     raise ValueError("policy_id changed")
+                if req.get("runtime_id") not in (None,runtime_id):
+                    raise ValueError("policy runtime changed")
+                if req.get("profile",DEFAULT_PROFILE)!=profile:
+                    raise ValueError("rules profile mismatch")
                 result = model.act(req["obs"], req.get("hidden"), deterministic, req.get("seed"))
-                self.reply(200, {**result, "policy_id": identity})
+                self.reply(200, {**result, "policy_id": identity,"runtime_id":runtime_id})
             except (ValueError, TypeError, RuntimeError, KeyError, OverflowError) as exc:
                 self.reply(400, {"error": str(exc)})
 

@@ -10,9 +10,9 @@ let g=ARGS.plan;
 try {
   if (!g) await seededAttempt(s, (ARGS.seed ^ 0x23cd73ac)>>>0, async()=>{
     s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);
-    const belt=s.seedMode==="conveyor",books=belt?[]:pickDecks(s,st,ARGS.mode).books,legal=belt?[]:legalFor(s,st,[]);
+    const belt=s.seedMode==="conveyor",books=belt?[]:pickDecks(s,st,ARGS.mode,ARGS.profile).books,legal=belt?[]:legalFor(s,st,[],ARGS.profile);
     const BD={hold:1,wallCol:6,slack:8,plain:0,jal:1100,keep:1,near:1.5,guns:34,early:34,spare:2,pen:4,wall:[6,5,7],flowerCols:[0,1,2],petWall:600};
-    const hist=(ARGS.best||[]).filter(x=>x.fingerprint===fingerprint&&x.plan&&(x.outcome==="win"||x.outcome==="lose"));
+    const hist=(ARGS.best||[]).filter(x=>x.fingerprint===fingerprint&&(x.profile||DEFAULT_BOT_PROFILE)===(ARGS.profile||DEFAULT_BOT_PROFILE)&&x.plan&&(x.outcome==="win"||x.outcome==="lose"));
     if (!g && ARGS.phase==="eval") { // Zero-shot baseline, no mutation on a held-out level.
       g=belt?{belt:BD}:books.length?{raw:books[0]}:null;
     }
@@ -31,17 +31,22 @@ try {
       } else if (belt) g={belt:k?mutate({belt:BD},[],7).belt:BD};
       else if (books.length) { const b=JSON.parse(JSON.stringify(books[k%books.length])); if (!b.auto) b.auto=k?anyAuto():{sec:16,want:12,owe:0,calm:0,slack:12,layers:2,nearMax:5,safe:2.5};g={raw:b}; }
     }
+    if(g)g=assignPlanTiers(g,s,st,ARGS.profile);
   });
   if (!g) throw new Error("no candidate plan");
-  if (!certifiablePlan(g,ARGS.mode)) throw new Error("Privileged or non-tier-1 plan cannot be a certified attempt");
+  if (!certifiablePlan(g,ARGS.mode,ARGS.profile)) throw new Error("Privileged or malformed profile plan cannot be a certified attempt");
+  if(resolveBotProfile(ARGS.profile).id!==DEFAULT_BOT_PROFILE) await seededAttempt(s,(ARGS.seed ^ 0x23cd73ac)>>>0,async()=>{
+    s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);
+    if(!certifiablePlan(g,ARGS.mode,ARGS.profile,s,st))throw Error("Deck or requested tier is illegal for selected profile and level");
+  });
   const r=await seededAttempt(s,ARGS.seed,async(realNow)=>{
     const playStarted=realNow();
     let br=0;
-    return play(s,st,geo,toBook(g),{...ruleOptions(ARGS.mode),max:900,until:()=>realNow()-playStarted>ARGS.secs*1000,frame:async t=>{
+    return play(s,st,geo,toBook(g),{...ruleOptions(ARGS.mode,ARGS.profile),max:900,until:()=>realNow()-playStarted>ARGS.secs*1000,frame:async t=>{
       if(t<br)return;br=t+0.5;await new Promise(r=>setTimeout(r,1));
     }});
   });
-  return attemptRecord(ARGS,fingerprint,g,await attemptObjectives(s,st,r),T0()-started,attemptLevelSource(st));
+  return attemptRecord(ARGS,fingerprint,g,await attemptObjectives(s,st,{...r,profileVerified:!r.err}),T0()-started,attemptLevelSource(st));
 } catch(e) {
   return attemptRecord(ARGS,fingerprint,g,{end:"error",err:1,message:String(e.stack||e).slice(0,2000)},T0()-started,attemptLevelSource(st));
 }

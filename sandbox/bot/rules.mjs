@@ -1,10 +1,54 @@
+import { UNLOCK, S_REWARDS, S_OF, levelRank, trollMay } from "./picker.mjs";
 // Shared ruleset for training, held-out evaluation and editor replay.
 // This marker identifies the interface/rules ABI, not a source or game binary hash.
 export const BOT_RULES_VERSION = "1";
 export const BOT_ENGINE_VERSION = "sandbox-js-bot-v1";
-export function ruleOptions(mode = "solver") {
+export const DEFAULT_BOT_PROFILE = "t1-no-s";
+export const BOT_PROFILES = Object.freeze(Object.fromEntries(
+  [1,2,3,"any-tier"].flatMap(tier => [false,true].map(allowS => {
+    const id=(typeof tier==="number"?"t"+tier:tier)+(allowS?"-with-s":"-no-s");
+    return [id,Object.freeze({id,allowS,tiers:Object.freeze(typeof tier==="number"?[tier]:[1,2,3])})];
+  }))
+));
+export function resolveBotProfile(profile=DEFAULT_BOT_PROFILE) {
+  const id=typeof profile==="object" ? profile?.id : profile;
+  if (!Object.hasOwn(BOT_PROFILES,id)) throw Error("Unknown bot profile: "+id);
+  return BOT_PROFILES[id];
+}
+export function ruleOptions(mode = "solver", profile=DEFAULT_BOT_PROFILE) {
   if (!["solver","player"].includes(mode)) throw new Error("Unknown bot visibility: " + mode);
-  return { mowers: false, visibility: mode };
+  return { mowers: false, visibility: mode, profile: resolveBotProfile(profile).id };
+}
+
+// Player progression is a hard constraint in both visibility modes and every tier profile.
+// A custom/unknown level name is not evidence that the user has finished half the adventure.
+// Level-authored preset/conveyor plants are handled separately by the engine.
+export function knownBotProgressionLevel(levelName) {
+  const name=String(levelName||"").trim(), secret=/^S-(\d+)/.exec(name), main=/^(\d+)-(\d+)/.exec(name);
+  // levels.json identifies Tutorial 0-1, worlds 1..22, levels 1..10 and S-0..S-20.
+  return Boolean(secret&&Number(secret[1])<=20)||Boolean(main&&Number(main[1])<=22&&
+    Number(main[2])>=1&&Number(main[2])<=(Number(main[1])===0?1:10));
+}
+export function allowedPlant(id, levelName, profile=DEFAULT_BOT_PROFILE) {
+  const rules=resolveBotProfile(profile), low=String(id||"").toLowerCase();
+  const name=String(levelName||"").trim();
+  const recognized=knownBotProgressionLevel(name);
+  if (S_REWARDS.has(low)) return recognized&&rules.allowS&&Object.hasOwn(S_OF,low)&&trollMay(low,name);
+  if (!Object.hasOwn(UNLOCK,low)) return false;
+  return recognized?UNLOCK[low]<levelRank(name):UNLOCK[low]===1;
+}
+
+// The profile sets tiers for selectable account packets only. FixedPlantLevel takes precedence
+// and a malformed/out-of-range request must not silently clamp to a tier that wasn't selected.
+export function allowedTiers(sim,id,profile=DEFAULT_BOT_PROFILE) {
+  const rules=resolveBotProfile(profile), low=String(id||"").toLowerCase(), plant=sim.plantMap?.get(low);
+  if (!plant) return [];
+  if (sim._isTierSetByLevel?.(low)) {
+    const tier=Number(sim._resolveChooserPlantTier?.(low));
+    return [1,2,3].includes(tier)?[tier]:[];
+  }
+  const max=plant.hasSwitchableTiers===false?1:Array.isArray(plant.tiers)&&plant.tiers.length?Math.min(3,plant.tiers.length):1;
+  return rules.tiers.filter(t=>t<=max);
 }
 
 // A player sees the progress bar, objectives and current board, NOT the authored spawn script.
@@ -38,10 +82,12 @@ export async function fingerprintState(state) {
   const bytes = new TextEncoder().encode(canonicalLevelJSON(state));
   return [...new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256",bytes))].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-export async function findValidatedPlan(state, {mode,engine=BOT_ENGINE_VERSION,registry}) {
+export async function findValidatedPlan(state, {mode,engine=BOT_ENGINE_VERSION,registry,profile=DEFAULT_BOT_PROFILE}) {
   if (registry?.version !== 1) return null;
-  const fingerprint = await fingerprintState(state), rec = registry.entries?.[fingerprint+":"+mode] || registry.entries?.[fingerprint], e = rec?.evaluation;
-  if (!rec || rec.rulesVersion !== BOT_RULES_VERSION || rec.engine !== engine || rec.mode !== mode ||
+  const p=resolveBotProfile(profile).id, fingerprint = await fingerprintState(state);
+  const rec = registry.entries?.[fingerprint+":"+mode+":"+p] ||
+    (p===DEFAULT_BOT_PROFILE?(registry.entries?.[fingerprint+":"+mode] || registry.entries?.[fingerprint]):null), e=rec?.evaluation;
+  if (!rec || (rec.profile||DEFAULT_BOT_PROFILE)!==p || rec.rulesVersion !== BOT_RULES_VERSION || rec.engine !== engine || rec.mode !== mode ||
       !rec.plan || !Array.isArray(e?.seeds) || e.seeds.length<3 ||
       e.seeds.some(s=>!Number.isSafeInteger(s)||s<1000000000||s>=2000000000) || new Set(e.seeds).size!==e.seeds.length ||
       !Array.isArray(e.attemptIds)||e.attemptIds.length!==e.seeds.length||new Set(e.attemptIds).size!==e.seeds.length||e.attemptIds.some(x=>typeof x!=="string"||!x)||

@@ -30,16 +30,19 @@ if (!exe || !fs.existsSync(exe)) throw new Error("No Chromium browser found; set
 
 // The machine has other work: a page needs over 2 GB while it loads a level and 1 GB later, so pages open one at a time.
 const TURN = path.join(WORK, "page.turn");
-for (let i = 0; i < 300; i++) {
+let admitted=false;
+const admissionDeadline=Date.now()+Number(process.env.BOT_ADMISSION_WAIT_MS||60000);
+while(Date.now()<admissionDeadline) {
   let last = 0; try { last = fs.statSync(TURN).mtimeMs; } catch (_) {}
-  if (os.freemem() > 1.5e9 && Date.now() - last > 5000) { fs.writeFileSync(TURN, String(process.pid)); await sleep(150); if (fs.readFileSync(TURN, "utf8") === String(process.pid)) break; }
+  if (os.freemem() > 1.5e9 && Date.now() - last > 5000) { fs.writeFileSync(TURN, String(process.pid)); await sleep(150); if (fs.readFileSync(TURN, "utf8") === String(process.pid)) {admitted=true;break;} }
   await sleep(1000 + Math.random() * 1000);
 }
+if(!admitted)throw new Error("Browser start deferred: insufficient free RAM or admission contention");
 const profile = path.join(WORK, "browser_profile_" + port);
 fs.mkdirSync(profile, { recursive: true });
 const proc = spawn(exe, [
   "--headless=new", ...(process.env.BOT_NO_SANDBOX === "1" ? ["--no-sandbox"] : []), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
-  "--no-default-browser-check", "--mute-audio", "--enable-precise-memory-info", "--js-flags=--expose-gc --single-threaded-gc", "--memory-pressure-off", "--window-size=1600,1000", "--disable-background-timer-throttling",
+  "--no-default-browser-check", "--mute-audio", "--enable-precise-memory-info", ...(process.env.BOT_LEGACY_CHROME_FLAGS==="1"?["--js-flags=--expose-gc --single-threaded-gc","--memory-pressure-off"]:["--js-flags=--expose-gc"]), "--window-size=1600,1000", "--disable-background-timer-throttling",
   "--disable-renderer-backgrounding", "--disable-extensions", "--disable-component-extensions-with-background-pages", "--disable-component-update", "--disable-sync", "--disable-background-networking", "--disable-features=SpareRendererForSitePerProcess,msEdgeSidebarV2,msUndersideButton,msEntityExtraction,EdgeSearchIndexer,Translate,OptimizationHints,MediaRouter", ...(process.env.BOT_NO_IMAGES ? ["--disable-gpu", "--disable-software-rasterizer", "--in-process-gpu"] : []), "--disable-backgrounding-occluded-windows", "about:blank",
 ], { stdio: "ignore" });
 
@@ -96,7 +99,7 @@ try {
   await evaluate(ATTACH);
   const body = fs.readFileSync(scenarioFile, "utf8");
   const result = await evaluate(`(async () => { const probe = window.__botProbe; const s = probe.sim; window.__SIM = s;\n${body}\n})()`);
-  console.log(JSON.stringify({ url, result, errors: errors.slice(0, 20) }, null, 1));
+  console.log(JSON.stringify({ url, result, errors: errors.slice(0, 20) }));
 } finally {
   try { if (ws) ws.close(); } catch (_) {}
   if (process.platform === "win32") spawn("taskkill", ["/PID", String(proc.pid), "/T", "/F"], { stdio: "ignore" });

@@ -1,4 +1,4 @@
-import { strategyState } from "./rules.mjs";
+import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, knownBotProgressionLevel } from "./rules.mjs";
 // Deck picker: reads what a level gives, forbids and sends, then writes decks and layouts for that level alone.
 // Plants won in the S levels are never used (user rule: they are too strong to prove a level is fair).
 export const S_REWARDS = new Set(["cherry_bomb", "phatbeet", "stickybombrice", "explodeonut", "missiletoe", "escaperoot", "peanut", "shrinkingviolet", "grapeshot", "wintermelon", "thymewarp", "torchwood", "pokra", "stallia", "shinevine", "hypnoshroom", "witchhazel", "coldsnapdragon", "gumnut", "akee"]);
@@ -15,7 +15,7 @@ export const CUPS = { starting_sun_lvl1: 307, "7_slots": 505, wallnut_firstaid: 
 // Troll decks (one weak gun carries the level) may use the reward of an S level, but only of one that stands before this level on the map.
 export const S_OF = { cherry_bomb: 1, torchwood: 2, stallia: 3, shinevine: 4, hypnoshroom: 5, witchhazel: 6, coldsnapdragon: 7, gumnut: 8, akee: 9, phatbeet: 10, stickybombrice: 11, explodeonut: 12, missiletoe: 13, escaperoot: 14, peanut: 15, shrinkingviolet: 16, grapeshot: 17, wintermelon: 18, thymewarp: 19, pokra: 20 };
 export const trollMay = (id, name) => id in S_OF && S_RANK[S_OF[id]] < levelRank(name);
-export const accountFor = (name) => Object.fromEntries(Object.entries(CUPS).map(([k, r]) => [k, r < levelRank(name)]));
+export const accountFor = (name) => Object.fromEntries(Object.entries(CUPS).map(([k, r]) => [k, knownBotProgressionLevel(name) && r < levelRank(name)]));
 export const unlocked = (id, name) => id in UNLOCK && UNLOCK[id] < levelRank(name) && !S_REWARDS.has(id);
 // measured at tier 1 with every animation loaded: [cost, recharge, damage/s on one, on a crowd, reach in cells]
 // what the seed chooser itself greys out on this level: the wrong stage (Sun-shroom by day), sun makers, last stand
@@ -30,12 +30,12 @@ export const HOLD = {"guns":["peashooter","repeater","cabbagepult","bonkchoy","s
 export const holds = (gun, zombie) => { const i = HOLD.guns.indexOf(gun), row = HOLD.rows[HOLD.same[zombie] || zombie]; return i < 0 || !row ? null : row[i]; };
 // The same for everything a level sends: every kind counts by its number, and nobody is held better than six at a time.
 export function holdsLevel(gun, kinds) { let a = 0, n = 0; for (const [z, c] of kinds) { const q = holds(gun, z); if (q === null) continue; a += c * Math.min(6, q); n += c; } return n ? a / n : null; }
-export function readLevel(s, state, visibility = "solver") {
+export function readLevel(s, state, visibility = "solver", profile = "t1-no-s") {
   state = strategyState(state, visibility);
   const intent = readIntent(state, s), hpOf = (id) => { const z = s.zombieMap.get(String(id).toLowerCase()); return z ? (z.hp || 0) + (z.armorHp || 0) : 300; };
   let n = 0, hp = 0, top = 0; const waves = [], kinds = {}; for (const w of state.waves || []) { let k = 0, h = 0; for (const a of w.actions || []) for (const z of a.zombies || []) { const c = Number(z.count) || 1, q = Math.min(20000, hpOf(z.id)); k += c; h += c * q; { const id = String(z.id).toLowerCase(); kinds[id] = (kinds[id] || 0) + c; } top = Math.max(top, q); } waves.push([k, h]); n += k; hp += h; }
   const mods = JSON.stringify((state.meta && state.meta.modules) || state.modules || state.source?.objects?.[0] || {});
-  const bans = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...S_REWARDS]), preset = (state.seedBank?.presetPlants || []).map((p) => String(p.id || p).toLowerCase());
+  const bans = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...(resolveBotProfile(profile).allowS?[]:S_REWARDS)]), preset = (state.seedBank?.presetPlants || []).map((p) => String(p.id || p).toLowerCase());
   return { ...intent, kinds: Object.entries(kinds), waves, frost: /iceage_hunter|FrostWind/i.test(JSON.stringify(state.waves || [])) || /FrostWind/i.test(mods), dear: preset.find((id) => { const e = s._makePacketEntry && s.plantMap?.has(id) && s._makePacketEntry(id, Number((state.seedBank?.presetPlants || []).find((p) => String(p.id || p).toLowerCase() === id)?.level) || 1, false, null, true); return e && e.cost >= 1000; }) || null, bans, preset, wallet: Number(s.maxSunCurrency) || 9900, sky: /SunDropper/.test(mods), slots: s.maxSeedSlots, zombies: n, hp, top, perWave: n / Math.max(1, waves.length), heavy: hp / Math.max(1, n), sun: Number(state.meta?.startingSun ?? 50),
     open: 45 - new Set((s.gridItems || []).filter((g) => g.col < 9 && g.row < 5 && /zombiepotion|slider/.test(String(g.id))).map((g) => g.col + 9 * g.row)).size,
     water: s.tideCol < 9, graves: (s.gridItems || []).filter((g) => /grave/.test(String(g.id))).length, stand: Boolean(state.challenges?.lastStand), noSunPlants: ["sunshroom", "sunflower"].every((x) => (state.seedBank?.excludePlants || []).map((q) => String(q).toLowerCase()).includes(x)) || Boolean(state.challenges?.lastStand) };
@@ -45,8 +45,20 @@ export function readLevel(s, state, visibility = "solver") {
 // (nine levels, 2026-12-30: 0.44 against 0.46), so such a deck is offered next to the plain one and the games decide.
 export function roomForTwoSuns(gun, waves) { const hp = waves.map((w) => w[1]), start = hp.slice(0, 4).reduce((a, x) => a + x, 0) / Math.max(1, Math.min(4, hp.length)), peak = Math.max(0, ...hp); return Boolean(gun) && gun[0] >= 300 && hp.length >= 8 && peak > 3 * start; }
 export const FLOWERS = { far: 4, want: 18, first: 12, calm: 12, rate: 4, brave: 5 };
-export function pickDecks(s, state, visibility = "solver") {
-  const v = readLevel(s, state, visibility), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && unlocked(id, state.meta?.name)), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
+export function pickDecks(s, state, visibility = "solver", profile = "t1-no-s") {
+  profile=resolveBotProfile(profile);
+  const v = readLevel(s, state, visibility,profile), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && allowedPlant(id, state.meta?.name,profile) && allowedTiers(s,id,profile).length>0), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
+  const finish = (books) => books.map((b,bi)=>{
+    const deck=b.deck.filter(can);
+    if(profile.id==="t1-no-s")return {...b,deck};
+    const tiers={};
+    for(const [i,id] of deck.entries()){
+      if(v.preset.includes(id))continue;
+      const options=allowedTiers(s,id,profile);
+      if(options.length)tiers[id]=options[(bi+i)%options.length];
+    }
+    return {...b,deck,tiers};
+  });
   // A gun that costs a fortune (S-9's Akee, 1800) wins once it stands, so every other card has one job: pay for it, carry it
   // from row to row, undo what the level does to plants, hold a row, kill cheaply until then. Which plant does a job best
   // depends on the level and the account, so each job lists whatever is allowed and the games decide between the decks.
@@ -55,7 +67,7 @@ export function pickDecks(s, state, visibility = "solver") {
     const deal = (jobs, wall) => { const deck = [...new Set([v.dear, ...jobs.flat().filter(Boolean)])].slice(0, v.slots); if (!out.some((b) => String([...b.deck].sort()) === String([...deck].sort()))) out.push({ name: `${v.dear}/${deck.slice(1).join("+")}`, wall: deck.includes(wall) ? wall : null, rescue: null, wallFirst: 0, deck, build: [], auto }); };
     for (let i = 0; i < Math.max(3, hold.length, kill.length); i++) { const h = hold[i % (hold.length || 1)], k = kill[i % (kill.length || 1)], rest = [...kill, ...hold.slice(0, 1)];
       deal([suns, carry, undo, mine, h, k, rest], h); deal([suns.slice(0, 1), carry, undo, mine, h, k, rest], h); deal([suns, carry, undo, mine, k, rest], hold[0]); }
-    return { level: { ...v, waves: undefined, bans: undefined, types: undefined }, books: out.slice(0, 10) }; }
+    return { level: { ...v, waves: undefined, bans: undefined, types: undefined }, books: finish(out.slice(0, 10)) }; }
   // Plants the level hands out take their slots first; what the bot chooses has to fit into the rest, most needed first.
   const gifts = state.seedBank?.mode === "preset" ? [] : v.preset; v.slots = Math.max(1, v.slots - gifts.length);
   const poor = v.wallet < 400 || v.maxSun < 4000, crowd = Math.min(1, v.perWave / 9);
@@ -112,7 +124,20 @@ export function pickDecks(s, state, visibility = "solver") {
   if (!few && !frail && !lofty && maker) { const two = [...new Set(["primalsunflower", "sunflower", "sunshroom"].filter(can))].slice(0, 2), fist = ["bonkchoy", "nightshade", "wasabiwhip"].find(can), aim = far.filter((g) => GUNS[g][4] > 2.5).sort((a, b) => (holdsLevel(b, v.kinds) || 0) / GUNS[b][0] ** 0.4 - (holdsLevel(a, v.kinds) || 0) / GUNS[a][0] ** 0.4).slice(0, 3);
     const list = [0, 1].flatMap((w) => aim.map((g) => { const d = [...new Set([...two, v.water ? "lilypad" : null, g, fist || aim.find((x) => x !== g && GUNS[x][0] <= 150), w ? wall0 : null, "potatomine", "squash", "jalapeno", "chilibean", "iceburg"].filter((x) => x && can(x)))].slice(0, v.slots); return { name: g + "/flowers" + (w ? "+wall" : ""), deck: d, build: [], auto: { ...FLOWERS }, wall: wall0, rescue: "none", wallFirst: 0 }; }));
     out.unshift(...list); }
+  if(profile.allowS&&out.length){
+    const learnedS=["cherry_bomb","escaperoot","shrinkingviolet","gumnut","coldsnapdragon","akee","wintermelon"].filter(id=>can(id));
+    const extra=[];
+    for(const id of learnedS){
+      const b=out.find(book=>book.deck.length>0&&!book.deck.includes(id));
+      if(!b)continue;
+      // Prefer an unused slot; otherwise swap only one non-essential fallback answer.
+      const replace=b.deck.findLastIndex(k=>!v.preset.includes(k)&&!GUNS[k]&&!["sunflower","sunshroom","primalsunflower","twinsunflower","lilypad",b.wall].includes(k));
+      if(b.deck.length<v.slots)extra.push({...b,name:b.name+"+"+id,deck:[...b.deck,id]});
+      else if(replace>=0){const deck=b.deck.slice(), old=deck[replace];deck[replace]=id;extra.push({...b,name:b.name+"+"+id,deck,build:(b.build||[]).filter(q=>q.id!==old)});}
+    }
+    out.splice(Math.min(3,out.length),0,...extra);
+  }
   if (!out.length) out.push({ name: "given", deck: [], build: [], wall: s.seedPackets.map((p) => p.id).find((x) => /wallnut|tallnut|endurian|chardguard|pumpkin/.test(x)), rescue: null, wallFirst: 0 }); // nothing to choose: play what the level hands out
   if (gifts.length) for (const b of out) b.deck = [...new Set([...gifts, ...b.deck])];
-  return { level: { ...v, waves: undefined, bans: undefined, types: undefined }, books: out.slice(0, 15) };
+  return { level: { ...v, waves: undefined, bans: undefined, types: undefined }, books: finish(out.slice(0, 15)) };
 }

@@ -28,9 +28,35 @@ Historical plans can seed search with --candidate, not bypass evaluation.
 
 **Solver** may read authored future waves (appropriate for designing/proving a
 level). **Player** and **Neural** don't use unseen wave rows, types, timing or
-counts. Both use actual seed availability, tier-1, no unearned S rewards,
-shared no-mower rules, fixed simulation ticks and engine terminal state. A
-hidden helper isn't a legitimate target for player decisions.
+counts. All modes use actual chronological seed availability, the selected explicit
+rules profile, shared no-mower rules, fixed simulation ticks and engine terminal
+state. A hidden helper isn't a legitimate target for player decisions.
+
+### Rule profiles
+
+The rule prohibiting future/unearned plants is mandatory and has no bypass
+switch, including in solver mode. An explicit authored mandatory card or
+fixed-by-level tier is retained, not an optional deck unlock. A profile with S
+plants permits only S rewards available strictly before the current level.
+
+| Selected tier | No S plants | Previously earned S plants allowed |
+|---|---|---|
+| T1 (default) | t1-no-s | t1-with-s |
+| T2 | t2-no-s | t2-with-s |
+| T3 | t3-no-s | t3-with-s |
+| Mixed actual tiers | any-tier-no-s | any-tier-with-s |
+
+Tier choices come from the installed mod's actual plant tier definitions and
+packet prices. A plant missing the requested tier is excluded, not silently
+substituted. Tier 2 or 3 is not assumed stronger. For an unknown custom
+campaign rank, only the conservative starting progression plus authored
+mandatory grants is available. No finished-account privilege.
+
+Select the same profile in CLI and the editor. Use --profile any-tier-no-s,
+for example, to train with actual mixed tiers but exclude S plants. Separate
+checkpoints, attempt keys, certificates, and evaluations identify profile;
+a checkpoint trained under one profile cannot silently run another. Historical
+records without a profile are interpreted as the old default only.
 
 The native MT and libc random streams, application start time and page RNG
 are reset for seeded runs. Engine/level identity, resolved source variant,
@@ -44,19 +70,30 @@ Optional dependency: PyTorch (CPU is enough for the first model). From
 sandbox/bot:
 
     python -m pip install -r neural/requirements.txt
-    python -m neural.train init --out runs/start.pt --seed 123
+    python -m neural.train init --architecture v2 --profile t1-no-s --out runs/start.pt --seed 123
 
 With the sandbox server running, collect demonstrations from the existing
 player-mode bot. Choose **level holdouts before collecting**:
 
-    python neural_runs.py train 1-1 1-2 2-1 --behavior teacher --work runs --holdout 7-4 --seed 1 --episodes 3
-    python -m neural.train bc --checkpoint runs/start.pt --episodes runs/teacher.jsonl --out runs/bc.pt --epochs 3
+    python neural_runs.py train 1-1 1-2 2-1 --behavior teacher --profile t1-no-s --work runs --holdout-world DARK --holdout-world BEACH --holdout-goals maxSunUsed --seed 1 --episodes 3 --jobs auto
+    python -m neural.train bc --checkpoint runs/start.pt --profile t1-no-s --episodes runs/teacher.jsonl --out runs/bc.pt --balance active --type-loss-weight 2 --epochs 3
 
-Teacher data contains actual successful engine actions with their pre-action
-observation and matching legal choice: deck choices, planting, shovelling and
-applicable Plant Food. It is sparse imitation data, not every click or waiting
-interval, and **not** PPO data. Both successful and failed complete games can
-provide demonstrations. The MP4 list is not used as training data.
+Teacher demonstrations capture actual selected deck cards, successful planting,
+shovelling, Plant Food and resource collection, and actual 0.5-second no-command
+intervals. Wait labels use pre-interval observations and are suppressed if the
+teacher performed an action (including an unsupported action) in that window.
+Engine automation is not labelled as a teacher command. Complete losses may
+provide useful choices but are lower weighted, not "winning experts". These
+are **not** PPO rollouts. MP4 is not training input.
+
+V2 corrects class imbalance (WAIT can dominate a dense episode even when all
+plants are missed), uses action-type marginal and conditional targets, and
+reports per-type precision/recall on an explicitly unseen development set.
+Use --balance active and optional --type-loss-weight 2 on development data,
+not on final held-out worlds. Trainer indexes JSONL and loads one episode
+at a time, instead of expanding hundreds of megabytes into RAM. Checkpoints
+are saved atomically after each epoch; validation levels cannot have appeared
+in training or checkpoint provenance.
 
 Start a local frozen inference server:
 
@@ -64,12 +101,12 @@ Start a local frozen inference server:
 
 In another terminal collect stochastic rollouts from that exact model:
 
-    python neural_runs.py train 1-1 1-2 2-1 --behavior policy --work runs --seed 2 --episodes 4
+    python neural_runs.py train 1-1 1-2 2-1 --behavior policy --profile t1-no-s --work runs --seed 2 --episodes 4 --jobs auto
 
 The command prints the policy identity. Its complete valid trajectories go in
-policy-<policy_id>.jsonl. Stop the frozen server after collection and update:
+policy-<policy_id>-<runtime_id>.jsonl. Stop the frozen server after collection and update:
 
-    python -m neural.train ppo --checkpoint runs/bc.pt --episodes runs/policy-<policy_id>.jsonl --out runs/ppo.pt --epochs 2
+    python -m neural.train ppo --checkpoint runs/bc.pt --profile t1-no-s --episodes runs/policy-<policy_id>-<runtime_id>.jsonl --out runs/ppo.pt --epochs 2
 
 Replace the placeholder with the printed filename. Serve the new checkpoint,
 collect new on-policy rollouts, then update again. Older rollouts cannot be
@@ -80,8 +117,9 @@ training-source provenance.
 
 For independent evaluation with the new frozen server:
 
-    python neural_runs.py eval 7-4 --behavior policy --work runs --seed 10 --episodes 10
-    python neural_runs.py eval 7-4 --behavior teacher --work runs --seed 10 --episodes 10
+    python neural_runs.py eval 7-4 --behavior policy --profile t1-no-s --work runs --seed 10 --episodes 10 --jobs auto
+    python neural_runs.py eval 7-4 --behavior teacher --profile t1-no-s --work runs --seed 10 --episodes 10 --jobs auto
+    python neural_benchmark.py runs/neural-attempts-v1.jsonl --policy-id <id> --runtime-id <id>
 
 Compare both modes under the same evaluation seed suite and game rules.
 Evaluation episodes never enter training JSONL. Keep complete levels out of
@@ -92,28 +130,35 @@ per workspace; checkpoints record source fingerprints and goal families,
 so changing workspaces does not make a previously learned level a holdout.
 Checkpoints with unknown training provenance cannot support a verified claim.
 
-neural-attempts-v1.jsonl includes all outcomes. Full traces, including failed
-executions and evaluation, are stored separately in neural-all-traces-v1.jsonl
-for debugging, *never* passed to PPO. Keep trajectories, checkpoints and videos
-out of Git. Each experiment workspace is a single writer.
+neural-attempts-v1.jsonl includes all outcomes. Terminal training traces are
+written once, not duplicated into an all-traces log. An explicit
+--keep-invalid-traces option saves technical traces for debugging, never for PPO.
+Keep trajectories, checkpoints and videos out of Git. Each workspace is a
+single writer; the collector manages its own isolated worker concurrency.
 
 ## Architecture
 
-Default network: **154,938 trainable parameters**, ~605 KiB FP32 weights
-(before optimizer, activations and trajectory storage).
+Default V2 network: **211,103 trainable parameters** (~825 KiB FP32 weights
+before optimizer, activations and trajectories). V1 (154,938 parameters) remains
+loadable for baseline comparisons.
 
-- CNN encodes board cells; attention pools variable-size live entities and
-  structural objective records; globals encode economy, wave progress, time
-  and stage state. A GRU remembers earlier observations.
-- Separate policy heads rank deck-selection and tactical candidates.
-  Shared action encoding and legal mask support variable candidate counts.
-  Critic predicts value for PPO. No authored future wave array is an input.
+- CNN preserves local cell/row/column context; semantic engine descriptors and
+  categorical IDs distinguish plants, zombies, actions and goals. Variable-size
+  entity/goal attention pools and GRU encode current context/history. A chooser
+  may see genuinely displayed zombie preview types; no hidden spawn rows,
+  times or counts are features.
+- Learned action-type distribution and within-type candidate distribution.
+  Greedy play chooses the most probable legal type, then its legal candidate;
+  adding a hundred plant destinations cannot bias the type mass nor force
+  WAIT just because WAIT is one candidate. PPO records exact joint logp.
+  Critic predicts value and legal masks are engine-derived.
 - Engine decides legality, action effect and terminal outcome. The learner
   chooses among legal actions. A technical failure, unsupported objective or
   timeout cannot become a win.
-- Rewards use actual objective progress and genuine win/lose state, not generic
-  kill bonuses or idle time. Fixed 1/30-second ticks advance between neural
-  decisions.
+- Rewards use actual bounded wave/objective progress, goal compliance and
+  genuine win/lose state, not generic kill bonuses or idle time. Every active
+  input advances one native tick; explicit WAIT advances 0.5 seconds; chooser
+  setup does not advance the game clock.
 
 In the editor, choose **Bot: neural (local)** beside **Để bot chơi** while the
 checkpoint server is running on port 8898. This is explicit opt-in; no random
@@ -122,16 +167,15 @@ is not automatically a strong or validated model. Player and solver remain
 available as baselines. Enter a recorded seed in the toolbar to replay that
 experiment; a matching validated plan is reused. Rendering uses the same fixed
 simulation ticks and paces them at the selected speed. Exact cross-runtime
-replay is not promised. A custom level with an unspecified campaign rank keeps
-the legacy account profile; grants and restrictions in its seed bank still
-apply. Explicit custom account profiles are future work.
+replay is not promised. A custom level with an unspecified campaign rank keeps conservative base
+availability; authored mandatory grants and restrictions remain active.
 
 ## Scope and reproducibility
 
 The initial bridge supports chooser/conveyor/last stand, planting, shovel,
 Plant Food, resource collection, railcarts, supported manual artillery, vase
-smash and Beghouled actions. Escape Root swaps and arbitrary new custom
-interaction types still need exact engine-backed candidates. Unknown custom
+smash, Escape Root swap and Beghouled actions. Arbitrary new custom interaction
+types still need exact engine-backed candidates. Unknown custom
 objectives are reported rather than invented. A learned policy cannot learn a
 mechanic missing from the simulator or legal action interface.
 
@@ -150,3 +194,28 @@ and the checkpoint (8897/8898), then run from the repository root:
 Set BOT_BROWSER to your Chromium executable if necessary. This opens EGYPT1
 from the OBB picker, selects neural mode, uses the actual inference service,
 checks that the game enters battle, then stops the bot.
+
+## Use CPU/RAM effectively or train weights on a free GPU notebook
+
+The game simulation is predominantly JavaScript work on a browser main thread;
+4 browser tabs do not share one heap or one board. CPU percentage is averaged
+over logical cores and a per-page memory limit can bind first. Use --jobs auto
+for conservative CPU/RAM admission, or an explicit 1–8 requested upper limit.
+The collector uses available memory, not just free pages, preserves configurable
+reserve, samples runner-tree peak RSS and CPU seconds (install psutil for process
+telemetry), raises its memory estimate if measured use is larger, and refuses
+new launches after the RAM wait deadline. Use --ram-reserve-gib 2 and the
+default --ram-browser-gib 2 initially; lower the estimate only after observing
+real late-wave peaks. Browser-tree RSS can count shared pages repeatedly, hence
+is a deliberately conservative estimate. Small short runs aren't a guarantee
+of peak memory on long late-wave battles.
+
+PyTorch supports --device cpu|cuda|auto. CUDA is a real accelerator for model
+updates, not a substitute for executing the simulator. See neural/GPU.md and
+the portable offline neural/offline_gpu_training.ipynb. Free Kaggle/Colab GPU
+availability and quotas vary. Only transfer your own completed, profile-matched
+training JSONL to your private notebook; no game files, eval or technical
+traces. The local inference server stays CPU-friendly and PPO verifies the
+frozen CPU policy before optional CUDA updates. Save checkpoints and resume
+from the last epoch if a notebook expires; don't claim GPU benchmark without
+hardware measurements.

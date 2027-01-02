@@ -7,6 +7,9 @@ first step). Final step is terminal. An interrupted rollout must be fully
 recorded but not presented as a terminal gameplay episode.
 """
 import argparse
+import copy
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 import json
 import math
 import random
@@ -15,7 +18,8 @@ from pathlib import Path
 import torch
 from torch.nn.utils import clip_grad_norm_
 
-from .policy import ActorCritic, HIDDEN, load, policy_id, save
+from .policy import ActorCritic, HIDDEN, load, policy_id, save, PROFILES, DEFAULT_PROFILE
+from .spatial import SpatialActorCritic, action_types
 
 CHUNK = 32
 
@@ -28,6 +32,50 @@ def read_episodes(paths):
                     yield json.loads(line)
                 except ValueError as exc:
                     raise ValueError(f"{path}:{n}: invalid episode JSON") from exc
+
+
+@dataclass(frozen=True)
+class EpisodeRef:
+    path: Path
+    offset: int
+    size: int
+
+    def read(self):
+        with self.path.open("rb") as fp:
+            fp.seek(self.offset)
+            return json.loads(fp.read(self.size))
+
+
+def index_episodes(paths):
+    """Keep one byte-offset per complete JSONL record; no expanded observations
+    retained across episodes. Do not index a partially appended final line.
+    """
+    for raw in paths:
+        path=Path(raw)
+        with path.open("rb") as fp:
+            while True:
+                offset=fp.tell()
+                line=fp.readline()
+                if not line:
+                    break
+                if not line.endswith(b"\n"):
+                    # JSONL files may omit trailing LF when immutable; require
+                    # valid complete JSON before admitting any final fragment.
+                    try:
+                        json.loads(line)
+                    except ValueError as exc:
+                        raise ValueError(f"incomplete JSONL record {path}:{offset}") from exc
+                if line.strip():
+                    yield EpisodeRef(path,offset,len(line))
+
+
+def materialize(ep):
+    return ep.read() if isinstance(ep,EpisodeRef) else ep
+
+
+def summarize(ref):
+    ep=materialize(ref)
+    return {k:ep[k] for k in ("key","path","resolvedPath","sourceFingerprint","fingerprint","engine","goals","profile") if k in ep}
 
 
 def valid(ep, mode, pid):
@@ -76,63 +124,211 @@ def gae(steps, gamma, lam):
 
 
 def verify_behavior(model, steps):
-    """Recompute old-policy scores + memory before any update, disallow bogus off-policy logp."""
+    """Recompute frozen behavior in chronological batches before any update."""
     hidden = None
     with torch.no_grad():
-        for s in steps:
-            if hidden is not None and not torch.allclose(hidden, torch.tensor(s["hidden"]), rtol=1e-4, atol=1e-5):
-                raise ValueError("rollout recurrent state differs from starting policy")
-            logits, value, hidden = model(s["obs"], hidden)
-            actual = logits.log_softmax(0)[s["action"]].item()
-            if not math.isclose(actual, s["logp"], abs_tol=1e-4, rel_tol=1e-4) or not math.isclose(value.item(), s["value"], abs_tol=1e-4, rel_tol=1e-4):
-                raise ValueError("rollout old-policy value/logp does not match checkpoint")
+        for start in range(0,len(steps),CHUNK):
+            batch=steps[start:start+CHUNK]
+            logits,values,hs=run_chunk(model,batch,hidden)
+            for j,(s,logit,value) in enumerate(zip(batch,logits,values)):
+                previous=hs[j-1] if j else hidden
+                if previous is not None and not torch.allclose(previous,torch.tensor(s["hidden"]),rtol=1e-4,atol=1e-5):
+                    raise ValueError("rollout recurrent state differs from starting policy")
+                actual=logit.log_softmax(0)[s["action"]].item()
+                if not math.isclose(actual,s["logp"],abs_tol=1e-4,rel_tol=1e-4) or not math.isclose(value.item(),s["value"],abs_tol=1e-4,rel_tol=1e-4):
+                    raise ValueError("rollout old-policy value/logp does not match checkpoint")
+            hidden=hs[-1]
 
 
-def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0):
+def action_type(s):
+    specs=s["obs"].get("actionSpecs")
+    return specs[s["action"]].get("type","unknown") if specs else "unknown"
+
+
+def decision_bucket(step, balance):
+    typ=action_type(step)
+    if balance=="active" and typ=="wait":
+        obs=step["obs"]
+        specs=obs.get("actionSpecs")
+        if specs and not any(legal and spec.get("type")!="wait" for spec,legal in zip(specs,obs["mask"])):
+            return "forced_wait"
+    return typ
+
+
+def class_weights(counts, mode, balance, power, overrides):
+    n=sum(counts.values())
+    if mode!="bc" or balance=="none":
+        base={k:1. for k in counts}
+    elif balance=="active":
+        active={k:v for k,v in counts.items() if k not in {"wait","forced_wait"}}
+        total=sum(active.values())
+        base={k:max(.2,min(5.,(total/max(1,len(active)*v))**power)) for k,v in active.items()}
+        # Avoid over-amplifying very rare shovel demonstrations by balancing
+        # against the main learned active class, not by forbidding shoveling.
+        if "shovel" in base and "plant" in base:
+            base["shovel"]=min(base["shovel"],base["plant"]*1.5)
+        if "wait" in counts:
+            base["wait"]=(sum(active[k]*base[k] for k in active)/counts["wait"]) if active else 1.
+        if "forced_wait" in counts:
+            base["forced_wait"]=0.
+    else:
+        base={k:max(.2,min(5.,(n/max(1,len(counts)*count))**power)) for k,count in counts.items()}
+    base={k:(0. if v==0 else max(.001,min(10.,v*overrides.get(k,1.)))) for k,v in base.items()}
+    normalizer=sum(counts[k]*base[k] for k in base)/n
+    if not normalizer:
+        raise ValueError("dataset has no discretionary decisions")
+    return {k:v/normalizer for k,v in base.items()}
+
+
+def run_chunk(model, steps, hidden=None):
+    if hasattr(model,"forward_chunk"):
+        return model.forward_chunk([model.prepare(s["obs"]) for s in steps],hidden)
+    logits, values, hs = [], [], []
+    for s in steps:
+        l,v,hidden=model(s["obs"],hidden)
+        logits.append(l)
+        values.append(v)
+        hs.append(hidden)
+    return logits,torch.stack(values),torch.stack(hs)
+
+
+@torch.no_grad()
+def validate_teacher(model, episodes):
+    """Accuracy/NLL, per decision type. This is imitation quality, not gameplay."""
+    per=defaultdict(lambda:[0,0,0.,0]); predicted_counts=Counter()
+    for ref in episodes:
+        ep=materialize(ref)
+        if ep.get("behavior")!="teacher" or not (ep.get("heldout") or ep.get("phase") not in (None,"train")):
+            raise ValueError("validation must be held-out teacher data")
+        # Reuse all terminal and mask integrity checks, but do not mark the
+        # actual input as train data or call the optimizer.
+        steps=valid({**ep,"phase":"train","heldout":False},"bc",None)
+        hidden=None
+        for start in range(0,len(steps),CHUNK):
+            batch=steps[start:start+CHUNK]
+            logits,_,hs=run_chunk(model,batch,hidden)
+            hidden=hs[-1]
+            for s,l in zip(batch,logits):
+                i=s["action"]; lp=l.log_softmax(0); got=model.greedy_index(s["obs"],l)
+                typ=action_type(s); item=per[typ]
+                item[0]+=1; item[1]+=int(got==i); item[2]-=lp[i].item()
+                specs=s["obs"].get("actionSpecs")
+                predicted=specs[got].get("type","unknown") if specs else "unknown"
+                item[3]+=int(predicted==typ)
+                predicted_counts[predicted]+=1
+    if not per:
+        raise ValueError("empty validation")
+    n=sum(x[0] for x in per.values())
+    return {"steps":n,"accuracy":sum(x[1] for x in per.values())/n,
+            "balanced_accuracy":sum(x[1]/x[0] for x in per.values())/len(per),
+            "nll":sum(x[2] for x in per.values())/n,
+            "types":{key:{"n":x[0],"accuracy":x[1]/x[0],"type_accuracy":x[3]/x[0],"type_recall":x[3]/x[0],"type_precision":x[3]/max(1,predicted_counts[key]),"predicted":predicted_counts[key],"nll":x[2]/x[0]} for key,x in per.items()}}
+
+
+def bc_objective(model, step, logp, type_loss_weight):
+    # For V2, joint logp decomposes exactly into marginal type and conditional
+    # target terms. Upweighting the former need not change the policy itself.
+    chosen=step["action"]
+    action_logp=logp[chosen]
+    if type_loss_weight==1:
+        return -action_logp
+    types=action_types(step["obs"],len(logp),logp.device)
+    marginal=torch.logsumexp(logp.masked_fill(types!=types[chosen],-torch.inf),dim=0)
+    return -(action_logp+(type_loss_weight-1)*marginal)
+
+
+def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1.):
     if mode not in {"ppo", "bc"} or epochs < 1:
         raise ValueError("invalid training mode/epochs")
+    if not math.isfinite(type_loss_weight) or not 0<type_loss_weight<=10:
+        raise ValueError("type loss weight must be finite in (0,10]")
+    if type_loss_weight!=1 and (mode!="bc" or model.version!=2):
+        raise ValueError("nondefault type loss weight is V2 BC only")
+    balance=balance or ("sqrt" if balanced else "none")
+    if balance not in {"sqrt","active","none"}:
+        raise ValueError("unsupported balance mode")
+    if mode!="bc":
+        balance="none"
     data = []
     pid = policy_id(model)
-    for ep in episodes:
+    # The collector is a CPU inference service. Verify its frozen policy in
+    # CPU precision before any updates; don't loosen checks when training CUDA.
+    verification_model = copy.deepcopy(model).cpu().eval() if mode=="ppo" and next(model.parameters()).is_cuda else model
+    for ref in episodes:
+        ep=materialize(ref)
+        ep_profile=ep.get("profile",DEFAULT_PROFILE)
+        if profile is None:
+            profile=ep_profile
+        if ep_profile not in PROFILES or ep_profile!=profile:
+            raise ValueError("training episodes must share one immutable rules profile")
         steps = valid(ep, mode, pid)
         if mode == "ppo":
-            verify_behavior(model, steps)
+            verify_behavior(verification_model, steps)
             adv, targets = gae(steps, gamma, lam)
         else:
             adv, targets = [0.] * len(steps), [0.] * len(steps)
-        data.append((steps, adv, targets))
+        data.append((ref, adv, targets, 1. if mode=="ppo" or ep.get("end")=="win" else .5,
+                     len(steps),Counter(decision_bucket(s,balance) for s in steps)))
+        del ep,steps
     if not data:
         raise ValueError("empty dataset")
-    all_adv = torch.tensor([a for _, adv, _ in data for a in adv])
+    if validation and any(materialize(ref).get("profile",DEFAULT_PROFILE)!=profile for ref in validation):
+        raise ValueError("validation must match training profile")
+    all_adv = torch.tensor([a for _, adv, _, _, _, _ in data for a in adv])
     mean, std = all_adv.mean().item(), all_adv.std(unbiased=False).clamp_min(1e-6).item()
+    if not 0<=balance_power<=1:
+        raise ValueError("balance_power must be between 0 and 1")
+    if type_weights and mode!="bc":
+        raise ValueError("explicit type weights are BC-only")
+    type_weights=type_weights or {}
+    if any(not isinstance(k,str) or not math.isfinite(v) or not 0<v<=10 for k,v in type_weights.items()):
+        raise ValueError("action type multipliers must be finite in (0,10]")
+    counts=Counter()
+    for _,_,_,_,_,typ in data:
+        counts.update(typ)
+    # Sqrt inverse-frequency keeps rare action feedback without handing every
+    # singleton an unbounded weight. Report raw counts and weight scheme.
+    n=sum(counts.values())
+    weights=class_weights(counts,mode,balance,balance_power,type_weights)
+    quality_normalizer=sum(quality*sum(weights[k]*v for k,v in typ.items()) for _,_,_,quality,_,typ in data)/n
+    quality_normalizer=max(quality_normalizer,1e-6)
     rng = random.Random(seed)
     updates, total_loss, losses, clip_count = 0, 0., 0, 0
-    for _ in range(epochs):
+    approximate_kl=0.; progress=[]
+    for epoch in range(epochs):
         rng.shuffle(data)
-        for steps, adv, targets in data:
-            # Truncated BPTT; hidden state flows across chunk boundaries but the
-            # computation graph does not. Full chronology and stage transitions
-            # remain intact; never shuffle individual recurrent steps.
+        epoch_kl=0.; epoch_samples=0
+        for source, adv, targets, quality, count, _ in data:
+            steps=materialize(source)["steps"]
             hidden = None
             for start in range(0, len(steps), CHUNK):
+                batch=steps[start:start+CHUNK]
+                # Preserve recorded state at chunk boundaries for PPO. BC
+                # carries its freshly computed recurrent state across chunks.
+                if mode=="ppo":
+                    hidden=torch.tensor(batch[0]["hidden"]) if batch[0].get("hidden") is not None else None
+                ll,vv,hs=run_chunk(model,batch,hidden)
                 loss = []
-                for j in range(start, min(start + CHUNK, len(steps))):
-                    s = steps[j]
-                    logits, value, hidden = model(s["obs"], hidden)
+                for offset,(s,logits,value) in enumerate(zip(batch,ll,vv)):
+                    j=start+offset
                     logp = logits.log_softmax(0)
                     action_logp = logp[s["action"]]
                     if mode == "bc":
-                        loss.append(-action_logp)
+                        loss.append(bc_objective(model,s,logp,type_loss_weight)*weights[decision_bucket(s,balance)]*quality/quality_normalizer)
                     else:
-                        ratio = (action_logp - s["logp"]).clamp(-20, 20).exp()
+                        delta=(action_logp - s["logp"]).clamp(-20,20)
+                        ratio = delta.exp()
                         advantage = (adv[j] - mean) / std
                         actor = -torch.minimum(ratio * advantage, ratio.clamp(1 - clip, 1 + clip) * advantage)
                         target = value.new_tensor(targets[j])
-                        critic = (value - target).square()
+                        clipped_value=s["value"]+(value-s["value"]).clamp(-clip,clip)
+                        critic = torch.maximum((value-target).square(),(clipped_value-target).square())
                         legal_lp = logp[torch.isfinite(logp)]
                         entropy = -(legal_lp.exp() * legal_lp).sum()
                         loss.append(actor + .5 * critic - .01 * entropy)
                         clip_count += int(abs(ratio.item() - 1) > clip)
+                        kl=(ratio-1-delta).detach().item()
+                        approximate_kl+=kl; epoch_kl+=kl; epoch_samples+=1
                     losses += 1
                 if loss:
                     combined = torch.stack(loss).mean()
@@ -142,11 +338,43 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                     combined.backward()
                     clip_grad_norm_(model.parameters(), .5)
                     opt.step()
-                    hidden = hidden.detach()
+                    hidden = hs[-1].detach()
                     total_loss += combined.item()
                     updates += 1
-    return {"updates": updates, "episodes": len(data), "steps": sum(len(a[0]) for a in data),
-            "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses), "before": pid, "after": policy_id(model)}
+        row={"epoch":epoch+1, "approx_kl":epoch_kl/max(1,epoch_samples)}
+        if validation:
+            row["validation"]=validate_teacher(model,validation)
+        progress.append(row)
+        if on_epoch:
+            on_epoch({"updates":updates,"episodes":len(data),"steps":n,"loss":total_loss/updates,
+                      "after":policy_id(model),"before":pid,"epochs":list(progress),
+                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight})
+        # Do not keep stepping far away from the sampled policy.
+        if mode=="ppo" and row["approx_kl"]>.03:
+            break
+    return {"updates": updates, "episodes": len(data), "steps": n,
+            "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses),
+            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,
+            "epochs":progress,"before": pid, "after": policy_id(model),"streamed":all(isinstance(row[0],EpisodeRef) for row in data)}
+
+
+def resolve_device(name):
+    if name == "auto":
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if name == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA requested but unavailable; install a CUDA-capable PyTorch and select a GPU runtime")
+    return torch.device(name)
+
+
+def optimizer_to(opt, device):
+    # AdamW step counters are intentionally CPU in the ordinary noncapturable
+    # variant; only moment/parameter-shaped state needs the parameter device.
+    for group in opt.param_groups:
+        for param in group["params"]:
+            for key,value in opt.state.get(param,{}).items():
+                if isinstance(value,torch.Tensor) and (key!="step" or group.get("capturable") or group.get("fused")):
+                    opt.state[param][key]=value.to(device)
+    return opt
 
 
 def main():
@@ -157,33 +385,87 @@ def main():
     p.add_argument("--episodes", type=Path, nargs="+")
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--seed", type=int, default=123)
+    p.add_argument("--architecture",choices=("v1","v2"),default="v2")
+    p.add_argument("--threads",type=int,default=1)
+    p.add_argument("--device",choices=("cpu","cuda","auto"),default="cpu")
+    p.add_argument("--validation",type=Path,nargs="+")
+    p.add_argument("--unbalanced",action="store_true")
+    p.add_argument("--balance",choices=("sqrt","active","none"),default="sqrt",help="BC class balance; active equalizes discretionary wait and active labels")
+    p.add_argument("--balance-power",type=float,default=.5,help="BC inverse frequency exponent (0..1)")
+    p.add_argument("--type-loss-weight",type=float,default=1.,help="V2 BC marginal action type NLL multiplier; conditional target NLL stays 1")
+    p.add_argument("--type-weights",default="",help="BC action type multipliers, e.g. wait=.35,plant=2,shovel=.3")
+    p.add_argument("--profile",choices=PROFILES)
     a = p.parse_args()
-    torch.set_num_threads(1)
+    try:
+        weights={k:float(v) for k,v in (item.split("=",1) for item in a.type_weights.split(",") if item)}
+    except ValueError:
+        p.error("--type-weights expects comma-separated action=value")
+    torch.set_num_threads(a.threads)
+    try:
+        device=resolve_device(a.device)
+    except ValueError as exc:
+        p.error(str(exc))
     torch.manual_seed(a.seed)
+    if device.type=="cuda":
+        torch.cuda.manual_seed_all(a.seed)
     if a.checkpoint:
         model, opt, info = load(a.checkpoint, optimizer=True)
     else:
-        model = ActorCritic()
+        model = SpatialActorCritic() if a.architecture == 'v2' else ActorCritic()
         opt, info = torch.optim.AdamW(model.parameters(), lr=3e-4), {}
+    model.to(device)
+    optimizer_to(opt,device)
+    if device.type=="cuda" and info.get("cuda_rng"):
+        saved=info["cuda_rng"]
+        for i,state in enumerate(saved[:torch.cuda.device_count()]):
+            torch.cuda.set_rng_state(state,device=i)
     if a.mode == "ppo" and not a.checkpoint:
         p.error("PPO requires behavior checkpoint")
     history = list(info.get("metadata", {}).get("training_sources", []))
+    checkpoint_profile=info.get("metadata",{}).get("profile",DEFAULT_PROFILE) if a.checkpoint else None
+    if checkpoint_profile and a.profile and checkpoint_profile!=a.profile:
+        p.error("checkpoint rules profile incompatible with request")
+    profile=a.profile or checkpoint_profile
     if a.mode == "init":
-        report = {"updates": 0, "after": policy_id(model)}
+        profile=profile or DEFAULT_PROFILE
+        report = {"updates": 0, "after": policy_id(model), "device": str(device)}
     else:
         if not a.episodes:
             p.error("training requires --episodes")
-        episodes = list(read_episodes(a.episodes))
-        keys = [json.dumps(ep["key"],sort_keys=True) for ep in episodes if "key" in ep]
+        episodes = list(index_episodes(a.episodes))
+        summaries=[summarize(ep) for ep in episodes]
+        profiles={ep.get("profile",DEFAULT_PROFILE) for ep in summaries}
+        if len(profiles)!=1 or not profiles.issubset(PROFILES):
+            p.error("dataset must contain exactly one supported rules profile")
+        profile=profile or next(iter(profiles))
+        if profiles!={profile}:
+            p.error("dataset rules profile incompatible with checkpoint/request")
+        keys = [json.dumps(ep["key"],sort_keys=True) for ep in summaries if "key" in ep]
         if len(keys) != len(set(keys)):
             p.error("duplicate attempt keys in training dataset")
-        report = train(model, opt, episodes, a.mode, epochs=a.epochs, seed=a.seed)
-        for ep in episodes:
-            row = {k: ep[k] for k in ("path","resolvedPath","sourceFingerprint","fingerprint","engine","goals") if k in ep}
+        validation=list(index_episodes(a.validation)) if a.validation else None
+        if validation:
+            def identity(ep):
+                return (ep.get("resolvedPath",ep.get("path")),ep.get("sourceFingerprint",ep.get("fingerprint")))
+            trained_names={identity(ep)[0] for ep in summaries}
+            trained_names.update(row.get("resolvedPath",row.get("path")) for row in history)
+            trained_hashes={identity(ep)[1] for ep in summaries}|{row.get("sourceFingerprint",row.get("fingerprint")) for row in history}
+            if any(identity(ep)[0] in trained_names or identity(ep)[1] in trained_hashes for ep in map(summarize,validation)):
+                p.error("validation levels must be unseen, not merely different seeds")
+        for ep in summaries:
+            row = {k: ep[k] for k in ("path","resolvedPath","sourceFingerprint","fingerprint","engine","goals","profile") if k in ep}
             if row and row not in history:
                 history.append(row)
+        def epoch_checkpoint(stats):
+            stats["device"]=str(device)
+            save(a.out,model,opt,info.get("updates",0)+stats["updates"],
+                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile})
+            print(json.dumps({"epoch_checkpoint":stats}),flush=True)
+        report=train(model,opt,episodes,a.mode,epochs=a.epochs,seed=a.seed,
+                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight)
+        report["device"]=str(device)
     save(a.out, model, opt, info.get("updates", 0) + report["updates"],
-         {"training": a.mode, "report": report, "training_sources": history})
+         {"training": a.mode, "report": report, "training_sources": history,"profile":profile})
     print(json.dumps(report))
 
 

@@ -11,21 +11,24 @@ const fingerprint=await rules.fingerprintState(state);
 const response=await fetch("/api/bot/version",{cache:"no-store"});
 if(!response.ok || (await response.json()).engine!==ARGS.engine)throw Error("engine changed before rollout");
 if(ARGS.fingerprint && fingerprint!==ARGS.fingerprint)throw Error("level changed before rollout");
-const steps=[], began=performance.now(), identity=ARGS.policyId??null;
+const steps=[], began=performance.now(), identity=ARGS.policyId??null,runtimeId=ARGS.runtimeId??null;
 let end="error", error=null, elapsed=0, out=null, invalid=0;
 const realNow=performance.now.bind(performance);
 const expired=()=>realNow()-began>ARGS.secs*1000;
-const base=rules.ruleOptions("player");
+const base=rules.ruleOptions("player",ARGS.profile),profile=base.profile;
+const teacherObserve=(b,st)=>observe(b,st,{profile});
 await attempt.seededAttempt(s,ARGS.seed,async ()=>{
   try {
     if (ARGS.behavior==="teacher"){
       s.accountUpgrades=picker.accountFor(state.meta?.name); s.setMode("edit",state);s.setMode("battle",state);s.stopLoop?.();
-      const belt=s.seedMode==="conveyor", book=belt?{name:"teacher-belt",deck:[],build:[]}:picker.pickDecks(s,state,"player").books[0];
+      const belt=s.seedMode==="conveyor", books=belt?[]:picker.pickDecks(s,state,"player",profile).books;
+      const teacherIndex=ARGS.phase==="train"&&books.length ? ARGS.seed%Math.min(3,books.length) : 0;
+      const book=belt?{name:"teacher-belt",deck:[],build:[]}:books[teacherIndex];
       if(!book)throw Error("no legal teacher deck");
       const g=probe.info().lawn, geo={LX:g.LAWN_X,CW:g.CELL_W,LY:g.LAWN_Y,CH:g.CELL_H};
       let yielded=-1;
       out=await legacy.play(s,state,geo,book,{...base,max:ARGS.maxSeconds,until:expired,
-        teacherTrace:{observe,emit:row=>steps.push({...row,reward:0,done:false})},
+        teacherTrace:{observe:teacherObserve,waitSeconds:.5,emit:row=>steps.push({...row,reward:0,done:false})},
         frame:async t=>{if(t>=yielded+1){yielded=t;await new Promise(r=>setTimeout(r,0));}}});
       out=await attempt.attemptObjectives(s,state,out);
       end=attempt.attemptOutcome(out);
@@ -42,10 +45,10 @@ await attempt.seededAttempt(s,ARGS.seed,async ()=>{
       for(let i=0;i<ARGS.maxSteps;i++){
         if(expired()){end="timeout";break;}
         const a=await fetch(ARGS.endpoint+"/act",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({obs,hidden,policy_id:identity,deterministic:ARGS.deterministic,seed:Math.floor(rng()*0x7fffffff)})});
+          body:JSON.stringify({obs,hidden,profile,policy_id:identity,runtime_id:runtimeId,deterministic:ARGS.deterministic,seed:Math.floor(rng()*0x7fffffff)})});
         if(!a.ok)throw Error("inference HTTP "+a.status+": "+(await a.text()).slice(0,300));
         const choice=await a.json();
-        if(choice.policy_id!==identity || !Number.isInteger(choice.action)||!obs.mask[choice.action])throw Error("invalid action or policy changed");
+        if(choice.policy_id!==identity || (choice.runtime_id??"legacy-runtime-v1")!==(runtimeId??"legacy-runtime-v1") || !Number.isInteger(choice.action)||!obs.mask[choice.action])throw Error("invalid action or policy changed");
         const tr=await env.step(choice.action);
         steps.push({obs,action:choice.action,hidden,logp:choice.logp,value:choice.value,reward:tr.reward,done:tr.done});
         elapsed=tr.elapsed;
@@ -63,7 +66,7 @@ try { if(!summary.objectives)summary=await attempt.attemptObjectives(s,state,sum
 catch(e){end="error";error=error||String(e);summary.err=1;}
 const terminal=["win","lose"].includes(end), valid=terminal&&invalid===0&&!error&&steps.length>0&&steps.at(-1).done===true;
 if(terminal&&!valid){end="error";error=error||"missing valid terminal trace";}
-return {schema:1,behavior:ARGS.behavior,phase:ARGS.phase,path:ARGS.path,fingerprint,sourceFingerprint:source,engine:ARGS.engine,mode:"player",
-  rulesVersion:rules.BOT_RULES_VERSION,seed:ARGS.seed,policy_id:identity,valid,end,error,elapsed,steps,
+return {schema:1,behavior:ARGS.behavior,phase:ARGS.phase,path:ARGS.path,fingerprint,sourceFingerprint:source,engine:ARGS.engine,mode:"player",profile,
+  rulesVersion:rules.BOT_RULES_VERSION,seed:ARGS.seed,policy_id:identity,runtime_id:runtimeId,valid,end,error,elapsed,steps,
   result:{end:summary.end,wave:summary.wave,waves:summary.waves,sun:summary.sun,used:summary.used,
     made:summary.made,lost:summary.lost,err:summary.err,deck:summary.deck,objectives:summary.objectives}};

@@ -35,7 +35,8 @@ jobs:
         run: |
           python -m unittest discover -s sandbox/tests -p test_bot_pipeline.py
           python -m unittest discover -s sandbox/tests -p test_neural_runs.py
+          python -m unittest discover -s sandbox/tests -p test_neural_collection.py
       - name: Install CPU training dependency
         run: python -m pip install --index-url https://download.pytorch.org/whl/cpu -r sandbox/bot/neural/requirements.txt
       - name: Neural training and inference regression tests
-        run: python -m unittest discover -s sandbox/bot/neural -t sandbox/bot -p test_policy.py
+        run: python -m unittest discover -s sandbox/bot/neural -t sandbox/bot -p 'test_*.py'

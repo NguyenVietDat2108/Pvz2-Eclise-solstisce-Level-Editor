@@ -11,15 +11,22 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
     const option = document.createElement("option"); option.value = value; option.textContent = title; selector.append(option);
   }
   button.insertAdjacentElement("afterend", selector);
+  const profileSelector=document.createElement("select");
+  profileSelector.setAttribute("aria-label","Luật bot");
+  profileSelector.title="Không dùng cây tương lai ở mọi chế độ. S chỉ gồm phần thưởng đã mở trước màn hiện tại.";
+  for(const tier of ["t1","t2","t3","any-tier"])for(const [suffix,title] of [["no-s","không S"],["with-s","S đã mở"]]){
+    const option=document.createElement("option");option.value=tier+"-"+suffix;option.textContent=(tier==="any-tier"?"Mọi tier":tier.toUpperCase())+" · "+title;profileSelector.append(option);
+  }
+  selector.insertAdjacentElement("afterend",profileSelector);
   const seedInput=document.createElement("input");
   seedInput.type="number";seedInput.min="0";seedInput.max="2999999999";seedInput.step="1";
   seedInput.placeholder="Seed (tự chọn)";seedInput.title="Nhập seed để phát lại một lượt đã ghi";
   seedInput.setAttribute("aria-label","Seed bot");seedInput.style.width="9em";
-  selector.insertAdjacentElement("afterend",seedInput);
+  profileSelector.insertAdjacentElement("afterend",seedInput);
 
   const label = (on) => {
     button.querySelector(".bot-label").textContent = on ? "Dừng bot" : "Để bot chơi";
-    button.classList.toggle("active", on); selector.disabled = on; seedInput.disabled=on;
+    button.classList.toggle("active", on); selector.disabled = on; profileSelector.disabled=on; seedInput.disabled=on;
   };
 
   async function load() {
@@ -36,17 +43,17 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
   }
 
   // the plan that won this level before, else the picker's own decks in turn (as sweep_page.js does)
-  async function choosePlan(sim, state, { picker, genome, rules, registry, engine }, mode, key, explicitSeed=false) {
+  async function choosePlan(sim, state, { picker, genome, rules, registry, engine }, mode, key, explicitSeed=false, profile="t1-no-s") {
     const k = tries.get(key) || 0;
     tries.set(key, k + 1);
-    const validated = engine ? await rules.findValidatedPlan(state, {mode,registry,engine}) : null;
-    if (validated && (k===0||explicitSeed) && genome.certifiablePlan(validated,mode)) return genome.toBook(validated);
+    const validated = engine ? await rules.findValidatedPlan(state, {mode,registry,engine,profile}) : null;
+    if (validated && (k===0||explicitSeed) && genome.certifiablePlan(validated,mode,profile)) return genome.toBook(validated);
     if (sim.seedMode === "conveyor") {
       const belt = { hold: 1, wallCol: 6, slack: 8, plain: 0, jal: 1100, keep: 1, near: 1.5, guns: 34, early: 34, spare: 2, pen: 4, wall: [6, 5, 7], flowerCols: [0, 1, 2], petWall: 600 };
       return genome.toBook({ belt });
     }
     // a Danger Room run owns few plants, so some of the picker's decks leave slots empty: the fullest come first
-    const all = picker.pickDecks(sim, state, mode).books;
+    const all = picker.pickDecks(sim, state, mode,profile).books;
     const most = Math.max(0, ...all.map((b) => b.deck.length));
     const books = all.filter((b) => b.deck.length === most);
     const book = JSON.parse(JSON.stringify(books[[0, 3, 6, 1, 9, 4][k % 6] % Math.max(1, books.length)] || { name: "none", deck: [], build: [] }));
@@ -70,13 +77,13 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
     try {
       const mod = await load();
       if (mine.stopped || getState() !== state) return;
-      const mode = selector.value;
+      const mode = selector.value, profile=mod.rules.resolveBotProfile(profileSelector.value).id;
       const explicitSeed=seedInput.value!=="";
       seed=explicitSeed?Number(seedInput.value):(crypto.getRandomValues(new Uint32Array(1))[0]%3000000000);
       if(!Number.isSafeInteger(seed)||seed<0||seed>=3000000000)throw Error("Seed không hợp lệ");
       const attempt=await import("/bot/attempt.mjs");
       const visibility = mode === "neural" ? "player" : mode;
-      key = visibility + ":" + await mod.rules.fingerprintState(state);
+      key = profile + ":" + visibility + ":" + await mod.rules.fingerprintState(state);
       if (mode === "neural") {
         // A neural model is optional and must be explicitly selected. Never substitute a random
         // policy or a hidden scripted fallback if the service/checkpoint isn't available.
@@ -86,6 +93,10 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
           return r.json();
         });
         if (!health.policy_id || !(health.updates > 0)) throw new Error("Neural service chưa nạp checkpoint đã huấn luyện");
+        const loadedProfile=health.profile||"t1-no-s";
+        const runtimeId=health.runtime_id||"legacy-runtime-v1";
+        if(loadedProfile!==profile)throw Error("Checkpoint profile "+loadedProfile+" không khớp luật bot "+profile+". Chọn đúng profile hoặc nạp checkpoint tương ứng.");
+
         const { createEnvironment } = await import("/bot/neural_env.mjs");
         if (mine.stopped || getState() !== state) return;
         swapped = true;
@@ -94,7 +105,7 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         const until = () => mine.stopped || getState() !== state || sim.mode !== "battle";
         let renderBudget=0, shownTime=0, frameClock=performance.now();
         const env = createEnvironment(sim,state,{
-          ...mod.rules.ruleOptions("player"),
+          ...mod.rules.ruleOptions("player",profile),
           until,
           frame: async t => {
             const owed=Math.max(0,t-shownTime);shownTime=t;
@@ -121,10 +132,11 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         setStatus("Neural bot thử nghiệm đang chơi (seed "+seed+"). Bấm Dừng bot để tự chơi tiếp.");
         while (!until()) {
           const response = await fetch(endpoint+"/act",{method:"POST",headers:{"Content-Type":"application/json"},signal:neuralController.signal,
-            body:JSON.stringify({obs,hidden,deterministic:true,policy_id:health.policy_id})});
+            body:JSON.stringify({obs,hidden,profile,runtime_id:runtimeId,deterministic:true,policy_id:health.policy_id})});
           if (!response.ok) throw new Error("Neural inference lỗi: " + response.status);
           const reply = await response.json();
-          if (reply.policy_id !== health.policy_id) throw new Error("Neural checkpoint changed during the game");
+          if (reply.policy_id!==health.policy_id||(reply.runtime_id||"legacy-runtime-v1")!==runtimeId)
+            throw new Error("Neural checkpoint/runtime changed during the game");
           if (!Number.isInteger(reply.action) || !obs.mask[reply.action]) throw new Error("Neural policy trả hành động không hợp lệ");
           hidden = reply.hidden;
           const next = await env.step(reply.action); obs = next.obs;
@@ -140,7 +152,7 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
       // the picker keeps the plants a level locks on the level itself; here the level may be edited between two games
       const locked = mod.picker.lockedIn(sim, { ...state });
       Object.defineProperty(state, "__lock", { value: locked, enumerable: false, configurable: true });
-      const book = await choosePlan(sim, state, mod, visibility, key, explicitSeed);
+      const book = await choosePlan(sim, state, mod, visibility, key, explicitSeed,profile);
       let live = false;
       // Use the same 1/30 simulation step as headless play. Rendering and speed
       // only pace the steps; they must not replace them with variable-duration ticks.
@@ -149,7 +161,7 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
       const over = () => mine.stopped || getState() !== state || sim.mode !== "battle" || (live && sim.battlePhase !== "playing" && !sim.outcome);
       const geo = { LX: sim.LAWN_X, CW: sim.CELL_W };
       result = await attempt.seededAttempt(sim,seed,async (_now,renderIsolated)=>attempt.attemptObjectives(sim,state,await mod.player.play(sim, state, geo, book, {
-        ...mod.rules.ruleOptions(visibility),
+        ...mod.rules.ruleOptions(visibility,profile),
         max: 900,
         until: over,
         frame: async (t) => {

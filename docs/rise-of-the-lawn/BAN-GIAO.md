@@ -155,7 +155,7 @@ Tier ở mod này là biến thể chứ không phải lúc nào cũng mạnh l�
 **Độ khó hiện tại.** Mỗi thời kỳ chỉ còn một thẻ và máy cắt cỏ không đặt lại, nên wave được chỉnh theo. Sun đầu màn 850.
 
 - **Jurassic Marsh:** một quả mìn trừ 2400, Gargantuar có 5400 máu, nên hàng 3 có hai quả. Trước đó nó thường sống sang Frostbite Caves và phá luôn hàng giữa. Zombie nhỏ đi hàng 2 và 4, mỗi đợt chỉ một hai imp đi hàng bất kỳ.
-- **Frostbite Caves:** đợt nào cũng có thợ săn, đợt 10 hai con. Bớt giáp nón đi bộ, giáp nón và giáp xô để bão tuyết chở. Băng trôi đẩy nhiều zombie vào hàng giữa, nên gió lạnh chỉ thổi hàng đó ở đợt 10. Bản trước thổi cả ở đợt 9, và gần như ván thua nào cũng thua từ hàng giữa.
+- **Frostbite Caves:** đợt nào cũng có thợ săn, đợt 10 hai con. Chủ dự án chọn cho khó lại (02/01, 13:18): đợt 9 có hai giáp nón, đợt 10 có hai giáp nón và một giáp xô đi bộ, bão tuyết đợt 10 chở thêm hai giáp nón và một giáp xô, gió lạnh đợt 9 thổi cả hàng giữa và đợt 10 thổi cả năm hàng. Hôm 01/01 phần này từng bị bớt vì bot hay thua ở đây, nhưng lúc đó sandbox còn để băng chặn đạn.
 - **Ancient Egypt:** đợt 12 bão cát chở ba giáp nón, từ đợt 14 mới có giáp xô và Pharaoh. Đợt 13 bớt một lạc đà.
 - **Sun đợt cuối của thời kỳ 2 và 3 ít hơn các đợt khác,** vì đó là phần mang sang thời kỳ sau. Bot vào Frostbite với 50 tới 250 sun, vào Egypt với 650 tới 900, vào Dark Ages với 750 tới 1300, không lần nào lấp được thanh ngay.
 - **Dark Ages** mở đầu nhẹ (đợt 16 không có Jester, đợt 17 một con), vì Endurian sạc 15 giây nên trồng đủ một hàng mất 75 giây.

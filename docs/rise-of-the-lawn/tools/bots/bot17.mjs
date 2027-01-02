@@ -1,4 +1,4 @@
-// node bot17.mjs STATE SEED [v] [SKILL] [SECONDS] DECKS.json [OFFSET] : bot16 with a better eye for free cells. Prints each row when a mower runs (MOW) and at the end (END). Env STOP: wave to stop at, BARS: parts of the bar of each age
+// node bot17.mjs STATE SEED [v] [SKILL] [SECONDS] DECKS.json [OFFSET] : bot16 with a better eye for free cells. Prints each row when a mower runs (MOW) and at the end (END). At the end it also says how near zombies came in each wave (column/plants left). Env STOP: wave to stop at, BARS: parts of the bar of each age
 import fs from "node:fs";
 import {play,step,tap,G} from "./lib.mjs";
 let seed=+process.argv[3]||1; Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -20,7 +20,7 @@ const cell=(id,r)=>{const c=empty(r,spots[id]);if(c!==undefined)return c;
   const w=spots[id].map(c=>at(c,r)[0]).filter(p=>p&&(pow[p.id]||99)*2<=pow[id]).sort((x,y)=>pow[x.id]-pow[y.id])[0];
   if(!w)return undefined; b.plants=b.plants.filter(p=>p!==w); return w.col;};
 const guns=()=>["citron","fumeshroom","bonkchoy","endurian","electricblueberry","splitpea","pepperpult","bloomerang","primalpeashooter"].filter(ready);
-const STOP=+(process.env.STOP||99); const rowsAt=t=>{for(let r=0;r<5;r++){const z=b.zombies.filter(z=>z.row===r&&z.hp>0).sort((x,y)=>X(x)-X(y)).slice(0,3).map(z=>z.id+'@'+X(z).toFixed(1));console.log(t,'w',b.currentWaveIdx+1,'row',r,'| plants',b.plants.filter(p=>p.row===r&&p.hp>0&&p.col<9).map(p=>p.id.slice(0,8)+p.col+(p.frozen||p.freezeLevel||p._frostStage?'*':'')).join(' '),'| zombies',z.join(' '));}};
+const NEAR=[],LOSS=[]; const STOP=+(process.env.STOP||99); const rowsAt=t=>{for(let r=0;r<5;r++){const z=b.zombies.filter(z=>z.row===r&&z.hp>0).sort((x,y)=>X(x)-X(y)).slice(0,3).map(z=>z.id+'@'+X(z).toFixed(1));console.log(t,'w',b.currentWaveIdx+1,'row',r,'| plants',b.plants.filter(p=>p.row===r&&p.hp>0&&p.col<9).map(p=>p.id.slice(0,8)+p.col+(p.frozen||p.freezeLevel||p._frostStage?'*':'')).join(' '),'| zombies',z.join(' '));}};
 while(b.currentWaveIdx+1<STOP&&Date.now()-T0<LIM&&!b.endLevelBag&&!b.outcome&&b.battlePhase==="playing"){
   step(b,0.5,DT);T+=0.5; period=Math.max(0,Math.floor((b.currentWaveIdx+OFF)/5));
   for(const s of [...(b.suns||[])])if(!s.collecting&&!s.isBomb&&Math.random()<SKILL)b._collectSun(s);
@@ -30,6 +30,7 @@ while(b.currentWaveIdx+1<STOP&&Date.now()-T0<LIM&&!b.endLevelBag&&!b.outcome&&b.
   const w=Math.max(0,b.currentWaveIdx), wp=w%5, L=left();
   for(const d of [...(b.seedDrops||[])]) if(d.vasePacketRef&&!d.collecting){const p=d.vasePacketRef,r=[0,1,2,3,4].map(r=>({r,n:b.plants.filter(q=>q.row===r&&q.hp>0&&q.col<5).length})).sort((x,y)=>x.n-y.n)[0].r,c=[2,3,1,4].find(c=>!at(c,r).length&&b.canPlacePlant(d.plantId,c,r));
     if(c!==undefined&&b.tryPlantFromPacket(p,c,r)!==false){planted[d.plantId]=(planted[d.plantId]||0)+1;const i=b.seedDrops.indexOf(d);if(i>=0)b.seedDrops.splice(i,1);}}
+  for(const z of b.zombies)if(z.hp>0&&!z.hypnotized&&z.row>=0&&z.row<5)NEAR[b.currentWaveIdx]=Math.min(NEAR[b.currentWaveIdx]??12,X(z)); LOSS[b.currentWaveIdx]=b.plants.filter(p=>p.hp>0&&p.col<9).length;
   const rows=[0,1,2,3,4].map(r=>{const z=b.zombies.filter(z=>z.row===r&&z.hp>0&&!z.hypnotized);return{r,hp:z.reduce((s,z)=>s+z.hp+(z.armorHp||0),0),near:Math.min(12,...z.map(X)),fire:b.plants.filter(p=>p.hp>0&&p.row===r).reduce((s,p)=>s+(pow[p.id]||0),0),wall:b.plants.some(p=>p.row===r&&p.id==="spikeweed"&&p.hp>0)};});
   const emerg=rows.filter(q=>q.near<4.5&&q.hp>q.fire*500).length, cash=b._spendableSun();
   // Dark Ages: an Endurian in every row first, the row with the nearest zombie before the others, then a second one
@@ -54,5 +55,5 @@ while(b.currentWaveIdx+1<STOP&&Date.now()-T0<LIM&&!b.endLevelBag&&!b.outcome&&b.
     if(did)continue;
     const nw=rows.find(q=>!q.wall);if(nw&&cash>250&&ready("spikeweed")){const c=empty(nw.r,[5,6,7]);if(c!==undefined)put("spikeweed",c,nw.r);}}
 }
-if(b.outcome)rowsAt("END"); console.log("sun at the start of each age",start.join(" ")); console.log(`seed ${process.argv[3]}: ${b.endLevelBag?"WIN":b.outcome||b.battlePhase} t=${T|0}s wave ${b.currentWaveIdx+1}/55 taps ${taps} left ${left()} mowers used ${used} at waves ${mowAt.join(",")} sun ${b.sun|0} why ${b.challengeFailedReason||b.lossReason||""} planted ${JSON.stringify(planted)}`);
+if(b.outcome)rowsAt("END"); console.log("nearest zombie (column) in each wave",NEAR.map((x,i)=>`${i+1}:${x.toFixed(1)}/${LOSS[i]}`).join(" ")); console.log("sun at the start of each age",start.join(" ")); console.log(`seed ${process.argv[3]}: ${b.endLevelBag?"WIN":b.outcome||b.battlePhase} t=${T|0}s wave ${b.currentWaveIdx+1}/55 taps ${taps} left ${left()} mowers used ${used} at waves ${mowAt.join(",")} sun ${b.sun|0} why ${b.challengeFailedReason||b.lossReason||""} planted ${JSON.stringify(planted)}`);
 process.exit(0);

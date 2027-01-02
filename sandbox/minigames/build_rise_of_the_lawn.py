@@ -634,8 +634,8 @@ PLAN = {
              [350, 450, 550, 600, 600]),
     # hunters and winds freeze plants
     "iceage": ([("iceage*2 iceage_hunter"), ("iceage*3 iceage_hunter"), ("iceage*2 iceage_armor1 iceage_hunter"),
-                ("iceage*2 iceage_hunter iceage_weaselhoarder"),
-                ("iceage*2 iceage_hunter*2 iceage_troglobite_1block")],
+                ("iceage*3 iceage_armor1*2 iceage_hunter iceage_weaselhoarder"),
+                ("iceage*3 iceage_armor1*2 iceage_armor2 iceage_hunter*2 iceage_troglobite_1block")],
                [600, 650, 650, 650, 500]),
     # caravans; one torch a wave at most, for no card here puts it out. In the waves with a sandstorm (GIMMICKS) it is the storm that hurts
     "egypt": ([("mummy*2 camel_onehump*2"), ("mummy*3 camel_onehump ra"), ("mummy*3 mummy_armor1 camel_twohump"),
@@ -808,11 +808,10 @@ GIMMICKS = {
     # dinosaurs: raptors kick zombies forward, a stegosaurus throws them, a pteranodon carries them off, a tyrannosaurus roars
     "dino": [[], [dino("raptor", 1)], [dino("stego", 1), put("egg", [(7, 2)])],
              [dino("ptero", 0), dino("raptor", 3)], [dino("tyranno", 2, 3), dino("raptor", 1), put("egg", [(7, 0), (7, 4)])]],
-    # ice floes push zombies into other rows, frozen winds, blizzards. Floes and their pictures share a cell. They push many
-    # into the middle row, so the winds only freeze that row in the last wave
+    # ice floes push zombies into other rows, frozen winds, blizzards. Floes and their pictures share a cell.
     "iceage": [[put("slider_up", FLOES["up"]), put("slider_down", FLOES["down"]),
                 put("RL_ice_up", FLOES["up"], table="CurrentLevel"), put("RL_ice_down", FLOES["down"], table="CurrentLevel")], [winds(1, 3)],
-               [storm("snowstorm", *["iceage"] + ["iceage_armor1"] * 2)], [winds(0, 4)], [storm("snowstorm", "iceage_armor1", "iceage_armor2"), winds(0, 2, 4)]],
+               [storm("snowstorm", *["iceage"] + ["iceage_armor1"] * 2)], [winds(0, 2, 4)], [storm("snowstorm", *["iceage_armor1"] * 2 + ["iceage_armor2"]), winds(0, 1, 2, 3, 4)]],
     # tombs, and sandstorms that set armour down in the middle of the lawn
     "egypt": [[put("gravestone_egypt", [(6, 0), (6, 2), (6, 4)])], [storm("sandstorm", *["mummy_armor1"] * 3, cols=(4, 6))],
               [put("gravestone_egypt", [(7, 1), (7, 3)])], [storm("sandstorm", *["mummy_armor1"] * 2 + ["mummy_armor2"] + ["pharaoh"], cols=(3, 6))],

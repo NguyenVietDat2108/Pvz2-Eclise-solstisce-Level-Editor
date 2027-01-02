@@ -16903,32 +16903,26 @@
     "AdditionalPlantfood": 0,
     "Zombies": [
      {
-      "Type": "RTID(iceage_hunter@ZombieTypes)"
-     }
-    ],
-    "ForcedCondition": {
-     "Condition": "suncarrier100",
-     "Duration": 99999
-    }
-   }
-  },
-  {
-   "objclass": "SpawnZombiesJitteredWaveActionProps",
-   "aliases": [
-    "W09_3"
-   ],
-   "objdata": {
-    "AdditionalPlantfood": 0,
-    "Zombies": [
+      "Type": "RTID(iceage_armor1@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(iceage_armor1@ZombieTypes)"
+     },
      {
       "Type": "RTID(iceage@ZombieTypes)"
      },
      {
       "Type": "RTID(iceage@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(iceage_hunter@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
-     "Condition": "suncarrier250",
+     "Condition": "suncarrier100",
      "Duration": 99999
     }
    }
@@ -16943,6 +16937,10 @@
      {
       "Direction": "left",
       "Row": "0"
+     },
+     {
+      "Direction": "left",
+      "Row": "2"
      },
      {
       "Direction": "left",
@@ -16996,6 +16994,15 @@
       "Type": "RTID(iceage_troglobite_1block@ZombieTypes)"
      },
      {
+      "Type": "RTID(iceage_armor1@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(iceage_armor1@ZombieTypes)"
+     },
+     {
+      "Type": "RTID(iceage_armor2@ZombieTypes)"
+     },
+     {
       "Type": "RTID(iceage@ZombieTypes)"
      },
      {
@@ -17006,6 +17013,24 @@
      },
      {
       "Type": "RTID(iceage_hunter@ZombieTypes)"
+     }
+    ],
+    "ForcedCondition": {
+     "Condition": "suncarrier50",
+     "Duration": 99999
+    }
+   }
+  },
+  {
+   "objclass": "SpawnZombiesJitteredWaveActionProps",
+   "aliases": [
+    "W10_3"
+   ],
+   "objdata": {
+    "AdditionalPlantfood": 0,
+    "Zombies": [
+     {
+      "Type": "RTID(iceage@ZombieTypes)"
      }
     ],
     "ForcedCondition": {
@@ -17030,6 +17055,9 @@
       "Type": "RTID(iceage_armor1@ZombieTypes)"
      },
      {
+      "Type": "RTID(iceage_armor1@ZombieTypes)"
+     },
+     {
       "Type": "RTID(iceage_armor2@ZombieTypes)"
      }
     ]
@@ -17048,7 +17076,15 @@
      },
      {
       "Direction": "left",
+      "Row": "1"
+     },
+     {
+      "Direction": "left",
       "Row": "2"
+     },
+     {
+      "Direction": "left",
+      "Row": "3"
      },
      {
       "Direction": "left",
@@ -23089,13 +23125,13 @@
      [
       "RTID(W09_1@CurrentLevel)",
       "RTID(W09_2@CurrentLevel)",
-      "RTID(W09_3@CurrentLevel)",
       "RTID(W09_Own1@CurrentLevel)"
      ],
      [
       "RTID(W10_Check@CurrentLevel)",
       "RTID(W10_1@CurrentLevel)",
       "RTID(W10_2@CurrentLevel)",
+      "RTID(W10_3@CurrentLevel)",
       "RTID(W10_Own1@CurrentLevel)",
       "RTID(W10_Own2@CurrentLevel)"
      ],

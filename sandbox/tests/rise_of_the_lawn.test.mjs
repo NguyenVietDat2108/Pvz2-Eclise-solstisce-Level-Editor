@@ -129,6 +129,8 @@ const put = (b, id, col, row, hp) => {
   const p = b.plants.find(q => q.id === id && q.col === col && q.row === row);
   assert.ok(p, id); if (hp) p.hp = hp;
 };
+/** The pictures of the ice floes. Both types have one TypeName; the sandbox calls the first by it and the other by its alias. */
+const picture = g => g.id === "nae13_destroyable_1" || /^rl_ice_/i.test(g.id);
 /** The seed packets under ice. */
 const frozen = b => b.offLawnItems.map(e => e.item).filter(i => i.row === 20).map(i => b.seedPackets[i.col].id).sort();
 const closed = p => CARD_TABLE.map(c => c[0]).filter(id => !DECKS[p].includes(id)).sort();
@@ -395,8 +397,8 @@ test("every period opens its own deck, and its ice, graves, planks, carts and ra
     assert.deepEqual([kinds.has("slider_up"), kinds.has("slider_down")], [p === 1, p === 1], `ice in period ${p + 1}`);
     assert.deepEqual(b.carts.map(c => `${c.col}/${c.row}`), p === 6 ? ["8/1", "8/3"] : [], `carts in period ${p + 1}`);
     if (p >= 4) assert.ok(![...kinds].some(k => /^gravestone/.test(k)), `graves in period ${p + 1}: ${[...kinds]}`);
-    assert.equal(b.gridItems.filter(g => g.id === "nae13_destroyable_1" && b.gridItems.some(s => /slider/.test(s.id) && s.col === g.col && s.row === g.row)).length, p === 1 ? 4 : 0, `pictures of the ice in period ${p + 1}`);
-    assert.equal(b.gridItems.filter(g => g.id === "nae13_destroyable_1" && g.col < 9 && g.row < 5).length, p === 1 ? 4 : 0, `nothing but them in period ${p + 1}`);
+    assert.equal(b.gridItems.filter(g => picture(g) && b.gridItems.some(s => /slider/.test(s.id) && s.col === g.col && s.row === g.row)).length, p === 1 ? 4 : 0, `pictures of the ice in period ${p + 1}`);
+    assert.equal(b.gridItems.filter(g => picture(g) && g.col < 9 && g.row < 5).length, p === 1 ? 4 : 0, `nothing but them in period ${p + 1}`);
     // the planks are drawn on top of the Pirate Seas lawn, three times in each of their three rows, and go with it
     const all = b.projectiles.filter(q => q.shadowImage).map(q => q.shadowImage), rails = all.filter(i => /RAILCART/.test(i));
     const ground = all.filter(i => !/RAILCART/.test(i)), planks = ground.filter(i => /PIRATE_PLANK/.test(i));
@@ -569,7 +571,7 @@ test("the rails lie under Jurassic Marsh's lawn while the camera still pans, as 
 
 test("a straight shot flies over the ice floes of Frostbite Caves", () => {
   const b = start(99999); pay(b, PERIOD_TAPS[0]); toWave(b, 6);
-  const ice = b.gridItems.filter(g => g.id === "nae13_destroyable_1");
+  const ice = b.gridItems.filter(picture);
   assert.equal(ice.length, 4, "every floe has its picture");
   for (const g of ice) assert.ok(g.getCollisionRect(b).mX > 9000, "its hit box stands off the lawn, as its own sheet says");
   const shot = ice[0]; b.gridItems = b.gridItems.filter(g => g.id !== "egg");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {fillStrictTeacherChooser,strictTeacherChooserPool,strictTeacherCanStart} from "../bot/bot.mjs";
+import {fillStrictTeacherChooser,strictTeacherChooserPool,strictTeacherCanStart,reportStartedDeck} from "../bot/bot.mjs";
 const actualRockPredicate=function(){
  const unlockedAvail=(this.chooserPool||[]).filter(p=>!p.isBanned).length;
  const lockedCnt=(this.seedPackets||[]).filter(p=>p.locked).length;
@@ -62,4 +62,17 @@ test("last-stand uses same chooser start proof before setup, no fabricated setup
  const proof=fillStrictTeacherChooser(s,state,profile,["peashooter"],()=>1,trace);
  assert.equal(s.battlePhase,"chooser");
  assert.equal(proof.startTrace.obs.actionSpecs[proof.startTrace.action].type,"start");
+});
+
+
+test("terminal summary reports actual filled chooser roster, not short requested book",()=>{
+ const {s,state,profile,trace}=fixture();
+ const requested=["peashooter"],proof=fillStrictTeacherChooser(s,state,profile,requested,()=>1,trace);
+ const observed=reportStartedDeck(s,requested,true);
+ assert.deepEqual(observed,s.seedPackets.map(p=>p.id));
+ assert.equal(observed.length,4);assert.equal(requested.length,1);
+ assert.equal(proof.startTrace.obs.actionSpecs[proof.startTrace.action].type,"start");
+ // Preserve the captured start roster if mechanics change packets later.
+ s.seedPackets.pop();assert.equal(observed.length,4);
+ assert.deepEqual(reportStartedDeck(s,requested,false),requested);
 });

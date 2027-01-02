@@ -118,7 +118,34 @@ const deckHasRole=(d,k)=>Array.isArray(d?.roles)&&d.roles.includes(k);
 const deckCost=d=>deckMetric(d,"cost"), deckRecharge=d=>deckMetric(d,"recharge");
 const deckDirectDps=d=>deckMetric(d,"directDps"), deckControl=d=>Number.isFinite(d.metrics?.controlPerSecond)?deckMetric(d,"controlPerSecond"):deckMetric(d,"controlDuration")/Math.max(1,deckRecharge(d));
 const deckBurst=d=>deckMetric(d,"burstDamage"), deckProduction=d=>deckMetric(d,"sunRate"), deckHp=d=>deckMetric(d,"hitpoints")+deckMetric(d,"shieldHealth");
-const deckRanged=d=>deckHasRole(d,"ranged_attack")||deckHasRole(d,"lane_attack")||Number(d?.traits?.rangeTiles)>2.5;
+// Teacher-only footprint: schema5 deck vectors already have a trained ABI.
+// Never silently reinterpret those vectors. Derive the chooser heuristic's
+// physical reach directly from the currently resolved normal tier profile.
+export function teacherDeckDescriptor(sim,id,tier=1){
+  const d=describeDeckTier(sim,id,tier),rec=sim.plantMap?.get(id),prof=rec&&sim._h2_resolvePlantTierProfile?.(rec,tier);
+  if(!prof)return d;
+  const fw=prof.fwChain||rec.frameworkChain||[],act=prof.primaryAction||{},lb=prof.linearBurstNormal;
+  let footprint=null;
+  const rect=lb?.BoardAreaForDamage;
+  if(rect&&[rect.mX,rect.mY,rect.mWidth,rect.mHeight].every(Number.isFinite)&&rect.mWidth>0&&rect.mHeight>0){
+    footprint={source:"normal-linear-burst-damage-rect",frontTiles:Math.max(0,rect.mX+rect.mWidth)/64,backTiles:Math.max(0,-rect.mX)/64,rowsTall:rect.mHeight/76};
+  }else if(fw.includes("PlantBonkchoy")){
+    const r=act.RectTriggerRange;
+    if(r&&[r.mX,r.mWidth].every(Number.isFinite)&&r.mWidth>0){
+      // PlantBonkchoy native slot75 halves width and queries separately per
+      // side in the plant's own row; full rect is not forward firing range.
+      const half=Math.trunc(r.mWidth*.5);
+      footprint={source:"normal-bonk-side-trigger-rect",frontTiles:Math.max(0,r.mX+2*half)/64,backTiles:Math.max(0,-r.mX)/64,rowsTall:1};
+    }
+  }
+  if(!footprint)return d;
+  const short=Math.max(footprint.frontTiles,footprint.backTiles)<=3;
+  const roles=short&&lb?Array.from(new Set([...d.roles.filter(x=>x!=="ranged_attack"&&x!=="lane_attack"),"melee_attack",...(footprint.rowsTall>1.5?["area_attack"]:[])])):d.roles;
+  return {...d,roles,traits:{...d.traits,teacherFootprint:{...footprint,short}}};
+}
+const deckRanged=d=>d?.traits?.teacherFootprint? !d.traits.teacherFootprint.short:
+  !deckHasRole(d,"melee_attack")&&(deckHasRole(d,"ranged_attack")||deckHasRole(d,"lane_attack")||Number(d?.traits?.rangeTiles)>2.5);
+
 const deckOneShot=d=>Boolean(d?.traits?.isInstant||d?.traits?.consumable||deckHasRole(d,"burst_attack"));
 const deckDamage=d=>!deckOneShot(d)&&deckDirectDps(d)>0&&(deckHasRole(d,"ranged_attack")||deckHasRole(d,"melee_attack")||deckHasRole(d,"lane_attack")||deckHasRole(d,"area_attack"));
 const deckRankBy=(pool,fn)=>[...pool].sort((a,b)=>fn(b)-fn(a)||a.id.localeCompare(b.id)||a.tier-b.tier);
@@ -238,8 +265,16 @@ export function planComplementaryBooks(descriptors,context,gifts=[],limit=8){
         const output=deckDamage(d)?1.5*mainScore(d)/Math.max(1,...directPool.map(mainScore)):0;
         const duplication=selected.some(x=>deckDamage(x)&&deckDamage(d)&&deckRanged(x)===deckRanged(d)&&deckControl(x)===0&&deckControl(d)===0&&deckDirectDps(d)<deckDirectDps(x)*1.2&&deckCost(d)>=deckCost(x))?.8:0;
         const carryOverlap=deckDamage(d)&&deckControl(d)<=0&&selected.some(deckDamage)&&deckDirectDps(d)<=Math.max(...selected.filter(deckDamage).map(deckDirectDps))&&!comparison.novelRoles.some(r=>r!=="ranged_attack"&&r!=="melee_attack")?2:0;
+        // Overlapping short-front investments compete for scarce safe
+        // combat cells. Without an explicit protection/control/combo/line
+        // reason, prefer some different reach or complementary other job.
+        // Soft ranking only: forced cards and explicit variants are untouched,
+        // and no option is removed when all available attackers are close.
+        const anotherShort=deckDamage(d)&&!deckRanged(d)&&selected.some(x=>deckDamage(x)&&!deckRanged(x));
+        const usefulSpecial=v.conditionGoal||v.comboGoal||protects||v.line||restrictive;
+        const closeOverlap=anotherShort&&deckControl(d)<=0&&!usefulSpecial?3.5:0;
         const lossPenalty=restrictive&&deckHasRole(d,"burst_attack")?1.5:0;
-        return 2*novelty+2*improve+output+econ+(deckControl(d)>0&&!selected.some(x=>deckControl(x)>0)?1.4:0)+(terrain&&d.traits?.isPad?3:0)+(graves&&d.id==="gravebuster"?2:0)+(armored&&d.traits?.antiArmor&&!selected.some(x=>x.traits?.antiArmor)?1:0)+(v.conditionGoal&&deckHasRole(d,"control")?1:0)+(v.comboGoal&&(deckHasRole(d,"area_attack")||deckHasRole(d,"burst_attack"))?.8:0)-duplication-carryOverlap-lossPenalty;
+        return 2*novelty+2*improve+output+econ+(deckControl(d)>0&&!selected.some(x=>deckControl(x)>0)?1.4:0)+(terrain&&d.traits?.isPad?3:0)+(graves&&d.id==="gravebuster"?2:0)+(armored&&d.traits?.antiArmor&&!selected.some(x=>x.traits?.antiArmor)?1:0)+(v.conditionGoal&&deckHasRole(d,"control")?1:0)+(v.comboGoal&&(deckHasRole(d,"area_attack")||deckHasRole(d,"burst_attack"))?.8:0)-duplication-carryOverlap-closeOverlap-lossPenalty;
       };
       const next=deckRankBy(choices,score)[0];if(!add(next))break;
     }
@@ -265,7 +300,7 @@ export function planComplementaryBooks(descriptors,context,gifts=[],limit=8){
     if(primary&&!few)place(primary,deckRanged(primary)?[2,3]:[wallCol-2]);
     const tiers=Object.fromEntries(selected.filter(d=>!giftSet.has(d.id)).map(d=>[d.id,d.tier]));
     const deck=[...ids], book={name:"semantic/"+style.name+"/"+primary.id,deck,tiers,build,wall:defender?.id||null,rescue:opening&&deckDamage(opening)?opening.id:null,rescueReach:opening&&deckRanged(opening)?9:1,wallFirst:protects?1:0,
-      semantic:{source:"resolved-tier-capabilities-heuristic",primary:primary.id,early:opening?.id||null,openingKind:!opening?"none":deckOneShot(opening)?"instant-response":deckDamage(opening)?"persistent":"control",control:controlPlant?.id||null,economy:maker?.id||null,descriptorRoles:selected.map(d=>({id:d.id,tier:d.tier,roles:d.roles}))}};
+      semantic:{source:"resolved-tier-capabilities-heuristic",primary:primary.id,early:opening?.id||null,openingKind:!opening?"none":deckOneShot(opening)?"instant-response":deckDamage(opening)?"persistent":"control",control:controlPlant?.id||null,economy:maker?.id||null,descriptorRoles:selected.map(d=>({id:d.id,tier:d.tier,roles:d.roles,normalFootprint:d.traits?.teacherFootprint??null,reachClass:deckDamage(d)?(deckRanged(d)?"long":"short"):null}))}};
     const key=deckBookSignature(book)+"|"+book.semantic.openingKind+"|"+(book.semantic.early||"");if(!seen.has(key)){seen.add(key);out.push(book);}
     if(out.length>=limit)break;
   }
@@ -285,7 +320,7 @@ function semanticPickerBooks(s,state,v,profile,can){
     // Retain every legal tier option as an experimental candidate; actual
     // selected descriptor is carried in the semantic book without remapping.
     for(const tier of options){
-      const d=describeDeckTier(s,id,tier);
+      const d=teacherDeckDescriptor(s,id,tier);
       if(d&&d.metrics&&Array.isArray(d.roles))desc.push(d);
     }
   }

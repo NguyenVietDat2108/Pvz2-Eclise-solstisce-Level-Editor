@@ -504,3 +504,59 @@ same engine fingerprint: EGYPT2 won 12/12 with four legal picks and a single
 legal Start; EGYPT8 lost 13/14 with six legal picks and a single Start; COWBOY7
 Last Stand lost 5/10 with seven legal picks, one Start and one actual
 setupEnd. These are chooser legality proofs, not a blanket win-rate gain.
+
+### Correcting short-range deck overlap and timing collapse
+
+Normal attack footprint matters more than a generic projectile class or full
+trigger rectangle. The installed Snapdragon's normal LinearBurst damage
+rectangle is x=0, y=-125, width=165, height=220 board units: roughly 2.58
+forward tiles with nearly three rows of height. Bonk Choy normal T1 is
+x=-130, width=260, y=-60, height=70; native virtual slot 75 halves the width
+into separate same-row front/back queries (~2.03 tiles each direction).
+For teacher book generation these geometry descriptors now distinguish
+short-area and bidirectional close combat, down-rank overlapping short
+options in normal book completion and place them at appropriate reach.
+Authored/tiny-pool or contextual objective combinations remain legal. This
+is heuristic candidate generation, not a universal strategic constraint.
+
+The existing schema5 role revision1 vectors are deliberately unchanged.
+They still compress Snapdragon's normal action into generic ranged/lane
+roles, and use full Bonk trigger width. The corrected normal footprint is
+currently teacher-side only. Expose this as a NEW negotiated observation
+role revision and recollect data before claiming a neural-head geometry fix;
+do not silently change the meaning of existing checkpoint weights.
+
+The teacher also now reports the actual started chooser roster after legal
+filling, rather than the shorter requested book. Re-running EGYPT8
+`bloomerang/flowers` at seed17810000 genuinely started with 6 legal picks
+from 3 requested cards, reported all six in order, and passed audit over
+726 decisions. Lost at final wave 14/14; no winning label.
+
+Diagnostic held-out EGYPT7 seed1019010000: old V3 and zero-initialized
+schema5 warm transfer had identical mean P(plant)=0.530676 and
+P(wait)=0.380616 over 180 recorded plant-eligible states. The full audited
+BC experiment instead gave 0.363518/0.547624: greedy action selected no plants
+and the actual game lost wave 3/21 with 0 sun spent. The deck-only residual
+was not responsible (same probabilities). Old V3 actually lost wave 10/21
+at both matched seeds while spending 2850 and 2900 sun. The failed first
+schema5 attempt remains a held-out diagnostic; its second seed had a RAM
+admission error, not a gameplay outcome.
+
+`neural.timing_learning` copies only the learned deck tensors onto the old
+V3 tactical weights, then optionally calibrates only first_type/refine_type
+with measured legal action-type marginals on audited winning, train-level
+observations. Real WAIT stays a valid supervised target; forced-only states
+are omitted from type learning, and the anchor retains original type
+probabilities. No hardcoded plant action preference at inference.
+
+    python -m neural.timing_learning --base runs/expert-audit.pt --deck runs/expert-deck.pt --episodes runs/schema5-audit/verified-wins.jsonl --audit-summary runs/schema5-audit/summary.json --out runs/expert-timing.pt
+
+Actual short calibration: 3 audited train-level wins, 826 eligible states
+(418 WAIT, 133 PLANT, 265 SUN, 10 SHOVEL), 25 forced/nonbattle excluded,
+54 updates, mean KL 0.000337. All 12 deck tensors unchanged and only 8
+first_type/refine_type tensors differ from the old tactical base. On the
+original diagnostic recorded EGYPT7 states, P(plant)=0.545125 and
+P(wait)=0.366166 with 164 greedy plant decisions, but this is not gameplay
+re-evaluation or proof of winning. Independently reserved development
+trials are still needed before checkpoint promotion. No held-out state was
+used as a training example.

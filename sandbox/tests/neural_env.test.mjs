@@ -166,7 +166,7 @@ test("chooser preserves real tier-specific damage, recharge, income and armor ro
  assert.equal(schema5.deckCandidates[cherry[2]][18],.3); // exact 300 burst damage / 1000
  assert.equal(schema5.deckCandidates[cherry[2]][28],1); // real armor routing
  assert.equal(schema5.deckCandidates[flower[2]][25],50/34/10);
- assert.throws(()=>observe(s,st,{observationSchemaVersion:6}),/unsupported/);
+ assert.throws(()=>observe(s,st,{observationSchemaVersion:7}),/unsupported/);
 });
 
 
@@ -209,4 +209,26 @@ test("forced conveyor may start without chooser packets, no voluntary restrictio
  const s=fixture();s.battlePhase="chooser";s.seedMode="conveyor";s.seedPackets=[];
  assert.deepEqual(observe(s,state,{observationSchemaVersion:5}).actionSpecs,[{type:"start"}]);
  assert.equal(execute(s,state,{type:"start"}),true);
+});
+
+
+test("schema6 full visible-pair summary, bounded edge coverage and no future leakage; schema5 unchanged",()=>{
+ const s=fixture();s._screenToBoardX=x=>x;s._screenToBoardY=y=>y;s.tideCol=99;s.CELL_W=64;s.LAWN_X=200;
+ s.seedPackets=[{id:"peashooter",cost:100,cooldownRem:0,tier:1}];
+ s.plantMap=new Map([["peashooter",{id:"peashooter",tiers:[{tier:1,cost:100,cooldown:3,hp:300}]}]]);
+ s._h1_getTierStat=(r,t)=>r?.tiers[t-1];s._h1_computePacketCost=(_r,t)=>t?.cost;
+ s._h2_resolvePlantTierProfile=()=>({fwChain:["PlantPeashooter"],hp:300,damage:24,primaryAction:{Type:"projectile",SpawnOffset:{x:35,y:-32}},fireHeight:0,activeProjSpec:{className:"Projectile",spawnOffset:[35,-32],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},damageFlags:["shooter"],collisionFlags:["ground_zombies"],initVelSpec:[{Min:320,Max:320},{Min:0,Max:0},{Min:0,Max:0}],initAccSpec:null,accY:0,accZ:0}});
+ for(let i=0;i<7;i++)s.zombies.push({id:"chicken",row:0,col:2+i/10,x:360+i,hp:5,maxHp:5,visible:true,classChain:["ZombieChicken","Zombie"],hitRect:{mX:0,mY:4,mWidth:20,mHeight:26}});
+ s.zombies.push({id:"hidden-secret",row:0,col:3,x:400,hp:99,hidden:true,classChain:["Zombie","BoardEntity"],hitRect:{mX:0,mY:4,mWidth:20,mHeight:26}});
+ const before=JSON.stringify(s.zombies),old=observe(s,state,{observationSchemaVersion:5}),o=observe(s,state,{observationSchemaVersion:6});
+ assert.equal(o.schemaVersion,6);assert.equal(o.deckRoleRevision,2);assert.equal(o.contactRevision,1);assert.equal(o.contactEdgeLimit,4);
+ assert.equal(o.contactActors.length,o.entities.length);assert.ok(o.contactActors.every(r=>r.length===64));
+ assert.deepEqual(o.actionSpecs,old.actionSpecs);assert.ok(!Object.hasOwn(old,"contactActors"));
+ const p=o.actionSpecs.findIndex(a=>a.type==="plant"),w=o.actionSpecs.findIndex(a=>a.type==="wait");
+ assert.ok(p>=0);assert.equal(o.contactCandidates[p].length,128);assert.equal(o.contactCoverage[p][0],7);assert.equal(o.contactCoverage[p][1],7);assert.equal(o.contactCoverage[p][3],4);
+ assert.equal(o.contactEdges[p].length,4);assert.ok(o.contactEdges[p].every(e=>e.length===65));
+ assert.equal(o.contactCoverage[w][1],0);assert.deepEqual(o.contactEdges[w],[]);
+ assert.ok(!o.entityIds.some(x=>x.includes("hidden-secret")));
+ assert.deepEqual(o,observe(s,{...state,waves:[{actions:[{zombies:[{id:"UNSEEN",row:4,count:999}]}]}]},{observationSchemaVersion:6}));
+ assert.equal(JSON.stringify(s.zombies),before);
 });

@@ -2031,3 +2031,47 @@ test("grid items refuse plants the way their own slot 55 does", () => {
   assert.equal(refuses("GridItemCrater", "ghostpepper", list("includelist", "ghostpepper"), { isCrater: true }), false);
   assert.equal(refuses("GridItemCrater", "peashooter", list("includelist", "ghostpepper"), { isCrater: true }), true);
 });
+
+for(const cpp of [false,true]){
+  test((cpp?"cpp":"default")+": Escape Root v24 checks moving Protector cell, state11→12→STOP detonation",async()=>{
+    const {nativeEscapeRootContactGeometry}=await import("../static/engine/plants/PlantEscapeRoot.mjs");
+    const {createProtectorShield,openProtectorShield,moveProtectorShield,stepProtectorShields,SHIELD_STATE}=await import("../static/engine/gridItems/ProtectorShieldSystem.mjs");
+    const {nativeProtectorShieldSegmentRect}=await import("../static/engine/gridItems/GridItemProtectorShieldSegment.mjs");
+    const b=makeBoard(cpp);
+    const cat=b.plantMap.get("escaperoot");
+    const action={Type:"special",TriggerType:"rect",RectTriggerRange:{mX:99999999,mY:99999999,mWidth:0,mHeight:0}};
+    cat.actions=[action];cat.obb.props.objdata.Actions=[action];
+    cat.obb.props.objdata.ExplodingPlantWeights=[{PlantTypeName:"potatomine",Weight:1}];
+    const spec={RadiusInGridSquareWidths:1,DamageProps:{BaseDamage:900},
+      TargetProps:{IgnoreZombiesFlagged:["dying","does_not_collide_with_plant","same_team","not_in_row"],IgnoreGridItemsFlagged:["standard_plants_ignore"]}};
+    cat.tiers=[{tier:1,powerStats:{EscapeRoot_PotatoMineDamage:{obb:{objdata:{DamageRadius:spec}}}}}];
+    b.gridMap.set("protectorshieldsegment",{id:"protectorshieldsegment",gridClass:"GridItemProtectorShieldSegment",
+      classChain:["GridItemProtectorShieldSegment","GridItem","BoardEntity"],hp:1000,obb:{type:{objdata:{TypeName:"protectorshieldsegment",GridItemClass:"GridItemProtectorShieldSegment"}},props:{objdata:{Hitpoints:1000}}}});
+    const p=spawnPlant(b,"escaperoot",4,2);p.armed=true;p.m_state=11;p._erArmState=null;
+    p.actions=[action];
+    const z=spawnZombie(b,488,2);
+    assert.equal(nativeEscapeRootContactGeometry(b,p),null,"stock disabled zombie rect");
+    const sh=createProtectorShield(b,{owner:z,x:520,y:374,sizeX:3,sizeY:3,hp:900});
+    openProtectorShield(b,sh);b.time=.5;stepProtectorShields(b);
+    assert.equal(sh.m_shieldState,SHIELD_STATE.OPEN);
+    const central=sh.m_segments.find(g=>g.row===2);
+    assert.ok(central);
+    moveProtectorShield(b,sh,519,374);
+    assert.equal(central.col,3);assert.equal(nativeEscapeRootContactGeometry(b,p),null,"one board unit before cell boundary");
+    moveProtectorShield(b,sh,520,374);
+    assert.equal(central.col,4);assert.equal(nativeEscapeRootContactGeometry(b,p)?.grid,central,"exact cell boundary");
+    moveProtectorShield(b,sh,521,374);
+    assert.equal(central.col,4);assert.equal(nativeEscapeRootContactGeometry(b,p)?.grid,central,"one unit inside cell");
+    assert.deepEqual(nativeProtectorShieldSegmentRect(central),{mX:425,mY:159,mWidth:32,mHeight:380});
+    plantConditionTracker(b,p).apply(13,5);
+    p.m_framework.updatePlantAbility(b,1/60,null,1,b.plants.indexOf(p));
+    assert.equal(p.m_state,11);assert.equal(sh.m_shieldHp,900);
+    plantConditionTracker(b,p).clear(13);
+    p.m_framework.updatePlantAbility(b,1/60,null,1,b.plants.indexOf(p));
+    assert.equal(p.m_state,12);assert.ok(p._nativeEscapeRootMorph);
+    assert.equal(sh.m_shieldHp,900);assert.ok(b.plants.includes(p));
+    assert.ok(!p._detonatedOnSmash);
+    p.m_framework.updatePlantAbility(b,1/60,null,1,b.plants.indexOf(p));
+    assert.ok(!b.plants.includes(p));assert.equal(sh.m_shieldState,SHIELD_STATE.CLOSING);
+  });
+}

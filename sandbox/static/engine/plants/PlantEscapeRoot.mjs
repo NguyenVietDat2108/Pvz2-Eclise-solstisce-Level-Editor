@@ -132,6 +132,34 @@ function eraseEscapeOverlay(target){
 function escapeBuried(p){
  return p.isBurrowed??(!p.armed&&(p._erArmState?["arming","plant","buried"].includes(p._erArmState.phase):p.m_animRig?._isBurrowed??true));
 }
+// Native vfunc_24 grid contact uses the actual 1x1 grid footprint
+// (0x7c8610 -> 86f180/86eb90 -> v52). The stock Eclise action
+// rect is disabled, so touching a Protector shield segment is not a
+// zombie body hit and must not invoke the special Garg smash path.
+export function nativeEscapeRootContactGeometry(board,p){
+  if(!board||!p)return null;
+  const grid=findCellObstacle(board,p);
+  const action=(Array.isArray(p.actions)&&p.actions[0])||null,rr=action?.RectTriggerRange;
+  let zombie=null,rect=null;
+  if(rr&&Number(rr.mWidth)>0&&Number(rr.mHeight)>0&&Math.abs(Number(rr.mX))<100000&&
+    typeof board._rectsOverlapStrictBoard==="function"&&typeof board._getZombieCollisionRectBoard==="function"){
+    rect={mX:Math.trunc(232+64*Number(p.col||0)+Number(rr.mX)),
+      mY:Math.trunc(222+76*Number(p.row||0)+Number(rr.mY??-40)),
+      mWidth:Math.trunc(Number(rr.mWidth)),mHeight:Math.trunc(Number(rr.mHeight))};
+    zombie=(board.zombies||[]).find(z=>z&&z.hp>0&&!z.bleedingOut&&!z.mowedDown&&!z.hypnotized&&!z.flying&&!z.ignorePlantCollision&&z.row===p.row&&board._rectsOverlapStrictBoard(rect,board._getZombieCollisionRectBoard(z)))||null;
+  }
+  return zombie||grid?{zombie,grid,rect}:null;
+}
+function escapeRootUnwrapStop(board,p){
+  const pam=board._getPam?.("plant",p.id),stop=nativeRigStopSeconds(pam,"unwrap");
+  if(Number.isFinite(stop)&&stop>=0)return stop;
+  // User-supplied ESCAPEROOT.PAM: main 30 fps, unwrap label AND STOP
+  // frame300. No artificial delay. Unknown custom asset waits for real STOP.
+  const stock=["escaperoot","escaperoot_sos"].includes(String(p.id).toLowerCase())||
+    String(p.popAnim??p.obb?.type?.objdata?.PopAnim??"").toUpperCase()==="POPANIM_PLANT_ESCAPEROOT";
+  return stock&&!pam?.clips?0:null;
+}
+
 export class PlantEscapeRoot extends PlantFramework {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -390,61 +418,31 @@ export class PlantEscapeRoot extends PlantFramework {
       return 1;
     }
 
-    if (p.m_state !== 12) {
-      p.m_state = 11;
+    // f1e8c8 state12: wait for rig playback completion (9dc500)
+    // and only then call f1f21c. The stock unwrap is a single STOP
+    // frame, so this is a subsequent update even though its duration is 0.
+    if(p.m_state===12){
+      const pending=p._nativeEscapeRootMorph;
+      if(!pending)return 2;
+      if(pending.duration===null)pending.duration=escapeRootUnwrapStop(board,p);
+      if(pending.duration===null)return 2;
+      pending.elapsed=Math.fround(pending.elapsed+dt*chillRate);
+      if(pending.elapsed+1e-7<pending.duration)return 2;
+      delete p._nativeEscapeRootMorph;
+      this.onAttackCycleComplete(board);
+      board._detonatePotatoMine?.(p,plantIdx);
+      return 2;
     }
-
-    if (Array.isArray(board.gridItems) && typeof board._detonatePotatoMine === "function") {
-      const hitShieldOrShakeGrid = findCellObstacle(board, p) || board.gridItems.some((gg) =>
-        gg && String(gg.id || "").toLowerCase() === "boardshake" && gg.col === p.col && gg.row === p.row);
-      if (hitShieldOrShakeGrid) {
-        this.m_morphTypeName = nativeEscapeRootMorph(board,props);
-        p._erMorphType = this.m_morphTypeName;
-        p._detonatedOnSmash = true;
-        p.m_state = 12;
-        this.onAttackCycleComplete(board);
-        board._detonatePotatoMine(p, plantIdx);
-        return 2;
-      }
-    }
-
-    const actEr0 = (Array.isArray(p.actions) && p.actions[0]) || null;
-    const rrEr = actEr0 && actEr0.RectTriggerRange;
-    if (
-      rrEr &&
-      Number(rrEr.mWidth || 0) > 0 &&
-      Number(rrEr.mHeight || 0) > 0 &&
-      Math.abs(Number(rrEr.mX || 0)) < 100000 &&
-      typeof board._rectsOverlapStrictBoard === "function" &&
-      typeof board._getZombieCollisionRectBoard === "function"
-    ) {
-      const posXEr = 232.0 + Number(p.col || 0) * 64.0;
-      const erRectB = {
-        mX: Math.trunc(posXEr + Number(rrEr.mX)),
-        mY: Math.trunc(222.0 + Number(p.row || 0) * 76.0 + Number(rrEr.mY || -40)),
-        mWidth: Math.trunc(Number(rrEr.mWidth)),
-        mHeight: Math.trunc(Number(rrEr.mHeight)),
-      };
-      const hitErZ = (board.zombies || []).find(
-        (z) =>
-          z &&
-          Number(z.hp || 0) > 0 &&
-          !z.bleedingOut &&
-          !z.mowedDown &&
-          !z.hypnotized &&
-          !z.flying &&
-          !z.ignorePlantCollision &&
-          z.row === p.row &&
-          board._rectsOverlapStrictBoard(erRectB, board._getZombieCollisionRectBoard(z))
-      );
-      if (hitErZ && typeof board._detonatePotatoMine === "function") {
-        this.m_morphTypeName = nativeEscapeRootMorph(board,props);
-        p._erMorphType = this.m_morphTypeName;
-        p.m_state = 12;
-        this.onAttackCycleComplete(board);
-        board._detonatePotatoMine(p, plantIdx);
-        return 2;
-      }
+    p.m_state=11;
+    // 1279f70: explicit condition13 lock prevents arm-contact target scan.
+    if(plantConditionTracker(board,p)?.has(13))return 2;
+    if(nativeEscapeRootContactGeometry(board,p)&&typeof board._detonatePotatoMine==="function"){
+      this.m_morphTypeName=nativeEscapeRootMorph(board,props);
+      p._erMorphType=this.m_morphTypeName;
+      p.m_state=12;
+      p._nativeEscapeRootMorph={elapsed:0,duration:escapeRootUnwrapStop(board,p)};
+      p._ccSkipBlendOnce=true;
+      return 2;
     }
     return 0;
   }

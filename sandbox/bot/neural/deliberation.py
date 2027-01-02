@@ -15,6 +15,7 @@ from torch import nn
 from .policy import HIDDEN, _tensor, policy_id
 from .spatial import SpatialActorCritic, TYPES, TYPE_INDEX, ids, matrix, factor_joint
 from .experts import SparseExpertRouter
+from .contact_schema import ACTOR_SIZE, REL_WIDTH, SUMMARY_SIZE, check_contact
 
 CAPACITIES={"standard":128,"wide":192,"expert":192}
 THINKING=("single","double")
@@ -38,12 +39,14 @@ def zero_last(module):
 
 class DeliberativeActorCritic(SpatialActorCritic):
     version=3
-    def __init__(self,capacity="standard",deck_relations=False):
+    def __init__(self,capacity="standard",deck_relations=False,contact_relations=False):
         super().__init__()
         if capacity not in CAPACITIES:
             raise ValueError("unknown V3 capacity")
         self.capacity=capacity
         self.deck_relations=bool(deck_relations)
+        self.contact_relations=bool(contact_relations)
+        if self.contact_relations and not self.deck_relations:raise ValueError("contact schema requires deck-relations architecture")
         self.width=CAPACITIES[capacity]
         width=self.width
         # Keep V2 recurrent and proposal blocks exactly compatible; expand
@@ -79,6 +82,44 @@ class DeliberativeActorCritic(SpatialActorCritic):
             self.deck_query=nn.Linear(width+64,64,bias=False)
             self.deck_relation=zero_last(mlp(width+64+64+64,2*width,width))
             self.deck_score=nn.Linear(width,1,bias=False)
+        if self.contact_relations:
+            # A candidate receives exact visible actor descriptors, full-pair
+            # summary with unknown/coverage and bounded nearest-edge attention.
+            # Residual head is zero at transfer: no invented tactical rules.
+            self.contact_actor=mlp(ACTOR_SIZE+16,128,96)
+            self.contact_summary=mlp(SUMMARY_SIZE+4,128,96)
+            self.contact_edge=mlp(REL_WIDTH*2+96,128,96)
+            self.contact_query=nn.Linear(width*2,96,bias=False)
+            self.contact_key=nn.Linear(96,96,bias=False)
+            self.contact_value=nn.Linear(96,96,bias=False)
+            self.contact_global=mlp(96,128,96)
+            self.contact_relation=zero_last(mlp(width*2+96*3,width*2,width))
+            self.contact_score=nn.Linear(width,1,bias=False)
+            self.contact_type=zero_last(mlp(width*2+96*3,width,1))
+    @classmethod
+    def with_contact_relations(cls,base):
+        if base.version!=3 or not getattr(base,"deck_relations",False) or getattr(base,"contact_relations",False):
+            raise ValueError("contact transfer requires schema5 V3 deck-relations")
+        out=cls(base.capacity,deck_relations=True,contact_relations=True)
+        missing,unexpected=out.load_state_dict(base.state_dict(),strict=False)
+        if unexpected or not missing or any(not name.startswith("contact_") for name in missing):
+            raise ValueError("incompatible contact relation transfer")
+        return out
+
+    def frozen_noncontact_id(self):
+        h=hashlib.sha256()
+        for k,v in sorted(self.state_dict().items()):
+            if not k.startswith("contact_"):
+                h.update(k.encode());h.update(v.detach().cpu().contiguous().numpy().tobytes())
+        return h.hexdigest()
+
+    def freeze_noncontact(self):
+        if not self.contact_relations:raise ValueError("requires contact head")
+        for name,p in self.named_parameters():
+            p.requires_grad_(name.startswith("contact_"))
+            if not p.requires_grad:p.grad=None
+        return sum(p.numel() for p in self.parameters() if not p.requires_grad)
+
     @classmethod
     def with_deck_relations(cls,base):
         if base.version!=3 or getattr(base,"deck_relations",False):
@@ -103,7 +144,7 @@ class DeliberativeActorCritic(SpatialActorCritic):
     def from_wide(cls,base):
         if base.version!=3 or base.capacity!="wide":
             raise ValueError("expert warm transfer needs V3 Wide")
-        out=cls("expert",deck_relations=getattr(base,"deck_relations",False))
+        out=cls("expert",deck_relations=getattr(base,"deck_relations",False),contact_relations=getattr(base,"contact_relations",False))
         missing,unexpected=out.load_state_dict(base.state_dict(),strict=False)
         if unexpected or not missing or any(not key.startswith("moe.") for key in missing):
             raise ValueError("incompatible Wide state")
@@ -153,9 +194,12 @@ class DeliberativeActorCritic(SpatialActorCritic):
         packets=matrix(obs,"packetState",len(e),12,device)
         cc=matrix(obs,"candidateContext",len(base[7]),12,device)
         if not self.deck_relations:
-            if obs.get("schemaVersion",3)==5:raise ValueError("schema5 needs a deck-relations checkpoint")
+            if obs.get("schemaVersion",3)>=5:raise ValueError("schema5/schema6 needs a matching deck-relations checkpoint")
             return (*base,economy,tc,packets,cc)
-        if obs.get("schemaVersion")!=5 or obs.get("deckRoleRevision")!=1:raise ValueError("deck-relations model requires verified schema5 role revision 1")
+        expected_schema=6 if self.contact_relations else 5
+        expected_role=2 if self.contact_relations else 1
+        if obs.get("schemaVersion")!=expected_schema or obs.get("deckRoleRevision")!=expected_role:
+            raise ValueError("schema5/schema6 deck role revision requires matching checkpoint")
         roster=obs.get("deckRoster")
         roster_ids=obs.get("deckRosterIds")
         dc=obs.get("deckCandidates")
@@ -167,7 +211,19 @@ class DeliberativeActorCritic(SpatialActorCritic):
         roles=matrix(obs,"deckRoster",len(roster),DECK_ROLE_WIDTH,device)
         rid=ids(obs,"deckRosterIds",len(roster),device)
         candidates=matrix(obs,"deckCandidates",len(dc),DECK_ROLE_WIDTH,device)
-        return (*base,economy,tc,packets,cc,roles,rid,candidates)
+        prepared=(*base,economy,tc,packets,cc,roles,rid,candidates)
+        if not self.contact_relations:return prepared
+        ne,nc=len(e),len(base[7])
+        check_contact(obs,ne,nc)
+        actors=matrix(obs,"contactActors",ne,ACTOR_SIZE,device)
+        actor_ids=ids(obs,"entityIds",ne,device)
+        summaries=matrix(obs,"contactCandidates",nc,SUMMARY_SIZE,device)
+        coverage=matrix(obs,"contactCoverage",nc,4,device)
+        edge_rows=[(i,edge) for i,edges in enumerate(obs["contactEdges"]) for edge in edges]
+        ec=torch.tensor([i for i,_ in edge_rows],device=device,dtype=torch.long)
+        ea=torch.tensor([edge[0] for _,edge in edge_rows],device=device,dtype=torch.long)
+        ev=torch.tensor([edge[1:] for _,edge in edge_rows],device=device,dtype=torch.float32).reshape(-1,REL_WIDTH*2)
+        return (*prepared,actors,actor_ids,summaries,coverage,ec,ea,ev)
 
     def forward_chunk(self,records,hidden=None,thinking="double",return_aux=False,return_anchor=False):
         width=self.width
@@ -200,7 +256,7 @@ class DeliberativeActorCritic(SpatialActorCritic):
         if self.deck_relations and any(len(r[19]) for r in records):
             deltas=[]
             for i,r in enumerate(records):
-                roles,rid,dc=r[17:]
+                roles,rid,dc=r[17:20]
                 size=len(r[7]);which=(r[9]==TYPE_INDEX["deck"]) & r[12]
                 delta=context.new_zeros(size,width)
                 if len(dc) and which.any():
@@ -221,9 +277,50 @@ class DeliberativeActorCritic(SpatialActorCritic):
             deck_delta=torch.cat(deltas)
             expanded=expanded+deck_delta
             deck_bonus=self.deck_score(deck_delta).squeeze(-1)
-        first_scores=scores+(expanded*self.first_query(context)[ix]).sum(-1)/math.sqrt(width)+deck_bonus
+        contact_bonus=scores.new_zeros(scores.shape)
+        contact_type_delta=context.new_zeros(n,len(TYPES))
+        if self.contact_relations:
+            deltas=[];type_rows=[];offset=0
+            for i,r in enumerate(records):
+                actors,aid,summary,coverage,ec,ea,ev=r[20:]
+                size=len(r[7]); ctx=context[i].expand(size,-1)
+                ex=expanded[offset:offset+size];offset+=size
+                ae=self.contact_actor(torch.cat((actors,self.id_emb(aid)),-1))
+                # Unknown actors contribute zero, and the entire visible set
+                # is pooled independent of the bounded nearest-edge sample.
+                actor_mask=actors[:,ACTOR_SIZE//2:].any(-1)
+                globally=(ae*actor_mask[:,None]).sum(0)/actor_mask.sum().clamp_min(1)
+                globally=self.contact_global(globally).expand(size,-1)
+                summ=self.contact_summary(torch.cat((summary,coverage.log1p()/5),-1))
+                pooled=ctx.new_zeros(size,96)
+                if len(ec):
+                    encoded=self.contact_edge(torch.cat((ev,ae[ea]),-1))
+                    query=self.contact_query(torch.cat((ctx,ex),-1))
+                    score=(query[ec]*self.contact_key(encoded)).sum(-1)/math.sqrt(96)
+                    maximum=score.new_full((size,),-torch.inf).scatter_reduce(0,ec,score,reduce="amax",include_self=True)
+                    exp=(score-maximum[ec]).exp()
+                    sums=score.new_zeros(size).scatter_add(0,ec,exp)
+                    att=exp/sums[ec].clamp_min(1e-10)
+                    pooled=pooled.index_add(0,ec,self.contact_value(encoded)*att[:,None])
+                features=torch.cat((ctx,ex,summ,pooled,globally),-1)
+                active_geometry=actor_mask.any().to(ctx.dtype)
+                delta=self.contact_relation(features)*active_geometry
+                deltas.append(delta)
+                type_rows.append(self.contact_type(features).squeeze(-1)*active_geometry)
+            contact_delta=torch.cat(deltas)
+            expanded=expanded+contact_delta
+            contact_bonus=self.contact_score(contact_delta).squeeze(-1)
+            # Mean per legal action type: cell multiplicity alone cannot
+            # artificially raise the type logit. The learned geometry head
+            # can change WAIT vs plant, not only choose between plant cells.
+            group_contact=ix*len(TYPES)+types
+            all_types=torch.cat(type_rows)
+            per_type=context.new_zeros(n*len(TYPES)).index_add(0,group_contact[legal],all_types[legal])
+            type_count=context.new_zeros(n*len(TYPES)).index_add(0,group_contact[legal],torch.ones_like(all_types[legal]))
+            contact_type_delta=(per_type/type_count.clamp_min(1)).reshape(n,len(TYPES))
+        first_scores=scores+(expanded*self.first_query(context)[ix]).sum(-1)/math.sqrt(width)+deck_bonus+contact_bonus
         base_type_logits=self.action_type(hs)
-        type_logits=base_type_logits+self.first_type(context)
+        type_logits=base_type_logits+self.first_type(context)+contact_type_delta
         anchor={}
         if return_anchor:
             if not return_aux:

@@ -1,3 +1,4 @@
+import {circleIntersectsRectBoard} from "../core/Collision2D.mjs";
 import {nativeBlastberryPFVolley} from "./PlantBlastberry.mjs";
 import {noteNativePlantGroupBirth} from "./NativePlantGroupRegistry.mjs";
 import { deflectNativeFutureLinkedTileRockets,nativeOrbitalFlameAt } from "../zombieActions/NativeZombossRocket.mjs";
@@ -10154,7 +10155,7 @@ export function installPlantFrameworkRuntime() {
       const erPwrDr = erTierEntry && erTierEntry.powerStats && erTierEntry.powerStats.EscapeRoot_PotatoMineDamage &&
         erTierEntry.powerStats.EscapeRoot_PotatoMineDamage.obb && erTierEntry.powerStats.EscapeRoot_PotatoMineDamage.obb.objdata &&
         erTierEntry.powerStats.EscapeRoot_PotatoMineDamage.obb.objdata.DamageRadius;
-      const drSpec = p._nativeEscapePfBlastSpec || (prof && prof.dmgRadiusNormal) || erPwrDr || null;
+      const drSpec = p._nativeEscapePfBlastSpec || erPwrDr || (prof && prof.dmgRadiusNormal) || null;
 
       const cx = LAWN_X + (p.col + 0.5) * CELL_W;
       const cy = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
@@ -10238,7 +10239,8 @@ export function installPlantFrameworkRuntime() {
 
       // PlantPotatomine's ComponentDamageRadius (0x1124bb4): a circle of RadiusInGridSquareWidths * 64 around the cell
       // centre (sub_9b1544) that has to touch the zombie's hit rect (0x86fd90); "not_in_row" keeps it in the lane
-      const mineCircle = Boolean(drSpec) && (Boolean(p._nativeEscapePfBlastSpec)||(!isEscapeRoot && !isTeleportato && this._h2_hasItem(fwChain, "PlantPotatomine")));
+      const nativeErBlast=Boolean(isEscapeRoot&&drSpec);
+      const mineCircle = Boolean(drSpec) && (nativeErBlast||Boolean(p._nativeEscapePfBlastSpec)||(!isEscapeRoot && !isTeleportato && this._h2_hasItem(fwChain, "PlantPotatomine")));
       const blastX = 232.0 + p.col * 64.0;
       const blastY = 198.0 + p.row * 76.0;
       const blastR = rawRad * 64.0;
@@ -10246,14 +10248,13 @@ export function installPlantFrameworkRuntime() {
       for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
         const z = this.zombies[zi];
         if (!z || z.hypnotized || z.bleedingOut) continue;
+        if(nativeErBlast&&(!(z.hp>0)||z.mowedDown||z.ignorePlantCollision))continue;
         if (!isTeleportato && z.flying && this._h2_hasItem(ignoreZ, "flying")) continue;
         const zCol = (z.x - LAWN_X) / CELL_W;
         let inBlast;
         if (mineCircle) {
           const zr = this._getZombieCollisionRectBoard(z);
-          const dx = Math.max(zr.mX - blastX, 0, blastX - (zr.mX + zr.mWidth));
-          const dy = Math.max(zr.mY - blastY, 0, blastY - (zr.mY + zr.mHeight));
-          inBlast = (!rowRestricted || z.row === p.row) && dx * dx + dy * dy <= blastR * blastR;
+          inBlast = (!rowRestricted || z.row === p.row) && circleIntersectsRectBoard(blastX,blastY,blastR,zr.mX,zr.mY,zr.mWidth,zr.mHeight);
         } else {
           inBlast = isTeleportato
             ? (Math.hypot((z.x - cx) / CELL_W, z.row - p.row) <= rawRad + 0.25)
@@ -10294,13 +10295,24 @@ export function installPlantFrameworkRuntime() {
           }
         }
       }
-      if(p._nativeEscapePfBlastSpec){
+      // f1f21c -> cfb434/cfb460: zombie pass mask2 then
+      // grid pass mask4, both 1124bb4 circle geometry. Native grid
+      // standard_plants_ignore = 0x802: opposing team and v52.
+      // Zombie not_in_row does not implicitly restrict grid items.
+      if(nativeErBlast||p._nativeEscapePfBlastSpec){
+        const gridIgnore=drSpec?.TargetProps?.IgnoreGridItemsFlagged||[];
+        const gridRowRestricted=gridIgnore.includes("not_in_row");
+        const standardIgnore=gridIgnore.includes("standard_plants_ignore");
         for(const g of [...this.gridItems]){
-          if(!g?.isCrushableOrActiveObstacle?.()||(rowRestricted&&g.row!==p.row))continue;
+          if(!g||g.isDead||g._dying||g.removed||g._removed||(gridRowRestricted&&g.row!==p.row))continue;
+          const sourceTeam=Number(p.teamFlags??p.m_teamFlags??1),targetTeam=Number(g.teamFlags??g.m_teamFlags??2);
+          const opposite=((sourceTeam&1)&&(targetTeam&2))||((sourceTeam&2)&&(targetTeam&1));
+          if(standardIgnore&&(!opposite||!g.isCrushableOrActiveObstacle?.()))continue;
+          // Non-stock custom/PF spec may have other flags without traced
+          // adapters; retain previously proven breakable-item eligibility.
+          if(!standardIgnore&&!g.isCrushableOrActiveObstacle?.())continue;
           const r=g.getCollisionRect?.(this);if(!r)continue;
-          const dx=Math.max(r.mX-blastX,0,blastX-(r.mX+r.mWidth));
-          const dy=Math.max(r.mY-blastY,0,blastY-(r.mY+r.mHeight));
-          if(dx*dx+dy*dy<=blastR*blastR)this._damageGridItem(g,expDmg,{source:p,damageFlags:mineFlags});
+          if(circleIntersectsRectBoard(blastX,blastY,blastR,r.mX,r.mY,r.mWidth,r.mHeight))this._damageGridItem(g,expDmg,{source:p,damageFlags:mineFlags});
         }
       }
       if (pIdx !== -1) removePlantDirect(this,p,{flags:2**35});

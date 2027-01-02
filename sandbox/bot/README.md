@@ -381,7 +381,7 @@ zero branch of candidateContext slot 11; the tensor dimensions remain the
 same and pickup lifetime semantics are unchanged. It does not encode
 unsupported flags as invented tactical benefits. Historical schema 3
 checkpoints explicitly receive schema 3 observations via the service handshake
-and editor/collector. Schema 5 teacher collection is now the default; use
+and editor/collector. Schema 6 teacher collection is now the default; use
 `--observation-schema 3` to reproduce old encoding or `--observation-schema 4`
 for the armor-aware predecessor. Audit schema4 traces
 with `--observation-schema 4`, then fine-tune from old weights with
@@ -601,3 +601,62 @@ per-plant-target compatibility tensors. The teacher adapter does not
 silently repurpose its vector or claim that the student has learned these
 mechanics. A new negotiated observation revision, live candidate geometry
 and verified new-schema data are required to complete that scope.
+
+### Schema6: observed contact relations (separate negotiated checkpoint)
+
+See [CONTACT_GEOMETRY.md](CONTACT_GEOMETRY.md) and
+[CONTACT_NATIVE_VTABLE_AUDIT.md](CONTACT_NATIVE_VTABLE_AUDIT.md). The new
+geometry channel is conditional observable evidence, not a hit oracle.
+Every visible actor has up to 32 geometry/state values and 32 known bits.
+Every spatial candidate evaluates all relevant visible actors with up to
+32 pairwise contact values and known bits. It retains min/max/mean/known
+fraction for every axis over the complete evaluated population; the closest
+four pair rows also retain actor identity and exact individual features for
+attention. Coverage counts distinguish all actors, evaluated pairs, any-known
+pairs and retained edges. No hidden waves or future coordinates. Unknown is
+not false, rectangle overlap is not eventual damage or a legal target.
+
+Schema6 has its own contact revision and deckRoleRevision2 (corrected
+short-range footprint). Historical schema5 checkpoint and observation encoding
+remain unchanged. The V3 contact head adds separate actor/edge attention,
+geometry summary and an action-type residual; initialized zero for equal
+old input features. Expert grows from 6,192,078 to 6,819,279 parameters
+(active upper bound 3,267,663). New roles can differ from old inputs, so
+zero initialization does not imply identical old and new deck behavior.
+The --freeze-noncontact option permits a schema6 audited BC update with
+bytewise check of all noncontact model weights, preventing unrelated drift.
+
+    python neural_runs.py train PACKAGES/LEVELS/COWBOY1.json PACKAGES/LEVELS/EGYPT2.json --behavior teacher --profile t1-no-s --observation-schema 6 --work runs/contact6
+    python -m neural.teacher_audit --inputs runs/contact6/teacher.jsonl --observation-schema 6 --profile t1-no-s --split-manifest runs/contact6/neural-split-v1.json --out runs/contact6-audit
+    python -m neural.train bc --checkpoint runs/expert-timing.pt --upgrade-observation-schema --profile t1-no-s --episodes runs/contact6-audit/verified-wins.jsonl runs/contact6-audit/observed-losses.jsonl --audit-summary runs/contact6-audit/summary.json --quality audited --freeze-noncontact --out runs/contact6.pt
+
+The collector and both recovery tools require actual reflection and nonempty
+stage/entity catalog evidence for schema6. An incomplete reflection restart
+previously returned a terminal win with a different source fingerprint; it was
+quarantined, not used for learning. A later valid catalog had 70 stages, 291
+plants, 934 zombies, 308 grid items; COWBOY1 seed17820000 actually won
+10/10, spent5275 sun/lost28, with 169 audited decisions. Across all candidate
+rows it evaluated 265,417 actor pairs and kept 51,332 detail edges (any-known
+pair does not mean every axis known). 6 actual isolated contact updates used
+this win; all noncontact weights byte-identical. EGYPT2 initially failed
+technically because the completed schema6 result exceeded the DevTools
+return-by-value ceiling. Exact chunked JSON transfer preserves Unicode and
+terminal data rather than shortening the gameplay trace.
+
+Runtime evidence fixes in this pass include strict native-unit boundary
+queries and class target re-resolution for Chard Guard/Football Mech (including
+default bridge ordering), and actual Protector shield grid cell/contact,
+Escape Root morph state and normal-radius detonation after its STOP event.
+Stock Escape Root T1/T2/T3 radius1/1.3/1.3 and damage900/1800/3600;
+no immediate fabricated detonation or shield damage bypass. The native
+PAM frame event timing is traced from supplied assets; full Android race
+validation and all unsupported override behaviors are not claimed.
+
+The exhaustive installed-class primary-vtable inventory verifies which body
+and attack rectangles share base implementations, not all eventual attacks.
+For the current adapter the runtime method identity also matters. A real
+loaded-catalog probe compared actual engine getters against readonly contact
+geometry for six actors (Mummy, Cowboy, Chicken, Football Mech, Beach Imp,
+Future Protector): 12/12 exact integer-rectangle comparisons, zero browser
+errors. This is not evidence for untraced specialized hitboxes, projectile
+flight, or arbitrary target priority.

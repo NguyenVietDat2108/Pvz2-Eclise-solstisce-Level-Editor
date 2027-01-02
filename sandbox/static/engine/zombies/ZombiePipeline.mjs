@@ -5297,6 +5297,22 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
+    // Football's native walk v124 (0xb52344) executes v108 contact and
+    // condition-group/potion gates BEFORE generic eating behavior. In the
+    // default bridge the Chard Guard waiting shortcut further below used to
+    // intercept this specific state transition, so a tall Chard never got
+    // shoved even at real attack-rect contact. The class rechecks its exact
+    // target here and again on the PAM push event; no generic radius override.
+    const defaultFootballContact = !cppOn && Boolean(z.isFootballMech || hasExact(zChain,"ZombieMechFootball"))
+      && typeof z.cppStartDefaultFootballPush === "function";
+    if (defaultFootballContact && !ignoresPlants && !z.bleedingOut && !z.mowedDown &&
+        !z.isStationaryActor && !sim._isZombieOffGround(z)) {
+      if (z.cppStartDefaultFootballPush(sim, targetPlant)) continue;
+      // A low plant or a non-overlapping generic candidate is not a native
+      // push target. Football has no ordinary eat action for that candidate.
+      targetPlant = null;
+    }
+
     if (targetPlant && !(Boolean(z.isFootballMech || hasExact(zChain, "ZombieMechFootball")) && (typeof z.canTargetPlantHeight === "function" ? !z.canTargetPlantHeight(plantHeightName(sim, targetPlant)) : (plantHeightName(sim, targetPlant) === "ground" || plantHeightName(sim, targetPlant) === "low")))) {
       z.dinoSpeedTimer = 0;
       const tpm = getPlantMeta(sim, targetPlant);
@@ -5481,7 +5497,7 @@ export function stepZombies(sim, dt, ch, caches) {
 
       // ZombieMechFootball::vfunc_124 (0xb52344), vfunc_170 (0xb524e8) & vfunc_207 (0xb523c4): play one-shot "eat" (69f@30) and push plant chain at "push" event (f21 = 0.70s)
       const isFootballMechZ = Boolean(z.isFootballMech || hasExact(zChain, "ZombieMechFootball"));
-      if (isFootballMechZ && typeof z.cppStartDefaultFootballPush === "function") {
+      if (cppOn && isFootballMechZ && typeof z.cppStartDefaultFootballPush === "function") {
         z.cppStartDefaultFootballPush(sim, targetPlant);
         continue;
       }

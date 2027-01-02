@@ -11,6 +11,16 @@ class DeckRecoveryTest(unittest.TestCase):
         return base,alt
     def test_real_book_win(self):
         base,alt=self.make();self.assertEqual(proof(base,alt,1),"verified-alternative-book-win")
+    def test_schema6_catalog(self):
+        base,alt=self.make()
+        cat=dict(valid=True,reflection=True,stages=3,plants=2,zombies=1,gridItems=1)
+        for record in (base,alt):
+            record["observationSchemaVersion"]=6;record["geometryCatalog"]=cat.copy()
+        self.assertEqual(proof(base,alt,1),"verified-alternative-book-win")
+        alt["geometryCatalog"]["gridItems"]=0
+        self.assertEqual(proof(base,alt,1),"unverified")
+        alt["geometryCatalog"]=None
+        self.assertEqual(proof(base,alt,1),"unverified")
     def test_mismatch(self):
         base,alt=self.make();alt["profile"]="other";self.assertEqual(proof(base,alt,1),"unverified")
     def test_no_override(self):

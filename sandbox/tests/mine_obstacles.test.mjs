@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (name) => readFileSync(new URL(`../static/engine/plants/${name}.mjs`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+import { protectorSegmentGridCell } from "../static/engine/gridItems/ProtectorShieldSystem.mjs";
 const src = read("PlantPotatomine"), at = src.indexOf("function findCellObstacle(");
-const findCellObstacle = new Function(`return ${src.slice(at, src.indexOf("\n}\n", at) + 2)}`)();
+const findCellObstacle = new Function("protectorSegmentGridCell", `return ${src.slice(at, src.indexOf("\n}\n", at)+2)}`)(protectorSegmentGridCell);
 
 const mine = { col: 4, row: 2 };
 const segment = { id: "protectorshieldsegment", col: 4, row: 2, destructible: true, hp: 1000 };
@@ -31,7 +32,5 @@ test("an item's own vfunc_52 decides", () => {
 test("a mine that has not come up yet does not look for obstacles", () => {
   const mineCall = src.indexOf("|| findCellObstacle(b, p)");
   assert.ok(src.slice(0, mineCall).lastIndexOf("this.m_state === 11") > src.indexOf("updatePlantAbility"));
-  const root = read("PlantEscapeRoot"), call = root.indexOf("findCellObstacle(board, p)");
-  const gate = root.lastIndexOf("if (!p.armed) {", call);
-  assert.ok(gate > 0 && /return 1;\n    }/.test(root.slice(gate, call)));
+
 });

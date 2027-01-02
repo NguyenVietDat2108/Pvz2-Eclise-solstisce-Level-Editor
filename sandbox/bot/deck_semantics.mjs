@@ -92,10 +92,10 @@ export function describeDeckTier(sim,id,tier=1) {
 // Missing numeric data = -1, not 0; scales represent units and bound outliers.
 const METRIC_SCALES=Object.freeze([["cost",1000],["recharge",60],["hitpoints",3000],["damage",300],["attackInterval",10],["directDps",100],["burstDamage",1000],["splashDamage",300],["controlDuration",20],["controlChance",1],["controlPerSecond",5],["sunAmount",100],["sunInterval",60],["sunRate",10],["shieldHealth",3000]]);
 const scaled=(x,d)=>finite(x)?Math.min(10,Math.max(0,x)/d):-1;
-export function deckTierVector(sim,id,tier=1){
- const {metrics,roles,traits}=describeDeckTier(sim,id,tier);
+export function deckDescriptorVector({metrics,roles,traits}){
  return [...DECK_ROLE_NAMES.map(r=>+roles.includes(r)),...METRIC_SCALES.map(([r,d])=>scaled(metrics[r],d)),scaled(traits.rangeTiles,9),+traits.antiArmor,traits.canLiveOnWaves===null?-1:+traits.canLiveOnWaves,+traits.conditionalEconomy,+traits.exactProfileKnown];
 }
+export function deckTierVector(sim,id,tier=1){return deckDescriptorVector(describeDeckTier(sim,id,tier));}
 const DAMAGE=new Set(DECK_ROLE_NAMES.slice(0,5));
 function pairKind(a,b){
  if((a==="control"&&DAMAGE.has(b))||(b==="control"&&DAMAGE.has(a)))return "stall+damage";

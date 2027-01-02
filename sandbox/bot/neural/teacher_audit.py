@@ -15,6 +15,8 @@ import re
 import tempfile
 import os
 
+from .contact_schema import CONTACT_FIELDS, check_contact
+
 OBS_FIELDS = set("schemaVersion profile economy packetState tacticalContext candidateContext board entities objectives entityIds entitySemantics objectiveIds candidateCells candidateIds candidateSemantics cellContext boardIds globals candidates mask actionSpecs".split())
 ACTION_FIELDS = {
     "deck": ({"id"}, {"tier"}), "start": (set(), set()), "wait": (set(), set()),
@@ -53,7 +55,8 @@ def path_name(path):
     return "SECRET"+name[2:] if re.fullmatch(r"S-\d+",name) else name
 
 def check_observation(ob, profile, observation_schema=3):
-    need(isinstance(ob,dict) and set(ob)==(OBS_FIELDS|{"deckRoleRevision","deckRoster","deckRosterIds","deckCandidates"} if observation_schema==5 else OBS_FIELDS), "unexpected observation fields (schema/leakage)")
+    fields=OBS_FIELDS|({"deckRoleRevision","deckRoster","deckRosterIds","deckCandidates"} if observation_schema>=5 else set())|(CONTACT_FIELDS if observation_schema==6 else set())
+    need(isinstance(ob,dict) and set(ob)==fields, "unexpected observation fields (schema/leakage)")
     need(ob["schemaVersion"]==observation_schema and ob["profile"]==profile, "observation schema/profile mismatch")
     b=ob["board"]; need(isinstance(b,list) and b and isinstance(b[0],list) and b[0], "bad board")
     h,w=len(b),len(b[0]); need(all(matrix(r,w,8) for r in b), "bad board shape")
@@ -66,13 +69,14 @@ def check_observation(ob, profile, observation_schema=3):
         need(matrix(ob[key],n,size), "bad "+key)
     for key,n in (("entityIds",ne),("objectiveIds",no),("candidateIds",nc)):
         need(names(ob[key]) and len(ob[key])==n, "bad "+key)
-    if observation_schema==5:
-        need(ob.get("deckRoleRevision")==1,"unverified deck role encoding revision")
+    if observation_schema>=5:
+        need(ob.get("deckRoleRevision")== (2 if observation_schema==6 else 1),"unverified deck role encoding revision")
         roster=ob["deckRoster"];rids=ob["deckRosterIds"];dc=ob["deckCandidates"]
         need(isinstance(roster,list) and len(roster)<=32 and matrix(roster,len(roster),32) and names(rids) and len(rids)==len(roster),"bad deck roster")
         need(all(x.startswith("plant:") for x in rids),"bad deck identity")
         if ob["globals"][0]==0:need(matrix(dc,nc,32),"bad deck candidates")
         else:need(roster==[] and rids==[] and dc==[],"battle observation must not include chooser feature rows")
+    if observation_schema==6:check_contact(ob,ne,nc)
     mask,spec=ob["mask"],ob["actionSpecs"]
     need(nc>0 and isinstance(mask,list) and len(mask)==nc and all(type(x) is bool for x in mask) and isinstance(spec,list) and len(spec)==nc, "bad mask/spec count")
     for a in spec:
@@ -98,6 +102,10 @@ def sha(obj):
 
 def inspect(ep, profile, reserved_worlds=(),reserved_levels=(),reserved_goals=(),reserved_sources=(),engine=None,allow_recovery=False,observation_schema=3):
     need(isinstance(ep,dict), "not an episode")
+    if observation_schema==6:
+        gc=ep.get("geometryCatalog")
+        need(isinstance(gc,dict) and set(gc)=={"valid","reflection","stages","plants","zombies","gridItems"} and gc["valid"] is True and gc["reflection"] is True and all(integer(gc[k]) and gc[k]>0 for k in ("stages","plants","zombies","gridItems")),
+             "missing complete actual reflection/stage catalog evidence")
     need(allow_recovery or not (ep.get("recoveryEvidenceOnly") or ep.get("recovery") or ep.get("deckRecoverySource") or ep.get("recoverySource")), "recovery evidence requires a separate verified preference audit")
     need(ep.get("phase")=="train" and ep.get("heldout") is False, "nontrain/heldout episode")
     need(ep.get("behavior")=="teacher" and ep.get("mode")=="player", "not player-mode teacher")
@@ -141,7 +149,7 @@ def inspect(ep, profile, reserved_worlds=(),reserved_levels=(),reserved_goals=()
             need(all(math.isclose(p[k]-pp[k],pc[k],abs_tol=1e-8) for k in fields),"inconsistent potential delta")
         prev=(p,c)
         chosen=s["obs"]["actionSpecs"][a];typ=chosen["type"];actions[typ]+=1
-        if observation_schema==5:
+        if observation_schema>=5:
             if typ=="deck":
                 need(s["obs"]["globals"][0]==0,"voluntary deck action outside chooser")
                 chooser_selected.append("plant:"+chosen["id"])
@@ -149,7 +157,7 @@ def inspect(ep, profile, reserved_worlds=(),reserved_levels=(),reserved_goals=()
                 need(s["obs"]["globals"][0]==0,"start outside chooser")
                 chooser_starts.append(s["obs"]["deckRosterIds"])
         if c["constraint"]<0 and len(first)<20:first.append({"step":i,"type":typ,"constraintDelta":c["constraint"],"notCausal":True})
-    if observation_schema==5 and chooser_selected:
+    if observation_schema>=5 and chooser_selected:
         # A sparse teacher may previously set a short deck and enter battle
         # directly, with no legal START in the mask. Such a trajectory is not
         # an expert chooser demonstration even if it later wins.
@@ -177,7 +185,7 @@ def open_trace(path):
 
 def audit(inputs, out, *, profile="t1-no-s", engine=None, reserved_worlds=(),reserved_levels=(),reserved_goals=(),reserved_sources=(),observation_schema=3):
     need(PROFILE.fullmatch(profile),"invalid profile")
-    need(observation_schema in (3,4,5),"invalid observation schema")
+    need(observation_schema in (3,4,5,6),"invalid observation schema")
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     opts={"profile":profile,"observation_schema":observation_schema,"engine":engine,"reserved_worlds":tuple(w.upper() for w in reserved_worlds),"reserved_levels":{path_name(x) for x in reserved_levels},"reserved_goals":set(reserved_goals),"reserved_sources":set(reserved_sources)}
     outputs={k:out/(k+".jsonl") for k in ("verified-wins","observed-losses","manifest")}
@@ -230,7 +238,7 @@ def audit(inputs, out, *, profile="t1-no-s", engine=None, reserved_worlds=(),res
     return summary
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--inputs",nargs="+",required=True);p.add_argument("--out",required=True);p.add_argument("--profile",default="t1-no-s");p.add_argument("--engine");p.add_argument("--observation-schema",type=int,choices=(3,4,5),default=3);p.add_argument("--reserve-world",action="append",default=[]);p.add_argument("--reserve-level",action="append",default=[]);p.add_argument("--reserve-goal",action="append",default=[]);p.add_argument("--reserve-source",action="append",default=[]);p.add_argument("--split-manifest",type=Path,action="append",default=[]);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--inputs",nargs="+",required=True);p.add_argument("--out",required=True);p.add_argument("--profile",default="t1-no-s");p.add_argument("--engine");p.add_argument("--observation-schema",type=int,choices=(3,4,5,6),default=3);p.add_argument("--reserve-world",action="append",default=[]);p.add_argument("--reserve-level",action="append",default=[]);p.add_argument("--reserve-goal",action="append",default=[]);p.add_argument("--reserve-source",action="append",default=[]);p.add_argument("--split-manifest",type=Path,action="append",default=[]);a=p.parse_args()
     worlds,levels,goals=split_reservations(a.split_manifest,a.profile)
     print(json.dumps(audit(a.inputs,a.out,profile=a.profile,engine=a.engine,observation_schema=a.observation_schema,reserved_worlds=sorted(worlds|set(a.reserve_world)),reserved_levels=sorted(levels|set(a.reserve_level)),reserved_goals=sorted(goals|set(a.reserve_goal)),reserved_sources=a.reserve_source),indent=2))
 

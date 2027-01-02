@@ -18,7 +18,7 @@ def read(r):
 
 def opts(summary):
     schema=summary.get("observationSchemaVersion")
-    if schema not in (4,5):raise ValueError("deck learning requires schema4/5")
+    if schema not in (4,5,6):raise ValueError("deck learning requires schema4/5/6")
     return {"profile":summary["profile"],"observation_schema":schema,
             "reserved_worlds":tuple(summary["reservedWorlds"]),
             "reserved_levels":{path_name(x) for x in summary["reservedLevels"]},

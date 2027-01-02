@@ -1,7 +1,8 @@
 // The policy sees live observations and legal candidates only; future wave scripts are never features.
-import { accountFor, botDamageFlags } from "./picker.mjs";
-import { deckTierVector, DECK_ROLE_WIDTH } from "./deck_semantics.mjs";
+import { accountFor, botDamageFlags, teacherDeckDescriptor } from "./picker.mjs";
+import { deckTierVector, deckDescriptorVector, DECK_ROLE_WIDTH } from "./deck_semantics.mjs";
 import { resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, strictChooserPool, strictChooserCanStart, playerVisibleActor as visibleActor } from "./rules.mjs";
+import { contactObservation } from "./contact_observation.mjs";
 const engineRoot = import.meta.url.startsWith("file:") ? "../static/engine/" : "/engine/";
 const { countDefeatedForFilter, resolveDestroyGridCount } = await import(engineRoot+"levelModules/ChallengeSystem.mjs");
 const { OBJECTIVE_CLASSES } = await import(engineRoot+"levelModules/CustomObjectives.mjs");
@@ -278,33 +279,45 @@ function candidateContextV3(s,st,a,desc,tactical,observationSchemaVersion){
 }
 export function observe(s,st,opts={}){
   const observationSchemaVersion=opts.observationSchemaVersion??SCHEMA_VERSION;
-  if(![3,4,5].includes(observationSchemaVersion))throw Error("unsupported bot observation schema");
+  if(![3,4,5,6].includes(observationSchemaVersion))throw Error("unsupported bot observation schema");
   const profile=resolveBotProfile(opts.profile??"t1-no-s");
-  const [H,W]=shape(s), board=Array.from({length:H},()=>Array.from({length:W},()=>Array(8).fill(0))), entities=[], entityIds=[], entitySemanticRows=[], packetStates=[];
+  const [H,W]=shape(s), board=Array.from({length:H},()=>Array.from({length:W},()=>Array(8).fill(0))), entities=[], entityIds=[], entitySemanticRows=[], packetStates=[], contactInputs=[];
   for(const [list,k] of [[s.plants,1],[s.zombies,2],[s.gridItems,3],[s.mowers,4],[s.seedPackets,5],[s.suns,6],[s.activeDinos,7],[s.projectiles,8],[s.pfDrops,9]])for(const p of live(list)){
     const [r,c]=position(s,p); if(k<=3 && (!(r>=0&&r<H)||!visibleActor(p)))continue;
     if(k>=6&&!visibleActor(p))continue;
     if(k===3&&(c<0||c>=W||p.offLawn))continue;
     entities.push(entityFeatures(s,p,k));entityIds.push(entityId(p,k));entitySemanticRows.push(entitySemantics(s,p,k));packetStates.push(packetStateV3(s,st,p,k));
+    if(observationSchemaVersion===6)contactInputs.push({actor:p,kind:k});
     if(k<=3){const cell=board[Math.floor(r)]?.[Math.floor(c)];if(cell){cell[k-1]+=1;cell[k+2]+=norm(p.hp,3000);}}
   }
   for(let r=0;r<H;r++)for(let c=0;c<W;c++){board[r][c][6]=boardGroundType(s,c,r)/5;board[r][c][7]=(Number(isTideRegionAtCell(s,c,r))+2*Number(Boolean(s.mold?.[r]?.[c])))/3;}
   // Only types actually visible on the seed-chooser street, not authored wave types, rows, or counts.
-  if(stage(s)===0){const seen=new Set();for(const p of live(s.streetPreviewZombies)){const id=idOf(p);if(!id||seen.has(id)||p.hidden)continue;seen.add(id);
-    const f=entityFeatures(s,p,10);f[2]=f[3]=-1;entities.push(f);entityIds.push("preview-zombie:"+id);entitySemanticRows.push(entitySemantics(s,p,2));packetStates.push(Array(12).fill(0));}}
+  if(stage(s)===0){const seen=new Set();for(const p of live(s.streetPreviewZombies)){const id=idOf(p);if(!id||seen.has(id)||p.hidden||(observationSchemaVersion===6&&!visibleActor(p)))continue;seen.add(id);
+    const f=entityFeatures(s,p,10);f[2]=f[3]=-1;entities.push(f);entityIds.push("preview-zombie:"+id);entitySemanticRows.push(entitySemantics(s,p,2));packetStates.push(Array(12).fill(0));if(observationSchemaVersion===6)contactInputs.push({actor:p,kind:10,preview:true});}}
   const actionSpecs=specs(s,st,profile);
   const objectiveRecords=objectiveRows(s,st), objectives=objectiveRecords.map(x=>x.features), zs=aliveHostile(s), desc=actionSpecs.map(a=>v2Candidate(s,a,zs)), {cells,ids}=contextV2(s,st,zs), tactical=tacticalV3(s,zs);
   const observation={schemaVersion:observationSchemaVersion,profile:profile.id,economy:economyV3(s,st),packetState:packetStates,tacticalContext:tactical,candidateContext:actionSpecs.map((a,i)=>candidateContextV3(s,st,a,desc[i],tactical,observationSchemaVersion)),board,entities,objectives,entityIds,entitySemantics:entitySemanticRows,objectiveIds:objectiveRecords.map(x=>"objective:"+x.key),candidateCells:desc.map(x=>x.cell),candidateIds:desc.map(x=>x.ident),candidateSemantics:desc.map(x=>x.sem),cellContext:cells,boardIds:ids,globals:[stage(s),norm(s.sun,1000),norm(s.plantFood,5),norm(s.time,600),norm((s.currentWaveIdx??-1)+1,50),norm(s.waveCountdown,60),norm(s.sunUsedTotal,10000),norm(s.sunProducedTotal,10000),norm(s.plantsLostCount,100),norm(s.seedPackets?.length,10),norm(s.maxSeedSlots,10),norm(s.mowers?.filter(m=>!m.used).length,5),hash(s.stageId),norm(s.scoreTotal,10000),+Boolean(s.seedMode==="conveyor"),+Boolean(s.battlePhase==="last_stand_setup")],candidates:actionSpecs.map(x=>candidateFeatures(s,x)),mask:actionSpecs.map(()=>true),actionSpecs};
-  if(observationSchemaVersion===5){
+  if(observationSchemaVersion>=5){
     // Chosen packet set and available legal candidate roles only. No future
     // wave script, future plants, or handcrafted overlap penalty. The model
     // learns candidate/roster relations under the current objective.
-    observation.deckRoleRevision=1;
+    observation.deckRoleRevision=observationSchemaVersion===6?2:1;
+    // Schema6 deliberately revises the erroneous short-range semantics; old
+    // schema5 vectors and checkpoint meaning remain untouched.
+    const vectorFor=(id,tier)=>{if(observationSchemaVersion===5)return deckTierVector(s,id,tier);
+      const d=teacherDeckDescriptor(s,id,tier);
+      const f=d.traits?.teacherFootprint;
+      return deckDescriptorVector(f?{...d,traits:{...d.traits,rangeTiles:Math.max(f.frontTiles,f.backTiles)}}:d);
+    };
     const chooser=stage(s)===0;
     const roster=chooser?(s.seedPackets||[]):[];
-    observation.deckRoster=roster.map(p=>deckTierVector(s,idOf(p),p.tier||1));
+    observation.deckRoster=roster.map(p=>vectorFor(idOf(p),p.tier||1));
     observation.deckRosterIds=roster.map(p=>"plant:"+idOf(p));
-    observation.deckCandidates=chooser?actionSpecs.map(a=>a.type==="deck"?deckTierVector(s,a.id,a.tier||1):Array(DECK_ROLE_WIDTH).fill(0)):[];
+    observation.deckCandidates=chooser?actionSpecs.map(a=>a.type==="deck"?vectorFor(a.id,a.tier||1):Array(DECK_ROLE_WIDTH).fill(0)):[];
+  }
+  if(observationSchemaVersion===6){
+    if(contactInputs.length!==entities.length)throw Error("contact/entity alignment");
+    Object.assign(observation,contactObservation(s,actionSpecs,contactInputs,profile));
   }
   return observation;
 }

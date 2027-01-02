@@ -54,6 +54,10 @@ class ServeThinking(unittest.TestCase):
                 self.assertEqual(health["default_thinking"],expected)
                 request_body={"obs":v3_obs(0,0) if model.version==3 else typed(0,0),"deterministic":True,"hidden":None,"seed":123,
                               "profile":health["profile"],"policy_id":health["policy_id"],"runtime_id":health["runtime_id"]}
+                if observation_schema==6:
+                    from .test_contact_relations import sample6
+                    request_body["obs"]=sample6()
+                    self.assertTrue(health["contactRelations"])
                 request_body["obs"]["schemaVersion"]=observation_schema
                 default=request("/act",request_body)
                 self.assertEqual(default["thinking"],expected)
@@ -94,5 +98,10 @@ class ServeThinking(unittest.TestCase):
     def test_schema4_checkpoint_handshake(self):
         torch.set_num_threads(1)
         self.client(DeliberativeActorCritic(),"double",["single","double"],4)
+
+    def test_schema6_contact_handshake(self):
+        torch.set_num_threads(1)
+        model=DeliberativeActorCritic.with_contact_relations(DeliberativeActorCritic.with_deck_relations(DeliberativeActorCritic()))
+        self.client(model,"double",["single","double"],6)
 
 if __name__=="__main__":unittest.main()

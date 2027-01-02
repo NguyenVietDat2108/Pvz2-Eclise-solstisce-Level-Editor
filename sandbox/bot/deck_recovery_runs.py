@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 import re
 import urllib.parse
-from recovery_runs import terminal
+from recovery_runs import terminal, geometry_catalog_for_schema, geometry_provenance_matches, same_geometry_provenance
 
 def book_choices(meta):
     count=meta.get("count");choices=meta.get("choices")
@@ -83,7 +83,7 @@ def proof(baseline, branch, requested):
     base=baseline.get("teacherVariant") or {}; alt=branch.get("teacherVariant") or {}
     a=baseline.get("result") or {}; b=branch.get("result") or {}
     books=book_choices(base);branch_books=book_choices(alt)
-    matched=(terminal(baseline) and terminal(branch) and
+    matched=(terminal(baseline) and terminal(branch) and same_geometry_provenance(baseline,branch) and
              all(baseline.get(k)==branch.get(k) and baseline.get(k) is not None for k in identity) and
              baseline.get("behavior")==branch.get("behavior")=="teacher" and
              baseline.get("phase")=="train" and baseline.get("mode")=="player" and
@@ -161,12 +161,13 @@ def main(argv=None):
         args={"level":inner(src["path"]),"path":src["path"],"engine":engine,"phase":"train","behavior":"teacher","profile":src["profile"],"observationSchemaVersion":src["steps"][0]["obs"]["schemaVersion"],"seed":src["seed"],"expectedSource":src["sourceFingerprint"],"fingerprint":src["fingerprint"],"maxSeconds":src["maxSeconds"],"maxSteps":src["maxSteps"],"secs":src["wallBudget"]}
         meta={k:src.get(k) for k in ("goals","world","resolvedPath","heldout","wallBudget","maxSeconds","maxSteps")}
         try:
+            args.update(geometry_catalog_for_schema(request_json,a.server,engine,args["observationSchemaVersion"]))
             if a.baseline_variant is not None:args["teacherVariant"]=a.baseline_variant
             reuse=(a.reuse_certified_baseline and src.get("engine")==engine and
                    (a.baseline_variant is None or (src.get("teacherVariant") or {}).get("index")==a.baseline_variant) and
                    book_choices(src.get("teacherVariant") or {}) is not None)
             baseline=src.copy() if reuse else run_page(a,"neural_page.js",[],args,a.port,args["secs"]+420,False,modules=())
-            if not terminal(baseline) or baseline.get("engine")!=engine or any(baseline.get(k)!=src.get(k) for k in ("seed","path","profile","sourceFingerprint","fingerprint")):
+            if not terminal(baseline) or not geometry_provenance_matches(baseline,args) or baseline.get("engine")!=engine or any(baseline.get(k)!=src.get(k) for k in ("seed","path","profile","sourceFingerprint","fingerprint")):
                 raise ValueError("baseline does not match source and strict terminal provenance")
             baseline=audited_current(baseline,meta)
             append(baselines,baseline)
@@ -185,12 +186,14 @@ def main(argv=None):
             append(ledger,{"path":src["path"],"seed":src["seed"],"outcome":"no-alternative-book","error":"missing or singleton picker choices"})
         for index in variants:
             report={k:baseline.get(k) for k in ("path","engine","sourceFingerprint","fingerprint","seed","profile")}
+            if args.get("geometryCatalog"):report["geometryCatalog"]=args["geometryCatalog"]
             report.update(requestedVariant=index,baselineVariant=book,baselineEnd=baseline["end"],baselineDeck=baseline["result"].get("deck"),baselineDeckActions=deck_actions(baseline),baselineResult=baseline.get("result"),wallBudget=baseline["wallBudget"],maxSeconds=baseline["maxSeconds"],maxSteps=baseline["maxSteps"])
             report["attemptID"]=hashlib.sha256(json.dumps(report,sort_keys=True,separators=(",",":")).encode()).hexdigest()
             if report["attemptID"] in completed:continue
             try:
                 branch=run_page(a,"neural_page.js",[],{**args,"teacherVariant":index},a.port,args["secs"]+420,False,modules=())
                 new=branch.get("result") or {}
+                if not geometry_provenance_matches(branch,args):raise ValueError("branch geometry provenance mismatch")
                 if terminal(branch):branch=audited_current(branch,meta)
                 status=proof(baseline,branch,index)
                 report.update(outcome=status,branchEnd=branch.get("end"),branchVariant=branch.get("teacherVariant"),branchDeck=new.get("deck"),branchDeckActions=deck_actions(branch),error=branch.get("error"),result=new)

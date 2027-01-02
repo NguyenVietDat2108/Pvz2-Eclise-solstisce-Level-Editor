@@ -73,6 +73,14 @@ export function getProtectorShieldSlices(row, isFirstRow, isLastRow) {
   };
 }
 
+// libPVZ2 10b035c, 628308: RealObject position -> floor grid coordinate.
+ // ProtectorShieldSegment v24 (5b0658) occupies exactly 1×1 grid cell.
+export function protectorSegmentGridCell(seg){
+  const px=Number(seg?.m_posX??seg?.pos?.x),py=Number(seg?.m_posY??seg?.pos?.y),f=Math.fround;
+  if(!Number.isFinite(px)||!Number.isFinite(py))return null;
+  return {col:Math.floor(f(f(f(px)-200)*0.015625)),row:Math.floor(f(f(f(py)-160)/76))};
+}
+
 function placeSegments(board, sh) {
   const open = getProtectorShieldOpenFraction(sh, boardNow(board));
   for (const seg of sh.m_segments) {
@@ -80,8 +88,9 @@ function placeSegments(board, sh) {
     const y = sh.m_posY + open * seg.m_segOffsetY * CELL_H_BU;
     seg.m_posX = x;
     seg.m_posY = y;
-    seg.col = Math.floor((x - BOARD_LEFT_BU) / CELL_W_BU);
-    seg.row = Math.floor((y - BOARD_TOP_BU) / CELL_H_BU);
+    const cell=protectorSegmentGridCell(seg);
+    seg.col=seg.m_gridCol=cell.col;
+    seg.row=seg.m_gridRow=cell.row;
     seg.worldX = board._boardToScreenX(x + SEGMENT_HIT_LEFT_BU + SEGMENT_HIT_WIDTH_BU * 0.5);
   }
 }

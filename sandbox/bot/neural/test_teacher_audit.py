@@ -53,6 +53,16 @@ class TeacherAuditTest(unittest.TestCase):
         o["globals"][0]=1
         with self.assertRaisesRegex(ValueError,"battle observation"):inspect(e,"t1-no-s",observation_schema=5)
 
+    def test_schema6_contact_fields_and_coverage_fail_closed(self):
+        e=sample();o=e["steps"][0]["obs"]
+        e["geometryCatalog"]={"valid":True,"reflection":True,"stages":70,"plants":291,"zombies":934,"gridItems":308}
+        from neural.contact_schema import SUMMARY_SIZE
+        o.update(schemaVersion=6,deckRoleRevision=2,deckRoster=[],deckRosterIds=[],deckCandidates=[[0]*32],contactRevision=1,contactEdgeLimit=4,contactActors=[],contactCandidates=[[0]*SUMMARY_SIZE],contactCoverage=[[0,0,0,0]],contactEdges=[[]])
+        self.assertEqual(inspect(e,"t1-no-s",observation_schema=6)["end"],"win")
+        with self.assertRaises(ValueError):inspect(e,"t1-no-s",observation_schema=5)
+        o["contactCoverage"][0]=[0,1,1,0]
+        with self.assertRaisesRegex(ValueError,"contact aggregate"):inspect(e,"t1-no-s",observation_schema=6)
+
     def test_loss_is_not_expert_or_timeout(self):
         e=sample();e["end"]=e["result"]["end"]="lose";e["steps"][0]["reward"]=-1;e["steps"][0]["rewardComponents"]["terminal"]=-1
         e["result"]["objectives"]=[{"key":"lost","got":3,"need":2,"limit":True,"supported":True,"progress":0}]

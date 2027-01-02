@@ -18,7 +18,7 @@ if(ARGS.teacherVariant!==undefined && ARGS.behavior!=="teacher")throw Error("tea
 let end="error", error=null, elapsed=0, out=null, invalid=0,strictGameRules=false;
 const realNow=performance.now.bind(performance);
 const expired=()=>realNow()-began>ARGS.secs*1000;
-const base=rules.ruleOptions("player",ARGS.profile),profile=base.profile,observationSchemaVersion=ARGS.observationSchemaVersion??(ARGS.behavior==="teacher"?5:3);
+const base=rules.ruleOptions("player",ARGS.profile),profile=base.profile,observationSchemaVersion=ARGS.observationSchemaVersion??(ARGS.behavior==="teacher"?6:3);
 const teacherPotentials=new WeakMap(), teacherSnapshots=new WeakMap();
 const snapshot=(await import("/bot/decision_ledger.mjs")).makeDecisionLedger();
 const teacherObserve=(b,st)=>{const obs=observe(b,st,{profile,observationSchemaVersion});teacherPotentials.set(obs,rewardPotential(b,st));teacherSnapshots.set(obs,snapshot(b));return obs;};
@@ -80,7 +80,7 @@ if(recovery && !recovery.report().applied){end="error";error=error||"recovery bo
 const terminal=["win","lose"].includes(end), valid=terminal&&strictGameRules&&invalid===0&&!error&&steps.length>0&&steps.at(-1).done===true;
 if(terminal&&!valid){end="error";error=error||"missing valid terminal trace";}
 return {schema:1,behavior:ARGS.behavior,phase:ARGS.phase,path:ARGS.path,fingerprint,sourceFingerprint:source,engine:ARGS.engine,mode:"player",profile,
-  rulesVersion:rules.BOT_RULES_VERSION,strictGameRules,observationSchemaVersion,teacherVariant,recovery:recovery?.report()??null,seed:ARGS.seed,policy_id:identity,runtime_id:runtimeId,thinking,modelVersion,modelCapacity,valid,end,error,elapsed,steps,
+  rulesVersion:rules.BOT_RULES_VERSION,strictGameRules,observationSchemaVersion,geometryCatalog:ARGS.geometryCatalog??null,teacherVariant,recovery:recovery?.report()??null,seed:ARGS.seed,policy_id:identity,runtime_id:runtimeId,thinking,modelVersion,modelCapacity,valid,end,error,elapsed,steps,
   result:{end:summary.end,wave:summary.wave,waves:summary.waves,sun:summary.sun,used:summary.used,
     made:summary.made,lost:summary.lost,err:summary.err,deck:summary.deck,objectives:summary.objectives,
     ...(ARGS.behavior==="teacher"?{teacherDiagnostics:{source:"legacy-teacher-report-not-causal-proof",blame:summary.blame??null,why:summary.why??null,planted:summary.planted??{},left:summary.left??[],marks:summary.marks??null,board:summary.board??null,log:(summary.log??[]).slice(-40)}}:{})}};

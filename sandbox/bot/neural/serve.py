@@ -32,7 +32,7 @@ def run(checkpoint, port):
     identity = info["policy_id"]
     profile=info.get("metadata",{}).get("profile",DEFAULT_PROFILE)
     observation_schema=info.get("metadata",{}).get("observationSchemaVersion",3)
-    if observation_schema not in (3,4,5) or (observation_schema==5)!=bool(getattr(model,"deck_relations",False)):raise ValueError("unsupported checkpoint observation schema/model")
+    if observation_schema not in (3,4,5,6) or (observation_schema>=5)!=bool(getattr(model,"deck_relations",False)) or (observation_schema==6)!=bool(getattr(model,"contact_relations",False)):raise ValueError("unsupported checkpoint observation schema/model")
     # Weight ID remains stable for PPO; runtime ID invalidates cached scores
     # whenever inference implementation or numerical runtime changes.
     h=hashlib.sha256(f"{model.version}:{torch.__version__}:cpu".encode())
@@ -86,7 +86,7 @@ def run(checkpoint, port):
             if self.authorized():
                 if self.path == "/health":
                     self.reply(200, {"policy_id": identity,"runtime_id":runtime_id, "updates": info["updates"], "version": model_version,"profile":profile,
-                                     "observationSchemaVersion":observation_schema,"deckRelations":bool(getattr(model,"deck_relations",False)),"supported_thinking":list(modes),"default_thinking":default_thinking,"capacity":capacity,"parameters":parameters,"routing":routing, "training_sources": info.get("metadata",{}).get("training_sources",[])})
+                                     "observationSchemaVersion":observation_schema,"deckRelations":bool(getattr(model,"deck_relations",False)),"contactRelations":bool(getattr(model,"contact_relations",False)),"supported_thinking":list(modes),"default_thinking":default_thinking,"capacity":capacity,"parameters":parameters,"routing":routing, "training_sources": info.get("metadata",{}).get("training_sources",[])})
                 else:
                     self.reply(404, {"error": "not found"})
 
@@ -100,7 +100,7 @@ def run(checkpoint, port):
                 if self.headers.get_content_type() != "application/json":
                     raise ValueError("JSON required")
                 n = int(self.headers.get("Content-Length", 0))
-                if not 0 < n <= 4_000_000:
+                if not 0 < n <= (12_000_000 if observation_schema==6 else 4_000_000):
                     raise ValueError("body size out of range")
                 req = json.loads(self.rfile.read(n))
                 deterministic = req.get("deterministic", False)

@@ -25,6 +25,98 @@ def legal_alternatives(step):
         if distance:choices.append((distance,i))
     return [i for _,i in sorted(choices)]
 
+# Observation schema 6 / CONTACT_REVISION=1. Rank counterfactual *contrast*,
+# not predicted utility: changing proximity/overlap can help or hurt.
+_CONTACT_WIDTH=32
+_CONTACT_PREDICATES=(5,6,7,8,9,10,11,15,16,24,25,26,27,28,29,30,31)
+_CONTACT_SEPARATIONS=(17,18)
+
+def contact_contrast(obs,original,alternative):
+    if obs.get("schemaVersion")!=6 or obs.get("contactRevision")!=1:
+        return (0,0.0)
+    try:
+        old,new=(obs["contactCandidates"][i] for i in (original,alternative))
+        if len(old)!=4*_CONTACT_WIDTH or len(new)!=4*_CONTACT_WIDTH:return (0,0.0)
+        old_edges,new_edges=({row[0]:row[1:] for row in obs["contactEdges"][i]
+                              if len(row)==1+2*_CONTACT_WIDTH} for i in (original,alternative))
+        # Compare the SAME visible actor only; never treat truncation as a miss.
+        pairs=[(old_edges[i],new_edges[i]) for i in old_edges.keys()&new_edges.keys()]
+        changes=set()
+        separation=0.0
+        for a,b in pairs:
+            for j in _CONTACT_PREDICATES:
+                if a[_CONTACT_WIDTH+j]==b[_CONTACT_WIDTH+j]==1 and a[j]!=b[j]:changes.add(j)
+            for j in _CONTACT_SEPARATIONS:
+                if a[_CONTACT_WIDTH+j]==b[_CONTACT_WIDTH+j]==1:
+                    separation=max(separation,abs(a[j]-b[j]))
+        # All-actor summary comparison only when every evaluated actor has
+        # a known value on BOTH sides; otherwise denominators can differ.
+        oa,na=obs["contactCoverage"][original],obs["contactCoverage"][alternative]
+        if oa[1]>0 and oa[:2]==na[:2] and oa[0]==oa[1]:
+            for j in _CONTACT_PREDICATES:
+                if old[3*_CONTACT_WIDTH+j]==new[3*_CONTACT_WIDTH+j]==1 and any(old[k+j]!=new[k+j] for k in (0,_CONTACT_WIDTH,2*_CONTACT_WIDTH)):
+                    changes.add(j)
+            for j in _CONTACT_SEPARATIONS:
+                if old[3*_CONTACT_WIDTH+j]==new[3*_CONTACT_WIDTH+j]==1:
+                    separation=max(separation,*(abs(old[k+j]-new[k+j]) for k in (0,_CONTACT_WIDTH,2*_CONTACT_WIDTH)))
+        if not math.isfinite(separation):return (0,0.0)
+        return len(changes),separation
+    except (KeyError,IndexError,TypeError,ValueError):
+        # Old/missing metadata -> legacy search order, never invented values.
+        return (0,0.0)
+
+def geometry_alternatives(step,allowed=None):
+    """Contrast-first candidates; all still pass same-packet legal replay."""
+    obs=step["obs"];original=step["action"]
+    legal=legal_alternatives(step)
+    if allowed is not None:legal=[i for i in legal if i in allowed]
+    ranked=[(contact_contrast(obs,original,i),i) for i in legal]
+    return [i for c,i in sorted(ranked,key=lambda p:p[0],reverse=True) if c!=(0,0.0)]
+
+def diverse_alternatives(step,preferred=None):
+    legal=legal_alternatives(step)
+    preferred=legal if preferred is None else [i for i in preferred if i in legal]
+    contrast=geometry_alternatives(step)
+    # Interleave existing diagnostic ranking and geometry contrasts; if no
+    # comparable geometry exists preserve the original sequence exactly.
+    order=[]
+    for i in range(max(len(preferred),len(contrast))):
+        for group in (contrast,preferred):
+            if i<len(group) and group[i] not in order:order.append(group[i])
+    return order
+
+def record_schema(record):
+    steps=record.get("steps") or []
+    return (steps[0].get("obs",{}).get("schemaVersion") if steps else None) or record.get("observationSchemaVersion",3)
+
+def valid_geometry_catalog(catalog):
+    fields=("stages","plants","zombies","gridItems")
+    return (isinstance(catalog,dict) and set(catalog)=={"valid","reflection",*fields}
+            and catalog["valid"] is True and catalog["reflection"] is True
+            and all(type(catalog[k]) is int and catalog[k]>0 for k in fields))
+
+def geometry_catalog_for_schema(request_json,server,engine,schema):
+    """Schema6 recovery must use the same validated catalog as collection."""
+    if schema!=6:return {}
+    version=request_json(server.rstrip("/")+"/api/bot/version?schema=6")
+    if version.get("engine")!=engine:
+        raise ValueError("schema6 version/engine mismatch")
+    catalog=version.get("geometryCatalog")
+    if not valid_geometry_catalog(catalog):
+        raise ValueError("schema6 geometry catalog unavailable or invalid")
+    return {"geometryCatalog":catalog}
+
+def geometry_provenance_matches(record,args):
+    if record_schema(record)!=args.get("observationSchemaVersion",3):return False
+    if record_schema(record)!=6:return True
+    catalog=args.get("geometryCatalog")
+    return valid_geometry_catalog(catalog) and record.get("geometryCatalog")==catalog
+
+def same_geometry_provenance(a,b):
+    schema=record_schema(a)
+    if schema!=record_schema(b):return False
+    return geometry_provenance_matches(b,{"observationSchemaVersion":schema,"geometryCatalog":a.get("geometryCatalog")})
+
 def terminal(record):
     result=record.get("result") or {}
     return (record.get("strictGameRules") is True and record.get("rulesVersion")=="2" and
@@ -48,7 +140,7 @@ def prefix_match(baseline, branch, index, alternative):
 def comparison(base, branch, index, alt):
     identity=("engine","fingerprint","sourceFingerprint","path","seed","phase","profile","mode","rulesVersion")
     proof=branch.get("recovery") or {}
-    matched=(terminal(base) and terminal(branch) and all(base.get(k)==branch.get(k) and base.get(k) is not None for k in identity)
+    matched=(terminal(base) and terminal(branch) and same_geometry_provenance(base,branch) and all(base.get(k)==branch.get(k) and base.get(k) is not None for k in identity)
         and proof=={"seen":True,"applied":True,"index":index,"original":base["steps"][index]["action"],"alternative":alt}
         and prefix_match(base,branch,index,alt))
     if not matched:return "unverified"
@@ -96,14 +188,23 @@ def main(argv=None):
         if not all(isinstance(base.get(k),str) and re.fullmatch("[a-f0-9]{64}",base[k]) for k in ("engine","fingerprint","sourceFingerprint")):continue
         if not all(isinstance(base.get(k),int) and base[k]>0 for k in ("wallBudget","maxSeconds","maxSteps")):continue
         count+=1;planned=[]
+        try:
+            geometry_args=geometry_catalog_for_schema(request_json,a.server,engine,record_schema(base))
+            if base.get("engine")==engine and not geometry_provenance_matches(base,{"observationSchemaVersion":record_schema(base),**geometry_args}):
+                raise ValueError("baseline geometry provenance mismatch")
+        except Exception as exc:
+            append(ledger,{"path":base.get("path"),"seed":base.get("seed"),"outcome":"unverified-baseline","error":str(exc)})
+            if count>=a.max_episodes:break
+            continue
         if base["engine"]!=engine:
             # Mechanical instrumentation changes the runtime fingerprint. Re-run
             # the original level, seed and profile; do not silently relabel
             # the old trace with a new engine hash.
             args={"level":inner(base["path"]),"path":base["path"],"engine":engine,"phase":"train","behavior":"teacher","profile":base["profile"],"observationSchemaVersion":base["steps"][0]["obs"]["schemaVersion"],"seed":base["seed"],"expectedSource":base["sourceFingerprint"],"fingerprint":base["fingerprint"],"maxSeconds":base["maxSeconds"],"maxSteps":base["maxSteps"],"secs":base["wallBudget"]}
+            args.update(geometry_args)
             try:
                 fresh=run_page(a,"neural_page.js",[],args,a.port,args["secs"]+420,False,modules=())
-                if not terminal(fresh) or fresh["engine"]!=engine or any(fresh.get(k)!=base.get(k) for k in ("seed","path","profile","sourceFingerprint","fingerprint")):
+                if not terminal(fresh) or not geometry_provenance_matches(fresh,args) or fresh["engine"]!=engine or any(fresh.get(k)!=base.get(k) for k in ("seed","path","profile","sourceFingerprint","fingerprint")):
                     raise ValueError("refreshed baseline does not match level/source/strict rules")
                 fresh.update({k:base.get(k) for k in ("goals","world","resolvedPath","heldout","wallBudget","maxSeconds","maxSteps")})
                 fresh["stepCount"]=len(fresh["steps"])
@@ -128,7 +229,7 @@ def main(argv=None):
             indices=a.index
             for i in dict.fromkeys(indices):
                 if 0<=i<len(base["steps"]):
-                    for alt in legal_alternatives(base["steps"][i])[:max(1,math.ceil(a.candidates/len(indices)))]:
+                    for alt in diverse_alternatives(base["steps"][i])[:max(1,math.ceil(a.candidates/len(indices)))]:
                         planned.append((i,alt))
         else:
             # Diagnose on the actual baseline, after refresh if necessary.
@@ -154,21 +255,27 @@ def main(argv=None):
                     alt=candidate["action_index"]
                     if alt in legal and step["obs"]["actionSpecs"][alt]==candidate["action"]:
                         choices.append((i,alt))
+                choices=[(i,alt) for alt in diverse_alternatives(step,[alt for _,alt in choices])]
                 if choices:grouped.append(choices)
             for rank in range(max(map(len,grouped),default=0)):
                 planned.extend(group[rank] for group in grouped if rank<len(group))
             if not planned:
                 for i in dict.fromkeys(available[int((len(available)-1)*q)] for q in (.75,.5,.25,0)):
-                    planned.append((i,legal_alternatives(base["steps"][i])[0]))
+                    planned.append((i,diverse_alternatives(base["steps"][i])[0]))
         for i,alt in planned[:a.candidates]:
             step=base["steps"][i]
             args={"level":inner(base["path"]),"path":base["path"],"engine":engine,"phase":"train","behavior":"teacher","profile":base["profile"],"observationSchemaVersion":base["steps"][0]["obs"]["schemaVersion"],"seed":base["seed"],"expectedSource":base["sourceFingerprint"],"fingerprint":base["fingerprint"],"maxSeconds":base["maxSeconds"],"maxSteps":base["maxSteps"],"secs":base["wallBudget"],"recovery":{"index":i,"obs":step["obs"],"original":step["action"],"alternative":alt,"t":step["t"]}}
+            args.update(geometry_args)
             report={k:base.get(k) for k in ("path","engine","sourceFingerprint","fingerprint","seed","profile","goals")}
+            if geometry_args:report.update(geometry_args)
             report.update(index=i,original=step["action"],alternative=alt,baselineEnd=base["end"])
+            if step["obs"].get("schemaVersion")==6:
+                report["contactContrast"]=list(contact_contrast(step["obs"],step["action"],alt))
             report["attemptID"]=hashlib.sha256(json.dumps([report,step["obs"]],ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
             if report["attemptID"] in completed:continue
             try:
                 branch=run_page(a,"neural_page.js",[],args,a.port,args["secs"]+420,False,modules=())
+                if not geometry_provenance_matches(branch,args):raise ValueError("branch geometry provenance mismatch")
                 branch.update({k:base.get(k) for k in ("goals","world","resolvedPath","heldout","wallBudget","maxSeconds","maxSteps","key")})
                 branch["stepCount"]=len(branch["steps"])
                 outcome=comparison(base,branch,i,alt)

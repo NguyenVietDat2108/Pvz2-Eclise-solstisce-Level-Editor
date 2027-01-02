@@ -76,7 +76,7 @@ def materialize(ep):
 
 def episode_schema(ep):
     versions={s["obs"].get("schemaVersion",3) for s in ep["steps"]}
-    if len(versions)!=1 or not versions.issubset({1,2,3,4,5}):raise ValueError("mixed/unknown observation schema; recollect or use a compatible checkpoint")
+    if len(versions)!=1 or not versions.issubset({1,2,3,4,5,6}):raise ValueError("mixed/unknown observation schema; recollect or use a compatible checkpoint")
     return next(iter(versions))
 
 def summarize(ref):
@@ -311,7 +311,7 @@ def v2_anchor_kl(base,learned):
     return (old.exp()*(old-new)).sum().clamp_min(0.)
 
 
-def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0., goal_balance_power=0., audit_reservations=None):
+def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0., goal_balance_power=0., audit_reservations=None, freeze_noncontact=False):
     if mode not in {"ppo", "bc"} or epochs < 1:
         raise ValueError("invalid training mode/epochs")
     if not math.isfinite(anchor_v2_weight) or not 0<=anchor_v2_weight<=10:
@@ -322,6 +322,10 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
         raise ValueError("V2 anchor requires frozen V2 backbone")
     frozen_count=model.freeze_v2_backbone() if freeze_v2_backbone else 0
     frozen_id=model.v2_backbone_id() if freeze_v2_backbone else None
+    if freeze_noncontact and (mode!="bc" or not getattr(model,"contact_relations",False)):
+        raise ValueError("isolated contact update requires schema6 V3 BC")
+    contact_frozen_count=model.freeze_noncontact() if freeze_noncontact else 0
+    noncontact_id=model.frozen_noncontact_id() if freeze_noncontact else None
     if not math.isfinite(type_loss_weight) or not 0<type_loss_weight<=10:
         raise ValueError("type loss weight must be finite in (0,10]")
     if type_loss_weight!=1 and (mode!="bc" or model.version not in (2,3)):
@@ -529,6 +533,8 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                     updates += 1
         if freeze_v2_backbone and model.v2_backbone_id()!=frozen_id:
             raise RuntimeError("frozen V2 backbone changed during update")
+        if freeze_noncontact and model.frozen_noncontact_id()!=noncontact_id:
+            raise RuntimeError("frozen noncontact weights changed during update")
         row={"epoch":epoch+1, "approx_kl":epoch_kl/max(1,epoch_samples)}
         if freeze_v2_backbone:
             row["v2_anchor_kl"]=anchor_total/max(1,anchor_count)
@@ -542,13 +548,13 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
         if on_epoch:
             on_epoch({"updates":updates,"episodes":len(data),"steps":sum(row[4] for row in data),"loss":total_loss/updates,
                       "after":policy_id(model),"before":pid,"epochs":list(progress),
-                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"audit_counts":dict(audit_counts),"positive_imitation_updates":audit_imitation_steps,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
+                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"audit_counts":dict(audit_counts),"positive_imitation_updates":audit_imitation_steps,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_noncontact":freeze_noncontact,"frozen_noncontact_parameters":contact_frozen_count,"frozen_noncontact_id":noncontact_id,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
         # Do not keep stepping far away from the sampled policy.
         if mode=="ppo" and row["approx_kl"]>.03:
             break
     return {"updates": updates, "episodes": len(data), "steps": sum(row[4] for row in data),
             "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses),
-            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"audit_counts":dict(audit_counts),"positive_imitation_updates":audit_imitation_steps,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
+            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"audit_counts":dict(audit_counts),"positive_imitation_updates":audit_imitation_steps,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_noncontact":freeze_noncontact,"frozen_noncontact_parameters":contact_frozen_count,"frozen_noncontact_id":noncontact_id,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
             "epochs":progress,"before": pid, "after": policy_id(model),"streamed":all(isinstance(row[0],EpisodeRef) for row in data)}
 
 
@@ -585,6 +591,7 @@ def main():
     p.add_argument("--warm-from-v2",type=Path,help="transfer V2 weights, reset optimizer for V3")
     p.add_argument("--warm-from-wide",type=Path,help="transfer V3 Wide shared weights to Expert; reset optimizer")
     p.add_argument("--router-weight",type=float,default=.02,help="Expert load-balancing loss coefficient")
+    p.add_argument("--freeze-noncontact",action="store_true",help="schema6 V3 BC only: train contact head while preserving all noncontact weights")
     p.add_argument("--freeze-v2-backbone",action="store_true",help="V3 BC only: freeze shared V2 parameters")
     p.add_argument("--anchor-v2-weight",type=float,default=0.,help="V3 BC only: KL anchor to frozen V2 distribution")
     p.add_argument("--proposal-weight",type=float,default=.2)
@@ -695,15 +702,18 @@ def main():
             if transfer and not (a.upgrade_observation_schema and observation_schema<data_schema and model.version==3 and a.mode=="bc"):
                 p.error("checkpoint observation schema differs; explicit V3 BC schema upgrade required")
             if not transfer and a.upgrade_observation_schema:p.error("schema upgrade requires a checkpoint")
-            if data_schema==5:
-                if model.version!=3:p.error("schema5 requires V3 deck-relations architecture")
+            if data_schema>=5:
+                if model.version!=3:p.error("schema5/6 require V3 deck-relations architecture")
                 if not getattr(model,"deck_relations",False):
                     model=DeliberativeActorCritic.with_deck_relations(model).to(device)
+                if data_schema==6 and not getattr(model,"contact_relations",False):
+                    model=DeliberativeActorCritic.with_contact_relations(model).to(device)
+                elif data_schema==5 and getattr(model,"contact_relations",False):p.error("cannot downgrade contact checkpoint")
             elif getattr(model,"deck_relations",False):p.error("cannot downgrade deck-relations checkpoint")
             opt=torch.optim.AdamW(model.parameters(),lr=a.lr or 3e-5)
             observation_schema=data_schema
         elif a.upgrade_observation_schema:p.error("schema upgrade requires exclusively newer-schema data")
-        if (observation_schema==5)!=bool(getattr(model,"deck_relations",False)):p.error("observation schema/model mismatch")
+        if (observation_schema>=5)!=bool(getattr(model,"deck_relations",False)) or (observation_schema==6)!=bool(getattr(model,"contact_relations",False)):p.error("observation schema/model mismatch")
         profiles={ep.get("profile",DEFAULT_PROFILE) for ep in summaries}
         if len(profiles)!=1 or not profiles.issubset(PROFILES):
             p.error("dataset must contain exactly one supported rules profile")
@@ -744,9 +754,10 @@ def main():
                  {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight,"observationSchemaVersion":observation_schema})
             print(json.dumps({"epoch_checkpoint":stats}),flush=True)
         report=train(model,opt,episodes,a.mode,epochs=a.epochs,seed=a.seed,
-                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight,goal_balance_power=a.goal_balance_power,audit_reservations=audit_reservations)
+                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight,goal_balance_power=a.goal_balance_power,audit_reservations=audit_reservations,freeze_noncontact=a.freeze_noncontact)
         report["device"]=str(device)
         report["observationSchemaVersion"]=observation_schema
+        if a.freeze_noncontact:report.update(freeze_noncontact=True,frozen_noncontact_id=model.frozen_noncontact_id())
     save(a.out, model, opt, info.get("updates", 0) + report["updates"],
          {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight,"observationSchemaVersion":observation_schema})
     print(json.dumps(report))

@@ -31,7 +31,7 @@ STATIC_DIR = os.path.join(SANDBOX_DIR, "static")
 # the parts of the test player (sandbox/bot) the page loads to play a level itself
 BOT_FILES = ("/bot/bot.mjs", "/bot/picker.mjs", "/bot/genome.mjs", "/bot/wins.json",
              "/bot/rules.mjs", "/bot/attempt.mjs", "/bot/neural_env.mjs",
-             "/bot/validated_plans.json", "/bot/recovery_hook.mjs", "/bot/decision_ledger.mjs", "/bot/deck_semantics.mjs")
+             "/bot/validated_plans.json", "/bot/recovery_hook.mjs", "/bot/decision_ledger.mjs", "/bot/deck_semantics.mjs", "/bot/contact_geometry.mjs", "/bot/contact_observation.mjs", "/bot/contact_native_slots.mjs")
 DECOMP_ROOT_DIR = os.path.join(ROOT_DIR, "decompiled_apk_obb")
 _DECOMP_LEVELS_DIR = os.path.join(DECOMP_ROOT_DIR, "obb", "compiled", "rton_json", "PACKAGES", "LEVELS")
 OBB_LEVELS_DIR = (
@@ -3798,8 +3798,21 @@ class SandboxHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/bot/version":
-            self._send_json({"engine": bot_engine_version(), "serverBuild": SERVER_BUILD_ID},
-                            cache_control="no-store")
+            payload = {"engine": bot_engine_version(), "serverBuild": SERVER_BUILD_ID}
+            if qs.get("schema", [""])[0] == "6":
+                # Fail closed for geometry collection when reflection/stage
+                # classification is incomplete, e.g. after a cloud restart.
+                # A terminal victory with a reduced catalog is not evidence
+                # for the actual mod's geometry.
+                cat = _ensure_runtime_loaded().get("catalog", {})
+                data = {"reflection": bool(((cat.get("catalogMeta") or {}).get("schema") or {}).get("available")),
+                        "stages": len(cat.get("stages") or []),
+                        "plants": len(cat.get("plants") or []),
+                        "zombies": len(cat.get("zombies") or []),
+                        "gridItems": len(cat.get("gridItems") or [])}
+                data["valid"] = data["reflection"] and all(data[k]>0 for k in ("stages","plants","zombies","gridItems"))
+                payload["geometryCatalog"] = data
+            self._send_json(payload, cache_control="no-store")
             return
 
         if path == "/api/health":

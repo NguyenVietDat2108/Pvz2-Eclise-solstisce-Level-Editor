@@ -115,7 +115,7 @@ def main(argv=None):
     p.add_argument("--holdout",action="append",default=[],help="freeze whole unknown levels before any collection")
     p.add_argument("--holdout-world",action="append",default=[],help="freeze whole filename-prefix world, e.g. DARK/BEACH")
     p.add_argument("--profile",choices=PROFILES,default=DEFAULT_PROFILE)
-    p.add_argument("--observation-schema",type=int,choices=(3,4,5),help="teacher data encoding; policy uses checkpoint schema")
+    p.add_argument("--observation-schema",type=int,choices=(3,4,5,6),help="teacher data encoding; policy uses checkpoint schema")
     p.add_argument("--thinking",choices=("auto","single","double"),default="auto",help="V3 defaults to double; explicitly choose single for paired inference ablation")
     p.add_argument("--jobs",default="auto",help="auto chooses conservative CPU/RAM bounded workers; or explicit 1-8 maximum")
     p.add_argument("--ram-reserve-gib",type=float,default=2.0)
@@ -162,7 +162,7 @@ def main(argv=None):
     identity=None
     runtime=None
     policy_sources=[]
-    thinking=None;model_version=None;model_capacity=None;observation_schema=a.observation_schema or 5
+    thinking=None;model_version=None;model_capacity=None;observation_schema=a.observation_schema or 6
     if a.behavior=="teacher" and a.thinking!="auto":p.error("thinking applies only to neural policy")
     if a.behavior=="policy":
         health=request_json(a.endpoint+"/health")
@@ -170,7 +170,7 @@ def main(argv=None):
         model_version=health.get("version",1)
         model_capacity=health.get("capacity")
         observation_schema=health.get("observationSchemaVersion",3)
-        if observation_schema not in (3,4,5) or a.observation_schema not in (None,observation_schema):p.error("checkpoint observation schema mismatch")
+        if observation_schema not in (3,4,5,6) or a.observation_schema not in (None,observation_schema):p.error("checkpoint observation schema mismatch")
         try:thinking=resolve_thinking(model_version,a.thinking)
         except ValueError as exc:p.error(str(exc))
         available=health.get("supported_thinking",["single"])
@@ -184,6 +184,12 @@ def main(argv=None):
         if any(profile_of(src)!=a.profile for src in policy_sources):p.error("checkpoint contains mixed profile provenance")
         if a.phase=="eval" and not policy_sources:
             print("UNVERIFIED training provenance (checkpoint may be untrained or older); held-out claims disabled",flush=True)
+    geometry_catalog=None
+    if observation_schema==6:
+        version=request_json(a.server+"/api/bot/version?schema=6")
+        geometry_catalog=version.get("geometryCatalog")
+        if version.get("engine")!=engine or not isinstance(geometry_catalog,dict) or geometry_catalog.get("valid") is not True:
+            p.error("schema6 requires complete actual reflection and stage catalog; no geometry collection")
     attempts=work/"neural-attempts-v1.jsonl"
     existing=[json.loads(line) for line in attempts.read_text().splitlines()] if attempts.exists() else []
     if any(r.get("engine")==engine and r.get("phase")==a.phase and r.get("behavior")==a.behavior and r.get("profile",DEFAULT_PROFILE)==a.profile and r.get("policy_id")==identity and r.get("observationSchemaVersion",3)!=observation_schema for r in existing):
@@ -229,7 +235,7 @@ def main(argv=None):
             key=[a.phase,a.behavior,level["path"],fingerprint,engine,identity,runtime,a.profile,thinking,seed,a.secs,a.max_seconds,a.max_steps]
             if json.dumps(key,sort_keys=True) in completed_keys:continue
             args={"level":inner(level["path"]),"path":level["path"],"engine":engine,
-              "phase":a.phase,"behavior":a.behavior,"profile":a.profile,"policyId":identity,"runtimeId":runtime,"thinking":thinking,"modelVersion":model_version,"modelCapacity":model_capacity,"observationSchemaVersion":observation_schema,"seed":seed,"endpoint":a.endpoint,
+              "phase":a.phase,"behavior":a.behavior,"profile":a.profile,"policyId":identity,"runtimeId":runtime,"thinking":thinking,"modelVersion":model_version,"modelCapacity":model_capacity,"observationSchemaVersion":observation_schema,"geometryCatalog":geometry_catalog,"seed":seed,"endpoint":a.endpoint,
               "expectedSource":fingerprint,"deterministic":a.phase=="eval","maxSeconds":a.max_seconds,
               "maxSteps":a.max_steps,"secs":a.secs}
             tasks.append((args,key,goals,resolved,world,holdout,fingerprint))
@@ -248,6 +254,8 @@ def main(argv=None):
                     raise ValueError("mismatched rollout result")
                 if result.get("observationSchemaVersion",observation_schema)!=observation_schema or any(step.get("obs",{}).get("schemaVersion",observation_schema)!=observation_schema for step in result.get("steps",[]) if isinstance(step,dict)):
                     raise ValueError("mismatched rollout observation schema")
+                if observation_schema==6 and result.get("geometryCatalog")!=geometry_catalog:
+                    raise ValueError("mismatched geometry catalog evidence")
                 if result.get("end") in ("win","lose") and (result.get("strictGameRules") is not True or result.get("rulesVersion")!="2"):
                     raise ValueError("terminal missing strict rules v2 verification")
                 if result.get("end") in ("win","lose") and any(o.get("supported") is not True for o in ((result.get("result") or {}).get("objectives") or [])):

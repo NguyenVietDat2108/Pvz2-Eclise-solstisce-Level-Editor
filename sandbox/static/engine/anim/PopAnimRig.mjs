@@ -4952,7 +4952,7 @@ export function installPopAnimRig() {
     // a plant that stood in ice before it was ever drawn rests in the pose of its own state
     const poseOwner = isIced ? Object.create(p, { frostStage: { value: 0 }, spawnAnimTimer: { value: 0 } }) : p;
     const rawSel = _selectPlantClipAndTimeInner(sim, poseOwner, pam, modeStr, rawIdleClock);
-    const sel = p?._snowiePlantPamPlayback||p?._nativeEscapeSwap ? rawSel : observeSnowiePrefix(p,pam,rawSel);
+    const sel = p?._snowiePlantPamPlayback||p?._nativeEscapeSwap||p?._nativeEscapeRootMorph ? rawSel : observeSnowiePrefix(p,pam,rawSel);
     if(p){
       if(sel.nativeWorkArea){p._rigNativeWorkArea=true;p._rigPlayOneShot=true;p._rigPlayLoop=false;}
       else if(p._rigNativeWorkArea){p._rigNativeWorkArea=false;p._rigPlayOneShot=false;p._rigPlayLoop=false;}
@@ -4992,6 +4992,7 @@ export function installPopAnimRig() {
   }
 
   function _selectPlantClipAndTimeInner(sim, p, pam, modeStr, idleT) {
+    if(p?._nativeEscapeRootMorph&&pam?.clips?.unwrap)return {clip:"unwrap",t:p._nativeEscapeRootMorph.elapsed,forceOneShot:true,forceLoop:false,nativeWorkArea:true};
     const recovery=p?._nativeEscapePfRecovery;
     if(recovery&&pam?.clips?.recover)return {clip:"recover",t:recovery.elapsed,forceOneShot:true,forceLoop:false,nativeWorkArea:true};
     const escapeSwap=p?._nativeEscapeSwap;

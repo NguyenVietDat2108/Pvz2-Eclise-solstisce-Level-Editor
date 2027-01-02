@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { sliceJsonChunk } from "./json_chunks.mjs";
 
 const WORK = process.env.BOT_WORK || os.tmpdir();
 // The board lives in a closure: Board.prototype is wrapped for a moment to catch it, then the game is stepped by hand.
@@ -98,8 +99,20 @@ try {
   }
   await evaluate(ATTACH);
   const body = fs.readFileSync(scenarioFile, "utf8");
-  const result = await evaluate(`(async () => { const probe = window.__botProbe; const s = probe.sim; window.__SIM = s;\n${body}\n})()`);
-  console.log(JSON.stringify({ url, result, errors: errors.slice(0, 20) }));
+  // Runtime.evaluate returnByValue has a bounded object-size ceiling;
+  // serialize the exact completed result inside the page, transfer bounded
+  // JSON string slices, and stream one complete JSON envelope to stdout.
+  // This does not change the episode, decisions or terminal adjudication.
+  const len = await evaluate(`(async () => { const result = await (async () => { const probe = window.__botProbe; const s = probe.sim; window.__SIM = s;\n${body}\n})(); window.__botJsonTrace = JSON.stringify(result) ?? "null"; return window.__botJsonTrace.length; })()`);
+  if(!Number.isSafeInteger(len)||len<1)throw Error("invalid serialized scenario result length");
+  fs.writeSync(1, '{"url":'+JSON.stringify(url)+',"result":');
+  for(let offset=0;offset<len;){
+    const r=await evaluate(`(${sliceJsonChunk.toString()})(window.__botJsonTrace,${offset},750000)`);
+    if(!r||typeof r.chunk!=="string"||!Number.isInteger(r.next)||r.next<=offset||r.next>len||r.chunk.length!==r.next-offset)throw Error("invalid serialized scenario chunk");
+    fs.writeSync(1,r.chunk);offset=r.next;
+  }
+  fs.writeSync(1, ',"errors":'+JSON.stringify(errors.slice(0,20))+'}\n');
+  await evaluate("delete window.__botJsonTrace");
 } finally {
   try { if (ws) ws.close(); } catch (_) {}
   if (process.platform === "win32") spawn("taskkill", ["/PID", String(proc.pid), "/T", "/F"], { stdio: "ignore" });

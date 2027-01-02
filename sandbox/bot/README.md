@@ -153,8 +153,11 @@ loadable for baseline comparisons.
   WAIT just because WAIT is one candidate. PPO records exact joint logp.
   Critic predicts value and legal masks are engine-derived.
 - Engine decides legality, action effect and terminal outcome. The learner
-  chooses among legal actions. A technical failure, unsupported objective or
-  timeout cannot become a win.
+  chooses among legal actions. A purchase that would immediately exceed the
+  explicitly visible maxSunUsed budget is masked (the actual engine would fail
+  the objective irreversibly), not re-priced. This is a hard goal constraint,
+  not a scripted planting strategy. A technical failure, unsupported objective
+  or timeout cannot become a win.
 - Rewards use actual bounded wave/objective progress, goal compliance and
   genuine win/lose state, not generic kill bonuses or idle time. Every active
   input advances one native tick; explicit WAIT advances 0.5 seconds; chooser

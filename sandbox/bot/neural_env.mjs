@@ -63,6 +63,17 @@ function deckPool(s,st,profile) {
   return pool.filter(p=>!s.seedPackets.some(x=>idOf(x)===idOf(p)));
 }
 function stage(s){return s.battlePhase==="chooser"?0:1;}
+// ChallengeSystem.spendSun immediately calls triggerObjectiveFail when the
+// cumulative amount exceeds maxSunUsed. An action that certainly violates a
+// visible, irreversible objective is not offered to the policy. This changes
+// neither physics nor cost and never bypasses an objective; the engine remains
+// the source of the cost and the actual terminal verdict.
+export function spendFitsObjective(s,st,amount){
+  const cap=st.challenges?.maxSunUsed;
+  return !limits(cap)||N(s.sunUsedTotal)+Math.max(0,N(amount))<=Number(cap);
+}
+const packetSpend=(s,p)=>s.seedMode==="conveyor"||s.infSun?0:N(p.cost);
+const upgradeSpend=(s,p)=>s.infSun?0:N(p.cost);
 function specs(s,st,profile) {
   if(s.outcome)return [{type:"wait"}];
   if(stage(s)===0){
@@ -74,11 +85,12 @@ function specs(s,st,profile) {
   if(s.endLevelBag)return [{type:"finish"}];
   const a=[{type:"wait"}], [H,W]=shape(s), setup=s.battlePhase==="last_stand_setup";
   if(s.isBeghouled && !setup){const grid=s._w6c_buildBeghouledIdMatrix();for(let r=0;r<H;r++)for(let c=0;c<Math.min(W,8);c++)for(const [dr,dc] of [[1,0],[0,1]]){const rr=r+dr,cc=c+dc;if(rr>=H||cc>=8||s._w6c_isBeghouledCellBlocked(c,r)||s._w6c_isBeghouledCellBlocked(cc,rr)||!s._w6c_getBeghouledBoardPlantAt(c,r)||!s._w6c_getBeghouledBoardPlantAt(cc,rr))continue;const b=grid.map(row=>row.slice());if(!b[r]||!b[rr])continue;[b[r][c],b[rr][cc]]=[b[rr][cc],b[r][c]];if(s._w6c_findRunsInMatrix(b).length)a.push({type:"match",srcRow:r,srcCol:c,row:rr,col:cc});}
-    for(const [i,p] of (s.seedPackets||[]).entries())if(p.beghouledUpgrade&&(s.infSun||s._spendableSun()>=p.cost))a.push({type:"upgrade",id:idOf(p),slot:i});
+    for(const [i,p] of (s.seedPackets||[]).entries())if(p.beghouledUpgrade&&(s.infSun||s._spendableSun()>=p.cost)&&spendFitsObjective(s,st,upgradeSpend(s,p)))a.push({type:"upgrade",id:idOf(p),slot:i});
   }
   if(setup)a.push({type:"setupEnd"});
   for(const [i,p] of (s.seedPackets||[]).entries()){
     if(!p||N(p.cooldownRem)>0||(setup&&p.disabledInLastStandSetup)||(s.seedMode!=="conveyor"&&!s.infSun&&N(p.cost)>(has(s,"_spendableSun")?s._spendableSun():N(s.sun))))continue;
+    if(!spendFitsObjective(s,st,packetSpend(s,p)))continue;
     if(limits(st.challenges?.maxSimultaneousPlants)&&s._countSimultaneousPlantsForChallenge?.()>=st.challenges.maxSimultaneousPlants)continue;
     const id=idOf(p), tier=p.tier||1;
     
@@ -223,10 +235,10 @@ export function execute(s,st,a,opts={}){
     case "setupEnd":endNativeJoustPlantLocks(s);s.battlePhase="playing";s._startLawnMowerEntry?.();for(const p of s.seedPackets)p.cooldownRem=p.startingCooldown||0;return true;
     case "wait":return true;
     case "finish":s._collectEndLevelBag();return true;
-    case "plant":{const p=s.seedPackets[a.slot];if(!p||!s.tryPlantFromPacket(p,a.col,a.row))return false;
+    case "plant":{const p=s.seedPackets[a.slot];if(!p||!spendFitsObjective(s,st,packetSpend(s,p))||!s.tryPlantFromPacket(p,a.col,a.row))return false;
       s._resolvePlantExtraProps?.(s.plants?.at(-1));if(s._isBeltPacket?.(p)||p.consumableDrop){const i=s.seedPackets.indexOf(p);if(i>=0)s.seedPackets.splice(i,1);if(p.vaseDropRef&&Array.isArray(s.seedDrops)){const n=s.seedDrops.indexOf(p.vaseDropRef);if(n>=0)s.seedDrops.splice(n,1);}}return true;}
     case "match":return Boolean(s._w6c_tryBeghouledSwap(a.srcCol,a.srcRow,a.col,a.row)?.ok);
-    case "upgrade":return Boolean(s._w6c_purchaseBeghouledUpgrade(a.slot));
+    case "upgrade":{const p=s.seedPackets[a.slot];return Boolean(p&&spendFitsObjective(s,st,upgradeSpend(s,p))&&s._w6c_purchaseBeghouledUpgrade(a.slot));}
     case "vase":s._w6c_smashVaseAt(a.col,a.row);return true;
     case "fire":s._fireCoconutCannon(s.plants[a.source]);return true;
     case "aim":{const p=s.plants[a.source];if(a.missile&&!armNativeMissileToe(s,p))return false;const x=N(s.LAWN_X)+(a.col+.5)*N(s.CELL_W), y=N(s.LAWN_Y)+(a.row+(a.missile?.5:globalThis.PvZ2ApkShared?.ZOMBIE_CELL_Y??.8))*N(s.CELL_H)-(a.missile?0:18);s._launchArtilleryStrike(p,x,y,a.row);return true;}

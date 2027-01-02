@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { observe,createEnvironment,objectiveRows,rewardPotential,execute } from "../bot/neural_env.mjs";
+import { observe,createEnvironment,objectiveRows,spendFitsObjective,rewardPotential,execute } from "../bot/neural_env.mjs";
 const state={meta:{name:"3-9"}, challenges:{sunProduced:1000,maxSunUsed:300,defeatZombieCount:2,defeatTypesToKill:{ListType:"includelist",List:["mummy"]}},waves:[{actions:[{zombies:[{id:"garg",row:1}]}]}]};
 function fixture(){return {battlePhase:"playing",seedMode:"preset",sun:200,seedPackets:[{id:"peashooter",cost:100,cooldownRem:0,tier:1}],plantMap:new Map(),plants:[],zombies:[],gridItems:[],mowers:[],sunProducedTotal:0,sunUsedTotal:0,LAWN_X:100,CELL_W:100,time:0,plantFood:0,defeatedByType:{mummy:1},maxSeedSlots:7,_makePacketEntry(id){return {id,cost:100}},_w6c_canBattlePlantAtCell(){return true},canPlacePlant(id,c,r){return c===0&&r===0},_spendableSun(){return this.sun},_canShovelPlantAt(){return false},_canApplyPlantFoodAt(){return false},setMode(){},stopLoop(){},tryPlantFromPacket(){this.sun-=100;return true},step(dt){this.time+=dt;this.sunProducedTotal=100;this.outcome="win";}}}
 test("finite observation/action dimensions, no future-wave schedule leakage, only legal cell",()=>{const s=fixture(), a=observe(s,state);assert.equal(a.board.length,5);assert.equal(a.board[0][0].length,8);assert.equal(a.globals.length,16);assert.ok(a.entities.every(x=>x.length===12&&x.every(Number.isFinite)));assert.ok(a.objectives.every(x=>x.length===12&&x.every(Number.isFinite)));assert.ok(a.candidates.every(x=>x.length===16&&x.every(Number.isFinite)));assert.deepEqual(a.actionSpecs.filter(x=>x.type==="plant"),[{type:"plant",id:"peashooter",slot:0,row:0,col:0}]);const b=observe(s,{...state,waves:[{actions:[{zombies:[{id:"completelydifferent",row:4,count:25}]}]}]});assert.deepEqual(a,b);s.seedPackets[0].cooldownRem=1;assert.equal(observe(s,state).actionSpecs.some(x=>x.type==="plant"),false);});
@@ -59,4 +59,20 @@ test("level-forced chooser tier overrides requested tier, unsupported tier isn't
  s._isTierSetByLevel=id=>id==="sunflower";s._resolveChooserPlantTier=()=>3;
  const a=observe(s,state,{profile:"t2-no-s"});
  assert.deepEqual(a.actionSpecs,[{type:"deck",id:"sunflower",tier:3}]);
+});
+
+test("irreversible maxSunUsed constraint masks overspending, exact cap/free belt legal",()=>{
+  const s=fixture(),st={...state,challenges:{maxSunUsed:2300}};
+  s.sun=400;s.sunUsedTotal=2250;
+  s.seedPackets[0].cost=50;
+  assert.equal(spendFitsObjective(s,st,50),true);
+  assert.ok(observe(s,st).actionSpecs.some(a=>a.type==="plant"));
+  s.seedPackets[0].cost=75;
+  assert.equal(spendFitsObjective(s,st,75),false);
+  assert.ok(!observe(s,st).actionSpecs.some(a=>a.type==="plant"));
+  let calls=0;s.tryPlantFromPacket=()=>{calls++;return true;};
+  assert.equal(execute(s,st,{type:"plant",slot:0,id:"peashooter",row:0,col:0}),false);
+  assert.equal(calls,0);
+  s.seedMode="conveyor";
+  assert.ok(observe(s,st).actionSpecs.some(a=>a.type==="plant"));
 });

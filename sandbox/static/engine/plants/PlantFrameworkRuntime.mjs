@@ -19,6 +19,7 @@ import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadow
 import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
+import { cellHolderRefusesPlant } from "../gridItems/GridItemSystem.mjs";
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 import { planPlantDuplicates } from "./PlantDuplication.mjs";
@@ -1919,6 +1920,7 @@ export function installPlantFrameworkRuntime() {
       const lowPid = String(pid || "").toLowerCase();
       const pcat = this.plantMap ? this.plantMap.get(lowPid) : null;
       if (!pcat) return false;
+      if (cellHolderRefusesPlant(this, col, row, lowPid)) return false;
       const idx = this._h2_ensurePlantEngineIndex();
       const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
       const prof = this._h2_resolvePlantTierProfile(pcat, tier);

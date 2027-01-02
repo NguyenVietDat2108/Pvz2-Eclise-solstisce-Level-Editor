@@ -263,12 +263,21 @@ export class ZombieBeachFisherman extends Zombie {
     const myRow = Number(this.row || 0);
     if (Array.isArray(b.plants)) {
       const cellPlants = b.plants.filter((p) => p && p.hp > 0 && p.col === myCol && p.row === myRow);
+      let flung = false;
       for (const p of cellPlants) {
         // sub_1338440 (0x1338440): aquatic instant-trap on landing cell kills zombie; otherwise fling plant off-board
         if (/^tanglekelp$/i.test(String(p.id || ""))) {
           if (typeof b._damageZombie === "function") b._damageZombie(this, 999999, true, []);
           else this.hp = 0;
           return 0;
+        }
+        // sub_ac830c marks every cell to the right as taken (sub_9e8694) before it moves the stack (sub_9e8ccc), so the
+        // plants fly off the lawn with "Play_Zomb_Future_Football_Mvmt_Fling"; a lily pad is destroyed with the cell
+        if (!p.isPad && typeof b._h4_startPlantRelocation === "function"
+          && b._h4_startPlantRelocation(p, Number(b.COLS || 9), myRow, { dir: 1, flingOffBoard: true, instigator: this })) {
+          if (!flung && typeof b._playSfx === "function") b._playSfx("Play_Zomb_Future_Football_Mvmt_Fling");
+          flung = true;
+          continue;
         }
         const idx = b.plants.indexOf(p);
         if (idx !== -1) b.plants.splice(idx, 1);

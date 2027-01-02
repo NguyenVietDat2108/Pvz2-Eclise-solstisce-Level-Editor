@@ -1,6 +1,6 @@
 # Bàn giao: Rise of the Lawn cho mod ECLISE Solstice
 
-Cập nhật 01/01/2027, tối. Tên màn trong game là **Change of Scene-datngvi**. File này viết cho người hoặc AI làm tiếp, đọc một mình là đủ. Nhánh `minigame/rise-of-the-lawn`, PR #37.
+Cập nhật 02/01/2027, chiều. Tên màn trong game là **Change of Scene-datngvi**. File này viết cho người hoặc AI làm tiếp, đọc một mình là đủ. Nhánh `minigame/rise-of-the-lawn`, PR #37.
 
 Đọc theo thứ tự: việc cần làm ngay, yêu cầu của chủ dự án, những điều không được làm lại. Phần còn lại để tra khi cần.
 
@@ -240,6 +240,13 @@ set L=/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels
 
 ## Đã kiểm tra
 
+- Bản 02/01, Frostbite Caves khó lại, đã gộp master `b32c2952`:
+  - Test: 33 test của màn và 1256 test còn lại đều qua sau lần gộp cuối.
+  - Code thật: trọn năm đợt của Frostbite Caves chạy trên file mới, không sập. Jurassic Marsh, Ancient Egypt và Lost City không đổi từ lần chạy ngày 01/01.
+  - Bot `bot17.mjs`: chín trong mười ván qua được Frostbite Caves, hai ván mất một máy cắt cỏ ở đợt 9 hoặc 10. Ở đợt 10 con gần nhất trung bình vào tới cột 3, bản trước là cột 4.
+  - Bốn ván từ đầu: thua ở đợt 11, 17 và 30; ván thứ tư tới đợt 40 (hết Neon Mixtape Tour) còn bốn máy thì dừng.
+  - Hai ván bắt đầu từ Pirate Seas (`late_level.py 6`): còn đủ năm máy tới hết Far Future, rồi thua ở đợt 54 và 55 của Time Rift. Chưa bot nào thắng trọn màn.
+  - Vẽ nền sân, ray và ván nay dùng `drawBackgroundShadows` của master; `GroundImageRender.mjs` của nhánh này đã bỏ.
 - Hai lỗi chủ dự án báo lúc 18:54 ngày 01/01, **đều là lỗi của sandbox, file màn không đổi**:
   - **Ray hiện ra lúc vừa vào màn.** Game cho vật trên sân chạy từ khung hình đầu, cả khi camera còn lia (state 3), nên nền của Jurassic che ray ngay (`cases/t_rift.py`: đồng hồ vỡ ở khung 1, nền được vẽ khi state còn là 3). Sandbox chỉ cho trap ẩn chạy khi trận bắt đầu. Nay có `stepBoardBeforeStart`. Ở chế độ chỉnh sửa của level editor thì ray vẫn hiện, vì màn có ray thật.
   - **Đạn thẳng bị băng chặn.** Hình băng (`RL_ice_*`) dùng chung `TypeName` với `nae13_destroyable_1`, và sandbox lấy bảng thuộc tính của món đó thay cho bảng của màn, nên vùng trúng đạn nằm ngay trên ô băng. Trên code thật vùng đó ở x = 17520 (`0x806550`), ngoài đường đạn. Đã sửa trong `GridItemRuntime.mjs`.

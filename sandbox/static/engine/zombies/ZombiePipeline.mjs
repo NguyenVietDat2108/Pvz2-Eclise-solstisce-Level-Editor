@@ -4909,8 +4909,9 @@ export function stepZombies(sim, dt, ch, caches) {
         }
 
         const flD = Number(ch.zombieDistance || 0);
-        if (flD > 0 && !sim.endLevelBag && !z.flying && !z.hypnotized && zombieAtFlowerLine(sim, z, flD)) {
+        if (flD > 0 && !sim.endLevelBag && !sim.flowerTrampled && !z.flying && !z.hypnotized && zombieAtFlowerLine(sim, z, flD)) {
           sim.flowerTrampled = true;
+          sim.flowerFadeTimer = 5.0; // 0xd30250: the flowers fade over 5 s from the failure
           triggerObjectiveFail(sim, 
             "ZOMBIES TRAMPLED\nYOUR FLOWERS!",
             "Don't let the zombies trample the flowers",
@@ -6056,8 +6057,9 @@ export function stepZombies(sim, dt, ch, caches) {
 
     const fl = Number(ch.zombieDistance || 0);
     // StarChallengeZombieDistance: a walking zombie that reaches the flower line has trampled the flowers
-    if (!z.bleedingOut && !z.mowedDown && !z.hypnotized && fl > 0 && !sim.endLevelBag && !z.flying && !z.isSpawnedFlying && zombieAtFlowerLine(sim, z, fl)) {
+    if (!z.bleedingOut && !z.mowedDown && !z.hypnotized && fl > 0 && !sim.endLevelBag && !sim.flowerTrampled && !z.flying && !z.isSpawnedFlying && zombieAtFlowerLine(sim, z, fl)) {
       sim.flowerTrampled = true;
+      sim.flowerFadeTimer = 5.0; // 0xd30250: the flowers fade over 5 s from the failure
       triggerObjectiveFail(sim, 
         "Don't let the zombies trample the flowers",
         "Don't let the zombies trample the flowers",

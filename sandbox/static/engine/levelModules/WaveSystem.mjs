@@ -13,21 +13,20 @@ import { hasActiveZombieSpawner } from "../gridItems/PortalSystem.mjs";
 import { hasPendingBoardActions } from "../board/DeferredActions.mjs";
 import { launchRewardBag, stepRewardBag, stepRewardOutro } from "../collectables/RewardBag.mjs";
 
-export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
+export function stepPreStartZombies(sim, dt) {
   const { CELL_W, LAWN_X } = syncSharedViewport();
   const ch = (sim.state && sim.state.challenges) || {};
   const flD = Number(ch.zombieDistance || 0);
   const parkScreenX = boardToScreenXFromSim(sim, ensureUpdateCaches(sim).board.mowerParkedBoardX);
   for (const z of sim.zombies) {
     if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.isStationaryActor) continue;
-    if (!allowAnyZombie && !z.isPreplaced) continue;
-    if (allowAnyZombie && sim._objectiveLossRecovery?.has(z)) continue;
+    if (!z.isPreplaced) continue;
     const condMult = sim._getZombieConditionSpeedFactor(z);
     if (z.eating || condMult <= 0) continue;
     const zSpd = (z.speed || 0.16) * CELL_W * condMult;
     z.x = Math.max(parkScreenX, z.x - zSpd * dt);
     z.animClock = (typeof z.animClock === "number" ? z.animClock : 0) + dt * 2.25;
-    if (!allowAnyZombie && flD > 0 && !z.flying && !z.isSpawnedFlying && zombieAtFlowerLine(sim, z, flD)) {
+    if (flD > 0 && !z.flying && !z.isSpawnedFlying && zombieAtFlowerLine(sim, z, flD)) {
       sim.flowerTrampled = true;
       sim.challengeViolatedPreStart = true;
       if (!sim.flowerFadeTimer) sim.flowerFadeTimer = 5.0;
@@ -35,9 +34,6 @@ export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
   }
   if (Array.isArray(sim.streetPreviewDinos) && sim.streetPreviewDinos.length > 0) {
     stepStreetPreviewDinos(sim, dt);
-  }
-  if (allowAnyZombie) {
-    stepSplats(sim, dt);
   }
 }
 
@@ -80,6 +76,7 @@ export function stepWaveProgression(sim, dt) {
     !sim.isBeghouled &&
     !sim.isVaseBreaker &&
     !sim.isZombossBattle &&
+    !sim._objectiveLossOutro && // the waves themselves keep coming (0x8d33f4 has no state check)
     (sim.currentWaveIdx >= 0 || wavelessDeadWin(sim)) &&
     sim.pendingWaveSpawns.length === 0 &&
     !hasPendingBoardActions(sim)

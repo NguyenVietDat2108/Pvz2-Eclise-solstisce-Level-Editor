@@ -1,5 +1,3 @@
-import { nativeRigStopSeconds } from "../anim/NativeRigVariants.mjs";
-
 // A render frame may contain many simulation ticks, but the native board only enters its
 // terminal state once. Outro clocks are presentation clocks, not extra gameplay ticks.
 export function stepPlayingFrame(sim, rawDt, step) {
@@ -22,11 +20,10 @@ export function stepPlayingFrame(sim, rawDt, step) {
 // enters ZS_Winning (13). Zombie::v147 0xc56158 calls the rig's v35 (eat).
 // Do not retain the walk/throw/smash clock or continue gameplay callbacks in the outro.
 export function beginBrainsLoss(sim, z) {
-  if (sim.outcome || sim.endLevelBag) return false;
+  if (sim.outcome || sim.endLevelBag || sim._objectiveLossOutro) return false;
   sim.outcome = "lose";
   sim.loseZombie = z;
   sim.loseElapsed = 0;
-  sim._objectiveLossRecovery = null;
   z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x80;
   if (typeof z.cppStopAnim === "function") z.cppStopAnim();
   if (typeof z.cppSetState === "function") z.cppSetState(13);
@@ -63,37 +60,23 @@ export function stepBrainsLossActor(sim, dt) {
   }
 }
 
-// If a Gargantuar's blow destroys an objective instead of crossing the house line,
-// keep the already-started authored smash visible until its STOP. No damage, events, RNG,
-// movement or zombie state-machine tick is executed to finish the visual.
-export function captureObjectiveLossRecovery(sim) {
-  const rig = globalThis.SolsticeAnimRig;
-  const recover = new Map();
-  if (!rig || typeof sim._getPam !== "function") return recover;
-  for (const z of sim.zombies || []) {
-    if (!z || !z.isGarg || z.hp <= 0 || z.bleedingOut) continue;
-    const active = (z.smashTimer > 0) || z.m_cppState === 16;
-    if (!active) continue;
-    const pam = sim._getPam("zombie", z._rigTypeId || z.id);
-    if (!pam) continue;
-    const sel = rig.selectZombieClipAndTime(sim, z, pam);
-    if (!sel?.clip || !rig.hasClip(pam, sel.clip)) continue;
-    // Use the authoritative clip, not an invented recovery duration. Native Play crosses labels up to the next STOP
-    // (0x1546b60): Gargantuar Prime's smash_left goes on into smash_right, and a windup ("eat") into the blow.
-    const nativeStop = Array.isArray(pam.stopFrames) ? nativeRigStopSeconds(pam, sel.clip) : null;
-    const nativeWorkArea = nativeStop > 0;
-    const stop = nativeWorkArea ? nativeStop : rig.getClipDuration(pam, sel.clip, 0, { oneShot: true });
-    const start = Math.max(0, Number(sel.t) || 0);
-    if (!(stop > start)) continue;
-    recover.set(z, { clip: sel.clip, start, stop, nativeWorkArea });
-    z._noRigBlend = true;
+// A failed objective (Board 0xa9de54 -> 0xaa44c8, state 10) fades out through FadeOutOutroModule (0x14115e8), which never
+// sets m_pauseGameplayObjects as the "ate your brains" outro does (0x65743c): zombies, plants and shots carry on
+// (Board::vfunc_33 -> 0xab2ae0) until the board is black. FadeDuration 2 s (LEVELMODULES.json FadeWithMessageFailureOutro).
+const LOSS_FADE_SECONDS = 2;
+export function stepObjectiveLossBoard(sim, dt, step) {
+  if (!sim._objectiveLossOutro || !(dt > 0) || sim.loseElapsed > LOSS_FADE_SECONDS) return;
+  sim.outcome = null; // the step stops at an outcome; nothing can win or lose the level again meanwhile
+  try {
+    step(sim, dt);
+  } finally {
+    sim.outcome = "lose";
   }
-  return recover;
 }
 
 export function getBoardRigClock(sim) {
   if (sim.mode === "battle" && sim.battlePhase === "playing" && Number.isFinite(sim.time)) {
-    const outro = sim.outcome === "lose" ? sim.loseElapsed : sim.outcome === "win" ? sim.winElapsed : 0;
+    const outro = sim.outcome === "lose" ? (sim._objectiveLossOutro ? 0 : sim.loseElapsed) : sim.outcome === "win" ? sim.winElapsed : 0;
     return sim.time + Math.max(0, Number(outro) || 0);
   }
   return Number.isFinite(sim.animTime) ? sim.animTime : 0;

@@ -6666,12 +6666,7 @@ export function installPopAnimRig() {
 
   function selectZombieClipAndTime(sim, z, zpam) {
     if (sim?.outcome === "lose" && z) {
-      const recovery = sim._objectiveLossRecovery?.get(z);
-      const scene = z === sim.loseZombie
-        ? selectWinningZombieClip(sim, z, zpam)
-        : recovery
-          ? { clip: recovery.clip, t: Math.min(recovery.stop, recovery.start + Math.max(0, Number(sim.loseElapsed) || 0)), forceOneShot: true, nativeWorkArea: Boolean(recovery.nativeWorkArea) }
-          : null;
+      const scene = z === sim.loseZombie ? selectWinningZombieClip(sim, z, zpam) : null;
       if (scene) {
         z._rigNativeWorkArea=Boolean(scene.nativeWorkArea);
         z._rigPlayLoop = Boolean(scene.forceLoop);
@@ -6763,7 +6758,7 @@ export function installPopAnimRig() {
       const preIdle = firstExistingClip(zpam, candsPre) || Object.keys(zpam.clips)[0] || "idle";
       return { clip: preIdle, t: idleT, forceLoop: true };
     }
-    if (sim && sim.outcome === "lose" && z !== sim.loseZombie) {
+    if (sim && sim.outcome === "lose" && !sim._objectiveLossOutro && z !== sim.loseZombie) {
       return { clip: firstExistingClip(zpam, [...rigIdleClips, "idle"]) || Object.keys(zpam.clips)[0] || "idle", t: z.animOffset || 0, forceLoop: true };
     }
 

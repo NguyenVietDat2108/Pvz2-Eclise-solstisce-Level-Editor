@@ -43,7 +43,7 @@ export function rememberLastZombie(board, z) {
 
 /** The level is won: everything on the lawn is collected and the reward is thrown from where the last zombie fell. */
 export function launchRewardBag(board) {
-  if (board.endLevelBag) return;
+  if (board.endLevelBag || board._objectiveLossOutro) return;
   const { COLS, ROWS } = syncSharedViewport();
   collectEverythingOnLawn(board);
   const spec = resolveBagSpec(board);

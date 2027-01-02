@@ -27,9 +27,11 @@ globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({})
 await import("../static/engine/SolsticeBootstrap.mjs");
 const { Board } = globalThis.PvZ2ApkShared;
 const { getZombieWinConfig } = await import("../static/engine/core/UpdateCaches.mjs");
+const { syncSharedViewport } = await import("../static/engine/core/ViewportState.mjs");
 const { stepBoard } = await import("../static/engine/board/BoardStep.mjs");
-const { beginBrainsLoss, getBoardRigClock, stepPlayingFrame, stepBrainsLossActor } = await import("../static/engine/board/BoardOutcome.mjs");
+const { beginBrainsLoss, getBoardRigClock, stepPlayingFrame, stepBrainsLossActor, stepObjectiveLossBoard } = await import("../static/engine/board/BoardOutcome.mjs");
 const { triggerObjectiveFail } = await import("../static/engine/levelModules/ChallengeSystem.mjs");
+const { launchRewardBag } = await import("../static/engine/collectables/RewardBag.mjs");
 const { PamClipEvaluator } = await import("../static/engine/pam/PamClipEvaluator.mjs");
 const api = globalThis.SolsticeAnimRig;
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
@@ -131,7 +133,7 @@ function windupPamFixture() {
   p.clips.smash = { fps:30, start:68,end:159,frameCount:92,hasStop:true,stopFrame:159 };
   return p;
 }
-for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: a Garg whose eat has no STOP lands the whole blow on both kinds of loss`, () => {
+for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: a Garg whose eat has no STOP lands the whole blow on a brains loss`, () => {
   const b = createBoard(cpp); b.pam = windupPamFixture();
   const z = b.spawnZombie("test_garg",2,600), evaluator = new PamClipEvaluator({rigApi: api});
   const get = (t) => {
@@ -141,34 +143,32 @@ for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: a Garg whose eat h
   };
   beginBrainsLoss(b,z);
   near(get(0),30); near(get(38/30),68); near(get(129/30),159); near(get(130/30),30);
-  b.outcome = null; b.loseZombie = null;
-  z.smashClip="eat"; z.smashTimer=3; z.smashElapsed=0;
-  if (cpp) { z.cppPlayAnim("eat","once"); z.m_animRig.m_curTime=0; }
-  triggerObjectiveFail(b,"Failed","Protected plant lost");
-  const r=b._objectiveLossRecovery.get(z);
-  assert.equal(r.nativeWorkArea,true);
-  near(r.stop,(159-b.pam.clips[r.clip].start)/30);
-  near(get(20),159);
 });
 
-for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: objective-loss Garg completes the current authored smash without gameplay`, () => {
+for (const cpp of [false,true]) test(`${cpp?"cpp":"default"}: after a failed objective zombies keep walking and animating until the fade is black, and nothing can win`, () => {
   const b = createBoard(cpp), z = b.spawnZombie("test_garg",2,600);
-  assert.ok(z.isGarg);
-  z.smashClip="smash"; z.smashTimer=1; z.smashElapsed=.5;
-  if (cpp) {
-    z.cppPlayAnim("smash","once"); z.m_animRig.m_curTime=.5;
-  }
-  const t=b.time, x=z.x;
+  z.speed = .2;
+  for (let i=0;i<30;i++) { b.animTime += 1/60; stepBoard(b,1/60); }
   triggerObjectiveFail(b,"Failed","Protected plant lost");
   assert.equal(b.outcome,"lose"); assert.equal(b.loseZombie,null);
-  assert.equal(b._objectiveLossRecovery.get(z).clip,"smash");
-  let s=api.selectZombieClipAndTime(b,z,b.pam);
-  near(s.t,.5); assert.equal(s.forceOneShot,true);
-  b.loseElapsed=.5; s=api.selectZombieClipAndTime(b,z,b.pam);
-  near(s.t,1);
-  b.loseElapsed=2; s=api.selectZombieClipAndTime(b,z,b.pam);
-  near(s.t,38/30); assert.equal(s.forceOneShot,true);
-  stepBoard(b,1/60); near(b.time,t); near(z.x,x);
+  const run = (sec) => {
+    const poses = new Set(), x = z.x, t = b.time;
+    for (let i=0;i<sec*60;i++) {
+      b.loseElapsed += 1/60; b.animTime += 1/60;
+      stepObjectiveLossBoard(b,1/60,stepBoard);
+      assert.equal(b.outcome,"lose"); assert.equal(b.loseZombie,null);
+      const s = api.selectZombieClipAndTime(b,z,b.pam);
+      poses.add(s.clip+Number(s.t).toFixed(3));
+    }
+    return { poses: poses.size, moved: x - z.x, time: b.time - t };
+  };
+  const during = run(1);
+  near(during.time,1); assert.ok(during.moved > 1); assert.ok(during.poses > 30);
+  launchRewardBag(b); assert.equal(b.endLevelBag ?? null,null);
+  assert.equal(b.challengeFailedReason,"Protected plant lost");
+  run(1.5);
+  const after = run(.5); // FadeDuration 2 s is over
+  near(after.time,0); near(after.moved,0);
 });
 
 test("one same-clock render replaces its pose snapshot while genuine same-render passes accumulate", () => {
@@ -255,4 +255,19 @@ test("a terminal deferred event prevents later same-frame callbacks from firing"
   stepDeferredActions(b,1/60);
   assert.equal(fired,0);
   assert.equal(b.pendingAmbushActions.length,1);
+});
+
+test("zombies reaching the flower line play the flowers' fail clip and start their 5 s fade (0xd30250)", () => {
+  const b = createBoard(false), z = b.spawnZombie("test_garg",2,600);
+  b.state = { challenges: { zombieDistance: 2 } }; z.speed = .2;
+  const line = syncSharedViewport().LAWN_X + 2 * syncSharedViewport().CELL_W;
+  z.x = line + 8;
+  for (let i=0;i<600 && !b.outcome;i++) { b.animTime += 1/60; stepBoard(b,1/60); }
+  assert.equal(b.outcome,"lose"); assert.equal(b.flowerTrampled,true); assert.equal(b.flowerFadeTimer,5);
+  b.loseElapsed = 1/60; stepObjectiveLossBoard(b,1/60,stepBoard);
+  assert.equal(b._flowerLineState,"fail");
+  b.flowerFadeTimer = 4; // the zombie still standing on the line must not restart the fade
+  stepObjectiveLossBoard(b,1/60,stepBoard); assert.equal(b.flowerFadeTimer,4);
+  for (let i=0;i<110;i++) { b.loseElapsed += 1/60; stepObjectiveLossBoard(b,1/60,stepBoard); }
+  assert.equal(b._flowerLineState,"fail_idle"); // 50 frames at 30 fps
 });

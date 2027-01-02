@@ -41,7 +41,7 @@ import { resetSpawnLanes } from "./SpawnLanes.mjs";
 import { stepCoinCounter } from "../collectables/LawnCoins.mjs";
 import { launchRewardBag, tapRewardBag } from "../collectables/RewardBag.mjs";
 import { stepBoard } from "./BoardStep.mjs";
-import { stepPlayingFrame, stepBrainsLossActor } from "./BoardOutcome.mjs";
+import { stepPlayingFrame, stepBrainsLossActor, stepObjectiveLossBoard } from "./BoardOutcome.mjs";
 import { getPortalMeta } from "../gridItems/PortalSystem.mjs";
 import { PIRATE_STAGE_IMAGE_URLS } from "../boardEntities/PirateStageRender.mjs";
 
@@ -5203,7 +5203,7 @@ export function installBoard() {
       this.powerPlantCount = 0;
       this.loseZombie = null;
       this.loseElapsed = 0;
-      this._objectiveLossRecovery = null;
+      this._objectiveLossOutro = false;
       this.bannerText = "";
       this.bannerKind = "advice";
       this.bannerTimer = 0;
@@ -6318,8 +6318,8 @@ export function installBoard() {
               } else if (this.outcome === "lose") {
                 if (this.loseZombie) {
                   stepBrainsLossActor(this, rawDt);
-                } else if ((this.loseElapsed || 0) < 2.2) {
-                  stepPreStartZombies(this, rawDt, true);
+                } else {
+                  stepObjectiveLossBoard(this, rawDt, stepBoard);
                 }
               }
             }

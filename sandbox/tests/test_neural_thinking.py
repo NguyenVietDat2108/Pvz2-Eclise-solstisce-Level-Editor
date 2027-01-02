@@ -48,3 +48,9 @@ class ThinkingContract(TestCase):
         self.assertEqual(compare([a,b],"same-weights",thinking="double")["thinking"],"double")
         b.pop("modelVersion")
         self.assertEqual(compare_thinking([a,b],"same-weights")["overall"]["pairs"],0)
+
+    def test_teacher_neural_wall_budget_must_match(self):
+        p=self.row("double"); teacher={**p,"behavior":"teacher","policy_id":None,"runtime_id":None,"thinking":None}
+        self.assertEqual(compare([teacher,p],"same-weights",thinking="double")["overall"]["pairs"],1)
+        teacher["wallBudget"]=121
+        self.assertEqual(compare([teacher,p],"same-weights",thinking="double")["overall"]["pairs"],0)

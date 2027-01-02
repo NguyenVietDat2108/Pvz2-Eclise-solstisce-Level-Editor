@@ -16,7 +16,9 @@ def pair_key(r):
     seconds=r.get("maxSeconds",key[-2] if len(key)>=9 else None)
     steps=r.get("maxSteps",key[-1] if len(key)>=9 else None)
     if seconds is None or steps is None:return None
-    return (r.get("path"),r.get("resolvedPath"),r["sourceFingerprint"],r["engine"],r.get("seed"),seconds,steps,r.get("goals"),profile_of(r),r.get("rulesVersion","1"))
+    # Wall-clock deadlines also alter failure/timeout exposure. Legacy rows
+    # missing a wall budget can pair only with another equally unrecorded one.
+    return (r.get("path"),r.get("resolvedPath"),r["sourceFingerprint"],r["engine"],r.get("seed"),seconds,steps,r.get("wallBudget"),r.get("goals"),profile_of(r),r.get("rulesVersion","1"))
 
 def wins(r):
     return int(r.get("valid") is True and r.get("end")=="win")
@@ -93,7 +95,7 @@ def compare_thinking(records, policy_id, profile=None, runtime=None):
         key=pair_key(r);wall=r.get("wallBudget")
         if key is None or not isinstance(wall,(int,float)) or wall<=0:continue
         if r.get("runtime_id")!=runtime:continue # no inferred old runtime for V3
-        key=(*key,wall,r.get("modelCapacity"))
+        key=(*key,r.get("modelCapacity"))
         bucket=records_by_mode[r["thinking"]]
         if key in bucket:raise ValueError("duplicate V3 thinking attempt for matched conditions")
         bucket[key]=r

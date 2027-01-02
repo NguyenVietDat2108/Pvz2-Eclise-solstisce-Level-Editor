@@ -127,3 +127,46 @@ class QualityTest(unittest.TestCase):
         self.assertAlmostEqual(trajectory_quality(early,"bc","goal-wave"),.55)
         self.assertAlmostEqual(trajectory_quality(late,"bc","goal-wave"),.75)
         self.assertEqual(trajectory_quality(early,"bc","goal"),trajectory_quality(late,"bc","goal"))
+
+class FrozenAnchorTest(unittest.TestCase):
+    def test_freeze_exact_and_anchor_kl(self):
+        from .train import v2_anchor_kl
+        torch.set_num_threads(1)
+        torch.manual_seed(21)
+        base=SpatialActorCritic()
+        m=DeliberativeActorCritic.from_v2(base)
+        start=m.v2_backbone_id()
+        self.assertEqual(start,policy_id(base))
+        one=obs(0,1)
+        for mode in ("single","double"):
+            logits,_,_,aux=m.forward_chunk([m.prepare(one)],thinking=mode,return_aux=True,return_anchor=True)
+            self.assertTrue(torch.equal(logits[0],aux["base"][0]))
+            self.assertEqual(v2_anchor_kl(aux["base"][0],logits[0]).item(),0.)
+            self.assertFalse(aux["base"][0].requires_grad)
+        shifted=torch.tensor([.1,.9,0.]).log().requires_grad_()
+        anchor=torch.tensor([.6,.4,0.]).log().requires_grad_()
+        kl=v2_anchor_kl(anchor,shifted)
+        self.assertGreater(kl.item(),0.)
+        kl.backward()
+        self.assertIsNone(anchor.grad)
+        self.assertTrue(torch.isfinite(shifted.grad).all())
+        opt=torch.optim.AdamW(m.parameters(),lr=.003)
+        e=[episode(m,i%2,250+i) for i in range(4)]
+        with self.assertRaisesRegex(ValueError,"requires frozen"):
+            train(m,opt,e,"bc",epochs=1,anchor_v2_weight=.5)
+        prior=policy_id(m)
+        r=train(m,opt,e,"bc",epochs=2,freeze_v2_backbone=True,anchor_v2_weight=.5,thinking="double")
+        self.assertNotEqual(prior,r["after"])
+        self.assertEqual(m.v2_backbone_id(),start)
+        self.assertEqual(r["frozen_v2_id"],start)
+        self.assertEqual(r["frozen_v2_parameters"],sum(p.numel() for p in base.parameters()))
+        self.assertGreater(r["v2_anchor_kl"],0.)
+        for name,p in m.named_parameters():
+            if name.split(".")[0] in __import__("neural.deliberation",fromlist=["V2_BACKBONE"]).V2_BACKBONE:
+                self.assertFalse(p.requires_grad)
+                self.assertIsNone(p.grad)
+        # Explicit single ablation can also train with the same anchor.
+        r=train(m,opt,e,"bc",epochs=1,freeze_v2_backbone=True,anchor_v2_weight=.2,thinking="single")
+        self.assertEqual(r["frozen_v2_id"],start)
+        with self.assertRaisesRegex(ValueError,"BC only"):
+            train(m,opt,e,"ppo",freeze_v2_backbone=True)

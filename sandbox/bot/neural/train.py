@@ -181,10 +181,10 @@ def class_weights(counts, mode, balance, power, overrides):
     return {k:v/normalizer for k,v in base.items()}
 
 
-def run_chunk(model, steps, hidden=None, thinking=None, return_aux=False):
+def run_chunk(model, steps, hidden=None, thinking=None, return_aux=False, return_anchor=False):
     if model.version==3:
         return model.forward_chunk([model.prepare(s["obs"]) for s in steps],hidden,
-                                   thinking=thinking or "double",return_aux=return_aux)
+                                   thinking=thinking or "double",return_aux=return_aux,return_anchor=return_anchor)
     if thinking not in (None,"single"):
         raise ValueError("V1/V2 have no double-thinking mode")
     if return_aux:
@@ -275,9 +275,31 @@ def trajectory_quality(ep,mode,scheme):
     return .5
 
 
-def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02):
+def v2_anchor_kl(base,learned):
+    """KL(frozen base || V3) on the *same* legal observation/action set.
+
+    Exclude masked -inf entries from arithmetic before multiplying by
+    probabilities. The base is a detached target, never an outcome label.
+    """
+    legal=torch.isfinite(base)
+    if not torch.equal(legal,torch.isfinite(learned)) or not legal.any():
+        raise ValueError("anchor distributions must share legal support")
+    old=base.detach()[legal].log_softmax(0)
+    new=learned[legal].log_softmax(0)
+    return (old.exp()*(old-new)).sum().clamp_min(0.)
+
+
+def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0.):
     if mode not in {"ppo", "bc"} or epochs < 1:
         raise ValueError("invalid training mode/epochs")
+    if not math.isfinite(anchor_v2_weight) or not 0<=anchor_v2_weight<=10:
+        raise ValueError("V2 anchor weight must be finite in [0,10]")
+    if (freeze_v2_backbone or anchor_v2_weight) and (mode!="bc" or model.version!=3):
+        raise ValueError("V2 backbone freeze/anchor is V3 BC only")
+    if anchor_v2_weight and not freeze_v2_backbone:
+        raise ValueError("V2 anchor requires frozen V2 backbone")
+    frozen_count=model.freeze_v2_backbone() if freeze_v2_backbone else 0
+    frozen_id=model.v2_backbone_id() if freeze_v2_backbone else None
     if not math.isfinite(type_loss_weight) or not 0<type_loss_weight<=10:
         raise ValueError("type loss weight must be finite in (0,10]")
     if type_loss_weight!=1 and (mode!="bc" or model.version not in (2,3)):
@@ -347,7 +369,7 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
     quality_normalizer=max(quality_normalizer,1e-6)
     rng = random.Random(seed)
     updates, total_loss, losses, clip_count = 0, 0., 0, 0
-    approximate_kl=0.; progress=[]; aux_total=defaultdict(float); aux_count=0
+    approximate_kl=0.; progress=[]; aux_total=defaultdict(float); aux_count=0; anchor_total=0.; anchor_count=0
     route_counts=None; route_soft=None; route_states=0; route_entropy=0.; route_balance=0.
     def route_metrics():
         if route_counts is None:
@@ -379,8 +401,8 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                 # carries its freshly computed recurrent state across chunks.
                 if mode=="ppo":
                     hidden=torch.tensor(batch[0]["hidden"]) if batch[0].get("hidden") is not None else None
-                if deliberation or expert:
-                    ll,vv,hs,aux=run_chunk(model,batch,hidden,thinking=thinking,return_aux=True)
+                if deliberation or expert or anchor_v2_weight:
+                    ll,vv,hs,aux=run_chunk(model,batch,hidden,thinking=thinking,return_aux=True,return_anchor=bool(anchor_v2_weight))
                 else:
                     ll,vv,hs=run_chunk(model,batch,hidden,thinking=thinking)
                     aux=None
@@ -405,6 +427,11 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                         clip_count += int(abs(ratio.item() - 1) > clip)
                         kl=(ratio-1-delta).detach().item()
                         approximate_kl+=kl; epoch_kl+=kl; epoch_samples+=1
+                    if anchor_v2_weight:
+                        anchor_loss=v2_anchor_kl(aux["base"][offset],logp)
+                        loss[-1]=loss[-1]+anchor_v2_weight*anchor_loss
+                        anchor_total+=anchor_loss.detach().item()
+                        anchor_count+=1
                     if model.version==3:
                         # Outcomes are labels only, never policy inputs. Do not
                         # label unchosen actions or invent counterfactual targets.
@@ -447,7 +474,11 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                     hidden = hs[-1].detach()
                     total_loss += combined.item()
                     updates += 1
+        if freeze_v2_backbone and model.v2_backbone_id()!=frozen_id:
+            raise RuntimeError("frozen V2 backbone changed during update")
         row={"epoch":epoch+1, "approx_kl":epoch_kl/max(1,epoch_samples)}
+        if freeze_v2_backbone:
+            row["v2_anchor_kl"]=anchor_total/max(1,anchor_count)
         if expert:
             row["router"]=route_metrics()
         if validation:
@@ -458,13 +489,13 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
         if on_epoch:
             on_epoch({"updates":updates,"episodes":len(data),"steps":n,"loss":total_loss/updates,
                       "after":policy_id(model),"before":pid,"epochs":list(progress),
-                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
+                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
         # Do not keep stepping far away from the sampled policy.
         if mode=="ppo" and row["approx_kl"]>.03:
             break
     return {"updates": updates, "episodes": len(data), "steps": n,
             "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses),
-            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
+            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
             "epochs":progress,"before": pid, "after": policy_id(model),"streamed":all(isinstance(row[0],EpisodeRef) for row in data)}
 
 
@@ -501,6 +532,8 @@ def main():
     p.add_argument("--warm-from-v2",type=Path,help="transfer V2 weights, reset optimizer for V3")
     p.add_argument("--warm-from-wide",type=Path,help="transfer V3 Wide shared weights to Expert; reset optimizer")
     p.add_argument("--router-weight",type=float,default=.02,help="Expert load-balancing loss coefficient")
+    p.add_argument("--freeze-v2-backbone",action="store_true",help="V3 BC only: freeze shared V2 parameters")
+    p.add_argument("--anchor-v2-weight",type=float,default=0.,help="V3 BC only: KL anchor to frozen V2 distribution")
     p.add_argument("--proposal-weight",type=float,default=.2)
     p.add_argument("--outcome-weight",type=float,default=.25)
     p.add_argument("--return-weight",type=float,default=.25)
@@ -516,6 +549,10 @@ def main():
     p.add_argument("--type-weights",default="",help="BC action type multipliers, e.g. wait=.35,plant=2,shovel=.3")
     p.add_argument("--profile",choices=PROFILES)
     a = p.parse_args()
+    if (a.freeze_v2_backbone or a.anchor_v2_weight) and a.mode!="bc":
+        p.error("V2 freeze/anchor requires BC")
+    if a.anchor_v2_weight and not a.freeze_v2_backbone:
+        p.error("--anchor-v2-weight requires --freeze-v2-backbone")
     try:
         weights={k:float(v) for k,v in (item.split("=",1) for item in a.type_weights.split(",") if item)}
     except ValueError:
@@ -611,13 +648,13 @@ def main():
         def epoch_checkpoint(stats):
             stats["device"]=str(device)
             save(a.out,model,opt,info.get("updates",0)+stats["updates"],
-                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking})
+                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight})
             print(json.dumps({"epoch_checkpoint":stats}),flush=True)
         report=train(model,opt,episodes,a.mode,epochs=a.epochs,seed=a.seed,
-                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight)
+                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight)
         report["device"]=str(device)
     save(a.out, model, opt, info.get("updates", 0) + report["updates"],
-         {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking})
+         {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight})
     print(json.dumps(report))
 
 

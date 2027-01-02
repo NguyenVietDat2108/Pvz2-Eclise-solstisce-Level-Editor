@@ -7,6 +7,7 @@ type-local and overall proposal context, and corrects the action scores.
 Chosen-action value/success heads are trained only from observed outcomes.
 """
 import math
+import hashlib
 
 import torch
 from torch import nn
@@ -17,6 +18,10 @@ from .experts import SparseExpertRouter
 
 CAPACITIES={"standard":128,"wide":192,"expert":192}
 THINKING=("single","double")
+# Modules inherited without modification from SpatialActorCritic (V2).
+V2_BACKBONE=("id_emb","type_emb","conv","global_board","global_encoder","goal_pool",
+             "entity_pool","memory","candidate","deck_head","tactics_head",
+             "candidate_bias","action_type","critic")
 
 
 def mlp(a,b,c):
@@ -82,6 +87,27 @@ class DeliberativeActorCritic(SpatialActorCritic):
             raise ValueError("incompatible Wide state")
         return out
 
+    def freeze_v2_backbone(self):
+        """Freeze precisely the inherited V2 parameters, incl. base critic.
+        New V3 observation/actor/value/refinement and sparse experts stay trainable.
+        """
+        count=0
+        for name in V2_BACKBONE:
+            for p in getattr(self,name).parameters():
+                p.requires_grad_(False)
+                p.grad=None
+                count+=p.numel()
+        return count
+
+    def v2_backbone_id(self):
+        # Same checksum format as policy_id(V2), without creating a duplicate net.
+        h=hashlib.sha256(b"schema:2")
+        for key,value in sorted(self.state_dict().items()):
+            if key.split(".",1)[0] in V2_BACKBONE:
+                h.update(key.encode())
+                h.update(value.detach().cpu().contiguous().numpy().tobytes())
+        return h.hexdigest()
+
     def parameter_counts(self):
         total=sum(p.numel() for p in self.parameters())
         if not hasattr(self,"moe"):
@@ -106,7 +132,7 @@ class DeliberativeActorCritic(SpatialActorCritic):
         cc=matrix(obs,"candidateContext",len(base[7]),12,device)
         return (*base,economy,tc,packets,cc)
 
-    def forward_chunk(self,records,hidden=None,thinking="double",return_aux=False):
+    def forward_chunk(self,records,hidden=None,thinking="double",return_aux=False,return_anchor=False):
         width=self.width
         if thinking not in THINKING:
             raise ValueError("unsupported thinking mode")
@@ -134,12 +160,20 @@ class DeliberativeActorCritic(SpatialActorCritic):
             context,router_aux=self.moe(context)
         expanded=self.candidate_expand(torch.cat((cand,torch.cat(cc),loc),-1))
         first_scores=scores+(expanded*self.first_query(context)[ix]).sum(-1)/math.sqrt(width)
-        type_logits=self.action_type(hs)+self.first_type(context)
+        base_type_logits=self.action_type(hs)
+        type_logits=base_type_logits+self.first_type(context)
+        anchor={}
+        if return_anchor:
+            if not return_aux:
+                raise ValueError("anchor requires auxiliary output")
+            with torch.no_grad():
+                base_logp,_=factor_joint(scores.detach(),base_type_logits.detach(),ix,types,legal)
+            anchor["base"]=list(base_logp.split(counts))
         proposal,conditional=factor_joint(first_scores,type_logits,ix,types,legal)
         value=self.critic(hs).squeeze(-1)+self.first_critic(context).squeeze(-1)
         if thinking=="single":
             if return_aux:
-                return list(proposal.split(counts)),value,hs,({"router":router_aux} if router_aux is not None else None)
+                return list(proposal.split(counts)),value,hs,({"router":router_aux,**anchor} if router_aux is not None or anchor else None)
             return list(proposal.split(counts)),value,hs
 
         # Per-type conditional means give each type its own context regardless
@@ -172,7 +206,7 @@ class DeliberativeActorCritic(SpatialActorCritic):
         if return_aux:
             return (*result,{"proposal":list(proposal.split(counts)),
                             "return":list(quality.split(counts)),
-                            "success":list(success.split(counts)),"router":router_aux})
+                            "success":list(success.split(counts)),"router":router_aux,**anchor})
         return result
 
     def forward(self,obs,hidden=None,thinking="double"):

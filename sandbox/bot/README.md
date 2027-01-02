@@ -180,6 +180,15 @@ bank to a trained Wide checkpoint while preserving the initial shared outputs:
 
     python -m neural.train bc --architecture v3 --capacity expert --warm-from-wide runs/wide.pt --thinking double --profile t1-no-s --episodes runs/teacher.jsonl --validation runs/teacher-development.jsonl --out runs/expert.pt --router-weight .02 --lr 0.00008 --balance active --type-loss-weight 1.5 --quality goal-wave --epochs 3
 
+For a data-limited expansion, preserve the original trained V2 weights and
+learn only V3 residuals/expert routing. The optional anchor computes masked KL
+against the frozen V2 distribution on the **same** observation and legal actions;
+no extra simulation or future state. Every epoch records and verifies the frozen
+backbone checksum and the actual KL. This is an optional BC strategy, not an
+assumption that frozen weights always perform better:
+
+    python -m neural.train bc --architecture v3 --capacity expert --warm-from-v2 runs/v2.pt --freeze-v2-backbone --anchor-v2-weight .5 --thinking double --profile t1-no-s --episodes runs/replay.jsonl --validation runs/teacher-development.jsonl --out runs/expert-anchor.pt --router-weight .02 --lr .0001 --balance active --type-loss-weight 2 --quality goal-wave --epochs 3
+
 For an auditable strict-recent + historical success/near-miss replay curriculum,
 select explicit training files; historical records are not strict rule certificates.
 No validation/final data or technical failure is accepted; selected original

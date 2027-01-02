@@ -95,7 +95,10 @@ reward. No terminal outcome or unobserved plan enters the model input.
 V2 corrects class imbalance (WAIT can dominate a dense episode even when all
 plants are missed), uses action-type marginal and conditional targets, and
 reports per-type precision/recall on an explicitly unseen development set.
-Use --balance active, optional --type-loss-weight 2 and --quality goal-wave on development data,
+On training records, use --balance active, optional --type-loss-weight 2,
+--quality goal-wave and --goal-balance-power .35. The last option bounds inverse-frequency
+weighting by actual structural goal-family decision counts to avoid long survival
+episodes swamping rare objectives. Choose these weights on development data,
 not on final held-out worlds. Trainer indexes JSONL and loads one episode
 at a time, instead of expanding hundreds of megabytes into RAM. Checkpoints
 are saved atomically after each epoch; validation levels cannot have appeared

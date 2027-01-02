@@ -170,3 +170,24 @@ class FrozenAnchorTest(unittest.TestCase):
         self.assertEqual(r["frozen_v2_id"],start)
         with self.assertRaisesRegex(ValueError,"BC only"):
             train(m,opt,e,"ppo",freeze_v2_backbone=True)
+
+
+class GoalBalanceTests(unittest.TestCase):
+    def test_goal_family_frequency_is_bounded_and_optional(self):
+        from .train import goal_balance_weights
+        counts={"survive":9000,"protectPlants":900,"sunProduced":100}
+        w=goal_balance_weights(counts,.4)
+        self.assertLess(w["survive"],w["protectPlants"]);self.assertLess(w["protectPlants"],w["sunProduced"])
+        self.assertTrue(all(.5<=x<=2 for x in w.values()))
+        self.assertEqual(goal_balance_weights(counts,0.),dict.fromkeys(counts,1.))
+        for x in (-1,1.1,float("nan")):
+            with self.assertRaises(ValueError):goal_balance_weights(counts,x)
+
+    def test_actual_train_reports_goal_weighting(self):
+        torch.set_num_threads(1);torch.manual_seed(5);m=DeliberativeActorCritic()
+        eps=[dict(episode(m,1,10+i),goals="survive") for i in range(3)]+[dict(episode(m,0,20),goals="protectPlants")]
+        opt=torch.optim.AdamW(m.parameters(),lr=1e-4)
+        report=train(m,opt,eps,"bc",epochs=1,goal_balance_power=.35)
+        self.assertEqual(report["goal_family_counts"],{"survive":6,"protectPlants":2})
+        self.assertGreater(report["goal_family_weights"]["protectPlants"],report["goal_family_weights"]["survive"])
+        with self.assertRaises(ValueError):train(m,opt,eps,"ppo",epochs=1,goal_balance_power=.35)

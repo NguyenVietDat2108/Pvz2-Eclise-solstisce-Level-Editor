@@ -181,6 +181,19 @@ def class_weights(counts, mode, balance, power, overrides):
     return {k:v/normalizer for k,v in base.items()}
 
 
+def goal_balance_weights(counts, power):
+    """Bounded inverse-frequency weight by observed structural goal family.
+
+    Count decisions, not just games: a long survival trajectory can otherwise
+    swamp rare objective combinations even with action-type balancing. Weights
+    only affect BC loss on actual training records, never inference inputs.
+    """
+    if not math.isfinite(power) or not 0<=power<=1:
+        raise ValueError("goal balance power must be in [0,1]")
+    n=sum(counts.values()); k=len(counts)
+    return {name:max(.5,min(2.,(n/(k*count))**power)) for name,count in counts.items()} if n else {}
+
+
 def run_chunk(model, steps, hidden=None, thinking=None, return_aux=False, return_anchor=False):
     if model.version==3:
         return model.forward_chunk([model.prepare(s["obs"]) for s in steps],hidden,
@@ -289,7 +302,7 @@ def v2_anchor_kl(base,learned):
     return (old.exp()*(old-new)).sum().clamp_min(0.)
 
 
-def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0.):
+def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0., goal_balance_power=0.):
     if mode not in {"ppo", "bc"} or epochs < 1:
         raise ValueError("invalid training mode/epochs")
     if not math.isfinite(anchor_v2_weight) or not 0<=anchor_v2_weight<=10:
@@ -318,7 +331,11 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
         raise ValueError("unsupported balance mode")
     if mode!="bc":
         balance="none"
+    if goal_balance_power and mode!="bc":
+        raise ValueError("goal balance is BC-only")
+    goal_balance_weights({},goal_balance_power)
     data = []
+    goal_labels=[]; goal_counts=Counter()
     pid = policy_id(model)
     # The collector is a CPU inference service. Verify its frozen policy in
     # CPU precision before any updates; don't loosen checks when training CUDA.
@@ -344,9 +361,15 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
             raise ValueError("deliberation outcome learning needs observed win or loss")
         data.append((ref, adv, targets, trajectory_quality(ep,mode,quality_scheme),
                      len(steps),Counter(decision_bucket(s,balance) for s in steps)))
+        family=ep.get("goals","unknown")
+        if not isinstance(family,str) or not family:raise ValueError("invalid goal family")
+        goal_labels.append(family);goal_counts[family]+=len(steps)
         del ep,steps
     if not data:
         raise ValueError("empty dataset")
+    goal_weights=goal_balance_weights(goal_counts,goal_balance_power if mode=="bc" else 0.)
+    data=[(ref,adv,targets,quality*goal_weights[family],count,types)
+          for (ref,adv,targets,quality,count,types),family in zip(data,goal_labels)]
     if validation and any(materialize(ref).get("profile",DEFAULT_PROFILE)!=profile for ref in validation):
         raise ValueError("validation must match training profile")
     all_adv = torch.tensor([a for _, adv, _, _, _, _ in data for a in adv])
@@ -489,13 +512,13 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
         if on_epoch:
             on_epoch({"updates":updates,"episodes":len(data),"steps":n,"loss":total_loss/updates,
                       "after":policy_id(model),"before":pid,"epochs":list(progress),
-                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
+                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
         # Do not keep stepping far away from the sampled policy.
         if mode=="ppo" and row["approx_kl"]>.03:
             break
     return {"updates": updates, "episodes": len(data), "steps": n,
             "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses),
-            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
+            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
             "epochs":progress,"before": pid, "after": policy_id(model),"streamed":all(isinstance(row[0],EpisodeRef) for row in data)}
 
 
@@ -538,6 +561,7 @@ def main():
     p.add_argument("--outcome-weight",type=float,default=.25)
     p.add_argument("--return-weight",type=float,default=.25)
     p.add_argument("--quality",choices=("terminal","goal","goal-wave"),default="terminal")
+    p.add_argument("--goal-balance-power",type=float,default=0.,help="BC structural goal-family inverse-frequency weighting (0..1, bounded)")
     p.add_argument("--lr",type=float,help="override AdamW learning rate for warm transfer/resume")
     p.add_argument("--threads",type=int,default=1)
     p.add_argument("--device",choices=("cpu","cuda","auto"),default="cpu")
@@ -651,7 +675,7 @@ def main():
                  {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight})
             print(json.dumps({"epoch_checkpoint":stats}),flush=True)
         report=train(model,opt,episodes,a.mode,epochs=a.epochs,seed=a.seed,
-                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight)
+                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight,goal_balance_power=a.goal_balance_power)
         report["device"]=str(device)
     save(a.out, model, opt, info.get("updates", 0) + report["updates"],
          {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight})

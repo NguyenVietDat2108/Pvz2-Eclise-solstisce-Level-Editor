@@ -8,7 +8,7 @@
 import { ZombieParticleProjectile } from "./ZombieParticleProjectile.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
 
-import {boxesOverlap600p,gridToBoardY} from "../core/BoardCoordinates.mjs";
+import {gridToBoardY} from "../core/BoardCoordinates.mjs";
 import {plantTargetingXThreshold} from "../plants/PlantCombatQueries.mjs";
 const f=Math.fround;
 export function isNativeMedusa(pr){
@@ -33,7 +33,9 @@ export function nativeMedusaConvert(board,pr,hit){
  if(!area||!type)return 0;
  const at=point(board,hit),r={mX:Math.trunc(f(at.x+Number(area.mX))),mY:Math.trunc(f(f(at.y-at.z)+Number(area.mY))),
   mWidth:Math.trunc(Number(area.mWidth)),mHeight:Math.trunc(Number(area.mHeight))};
- const pool=board.zombies.filter(z=>eligible(board,z,fields.CannotBePetrified)&&boxesOverlap600p(r,board._getZombieCollisionRectBoard(z)));
+ // sub_86efa4 -> sub_86f110 (0x86f110): the zombies whose position point (+0x18, +0x1c) lies in the area, whatever their hit box
+ const inArea=z=>{const p=point(board,z),x=Math.trunc(p.x),y=Math.trunc(p.y);return x>=r.mX&&x<r.mX+r.mWidth&&y>=r.mY&&y<r.mY+r.mHeight;};
+ const pool=board.zombies.filter(z=>eligible(board,z,fields.CannotBePetrified)&&inArea(z));
  let count=0;
  for(const z of pool){
   if(!board.zombies.includes(z))continue;

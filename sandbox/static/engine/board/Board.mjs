@@ -832,7 +832,8 @@ export function installBoard() {
       const rawH = hr && hr.mHeight !== undefined ? (Number(hr.mHeight) | 0) : (z.isZombossMech ? 340 : 125);
       const rawMx = hr && hr.mX !== undefined ? Number(hr.mX) : (z.isZombossMech ? 30 : 0);
       const rawMy = hr && hr.mY !== undefined ? Number(hr.mY) : (z.isZombossMech ? 10 : 0);
-      if (rawW <= 0 || rawH <= 0) {
+      // 0xc4da40 keeps the width of a zero-height rect (the mod's ZombieDummyDefault), which a falling shot still crosses
+      if (rawW <= 0 || rawH < 0) {
         return { mX: Math.trunc(posX + rawMx), mY: Math.trunc(posY + rawMy), mWidth: 0, mHeight: 0 };
       }
       const halfW = (rawW >= 0 ? rawW : (rawW + 1)) >> 1;
@@ -3319,6 +3320,7 @@ export function installBoard() {
       const mappedPlants = [];
       const rawLawnPlants = Array.isArray(lawn.plants) ? lawn.plants : [];
       simState.offLawnShooters = [];
+      simState.offLawnHiddenPlants = [];
       for (let i = 0; i < rawLawnPlants.length; i++) {
         const lp = { ...rawLawnPlants[i] };
         if (isOffLawnShooter(this, lp.id, Number(lp.col), Number(lp.row))) {
@@ -3348,6 +3350,7 @@ export function installBoard() {
         }
         if (pc < 0 || pc >= COLS || pr < 0 || pr >= ROWS) {
           simState.offLawnProtectedPlants.push({ ...pp, col: pc, row: pr, tier: lvInfo.tier, endangered: true });
+          simState.offLawnHiddenPlants.push({ id: pp.id, col: pc, row: pr, tier: lvInfo.tier });
           continue;
         }
         const existing = mappedPlants.find((mp) => Number(mp.col) === pc && Number(mp.row) === pr && String(mp.id).toLowerCase() === String(pp.id).toLowerCase());
@@ -5423,7 +5426,8 @@ export function installBoard() {
       } else if (this._h1_isObj(effSunDropperRef)) {
         const sdOd = effSunDropperRef.objdata || effSunDropperRef;
         sd = {
-          initialDelay: typeof sdOd.SunCountdownFirst === "number" ? sdOd.SunCountdownFirst : 1.5,
+          // SunDropperProperties +0x7c, default 0; a negative value waits the normal countdown (sub_77e8f8)
+          initialDelay: typeof sdOd.InitialSunDropDelay === "number" ? sdOd.InitialSunDropDelay : 0,
           baseInterval: typeof sdOd.SunCountdownBase === "number" ? sdOd.SunCountdownBase : 4.25,
           countdownRange: typeof sdOd.SunCountdownRange === "number" ? sdOd.SunCountdownRange : 2.75,
           increasePerSun: typeof sdOd.SunCountdownIncreasePerSun === "number" ? sdOd.SunCountdownIncreasePerSun : 0.1,
@@ -5461,14 +5465,14 @@ export function installBoard() {
       this.tierUpgradeModal = null;
       this.flyingChooserCards = [];
       this.offLawnSimGrids = (this.state.lawn.offLawnSimGrids || []).map((og) => ({ ...og }));
-      resetOffLawnObjective(this, this.state.offLawnShooters);
+      resetOffLawnObjective(this, this.state.offLawnShooters, this.state.offLawnHiddenPlants);
       this.decorGridItems = (this.state.lawn.decorGridItems || []).map((d) => {
         if (d.popAnim) this._getPam("popanim", d.popAnim);
         return { ...d };
       });
 
       for (const g of this.state.lawn.gridItems || []) {
-        this.spawnGridItem(g.id, g.col, g.row);
+        this.spawnGridItem(g.id, g.col, g.row, { keepExisting: true }); // sub_aa230c: see _rebuildSetupPreview
       }
       for (const p of this.state.lawn.plants || []) {
         if (this.spawnPlant(p.id, p.col, p.row, p.tier || 1, !!p.frozen, !!p.endangered, false, true) && this.plants.length) {
@@ -5690,10 +5694,12 @@ export function installBoard() {
 
       this.gridItems = [];
       for (const g of st.lawn.gridItems || []) {
-        this.spawnGridItem(g.id, g.col, g.row);
+        // sub_aa230c -> sub_aa2550: nothing already on the cell goes away, so the I, Zombie levels' five sun generators of
+        // one cell are five
+        this.spawnGridItem(g.id, g.col, g.row, { keepExisting: true });
       }
       this.offLawnSimGrids = (st.lawn.offLawnSimGrids || []).map((og) => ({ ...og }));
-      resetOffLawnObjective(this, st.offLawnShooters);
+      resetOffLawnObjective(this, st.offLawnShooters, st.offLawnHiddenPlants);
 
       const prevOffsets = new Map(this.plants.map((p) => [`${p.col}:${p.row}:${p.id}`, p.animOffset]));
       this.plants = [];

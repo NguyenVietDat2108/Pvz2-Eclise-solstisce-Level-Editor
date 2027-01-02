@@ -394,6 +394,85 @@ export function installWaveManagerModule() {
       };
     },
 
+    // WaveManagerModuleProperties.DynamicZombies, one entry per dynamic difficulty. sub_8d2660 picks entry 3 while the
+    // DynamicDifficulty and DynamicDifficultyNormalize features are on (both are in LiveFeatureToggles), and sub_8d10dc
+    // adds nothing when the list has no such entry. Entry defaults (rodata 0x1bb4a30): 0, 0, 0, MaxPoints 100000
+    _h3_dynamicZombiesConfig() {
+      const objects = (this.state && this.state.source && this.state.source.objects) || [];
+      const mod = objects.find((o) => o && o.objclass === "WaveManagerModuleProperties");
+      const list = mod && mod.objdata && mod.objdata.DynamicZombies;
+      const entry = Array.isArray(list) ? list[3] : null;
+      if (!entry || !Array.isArray(entry.ZombiePool) || !entry.ZombiePool.length) return null;
+      const num = (v, d) => (v === undefined || v === null || v === "" || !Number.isFinite(Number(v))) ? d : Math.trunc(Number(v));
+      const mgr = objects.find((o) => o && o.objclass === "WaveManagerProperties");
+      const suppressed = (mgr && mgr.objdata && mgr.objdata.SuppressedDynamicZombieWaves) || [];
+      return {
+        start: num(entry.StartingPoints, 0),
+        inc: num(entry.PointIncrementPerWave, 0),
+        max: num(entry.MaxPoints, 100000),
+        firstWave: num(entry.StartingWave, 0),
+        pool: entry.ZombiePool.map((z) => String(z).replace(/^RTID\(/, "").split("@")[0].replace(/\)$/, "")),
+        suppressed: new Set(suppressed.map(Number)),
+      };
+    },
+
+    // sub_8d2900 as called by sub_8d10dc: the zombies bought for each wave of the list. Points only start to grow at
+    // StartingWave; a suppressed wave buys nothing but still grows them
+    _h3_buildDynamicZombies(cfg, size) {
+      // UNVERIFIED: sub_aa3184(26) seeds from the board seed (+0x9f8), a CRC and the profile, which the sandbox lacks
+      const rng = this._h3_escalationRandom();
+      const types = this._h3_wavePointTypes(cfg.pool);
+      const unseen = new Set(types);
+      const interval = this._h3_flagWaveInterval();
+      const wc = (this.state && this.state.waveConfig) || {};
+      const extra = ((wc.fields && wc.fields.AdditionalFlagWaves) || wc.additionalFlagWaves || []).map(Number);
+      const waves = [];
+      let points = cfg.start;
+      for (let i = 0; i < size; i++) {
+        const picks = [];
+        if (i >= cfg.firstWave) {
+          if (!cfg.suppressed.has(i)) {
+            const last = i === size - 1;
+            const flag = last || (interval >= 1 && i % interval === interval - 1) || extra.includes(i);
+            this._h3_buyWaveZombies(flag ? Math.trunc(points * 2.5) : points, types, unseen, last, picks, rng);
+          }
+          points = Math.min(cfg.max, points + cfg.inc);
+        }
+        waves.push({ zombies: picks.map((t) => t.id), plantfood: 0 });
+      }
+      return waves;
+    },
+
+    // The zombie types of a point pool with their price and weight, each type once
+    _h3_wavePointTypes(pool) {
+      const types = [];
+      for (const id of pool) {
+        const spec = this._h3_resolveZombieSpec(id);
+        if (!spec || types.some((t) => t.id === spec.id)) continue;
+        const prop = (key, d) => {
+          const v = spec.getProp(key);
+          return v === undefined || v === null || v === "" ? d : Number(v);
+        };
+        // ZombiePropertySheet (+0xbc WavePointCost, +0xc0 Weight), constructor defaults 100 and 4000
+        types.push({ id: spec.id, cost: prop("WavePointCost", 100)|0, weight: prop("Weight", 4000)|0 });
+      }
+      return types;
+    },
+
+    // One wave of sub_8d2900. The last wave first brings in every type of the pool that has not come yet
+    _h3_buyWaveZombies(budget, types, unseen, last, picks, rng) {
+      if (last) {
+        for (const t of unseen) {
+          if (t.cost < budget) {
+            picks.push(t);
+            budget -= t.cost;
+          }
+        }
+      }
+      this._h3_spendEscalationPoints(budget, types, picks, rng);
+      for (const t of picks) unseen.delete(t);
+    },
+
     // 0xa35928 / 0xa35e8c -> aa3184(1) -> 111b214 -> time(NULL)
     // independently seed legacy Sexy MTRand instances for PF and zombie picks.
     _h3_escalationRandom() {
@@ -454,36 +533,15 @@ export function installWaveManagerModule() {
       }
       while (left>0) give(pfRng.legacy31()%total);
       const zombieRng = this._h3_escalationRandom();
-      const types = [];
-      for (const id of cfg.pool) {
-        const spec = this._h3_resolveZombieSpec(id);
-        if (!spec || types.some((t) => t.id === spec.id)) continue;
-        const prop = (key, d) => {
-          const v = spec.getProp(key);
-          return v === undefined || v === null || v === "" ? d : Number(v);
-        };
-        // ZombiePropertySheet (+0xbc WavePointCost, +0xc0 Weight), constructor defaults 100 and 4000
-        types.push({ id: spec.id, cost: prop("WavePointCost", 100)|0, weight: prop("Weight", 4000)|0 });
-      }
+      const types = this._h3_wavePointTypes(cfg.pool);
       const waves = [];
       const unseen = new Set(types);
       let points = cfg.start;
       for (let i = 0; i < total; i++) {
         const last = i === size - 1;
         const flag = last || (cfg.wavesPerFlag > 0 && i % cfg.wavesPerFlag === cfg.wavesPerFlag - 1) || extraFlags.includes(i);
-        let budget = flag ? Math.trunc(points * 2.5) : points;
         const picks = [];
-        // the last wave first brings in every type of the pool that has not come yet
-        if (last) {
-          for (const t of unseen) {
-            if (t.cost < budget) {
-              picks.push(t);
-              budget -= t.cost;
-            }
-          }
-        }
-        this._h3_spendEscalationPoints(budget, types, picks, zombieRng);
-        for (const t of picks) unseen.delete(t);
+        this._h3_buyWaveZombies(flag ? Math.trunc(points * 2.5) : points, types, unseen, last, picks, zombieRng);
         waves.push({ zombies: picks.map((t) => t.id), plantfood: pf.get(i)||0 });
         points = Math.min(cfg.max, points + cfg.inc);
       }
@@ -543,6 +601,9 @@ export function installWaveManagerModule() {
         ? this._h3_buildEscalation(escCfg, Math.max(manual.length, escTotal), Array.isArray(extraFlags) ? extraFlags.map(Number) : [])
         : [];
 
+      const dynCfg = total > 0 ? this._h3_dynamicZombiesConfig() : null;
+      const dynWaves = dynCfg ? this._h3_buildDynamicZombies(dynCfg, total) : [];
+
       this.runtimeWaves = [];
       for (let i = 0; i < total; i++) {
         const mw = manual[i]
@@ -573,8 +634,8 @@ export function installWaveManagerModule() {
           }
         }
 
-        const add = escWaves[i];
-        if (add && add.zombies.length) {
+        for (const add of [escWaves[i], dynWaves[i]]) {
+          if (!add || !add.zombies.length) continue;
           // a wave with actions runs only those (its zombie list is for the preview), a hand-made wave runs its list
           if (Array.isArray(mw.actions) && mw.actions.length > 0) {
             mw.actions.push({
@@ -879,7 +940,8 @@ export function installWaveManagerModule() {
       if (chain.has("SpawnZombiesFromGroundSpawnerProps")) {
         // SpawnZombiesFromGroundWaveAction::vfunc_27 (0x5e13a0): column = ColumnStart + rand % (ColumnEnd - ColumnStart),
         // columns counted from 0 (x = 232 + 64 * column), so ColumnEnd is left out; defaults 2 and 9
-        const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 2)), 0, COLS - 1);
+        // and nothing holds them on the lawn: levels park trigger zombies on columns 10 to 47
+        const cLo = Math.round(Number(getField("ColumnStart") ?? 2));
         const cEnd= Math.round(Number(getField("ColumnEnd")??9));
         const rng=this._h3_waveRandomStream();
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
@@ -1304,7 +1366,8 @@ export function installWaveManagerModule() {
             if (!this._getCartAt(cell.col, cell.row)) (this.carts ??= []).push({ col: cell.col, row: cell.row, rowPos: cell.row, targetRow: cell.row });
             continue;
           }
-          const grid=this.spawnGridItem(gid,cell.col,cell.row);
+          // sub_d03960 -> sub_aa2550 adds the item next to what is on the cell (MEATSHIELD_EASY stacks two traps)
+          const grid=this.spawnGridItem(gid,cell.col,cell.row,{keepExisting:true});
           spawnNativeGridWaveEffect(this,grid,fxPam,fxClip);
         }
         if(items.length){
@@ -1704,14 +1767,14 @@ export function installWaveManagerModule() {
     _spawnRisingZombie(zid, col, row = -1, specOverrides = null) {
       const hasPf = !!(specOverrides && specOverrides.hasPf);
       if (specOverrides && (specOverrides.isUnderDancerPiano || row >= ROWS)) {
-        this.spawnZombie(zid, row >= 0 ? row : ROWS + 1, LAWN_X + (clamp(col, 0, COLS - 1) + 0.5) * CELL_W, hasPf, {
+        this.spawnZombie(zid, row >= 0 ? row : ROWS + 1, LAWN_X + (col + 0.5) * CELL_W, hasPf, {
           ...specOverrides,
           allowOffLawnRow: true,
           isUnderDancerPiano: true,
         });
         return;
       }
-      const useCol = clamp(col, 0, COLS - 1);
+      const useCol = Number(col) || 0;
       const z = this.spawnZombie(zid, row, LAWN_X + (useCol + 0.5) * CELL_W, hasPf, {
         ...specOverrides,
         riseFromGround: true,

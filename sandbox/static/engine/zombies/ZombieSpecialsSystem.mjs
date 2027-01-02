@@ -249,6 +249,19 @@ export function tombOnThrowAnimDone(sim, z, zProps) {
   if (z && typeof z.cppOnSpawnAnimDone === "function") z.cppOnSpawnAnimDone(sim, zProps);
 }
 
+// ZombieLostCityBug::vfunc_170 (0xb9abf4): "spawn_basic" in any clip spawns SpawnedZombieName and destroys the bug. Bugs
+// carry it in their death clips; the mod's inscryption_refund also has it on frame 0 of "eat" and "fly_start", so it
+// pays back a plant it meets and only expires (TimeToKillInSeconds) on an empty cell. Returns true when the bug is gone.
+function bugClipStartSpawns(sim, z, clip) {
+  const pam = sim._getPam("zombie", z.id);
+  const events = (pam && pam.clips && pam.clips[clip] && pam.clips[clip].events) || [];
+  if (!events.some((ev) => ev && ev[0] === 0 && ev[2] === "spawn_basic")) return false;
+  z.onPopAnimEvent(null, "spawn_basic", sim);
+  const at = sim.zombies.indexOf(z);
+  if (at !== -1) sim.zombies.splice(at, 1);
+  return true;
+}
+
 export function bugPlayFlightClip(sim, z, clip, state) {
   const pam = sim._getPam("zombie", z.id);
   const rigApi = globalThis.SolsticeAnimRig;
@@ -261,6 +274,7 @@ export function bugPlayFlightClip(sim, z, clip, state) {
   z.smashTimer = dur;
   z.smashElapsed = 0;
   z._pendingWindupAction = null;
+  bugClipStartSpawns(sim, z, clip);
 }
 
 // ZombieLostCityBug flight, run after the plant in its attack rect is found:
@@ -301,7 +315,8 @@ export function stepBugFlight(sim, z, targetPlant) {
     return "";
   }
   if (typeof z.updateStateWalk === "function") {
-    return z.updateStateWalk(sim) === "skip" ? "skip" : "";
+    const next = z.updateStateWalk(sim);
+    return next === "skip" || (next === "eat" && bugClipStartSpawns(sim, z, "eat")) ? "skip" : "";
   }
   return "";
 }

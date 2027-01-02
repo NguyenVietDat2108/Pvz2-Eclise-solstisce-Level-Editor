@@ -62,6 +62,47 @@ export function isOffLawnShooter(sim, plantId, col, row) {
   return Boolean(pcat && Array.isArray(pcat.frameworkChain) && pcat.frameworkChain.includes("PlantMagnifyingGrass"));
 }
 
+// A level's extra starting Plant Food (PINK_PARAMOUNT, PIRATE17, the Danger Room seeds) is a Power Lily planted below the
+// lawn. The mod's "powerlily" is a SproutProps plant: TimeToGerminate (30 s), its "transition" clip, then a plant drawn
+// from PlantWeights[column], "powerlily_actual", whose "animation" clip drops one Plant Food at frame 18. The pickup
+// then flies back onto the lawn by itself (CollectablePlantfood 0xcefa08, NativePlantfoodMotion.mjs).
+const LILY_CLASS = "PlantPowerLily";
+const LILY_DROP_SEC = 18 / 30; // POPANIM_PLANT_POWERLILY "animation" 86, "use_action" on its frame 18
+const SPROUT_TURN_SEC = (338 - 324) / 30; // POPANIM_PLANT_POWERLILY "transition" 324, stop 338
+const hasClass = (pcat, name) => Boolean(pcat && Array.isArray(pcat.frameworkChain) && pcat.frameworkChain.includes(name));
+
+/** The hidden Power Lilies among the level's off-lawn plants ({id, col, row, tier, frozen}). */
+export function buildOffLawnLilies(sim, plants) {
+  const out = [];
+  for (const rec of plants || []) {
+    // UNVERIFIED: an "icecubed" off-lawn sprout (CRYOSIEGE) is taken to stay frozen, as nothing out there thaws it
+    if (!rec || rec.frozen) continue;
+    const pcat = sim.plantMap && sim.plantMap.get(low(rec.id));
+    if (hasClass(pcat, LILY_CLASS)) {
+      out.push({ col: rec.col, row: rec.row, lily: pcat, wait: 0, age: 0 });
+    } else if (hasClass(pcat, "PlantSprout")) {
+      const props = sim._h2_resolvePlantTierProfile(pcat, rec.tier || 1)?.tierProps || {};
+      const lily = sim.plantMap.get(low(sim._h2_pickSproutGerminationPlant(rec, props)));
+      if (!hasClass(lily, LILY_CLASS)) continue;
+      out.push({ col: rec.col, row: rec.row, lily, wait: num(props.TimeToGerminate) + SPROUT_TURN_SEC, age: 0 });
+    }
+  }
+  return out;
+}
+
+function stepOffLawnLilies(sim, dt) {
+  for (const rec of [...(sim.offLawnLilies || [])]) {
+    rec.age += dt;
+    if (rec.age <= rec.wait + LILY_DROP_SEC) continue;
+    sim.offLawnLilies.splice(sim.offLawnLilies.indexOf(rec), 1);
+    // PlantPowerLily::vfunc_69 0xed5688: the plant's position plus the "sun" action's SpawnOffset
+    const actions = rec.lily.obb?.props?.objdata?.Actions || [];
+    const offset = actions.find((a) => low(a?.Type) === "sun")?.SpawnOffset || {};
+    const at = screenOf(COL0 + (rec.col + 0.5) * CELL_X + num(offset.x), ROW0 + rec.row * CELL_Y + FOOT_Y + num(offset.y));
+    sim._spawnPfDrop(at.x, at.y);
+  }
+}
+
 function buildShooter(sim, rec) {
   const pcat = sim.plantMap.get(low(rec.id));
   const od = (pcat.obb && pcat.obb.props && pcat.obb.props.objdata) || {};
@@ -95,7 +136,8 @@ function buildShooter(sim, rec) {
 }
 
 /** Rebuild the level's off-lawn meter from sim.offLawnSimGrids and the shooters found while the level was read. */
-export function resetOffLawnObjective(sim, shooters) {
+export function resetOffLawnObjective(sim, shooters, plants = []) {
+  sim.offLawnLilies = buildOffLawnLilies(sim, plants);
   sim.offLawnShooters = (shooters || []).map((rec) => buildShooter(sim, rec)).filter(Boolean);
   sim.offLawnItems = [];
   sim.offLawnShots = [];
@@ -112,6 +154,32 @@ export function preloadLevelArt(sim) {
     const od = o?.objdata || {};
     if (od.ShadowImage && od.ShadowImage !== "IMAGE_PEA_SHADOWS" && od.ShadowImage !== "IMAGE_PLANTSHADOW") sim._getImg?.(`/api/asset/sprite/${od.ShadowImage}.png`);
     if (od.PopAnim) sim._getPam?.("popanim", od.PopAnim);
+  }
+  preloadShotZombies(sim);
+}
+
+/** The zombies an off-lawn shooter's shot can lead to (Deathplant Garden: dummy -> inscryption_caketank -> ... ->
+ *  instant_plant_killer) are ready before the first tap: their PAM events run the chain and last a few frames only. */
+function preloadShotZombies(sim) {
+  const seen = new Set();
+  const visit = (node, depth) => {
+    if (depth > 12 || node == null) return;
+    if (Array.isArray(node)) { for (const v of node) visit(v, depth + 1); return; }
+    if (typeof node === "object") { for (const v of Object.values(node)) visit(v, depth + 1); return; }
+    if (typeof node !== "string" || !node || seen.has(node) || seen.size > 400) return;
+    seen.add(node);
+    const rtid = /^RTID\(([^@]+)@([^)]*)\)$/.exec(node);
+    const zombie = (!rtid || rtid[2] === "ZombieTypes") && sim.zombieMap?.get(low(rtid ? rtid[1] : node));
+    if (zombie) {
+      sim._getPam?.("zombie", zombie.id);
+      visit(zombie.obb?.props?.objdata, depth + 1);
+    } else if (rtid && (rtid[2] === "ZombieActions" || rtid[2] === ".")) {
+      const def = sim._h3_resolveActionDef?.(node);
+      visit(def?.rawFields, depth + 1);
+    }
+  };
+  for (const shooter of sim.offLawnShooters || []) {
+    visit(sim._h3_resolveProjectileDef?.(shooter.projectile)?.getField("PetrifiedZombieType"), 0);
   }
 }
 
@@ -212,6 +280,7 @@ export function stepHiddenTraps(sim, dt) {
 
 export function stepOffLawnObjective(sim, dt) {
   if (dt > 0 && sim.battlePhase === "playing") {
+    stepOffLawnLilies(sim, dt);
     // v57 fading is replacement/removal, not a damage event. At completion
     // remove all references so an old trap or necromancy target cannot persist.
     for (const entry of [...(sim.offLawnItems || [])]) {
@@ -340,7 +409,10 @@ function launch(sim, projectile, from, source = null) {
   const sample = (v) => typeof sim._r4_sampleGridRange === "function" ? sim._r4_sampleGridRange(v, 0) : sampleRangeVal(v, 0);
   const vx = sample(velocity[0]), vy = sample(velocity[1]), vz = sample(velocity[2]);
   const ax = sample(acceleration[0]), ay = sample(acceleration[1]), az = sample(acceleration[2]);
-  if (vz >= 0 && az >= 0) {
+  // DummyTransformProj only collides with zombies (the hidden dummies below the lawn), which offLawnShots never test
+  const flags = (def.getField("CollisionFlags") || []).map(low);
+  const onlyZombies = flags.length > 0 && flags.every((f) => f === "ground_zombies" || f === "off_ground_zombies");
+  if (onlyZombies || (vz >= 0 && az >= 0)) {
     // This trajectory never lands. Use the actual projectile factory so its
     // collision and class actions (including PrimalPeashooter knockback) run.
     const spec = sim._h2_buildProjectileSpec?.(projectile);

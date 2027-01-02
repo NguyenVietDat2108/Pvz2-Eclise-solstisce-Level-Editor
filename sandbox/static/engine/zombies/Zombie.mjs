@@ -2027,7 +2027,7 @@ export class Zombie extends BoardEntity {
     if (!board || !Array.isArray(board.plants) || typeof board._getZombieAttackRectBoard !== "function") return null;
     if (typeof board._getPlantCollisionRectBoard !== "function" || typeof board._rectsOverlapStrictBoard !== "function") return null;
     const attack = board._getZombieAttackRectBoard(this);
-    const row = Math.floor((Number(this.boardY) - 160) / 76);
+    const row = Number.isFinite(Number(this.boardY)) ? Math.floor((Number(this.boardY) - 160) / 76) : Math.round(Number(this.row));
     return board.plants.find((p) => {
       if (!p || p.row !== row || !(p.hp > 0) || p.isMint || p.instantFuse > 0) return false;
       if (typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p)) return false;

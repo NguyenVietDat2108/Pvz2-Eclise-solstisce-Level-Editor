@@ -74,9 +74,14 @@ def materialize(ep):
     return ep.read() if isinstance(ep,EpisodeRef) else ep
 
 
+def episode_schema(ep):
+    versions={s["obs"].get("schemaVersion",3) for s in ep["steps"]}
+    if len(versions)!=1 or not versions.issubset({1,2,3,4}):raise ValueError("mixed/unknown observation schema; recollect or use a compatible checkpoint")
+    return next(iter(versions))
+
 def summarize(ref):
     ep=materialize(ref)
-    return {k:ep[k] for k in ("key","path","resolvedPath","sourceFingerprint","fingerprint","engine","goals","profile") if k in ep}
+    return {**{k:ep[k] for k in ("key","path","resolvedPath","sourceFingerprint","fingerprint","engine","goals","profile") if k in ep},"observationSchemaVersion":episode_schema(ep)}
 
 
 def valid(ep, mode, pid):
@@ -259,10 +264,14 @@ def bc_objective(model, step, logp, type_loss_weight):
 
 
 def trajectory_quality(ep,mode,scheme):
-    if scheme not in ("terminal","goal","goal-wave"):
+    if scheme not in ("terminal","goal","goal-wave","audited"):
         raise ValueError("unknown trajectory quality scheme")
     if mode=="ppo" or ep.get("end")=="win":
         return 1.
+    if scheme=="audited":
+        # Failed trajectories inform observed outcomes and returns only.
+        # No positive imitation target is obtained merely by reaching a late wave.
+        return 0.
     if scheme=="terminal":
         return .5
     # Observed terminal counters only. Unsupported goals, absent metrics and
@@ -302,7 +311,7 @@ def v2_anchor_kl(base,learned):
     return (old.exp()*(old-new)).sum().clamp_min(0.)
 
 
-def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0., goal_balance_power=0.):
+def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02, freeze_v2_backbone=False, anchor_v2_weight=0., goal_balance_power=0., audit_reservations=None):
     if mode not in {"ppo", "bc"} or epochs < 1:
         raise ValueError("invalid training mode/epochs")
     if not math.isfinite(anchor_v2_weight) or not 0<=anchor_v2_weight<=10:
@@ -323,6 +332,11 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
     if any(not math.isfinite(x) or not 0<=x<=10 for x in (proposal_weight,outcome_weight,return_weight)):
         raise ValueError("auxiliary loss weights must be finite in [0,10]")
     deliberation=model.version==3 and thinking=="double"
+    audited=quality_scheme=="audited"
+    if audited and (mode!="bc" or not deliberation or audit_reservations is None):
+        raise ValueError("audited quality requires V3 double-thinking BC and audited split reservations")
+    if audited and (return_weight<=0 or outcome_weight<=0):
+        raise ValueError("audited quality requires observed chosen-return and outcome losses")
     expert=getattr(model,"capacity",None)=="expert"
     if not math.isfinite(router_weight) or not 0<=router_weight<=10:
         raise ValueError("invalid router weight")
@@ -335,7 +349,7 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
         raise ValueError("goal balance is BC-only")
     goal_balance_weights({},goal_balance_power)
     data = []
-    goal_labels=[]; goal_counts=Counter()
+    goal_labels=[]; goal_counts=Counter(); audit_counts=Counter(); audit_seen=set()
     pid = policy_id(model)
     # The collector is a CPU inference service. Verify its frozen policy in
     # CPU precision before any updates; don't loosen checks when training CUDA.
@@ -347,6 +361,15 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
             profile=ep_profile
         if ep_profile not in PROFILES or ep_profile!=profile:
             raise ValueError("training episodes must share one immutable rules profile")
+        if audited:
+            from .teacher_audit import inspect
+            detail=inspect(ep,ep_profile,**audit_reservations)
+            identity=tuple(ep[k] for k in ("sourceFingerprint","engine","profile","seed","behavior"))
+            if identity in audit_seen:
+                raise ValueError("duplicate audited simulation identity")
+            audit_seen.add(identity)
+            audit_counts[ep["end"]+"_episodes"]+=1
+            audit_counts[ep["end"]+"_decisions"]+=detail["steps"]
         steps = valid(ep, mode, pid)
         if mode == "ppo":
             if model.version==3 and ep.get("thinking")!=thinking:
@@ -382,16 +405,20 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
     if any(not isinstance(k,str) or not math.isfinite(v) or not 0<v<=10 for k,v in type_weights.items()):
         raise ValueError("action type multipliers must be finite in (0,10]")
     counts=Counter()
-    for _,_,_,_,_,typ in data:
-        counts.update(typ)
+    for _,_,_,quality,_,typ in data:
+        if not audited or quality>0:
+            counts.update(typ)
+    if not counts:
+        raise ValueError("audited BC requires at least one validated winning trajectory")
     # Sqrt inverse-frequency keeps rare action feedback without handing every
     # singleton an unbounded weight. Report raw counts and weight scheme.
     n=sum(counts.values())
     weights=class_weights(counts,mode,balance,balance_power,type_weights)
-    quality_normalizer=sum(quality*sum(weights[k]*v for k,v in typ.items()) for _,_,_,quality,_,typ in data)/n
+    quality_normalizer=sum(quality*sum(weights.get(k,0.)*v for k,v in typ.items()) for _,_,_,quality,_,typ in data)/max(1,sum(row[4] for row in data))
     quality_normalizer=max(quality_normalizer,1e-6)
     rng = random.Random(seed)
     updates, total_loss, losses, clip_count = 0, 0., 0, 0
+    audit_imitation_steps=0
     approximate_kl=0.; progress=[]; aux_total=defaultdict(float); aux_count=0; anchor_total=0.; anchor_count=0
     route_counts=None; route_soft=None; route_states=0; route_entropy=0.; route_balance=0.
     def route_metrics():
@@ -435,7 +462,10 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                     logp = logits.log_softmax(0)
                     action_logp = logp[s["action"]]
                     if mode == "bc":
-                        loss.append(bc_objective(model,s,logp,type_loss_weight)*weights[decision_bucket(s,balance)]*quality/quality_normalizer)
+                        imitation_weight=weights.get(decision_bucket(s,balance),0.)*quality/quality_normalizer
+                        loss.append(bc_objective(model,s,logp,type_loss_weight)*imitation_weight if imitation_weight>0 else value*0.)
+                        if audited and imitation_weight>0:
+                            audit_imitation_steps+=1
                     else:
                         delta=(action_logp - s["logp"]).clamp(-20,20)
                         ratio = delta.exp()
@@ -470,9 +500,9 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                             loss[-1]=loss[-1]+return_weight*q_loss+outcome_weight*win_loss
                             aux_total["chosen_return"]+=q_loss.detach().item()
                             aux_total["chosen_success"]+=win_loss.detach().item()
-                            if mode=="bc":
+                            if mode=="bc" and imitation_weight>0:
                                 p_loss=bc_objective(model,s,aux["proposal"][offset].log_softmax(0),type_loss_weight)
-                                loss[-1]=loss[-1]+proposal_weight*p_loss*weights[decision_bucket(s,balance)]*quality/quality_normalizer
+                                loss[-1]=loss[-1]+proposal_weight*p_loss*imitation_weight
                                 aux_total["proposal_imitation"]+=p_loss.detach().item()
                         aux_count+=1
                     losses += 1
@@ -510,15 +540,15 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                 row["single_ablation"]=validate_teacher(model,validation,thinking="single")
         progress.append(row)
         if on_epoch:
-            on_epoch({"updates":updates,"episodes":len(data),"steps":n,"loss":total_loss/updates,
+            on_epoch({"updates":updates,"episodes":len(data),"steps":sum(row[4] for row in data),"loss":total_loss/updates,
                       "after":policy_id(model),"before":pid,"epochs":list(progress),
-                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
+                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"audit_counts":dict(audit_counts),"positive_imitation_updates":audit_imitation_steps,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
         # Do not keep stepping far away from the sampled policy.
         if mode=="ppo" and row["approx_kl"]>.03:
             break
-    return {"updates": updates, "episodes": len(data), "steps": n,
+    return {"updates": updates, "episodes": len(data), "steps": sum(row[4] for row in data),
             "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses),
-            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
+            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"audit_counts":dict(audit_counts),"positive_imitation_updates":audit_imitation_steps,"goal_balance_power":goal_balance_power,"goal_family_counts":dict(goal_counts),"goal_family_weights":goal_weights,"freeze_v2_backbone":freeze_v2_backbone,"frozen_v2_parameters":frozen_count,"frozen_v2_id":frozen_id,"anchor_v2_weight":anchor_v2_weight,"v2_anchor_kl":anchor_total/max(1,anchor_count),"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
             "epochs":progress,"before": pid, "after": policy_id(model),"streamed":all(isinstance(row[0],EpisodeRef) for row in data)}
 
 
@@ -560,7 +590,9 @@ def main():
     p.add_argument("--proposal-weight",type=float,default=.2)
     p.add_argument("--outcome-weight",type=float,default=.25)
     p.add_argument("--return-weight",type=float,default=.25)
-    p.add_argument("--quality",choices=("terminal","goal","goal-wave"),default="terminal")
+    p.add_argument("--quality",choices=("terminal","goal","goal-wave","audited"),default="terminal")
+    p.add_argument("--audit-summary",type=Path,help="audited strict split summary; require --quality audited")
+    p.add_argument("--upgrade-observation-schema",action="store_true",help="explicitly fine-tune a schema3 checkpoint on exclusively schema4 data; resets optimizer")
     p.add_argument("--goal-balance-power",type=float,default=0.,help="BC structural goal-family inverse-frequency weighting (0..1, bounded)")
     p.add_argument("--lr",type=float,help="override AdamW learning rate for warm transfer/resume")
     p.add_argument("--threads",type=int,default=1)
@@ -573,6 +605,10 @@ def main():
     p.add_argument("--type-weights",default="",help="BC action type multipliers, e.g. wait=.35,plant=2,shovel=.3")
     p.add_argument("--profile",choices=PROFILES)
     a = p.parse_args()
+    if bool(a.audit_summary)!=(a.quality=="audited"):
+        p.error("--quality audited and --audit-summary must be supplied together")
+    if a.quality=="audited" and a.mode!="bc":
+        p.error("audited quality is BC with strict outcomes only")
     if (a.freeze_v2_backbone or a.anchor_v2_weight) and a.mode!="bc":
         p.error("V2 freeze/anchor requires BC")
     if a.anchor_v2_weight and not a.freeze_v2_backbone:
@@ -639,7 +675,9 @@ def main():
     if checkpoint_profile and a.profile and checkpoint_profile!=a.profile:
         p.error("checkpoint rules profile incompatible with request")
     profile=a.profile or checkpoint_profile
+    observation_schema=info.get("metadata",{}).get("observationSchemaVersion",3)
     if a.mode == "init":
+        if a.upgrade_observation_schema:p.error("schema upgrade requires new schema4 training episodes")
         profile=profile or DEFAULT_PROFILE
         report = {"updates": 0, "after": policy_id(model), "device": str(device),"thinking":thinking,"parameters":sum(p.numel() for p in model.parameters()),"capacity":getattr(model,"capacity",None),"parameter_counts":model.parameter_counts() if model.version==3 else None}
     else:
@@ -647,6 +685,19 @@ def main():
             p.error("training requires --episodes")
         episodes = list(index_episodes(a.episodes))
         summaries=[summarize(ep) for ep in episodes]
+        schemas={ep["observationSchemaVersion"] for ep in summaries}
+        if 4 in schemas and schemas!={4}:p.error("do not mix schema4 with historical observations")
+        # V1/V2 historical observations were already accepted by V3's
+        # compatibility adapters. Never reinterpret them as schema4 flags.
+        data_schema=4 if schemas=={4} else 3
+        if data_schema!=observation_schema:
+            if a.checkpoint or a.warm_from_v2 or a.warm_from_wide:
+                if not (a.upgrade_observation_schema and observation_schema==3 and data_schema==4 and a.mode=="bc"):
+                    p.error("checkpoint observation schema differs; explicit schema3→4 BC upgrade required")
+                opt=torch.optim.AdamW(model.parameters(),lr=a.lr or 3e-5)
+            elif a.upgrade_observation_schema:p.error("schema upgrade requires a checkpoint")
+            observation_schema=data_schema
+        elif a.upgrade_observation_schema:p.error("schema upgrade requires exclusively schema4 data and schema3 checkpoint")
         profiles={ep.get("profile",DEFAULT_PROFILE) for ep in summaries}
         if len(profiles)!=1 or not profiles.issubset(PROFILES):
             p.error("dataset must contain exactly one supported rules profile")
@@ -656,8 +707,20 @@ def main():
         keys = [json.dumps(ep["key"],sort_keys=True) for ep in summaries if "key" in ep]
         if len(keys) != len(set(keys)):
             p.error("duplicate attempt keys in training dataset")
+        audit_reservations=None
+        if a.audit_summary:
+            from .teacher_audit import path_name
+            audit_record=json.loads(a.audit_summary.read_text())
+            if audit_record.get("schema")!=1 or audit_record.get("profile")!=profile:
+                p.error("audit summary/profile mismatch")
+            if audit_record.get("observationSchemaVersion",3)!=observation_schema:
+                p.error("audit observation schema mismatch")
+            audit_reservations={"observation_schema":observation_schema,"engine":audit_record.get("requiredEngine"),"reserved_worlds":tuple(audit_record["reservedWorlds"]),"reserved_levels":{path_name(x) for x in audit_record["reservedLevels"]},"reserved_goals":set(audit_record["reservedGoals"]),"reserved_sources":set(audit_record["reservedSources"])}
+            if len(episodes)!=sum(audit_record["counts"].get(k,0) for k in ("verified-wins","observed-losses")):
+                p.error("training episode count does not match audit summary")
         validation=list(index_episodes(a.validation)) if a.validation else None
         if validation:
+            if any((summarize(ref)["observationSchemaVersion"]==4)!=(observation_schema==4) for ref in validation):p.error("validation observation schema mismatch")
             def identity(ep):
                 return (ep.get("resolvedPath",ep.get("path")),ep.get("sourceFingerprint",ep.get("fingerprint")))
             trained_names={identity(ep)[0] for ep in summaries}
@@ -672,13 +735,14 @@ def main():
         def epoch_checkpoint(stats):
             stats["device"]=str(device)
             save(a.out,model,opt,info.get("updates",0)+stats["updates"],
-                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight})
+                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight,"observationSchemaVersion":observation_schema})
             print(json.dumps({"epoch_checkpoint":stats}),flush=True)
         report=train(model,opt,episodes,a.mode,epochs=a.epochs,seed=a.seed,
-                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight,goal_balance_power=a.goal_balance_power)
+                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight,freeze_v2_backbone=a.freeze_v2_backbone,anchor_v2_weight=a.anchor_v2_weight,goal_balance_power=a.goal_balance_power,audit_reservations=audit_reservations)
         report["device"]=str(device)
+        report["observationSchemaVersion"]=observation_schema
     save(a.out, model, opt, info.get("updates", 0) + report["updates"],
-         {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight})
+         {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking,"freeze_v2_backbone":a.freeze_v2_backbone,"anchor_v2_weight":a.anchor_v2_weight,"observationSchemaVersion":observation_schema})
     print(json.dumps(report))
 
 

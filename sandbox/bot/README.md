@@ -291,3 +291,151 @@ traces. The local inference server stays CPU-friendly and PPO verifies the
 frozen CPU policy before optional CUDA updates. Save checkpoints and resume
 from the last epoch if a notebook expires; don't claim GPU benchmark without
 hardware measurements.
+
+## Strict teacher quality, recovery, and context-dependent tier effects
+
+Do not multiply poor teacher actions by treating every surviving wave as a
+demonstration. Run the structural/provenance audit first, using the previously
+frozen train/development/holdout manifests:
+
+    cd sandbox/bot
+    python -m neural.teacher_audit --inputs round1/teacher-train.jsonl.gz round2/teacher-train.jsonl.gz --out runs/audit --split-manifest round1/manifest.json --split-manifest round2/manifest.json --observation-schema 3
+
+Use reserved source fingerprints from the corresponding development/holdout
+metadata as `--reserve-source HASH`. The audit checks exact observation
+allowlist, action-mask legality, profile/rules/version, terminal objective
+counters, potential delta accounting, source/engine identity, duplicates and
+conflicting simulation identities. It does not attest that an old trace was
+independently replayed. Technical errors/timeouts are not winning evidence.
+`verified-wins.jsonl` and `observed-losses.jsonl` have disjoint identities and
+`manifest.jsonl` explains each accepted or quarantined trace.
+
+    python -m neural.diagnose runs/audit/observed-losses.jsonl --out runs/diagnosis.jsonl
+    python -m neural.efficiency runs/audit/observed-losses.jsonl --out runs/efficiency.jsonl
+    python -m neural.train bc --checkpoint runs/expert.pt --profile t1-no-s --episodes runs/audit/verified-wins.jsonl runs/audit/observed-losses.jsonl --audit-summary runs/audit/summary.json --quality audited --out runs/expert-audit.pt --thinking double --balance active --freeze-v2-backbone --anchor-v2-weight .75 --lr .00003 --epochs 1
+
+Audited BC uses successful trajectories' actual commands (not a claim that
+every successful action is optimal); loss episodes train *observed* chosen
+action return, outcome and value, not positive action/proposal imitation.
+This is offline learning, not on-policy PPO and does not assert any higher
+win rate. A win that spends more sun or sacrifices plants can still be a good
+decision. No arbitrary reward for damage/sun, saving sun, or duration.
+The diagnostics report observed spending and loss counters, unused voluntary
+deck picks, low-progress WAIT intervals, visible lane exposure, resource
+opportunity cost and sampled stock decline. Those are hypotheses for branch
+selection, not proof that stalling, pre-positioning or sacrifice was wrong.
+New runs also retain exact before/after visible actor snapshots (stable identity
+within an episode), sun/spending/production/plant-loss/score counters and the
+teacher's own diagnostic report, outside the policy observation. A disappearing
+actor is not necessarily killed; damage/sun attribution for every actor and
+native Android parity are not certified.
+
+Recovery reruns the strict human-visible teacher in the real sandbox. It
+refreshes baseline traces only if level/source fingerprints still match,
+using the new engine fingerprint. It tries a bounded set of legal alternative
+targets at exactly matched command boundaries. Existing sparse traces cannot
+be restored as arbitrary policy-step snapshots; mismatched full emitted
+prefixes fail closed. An unchanged/lower result is evidence, not a winning
+label. Actual branch outcomes are stored separately from BC sets.
+
+    python recovery_runs.py runs/audit/observed-losses.jsonl --split runs/neural-split-v1.json --work runs/recovery --refresh-baseline --candidates 6 --max-episodes 3
+    python deck_recovery_runs.py runs/audit/observed-losses.jsonl --split runs/neural-split-v1.json --work runs/deck-recovery --candidates 3 --level FUTURE3
+
+The split file must contain the union of reserved level aliases, worlds,
+objective families, development and any `sourceFingerprints` for those
+levels. The deck search tries distinct actual player-visible picker books; a
+whole-book change may modify both deck and tactics. Preset/conveyor decks are
+not misrepresented as voluntary deck selection. It never equates reduced sun
+spending or lower plant losses with a win. Only complete terminal strict wins
+that improve over the matching failed baseline are stored as candidate
+recovery evidence. To learn a local relative preference from an action
+intervention, require the same exact action pair/content/profile on two
+distinct verified seeds, re-audit both original and branch and re-check the
+full prefix:
+
+    python -m neural.recovery_learning --baselines runs/recovery/recovery-baselines.jsonl --branches runs/recovery/recovery-wins.jsonl --audit-summary runs/audit/summary.json --checkpoint runs/expert-audit.pt --out runs/expert-recovered.pt
+
+Skip that command until the runner creates a winning branch file. It writes no
+checkpoint if the repeated evidence threshold is unmet. Whole-book outcomes
+are not treated as individual card causal labels. These are train-level
+interventions only; never reuse reserved evaluation states to find corrections.
+
+### Exact tier data; observation schema 4
+
+Previously the human picker alternated allowed tiers by book index and some
+legacy bomb decisions assumed 1,800 damage regardless of tier. This ignored
+actual game definitions. Picker ranking now resolves the installed plant tier
+profile and accounts for context, including actual body/armor stats when
+known, genuine damage flags, sun throughput, affordability and timing.
+It does not add a strategy mask to the neural action space. The installed
+Solstice PLANTLEVELS gives Cherry Bomb T1/T2/T3 price 150/250/150, recharge
+70/50/45s and damage 1800/1800/300. CherryBombDefault's Burns flag reaches
+the native-derived shield-and-body damage path in all three tiers; the
+300-damage tier can kill low-body-HP armored zombies while the stronger
+damage tier can be necessary elsewhere. Sunflower T1/T2/T3 price 100/75/50,
+recharge 12/15/10s and 50 sun at intervals 24/24/34s. Short-term affordability
+and long-term production compete; there is no universally best tier.
+
+Schema 4 adds the known armor-routing categorical flags to a previously
+zero branch of candidateContext slot 11; the tensor dimensions remain the
+same and pickup lifetime semantics are unchanged. It does not encode
+unsupported flags as invented tactical benefits. Historical schema 3
+checkpoints explicitly receive schema 3 observations via the service handshake
+and editor/collector. Schema4 teacher collection is the default; use
+`--observation-schema 3` to reproduce old encoding. Audit schema4 traces
+with `--observation-schema 4`, then fine-tune from old weights with
+`--upgrade-observation-schema` on exclusively schema4 data. Do not mix schema4
+and historical observations. The current audited experimental checkpoint was
+trained on schema3; it has not learned newly exposed flags yet. Raw definitions
+and compressed neural descriptors do not mean 100% Almanac or native mechanics
+coverage; legacy teacher behavior still contains approximate strategy tables.
+
+### Bounded actual evidence for this pass
+
+- Two saved strict training sets: 39 complete episodes, 12,893 decisions,
+  8 wins (3,810 decisions) and 31 losses (9,083 decisions), zero audit quarantines.
+  Four original engine fingerprints; no claim that all old games were replayed.
+- 4 unmet recorded objectives: FUTURE14 sun 45/2100; DINO4 1050/4800;
+  PIRATE2 breached protected line; LOSTCITY15 protective count 0/1.
+  Other losses are not attributed to an invented cause.
+- Audited V3 Expert fine-tune: 422 actual CPU optimizer updates, 3,786
+  discretionary positive imitation decisions, losses only observed auxiliary
+  targets, V2 backbone byte-identical. No promotion based on offline loss.
+- Actual same-visible-prefix strict recovery on PIRATE2 (seed 150000) changed
+  a legal placement but still lost. A matched negative trial does not establish
+  that the proposed move would always fail.
+- Real bounded whole-book trials at strict seed 70000 EGYPT6 and seed 150000
+  FUTURE3. EGYPT6 authored deck unchanged: baseline and variant0 lost at
+  13/13, variant2 at 4/13. FUTURE3 baseline Peashooter deck lost at 16/16,
+  spent 8600, plants lost 72. Cabbage-pult alternative lost 13/16 (7000 sun,
+  54 plants lost), Repeater lost 14/16 (8000, 61). Lower costs and losses
+  did not produce a win. All 4 variant games reached valid terminals; zero
+  successful correction claims. The fuller diversity-ranking and armor
+  encoding changes have focused tests, not a certified stronger policy.
+- Real data audit identified 31 voluntary deck selections with no recorded
+  placement across the 31 losses, versus one in 8 wins; 16 exposure/spending
+  opportunities totaling 1900 candidate sun; 58 sampled plant-stock decline
+  intervals versus 7 in wins. These are observed indicators, not causal labels
+  or a human efficiency benchmark.
+
+No video, game assets, raw trajectories or checkpoint binaries are committed.
+
+### Independent diagnostic benchmark (not promoted)
+
+FUTURE5 was absent from the training provenance of both frozen V3 checkpoints.
+Matched actual strict T1-no-S trial, seed 1053210000, schema3, same engine
+`2234f4413ccba14008b5c8ef44b514952398cb236a6531de67b426516d01d304`,
+120s wall / 600s sim / 1800 step cap. All three runs reached verified terminal
+outcomes, no technical errors or timeouts.
+
+| Policy | Terminal | Wave | Combo goal | Sun spent | Plants lost |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Scripted teacher | Win | 18/18 | 20/20 | 12,725 | 84 |
+| V3 Expert anchor before audit | Lose | 7/18 | 3/20 | 5,175 | 29 |
+| V3 Expert audited | Lose | 14/18 | 2/20 | 11,125 | 90 |
+
+The audited student progressed further through waves but got worse on the
+actual goal and lost more plants. This is NOT a promoted checkpoint or proof
+of generalization. A single fresh level/seed is diagnostic, not enough evidence
+for a win-rate claim. Earlier S-0/S-3 attempt was interrupted under resource
+pressure and did not produce verified terminal benchmark results.

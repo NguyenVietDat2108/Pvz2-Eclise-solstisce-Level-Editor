@@ -1,7 +1,7 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
 import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor } from "./rules.mjs";
-import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
+import { botTierMetrics, botHitValue, GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
 // measured with tier 1 plants against pinned zombies: [damage per second on one zombie, on a crowd]
@@ -165,7 +165,7 @@ const FLYER = /bug(?!gy)|balloon|jetpack|pterodactyl|seagull|parrot|dodo|glider|
 // (in hundreds); push: hit points walking in, weighed by how near they are (thousands); door: rows with somebody in the first
 // three columns; bare: rows under attack without a working gun; hold: hit points of what stands in their way (thousands); bank: sun / 1000.
 const FEEL = ["inc", "ice", "gun", "gunIce", "push", "door", "bare", "hold", "bank"];
-function standing(P, rows, colOf) { const hard = (p) => p.frostStage >= 3, sun = (q) => q.reduce((a, p) => a + (!SUN_PLANTS.includes(p.id) ? 0 : p.id === "primalsunflower" ? 3 : 2), 0), dps = (q) => q.reduce((a, p) => a + (DPS[p.id] ? DPS[p.id][1] : 0), 0) / 100;
+function standing(P, rows, colOf) { const hard = (p) => p.frostStage >= 3, sun = (q) => q.reduce((a, p) => a + (p.isSunProducer&&p.sunInterval>0?Number(p.sunAmount||0)/p.sunInterval:0), 0), dps = (q) => q.reduce((a, p) => a + (DPS[p.id] ? DPS[p.id][1] : 0), 0) / 100;
   const near = (z) => { const c = colOf(z); return c < 3 ? 1 : c < 5 ? 0.6 : c < 7 ? 0.3 : 0.12; }, r2 = (x) => Math.round(x * 100) / 100;
   return [sun(P.filter((p) => !hard(p))), sun(P.filter(hard)), dps(P.filter((p) => !hard(p))), dps(P.filter(hard)), rows.reduce((a, w) => a + w.zs.reduce((x, z) => x + Math.min(4000, z.hp + (z.armorHp || z.armor || 0)) * near(z), 0), 0) / 1000, rows.filter((w) => w.front < 3).length,
     rows.filter((w) => w.zs.some((z) => colOf(z) < 8) && !P.some((p) => p.row === w.r && DPS[p.id] && !hard(p))).length, P.filter((p) => JOBS[p.id]?.hold).reduce((a, p) => a + p.hp, 0) / 1000, 0].map(r2); }
@@ -177,7 +177,7 @@ const JOBS = { potatomine: { kill: 1800, reach: 0.7, arm: 15 }, primalpotatomine
 // Optional teacher demonstrations: capture the real engine command before it runs, and
 // only retain it if the command succeeded and existed in the current observation mask.
 // This is a subset (plant/shovel/PF), not fabricated labels for direct deck assignment.
-export function installTeacherTrace(s, state, { observe, emit, waitSeconds = 0.5 }) {
+export function installTeacherTrace(s, state, { observe, emit, waitSeconds = 0.5, recovery = null }) {
   const restore = [];
   let active=true, pending=null, nextAt=-Infinity;
   const cadence=Math.max(0.2, Number(waitSeconds)||0.5);
@@ -211,10 +211,13 @@ export function installTeacherTrace(s, state, { observe, emit, waitSeconds = 0.5
       const action = obs.actionSpecs.findIndex((x,i) => obs.mask[i] && x.type === type &&
         (collect ? x.slot===slot : x.row === row && x.col === col && (!plant || x.id === packet?.id &&
           (x.slot === undefined || x.slot === s.seedPackets.indexOf(packet)))));
-      const result = original.apply(this,args);
+      const branch = action>=0 && recovery ? recovery.replacement({obs,action,type,args,t:s.animTime||0}) : null;
+      const result = original.apply(this, branch ? branch.args : args);
       // Native collectable functions return void; verify the actual transition.
       const succeeded=collect ? !previouslyCollecting&&Boolean(item?.collecting||item?.collected) : result===true;
-      if (action >= 0 && succeeded) emit({obs, action, t:s.animTime || 0, source:"legacy-teacher"});
+      if (branch && !succeeded) throw Error("engine rejected recovery action");
+      if (branch) branch.didApply();
+      if (action >= 0 && succeeded) emit({obs, action:branch ? branch.action : action, t:s.animTime || 0, source:"legacy-teacher"});
       return result;
     };
     restore.push(()=>{ if(own)s[method]=original;else delete s[method]; });
@@ -434,6 +437,9 @@ export async function play(s, state, geo, book, o = {}) {
   }
   let next = 0, wave = -1, known = new Map(), stand = new Map(), err = 0, end = "time", lastPf = -99;
   // see holdsFire. Goals against the clock, and combos, want the killing done at once
+  // Evaluate the selected packet tier, not a T1 table. Fallback only for unmodeled jobs.
+  const tierJob=(id,packet)=>{const old=JOBS[id];if(!old)return old;const m=packet&&botTierMetrics(s,id,packet.tier||1);if(!m)return old;return {...old, ...(old.kill?{kill:Math.max(m.damage,m.explodeDamage),flags:m.flags}:{}),...(old.hold?{hold:m.hp}:{}),...(old.stun&&m.stun?{stun:m.stun}:{})};};
+  const cherryValue=(packet,z)=>{const job=tierJob("cherry_bomb",packet);return botHitValue(job.kill,job.flags||[],z);};
   const tooSoon = (id, c, r, rows) => { if (o.visibility === "player" || (book.auto?.pace ?? book.beltPlan?.pace ?? 1) === 0 || !/^(squash|jalapeno|cherry_bomb|grapeshot|chilibean)$/.test(id) || intent.timer || intent.combo || intent.prey || !(r >= 0 && r < 5)) return false;
     const Z = s.zombies.filter((z) => z.hp > 0 && z.waveIdx === s.currentWaveIdx && !z.hypnotized), left = Z.reduce((a, z) => a + z.hp, 0), full = Number(s.currentWaveMaxHp) || 0, hit = Z.filter((z) => id === "cherry_bomb" || id === "grapeshot" ? Math.abs(z.row - r) <= 1 && Math.abs(colOf(z) - c - 0.5) < 1.6 : z.row === r && (id === "jalapeno" || Math.abs(colOf(z) - c - 0.5) < 1.1)), w = rows[r];
     const no = holdsFire({ left, full, kill: hit.reduce((a, z) => a + Math.max(0, Math.min(z.hp, 1800 - (z.armorHp || 0))), 0), clock: Number(s.waveCountdown) || 0, near: w.front - (w.base ?? 0), front: w.front, giant: w.zs.some((z) => /garg|piano/.test(z.id)), ahead: plan.length - 1 - s.currentWaveIdx }); if (no && t - (st.waited ?? -9) > 3) { st.waited = t; st.waits = (st.waits || 0) + 1; say(`${id} r${r + 1} waits, w${s.currentWaveIdx + 1} has ${Math.round(s.waveCountdown)}s`); } return no; };
@@ -643,7 +649,7 @@ export async function play(s, state, geo, book, o = {}) {
       const giant = w.zs.find((q) => /garg/.test(q.id) && colOf(q) < 8.6 && hpOf(q) > 400);
       if (giant) { const g = colOf(giant), k = Math.floor(g), n = [k, k - 1, k + 1].filter((c) => c >= 1 && c < 9), hit = (id, cells) => ready(id) && cells.some((c) => free(c, w.r) && plant(id, c, w.r)) && (say(`${id} r${w.r + 1} for the giant@${(g + 1).toFixed(1)}`), true), left = hpOf(giant);
         if (!(giant.freezeTimer > 0) && !P.some((p) => p.id === "iceburg" && p.row === w.r) && hit("iceburg", [g - k < 0.35 ? k - 1 : k])) { did = true; break; }
-        if (left > 900 && (hit("squash", n) || hit("cherry_bomb", n) || g - w.base < 4 && hit("jalapeno", [8, 7, 6, 5, 4, 3]))) { did = true; break; } }
+        if (left > 900 && (hit("squash", n) || (cherryValue(pk("cherry_bomb"),giant)>=Math.min(900,Number(giant.hp)||900) && hit("cherry_bomb", n)) || g - w.base < 4 && hit("jalapeno", [8, 7, 6, 5, 4, 3]))) { did = true; break; } }
       const panic = near < 1.25 || f < 1.6, here = [c, c - 1, c + 1].filter((k) => k >= 0 && k > w.base - 1), use = (id, cells) => ready(id) && cells.some((k) => free(k, w.r) && plant(id, k, w.r)) && (say(`${id} r${w.r + 1} on ${z.id}@${(f + 1).toFixed(1)}`), true);
       if (f > 8.6) continue;
       if (mayStall && !panic && stallWave({ share, ready: grown, ahead: toCome, near }) && w.zs.some((q) => q.waveIdx === s.currentWaveIdx)) { st.stalls = (st.stalls || 0) + 1;
@@ -651,7 +657,8 @@ export async function play(s, state, geo, book, o = {}) {
         if (w.hp < w.dps * 18 || near > 2.4) continue; }
       if (weak && !panic || copes) continue;
       if (!book.rescue && ((panic && w.hp > 500) || w.hp > 1500 && near < 3.5 || w.hp > 3000) && use("jalapeno", [8, 7, 6, 5, 4, 3, 2, 1, 0])) { did = true; break; }
-      if (ready("cherry_bomb") && near < 4) { const area = Z.filter((q) => Math.abs(q.row - w.r) <= 1 && Math.abs(colOf(q) - f) < 1.5).reduce((a, q) => a + Math.min(1800, hpOf(q)), 0); if ((area > 2800 || panic && area > 900) && use("cherry_bomb", here)) { did = true; break; } }
+      if (ready("cherry_bomb") && near < 4) { const targets=Z.filter((q) => Math.abs(q.row - w.r) <= 1 && Math.abs(colOf(q) - f) < 1.5), card=pk("cherry_bomb"), area=targets.reduce((a,q)=>a+cherryValue(card,q),0), job=tierJob("cherry_bomb",card), killBody=targets.filter(q=>job.flags?.includes("hits_shield_and_body")&&Number(q.hp)>0&&Number(q.hp)<=job.kill).length;
+        if ((area>2800 || panic&&area>900 || killBody>=3 || panic&&killBody>=1) && use("cherry_bomb", here)) { did = true; break; } }
       if (ready("bonkchoy") && w.hp > w.zs.length * 60) { const wl = P.filter((p) => p.row === w.r && p.col > 2 && WALLS.has(p.id) && p.col <= f + 0.2 && f - p.col < 1.6).sort((a, b) => b.col - a.col)[0], k = wl ? wl.col - 1 : -1;
         if (k >= Math.ceil(floorCol) && !at(k, w.r).some((p) => ARMS.has(p.id)) && at(k, w.r).every((p) => SUN_PLANTS.includes(p.id) || p.id === "puffshroom") && mayBuy("bonkchoy", k, w.r) && (free(k, w.r) || P.filter((p) => SUN_PLANTS.includes(p.id)).length > 4)) { if (!free(k, w.r)) s._tryShovelSweepCell(k, w.r); if (plant("bonkchoy", k, w.r)) { say(`arm behind the wall r${w.r + 1}`); did = true; break; } } }
       // a puncher next to whoever got in: cheap, ready every three seconds, hits both ways
@@ -820,7 +827,7 @@ export async function play(s, state, geo, book, o = {}) {
         let done = false; const put = (id, c, r) => c >= (pk("escaperoot") && !(st.last0 && id === "potatomine") ? 1 : 0) && /* the back column is for the gun and the roots it swaps with */ c < 9 && ready(id) && cellOk(id, c, r) && !at(c, r).length && plant(id, c, r);
         // What matters most, asked anew every moment: which row falls first, what can still kill what is in it before then, and
         // what is the cheapest of those. A row that is covered gets nothing; when all are covered everything goes into sun.
-        if (A.mind) { const inc = flowers * 2.3 + 2, income = (x) => Math.max(0, x - spend) / inc, ARM = 14.8, V = 0.19, cd = (id) => (pk(id) ? pk(id).cooldownRem + income(pk(id).cost) : 999), gunIn = Math.max(dear.cooldownRem, income(dear.cost)), seat = P.some((p) => p.id === dear.id && !(p.frostStage >= 3));
+        if (A.mind) { const inc = P.reduce((sum,p)=>sum+(p.isSunProducer&&p.frostStage<3&&p.sunInterval>0?Number(p.sunAmount||0)/p.sunInterval:0),0)+2, income = (x) => Math.max(0, x - spend) / inc, ARM = 14.8, V = 0.19, cd = (id) => (pk(id) ? pk(id).cooldownRem + income(pk(id).cost) : 999), gunIn = Math.max(dear.cooldownRem, income(dear.cost)), seat = P.some((p) => p.id === dear.id && !(p.frostStage >= 3));
           const T = near.map((d) => { const n = Math.max(1, Math.min(4, d.pack.length)), own = P.filter((p) => p.row === d.r && p.col < d.f + 0.3 && !/potatomine|hotpotato/.test(p.id)), dear0 = Math.max(-1, ...own.filter((p) => SUN_PLANTS.includes(p.id) || p.id === dear.id).map((p) => p.col));
             const chew = (min) => own.filter((p) => p.col > min).reduce((x, p) => x + (p.hp + (p.frostStage >= 3 ? 600 : 0)) / (100 * n), 0) , soon = Math.max(0, d.f - dear0 - 0.9) / V + chew(dear0), house = Math.max(0, d.f + 0.4) / V + chew(-1);
             const mine = P.filter((p) => p.row === d.r && /potatomine/.test(p.id) && p.col < d.f + 0.3)[0], arm = mine ? Math.max(0, ARM - (t - (known.get(mine)?.t ?? t))) : 0, reachMine = mine ? Math.max(0, d.f - mine.col - 0.4) / V + chew(mine.col) : 0, covered = mine && (arm <= reachMine || arm <= 0) ? 1 : d.w.dps > 0 && d.w.dps * 1.4 * Math.max(4, soon) > d.hp ? 1 : 0; return { ...d, n, soon, house, covered, dear0, mine, arm, all: d.w.zs.reduce((x, z) => x + Math.min(3000, hpOf(z)), 0) }; }).filter((d) => !d.covered && !d.w.air).sort((x, y) => x.soon - y.soon);
@@ -847,7 +854,7 @@ export async function play(s, state, geo, book, o = {}) {
         const soonKill = (d, sec) => d.mined || ["potatomine", "jalapeno", "squash", "cherry_bomb"].some((k) => pk(k) && pk(k).cooldownRem < sec) || (dear.cooldownRem < sec && spend > dear.cost - sec * 25) || P.some((p) => p.id === dear.id);
         // time is worth buying only when something that kills is on its way
         if (!A.mind && !done && pk("escaperoot")) for (const d of near) { if (!soonKill(d, 9) || d.w.air || d.f > (A.stray ?? 4.2) || d.f < 0.6 || d.wall && d.wall.hp > 300 || P.some((p) => p.id === "escaperoot" && p.row === d.r && p.col < d.f + 0.3 && d.f - p.col < 1.8)) continue; const c = Math.floor(d.f - 0.5); if ([c, c - 1].some((c) => c >= 0 && ready("escaperoot") && cellOk("escaperoot", c, d.r) && !at(c, d.r).length && plant("escaperoot", c, d.r))) { say(`block r${d.r + 1} c${c + 1}`); done = true; break; } }
-        for (const id of ["cherry_bomb", "grapeshot", "squash", "primalpotatomine"]) if (!done && ready(id)) { const d = near.find((d) => d.hp >= (id === "primalpotatomine" ? 300 : A.bomb ?? 900) && d.f < 8.3); if (d) for (const c of [Math.floor(d.f - 0.3), Math.floor(d.f - 1)]) if (put(id, c, d.r)) { done = true; break; } }
+        for (const id of ["cherry_bomb", "grapeshot", "squash", "primalpotatomine"]) if (!done && ready(id)) { const d = near.find((d) => d.hp >= (id === "primalpotatomine" ? 300 : A.bomb ?? 900) && d.f < 8.3 && (id!=="cherry_bomb"||d.pack?.some(z=>cherryValue(pk(id),z)>=Math.min(Number(z.hp)||900,A.bomb??900)))); if (d) for (const c of [Math.floor(d.f - 0.3), Math.floor(d.f - 1)]) if (put(id, c, d.r)) { done = true; break; } }
         // mineBy 1: the row they walk through first gets it, 0: the row that gets the most
         // mineBy 2: what the mine will kill. Behind a wall it takes the whole pack that has eaten through; bare it takes one or two.
         const pay = (d) => { const v = d.w.zs.map((z) => Math.min(1800, hpOf(z))), sum = v.reduce((a, x) => a + x, 0), next = plan[s.currentWaveIdx + 1]?.hp?.[d.r] || 0; return d.wall ? (d.eta > 13 ? 1.3 : 0.4) * (sum + next * 0.5) : (v[0] || 0) + next * 0.4 + (d.n && d.f < 5 ? 500 : 0); }, last = (d) => d.n && !gunRow(d.r) && !d.mined && d.eta < (A.lastEta ?? 28) ? 1e4 - d.eta * 100 : 0;
@@ -937,14 +944,14 @@ export async function play(s, state, geo, book, o = {}) {
           if (spot) { if (spot.h.length) { s._tryShovelSweepCell(spot.c, spot.d.r); say(`dig ${spot.h[0].id} for ${dear.id}`); } goal = { id: dear.id, c: spot.c, r: spot.d.r }; } } }
       // One question for any deck: which row falls before the next gun can stand in it, and which card in hand buys the most
       // seconds there for its price? Killing, holding, stopping and turning away are all counted in seconds.
-      if (A.read && dear && !(ready(dear.id) && !D.some((d) => d.w.front < 2.5))) { const income = Math.max(4, flowers * 2.4), etaGun = Math.max(dear.cooldownRem, (dear.cost - spend) / income, 0) + 3, hard = (r) => gunned(r) && rows[r].dps > 0;
+      if (A.read && dear && !(ready(dear.id) && !D.some((d) => d.w.front < 2.5))) { const income = Math.max(4,P.reduce((sum,p)=>sum+(p.isSunProducer&&p.frostStage<3&&p.sunInterval>0?Number(p.sunAmount||0)/p.sunInterval:0),0)), etaGun = Math.max(dear.cooldownRem, (dear.cost - spend) / income, 0) + 3, hard = (r) => gunned(r) && rows[r].dps > 0;
         const waits = [...D].map((d) => { const r = d.r, zs = d.w.zs, come = nextUp(r, 2); if (!zs.length && !come) return null; const hp = zs.reduce((x, z) => x + hpOf(z), 0) || come, line2 = Math.max(line, Math.min(3, d.w.base) + 0.8), walk = (Math.max(0, (zs.length ? d.w.front : 10.5) - line2)) / 0.19, held = P.filter((p) => p.row === r && JOBS[p.id]?.hold && p.col < d.w.front + 0.3).reduce((x, p) => x + p.hp, 0) / (100 * Math.max(1, Math.min(4, zs.length)));
           const mines = P.filter((p) => p.row === r && JOBS[p.id]?.arm).length, gunEta = hard(r) ? Math.max(0, hp / Math.max(20, d.w.dps) - 6) : etaGun + (gunned(r) ? 0 : 6 * [2, 1, 3, 0, 4].indexOf(r)), short = Math.min(60, gunEta + 12 - walk - held - mines * 18 - (turns(r) ? 25 : 0)); return short > 0 ? { d, r, zs, hp, short, walk } : null; }).filter(Boolean).sort((a, b) => a.walk - b.walk || b.short - a.short).sort((a, b) => (b.zs.length > 0) - (a.zs.length > 0));
-        let best = null; for (const w of waits) for (const k of s.seedPackets) { const id = kindOf(k), J = JOBS[id]; if (!J || !ready(k.id) || !(k.cost <= spend) || goal && goal.id === dear.id) continue; if (id === "escaperoot" && !P.some((p) => p.id === dear.id)) continue;
+        let best = null; for (const w of waits) for (const k of s.seedPackets) { const id = kindOf(k), J = tierJob(id,k); if (!J || !ready(k.id) || !(k.cost <= spend) || goal && goal.id === dear.id) continue; if (id === "escaperoot" && !P.some((p) => p.id === dear.id)) continue;
             const f = w.d.w.front, lead = w.zs[0], near = (c) => w.zs.filter((z) => Math.abs(colOf(z) - c) <= (J.reach || 0) + 0.5), cells = J.arm ? [Math.floor(Math.min(f, 10) - 0.19 * J.arm - 0.6)].flatMap((c) => [c, c - 1, c + 1]) : J.hold ? [Math.floor(Math.min(f, 8) - 1.3)].flatMap((c) => [c, c - 1, c - 2]) : [Math.floor(f - 0.5), Math.floor(f - 1.2)];
             if (!lead && !J.arm && !J.hold) continue; if (J.arm && P.some((p) => p.row === w.r && JOBS[p.id]?.arm)) continue; if (J.arm && !w.zs.length && w.d.w.front < 9) continue;
             const c = cells.find((c) => c >= Math.max(1, Math.ceil(floorCol)) && c <= 7 && cellOk(k.id, c, w.r) && !at(c, w.r).length && (!J.hold && !J.arm || f > c + 1) && mayBuy(k.id, c, w.r)); if (c === undefined) continue;
-            const n = Math.max(1, w.zs.length), each = w.hp / n; let sec = 0; if (J.kill) { const got = J.arm ? Math.min(J.kill, each * Math.min(n, 1.6)) : near(c + (id === "chilibean" ? 0.4 : 0)).slice(0, id === "chilibean" ? 1 : 9).reduce((x, z) => x + Math.min(J.kill, hpOf(z)), 0); sec += 38 * got / Math.max(200, w.hp); }
+            const n = Math.max(1, w.zs.length), each = w.hp / n; let sec = 0; if (J.kill) { const got = J.arm ? Math.min(J.kill, each * Math.min(n, 1.6)) : near(c + (id === "chilibean" ? 0.4 : 0)).slice(0, id === "chilibean" ? 1 : 9).reduce((x, z) => x + botHitValue(J.kill,J.flags||[],z), 0); sec += 38 * got / Math.max(200, w.hp); }
             if (J.hold && !J.turn) sec += J.hold / (100 * Math.min(4, n)); if (J.stun) sec += J.stun * Math.min(1, near(c).length / n || 0.5); if (J.turn) sec += [w.r - 1, w.r + 1].some((q) => q >= 0 && q < 5 && hard(q)) && !turns(w.r) ? 28 : 4;
             const v = Math.min(sec, w.short) / (k.cost + 30) * (w.zs.length ? 1.5 : 0.7) * (w.walk < 14 ? 1.6 : 1); if (sec > 2.5 && (!best || v > best.v)) best = { id: k.id, c, r: w.r, v, sec, short: w.short }; }
         if (best && (!goal || best.v > (SUN_PLANTS.includes(goal.id) ? A.vs ?? 0.12 : 0)) && best.v > (close ? 0.12 : 0.03)) { goal = { id: best.id, c: best.c, r: best.r }; keep = 0; say(`read ${best.id} c${best.c + 1} r${best.r + 1} buys ${best.sec.toFixed(0)}s of ${best.short.toFixed(0)}`); } }

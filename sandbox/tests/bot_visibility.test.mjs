@@ -156,3 +156,20 @@ test("teacher and neural bridge share actual render-hidden actor predicate",()=>
  assert.equal(playerVisibleActor({id:"mummy",hp:190}),true);
  for(const p of [{isUnderDancerPiano:true},{isVisible:false},{_sheepLost:true},{offLawn:true},{_offLawnNativeActor:true},{extraProps:{IsVisible:false}},{hidden:true}]) assert.equal(playerVisibleActor(p),false);
 });
+
+// Raw tier values verified against the owner's PLANTLEVELS; armor behavior from
+// PlantFrameworkRuntime Burns flags / ZombieRuntime bodyHit, not tier index.
+test("tier rank evaluates price, speed, body/armor and producer rate in context",async()=>{
+ const {rankBotTiers,botHitValue,botTierMetrics}=await import("../bot/picker.mjs");
+ const stats={cherry_bomb:[[150,70,1800],[250,50,1800],[150,45,300]],sunflower:[[100,12,24],[75,15,24],[50,10,34]]};
+ const board={plantMap:new Map(Object.entries(stats).map(([id,rows])=>[id,{id,tiers:rows.map(([cost,cooldown],i)=>({tier:i+1,cost,cooldown}))}]))};
+ board._h2_resolvePlantTierProfile=(p,t)=>p.id==="cherry_bomb"?{fwChain:["PlantCherryBomb"],damage:stats[p.id][t-1][2],primaryAction:{Type:"explode",Burns:true},hp:300,fireInterval:1}:{fwChain:["PlantSunflower"],sunAmount:50,sunInterval:stats[p.id][t-1][2],hp:300,damage:0};
+ const c=botTierMetrics(board,"cherry_bomb",3);
+ assert.equal(c.damage,300);assert.deepEqual(c.flags,["hits_shield_and_body","fire","ash_death"]);
+ assert.equal(botHitValue(300,c.flags,{hp:200,armorHp:1500}),1700);
+ assert.equal(botHitValue(300,[],{hp:200,armorHp:1500}),300);
+ assert.equal(rankBotTiers(board,"cherry_bomb",[1,2,3],{visibleThreats:[{hp:200,armorHp:1500}]})[0],3);
+ assert.notEqual(rankBotTiers(board,"cherry_bomb",[1,2,3],{visibleThreats:[{hp:1300,armorHp:800}]})[0],3);
+ assert.equal(rankBotTiers(board,"sunflower",[1,2,3],{sun:50})[0],3);
+ assert.notEqual(rankBotTiers(board,"sunflower",[1,2,3],{sun:500,sunGoal:6000,maxPlants:12})[0],3);
+});

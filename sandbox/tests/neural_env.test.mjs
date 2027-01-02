@@ -82,7 +82,7 @@ test("V3 uses actual spendable sun incl flying and unavailable packet state with
  s.sun=25;s.sunUsedTotal=1000;s.suns=[{x:150,y:150,val:50,collecting:true,life:8},{x:250,y:150,val:25,life:3}];
  s._spendableSun=()=>75;s.seedPackets=[{id:"peashooter",cost:100,tier:1,cooldownRem:10,cooldownMax:20,startingCooldown:4}];
  s.runtimeWaves=[{secret:"spawn1"},{secret:"spawn2"},{secret:"spawn3"}];
- const ob=observe(s,st);assert.equal(ob.schemaVersion,3);assert.equal(ob.economy.length,12);
+ const ob=observe(s,st);assert.equal(ob.schemaVersion,4);assert.equal(ob.economy.length,12);
  assert.equal(ob.economy[0],.075);assert.equal(ob.economy[1],.05);assert.equal(ob.economy[2],.025);assert.equal(ob.economy[3],.05);assert.equal(ob.economy[4],.15);
  assert.equal(ob.economy[6],.1);assert.equal(ob.economy[7],1);assert.equal(ob.economy[8],.06);
  const idx=ob.entityIds.indexOf("plant:peashooter"), p=ob.packetState[idx];assert.equal(p[0],1);assert.equal(p[1],.1);
@@ -138,4 +138,27 @@ test("environment reset failure restores flags; outer strict guard remains owned
  const release=enterStrictBotRules(s);const env=createEnvironment(s,state);await env.reset();env.close();
  assert.ok(strictBotRulesActive(s));assert.equal(s.godSandbox,false);release();
  assert.deepEqual([s.godSandbox,s.autoSun,s.infSun],[true,true,false]);
+});
+
+// The supplied PLANTLEVELS first-three values for Solstice Cherry Bomb and Sunflower.
+test("chooser preserves real tier-specific damage, recharge, income and armor routing; schema3 remains stable",()=>{
+ const s=fixture(),st={meta:{name:"3-9"},challenges:{}},ids=["cherry_bomb","sunflower"];
+ s.battlePhase="chooser";s.seedMode="chooser";s.seedPackets=[];s._chooserRawPool=ids.map(id=>({id}));
+ const stats={cherry_bomb:[[150,70,1800],[250,50,1800],[150,45,300]],sunflower:[[100,12,24],[75,15,24],[50,10,34]]};
+ s.plantMap=new Map(ids.map(id=>[id,{id,tiers:stats[id].map(([cost,cooldown],i)=>({tier:i+1,cost,cooldown,hp:300}))}]));
+ s._h1_getTierStat=(p,t)=>p?.tiers[t-1];s._h1_computePacketCost=(_r,t)=>t?.cost;
+ s._h2_resolvePlantTierProfile=(p,t)=>p.id==="cherry_bomb"?{fwChain:["PlantCherryBomb"],damage:stats[p.id][t-1][2],primaryAction:{Type:"explode",Burns:true},fireInterval:1,hp:300}:{fwChain:["PlantSunflower"],sunAmount:50,sunInterval:stats[p.id][t-1][2],hp:300,damage:0};
+ const a=observe(s,st,{profile:"any-tier-with-s"}),old=observe(s,st,{profile:"any-tier-with-s",observationSchemaVersion:3});
+ assert.equal(a.schemaVersion,4);assert.equal(old.schemaVersion,3);
+ assert.deepEqual(a.actionSpecs,old.actionSpecs);
+ const pick=id=>a.actionSpecs.map((q,i)=>q.id===id?i:-1).filter(i=>i>=0);
+ const cherry=pick("cherry_bomb"),flower=pick("sunflower");
+ assert.deepEqual(cherry.map(i=>a.candidateSemantics[i][4]),[6,6,1]);
+ assert.deepEqual(cherry.map(i=>a.candidateContext[i][0]),[.15,.25,.15]);
+ assert.deepEqual(cherry.map(i=>a.candidateContext[i][3]),[70/30,50/30,45/30]);
+ assert.deepEqual(cherry.map(i=>a.candidateContext[i][11]),[1/7,1/7,1/7]);
+ assert.deepEqual(cherry.map(i=>old.candidateContext[i][11]),[0,0,0]);
+ assert.deepEqual(flower.map(i=>a.candidateSemantics[i][1]),[50/24/10,50/24/10,50/34/10]);
+ assert.deepEqual(a.candidateContext.map(row=>row.length),old.candidateContext.map(row=>row.length));
+ assert.throws(()=>observe(s,st,{observationSchemaVersion:5}),/unsupported/);
 });

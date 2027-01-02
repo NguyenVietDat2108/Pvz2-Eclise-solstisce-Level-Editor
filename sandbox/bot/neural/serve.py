@@ -31,6 +31,8 @@ def run(checkpoint, port):
     model, _, info = load(checkpoint)
     identity = info["policy_id"]
     profile=info.get("metadata",{}).get("profile",DEFAULT_PROFILE)
+    observation_schema=info.get("metadata",{}).get("observationSchemaVersion",3)
+    if observation_schema not in (3,4):raise ValueError("unsupported checkpoint observation schema")
     # Weight ID remains stable for PPO; runtime ID invalidates cached scores
     # whenever inference implementation or numerical runtime changes.
     h=hashlib.sha256(f"{model.version}:{torch.__version__}:cpu".encode())
@@ -84,7 +86,7 @@ def run(checkpoint, port):
             if self.authorized():
                 if self.path == "/health":
                     self.reply(200, {"policy_id": identity,"runtime_id":runtime_id, "updates": info["updates"], "version": model_version,"profile":profile,
-                                     "supported_thinking":list(modes),"default_thinking":default_thinking,"capacity":capacity,"parameters":parameters,"routing":routing, "training_sources": info.get("metadata",{}).get("training_sources",[])})
+                                     "observationSchemaVersion":observation_schema,"supported_thinking":list(modes),"default_thinking":default_thinking,"capacity":capacity,"parameters":parameters,"routing":routing, "training_sources": info.get("metadata",{}).get("training_sources",[])})
                 else:
                     self.reply(404, {"error": "not found"})
 
@@ -110,6 +112,7 @@ def run(checkpoint, port):
                     raise ValueError("policy runtime changed")
                 if req.get("profile",DEFAULT_PROFILE)!=profile:
                     raise ValueError("rules profile mismatch")
+                if req.get("obs",{}).get("schemaVersion",3)!=observation_schema:raise ValueError("checkpoint observation schema mismatch")
                 thinking=resolve_thinking(model_version,req.get("thinking"))
                 result = (model.act(req["obs"],req.get("hidden"),deterministic,req.get("seed"),thinking=thinking)
                           if model_version==3 else model.act(req["obs"],req.get("hidden"),deterministic,req.get("seed")))

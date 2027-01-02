@@ -106,7 +106,8 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         if (!health.policy_id || !(health.updates > 0)) throw new Error("Neural service chưa nạp checkpoint đã huấn luyện");
         const loadedProfile=health.profile||"t1-no-s";
         const runtimeId=health.runtime_id||"legacy-runtime-v1";
-        const modelVersion=health.version??1;
+        const modelVersion=health.version??1,observationSchemaVersion=health.observationSchemaVersion??3;
+        if(![3,4].includes(observationSchemaVersion))throw Error("Unsupported neural observation schema");
         if(![1,2,3].includes(modelVersion))throw Error("Phiên bản neural chưa được hỗ trợ");
         const thinking=thinkingSelector.value==="auto"?(modelVersion===3?"double":"single"):thinkingSelector.value;
         const supported=health.supported_thinking??["single"];
@@ -121,7 +122,7 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         enterBattle();
         const until = () => mine.stopped || getState() !== state || sim.mode !== "battle";
         let renderBudget=0, shownTime=0, frameClock=performance.now();
-        const env = neuralEnv = createEnvironment(sim,state,{
+        const env = neuralEnv = createEnvironment(sim,state,{observationSchemaVersion,
           ...mod.rules.ruleOptions("player",profile),
           until,
           frame: async t => {

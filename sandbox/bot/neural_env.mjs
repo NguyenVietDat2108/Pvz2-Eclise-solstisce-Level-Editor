@@ -1,5 +1,5 @@
 // The policy sees live observations and legal candidates only; future wave scripts are never features.
-import { accountFor } from "./picker.mjs";
+import { accountFor, botDamageFlags } from "./picker.mjs";
 import { resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor as visibleActor } from "./rules.mjs";
 const engineRoot = import.meta.url.startsWith("file:") ? "../static/engine/" : "/engine/";
 const { countDefeatedForFilter, resolveDestroyGridCount } = await import(engineRoot+"levelModules/ChallengeSystem.mjs");
@@ -24,7 +24,8 @@ const limits = v => v!==undefined && v!==null && v!=="" && Number.isFinite(Numbe
 const shape = s => [s.ROWS||globalThis.PvZ2ApkShared?.ROWS||5,s.COLS||globalThis.PvZ2ApkShared?.COLS||9];
 const has = (s,n) => typeof s[n]==="function";
 const flags = {deck:0,start:1,wait:2,plant:3,shovel:4,pf:5,sun:6,pfd:7,finish:8,setupEnd:9,cart:10,vase:11,fire:12,aim:13,match:14,upgrade:15,escapeSwap:16};
-export const SCHEMA_VERSION = 3;
+// Schema 4 preserves the tensor width, but adds armor-routing in candidateContext slot 11.
+export const SCHEMA_VERSION = 4;
 export function objectiveRows(s, st) {
   const c=st.challenges||{}, out=[];
   const add=(key,need,got,limit=false,target="",deadline=0,row=-1,col=-1,supported=true)=>{
@@ -248,7 +249,12 @@ function tacticalV3(s,zs){
       nearest?norm(nearest.col-c,W):1,nearest?norm(nearest.z.speed,2):0];
   }));
 }
-function candidateContextV3(s,st,a,desc,tactical){
+function armorRoutingFeature(prof){
+  const f=botDamageFlags(prof);
+  // One categorical mask in the formerly-zero branch, not an invented damage scalar.
+  return (+f.includes("hits_shield_and_body")+2*+(f.includes("bypass_shield")||f.includes("bypass_armor"))+4*+f.includes("hits_only_shield"))/7;
+}
+function candidateContextV3(s,st,a,desc,tactical,observationSchemaVersion){
   const liveObject=actionObject(s,a), fakeDeck=a.type==="deck"?{id:a.id,tier:a.tier??1}:null,
     p=fakeDeck||liveObject, id=a.id||idOf(p), rec=id?s.plantMap?.get(id):null,
     tier=p?.tier||1, stat=rec?s._h1_getTierStat?.(rec,tier):null,
@@ -263,9 +269,15 @@ function candidateContextV3(s,st,a,desc,tactical){
   return [norm(cost,1000),norm(bank-(a.type==="deck"?0:cost),1000),norm(cap===null?0:cap-(a.type==="deck"?0:cost),10000),
     norm(p?.cooldownMax??stat?.cooldown,30),norm(p?.startingCooldown??stat?.startingCooldown,30),
     rectWidth,rectOffset,norm(prof?.armTime??p?.armTimer,30),local?.[0]||0,local?.[4]||0,local?.[5]||0,
-    a.type==="sun"||a.type==="pfd"?norm(liveObject?.life,20):0];
+    // Same tensor width; slot 11 is collectable lifetime for pickups, otherwise
+    // known normal-action armor routing flags for plant candidates. Earlier
+    // datasets used zero in this branch: old checkpoints need re-evaluation.
+    a.type==="sun"||a.type==="pfd"?norm(liveObject?.life,20):
+      (observationSchemaVersion===4&&(a.type==="deck"||a.type==="plant"||a.type==="fire"||a.type==="aim"))?armorRoutingFeature(prof):0];
 }
 export function observe(s,st,opts={}){
+  const observationSchemaVersion=opts.observationSchemaVersion??SCHEMA_VERSION;
+  if(![3,4].includes(observationSchemaVersion))throw Error("unsupported bot observation schema");
   const profile=resolveBotProfile(opts.profile??"t1-no-s");
   const [H,W]=shape(s), board=Array.from({length:H},()=>Array.from({length:W},()=>Array(8).fill(0))), entities=[], entityIds=[], entitySemanticRows=[], packetStates=[];
   for(const [list,k] of [[s.plants,1],[s.zombies,2],[s.gridItems,3],[s.mowers,4],[s.seedPackets,5],[s.suns,6],[s.activeDinos,7],[s.projectiles,8],[s.pfDrops,9]])for(const p of live(list)){
@@ -281,7 +293,7 @@ export function observe(s,st,opts={}){
     const f=entityFeatures(s,p,10);f[2]=f[3]=-1;entities.push(f);entityIds.push("preview-zombie:"+id);entitySemanticRows.push(entitySemantics(s,p,2));packetStates.push(Array(12).fill(0));}}
   const actionSpecs=specs(s,st,profile);
   const objectiveRecords=objectiveRows(s,st), objectives=objectiveRecords.map(x=>x.features), zs=aliveHostile(s), desc=actionSpecs.map(a=>v2Candidate(s,a,zs)), {cells,ids}=contextV2(s,st,zs), tactical=tacticalV3(s,zs);
-  return {schemaVersion:SCHEMA_VERSION,profile:profile.id,economy:economyV3(s,st),packetState:packetStates,tacticalContext:tactical,candidateContext:actionSpecs.map((a,i)=>candidateContextV3(s,st,a,desc[i],tactical)),board,entities,objectives,entityIds,entitySemantics:entitySemanticRows,objectiveIds:objectiveRecords.map(x=>"objective:"+x.key),candidateCells:desc.map(x=>x.cell),candidateIds:desc.map(x=>x.ident),candidateSemantics:desc.map(x=>x.sem),cellContext:cells,boardIds:ids,globals:[stage(s),norm(s.sun,1000),norm(s.plantFood,5),norm(s.time,600),norm((s.currentWaveIdx??-1)+1,50),norm(s.waveCountdown,60),norm(s.sunUsedTotal,10000),norm(s.sunProducedTotal,10000),norm(s.plantsLostCount,100),norm(s.seedPackets?.length,10),norm(s.maxSeedSlots,10),norm(s.mowers?.filter(m=>!m.used).length,5),hash(s.stageId),norm(s.scoreTotal,10000),+Boolean(s.seedMode==="conveyor"),+Boolean(s.battlePhase==="last_stand_setup")],candidates:actionSpecs.map(x=>candidateFeatures(s,x)),mask:actionSpecs.map(()=>true),actionSpecs};
+  return {schemaVersion:observationSchemaVersion,profile:profile.id,economy:economyV3(s,st),packetState:packetStates,tacticalContext:tactical,candidateContext:actionSpecs.map((a,i)=>candidateContextV3(s,st,a,desc[i],tactical,observationSchemaVersion)),board,entities,objectives,entityIds,entitySemantics:entitySemanticRows,objectiveIds:objectiveRecords.map(x=>"objective:"+x.key),candidateCells:desc.map(x=>x.cell),candidateIds:desc.map(x=>x.ident),candidateSemantics:desc.map(x=>x.sem),cellContext:cells,boardIds:ids,globals:[stage(s),norm(s.sun,1000),norm(s.plantFood,5),norm(s.time,600),norm((s.currentWaveIdx??-1)+1,50),norm(s.waveCountdown,60),norm(s.sunUsedTotal,10000),norm(s.sunProducedTotal,10000),norm(s.plantsLostCount,100),norm(s.seedPackets?.length,10),norm(s.maxSeedSlots,10),norm(s.mowers?.filter(m=>!m.used).length,5),hash(s.stageId),norm(s.scoreTotal,10000),+Boolean(s.seedMode==="conveyor"),+Boolean(s.battlePhase==="last_stand_setup")],candidates:actionSpecs.map(x=>candidateFeatures(s,x)),mask:actionSpecs.map(()=>true),actionSpecs};
 }
 function start(s,st){
   if(st.challenges?.lastStand){s.battlePhase="last_stand_setup";for(const p of s.seedPackets)p.cooldownRem=0;return;}
@@ -332,7 +344,7 @@ export function createEnvironment(s,state,opts={}){
   function close(){done=true;const release=releaseStrict;releaseStrict=null;release?.();}
   async function readiness(){const now=()=>globalThis.performance?.now?.()??Date.now(), until=now()+15000;while((has(s,"_nativeRigAssetsReady")&&!s._nativeRigAssetsReady())||[...(s._pamCache?.values?.()||[])].some(e=>e.loading)){if(now()>until)throw Error("animation readiness timeout");if(opts.until?.())throw Error("cancelled");await sleep(15);}}
   return {
-    async reset(){close();try{if(!strictBotRulesActive(s))releaseStrict=enterStrictBotRules(s);if(typeof window!=="undefined")missileApi??=await import(engineRoot+"plants/PlantMissileToe.mjs");st=clone(state);s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);s.stopLoop?.();s.paused=false;s.outcome=null;s.objectivesDismissed=true;s.battlePhase="chooser";if(s.seedMode==="chooser")s.seedPackets=(s.seedPackets||[]).filter(p=>p.locked);if(opts.mowers!==true)s.mowers=[];decisions=elapsed=0;done=false;await readiness();return ob=observe(s,st,{profile});}catch(e){close();throw e;}},
+    async reset(){close();try{if(!strictBotRulesActive(s))releaseStrict=enterStrictBotRules(s);if(typeof window!=="undefined")missileApi??=await import(engineRoot+"plants/PlantMissileToe.mjs");st=clone(state);s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);s.stopLoop?.();s.paused=false;s.outcome=null;s.objectivesDismissed=true;s.battlePhase="chooser";if(s.seedMode==="chooser")s.seedPackets=(s.seedPackets||[]).filter(p=>p.locked);if(opts.mowers!==true)s.mowers=[];decisions=elapsed=0;done=false;await readiness();return ob=observe(s,st,{profile,observationSchemaVersion:opts.observationSchemaVersion});}catch(e){close();throw e;}},
     close,
     observe(){return ob;},
     async step(index){if(done)throw Error("episode already ended or not reset");
@@ -355,7 +367,7 @@ export function createEnvironment(s,state,opts={}){
       const after=rewardPotential(s,st), terminal=(outcome==="win"?1:outcome==="lose"?-1:outcome==="timeout"?0:0);
       const components={terminal,goal:after.goal-before.goal,wave:after.wave-before.wave,constraint:after.constraint-before.constraint,invalid:ok?0:-.02};
       const reward=outcome==="error"?Math.min(0,components.invalid):terminal+potentialTotal(after)-potentialTotal(before)+components.invalid;
-      ob=observe(s,st,{profile});return {obs:ob,reward,rewardComponents:components,done,outcome,error,elapsed,valid:ok};
+      ob=observe(s,st,{profile,observationSchemaVersion:opts.observationSchemaVersion});return {obs:ob,reward,rewardComponents:components,done,outcome,error,elapsed,valid:ok};
       }catch(e){close();throw e;}finally{if(done)close();}
     }
   };

@@ -45,6 +45,69 @@ export function readLevel(s, state, visibility = "solver", profile = "t1-no-s") 
 // (nine levels, 2026-12-30: 0.44 against 0.46), so such a deck is offered next to the plain one and the games decide.
 export function roomForTwoSuns(gun, waves) { const hp = waves.map((w) => w[1]), start = hp.slice(0, 4).reduce((a, x) => a + x, 0) / Math.max(1, Math.min(4, hp.length)), peak = Math.max(0, ...hp); return Boolean(gun) && gun[0] >= 300 && hp.length >= 8 && peak > 3 * start; }
 export const FLOWERS = { far: 4, want: 18, first: 12, calm: 12, rate: 4, brave: 5 };
+// Resolve actual tier data through the same catalog/profile functions as the engine.
+// Ranking is a teacher heuristic only: it never masks a legal tier or changes its stats.
+// Action explosion Burns uses native 0xA10 (shield AND body, fire, ash).
+// Keep the flags resolved from the same normal power/action, not tier-name guesses.
+export function botDamageFlags(prof) {
+  if(!prof)return [];
+  const flags=new Set((prof.actionDamageFlags||[]).map(x=>String(x).toLowerCase()));
+  if(prof.primaryAction?.Type==="explode"&&prof.primaryAction?.Burns)
+    for(const f of ["hits_shield_and_body","fire","ash_death"])flags.add(f);
+  return [...flags];
+}
+// Threat reduction estimate for ranking only, before special damage gates,
+// invulnerability, fire multiplier or exact hit geometry. Native shield+body
+// burns apply the full hit to the body even when a shield absorbs it.
+// A body kill removes the threat including its remaining armor.
+export function botHitValue(damage,flags,z) {
+  const hp=Math.max(0,Number(z?.hp)||0), armor=Math.max(0,Number(z?.armorHp??z?.armor)||0);
+  const d=Math.max(0,Number(damage)||0);
+  if(flags.includes("hits_shield_and_body"))return hp>0&&d>=hp?hp+armor:Math.min(d,hp)+Math.min(d,armor);
+  if(flags.includes("bypass_armor")||flags.includes("bypass_shield"))return Math.min(d,hp);
+  return Math.min(d,hp+armor);
+}
+export function botTierMetrics(sim,id,tier) {
+  const rec=sim.plantMap?.get(id);
+  if(!rec)return null;
+  const stat=sim._h1_getTierStat?.(rec,tier)||rec.tiers?.find(x=>x.tier===tier)||rec.tiers?.[tier-1];
+  const prof=sim._h2_resolvePlantTierProfile?.(rec,tier);
+  if(!stat||!prof)return null;
+  const fw=prof.fwChain||rec.frameworkChain||[], has=x=>fw.includes(x);
+  const instant=Boolean(sim._h2_isInstantTriggerFramework?.(fw,prof.tierProps)||prof.isInstantSunBurst||stat.isInstant||["explode","instant"].includes(prof.primaryAction?.Type));
+  const producer=!has("PlantSolarSage")&&!has("PlantSolarTomato")&&(has("PlantSunflower")||has("PlantTwinSunflower")||has("PlantSunshroom")||has("PlantMarigold")||Number(prof.sunPowerNormal?.Amount)>0);
+  const val=x=>typeof x==="number"&&Number.isFinite(x)?Math.max(0,x):0;
+  const interval=val(prof.sunInterval), amount=val(prof.sunAmount);
+  return {tier,cost:val(sim._h1_computePacketCost?.(rec,stat)??stat.cost),cooldown:val(stat.cooldown),hp:val(prof.hp??stat.hp),
+    damage:val(prof.damage),explodeDamage:val(prof.explodeDamage),flags:botDamageFlags(prof),instant,fireInterval:val(prof.fireInterval),
+    stun:Math.max(val(prof.stunDuration),val(prof.freezeDuration),val(prof.chillDuration),val(prof.butterDuration)),
+    sunRate:producer&&interval>0&&interval<900000?amount/interval:0};
+}
+export function rankBotTiers(sim,id,tiers,context={}) {
+  const metrics=tiers.map(t=>botTierMetrics(sim,id,t));
+  if(metrics.some(x=>!x))return tiers.slice(); // absent engine evidence: do not invent comparative stats
+  const bank=Number(context.sun??sim.sun??0),cap=context.maxSun??Infinity;
+  // Low bank/spend-cap emphasizes cost, limited board and production objective emphasize rate per cell.
+  const limited=Number(context.maxPlants)<30||Number(context.open)<15, needSun=Number(context.sunGoal)>0;
+  const cheap=Number.isFinite(cap)||(!needSun&&!limited&&bank<100);
+  const knownHP=Number(context.visibleThreatHp)||Infinity;
+  const score=m=>{
+    const recharge=Math.max(1,m.cooldown),cost=Math.max(1,m.cost+25), affordability=cheap?Math.sqrt(cost):cost**0.15;
+    if(m.sunRate>0) {
+      if(needSun||limited)return m.sunRate*(1+1/recharge)/affordability**0.35;
+      if(cheap)return m.sunRate*(1+5/recharge)/cost;
+      return m.sunRate*(1+10/recharge);
+    }
+    const burst=Math.max(m.damage,m.explodeDamage);
+    const targets=context.visibleThreats||[];
+    const damage=m.instant?(targets.length?targets.reduce((total,z)=>total+botHitValue(burst,m.flags,z),0)/targets.length:Math.min(knownHP,burst)):m.damage;
+    if(damage>0)return (m.instant?damage/(recharge+10):damage/Math.max(0.1,m.fireInterval))*(1+0.01*m.stun)/affordability;
+    if(m.stun>0)return m.stun/(recharge+1)/affordability;
+    if(m.hp>0)return m.hp*(1+1/recharge)/affordability;
+    return 0;
+  };
+  return metrics.slice().sort((a,b)=>score(b)-score(a)||a.tier-b.tier).map(m=>m.tier);
+}
 export function pickDecks(s, state, visibility = "solver", profile = "t1-no-s") {
   profile=resolveBotProfile(profile);
   const v = readLevel(s, state, visibility,profile), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && allowedPlant(id, state.meta?.name,profile) && allowedTiers(s,id,profile).length>0), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
@@ -52,10 +115,15 @@ export function pickDecks(s, state, visibility = "solver", profile = "t1-no-s") 
     const deck=b.deck.filter(can);
     if(profile.id==="t1-no-s")return {...b,deck};
     const tiers={};
-    for(const [i,id] of deck.entries()){
-      if(v.preset.includes(id))continue;
-      const options=allowedTiers(s,id,profile);
-      if(options.length)tiers[id]=options[(bi+i)%options.length];
+    // Preview types are public. Do not use authored wave composition in player mode.
+    const preview=(s.streetPreviewZombies||[]).filter(z=>!z.hidden).map(z=>s.zombieMap?.get(String(z.id||z.type||"").toLowerCase())||z);
+    const visibleThreatHp=Math.max(0,...preview.map(z=>Number(z.hp||0)+Number(z.armorHp||0)));
+    const optional=deck.filter(id=>!v.preset.includes(id));
+    for(const [i,id] of optional.entries()){
+      const options=rankBotTiers(s,id,allowedTiers(s,id,profile),{...v,visibleThreatHp,visibleThreats:preview});
+      // First book uses the contextual ranking. Alternate books vary ONE tier,
+      // including the last-ranked tier, so search can discover exceptions.
+      if(options.length)tiers[id]=options[bi>0&&(bi-1)%Math.max(1,optional.length)===i?(1+(bi-1)%Math.max(1,options.length-1))%options.length:0];
     }
     return {...b,deck,tiers};
   });

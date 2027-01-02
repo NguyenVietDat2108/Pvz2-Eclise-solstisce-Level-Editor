@@ -18,10 +18,10 @@ from .deliberation import DeliberativeActorCritic
 from .test_deliberation import obs as v3_obs
 
 class ServeThinking(unittest.TestCase):
-    def client(self,model,expected,choices):
+    def client(self,model,expected,choices,observation_schema=3):
         with tempfile.TemporaryDirectory() as temp:
             checkpoint=Path(temp)/"model.pt"
-            save(checkpoint,model,updates=1)
+            save(checkpoint,model,updates=1,metadata={"observationSchemaVersion":observation_schema})
             with socket.socket() as listener:
                 listener.bind(("127.0.0.1",0))
                 port=listener.getsockname()[1]
@@ -42,6 +42,7 @@ class ServeThinking(unittest.TestCase):
                             raise AssertionError("policy server failed to start")
                         time.sleep(.05)
                 self.assertEqual(health["version"],model.version)
+                self.assertEqual(health["observationSchemaVersion"],observation_schema)
                 self.assertEqual(health["capacity"],getattr(model,"capacity",None))
                 self.assertEqual(health["parameters"],sum(p.numel() for p in model.parameters()))
                 self.assertEqual(health["routing"]["total"],health["parameters"])
@@ -53,6 +54,7 @@ class ServeThinking(unittest.TestCase):
                 self.assertEqual(health["default_thinking"],expected)
                 request_body={"obs":v3_obs(0,0) if model.version==3 else typed(0,0),"deterministic":True,"hidden":None,"seed":123,
                               "profile":health["profile"],"policy_id":health["policy_id"],"runtime_id":health["runtime_id"]}
+                request_body["obs"]["schemaVersion"]=observation_schema
                 default=request("/act",request_body)
                 self.assertEqual(default["thinking"],expected)
                 self.assertTrue(request_body["obs"]["mask"][default["action"]])
@@ -68,6 +70,7 @@ class ServeThinking(unittest.TestCase):
                     self.assertEqual(direct["action"],reply["action"])
                     self.assertAlmostEqual(direct["logp"],reply["logp"],places=5)
                 errors=[{"profile":"t2-with-s"},{"runtime_id":"wrong-runtime"},{"policy_id":"wrong-id"},{"thinking":"third"}]
+                errors.append({"obs":{**request_body["obs"],"schemaVersion":7-observation_schema}})
                 if model.version<3:errors.append({"thinking":"double"})
                 for change in errors:
                     with self.assertRaises(urllib.error.HTTPError) as exc:request("/act",{**request_body,**change})
@@ -87,5 +90,9 @@ class ServeThinking(unittest.TestCase):
         torch.manual_seed(26)
         for capacity in ("standard","wide","expert"):
             with self.subTest(capacity=capacity):self.client(DeliberativeActorCritic(capacity),"double",["single","double"])
+
+    def test_schema4_checkpoint_handshake(self):
+        torch.set_num_threads(1)
+        self.client(DeliberativeActorCritic(),"double",["single","double"],4)
 
 if __name__=="__main__":unittest.main()

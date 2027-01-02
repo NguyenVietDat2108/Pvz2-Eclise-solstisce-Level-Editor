@@ -22,6 +22,7 @@ import { drawBackgroundShadows, drawOffLawnObjective, drawOffLawnTraps } from ".
 import { entityTargetingPose } from "../gridItems/GridEntityTargetingClock.mjs";
 import { butterGridPose } from "../gridItems/GridItemButter.mjs";
 import { sliderTilePose } from "../gridItems/GridTriggerTileRuntime.mjs";
+import { powerTilePose } from "../gridItems/GridItemPowerTile.mjs";
 import { nativeExtraPlantTideLowering, nativePlantWaterBobBU, nativeLilyPadWaterBobBU } from "../plants/NativePlantWater.mjs";
 import { nativePlantConditionEffectPose, plantConditionTracker } from "../plants/PlantConditionTracker.mjs";
 import { drawRevivablePlants } from "../plants/LostPlants.mjs";
@@ -2695,6 +2696,11 @@ export function installBoardRender() {
               gClip=pose.clip;gTime=pose.time;
               if(pose.oneShot)gBlend={_isOneShotSplat:true,_noRigBlend:true};
             }
+          }
+          if (meta.chainSet && meta.chainSet.has("GridItemPowerTile") && gPam.clips && gPam.clips.animation3) {
+            const pose = powerTilePose(g, this, gPam);
+            gClip = pose.clip; gTime = pose.time;
+            gBlend = pose.oneShot ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true, _noRigBlend: true };
           }
           if(!isSetupGround&&g._nativeHazardPose) {
             const pose=g._nativeHazardPose;gClip=pose.clip;gTime=pose.time;

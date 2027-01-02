@@ -1985,8 +1985,11 @@ export function stepProjectiles(sim, boardDt, caches) {
             if (hitEGiIdx !== -1) {
               const eGi = sim.gridItems[hitEGiIdx];
               pr.hitSet.add(eGi);
-              const projGridDmg = Math.max(10, pr.dmg || 50);
-              if (eGi._linkedShieldPool && Array.isArray(eGi._linkedShieldPool.segments)) {
+              const projGridDmg = Math.max(0, Number(pr.dmg ?? 50));
+              // HunterSnowballProjectile::vfunc_35 (0xb8d1c4) -> vfunc_46 (0xc9f858): a planttarget_iceblock takes -HealAmount
+              if (pr.projClassName === "HunterSnowballProjectile" && String(eGi.id || "").toLowerCase() === "planttarget_iceblock") {
+                eGi.hp = Math.min(Number(eGi.maxHp ?? eGi.hp), eGi.hp + Number(pr.healAmount || 0));
+              } else if (eGi._linkedShieldPool && Array.isArray(eGi._linkedShieldPool.segments)) {
                 const poolPr = eGi._linkedShieldPool;
                 poolPr.hp = Math.max(0, poolPr.hp - projGridDmg);
                 for (let si = 0; si < poolPr.segments.length; si++) {

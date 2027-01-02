@@ -71,11 +71,18 @@ const LILY_DROP_SEC = 18 / 30; // POPANIM_PLANT_POWERLILY "animation" 86, "use_a
 const SPROUT_TURN_SEC = (338 - 324) / 30; // POPANIM_PLANT_POWERLILY "transition" 324, stop 338
 const hasClass = (pcat, name) => Boolean(pcat && Array.isArray(pcat.frameworkChain) && pcat.frameworkChain.includes(name));
 
+/** Whether this file plays a protected off-lawn plant itself: the sun objective's pair and the Power Lilies. */
+export function isOffLawnDriven(sim, plantId, col, row) {
+  const pcat = sim.plantMap && sim.plantMap.get(low(plantId));
+  return isOffLawnShooter(sim, plantId, col, row)
+    || hasClass(pcat, LILY_CLASS) || hasClass(pcat, "PlantSprout");
+}
+
 /** The hidden Power Lilies among the level's off-lawn plants ({id, col, row, tier, frozen}). */
 export function buildOffLawnLilies(sim, plants) {
   const out = [];
   for (const rec of plants || []) {
-    // UNVERIFIED: an "icecubed" off-lawn sprout (CRYOSIEGE) is taken to stay frozen, as nothing out there thaws it
+    // an "icecubed" sprout (CRYOSIEGE) runs at rate 0 until it thaws (PlantConditionTracker::vfunc_3 0x129bff4)
     if (!rec || rec.frozen) continue;
     const pcat = sim.plantMap && sim.plantMap.get(low(rec.id));
     if (hasClass(pcat, LILY_CLASS)) {

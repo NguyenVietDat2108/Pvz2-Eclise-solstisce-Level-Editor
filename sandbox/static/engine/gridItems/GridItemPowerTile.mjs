@@ -43,6 +43,37 @@ function isPowerTilePropagationActive(self, board) {
   return Boolean(board.powerTileSubsystem.activeCells && board.powerTileSubsystem.activeCells[key]);
 }
 
+const TILE_FPS = 30; // POPANIM_BACKGROUNDS_LINKTILE_01..05 fps
+
+/**
+ * Clip and clip time of a power tile. EffectAnimRig_LinkedTile only flashes when m_plantOnTile changes (sub_11412a0:
+ * "animation2" when a plant arrives, "animation5" when it goes) or when a linked Plant Food arrives (sub_c93400:
+ * "animation2"). At the end of such a clip, and at rest, sub_1140ed4 plays "animation" (empty) or "animation3" (plant)
+ * at the frame that the game clock gives, so all the tiles glow together. "animation4" loops while a plant on the tile
+ * uses its Plant Food (sub_c93520, ended by vfunc_29 0xc930d4). Zombies do not change a tile.
+ */
+export function powerTilePose(tile, board, pam) {
+  const now = Number(board.animTime || 0), clips = pam.clips || {};
+  const planted = hasValidPowerTilePlant(tile, board);
+  if (tile._tilePlanted === undefined) tile._tilePlanted = planted;
+  else if (tile._tilePlanted !== planted) {
+    tile._tilePlanted = planted;
+    tile._tileFlash = { clip: planted ? "animation2" : "animation5", at: now };
+  }
+  const fed = (board.plants || []).some((p) => p && p.hp > 0 && p.col === tile.col && p.row === tile.row && (p.pfTimer || 0) > 0);
+  if (fed && clips.animation4) {
+    tile._tileFlash = null;
+    return { clip: "animation4", time: now, oneShot: false };
+  }
+  const flash = tile._tileFlash, span = flash && clips[flash.clip];
+  if (span) {
+    const age = now - flash.at;
+    if (age >= 0 && age < (span.end - span.start + 1) / TILE_FPS) return { clip: flash.clip, time: age, oneShot: true };
+    tile._tileFlash = null;
+  }
+  return { clip: planted ? "animation3" : "animation", time: now, oneShot: false };
+}
+
 export class GridItemPowerTile extends GridItemAnimation {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",

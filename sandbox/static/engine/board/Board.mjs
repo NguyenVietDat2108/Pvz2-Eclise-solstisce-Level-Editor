@@ -13,7 +13,7 @@ import { initTide } from "../levelModules/TideRuntime.mjs";
 import { resolveStaticWwiseBgmPlan, resolveWorldMusicSuffix } from "../audio/WwiseBgmTable.mjs";
 import { WwiseMusicPlayer, walkSwitchTree, wwiseHash, GROUP_WORLD, FADE_OUT_SHAPES } from "../audio/WwiseMusicEngine.mjs";
 import { WwiseSfxPlayer } from "../audio/WwiseSfxEngine.mjs";
-import { isOffLawnShooter, resetOffLawnObjective } from "./OffLawnObjective.mjs";
+import { isOffLawnDriven, isOffLawnShooter, resetOffLawnObjective } from "./OffLawnObjective.mjs";
 import {
   VIEWPORT_SPACE,
   getViewportUseLawnZoom,
@@ -3349,9 +3349,13 @@ export function installBoard() {
           simState.offLawnShooters.push({ id: pp.id, col: pc, row: pr, levelIndex: protLevel || 0 });
         }
         if (pc < 0 || pc >= COLS || pr < 0 || pr >= ROWS) {
-          simState.offLawnProtectedPlants.push({ ...pp, col: pc, row: pr, tier: lvInfo.tier, endangered: true });
-          simState.offLawnHiddenPlants.push({ id: pp.id, col: pc, row: pr, tier: lvInfo.tier });
-          continue;
+          // sub_8272bc plants these like any other (Solar Quest's Sun-shrooms on row 8 feed its Turquoise Skulls);
+          // OffLawnObjective plays the sun objective and the Power Lilies itself
+          if (isOffLawnDriven(this, pp.id, pc, pr)) {
+            simState.offLawnProtectedPlants.push({ ...pp, col: pc, row: pr, tier: lvInfo.tier, endangered: true });
+            simState.offLawnHiddenPlants.push({ id: pp.id, col: pc, row: pr, tier: lvInfo.tier });
+            continue;
+          }
         }
         const existing = mappedPlants.find((mp) => Number(mp.col) === pc && Number(mp.row) === pr && String(mp.id).toLowerCase() === String(pp.id).toLowerCase());
         if (existing) {

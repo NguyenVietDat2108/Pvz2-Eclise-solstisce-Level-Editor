@@ -91,6 +91,29 @@ export function allowedTiers(sim,id,profile=DEFAULT_BOT_PROFILE) {
   return rules.tiers.filter(t=>t<=max);
 }
 
+// Shared strict account chooser projection. Native-derived Rock predicate
+// uses the actual unlocked inventory and locked seed slots; restrict the
+// UI's account pool to legally earned/profile-visible voluntary cards without
+// mutating the real board pool or bypassing the engine-derived predicate.
+export function strictChooserPool(s,state,profile){
+  const locked=new Set((s.seedPackets||[]).filter(p=>p?.locked).map(p=>String(p.id).toLowerCase()));
+  const banned=new Set((state.seedBank?.excludePlants||[]).map(x=>String(x).toLowerCase()));
+  const by=new Map();
+  for(const p of s._chooserRawPool||s.chooserPool||[]){
+    const id=String(p?.id||"").toLowerCase();
+    if(!id||locked.has(id)||banned.has(id)||!playerVisibleActor(p)||p.isBanned||p.isImitater||p.enabled===false||!allowedPlant(id,state.meta?.name,profile))continue;
+    const tiers=allowedTiers(s,id,profile);
+    if(tiers.length&&!by.has(id))by.set(id,{...p,id,tiers});
+  }
+  return [...by.values()];
+}
+export function strictChooserCanStart(s,pool){
+  if(typeof s._canStartRockChooser!=="function")throw Error("missing native-derived chooser start predicate");
+  const projected=Object.create(s);
+  Object.defineProperty(projected,"chooserPool",{value:pool,writable:false,configurable:true});
+  return Boolean(s._canStartRockChooser.call(projected));
+}
+
 // A player sees the progress bar, objectives and current board, NOT the authored spawn script.
 // Deliberately don't infer a preview from the level file. The engine still receives the original
 // level; this view is only for strategy. Keep the public total wave count but no exact contents.

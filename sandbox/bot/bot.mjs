@@ -1,6 +1,7 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
-import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor } from "./rules.mjs";
+import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor, strictChooserPool, strictChooserCanStart } from "./rules.mjs";
+import { describeDeckTier, compareDeckRoles } from "./deck_semantics.mjs";
 import { botTierMetrics, botHitValue, GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
@@ -226,6 +227,61 @@ export function installTeacherTrace(s, state, { observe, emit, waitSeconds = 0.5
   return Object.assign(release,{sample,invalidate,suspend:()=>{active=false;},resume:()=>{active=true;}});
 }
 
+// The teacher may choose the layout, but cannot bypass chooser eligibility.
+// Apply the native-derived Rock-button predicate to an earned-profile view of
+// the actual chooser inventory. No gameplay state or global pool is modified.
+export const strictTeacherChooserPool=strictChooserPool;
+export const strictTeacherCanStart=strictChooserCanStart;
+export function fillStrictTeacherChooser(s,state,profile,desired,preferredTier,trace=null){
+  if(s.seedMode!=="chooser"||s.battlePhase!=="chooser")throw Error("strict deck fill requires actual chooser");
+  const slots=Math.max(1,Number(s.maxSeedSlots)||7), pool=strictTeacherChooserPool(s,state,profile);
+  const requests=[...new Set(desired||[])];
+  const chosen=[];
+  for(let n=0;n<=slots;n++){
+    const obs=trace?.observe(s,state), specs=obs?.actionSpecs||[];
+    const existing=new Set(s.seedPackets.map(p=>String(p.id).toLowerCase()));
+    const options=pool.filter(p=>!existing.has(p.id)).flatMap(p=>p.tiers.map(t=>({type:"deck",id:p.id,tier:t})));
+    const canStart=strictTeacherCanStart(s,pool);
+    if(canStart){
+      if(!trace)return {selected:chosen,startTrace:null};
+      const action=specs.findIndex((x,i)=>obs.mask[i]&&x.type==="start");
+      if(action<0)throw Error("native chooser can start, but strict observation does not permit start");
+      return {selected:chosen,startTrace:{obs,action,t:s.animTime||0,source:"legacy-teacher"}};
+    }
+    if(s.seedPackets.length>=slots||!options.length)throw Error("actual chooser cannot start with available strict profile cards");
+    const legal=trace?options.map(a=>({a,index:specs.findIndex((x,i)=>obs.mask[i]&&x.type==="deck"&&x.id===a.id&&(x.tier??1)===a.tier)})).filter(x=>x.index>=0):options.map(a=>({a,index:-1}));
+    if(!legal.length)throw Error("chooser has no matching legal observation action");
+    // Respect the chosen book where legal; never push a rejected id or tier.
+    let pick;
+    for(const id of requests){
+      if(existing.has(id))continue;
+      const t=preferredTier?.(id);
+      pick=legal.find(x=>x.a.id===id&&x.a.tier===t);
+      if(pick)break;
+    }
+    if(!pick){
+      // Complete missing slots with complementary known roles. This ranking is
+      // optional strategy, not an additional legality rule; unknown cards are
+      // still selected if the actual chooser requires every available packet.
+      const present=s.seedPackets.filter(playerVisibleActor).map(p=>describeDeckTier(s,p.id,p.tier||1));
+      const score=x=>{
+        const d=describeDeckTier(s,x.a.id,x.a.tier), coverage=compareDeckRoles(d,present);
+        const cost=Math.max(0,Number(d.metrics?.cost)||0), dps=Math.max(0,Number(d.metrics?.directDps)||0);
+        const econ=(d.roles||[]).includes("economy"), condition=(d.roles||[]).includes("control");
+        return 4*(coverage.novelRoles?.length||0)+Math.min(3,dps/(Math.sqrt(cost+25)*2))+
+          (condition&&Number(state.challenges?.zombieConditionsCount)>0?1:0)-
+          (econ&&present.some(p=>(p.roles||[]).includes("economy"))?1:0);
+      };
+      pick=[...legal].sort((a,b)=>score(b)-score(a)||a.a.id.localeCompare(b.a.id)||a.a.tier-b.a.tier)[0];
+    }
+    const {a,index}=pick, packet=s._makePacketEntry(a.id,a.tier,false,null,true);
+    if(!packet||String(packet.id).toLowerCase()!==a.id||packet.tier!==a.tier||packet.imitaterOf||packet.locked)throw Error("engine returned invalid voluntary chooser packet");
+    s.seedPackets.push(packet);chosen.push(a);
+    if(trace)trace.emit({obs,action:index,t:s.animTime||0,source:"legacy-teacher"});
+  }
+  throw Error("strict chooser fill exceeded slots");
+}
+
 export async function play(s, state, geo, book, o = {}) {
   const { LX, CW } = geo, ROWS = 5, COLS = 9, DT = 1 / 30, log = [], say = (m) => o.verbose && log.push(`${Math.round(t)}s ${m}`);
   let t = 0;
@@ -265,7 +321,12 @@ export async function play(s, state, geo, book, o = {}) {
   const given = state.seedBank?.mode === "preset"; // the level hands out its plants: nothing may be added
   const preset = given ? [...s.seedPackets] : s.seedPackets.filter((p) => p.locked), deck = given ? preset.map((p) => p.id) : [...preset.map((p) => p.id), ...book.deck.filter((d) => !preset.some((p) => p.id === d)&&usable(d))].slice(0, s.maxSeedSlots);
   const onBelt = s.seedMode === "conveyor";
-  if (!onBelt) {
+  let startTrace = null;
+  const strictChooser=s.seedMode==="chooser"&&!given&&(o.teacherTrace||o.visibility==="player");
+  if(strictChooser){
+    s.seedPackets=[...preset];
+    ({startTrace}=fillStrictTeacherChooser(s,state,profile,deck.slice(preset.length),chosenTier,o.teacherTrace||null));
+  } else if (!onBelt) {
     const extra = deck.slice(preset.length);
     s.seedPackets = [...preset];
     for (const id of extra) {
@@ -280,14 +341,30 @@ export async function play(s, state, geo, book, o = {}) {
     }
   }
   const gift = new Set((state.seedBank?.presetPlants || []).map((x) => String(x.id || x).toLowerCase())), /* a plant the level hands out may still be on its list of plants not to choose (S-9X: Akee) */ banned = onBelt ? new Set() : new Set((state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()).filter((x) => !gift.has(x))); s.seedPackets = s.seedPackets.filter((p) => !banned.has(p.id));
-  let startTrace = null;
-  if (o.teacherTrace && !state.challenges?.lastStand) {
+  if(strictChooser&&!strictTeacherCanStart(s,strictTeacherChooserPool(s,state,profile)))throw Error("strict chooser became invalid before start");
+  if (o.teacherTrace && (strictChooser||!startTrace)) {
     const obs = o.teacherTrace.observe(s,state), action = obs.actionSpecs.findIndex((a,i)=>obs.mask[i] && a.type === "start");
     if (action >= 0) startTrace = {obs,action,t:s.animTime||0,source:"legacy-teacher"};
+    else if(strictChooser)throw Error("strict chooser missing start witness");
   }
-  if (state.challenges?.lastStand) { s.battlePhase = "last_stand_setup"; for (const p of s.seedPackets) p.cooldownRem = 0; for (const b of book.build) for (const c of b.cols) for (const r of b.rows || [2, 1, 3, 0, 4]) { const k = s.seedPackets.find((p) => p.id === b.id); if (k && s.sun - k.cost >= 300 && s.canPlacePlant(b.id, c, r, k.tier||1)) s.tryPlantFromPacket(k, c, r); } }
+  let setupTrace=null;
+  if (state.challenges?.lastStand) {
+    s.battlePhase = "last_stand_setup"; for (const p of s.seedPackets) p.cooldownRem = 0;
+    if(startTrace){o.teacherTrace.emit(startTrace);startTrace=null;}
+    for (const b of book.build) for (const c of b.cols) for (const r of b.rows || [2, 1, 3, 0, 4]) {
+      const k = s.seedPackets.find((p) => p.id === b.id); if (k && s.sun - k.cost >= 300 && s.canPlacePlant(b.id, c, r, k.tier||1)) s.tryPlantFromPacket(k, c, r);
+    }
+    if(o.teacherTrace){const obs=o.teacherTrace.observe(s,state),action=obs.actionSpecs.findIndex((a,i)=>obs.mask[i]&&a.type==="setupEnd");
+      if(action>=0)setupTrace={obs,action,t:s.animTime||0,source:"legacy-teacher"};
+      else if(strictChooser)throw Error("last stand missing actual setupEnd witness");}
+  }
+  if(state.challenges?.lastStand&&setupTrace){
+    const {endNativeJoustPlantLocks}=await import("/engine/levelModules/NativeJoustPlantLocks.mjs");
+    endNativeJoustPlantLocks(s);
+  }
   s.battlePhase = "playing"; s._startLawnMowerEntry && s._startLawnMowerEntry();
   if (startTrace) o.teacherTrace.emit(startTrace);
+  if (setupTrace) o.teacherTrace.emit(setupTrace);
   for (const p of s.seedPackets) p.cooldownRem = p.startingCooldown || 0;
   if (o.mowers !== true) s.mowers = []; // mowers are banned: one zombie through and the game is lost
   const intent = readIntent(state), kindOf = (k) => k.imitaterOf || k.id, pk = (id) => { const own = s.seedPackets.filter((p) => kindOf(p) === id); /* an Imitater copy is a second packet of the same plant */ return own.length > 1 ? own.sort((a, b) => a.cooldownRem - b.cooldownRem)[0] : own[0]; }, startSun = s.sun;

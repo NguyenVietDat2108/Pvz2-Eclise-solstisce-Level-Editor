@@ -1,6 +1,7 @@
 // The policy sees live observations and legal candidates only; future wave scripts are never features.
 import { accountFor, botDamageFlags } from "./picker.mjs";
-import { resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor as visibleActor } from "./rules.mjs";
+import { deckTierVector, DECK_ROLE_WIDTH } from "./deck_semantics.mjs";
+import { resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, strictChooserPool, strictChooserCanStart, playerVisibleActor as visibleActor } from "./rules.mjs";
 const engineRoot = import.meta.url.startsWith("file:") ? "../static/engine/" : "/engine/";
 const { countDefeatedForFilter, resolveDestroyGridCount } = await import(engineRoot+"levelModules/ChallengeSystem.mjs");
 const { OBJECTIVE_CLASSES } = await import(engineRoot+"levelModules/CustomObjectives.mjs");
@@ -63,8 +64,7 @@ export function objectiveRows(s, st) {
   return out;
 }
 function deckPool(s,st,profile) {
-  const pool=(s._chooserRawPool||s.chooserPool||[]).filter(p=>!p.isBanned&&!p.isImitater&&!p.hideInViewers&&p.enabled!==false&&allowedPlant(idOf(p),st.meta?.name,profile)&&allowedTiers(s,idOf(p),profile).length>0);
-  return pool.filter(p=>!s.seedPackets.some(x=>idOf(x)===idOf(p)));
+  return strictChooserPool(s,st,profile).filter(p=>!s.seedPackets.some(x=>idOf(x)===idOf(p)));
 }
 function stage(s){return s.battlePhase==="chooser"?0:1;}
 // ChallengeSystem.spendSun immediately calls triggerObjectiveFail when the
@@ -83,7 +83,8 @@ function specs(s,st,profile) {
   if(stage(s)===0){
     const a=[], packets=s.seedPackets||[], pool=deckPool(s,st,profile);
     if(s.seedMode==="chooser"&&packets.length<s.maxSeedSlots)for(const p of pool)for(const tier of allowedTiers(s,idOf(p),profile)){const a0={type:"deck",id:idOf(p)};if(tier!==1||profile.id!=="t1-no-s")a0.tier=tier;a.push(a0);}
-    if(s.seedMode!=="chooser"||packets.length>=s.maxSeedSlots||!pool.length)a.push({type:"start"});
+    if(s.seedMode!=="chooser"||strictChooserCanStart(s,strictChooserPool(s,st,profile)))a.push({type:"start"});
+    if(!a.length)throw Error("chooser has no legal packet or start action");
     return a;
   }
   if(s.endLevelBag)return [{type:"finish"}];
@@ -273,11 +274,11 @@ function candidateContextV3(s,st,a,desc,tactical,observationSchemaVersion){
     // known normal-action armor routing flags for plant candidates. Earlier
     // datasets used zero in this branch: old checkpoints need re-evaluation.
     a.type==="sun"||a.type==="pfd"?norm(liveObject?.life,20):
-      (observationSchemaVersion===4&&(a.type==="deck"||a.type==="plant"||a.type==="fire"||a.type==="aim"))?armorRoutingFeature(prof):0];
+      (observationSchemaVersion>=4&&(a.type==="deck"||a.type==="plant"||a.type==="fire"||a.type==="aim"))?armorRoutingFeature(prof):0];
 }
 export function observe(s,st,opts={}){
   const observationSchemaVersion=opts.observationSchemaVersion??SCHEMA_VERSION;
-  if(![3,4].includes(observationSchemaVersion))throw Error("unsupported bot observation schema");
+  if(![3,4,5].includes(observationSchemaVersion))throw Error("unsupported bot observation schema");
   const profile=resolveBotProfile(opts.profile??"t1-no-s");
   const [H,W]=shape(s), board=Array.from({length:H},()=>Array.from({length:W},()=>Array(8).fill(0))), entities=[], entityIds=[], entitySemanticRows=[], packetStates=[];
   for(const [list,k] of [[s.plants,1],[s.zombies,2],[s.gridItems,3],[s.mowers,4],[s.seedPackets,5],[s.suns,6],[s.activeDinos,7],[s.projectiles,8],[s.pfDrops,9]])for(const p of live(list)){
@@ -293,7 +294,19 @@ export function observe(s,st,opts={}){
     const f=entityFeatures(s,p,10);f[2]=f[3]=-1;entities.push(f);entityIds.push("preview-zombie:"+id);entitySemanticRows.push(entitySemantics(s,p,2));packetStates.push(Array(12).fill(0));}}
   const actionSpecs=specs(s,st,profile);
   const objectiveRecords=objectiveRows(s,st), objectives=objectiveRecords.map(x=>x.features), zs=aliveHostile(s), desc=actionSpecs.map(a=>v2Candidate(s,a,zs)), {cells,ids}=contextV2(s,st,zs), tactical=tacticalV3(s,zs);
-  return {schemaVersion:observationSchemaVersion,profile:profile.id,economy:economyV3(s,st),packetState:packetStates,tacticalContext:tactical,candidateContext:actionSpecs.map((a,i)=>candidateContextV3(s,st,a,desc[i],tactical,observationSchemaVersion)),board,entities,objectives,entityIds,entitySemantics:entitySemanticRows,objectiveIds:objectiveRecords.map(x=>"objective:"+x.key),candidateCells:desc.map(x=>x.cell),candidateIds:desc.map(x=>x.ident),candidateSemantics:desc.map(x=>x.sem),cellContext:cells,boardIds:ids,globals:[stage(s),norm(s.sun,1000),norm(s.plantFood,5),norm(s.time,600),norm((s.currentWaveIdx??-1)+1,50),norm(s.waveCountdown,60),norm(s.sunUsedTotal,10000),norm(s.sunProducedTotal,10000),norm(s.plantsLostCount,100),norm(s.seedPackets?.length,10),norm(s.maxSeedSlots,10),norm(s.mowers?.filter(m=>!m.used).length,5),hash(s.stageId),norm(s.scoreTotal,10000),+Boolean(s.seedMode==="conveyor"),+Boolean(s.battlePhase==="last_stand_setup")],candidates:actionSpecs.map(x=>candidateFeatures(s,x)),mask:actionSpecs.map(()=>true),actionSpecs};
+  const observation={schemaVersion:observationSchemaVersion,profile:profile.id,economy:economyV3(s,st),packetState:packetStates,tacticalContext:tactical,candidateContext:actionSpecs.map((a,i)=>candidateContextV3(s,st,a,desc[i],tactical,observationSchemaVersion)),board,entities,objectives,entityIds,entitySemantics:entitySemanticRows,objectiveIds:objectiveRecords.map(x=>"objective:"+x.key),candidateCells:desc.map(x=>x.cell),candidateIds:desc.map(x=>x.ident),candidateSemantics:desc.map(x=>x.sem),cellContext:cells,boardIds:ids,globals:[stage(s),norm(s.sun,1000),norm(s.plantFood,5),norm(s.time,600),norm((s.currentWaveIdx??-1)+1,50),norm(s.waveCountdown,60),norm(s.sunUsedTotal,10000),norm(s.sunProducedTotal,10000),norm(s.plantsLostCount,100),norm(s.seedPackets?.length,10),norm(s.maxSeedSlots,10),norm(s.mowers?.filter(m=>!m.used).length,5),hash(s.stageId),norm(s.scoreTotal,10000),+Boolean(s.seedMode==="conveyor"),+Boolean(s.battlePhase==="last_stand_setup")],candidates:actionSpecs.map(x=>candidateFeatures(s,x)),mask:actionSpecs.map(()=>true),actionSpecs};
+  if(observationSchemaVersion===5){
+    // Chosen packet set and available legal candidate roles only. No future
+    // wave script, future plants, or handcrafted overlap penalty. The model
+    // learns candidate/roster relations under the current objective.
+    observation.deckRoleRevision=1;
+    const chooser=stage(s)===0;
+    const roster=chooser?(s.seedPackets||[]):[];
+    observation.deckRoster=roster.map(p=>deckTierVector(s,idOf(p),p.tier||1));
+    observation.deckRosterIds=roster.map(p=>"plant:"+idOf(p));
+    observation.deckCandidates=chooser?actionSpecs.map(a=>a.type==="deck"?deckTierVector(s,a.id,a.tier||1):Array(DECK_ROLE_WIDTH).fill(0)):[];
+  }
+  return observation;
 }
 function start(s,st){
   if(st.challenges?.lastStand){s.battlePhase="last_stand_setup";for(const p of s.seedPackets)p.cooldownRem=0;return;}
@@ -304,10 +317,15 @@ export function execute(s,st,a,opts={}){
     case "deck":{
       const profile=resolveBotProfile(opts.profile??"t1-no-s"),tier=a.tier??1;
       if(s.battlePhase!=="chooser"||s.seedMode!=="chooser"||s.seedPackets.length>=s.maxSeedSlots||!deckPool(s,st,profile).some(q=>idOf(q)===a.id)||!allowedTiers(s,a.id,profile).includes(tier))return false;
-      const p=s._makePacketEntry(a.id,tier,false,null,true);if(!p||p.tier!==tier)throw Error("missing or mismatched deck tier");
+      const p=s._makePacketEntry(a.id,tier,false,null,true);if(!p||idOf(p)!==a.id||p.tier!==tier||p.imitaterOf||p.locked)throw Error("missing or mismatched voluntary deck packet");
       s.seedPackets.push(p);return true;
     }
-    case "start":start(s,st);return true;
+    case "start":{
+      if(s.battlePhase!=="chooser")return false;
+      const profile=resolveBotProfile(opts.profile??"t1-no-s");
+      if(s.seedMode==="chooser"&&!strictChooserCanStart(s,strictChooserPool(s,st,profile)))return false;
+      start(s,st);return true;
+    }
     case "setupEnd":endNativeJoustPlantLocks(s);s.battlePhase="playing";s._startLawnMowerEntry?.();for(const p of s.seedPackets)p.cooldownRem=p.startingCooldown||0;return true;
     case "wait":return true;
     case "finish":s._collectEndLevelBag();return true;

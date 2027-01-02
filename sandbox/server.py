@@ -31,7 +31,7 @@ STATIC_DIR = os.path.join(SANDBOX_DIR, "static")
 # the parts of the test player (sandbox/bot) the page loads to play a level itself
 BOT_FILES = ("/bot/bot.mjs", "/bot/picker.mjs", "/bot/genome.mjs", "/bot/wins.json",
              "/bot/rules.mjs", "/bot/attempt.mjs", "/bot/neural_env.mjs",
-             "/bot/validated_plans.json", "/bot/recovery_hook.mjs", "/bot/decision_ledger.mjs")
+             "/bot/validated_plans.json", "/bot/recovery_hook.mjs", "/bot/decision_ledger.mjs", "/bot/deck_semantics.mjs")
 DECOMP_ROOT_DIR = os.path.join(ROOT_DIR, "decompiled_apk_obb")
 _DECOMP_LEVELS_DIR = os.path.join(DECOMP_ROOT_DIR, "obb", "compiled", "rton_json", "PACKAGES", "LEVELS")
 OBB_LEVELS_DIR = (

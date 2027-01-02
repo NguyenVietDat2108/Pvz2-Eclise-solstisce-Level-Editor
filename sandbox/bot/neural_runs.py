@@ -115,7 +115,7 @@ def main(argv=None):
     p.add_argument("--holdout",action="append",default=[],help="freeze whole unknown levels before any collection")
     p.add_argument("--holdout-world",action="append",default=[],help="freeze whole filename-prefix world, e.g. DARK/BEACH")
     p.add_argument("--profile",choices=PROFILES,default=DEFAULT_PROFILE)
-    p.add_argument("--observation-schema",type=int,choices=(3,4),help="teacher data encoding; policy uses checkpoint schema")
+    p.add_argument("--observation-schema",type=int,choices=(3,4,5),help="teacher data encoding; policy uses checkpoint schema")
     p.add_argument("--thinking",choices=("auto","single","double"),default="auto",help="V3 defaults to double; explicitly choose single for paired inference ablation")
     p.add_argument("--jobs",default="auto",help="auto chooses conservative CPU/RAM bounded workers; or explicit 1-8 maximum")
     p.add_argument("--ram-reserve-gib",type=float,default=2.0)
@@ -162,7 +162,7 @@ def main(argv=None):
     identity=None
     runtime=None
     policy_sources=[]
-    thinking=None;model_version=None;model_capacity=None;observation_schema=a.observation_schema or 4
+    thinking=None;model_version=None;model_capacity=None;observation_schema=a.observation_schema or 5
     if a.behavior=="teacher" and a.thinking!="auto":p.error("thinking applies only to neural policy")
     if a.behavior=="policy":
         health=request_json(a.endpoint+"/health")
@@ -170,7 +170,7 @@ def main(argv=None):
         model_version=health.get("version",1)
         model_capacity=health.get("capacity")
         observation_schema=health.get("observationSchemaVersion",3)
-        if observation_schema not in (3,4) or a.observation_schema not in (None,observation_schema):p.error("checkpoint observation schema mismatch")
+        if observation_schema not in (3,4,5) or a.observation_schema not in (None,observation_schema):p.error("checkpoint observation schema mismatch")
         try:thinking=resolve_thinking(model_version,a.thinking)
         except ValueError as exc:p.error(str(exc))
         available=health.get("supported_thinking",["single"])

@@ -150,12 +150,17 @@ def cpu_tree(x):
 
 def save(path, model, optimizer=None, updates=0, metadata=None):
     """Atomic portable CPU checkpoint; no pickle of arbitrary model classes."""
+    metadata=dict(metadata or {})
+    if getattr(model,"deck_relations",False):
+        if metadata.get("observationSchemaVersion",5)!=5 or metadata.get("deckRoleRevision",1)!=1:
+            raise ValueError("deck relation checkpoint metadata/schema mismatch")
+        metadata.update(observationSchemaVersion=5,deckRoleRevision=1)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".pt.tmp")
     os.close(fd)
     try:
-        torch.save({"version": model.version, "capacity":getattr(model,"capacity",None), "model": cpu_tree(model.state_dict()), "optimizer": cpu_tree(optimizer.state_dict()) if optimizer else None,
+        torch.save({"version": model.version, "capacity":getattr(model,"capacity",None), "deckRelations":getattr(model,"deck_relations",False), "model": cpu_tree(model.state_dict()), "optimizer": cpu_tree(optimizer.state_dict()) if optimizer else None,
                     "updates": updates, "rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all() if next(model.parameters()).is_cuda else None, "policy_id": policy_id(model), "metadata": metadata or {}}, tmp)
         os.replace(tmp, path)
     finally:
@@ -173,9 +178,11 @@ def load(path, optimizer=False):
         model = SpatialActorCritic()
     elif checkpoint["version"] == VERSION:
         from .deliberation import DeliberativeActorCritic
-        model = DeliberativeActorCritic(checkpoint.get("capacity") or "standard")
+        model = DeliberativeActorCritic(checkpoint.get("capacity") or "standard",deck_relations=checkpoint.get("deckRelations",False))
     else:
         raise ValueError("checkpoint schema unsupported")
+    if getattr(model,"deck_relations",False) and checkpoint.get("metadata",{}).get("deckRoleRevision")!=1:
+        raise ValueError("unverified provisional deck role checkpoint revision")
     model.load_state_dict(checkpoint["model"], strict=True)
     if policy_id(model) != checkpoint["policy_id"]:
         raise ValueError("checkpoint policy checksum mismatch")

@@ -76,7 +76,7 @@ def materialize(ep):
 
 def episode_schema(ep):
     versions={s["obs"].get("schemaVersion",3) for s in ep["steps"]}
-    if len(versions)!=1 or not versions.issubset({1,2,3,4}):raise ValueError("mixed/unknown observation schema; recollect or use a compatible checkpoint")
+    if len(versions)!=1 or not versions.issubset({1,2,3,4,5}):raise ValueError("mixed/unknown observation schema; recollect or use a compatible checkpoint")
     return next(iter(versions))
 
 def summarize(ref):
@@ -592,7 +592,7 @@ def main():
     p.add_argument("--return-weight",type=float,default=.25)
     p.add_argument("--quality",choices=("terminal","goal","goal-wave","audited"),default="terminal")
     p.add_argument("--audit-summary",type=Path,help="audited strict split summary; require --quality audited")
-    p.add_argument("--upgrade-observation-schema",action="store_true",help="explicitly fine-tune a schema3 checkpoint on exclusively schema4 data; resets optimizer")
+    p.add_argument("--upgrade-observation-schema",action="store_true",help="explicitly fine-tune an earlier V3 checkpoint on one newer observation schema; resets optimizer")
     p.add_argument("--goal-balance-power",type=float,default=0.,help="BC structural goal-family inverse-frequency weighting (0..1, bounded)")
     p.add_argument("--lr",type=float,help="override AdamW learning rate for warm transfer/resume")
     p.add_argument("--threads",type=int,default=1)
@@ -677,7 +677,7 @@ def main():
     profile=a.profile or checkpoint_profile
     observation_schema=info.get("metadata",{}).get("observationSchemaVersion",3)
     if a.mode == "init":
-        if a.upgrade_observation_schema:p.error("schema upgrade requires new schema4 training episodes")
+        if a.upgrade_observation_schema:p.error("schema upgrade requires newer schema training episodes")
         profile=profile or DEFAULT_PROFILE
         report = {"updates": 0, "after": policy_id(model), "device": str(device),"thinking":thinking,"parameters":sum(p.numel() for p in model.parameters()),"capacity":getattr(model,"capacity",None),"parameter_counts":model.parameter_counts() if model.version==3 else None}
     else:
@@ -686,18 +686,24 @@ def main():
         episodes = list(index_episodes(a.episodes))
         summaries=[summarize(ep) for ep in episodes]
         schemas={ep["observationSchemaVersion"] for ep in summaries}
-        if 4 in schemas and schemas!={4}:p.error("do not mix schema4 with historical observations")
+        if any(v>=4 for v in schemas) and len(schemas)!=1:p.error("do not mix newer schemas with historical observations")
         # V1/V2 historical observations were already accepted by V3's
-        # compatibility adapters. Never reinterpret them as schema4 flags.
-        data_schema=4 if schemas=={4} else 3
+        # compatibility adapters. Never reinterpret them as newer facts.
+        data_schema=max(schemas) if max(schemas)>=4 else 3
         if data_schema!=observation_schema:
-            if a.checkpoint or a.warm_from_v2 or a.warm_from_wide:
-                if not (a.upgrade_observation_schema and observation_schema==3 and data_schema==4 and a.mode=="bc"):
-                    p.error("checkpoint observation schema differs; explicit schema3→4 BC upgrade required")
-                opt=torch.optim.AdamW(model.parameters(),lr=a.lr or 3e-5)
-            elif a.upgrade_observation_schema:p.error("schema upgrade requires a checkpoint")
+            transfer=bool(a.checkpoint or a.warm_from_v2 or a.warm_from_wide)
+            if transfer and not (a.upgrade_observation_schema and observation_schema<data_schema and model.version==3 and a.mode=="bc"):
+                p.error("checkpoint observation schema differs; explicit V3 BC schema upgrade required")
+            if not transfer and a.upgrade_observation_schema:p.error("schema upgrade requires a checkpoint")
+            if data_schema==5:
+                if model.version!=3:p.error("schema5 requires V3 deck-relations architecture")
+                if not getattr(model,"deck_relations",False):
+                    model=DeliberativeActorCritic.with_deck_relations(model).to(device)
+            elif getattr(model,"deck_relations",False):p.error("cannot downgrade deck-relations checkpoint")
+            opt=torch.optim.AdamW(model.parameters(),lr=a.lr or 3e-5)
             observation_schema=data_schema
-        elif a.upgrade_observation_schema:p.error("schema upgrade requires exclusively schema4 data and schema3 checkpoint")
+        elif a.upgrade_observation_schema:p.error("schema upgrade requires exclusively newer-schema data")
+        if (observation_schema==5)!=bool(getattr(model,"deck_relations",False)):p.error("observation schema/model mismatch")
         profiles={ep.get("profile",DEFAULT_PROFILE) for ep in summaries}
         if len(profiles)!=1 or not profiles.issubset(PROFILES):
             p.error("dataset must contain exactly one supported rules profile")
@@ -720,7 +726,7 @@ def main():
                 p.error("training episode count does not match audit summary")
         validation=list(index_episodes(a.validation)) if a.validation else None
         if validation:
-            if any((summarize(ref)["observationSchemaVersion"]==4)!=(observation_schema==4) for ref in validation):p.error("validation observation schema mismatch")
+            if any(max(3,summarize(ref)["observationSchemaVersion"])!=observation_schema for ref in validation):p.error("validation observation schema mismatch")
             def identity(ep):
                 return (ep.get("resolvedPath",ep.get("path")),ep.get("sourceFingerprint",ep.get("fingerprint")))
             trained_names={identity(ep)[0] for ep in summaries}

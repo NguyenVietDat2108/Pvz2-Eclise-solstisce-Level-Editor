@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { observe,createEnvironment,objectiveRows,spendFitsObjective,rewardPotential,execute } from "../bot/neural_env.mjs";
 const state={meta:{name:"3-9"}, challenges:{sunProduced:1000,maxSunUsed:300,defeatZombieCount:2,defeatTypesToKill:{ListType:"includelist",List:["mummy"]}},waves:[{actions:[{zombies:[{id:"garg",row:1}]}]}]};
-function fixture(){return {battlePhase:"playing",seedMode:"preset",sun:200,seedPackets:[{id:"peashooter",cost:100,cooldownRem:0,tier:1}],plantMap:new Map(),plants:[],zombies:[],gridItems:[],mowers:[],sunProducedTotal:0,sunUsedTotal:0,LAWN_X:100,CELL_W:100,time:0,plantFood:0,defeatedByType:{mummy:1},maxSeedSlots:7,_makePacketEntry(id){return {id,cost:100}},_w6c_canBattlePlantAtCell(){return true},canPlacePlant(id,c,r){return c===0&&r===0},_spendableSun(){return this.sun},_canShovelPlantAt(){return false},_canApplyPlantFoodAt(){return false},setMode(){},stopLoop(){},tryPlantFromPacket(){this.sun-=100;return true},step(dt){this.time+=dt;this.sunProducedTotal=100;this.outcome="win";}}}
+function fixture(){return {battlePhase:"playing",seedMode:"preset",sun:200,seedPackets:[{id:"peashooter",cost:100,cooldownRem:0,tier:1}],plantMap:new Map(),plants:[],zombies:[],gridItems:[],mowers:[],sunProducedTotal:0,sunUsedTotal:0,LAWN_X:100,CELL_W:100,time:0,plantFood:0,defeatedByType:{mummy:1},maxSeedSlots:7,_makePacketEntry(id,tier=1){return {id,tier,cost:100}},_canStartRockChooser(){const open=(this.chooserPool||[]).filter(p=>!p.isBanned).length,locked=(this.seedPackets||[]).filter(p=>p.locked).length,required=Math.min(this.maxSeedSlots||7,locked+open);return (this.seedPackets||[]).length>=Math.max(1,required);},_w6c_canBattlePlantAtCell(){return true},canPlacePlant(id,c,r){return c===0&&r===0},_spendableSun(){return this.sun},_canShovelPlantAt(){return false},_canApplyPlantFoodAt(){return false},setMode(){},stopLoop(){},tryPlantFromPacket(){this.sun-=100;return true},step(dt){this.time+=dt;this.sunProducedTotal=100;this.outcome="win";}}}
 test("finite observation/action dimensions, no future-wave schedule leakage, only legal cell",()=>{const s=fixture(), a=observe(s,state);assert.equal(a.board.length,5);assert.equal(a.board[0][0].length,8);assert.equal(a.globals.length,16);assert.ok(a.entities.every(x=>x.length===12&&x.every(Number.isFinite)));assert.ok(a.objectives.every(x=>x.length===12&&x.every(Number.isFinite)));assert.ok(a.candidates.every(x=>x.length===16&&x.every(Number.isFinite)));assert.deepEqual(a.actionSpecs.filter(x=>x.type==="plant"),[{type:"plant",id:"peashooter",slot:0,row:0,col:0}]);const b=observe(s,{...state,waves:[{actions:[{zombies:[{id:"completelydifferent",row:4,count:25}]}]}]});assert.deepEqual(a,b);s.seedPackets[0].cooldownRem=1;assert.equal(observe(s,state).actionSpecs.some(x=>x.type==="plant"),false);});
 test("objective counters use type filter and real values, not kills in general",()=>{const s=fixture();s.defeatedByType.imp=99;assert.equal(objectiveRows(s,state).find(x=>x.key==="defeat").progress,0.5);s.defeatedByType.mummy++;assert.equal(objectiveRows(s,state).find(x=>x.key==="defeat").progress,1);});
 test("reset and decision step returns actual terminal; invalid action cannot win",async()=>{const s=fixture(), e=createEnvironment(s,state);const a=await e.reset();assert.equal(a.globals[0],0);const begin=await e.step(a.actionSpecs.findIndex(x=>x.type==="start"));assert.equal(begin.elapsed,0);const r=await e.step(begin.obs.actionSpecs.findIndex(x=>x.type==="wait"));assert.equal(r.outcome,"win");assert.ok(r.reward>1);const q=await e.reset();assert.equal(q.globals[0],0);const err=await e.step(-5);assert.equal(err.outcome,"error");assert.equal(err.reward<=0,true);});
@@ -160,5 +160,53 @@ test("chooser preserves real tier-specific damage, recharge, income and armor ro
  assert.deepEqual(cherry.map(i=>old.candidateContext[i][11]),[0,0,0]);
  assert.deepEqual(flower.map(i=>a.candidateSemantics[i][1]),[50/24/10,50/24/10,50/34/10]);
  assert.deepEqual(a.candidateContext.map(row=>row.length),old.candidateContext.map(row=>row.length));
- assert.throws(()=>observe(s,st,{observationSchemaVersion:5}),/unsupported/);
+ const schema5=observe(s,st,{profile:"any-tier-with-s",observationSchemaVersion:5});
+ assert.deepEqual(schema5.actionSpecs,a.actionSpecs);assert.deepEqual(schema5.candidateContext,a.candidateContext);
+ assert.equal(schema5.deckCandidates.length,a.actionSpecs.length);
+ assert.equal(schema5.deckCandidates[cherry[2]][18],.3); // exact 300 burst damage / 1000
+ assert.equal(schema5.deckCandidates[cherry[2]][28],1); // real armor routing
+ assert.equal(schema5.deckCandidates[flower[2]][25],50/34/10);
+ assert.throws(()=>observe(s,st,{observationSchemaVersion:6}),/unsupported/);
+});
+
+
+test("schema5 exposes current selected roster, Kernel control+attack and no future-wave deck role information",()=>{
+ const s=fixture(), st={meta:{name:"6-1"},challenges:{},waves:[{actions:[{zombies:[{id:"hidden1",row:2}]}]}]};
+ s.battlePhase="chooser";s.seedMode="chooser";s.seedPackets=[{id:"peashooter",tier:1,cost:100}];
+ s._chooserRawPool=[{id:"kernelpult"},{id:"sunflower"}];
+ s.plantMap=new Map([["peashooter",{id:"peashooter",tiers:[{tier:1,cost:100,cooldown:3,hp:300}]}],
+ ["kernelpult",{id:"kernelpult",tiers:[{tier:1,cost:100,cooldown:10,hp:300}]}],["sunflower",{id:"sunflower",tiers:[{tier:1,cost:100,cooldown:12,hp:300}]}]]);
+ s._h1_getTierStat=(p,t)=>p?.tiers[t-1];s._h1_computePacketCost=(_r,t)=>t?.cost;
+ s._h2_resolvePlantTierProfile=(p,t)=>p.id==="kernelpult"?{fwChain:["PlantKernelpult"],damage:10,fireInterval:2.75,butterDuration:4,tierProps:{ButterChance:.5},primaryAction:{Type:"projectile"}}:
+ p.id==="sunflower"?{fwChain:["PlantSunflower"],sunAmount:50,sunInterval:24,hp:300}:{fwChain:["PlantPeashooter"],damage:20,fireInterval:1,primaryAction:{Type:"projectile"}};
+ const o=observe(s,st,{observationSchemaVersion:5}),i=o.actionSpecs.findIndex(v=>v.id==="kernelpult");
+ assert.equal(o.deckRosterIds[0],"plant:peashooter");assert.equal(o.deckRoster[0][0],1);assert.ok(i>=0);
+ assert.equal(o.deckCandidates[i][0],1);assert.equal(o.deckCandidates[i][5],1);assert.equal(o.deckCandidates[i][21],.5);
+ assert.deepEqual(o,observe(s,{...st,waves:[{actions:[{zombies:[{id:"hidden2",row:4}]}]}]},{observationSchemaVersion:5}));
+ s.battlePhase="playing";const b=observe(s,st,{observationSchemaVersion:5});assert.deepEqual(b.deckRoster,[]);assert.deepEqual(b.deckCandidates,[]);
+});
+
+
+test("schema5 chooser and executor share strict account Rock predicate and reject hidden/future cards",()=>{
+ const s=fixture(),st={meta:{name:"3-3"},challenges:{}};
+ s.battlePhase="chooser";s.seedMode="chooser";s.seedPackets=[];
+ const ids=["peashooter","sunflower","kernelpult","wallnut","cherry_bomb","banana","imitater"];
+ s.plantMap=new Map(ids.map(id=>[id,{id,tiers:[{tier:1,cost:100}]}]));
+ s._chooserRawPool=ids.map(id=>({id,...(id==="kernelpult"?{hidden:true}:{}),...(id==="wallnut"?{isVisible:false}:{}),...(id==="imitater"?{isImitater:true}:{})}));
+ s.chooserPool=s._chooserRawPool;
+ const obs=observe(s,st,{profile:"t1-no-s",observationSchemaVersion:5});
+ assert.deepEqual(obs.actionSpecs,[{type:"deck",id:"peashooter"},{type:"deck",id:"sunflower"}]);
+ assert.equal(execute(s,st,{type:"start"},{profile:"t1-no-s"}),false);
+ assert.equal(execute(s,st,{type:"deck",id:"kernelpult"},{profile:"t1-no-s"}),false);
+ assert.equal(execute(s,st,{type:"deck",id:"peashooter"},{profile:"t1-no-s"}),true);
+ assert.equal(execute(s,st,{type:"start"},{profile:"t1-no-s"}),false);
+ assert.equal(execute(s,st,{type:"deck",id:"sunflower"},{profile:"t1-no-s"}),true);
+ assert.deepEqual(observe(s,st,{profile:"t1-no-s",observationSchemaVersion:5}).actionSpecs,[{type:"start"}]);
+ assert.equal(execute(s,st,{type:"start"},{profile:"t1-no-s"}),true);
+ assert.equal(execute(s,st,{type:"start"},{profile:"t1-no-s"}),false);
+});
+test("forced conveyor may start without chooser packets, no voluntary restrictions imposed",()=>{
+ const s=fixture();s.battlePhase="chooser";s.seedMode="conveyor";s.seedPackets=[];
+ assert.deepEqual(observe(s,state,{observationSchemaVersion:5}).actionSpecs,[{type:"start"}]);
+ assert.equal(execute(s,state,{type:"start"}),true);
 });

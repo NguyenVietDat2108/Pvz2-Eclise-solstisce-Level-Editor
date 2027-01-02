@@ -45,6 +45,14 @@ class TeacherAuditTest(unittest.TestCase):
             e=sample();e["goals"]="maxSunUsed+survive"
             with self.assertRaises(ValueError):inspect(e,"t1-no-s",reserved_goals=g)
 
+    def test_schema5_chooser_fields_only(self):
+        e=sample();o=e["steps"][0]["obs"]
+        o.update(schemaVersion=5,deckRoleRevision=1,deckRoster=[[0]*32],deckRosterIds=["plant:pea"],deckCandidates=[[0]*32])
+        self.assertEqual(inspect(e,"t1-no-s",observation_schema=5)["end"],"win")
+        with self.assertRaises(ValueError):inspect(e,"t1-no-s",observation_schema=4)
+        o["globals"][0]=1
+        with self.assertRaisesRegex(ValueError,"battle observation"):inspect(e,"t1-no-s",observation_schema=5)
+
     def test_loss_is_not_expert_or_timeout(self):
         e=sample();e["end"]=e["result"]["end"]="lose";e["steps"][0]["reward"]=-1;e["steps"][0]["rewardComponents"]["terminal"]=-1
         e["result"]["objectives"]=[{"key":"lost","got":3,"need":2,"limit":True,"supported":True,"progress":0}]

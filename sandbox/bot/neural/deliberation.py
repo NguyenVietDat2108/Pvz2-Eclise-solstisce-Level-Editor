@@ -13,11 +13,12 @@ import torch
 from torch import nn
 
 from .policy import HIDDEN, _tensor, policy_id
-from .spatial import SpatialActorCritic, TYPES, matrix, factor_joint
+from .spatial import SpatialActorCritic, TYPES, TYPE_INDEX, ids, matrix, factor_joint
 from .experts import SparseExpertRouter
 
 CAPACITIES={"standard":128,"wide":192,"expert":192}
 THINKING=("single","double")
+DECK_ROLE_WIDTH=32
 # Modules inherited without modification from SpatialActorCritic (V2).
 V2_BACKBONE=("id_emb","type_emb","conv","global_board","global_encoder","goal_pool",
              "entity_pool","memory","candidate","deck_head","tactics_head",
@@ -37,11 +38,12 @@ def zero_last(module):
 
 class DeliberativeActorCritic(SpatialActorCritic):
     version=3
-    def __init__(self,capacity="standard"):
+    def __init__(self,capacity="standard",deck_relations=False):
         super().__init__()
         if capacity not in CAPACITIES:
             raise ValueError("unknown V3 capacity")
         self.capacity=capacity
+        self.deck_relations=bool(deck_relations)
         self.width=CAPACITIES[capacity]
         width=self.width
         # Keep V2 recurrent and proposal blocks exactly compatible; expand
@@ -66,6 +68,26 @@ class DeliberativeActorCritic(SpatialActorCritic):
         self.refine_critic=zero_last(mlp(width,width,1))
         if capacity=="expert":
             self.moe=SparseExpertRouter(width)
+        if self.deck_relations:
+            # Selected packets are a set. A candidate compares its own native
+            # role/cost/control/terrain features with every currently selected
+            # packet, conditioned on the current learned goal/board context.
+            # No handcrafted redundant-role penalty or strategy mask.
+            self.deck_card=mlp(DECK_ROLE_WIDTH+16,96,64)
+            self.deck_key=nn.Linear(64,64,bias=False)
+            self.deck_value=nn.Linear(64,64,bias=False)
+            self.deck_query=nn.Linear(width+64,64,bias=False)
+            self.deck_relation=zero_last(mlp(width+64+64+64,2*width,width))
+            self.deck_score=nn.Linear(width,1,bias=False)
+    @classmethod
+    def with_deck_relations(cls,base):
+        if base.version!=3 or getattr(base,"deck_relations",False):
+            raise ValueError("deck relation transfer needs earlier V3")
+        out=cls(base.capacity,deck_relations=True)
+        missing,unexpected=out.load_state_dict(base.state_dict(),strict=False)
+        if unexpected or not missing or any(not k.startswith(("deck_card.","deck_key.","deck_value.","deck_query.","deck_relation.","deck_score.")) for k in missing):
+            raise ValueError("incompatible deck relation transfer")
+        return out
 
     @classmethod
     def from_v2(cls,base,capacity="standard"):
@@ -81,7 +103,7 @@ class DeliberativeActorCritic(SpatialActorCritic):
     def from_wide(cls,base):
         if base.version!=3 or base.capacity!="wide":
             raise ValueError("expert warm transfer needs V3 Wide")
-        out=cls("expert")
+        out=cls("expert",deck_relations=getattr(base,"deck_relations",False))
         missing,unexpected=out.load_state_dict(base.state_dict(),strict=False)
         if unexpected or not missing or any(not key.startswith("moe.") for key in missing):
             raise ValueError("incompatible Wide state")
@@ -130,14 +152,29 @@ class DeliberativeActorCritic(SpatialActorCritic):
             raise ValueError("bad tacticalContext")
         packets=matrix(obs,"packetState",len(e),12,device)
         cc=matrix(obs,"candidateContext",len(base[7]),12,device)
-        return (*base,economy,tc,packets,cc)
+        if not self.deck_relations:
+            if obs.get("schemaVersion",3)==5:raise ValueError("schema5 needs a deck-relations checkpoint")
+            return (*base,economy,tc,packets,cc)
+        if obs.get("schemaVersion")!=5 or obs.get("deckRoleRevision")!=1:raise ValueError("deck-relations model requires verified schema5 role revision 1")
+        roster=obs.get("deckRoster")
+        roster_ids=obs.get("deckRosterIds")
+        dc=obs.get("deckCandidates")
+        if not isinstance(roster,list) or len(roster)>32 or not isinstance(roster_ids,list) or len(roster_ids)!=len(roster) or not isinstance(dc,list):
+            raise ValueError("bad schema5 deck fields")
+        chooser=bool(base[6][0].item()==0)
+        if chooser and len(dc)!=len(base[7]) or not chooser and (dc or roster or roster_ids):
+            raise ValueError("bad deck candidate shape/stage")
+        roles=matrix(obs,"deckRoster",len(roster),DECK_ROLE_WIDTH,device)
+        rid=ids(obs,"deckRosterIds",len(roster),device)
+        candidates=matrix(obs,"deckCandidates",len(dc),DECK_ROLE_WIDTH,device)
+        return (*base,economy,tc,packets,cc,roles,rid,candidates)
 
     def forward_chunk(self,records,hidden=None,thinking="double",return_aux=False,return_anchor=False):
         width=self.width
         if thinking not in THINKING:
             raise ValueError("unsupported thinking mode")
         cand,scores,hs,ix,types,legal,counts,goals,entities,gctx=self._encode_chunk([r[:13] for r in records],hidden)
-        economy,tc,packets,cc=zip(*(r[13:] for r in records))
+        economy,tc,packets,cc=zip(*(r[13:17] for r in records))
         n=len(records)
         eco=self.economy(torch.stack(economy))
         # Ignore packetState rows belonging to non-packets, including pads.
@@ -159,7 +196,32 @@ class DeliberativeActorCritic(SpatialActorCritic):
         if self.capacity=="expert":
             context,router_aux=self.moe(context)
         expanded=self.candidate_expand(torch.cat((cand,torch.cat(cc),loc),-1))
-        first_scores=scores+(expanded*self.first_query(context)[ix]).sum(-1)/math.sqrt(width)
+        deck_bonus=scores.new_zeros(scores.shape)
+        if self.deck_relations and any(len(r[19]) for r in records):
+            deltas=[]
+            for i,r in enumerate(records):
+                roles,rid,dc=r[17:]
+                size=len(r[7]);which=(r[9]==TYPE_INDEX["deck"]) & r[12]
+                delta=context.new_zeros(size,width)
+                if len(dc) and which.any():
+                    ccard=self.deck_card(torch.cat((dc[which],self.id_emb(r[8][which])),-1))
+                    goals_i=context[i:i+1].expand(len(ccard),-1)
+                    if len(roles):
+                        selected=self.deck_card(torch.cat((roles,self.id_emb(rid)),-1))
+                        query=self.deck_query(torch.cat((goals_i,ccard),-1))
+                        attention=(query@self.deck_key(selected).T/math.sqrt(64)).softmax(-1)
+                        pair=attention@self.deck_value(selected)
+                        summary=selected.mean(0,keepdim=True).expand(len(ccard),-1)
+                    else:
+                        pair=summary=ccard.new_zeros(len(ccard),64)
+                    # Zero-initialized final layer makes schema upgrade an
+                    # exact behavioral transfer before any training update.
+                    delta=delta.index_copy(0,which.nonzero().flatten(),self.deck_relation(torch.cat((goals_i,ccard,pair,summary),-1)))
+                deltas.append(delta)
+            deck_delta=torch.cat(deltas)
+            expanded=expanded+deck_delta
+            deck_bonus=self.deck_score(deck_delta).squeeze(-1)
+        first_scores=scores+(expanded*self.first_query(context)[ix]).sum(-1)/math.sqrt(width)+deck_bonus
         base_type_logits=self.action_type(hs)
         type_logits=base_type_logits+self.first_type(context)
         anchor={}

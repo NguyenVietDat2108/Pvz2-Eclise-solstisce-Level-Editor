@@ -18,7 +18,7 @@ if(ARGS.teacherVariant!==undefined && ARGS.behavior!=="teacher")throw Error("tea
 let end="error", error=null, elapsed=0, out=null, invalid=0,strictGameRules=false;
 const realNow=performance.now.bind(performance);
 const expired=()=>realNow()-began>ARGS.secs*1000;
-const base=rules.ruleOptions("player",ARGS.profile),profile=base.profile,observationSchemaVersion=ARGS.observationSchemaVersion??(ARGS.behavior==="teacher"?4:3);
+const base=rules.ruleOptions("player",ARGS.profile),profile=base.profile,observationSchemaVersion=ARGS.observationSchemaVersion??(ARGS.behavior==="teacher"?5:3);
 const teacherPotentials=new WeakMap(), teacherSnapshots=new WeakMap();
 const snapshot=(await import("/bot/decision_ledger.mjs")).makeDecisionLedger();
 const teacherObserve=(b,st)=>{const obs=observe(b,st,{profile,observationSchemaVersion});teacherPotentials.set(obs,rewardPotential(b,st));teacherSnapshots.set(obs,snapshot(b));return obs;};

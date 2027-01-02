@@ -381,8 +381,9 @@ zero branch of candidateContext slot 11; the tensor dimensions remain the
 same and pickup lifetime semantics are unchanged. It does not encode
 unsupported flags as invented tactical benefits. Historical schema 3
 checkpoints explicitly receive schema 3 observations via the service handshake
-and editor/collector. Schema4 teacher collection is the default; use
-`--observation-schema 3` to reproduce old encoding. Audit schema4 traces
+and editor/collector. Schema 5 teacher collection is now the default; use
+`--observation-schema 3` to reproduce old encoding or `--observation-schema 4`
+for the armor-aware predecessor. Audit schema4 traces
 with `--observation-schema 4`, then fine-tune from old weights with
 `--upgrade-observation-schema` on exclusively schema4 data. Do not mix schema4
 and historical observations. The current audited experimental checkpoint was
@@ -439,3 +440,67 @@ actual goal and lost more plants. This is NOT a promoted checkpoint or proof
 of generalization. A single fresh level/seed is diagnostic, not enough evidence
 for a win-rate claim. Earlier S-0/S-3 attempt was interrupted under resource
 pressure and did not produce verified terminal benchmark results.
+
+### Contextual deck learning (schema 5, role revision 1)
+
+Schema 5 retains the former battle tensor layout, while a chooser-only channel
+exposes each legal candidate's resolved tier semantics and the currently
+selected roster. Each plant can have multiple simultaneous capabilities.
+Kernel-pult, for example, is both ranged damage and control: actual Solstice
+T1/T2/T3 cost 100/275/425, recharge 10/10/16s, base damage 10, fire intervals
+2.75/2/1.55s, butter probability 0.5, stun duration 4/4/5s. Neither the
+engine nor the learned chooser has a rule forbidding two damage plants.
+Armor routing, control probability/time, attack shape, cost/recharge,
+resource production, healing/terrain/armor capabilities, and tier values
+are descriptors rather than prescribed strategies. Missing numeric semantics
+are encoded as unknown; no claim of complete native behavior coverage.
+
+The former picker forced a second cheap persistent attacker for some
+expensive carries. This was a teacher heuristic, not learned weights.
+Early-opener, instant-first, sustained alternatives and books without a
+forced opener may be compared by complete actual games. Do not treat
+heuristic complement scores as proof of efficacy or label every individual
+card from a successful book optimal. Chooser eligibility and the native-
+derived start predicate are hard constraints; arbitrary tactical roles are
+not. Legal chooser transitions must be witnessed in audited trace data.
+
+The optional V3 deck-relations head is a learned candidate-to-selected-roster
+cross-attention residual. Expert grows from 5,934,638 to 6,192,078 parameters
+(active upper bound 2,640,462). Zero-initialized output preserves base logits
+for identical inputs at warm transfer; schema 5 also carries the preceding
+armor feature changes, so this does not mean identical gameplay. Historical
+checkpoints request their original schema through the service handshake.
+An obsolete schema5 role revision is rejected rather than silently trained.
+
+    python neural_runs.py train PACKAGES/LEVELS/EGYPT1.json PACKAGES/LEVELS/COWBOY1.json --behavior teacher --profile t1-no-s --observation-schema 5 --work runs/schema5
+    python -m neural.teacher_audit --inputs runs/schema5/teacher.jsonl --observation-schema 5 --profile t1-no-s --out runs/schema5-audit
+    python -m neural.train bc --checkpoint runs/expert-audit.pt --upgrade-observation-schema --profile t1-no-s --episodes runs/schema5-audit/verified-wins.jsonl runs/schema5-audit/observed-losses.jsonl --audit-summary runs/schema5-audit/summary.json --quality audited --out runs/expert-schema5.pt
+    python -m neural.deck_learning --checkpoint runs/expert-schema5.pt --episodes runs/schema5-audit/verified-wins.jsonl --audit-summary runs/schema5-audit/summary.json --out runs/expert-deck.pt
+
+Deck-only training updates only the relation parameters (the rest of the
+model is frozen and checked byte-for-byte). Failure outcomes remain useful
+for return/diagnostic targets, not positive card labels. Search alternatives
+under the same level fingerprint, seed, profile and engine; the comparative
+runner can also compare winning books (`--compare-wins`). Win-to-win lower
+resource/loss results are separately recorded, never reclassified as new
+wins or action-level causation. Optional `--allow-pareto` learns a whole-book
+preference only with consistent exact Pareto wins across two independent
+seeds and no contradictory result/tradeoff. Evaluation splits remain reserved.
+
+The first role-revision-1 strict collection produced 11 complete attempted
+games. The audit quarantined two underfilled-deck games lacking a legal
+chooser Start witness (EGYPT2 and EGYPT8). Earlier 8 provisional role-revision
+games were all quarantined. The accepted 4 wins and 5 losses produced 3,562
+actual decisions and 116 CPU optimizer updates. Only 1,995 discretionary
+winning decisions entered positive imitation. A further 16 deck-only updates
+(24 winning voluntary choices repeated for 4 epochs) used the new relation
+head, with all non-deck weights byte-identical. This is not a promoted model.
+The accepted winning decks are survival-level examples; the special-goal
+losses are retained only for actual objective and return supervision.
+
+After the shared native-derived chooser predicate and optional opener changes,
+three complete schema5 strict games at seed 17810000 were re-audited with the
+same engine fingerprint: EGYPT2 won 12/12 with four legal picks and a single
+legal Start; EGYPT8 lost 13/14 with six legal picks and a single Start; COWBOY7
+Last Stand lost 5/10 with seven legal picks, one Start and one actual
+setupEnd. These are chooser legality proofs, not a blanket win-rate gain.

@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = json.load(open(os.path.join(HERE, "levels.json"), encoding="utf-8"))
 SKIP = re.compile("NIGHT|DAY|3A$|14A$")
-MODULES = ("rules.mjs", "picker.mjs", "bot.mjs", "genome.mjs", "coach.mjs", "attempt.mjs")
+MODULES = ("rules.mjs", "deck_semantics.mjs", "picker.mjs", "bot.mjs", "genome.mjs", "coach.mjs", "attempt.mjs")
 
 def source(*names):
     """Legacy in-page script bundler. Modules used here have one-line imports."""

@@ -107,7 +107,7 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         const loadedProfile=health.profile||"t1-no-s";
         const runtimeId=health.runtime_id||"legacy-runtime-v1";
         const modelVersion=health.version??1,observationSchemaVersion=health.observationSchemaVersion??3;
-        if(![3,4].includes(observationSchemaVersion))throw Error("Unsupported neural observation schema");
+        if(![3,4,5].includes(observationSchemaVersion))throw Error("Unsupported neural observation schema");
         if(![1,2,3].includes(modelVersion))throw Error("Phiên bản neural chưa được hỗ trợ");
         const thinking=thinkingSelector.value==="auto"?(modelVersion===3?"double":"single"):thinkingSelector.value;
         const supported=health.supported_thinking??["single"];

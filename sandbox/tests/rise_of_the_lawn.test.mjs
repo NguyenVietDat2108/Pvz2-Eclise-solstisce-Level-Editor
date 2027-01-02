@@ -9,10 +9,9 @@ import { Board, stepBoard, element } from "./_live_boot.mjs";
 
 window.SolsticeSchemaInspector ??= { getSchema: () => ({ classes: {} }) };   // none here: do not look for it again each frame
 const SANDBOX = fileURLToPath(new URL("..", import.meta.url));
-const { tapOffLawnObjective } = await import("../static/engine/board/OffLawnObjective.mjs");
+const { drawBackgroundShadows, tapOffLawnObjective } = await import("../static/engine/board/OffLawnObjective.mjs");
 const { stepBoardBeforeStart } = await import("../static/engine/board/BoardStep.mjs");
 const { syncSharedViewport } = await import("../static/engine/core/ViewportState.mjs");
-const { drawGroundImages } = await import("../static/engine/projectiles/GroundImageRender.mjs");
 
 const python = (code, input) => execFileSync(process.env.PYTHON || "python3", ["-c", code],
   { cwd: SANDBOX, input, encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONDONTWRITEBYTECODE: "1" } });
@@ -136,7 +135,7 @@ const closed = p => CARD_TABLE.map(c => c[0]).filter(id => !DECKS[p].includes(id
 /** The seed packets whose plant the lawn takes now. */
 const cards = (b, col = 4, row = 1) => b.seedPackets.map(p => p.id).filter(id => b.canPlacePlant(id, col, row));
 const types = objs => objs.flatMap(o => o.objdata.Zombies || []).map(z => z.Type.slice(5, z.Type.indexOf("@")));
-const lawn = b => { const seen = []; b._getImg = url => ({ width: 100, height: 100, url }); drawGroundImages(b, { drawImage: i => seen.push(i.url.match(/BACKGROUNDS_(\w+)\.png/)[1]) }); return seen.sort(); };
+const lawn = b => { const seen = []; b._getImg = url => ({ width: 100, height: 100, url }); drawBackgroundShadows(b, { drawImage: i => seen.push(i.url.match(/BACKGROUNDS_(\w+)\.png/)[1]) }); return seen.sort(); };
 const world = name => ["", "_LEFT", "_RIGHT"].map(side => `${name}_TEXTURE${side}`);
 
 test("the level is built from classes and types of the game, by the generator beside it", () => {
@@ -385,7 +384,7 @@ test("every period opens its own deck, and its ice, graves, planks, carts and ra
       assert.ok(b.plants.some(q => q.id === "wallnut" && q.hp > 0 && q.col === 3 && q.row === 2), "but the plants are");
       assert.deepEqual([frozen(b), cards(b)], [[], CARD_TABLE.map(c => c[0])]);
       assert.deepEqual([bars(b).map(i => i.hp), mowers(b)], [[10000 * PERIOD_TAPS[10]], five(9)]);     // the game's RiftStage has the mower of Modern Day
-      assert.deepEqual(b.projectiles.filter(q => q.groundImg).map(q => q.groundImg).sort(), [...world("IMAGE_BACKGROUNDS_RIFT"), ...Array(15).fill("IMAGE_RAILCART_COWBOY_MID")].sort());
+      assert.deepEqual(b.projectiles.filter(q => q.shadowImage).map(q => q.shadowImage).sort(), [...world("IMAGE_BACKGROUNDS_RIFT"), ...Array(15).fill("IMAGE_RAILCART_COWBOY_MID")].sort());
       continue;
     }
     assert.deepEqual(cards(b), DECKS[p], `period ${p + 1}`);
@@ -399,7 +398,7 @@ test("every period opens its own deck, and its ice, graves, planks, carts and ra
     assert.equal(b.gridItems.filter(g => g.id === "nae13_destroyable_1" && b.gridItems.some(s => /slider/.test(s.id) && s.col === g.col && s.row === g.row)).length, p === 1 ? 4 : 0, `pictures of the ice in period ${p + 1}`);
     assert.equal(b.gridItems.filter(g => g.id === "nae13_destroyable_1" && g.col < 9 && g.row < 5).length, p === 1 ? 4 : 0, `nothing but them in period ${p + 1}`);
     // the planks are drawn on top of the Pirate Seas lawn, three times in each of their three rows, and go with it
-    const all = b.projectiles.filter(q => q.groundImg).map(q => q.groundImg), rails = all.filter(i => /RAILCART/.test(i));
+    const all = b.projectiles.filter(q => q.shadowImage).map(q => q.shadowImage), rails = all.filter(i => /RAILCART/.test(i));
     const ground = all.filter(i => !/RAILCART/.test(i)), planks = ground.filter(i => /PIRATE_PLANK/.test(i));
     assert.equal(rails.length, p === 6 ? 15 : 0, `rails in period ${p + 1}`);      // five cells, three times each
     assert.equal(planks.length, p === 5 ? 9 : 0, `planks in period ${p + 1}`);
@@ -574,7 +573,7 @@ test("a straight shot flies over the ice floes of Frostbite Caves", () => {
   assert.equal(ice.length, 4, "every floe has its picture");
   for (const g of ice) assert.ok(g.getCollisionRect(b).mX > 9000, "its hit box stands off the lawn, as its own sheet says");
   const shot = ice[0]; b.gridItems = b.gridItems.filter(g => g.id !== "egg");
-  b.zombies = []; b.plants = []; b.pendingWaveSpawns = []; b.projectiles = b.projectiles.filter(q => q.groundImg);
+  b.zombies = []; b.plants = []; b.pendingWaveSpawns = []; b.projectiles = b.projectiles.filter(q => q.shadowImage);
   put(b, "peashooter", 1, shot.row);
   const z = b.spawnZombie("iceage", shot.row) || b.zombies.at(-1), V = syncSharedViewport(), hp = z.hp;
   z.x = V.LAWN_X + 8 * V.CELL_W; z.speed = 0;

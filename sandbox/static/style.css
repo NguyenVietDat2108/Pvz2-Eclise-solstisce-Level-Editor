@@ -2744,3 +2744,8 @@ html[lang="en"] .km-panel { font-family: "PvZCafeteria", Bahnschrift, sans-serif
 .btn-rec .rec-time { font-variant-numeric: tabular-nums; margin-left: 3px; }
 .btn-rec .rec-time:empty { display: none; }
 @keyframes rec-blink { to { visibility: hidden; } }
+
+/* ================= DANGER ROOM RUN SCREEN (danger_room.js) ================= */
+/* one canvas over the stage, drawn like the game's DangerRoomStatScreen */
+.drr { position: absolute; inset: 0; z-index: 30; overflow: hidden; }
+.drr canvas { display: block; width: 100%; height: 100%; touch-action: none; }

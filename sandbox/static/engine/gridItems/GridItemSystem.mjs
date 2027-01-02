@@ -82,18 +82,33 @@ export function gridItemBlocksPlacement(item) {
 // MoldColonyChallenge 0x131e95c checks the caller's fourth boolean.
 // Native event 0x25121b0: Fisherman/DarkKing current cells (0xac7ba4/
 // 0xaf9e28) and the PF Squash home cell (0xece008) reserve placement.
-function gridItemCellReserved(sim,col,row) {
-  if (sim._squashReservedCells?.has(col+","+row)) return true;
-  for (const z of sim.zombies || []) {
+//
+// A Fisherman or Dark King holds the cell it stands on: ZombieBeachFisherman::vfunc_7 (0xac793c) and
+// ZombieDarkKing::vfunc_7 (0xaf9bc0) register two board delegates, one against planting and one against grid items.
+// Neither death path (vfunc_74, 0xacb020) removes them, so the cell stays held until the body is gone.
+function cellHolderAt(sim,col,row) {
+  for (const list of [sim.zombies, sim.dyingZombies]) for (const z of list || []) {
     if (!z) continue;
     const cls=z.zombieClass;
     if (!(cls==="ZombieBeachFisherman" || cls==="ZombieDarkKing"
       || z.classChain?.includes("ZombieBeachFisherman") || z.classChain?.includes("ZombieDarkKing"))) continue;
     const x=Number(z.posX ?? (Number.isFinite(z.x) ? sim._screenToBoardX?.(z.x) : NaN));
     const y=Number(z.posY ?? (222+Number(z.visualRow ?? z.row)*76));
-    if (Math.floor((x-200)/64)===col && Math.floor((y-160)/76)===row) return true;
+    if (Math.floor((x-200)/64)===col && Math.floor((y-160)/76)===row) return z;
   }
-  return false;
+  return null;
+}
+// sub_ac7a34 (0xac7a34) / sub_af9cb8 (0xaf9cb8): on the holder's own cell only the plant types in its props'
+// PlantablePlants may be planted; every other type gets a refusal reason.
+export function cellHolderRefusesPlant(sim,col,row,plantId) {
+  const z=cellHolderAt(sim,col,row);
+  if (!z) return false;
+  const od=z.obb?.props?.objdata || sim.zombieMap?.get(String(z.recordKey || z.id || "").toLowerCase())?.obb?.props?.objdata;
+  const id=String(plantId || "").toLowerCase();
+  return !(od?.PlantablePlants || []).some((n) => String(n).toLowerCase()===id);
+}
+function gridItemCellReserved(sim,col,row) {
+  return Boolean(sim._squashReservedCells?.has(col+","+row)) || Boolean(cellHolderAt(sim,col,row));
 }
 export function gridItemCellOk(sim, col, row, allowPlants = false, checkMold = true) {
   if (boardGroundType(sim,col,row)!==BoardGroundType.LAWN
@@ -204,9 +219,12 @@ export function dropRomanHealerStaffAt(sim, z, dropGid, col, row) {
 
 export function stepMinecartsAndGridItems(sim, dt, caches) {
   const { BOARD_TO_PX, CELL_W, LAWN_X } = syncSharedViewport();
-  if (sim.carts && sim.carts.length) {
+  const carts = sim._cartList();
+  // a plant whose cart a wave took off the board stands on the ground again
+  for (const p of sim.plants || []) if (p.cartRef && !carts.includes(p.cartRef)) p.cartRef = null;
+  if (carts.length) {
     const draggingCart = sim.dragInteraction && sim.dragInteraction.kind === "cart_slide" ? sim.dragInteraction.cart : null;
-    for (const ct of sim.carts) {
+    for (const ct of carts) {
       if (ct !== draggingCart && typeof ct.targetRow === "number") {
         const cur = ct.rowPos ?? ct.row;
         const diff = ct.targetRow - cur;

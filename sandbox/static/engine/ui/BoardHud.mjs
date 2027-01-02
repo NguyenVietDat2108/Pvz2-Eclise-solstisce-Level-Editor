@@ -1504,15 +1504,16 @@ export function installBoardHud() {
       const oy = Math.floor(8 * S);
       const oh = 42;
 
-      // ChallengeUI::vfunc_13 (0x810efc): once the challenge succeeds or fails (0x81155c) or the level ends (0x811750),
-      // the widget fades out over 5 s
+      // ChallengeUI::vfunc_13 (0x810efc) fades a widget over 5 s from the time in +0x1d8. The state setter (0x81155c)
+      // writes that time only for state 1, failed; state 2, succeeded, keeps the widget up with its tick (the zombie
+      // combo calls it with 2 at 0x114c408). The level's end writes it too (Challenge::v28 0x789350 -> 0x811750)
       const fades = this._objFade || (this._objFade = new Map());
       const over = Boolean(this.outcome || this.endLevelBag);
       const now = Number(this.animTime || 0);
       for (const { item: it, x: ox, w: pillW } of pills) {
         const key = it.sheet || it.iconUrl;
         if (this.mode === "setup") fades.delete(key);
-        else if (!fades.has(key) && (it.ok || it.fail || over)) fades.set(key, now);
+        else if (!fades.has(key) && (it.fail || over)) fades.set(key, now);
         const alpha = fades.has(key) ? clamp(1 - (now - fades.get(key)) / 5, 0, 1) : 1;
         if (alpha <= 0) continue;
         ctx.save();
@@ -1529,8 +1530,9 @@ export function installBoardHud() {
         const mark = it.fail ? failImg : it.ok ? okImg : null;
         if (mark && mark.width > 1) ctx.drawImage(mark, ox + Math.floor(-5 * S), oy + Math.floor(15 * S));
 
-        // ChallengeZombieComboUI::vfunc_47 (0x6386cc): no number. The ZOMBIE_TICK strip is drawn black after the head,
-        // then again as wide as the kills still counted are of the goal (StarChallengeKillZombiesInTime 0x114c060)
+        // ChallengeZombieComboUI::vfunc_47 (0x6386cc): no number. The 4x21 ZOMBIE_TICK is drawn as a box (0x1551d3c:
+        // corners a third of the image, so 1 px outlines), black after the head, then again as wide as the kills still
+        // counted are of the goal (StarChallengeKillZombiesInTime 0x114c060)
         if (it.meter !== undefined) {
           const tick = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_TICK.png");
           if (tick && tick.width > 1) {
@@ -1538,10 +1540,10 @@ export function installBoardHud() {
             const bw = pillW - Math.trunc(4 * S) - iw - Math.trunc(8 * S);
             ctx.save();
             ctx.filter = "brightness(0)";
-            ctx.drawImage(tick, bx, oy + Math.trunc((oh - Math.trunc(S) - tick.height) / 2), bw, Math.trunc(S) + tick.height);
+            this._draw3SliceHorizontal(ctx, tick, bx, oy + Math.trunc((oh - Math.trunc(S) - tick.height) / 2), bw, Math.trunc(S) + tick.height);
             ctx.restore();
             const fill = Math.trunc(it.meter * bw);
-            if (fill > 0) ctx.drawImage(tick, bx, oy + Math.trunc((oh - tick.height) / 2), fill, tick.height);
+            if (fill > 0) this._draw3SliceHorizontal(ctx, tick, bx, oy + Math.trunc((oh - tick.height) / 2), fill, tick.height);
           }
           ctx.restore();
           continue;
@@ -1982,6 +1984,7 @@ export function installBoardHud() {
     },
 
     _isDangerRoomEndlessLevel() {
+      if (this.isDangerRoom) return true;
       const st = this.state || this.editorRef || {};
       const meta = st.meta || {};
       if (meta.isEndlessZone || st.isEndlessZone) return true;

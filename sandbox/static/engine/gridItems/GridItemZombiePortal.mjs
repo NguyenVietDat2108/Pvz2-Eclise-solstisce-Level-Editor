@@ -78,18 +78,30 @@ export class GridItemZombiePortal extends GridItemAnimation {
     if (this.m_portalState === PORTAL_STATE.ACTIVE && board.time >= this.m_nextSpawnTime) this.cppSpawnNextZombie(board);
   }
 
-  // sub_7e3ec8: built once; only the Random method (0) uses the weights and ZombiesToSpawn
+  // sub_7e3ec8: built once; only the Random method (0) uses the weights and ZombiesToSpawn. A Danger Room wave sets
+  // three overrides (-1 = none): the ordered methods take only the types [start, end] of the list (sub_7e438c, both
+  // clamped to it), and every method then cuts the list to the count override.
   cppBuildSpawnList(board = this.m_board) {
     const entries = (this.props.ZombieTypesToSpawn || []).filter((e) => e && e.ZombieTypeName);
     if (!entries.length) return [];
     const types = entries.map((e) => e.ZombieTypeName);
+    const last = types.length - 1;
+    const index = (value, dflt) => {
+      const v = value === undefined || value === -1 ? dflt : value;
+      return v > 0 ? Math.min(v, last) : 0;
+    };
+    const ranged = () => types.slice(index(this.m_listStartOverride, 0), index(this.m_listEndOverride, last) + 1);
+    let list;
     switch (this.props.ZombieSpawnMethod) {
       case 1:
-      case "NonRandomInOrder": return types;
+      case "NonRandomInOrder": list = ranged(); break;
       case 2:
-      case "NonRandomShuffled": return nativeShuffle(board, types);
-      default: return Array.from({ length: Number(this.props.ZombiesToSpawn) }, () => pickWeightedType(board, entries));
+      case "NonRandomShuffled": list = nativeShuffle(board, ranged()); break;
+      default: list = Array.from({ length: Number(this.props.ZombiesToSpawn) }, () => pickWeightedType(board, entries));
     }
+    const count = this.m_spawnCountOverride;
+    if (count !== undefined && count !== -1 && list.length > count) list.length = count;
+    return list;
   }
 
   // sub_7e31e8

@@ -263,3 +263,12 @@ export function makeTosserLaunchArc(startX, endX, startZBu, endZBu, apexBu, durS
   }
   return arc;
 }
+
+// A tossed zombie gets condition 11 (sub_69f8b4), and Zombie::vfunc_71 (0xb18758) does nothing with it: the zombie keeps the
+// clip it was playing. Only the ZombieImp classes start a flight clip. Without this the clip picker takes any "fly" / "drop"
+// clip of the PAM, such as the Pterodactyl "drop" of the dino zombies, which is drawn facing right.
+export function keepClipWhileTossed(z, arc, clip = "walk") {
+  const isImp = Array.isArray(z.classChain) && z.classChain.includes("ZombieImp");
+  if (arc && !isImp) arc.clip = clip;
+  return arc;
+}

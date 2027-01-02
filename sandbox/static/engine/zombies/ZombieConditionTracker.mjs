@@ -5,7 +5,7 @@ import { ZOMBIE_SLOT } from "../core/CppCores.mjs";
 // EntityCondition records. libSnowie (0x98608) extends the 70 base entries to 76.
 const CONDITION_COUNT = 76;
 const PERMANENT = 999999; // sentinel used by the sandbox in place of FLT_MAX
-const SUSPENDING = [1, 3, 2, 56, 13, 41, 31, 34, 60, 43, 57, 61, 68];
+export const SUSPENDING = [1, 3, 2, 56, 13, 41, 31, 34, 60, 43, 57, 61, 68];
 const ALIASES = new Map([
   ["chilled", 0], ["frozen", 1], ["stunned", 2], ["buttered", 3],
   ["empea", 29], ["empstun", 29], ["emp_stun", 29], ["stall", 35],

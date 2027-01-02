@@ -283,7 +283,7 @@ set L=/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels
   - Fume-shroom trừ 40 máu của Jester mỗi lần phun, không có gì bị hất lại. Ca này gọi thẳng hàm phun (`0xe11068`), vì cây không tự phun trên máy mô phỏng.
   - Cây nào cũng không làm hỏng khóa ẩn hay vật ẩn. Sandbox cũng vậy sau 40 giây.
 - Máy mô phỏng báo lỗi khi vẽ gói Snow Pea vì thiếu hình nền của gói. Lỗi này có với mọi cây. Chủ dự án đã chơi qua Ancient Egypt trên Nox ở bản trước mà không báo sập.
-- Sandbox, 01/01: xe ray do wave đặt (`WaveManagerModule.mjs`), dọn xe bằng `GridClassesToDestroy` (`NativeGridWaveEffect.mjs`), hình ray bắn bằng trap (`GroundImageRender.mjs`), thứ tự vẽ ray so với tấm nền (`BoardRender.mjs`).
+- Sandbox, 01/01: xe ray do wave đặt (`WaveManagerModule.mjs`), dọn xe bằng `GridClassesToDestroy` (`NativeGridWaveEffect.mjs`), hình ray bắn bằng trap và thứ tự vẽ ray so với tấm nền (nay dùng bản của master: `drawBackgroundShadows`, `BoardRender.mjs`).
 - Sandbox: `ProjectilePipeline.mjs` được sửa để đạn của trap trúng cây theo đúng `CollisionRect` của nó, như code gốc (`0xca2dc8`).
 - Chưa ai chơi bản này trên máy thật.
 

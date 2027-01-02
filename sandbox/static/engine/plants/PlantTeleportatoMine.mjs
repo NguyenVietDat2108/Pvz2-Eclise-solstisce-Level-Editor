@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { zombieOnLawnGrid } from "./PlantCombatQueries.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -104,7 +105,8 @@ function cppSyncTeleportatoTargetability(self, p) {
 }
 
 function cppSelectTeleportatoWarpZombies(_self, board, p, prof, props) {
-  // sub_10019e0 (0x10019e0): collects alive hostile board zombies excluded by CannotTeleport
+  // sub_10019e0 (0x10019e0): collects alive hostile board zombies excluded by CannotTeleport, from the lawn query
+  // sub_86ea20(out, 2)
   // (PLANTPROPERTIES.json TeleportatoMineDefault CannotTeleport & TeleportationUnitLimit = 3)
   // and sorts closest-to-house first (smallest x / column).
   if (!board || !Array.isArray(board.zombies)) {
@@ -118,6 +120,9 @@ function cppSelectTeleportatoWarpZombies(_self, board, p, prof, props) {
   const cannotTp = props.CannotTeleport || null;
   const cands = board.zombies.filter((z) => {
     if (!z || Number(z.hp || 0) <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) {
+      return false;
+    }
+    if (!zombieOnLawnGrid(board, z)) {
       return false;
     }
     if (z.isZombossMech || z.isGeneralActor || z.isPetActor) {

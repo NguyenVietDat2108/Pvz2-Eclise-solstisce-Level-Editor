@@ -1,7 +1,7 @@
 /** CloudBase a479ac/a48308/a488c4, BlueberryZapCloud f0c488..f0d974.
  * Keep physical XYZ in native board units, not drawn cloud height. */
 import {gridToBoardX,gridToBoardY} from "../core/BoardCoordinates.mjs";
-import {plantTargetingXThreshold} from "../plants/PlantCombatQueries.mjs";
+import {plantTargetingXThreshold,zombieOnLawnGrid} from "../plants/PlantCombatQueries.mjs";
 import {nativeIntRange} from "../core/NativeRandom.mjs";
 import {nativeRigStopSeconds} from "../anim/NativeRigVariants.mjs";
 
@@ -48,7 +48,7 @@ export function selectNativeBlueberryTarget(board,cloud,exclude=null){
   // GridItemZombieConditionTarget+160 weak zombie (no deduplication).
   const cands=[];
   for(const z of board.zombies||[]){
-    if(!z||baseReject(z)||!opposing(cloud.teamFlags,cloudTeam(z))||byteFlag(z,0x173,1)||byteFlag(z,0x171,4)||byteFlag(z,0x172,2)||encased(z))continue;
+    if(!z||!zombieOnLawnGrid(board,z)||baseReject(z)||!opposing(cloud.teamFlags,cloudTeam(z))||byteFlag(z,0x173,1)||byteFlag(z,0x171,4)||byteFlag(z,0x172,2)||encased(z))continue;
     if(nativeCloudActorPoint(board,z).x>plantTargetingXThreshold(board)||exclude?.has(z))continue;
     cands.push(z);
   }

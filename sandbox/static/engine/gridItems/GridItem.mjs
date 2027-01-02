@@ -25,6 +25,11 @@ function resolveGridBoard(self, boardArg) {
   return null;
 }
 
+function hasOwnKeys(o) {
+  for (const k in o) if (Object.hasOwn(o, k)) return true;
+  return false;
+}
+
 // sub_8065b4 @ 0x8065b4 / sub_13f6218 @ 0x13f6218: resolve GridItemPropertySheet (+296 / 0x128)
 function resolveGridPropertySheet(self, board) {
   if (self && self.m_props && typeof self.m_props === "object") return self.m_props;
@@ -32,7 +37,7 @@ function resolveGridPropertySheet(self, board) {
     const gm = board._h4_getGridMeta(self);
     // A type whose sheet lives in the level (DARK2.json custom_spend_2 -> CustomSpend_2@CurrentLevel) has no fields in the stock table:
     // the actor carries the level's own sheet, so an empty stock sheet must not hide it.
-    if (gm && gm.props && Object.keys(gm.props).length > 0) return gm.props;
+    if (gm && gm.props && hasOwnKeys(gm.props)) return gm.props;
   }
   if (self && self.props && typeof self.props === "object") return self.props;
   if (self && self.rawProps && typeof self.rawProps === "object") return self.rawProps;
@@ -343,7 +348,8 @@ export class GridItem extends BoardEntity {
     const initProps = resolveGridPropertySheet(this, null);
     const initHitRectW = 64 + Math.trunc(Number((initProps && initProps.HitRectOffsetWidth) || 0));
     const initHitRectOffX = Math.trunc(Number((initProps && initProps.HitRectOffsetX) || 0));
-    this.hasDirectHitRect = initHitRectW > 0 && initHitRectOffX > -1000 && idLow !== "gravestone_tutorial";
+    // the hit rect of vfunc_20 (0x806550) moved 1000 board units or more lies off the lawn (576 wide): nothing hits it
+    this.hasDirectHitRect = initHitRectW > 0 && Math.abs(initHitRectOffX) < 1000 && idLow !== "gravestone_tutorial";
     this.blocksStraightProjectiles =
       this.hasDirectHitRect && (
         this.isGravestone ||

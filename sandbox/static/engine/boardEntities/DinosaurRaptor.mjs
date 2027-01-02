@@ -7,7 +7,7 @@
  * end of a walk cycle, or at once when a zombie stands right behind it. After MaxKicks kicks, Timeout or its leave wave it
  * runs off to the right. A charmed one stands still, faces right and kicks zombies off the lawn.
  */
-import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
+import { keepClipWhileTossed, makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
 import { CREATURE_STATE, Dinosaur, ZCOND } from "./Dinosaur.mjs";
 
@@ -164,8 +164,8 @@ export class DinosaurRaptor extends Dinosaur {
     const dist = this.charmed ? -toss : Math.max(toss, Math.trunc(Number(props.LeftMostKickGridX ?? 3)) * 64 + 232 - x);
     z._gsActive = false;
     z.eating = false;
-    z.launchArc = makeTosserLaunchArc(z.x, board._boardToScreenX(x + dist), 0, 0, Number(props.TossHeight ?? 70),
-      Number(props.TossTime ?? 0.35), z.row, z.row);
+    z.launchArc = keepClipWhileTossed(z, makeTosserLaunchArc(z.x, board._boardToScreenX(x + dist), 0, 0,
+      Number(props.TossHeight ?? 70), Number(props.TossTime ?? 0.35), z.row, z.row));
   }
 
   // sub_1220b8c "onDoneKick"

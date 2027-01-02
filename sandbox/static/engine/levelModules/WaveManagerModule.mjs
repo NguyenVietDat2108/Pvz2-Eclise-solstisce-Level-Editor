@@ -1227,6 +1227,10 @@ export function installWaveManagerModule() {
           shakeScreen:Boolean(getField("ShakeScreen")),
           randomPlacement: getField("RandomPlacement") !== false,
           displacePlants: getField("DisplacePlants") !== false,
+          // the Danger Room designer writes these three (danger_room.py)
+          spawnCount:getField("ZombiesToSpawnOverride"),
+          listStart:getField("ZombieRandomListStartOverride"),
+          listEnd:getField("ZombieRandomListEndOverride"),
         });
         return;
       }

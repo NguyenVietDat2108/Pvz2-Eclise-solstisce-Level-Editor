@@ -19,13 +19,14 @@ import { nativePlantDamageMultiplier, nativePlantActionDamage, nativePlantShadow
 import { nativeFloatRange,nativeIntRange } from "../core/NativeRandom.mjs";
 import { applyNativePlantTemperature,setNativeFrostStage } from "./PlantFrostNative.mjs";
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
+import { cellHolderRefusesPlant } from "../gridItems/GridItemSystem.mjs";
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 import { planPlantDuplicates } from "./PlantDuplication.mjs";
 import { plantRestOfColumn } from "../levelModules/LawnSetupModules.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
 import { PlantAkee } from "./PlantAkee.mjs";
-import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown, selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
+import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown, selectPlantCooldownAction, zombieOnLawnGrid } from "./PlantCombatQueries.mjs";
 
 let _installPlantFrameworkRuntime_done = false;
 export function installPlantFrameworkRuntime() {
@@ -1897,8 +1898,8 @@ export function installPlantFrameworkRuntime() {
     //   without a cart."). The plant is not even looked at; StationaryPlants only says who stays behind when the cart moves.
     // - PirateStage 0x11dd768: column 5 and up in a row without a plank, reason 17, again for every plant.
     // - BoardRegionTideWater::vfunc_15 0x80ce68: water without a lily pad, unless the sheet has CanLiveOnWaves (+0x193), reason 32.
-    // GridItemRailcart::vfunc_55 0xd3e238: five plants never stand on a cart either (reasons 43, 40, 41, 42, 44; the carts are kept in
-    // this.carts, not among the grid items).
+    // GridItemRailcart::vfunc_55 0xd3e238: five plants never stand on a cart either (reasons 43, 40, 41, 42, 44; _getCartAt sees
+    // both the module's carts and the ones a wave placed).
     _groundRefusesPlant(col, row, tierProps, lowPid = "") {
       if (this.railMask && this.railMask[col] && this.railMask[col][row]) {
         if (!this._getCartAt(col, row)) return true;
@@ -1919,6 +1920,7 @@ export function installPlantFrameworkRuntime() {
       const lowPid = String(pid || "").toLowerCase();
       const pcat = this.plantMap ? this.plantMap.get(lowPid) : null;
       if (!pcat) return false;
+      if (cellHolderRefusesPlant(this, col, row, lowPid)) return false;
       const idx = this._h2_ensurePlantEngineIndex();
       const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
       const prof = this._h2_resolvePlantTierProfile(pcat, tier);
@@ -14091,6 +14093,8 @@ export function installPlantFrameworkRuntime() {
       for (const z of this.zombies) {
         if (!z || z.hypnotized || z.isUnderDancerPiano || z.hp <= 0) continue;
         if (!isPf && z.row !== p.row) continue;
+        // the whole-lawn slam asks sub_fc8f84 with mask 6, i.e. the lawn query sub_86ea20
+        if (isPf && !zombieOnLawnGrid(this, z)) continue;
         if (!(z.isStiltwalker && !z.stiltsLost)) {
           z.x = Math.min(LAWN_X + COLS * CELL_W + 24, z.x + kbBoard * BOARD_TO_PX);
         }
@@ -15795,6 +15799,8 @@ export function installPlantFrameworkRuntime() {
       const cannotTp = tierProps.CannotTeleport || null;
       const cands = this.zombies.filter((z) => {
         if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) return false;
+        // sub_10019e0 takes the zombies from the lawn query sub_86ea20(out, 2)
+        if (!zombieOnLawnGrid(this, z)) return false;
         if (z.isZombossMech || z.isGeneralActor) return false;
         const zChain = z.classChain || [];
         if (this._h2_hasItem(zChain, "ZombieZombossMech") || this._h2_hasItem(zChain, "ZombieGeneralBase")) return false;

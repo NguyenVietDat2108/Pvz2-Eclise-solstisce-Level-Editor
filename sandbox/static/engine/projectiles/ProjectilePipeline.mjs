@@ -2242,17 +2242,29 @@ export function stepProjectiles(sim, boardDt, caches) {
     const maxZombieRightX = cMask.allowOffscreenZ ? (LAWN_X + (COLS + 4) * CELL_W) : (LAWN_X + COLS * CELL_W + 64);
     const movingLeft = (pr.vx || 0) < 0;
     const lockedLobZ = (!allowNativeSweep && pr.lob && pr.lobTargetZ && !pr.lobTargetZ.isGridTarget) ? pr.lobTargetZ : null;
-    const gridCandidates = cMask.allowGrid ? sim.gridItems.filter(Boolean).map(entity => ({
-      entity, grid: true, left: entity.getCollisionRect?.(sim)?.mX ?? (200 + Number(entity.col || 0) * 64),
-    })) : [];
-    if (allowNativeSweep && cMask.allowGrid) {
-      for (const entry of sim.offLawnItems || []) gridCandidates.push({
-        entity:entry.item, grid:true, hidden:entry, left:offLawnGridRect(sim,entry.item).mX,
-      });
+    // The sweep test (nativeSweptRectMatches: sub_86f5e0 lanes, sub_86f68c boxes) only passes a target whose lanes meet
+    // the shot's, so targets of other lanes are left out before the list is built and sorted: same hits, much less work
+    // when a late wave crowds the lawn. A grid item without its own rect is tested the other way below and stays in.
+    const wantsTargets = canCollideNow || allowNativeSweep;
+    const meetsLanes = (row, height) => !allowNativeSweep || (row >= nativeFirstRow && row + 1 - Math.max(1, height) <= nativeLastRow);
+    const gridCandidates = [];
+    if (wantsTargets && cMask.allowGrid) for (const entity of sim.gridItems) {
+      if (!entity) continue;
+      const rect = entity.getCollisionRect?.(sim);
+      if (rect && !meetsLanes(entity.row, gridHeight(entity))) continue;
+      gridCandidates.push({ entity, grid: true, left: rect?.mX ?? (200 + Number(entity.col || 0) * 64) });
     }
-    const zombieCandidates = (cMask.allowGroundZ || cMask.allowFlyingZ) && !pr._isBoulder ? sim.zombies.filter(Boolean).map(entity => ({
-      entity, grid: false, left: sim._getZombieCollisionRectBoard(entity).mX,
-    })) : [];
+    if (allowNativeSweep && cMask.allowGrid) {
+      for (const entry of sim.offLawnItems || []) {
+        if (!meetsLanes(entry.item.row, gridHeight(entry.item))) continue;
+        gridCandidates.push({ entity:entry.item, grid:true, hidden:entry, left:offLawnGridRect(sim,entry.item).mX });
+      }
+    }
+    const zombieCandidates = [];
+    if (wantsTargets && (cMask.allowGroundZ || cMask.allowFlyingZ) && !pr._isBoulder) for (const entity of sim.zombies) {
+      if (!entity || !meetsLanes(entity.row, Number(entity.getGridExtents?.()?.mY ?? entity.zombossRowSpan ?? 1))) continue;
+      zombieCandidates.push({ entity, grid: false, left: sim._getZombieCollisionRectBoard(entity).mX });
+    }
     // Projectile::v51 @ ca2dc8 performs ONE BoardEntity mask query (zombies
     // 2 | grids 4 | optional 32), then sorts the combined vector using
     // m_collideLeftToRight and signed v20 left coordinate (628874/628948).

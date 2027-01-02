@@ -1,5 +1,5 @@
 import {nativeClipName,nativeRigSlots,nativeRigSlotVa,nativePamWorkArea} from "./NativeRigVariants.mjs";
-import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlayback,advanceOwnedNativeRigFrame} from "./NativeRigSamples.mjs";
+import {advanceNativeRigSamples,clearNativeRigSamples,nativeRigPlayback,nativeRigHeldByOther,advanceOwnedNativeRigFrame} from "./NativeRigSamples.mjs";
 
 const f=Math.fround;
 const velocityCache=new WeakMap();
@@ -36,14 +36,16 @@ function playOffset(state,frame=state.frame){
 // before/after the entire update, retaining reach if the frame went
 // backward. c3da54..a90 applies that actual reach and translation
 // multiplier to position -- not a continuously interpolated speed.
-export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
+// rateClipName: the clip whose ground speed set the rig's rate, when clipName was started by a plain rig play that
+// keeps the rate (ZombieDarkJuggler's "spin_walk" keeps the walk's).
+export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt,rateClipName=clipName){
   const slots=nativeRigSlots(z,pam);
   if(nativeRigSlotVa(slots,33)!=="0x8dc460"||!pam?.nativeNamedPose?.origins)return false;
   const actual=nativeClipName(pam,clipName),c=actual&&pam.clips[actual];
   const rawTrack=z.groundTrackName??z.cppProps?.()?.GroundTrackName??"ground_swatch";
   const track=typeof rawTrack==="string"?rawTrack:rawTrack?.value??"ground_swatch";
   const rows=pam.nativeNamedPose.origins[track];
-  const velocity=nativeGroundTrackVelocity(pam,c,rows);
+  const velocity=nativeGroundTrackVelocity(pam,rateClipName===clipName?c:pam.clips[nativeClipName(pam,rateClipName)],rows);
   const wa=nativePamWorkArea(pam);
   const {ws,wd,end,n}=wa||{},fps=f(Number(c?.fps??pam.fps));
   if(!(velocity>0)||!wa||!Array.isArray(pam.stopFrames)||!c||c.start>end||!(fps>0))return false;
@@ -66,7 +68,9 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
     if(z.soundOnWalk&&!z.m_animRig?.m_authoritative)
       sim._playSfx?.(z.soundOnWalk,(z.x-Number(sim.LAWN_X??457))/cellW);
   }
-  const before=st.frame,clockBefore=nativeRigPlayback(z,pam,actual);
+  // A class script can play this clip itself (the jester's spin_walk): leave its sprite alone and use the track
+  const shared=rateClipName!==clipName&&nativeRigHeldByOther(z,pam,actual,st.token);
+  const before=st.frame,clockBefore=shared?null:nativeRigPlayback(z,pam,actual);
   const old=clockBefore?clockBefore.namedOrigin(track)?.x??null:origin(rows,before);
   const rate=f(f(Number(targetPxPerSec)/buToPx)/f(velocity));
   const df=f(f(f(dt)*rate)*fps);
@@ -98,12 +102,12 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
       if(stopSet.has(n-1)&&Math.trunc(next)>=end){next=f(end);done=true;}
       else if(!stopSet.has(n-1)&&Math.trunc(next)>end){next=f(next-(wd+1));st.wrapCount++;}
       done ||= stopSet.has(Math.trunc(next));
-      advanceNativeRigSamples(sim,z,pam,actual,playOffset(st,next)/fps,st.token,step);
+      if(!shared)advanceNativeRigSamples(sim,z,pam,actual,playOffset(st,next)/fps,st.token,step);
     }
     if(done){
       next=f(c.start);
       st.wrapCount=0;st.token={};
-      advanceNativeRigSamples(sim,z,pam,actual,0,st.token);
+      if(!shared)advanceNativeRigSamples(sim,z,pam,actual,0,st.token);
       if(z.soundOnWalk&&!z.m_animRig?.m_authoritative)
         sim._playSfx?.(z.soundOnWalk,(z.x-Number(sim.LAWN_X??457))/cellW);
     }
@@ -116,7 +120,7 @@ export function stepNativeGroundMotion(sim,z,pam,clipName,targetPxPerSec,dt){
   const after=st.frame;
   if(old===null)z._cppReach268=0;
   else if(after>=before){
-    const clockAfter=nativeRigPlayback(z,pam,actual);
+    const clockAfter=shared?null:nativeRigPlayback(z,pam,actual);
     const next=clockAfter?clockAfter.namedOrigin(track)?.x??null:origin(rows,after);
     z._cppReach268=next===null?0:f(next-old);
   }

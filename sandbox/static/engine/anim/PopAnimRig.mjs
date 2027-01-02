@@ -846,31 +846,14 @@ export function installPopAnimRig() {
       const ebHit = firstExistingClip(pam, ["idle3_2", "idle3_3", "idle4_1", "idle1_1"]);
       if (ebHit) return ebHit;
     }
-    const isRedStingerRig = Boolean(
-      rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_RedStinger")
-    );
-    let previewColZone = 0;
-    if (isRedStingerRig && plantMeta && typeof plantMeta === "object") {
-      const rawActs = Array.isArray(plantMeta.actions)
-        ? plantMeta.actions
-        : (plantMeta.obb && plantMeta.obb.props && plantMeta.obb.props.objdata && Array.isArray(plantMeta.obb.props.objdata.Actions)
-          ? plantMeta.obb.props.objdata.Actions
-          : []);
-      for (let z = 0; z < 2 && z < rawActs.length; z++) {
-        const cdMin = Number(rawActs[z] && rawActs[z].CooldownTimeMin);
-        if (Number.isFinite(cdMin) && cdMin > 0 && cdMin < 90000) {
-          previewColZone = z;
-          break;
-        }
-      }
-    }
     const ovrPreviewStage = (plantMeta && typeof plantMeta === "object" && Number(plantMeta._overridePreviewStage) >= 1)
       ? Math.round(Number(plantMeta._overridePreviewStage))
       : 0;
     const previewStage = ovrPreviewStage > 0 ? ovrPreviewStage : (isPreviewStage3Rig ? 3 : 1);
-    const previewCtx = { damageIndex: 0, rigState: previewStage, stageOne: previewStage, colZone: previewColZone };
+    const previewCtx = { damageIndex: 0, rigState: previewStage, stageOne: previewStage, colZone: 0 };
+    // the seed chooser, the cursor and the Danger Room cards all start the rig with vfunc_46, which names its own clip:
+    // PlantAnimRig_RedStinger::vfunc_46 (0xe7f02c) plays "idle1_1" wherever the plant could stand
     const slotClips = rigInfo ? _collectSlotClips(rigInfo, [46, 55, 33, 32], pam, previewCtx) : [];
-    const zonePreviewCands = isRedStingerRig ? [`idle${previewColZone + 1}_1`, `idle${previewColZone + 1}`] : [];
     const cands = isPreviewStage3Rig
       ? [
         `idle_stage${previewStage}`,
@@ -884,7 +867,6 @@ export function installPopAnimRig() {
         "idle1",
       ]
       : [
-        ...zonePreviewCands,
         ...slotClips,
         "idle",
         "idle1",
@@ -6497,7 +6479,10 @@ export function installPopAnimRig() {
     }
     const rigInfo = getRigClassInfo(z, zpam, "ZombieAnimRig_Basic");
     const picked = pickZombieLocomotionClip(z, zpam, rigInfo);
-    if(stepNativeGroundMotion(sim,z,zpam,picked.clip,targetPxPerSec,dt))return;
+    // ZombieDarkJuggler::vfunc_207 (0xaf6874) starts "spin_walk" with a plain rig play (sub_9dbedc), so the rate the walk
+    // set (ZombieAnimRig::vfunc_33 0x8dc460: speed * 64 / the walk's ground speed) stays and the jester goes faster
+    const rateClip = z._jesterSpinState && picked.clip === "spin_walk" ? "walk" : picked.clip;
+    if(stepNativeGroundMotion(sim,z,zpam,picked.clip,targetPxPerSec,dt,rateClip))return;
     clearNativeGroundMotion(z);
     const clipObj = resolveClip(zpam, picked.clip);
     const gx = _extractClipGroundTrackX(zpam, picked.clip, clipObj, z.groundTrackName);
@@ -6982,7 +6967,9 @@ export function installPopAnimRig() {
       const js = z._jesterSpinState;
       const wantJClip = js.phase === "spinup" ? "spinup" : (js.phase === "spindown" ? "spindown" : (js.moving ? "spin_walk" : "spin"));
       const hitJClip = firstExistingClip(zpam, [wantJClip, "spin", "spin_walk"]);
-      const isJLoop = js.phase === "spin";
+      // spin_walk is driven by the walk's ground motion (ZombieDarkJuggler::vfunc_207): the same frame for the feet
+      if (wantJClip === "spin_walk" && z._gsActive && z._nativeGroundCursor && z.walkClipName === hitJClip) return { clip: hitJClip, t: z.walkAnimTime, forceOneShot: true, nativeWorkArea: true };
+      const isJLoop = js.phase === "spin" || wantJClip === "spin_walk";
       if (hitJClip) return { clip: hitJClip, t: js.phaseElapsed || 0, forceLoop: isJLoop, forceOneShot: !isJLoop };
     }
     // ZombiePirateBarrel::vfunc_204 (0xbc2c1c) & vfunc_206 (0xbc2cb0): standalone barrel advances "roll" only while pushed and not grinding (mPaused = 0), holding its angle when idle (mPaused = 1)

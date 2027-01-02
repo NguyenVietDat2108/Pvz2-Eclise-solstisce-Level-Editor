@@ -14,6 +14,11 @@ export function nativeRigSamplesOwned(entity,pam,clip){
   const old=entity&&managed.get(entity);
   return !!old&&old.pam===pam&&old.clip===nativeClipName(pam,clip);
 }
+// another player (a class's script animation) holds this entity's sprite for the clip
+export function nativeRigHeldByOther(entity,pam,clip,token){
+  const st=entity&&managed.get(entity);
+  return !!st&&st.pam===pam&&st.clip===nativeClipName(pam,clip)&&st.token!==token;
+}
 export function nativeRigPlayback(entity,pam,clip,elapsed){
   const st=entity&&managed.get(entity);
   if(!st?.clock||st.pam!==pam||st.clip!==nativeClipName(pam,clip))return null;

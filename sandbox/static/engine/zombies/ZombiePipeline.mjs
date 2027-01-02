@@ -327,6 +327,36 @@ function releaseGoneGargantuars(sim) {
   }
 }
 
+// A knockback throw (0x69f640 -> 0x69f8b4, at 0x69fc14) posts message 0x69e61c. ZombiePirateBarrelPusher::vfunc_7
+// (0xbc452c) listens and lets go of its barrel when the thrown zombie is itself or that barrel (0xbc45d0).
+function releaseThrownBarrels(sim, thrown) {
+  for (const p of sim.zombies) {
+    if (p._pushedBarrel && (p === thrown || p._pushedBarrel === thrown)) p.cppReleaseBarrel?.(sim);
+  }
+}
+
+// Zombie::vfunc_164 (0xc55680), out of the storm: sub_9c3098 (0x9c3098) ends the storm's sound and its outro plays
+function leaveStormEntrance(sim, z) {
+  z.targetX = null;
+  z.stormOutroTimer = z.stormKind === "snowstorm" ? (20.0 / 30.0) : (20.0 / 60.0);
+  sim._playSfx(z.stormKind === "snowstorm" ? "Play_Zomb_IceAge_IceStorm_End" : "Play_Zomb_Egypt_Sandstorm_End");
+}
+
+
+const GRID_KINDS = {
+  slider: (gm) => Boolean(gm?.isSlider),
+  sap: (gm) => Boolean(gm?.isSap),
+  holo: (gm, g) => Boolean(gm?.isInfinutShield) || String(g.id || "").toLowerCase() === "holoshield",
+};
+// The grid items of one kind in gridItems order, gathered once per step and again when an item comes or goes
+function gridItemsOfKind(sim, kind) {
+  const items = sim.gridItems, serial = sim._stepSerial | 0, count = items.length, last = items[count - 1];
+  let c = sim._gridKindCache;
+  if (!c || c.serial !== serial || c.items !== items || c.count !== count || c.last !== last)
+    c = sim._gridKindCache = { serial, items, count, last, lists: {} };
+  return c.lists[kind] || (c.lists[kind] = items.filter((g) => g && GRID_KINDS[kind](getGridMeta(sim, g), g)));
+}
+
 export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   stepGarlicZombies(sim, dt, cppCanZombieBeAffectedByGarlic); // GarlicSubsystem::vfunc_13 (0xe3ce18)
@@ -520,6 +550,10 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     if (z.launchArc) {
+      if (!z.launchArc.thrownPosted) {
+        z.launchArc.thrownPosted = true;
+        releaseThrownBarrels(sim, z);
+      }
       if (z.hitFlashTimer > 0) z.hitFlashTimer = Math.max(0, z.hitFlashTimer - dt);
       const prevArcX = z.x;
       z.launchArc.elapsed += dt;
@@ -1262,6 +1296,9 @@ export function stepZombies(sim, dt, ch, caches) {
         _bugOwner: (z.isBug && (!z._bugDie3 && typeof z.enterStateDie === "function" ? (z.enterStateDie(z.m_cppState || 1), true) : true)) ? z : null,
         _bugSpawnPending: Boolean(z._bugPendingRiderId && !z._suppressDeathSpawns && !z._sporeShrinkSpec),
         bugSpawnSec: 28.0 / 30.0,
+        // ZombieBeachFisherman::vfunc_170 (0xacac98): bubbles at the death clip's "use_action"; the land rig has none
+        fishBubbleSec: hasExact(zChain, "ZombieBeachFisherman") && !isAshDeath && !isZapDeath
+          ? (rigApi?.getClipEventTime?.(pam, dieKey, ["use_action"], null) ?? null) : null,
         bugRiderId: (!z._suppressDeathSpawns && !z._sporeShrinkSpec) ? (z._bugPendingRiderId || "") : "",
 
         _cannonBurstPending: Boolean(z._cannonFinalBurst && !z._suppressDeathSpawns),
@@ -1312,6 +1349,19 @@ export function stepZombies(sim, dt, ch, caches) {
       // @ 0xbf7e8c, look at the column only). The old runtime runs those actions elsewhere; the class cores need this step.
       if (cppOn && !z.isUnderDancerPiano && Array.isArray(z.m_cppActionQueue) && typeof z.cppStep === "function") {
         z.cppStep(dt, Math.max(0, sim._getZombieConditionSpeedFactor(z)), sim);
+      }
+      // Zombie::vfunc_29 (0xc3d7a0) also walks it and removes it once x < -100 BU (0xc3db98..0xc3dbb4; only the
+      // Zomboss mechs answer true at slot 106). The mod counts on it: its hidden "under-dancer" pianos leave after a
+      // while (the permanent one, permanentunderdancers, has Speed 0) and ZombiePiano::vfunc_12 then stops the music.
+      const offPx = (z.speed || 0) * CELL_W * Math.max(0, sim._getZombieConditionSpeedFactor(z));
+      if (offPx > 0 && !z.isGeneralActor && !z.isZombossMech && !z.m_cppHandler && !z._b06ActiveHandler) {
+        const offRig = globalThis.SolsticeAnimRig;
+        if (offRig && offRig.stepZombieRootMotion) offRig.stepZombieRootMotion(sim, z, sim._getPam("zombie", zombiePamId(sim, z)), offPx, dt, PAM_SCALE);
+        else z.x += (z.hypnotized || z.walkingRight ? 1 : -1) * offPx * dt;
+      }
+      if (sim._screenToBoardX(z.x) < -100) {
+        z.onRemovedFromBoardForGameObject?.(sim);
+        sim.zombies.splice(i, 1);
       }
       continue;
     }
@@ -1467,8 +1517,8 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       continue;
     }
-    const onSapPre = !sim._isZombieOffGround(z) && !(isBallModePre && !z.ballBroken) && zColPre >= 0 && zColPre < COLS && sim.gridItems.some((g) => {
-      if (g.col !== zColPre || g.row !== z.row) return false;
+    const onSapPre = !sim._isZombieOffGround(z) && !(isBallModePre && !z.ballBroken) && zColPre >= 0 && zColPre < COLS && gridItemsOfKind(sim, "sap").some((g) => {
+      if (g.col !== zColPre || g.row !== z.row || !sim.gridItems.includes(g)) return false;
       const gm = getGridMeta(sim, g);
       if (!gm || !gm.isSap || g._sapClosing) return false;
       const zMetaSap = getZombieMeta(sim, z);
@@ -1855,6 +1905,17 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
     const condSpdFactor = sim._getZombieConditionSpeedFactor(z);
+    if (z.stormKind) {
+      if (z.targetX === null || z.targetX === undefined) {
+        // the storm's outro goes on over the zombie that left it, held or not
+        z.stormOutroTimer -= dt;
+        if (z.stormOutroTimer <= 0) z.stormKind = null;
+      } else if (condSpdFactor <= 0 && sim._isZombieSuspended(z)) {
+        // sub_c4987c (0xc4a618..0xc4a638): a condition that leaves a zombie in state 11 held still sends it out of the
+        // storm at once (vfunc_73), where it is
+        leaveStormEntrance(sim, z);
+      }
+    }
     if (condSpdFactor <= 0) {
       if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
         // ZombieGargantuarMech::vfunc_212 (0xb4bb5c): EMPeach stun cancels active eye-laser beam immediately; so does
@@ -3958,21 +4019,15 @@ export function stepZombies(sim, dt, ch, caches) {
       z.x = z.stormStartX + (z.targetX - z.stormStartX) * (s1 * s1 * (3 - 2 * s1));
       if (u < 1) continue;
       z.x = z.targetX;
-      z.targetX = null;
-      z.stormOutroTimer = z.stormKind === "snowstorm" ? (20.0 / 30.0) : (20.0 / 60.0);
-      // sub_9c3098 (0x9c3098), from Zombie::vfunc_164
-      sim._playSfx(z.stormKind === "snowstorm" ? "Play_Zomb_IceAge_IceStorm_End" : "Play_Zomb_Egypt_Sandstorm_End");
-    } else if (z.stormKind) {
-      z.stormOutroTimer -= dt;
-      if (z.stormOutroTimer <= 0) z.stormKind = null;
+      leaveStormEntrance(sim, z);
     }
 
     // Slider vfunc70 @ 0x10b2d50: native rectangle, row footprint,
     // integer entity point, vfunc84 and slot72 state/flight filters.
     if ((z.slideCooldown || 0) <= 0) {
-      for (const slider of sim.gridItems) {
+      for (const slider of gridItemsOfKind(sim, "slider")) {
         const sm = getGridMeta(sim, slider);
-        if (!sm?.isSlider || slider._dying) continue;
+        if (slider._dying || !sim.gridItems.includes(slider)) continue;
         const props = slider.props || sm.props || {};
         if (nativeSliderTargets(sim, slider, props, [z]).length) {
           sim._slideZombieOnSliderTile(z, slider, props);
@@ -3981,8 +4036,8 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
-    const onSap = !sim._isZombieOffGround(z) && zCol >= 0 && zCol < COLS && sim.gridItems.some((g) => {
-      if (g.col !== zCol || g.row !== z.row) return false;
+    const onSap = !sim._isZombieOffGround(z) && zCol >= 0 && zCol < COLS && gridItemsOfKind(sim, "sap").some((g) => {
+      if (g.col !== zCol || g.row !== z.row || !sim.gridItems.includes(g)) return false;
       const gm = getGridMeta(sim, g);
       if (!gm || !gm.isSap || g._sapClosing) return false;
       return !evalRestrictionSet(sim, gm.props.ZombieExcludelist, [z.id, z.typeName]);
@@ -4508,11 +4563,8 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
-    const blockedByHoloShield =!z.bleedingOut && !z.hypnotized && !z.walkingRight && !z.ignorePlantCollision && sim.gridItems.find((gg) => {
-      if (!gg || gg.hp <= 0 || gg.row !== z.row) return false;
-      const gmSh = getGridMeta(sim, gg);
-      const isHolo = Boolean((gmSh && gmSh.isInfinutShield) || String(gg.id || "").toLowerCase() === "holoshield");
-      if (!isHolo) return false;
+    const blockedByHoloShield =!z.bleedingOut && !z.hypnotized && !z.walkingRight && !z.ignorePlantCollision && gridItemsOfKind(sim, "holo").find((gg) => {
+      if (gg.hp <= 0 || gg.row !== z.row || !sim.gridItems.includes(gg)) return false;
       // HoloShieldDefault HitRectOffsetX=50, HitRectOffsetWidth=-33 -> 600p Board Space front barrier [posX + 16, posX + 46]
       const shPosX = 232.0 + gg.col * 64.0;
       const shRectB = {

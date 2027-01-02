@@ -8,6 +8,7 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { applySplashDamage,spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
+import { zombieOnLawnGrid } from "./PlantCombatQueries.mjs";
 import { gridToBoardY,plantDrawBoardY } from "../core/BoardCoordinates.mjs";
 import { nativeFloatRange } from "../core/NativeRandom.mjs";
 import { Zombie } from "../zombies/Zombie.mjs";
@@ -398,7 +399,8 @@ export class PlantStrawburst extends PlantFramework {
           if (Array.isArray(b.zombies) && typeof b._damageZombie === "function") {
             for (let zi = b.zombies.length - 1; zi >= 0; zi--) {
               const bz = b.zombies[zi];
-              if (!bz || bz.hp <= 0 || bz.hypnotized || bz.isUnderDancerPiano) continue;
+              // EffectObject_StrawburstPlantfood sub_f04804 takes its targets from the lawn query sub_86ea20
+              if (!bz || bz.hp <= 0 || bz.hypnotized || bz.isUnderDancerPiano || !zombieOnLawnGrid(b, bz)) continue;
               b._damageZombie(bz, 800, true, [], false, {
                 damageFlags: ["catapult", "lobbed", "bypass_shield", "plantfood_effect"],
               });

@@ -109,7 +109,8 @@ export class ZombiePiano extends Zombie {
     // (with callback helpers sub_9dbce4 / sub_9dbedc / sub_9dbdb8 hooked by libSnowie sub_9d714 / sub_9d540 / sub_9d268).
     const b = board || this.m_board || null;
     this.m_registeredInPianoSubsystem = false;
-    if (this.m_suppressDestroyAudio || this.isUnderDancerPiano || this._playedPianoDestroySfx) {
+    // only street zombies stay quiet (u8_448); the hidden pianos post it like the others
+    if (this.m_suppressDestroyAudio || this._playedPianoDestroySfx) {
       return this;
     }
     this._playedPianoDestroySfx = true;

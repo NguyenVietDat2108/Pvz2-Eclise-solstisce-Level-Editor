@@ -1118,6 +1118,74 @@ def world_sheet(doc, package=None):
     return package.objdata("PROPERTYSHEETS.json", _alias_of(module.get("WorldSpecificProperties", "")))
 
 
+def reward_cards(doc, bank, mowers, plant_food, max_plant_food, seed, card_count=4, package=None):
+    """The cards DangerRoomStatScreen offers for the next level (sub_10a5f50), one of which is applied.
+
+    Plant cards: every type that is Enabled and not HideInPlantViewers (sub_c6e200), not a zen garden treasure
+    (sub_c6d5cc), allowed on the stage (sub_c6d55c, ValidStages), owned (sub_8c23c4: the sandbox owns every enabled
+    plant), not in the world's ExcludeList and not yet in the seed bank (DangerRoomInfo.sb); weight DangerRoomWeight.
+    Utility cards: a mower (only while at most 4 are left), 200 sun and one Plant Food (only below the slots), the
+    small versions only.  max(1, count - plant cards) of them are drawn into the plant pool, then `card_count` cards
+    are drawn from it by weight (sub_1557fc0: next() % total).  `card_count` is 4 with the live feature
+    PurchasableDangerRoomCard, else 3 (sub_10a4bb0; four in the user's recording of 2027-01-02); the last of four is
+    dealt face down ("hidden") and shown for ExtraCardCost coins (DangerRoomPropertySheet +0x5c)."""
+    package = package or Package()
+    rng = SexyRandom(seed)  # the engine seeds the offer from its own clock-based value (sub_8c2d08)
+    sheet = world_sheet(doc, package)
+    rewards = package.objdata("PROPERTYSHEETS.json", "DefaultDangerRoomProps")
+    excluded = set(sheet.get("ExcludeList") or []) | set(bank or [])
+    definition = Level(core.strip_comments(doc)).definition
+    stage = package.objdata("LEVELMODULES.json", _alias_of(definition.get("StageModule", "")))
+    prefix = str(stage.get("StagePrefix") or "").lower()
+
+    pool = []  # [card, weight]
+    for obj in package.table("PLANTTYPES.json").values():
+        od = obj.get("objdata") or {}
+        name = od.get("TypeName")
+        if not name or name in excluded or od.get("Enabled") is False or od.get("HideInPlantViewers"):
+            continue
+        props = package.objdata("PLANTPROPERTIES.json", _alias_of(od.get("Properties", "")))
+        if props.get("IsZenGardenTreasurePlant"):
+            continue
+        stages = [str(s).lower() for s in props.get("ValidStages") or []]
+        if stages and prefix not in stages:
+            continue
+        if any(card.get("plant") == name for card, _ in pool):
+            continue
+        pool.append(({"type": "plant", "plant": name}, int(num(props.get("DangerRoomWeight"), 100))))
+
+    utility = []
+    if mowers <= 4:
+        utility.append(({"type": "mower", "amount": 1}, int(num(rewards.get("RewardSmallMowerWeight"), 0))))
+    utility.append(({"type": "sun", "amount": 200}, int(num(rewards.get("RewardSmallSunWeight"), 0))))
+    if plant_food < max_plant_food:
+        utility.append(({"type": "plantfood", "amount": 1}, int(num(rewards.get("RewardSmallPlantfoodWeight"), 0))))
+
+    def draw(cards):
+        total = sum(weight for _, weight in cards)
+        if total <= 0:
+            return None
+        x, acc = rng.mod(total), 0
+        for i, (_, weight) in enumerate(cards):
+            acc += weight
+            if acc > x:
+                return cards.pop(i)
+        return None
+
+    for _ in range(max(1, card_count - len(pool))):
+        card = draw(utility)
+        if card:
+            pool.append(card)
+    offer = []
+    for _ in range(min(card_count, len(pool))):
+        card = draw(pool)
+        if card:
+            offer.append(card[0])
+    if len(offer) >= 4:
+        offer[-1] = dict(offer[-1], hidden=True, price=int(num(rewards.get("ExtraCardCost"), 0)))
+    return offer
+
+
 def generate(entry_doc, level=1, seed=None, plants=None, package=None):
     """(level document, info) of Danger Room level `level` (DangerRoomInfo.cl) for one run.
 
@@ -1159,7 +1227,8 @@ def generate(entry_doc, level=1, seed=None, plants=None, package=None):
         plants = list(sheet.get("StartingPlants") or [])
     seedbank = level_doc.module("SeedBankProperties")
     if seedbank is not None:
-        # the run's seed bank; that the chooser offers only these is inferred (the chooser code is not traced)
+        # the run's seed bank: in a run the chooser adds only the plants of DangerRoomInfo.sb
+        # (SeedChooser::vfunc_32 0x98a358 -> sub_98a134 -> sub_986d68)
         seedbank.setdefault("objdata", {})["PlantIncludeList"] = list(plants)
     level_doc.definition["LevelNumber"] = level
 

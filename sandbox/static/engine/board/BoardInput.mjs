@@ -764,6 +764,8 @@ export function installBoardInput() {
               return;
             }
             if (this._hitRect(c.sx, c.sy, { x: 754, y: 653, w: 198, h: 85 })) {
+              // a lost Danger Room run cannot replay its level: the editor takes the click and shows the run screen
+              if (this.hooks.onLoseRestart && this.hooks.onLoseRestart()) return;
               this.resetWithState(this.editorRef);
               this._playSfx("Play_UI_Menu_Replay_Release");
               if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
@@ -1055,7 +1057,7 @@ export function installBoardInput() {
               return;
             }
           } else if (c.valid && this.railMask[c.col] && this.railMask[c.col][c.row]) {
-            const candCarts = this.carts.filter((ct) => ct.col === c.col && !this._isCartLockedByPlant(ct));
+            const candCarts = this._cartList().filter((ct) => ct.col === c.col && !this._isCartLockedByPlant(ct));
             for (const ct of candCarts) {
               const seg = this._getRailSegmentBounds(ct.col, Math.round(ct.rowPos ?? ct.row), ct);
               if (seg && c.row >= seg.segStart && c.row <= seg.segEnd) {

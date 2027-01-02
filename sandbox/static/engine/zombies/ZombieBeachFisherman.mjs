@@ -51,6 +51,24 @@ const FISHERMAN_STATE_DISPATCH = Object.freeze({
   },
 });
 
+// ZombieBeachFisherman::vfunc_170 (0xacac98), "use_action" of a "die" clip: FISHERMAN_BUBBLES "animation" (68 frames
+// at 30 fps) at 1:1 board scale, centered (sub_12325f8) on m_position, in the front layer of its row (sub_628444)
+export function spawnFishermanBubbles(board, z) {
+  if (!board || !Array.isArray(board.splats)) return;
+  const pam = "POPANIM_EFFECTS_ZOMBIE_FISHERMAN_BUBBLES";
+  board._getPam?.("popanim", pam);
+  const cellH = Number(board.CELL_H || 96.0);
+  const row = Number(z.row || 0);
+  board.splats.push({
+    pam, clip: "animation", layerRow: row,
+    x: Number(z.x || 0),
+    y: Number(board.LAWN_Y || 185) + (row + 62.0 / 76.0) * cellH,
+    scale: (cellH / 152.0) / Number(board.PAM_SCALE || 0.78),
+    pamAnchor: [195, 195], pamAnchorInPamUnits: true, // half of its 390x390 stage
+    elapsed: 0, dur: 68.0 / 30.0,
+  });
+}
+
 export class ZombieBeachFisherman extends Zombie {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -263,12 +281,21 @@ export class ZombieBeachFisherman extends Zombie {
     const myRow = Number(this.row || 0);
     if (Array.isArray(b.plants)) {
       const cellPlants = b.plants.filter((p) => p && p.hp > 0 && p.col === myCol && p.row === myRow);
+      let flung = false;
       for (const p of cellPlants) {
         // sub_1338440 (0x1338440): aquatic instant-trap on landing cell kills zombie; otherwise fling plant off-board
         if (/^tanglekelp$/i.test(String(p.id || ""))) {
           if (typeof b._damageZombie === "function") b._damageZombie(this, 999999, true, []);
           else this.hp = 0;
           return 0;
+        }
+        // sub_ac830c marks every cell to the right as taken (sub_9e8694) before it moves the stack (sub_9e8ccc), so the
+        // plants fly off the lawn with "Play_Zomb_Future_Football_Mvmt_Fling"; a lily pad is destroyed with the cell
+        if (!p.isPad && typeof b._h4_startPlantRelocation === "function"
+          && b._h4_startPlantRelocation(p, Number(b.COLS || 9), myRow, { dir: 1, flingOffBoard: true, instigator: this })) {
+          if (!flung && typeof b._playSfx === "function") b._playSfx("Play_Zomb_Future_Football_Mvmt_Fling");
+          flung = true;
+          continue;
         }
         const idx = b.plants.indexOf(p);
         if (idx !== -1) b.plants.splice(idx, 1);
@@ -965,24 +992,7 @@ export class ZombieBeachFisherman extends Zombie {
       }
       if (clip.indexOf("die") !== -1) {
         this._fishermanAboveWater = false;
-        const b = this.m_board;
-        if (b && Array.isArray(b.splats)) {
-          if (typeof b._getPam === "function") {
-            b._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_FISHERMAN_BUBBLES");
-          }
-          const lawnY = Number(b.LAWN_Y || 185);
-          const cellH = Number(b.CELL_H || 96.0);
-          const zCellY = Number(b.ZOMBIE_CELL_Y || 0.78);
-          b.splats.push({
-            pam: "POPANIM_EFFECTS_ZOMBIE_FISHERMAN_BUBBLES",
-            clip: "animation",
-            x: Number(this.x || 0),
-            y: lawnY + (Number(this.row || 0) + zCellY) * cellH,
-            scale: 1.0,
-            elapsed: 0,
-            dur: 1.5,
-          });
-        }
+        spawnFishermanBubbles(this.m_board, this);
         return 1;
       }
     }

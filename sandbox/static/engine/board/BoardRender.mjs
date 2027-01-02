@@ -7931,17 +7931,7 @@ export function installBoardRender() {
         if (this.toolMode === "shovel" || isBattleEraserBrush || isBattleRightSweep) {
           const shIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png");
           if (shIcon) {
-            const scoopU = clamp((this._shovelScoopTimer || 0) / 0.18, 0, 1);
-            const scoopPulse = Math.sin(scoopU * Math.PI);
-            const heldTilt = (this._ptrHeld || isBattleRightSweep) ? -0.14 : 0;
-            const rot = heldTilt - 0.38 * scoopPulse;
-            const thrustX = -8 * scoopPulse;
-            const thrustY = 7 * scoopPulse;
-            ctx.save();
-            ctx.translate(mx + thrustX, my + thrustY);
-            ctx.rotate(rot);
-            ctx.drawImage(shIcon, -22, -42, 98, 56);
-            ctx.restore();
+            ctx.drawImage(shIcon, mx - 22, my - 42, 98, 56);
           }
           return;
         }

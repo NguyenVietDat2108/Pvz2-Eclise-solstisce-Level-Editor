@@ -1,3 +1,4 @@
+import { spawnFishermanBubbles } from "../zombies/ZombieBeachFisherman.mjs";
 import {stepNativePennyShockwave} from "../levelModules/PennyPerkShockwave.mjs";
 import {nativePlantGroupRegistryOrder} from "../plants/NativePlantGroupRegistry.mjs";
 import {advanceNativeBossRocket,stepNativeOrbitalFlames} from "../zombieActions/NativeZombossRocket.mjs";
@@ -207,6 +208,12 @@ export function stepBoard(sim, dt) {
         smashPlantStack(sim, bCol, bRow, (p) => squishPlant(sim, p, dz, 999999));
         sim.spawnGridItem(packId, bCol, bRow);
       }
+    }
+    if (dz.fishBubbleSec != null && dz.elapsed >= dz.fishBubbleSec) {
+      dz.fishBubbleSec = null;
+      // m_shouldUseTideEffect = 0: vfunc_107 (0xac7c24) then answers ground effect 4, which has no ripple (sub_13eef00)
+      dz._tideRippleOff = true;
+      spawnFishermanBubbles(sim, dz);
     }
     if (dz._surferBoardDropPending && dz.elapsed >= (dz.boardDropSec || 0.45)) {
       dz._surferBoardDropPending = false;

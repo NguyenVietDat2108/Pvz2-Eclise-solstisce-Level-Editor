@@ -1296,6 +1296,9 @@ export function stepZombies(sim, dt, ch, caches) {
         _bugOwner: (z.isBug && (!z._bugDie3 && typeof z.enterStateDie === "function" ? (z.enterStateDie(z.m_cppState || 1), true) : true)) ? z : null,
         _bugSpawnPending: Boolean(z._bugPendingRiderId && !z._suppressDeathSpawns && !z._sporeShrinkSpec),
         bugSpawnSec: 28.0 / 30.0,
+        // ZombieBeachFisherman::vfunc_170 (0xacac98): bubbles at the death clip's "use_action"; the land rig has none
+        fishBubbleSec: hasExact(zChain, "ZombieBeachFisherman") && !isAshDeath && !isZapDeath
+          ? (rigApi?.getClipEventTime?.(pam, dieKey, ["use_action"], null) ?? null) : null,
         bugRiderId: (!z._suppressDeathSpawns && !z._sporeShrinkSpec) ? (z._bugPendingRiderId || "") : "",
 
         _cannonBurstPending: Boolean(z._cannonFinalBurst && !z._suppressDeathSpawns),

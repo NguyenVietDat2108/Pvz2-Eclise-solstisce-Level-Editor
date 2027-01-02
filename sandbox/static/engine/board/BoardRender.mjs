@@ -4558,7 +4558,7 @@ export function installBoardRender() {
             this._drawPamRig(ctx, zpam, dz.dieKey || "die", dzAnimTime, dz.x, footY, dzScale * dzPamBaseScaleY, fade, dieFilter, dzPamAnisoX * dzFlipX, dzCustomAnc, 0, dzTint, dz);
             if (dzTideSub) {
               ctx.restore();
-              if (fade > 0.15) {
+              if (fade > 0.15 && !dz._tideRippleOff) {
                 this._h5_drawZombieTideRipple(ctx, dz, dzTideSub, dzBaseFootY, dzScale, dzFlipX);
               }
             }

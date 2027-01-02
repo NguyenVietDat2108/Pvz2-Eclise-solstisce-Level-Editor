@@ -1,6 +1,8 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
-import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
+import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor, strictChooserPool, strictChooserCanStart } from "./rules.mjs";
+import { describeDeckTier, compareDeckRoles } from "./deck_semantics.mjs";
+import { botTierMetrics, botHitValue, GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
 // measured with tier 1 plants against pinned zombies: [damage per second on one zombie, on a crowd]
@@ -135,7 +137,8 @@ export const upgradeFor = ({ plants, gun, flowersPay }) => { if (!gun) return nu
 // A marked tile may only be built on near the house, and only while enough open ones stay for the rest of the goal
 export const mayCover = ({ short, open, c }) => short <= 0 || (c <= 2 && open - 1 >= short + 4);
 const bare = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, "");
-export function readIntent(state, zmap) {
+export function readIntent(state, zmap, visibility = "solver") {
+  state = strategyState(state, visibility);
   const c = state.challenges || {}, has = (v) => v !== null && v !== undefined && v !== "" && Number(v) >= 0;
   const types = {};
   for (const w of state.waves || []) for (const a of w.actions || []) for (const z of a.zombies || []) { const id = String(z.id || z.type || z.zombie || "").toLowerCase(); if (id) types[id] = (types[id] || 0) + (Number(z.count) || 1); }
@@ -163,7 +166,7 @@ const FLYER = /bug(?!gy)|balloon|jetpack|pterodactyl|seagull|parrot|dodo|glider|
 // (in hundreds); push: hit points walking in, weighed by how near they are (thousands); door: rows with somebody in the first
 // three columns; bare: rows under attack without a working gun; hold: hit points of what stands in their way (thousands); bank: sun / 1000.
 const FEEL = ["inc", "ice", "gun", "gunIce", "push", "door", "bare", "hold", "bank"];
-function standing(P, rows, colOf) { const hard = (p) => p.frostStage >= 3, sun = (q) => q.reduce((a, p) => a + (!SUN_PLANTS.includes(p.id) ? 0 : p.id === "primalsunflower" ? 3 : 2), 0), dps = (q) => q.reduce((a, p) => a + (DPS[p.id] ? DPS[p.id][1] : 0), 0) / 100;
+function standing(P, rows, colOf) { const hard = (p) => p.frostStage >= 3, sun = (q) => q.reduce((a, p) => a + (p.isSunProducer&&p.sunInterval>0?Number(p.sunAmount||0)/p.sunInterval:0), 0), dps = (q) => q.reduce((a, p) => a + (DPS[p.id] ? DPS[p.id][1] : 0), 0) / 100;
   const near = (z) => { const c = colOf(z); return c < 3 ? 1 : c < 5 ? 0.6 : c < 7 ? 0.3 : 0.12; }, r2 = (x) => Math.round(x * 100) / 100;
   return [sun(P.filter((p) => !hard(p))), sun(P.filter(hard)), dps(P.filter((p) => !hard(p))), dps(P.filter(hard)), rows.reduce((a, w) => a + w.zs.reduce((x, z) => x + Math.min(4000, z.hp + (z.armorHp || z.armor || 0)) * near(z), 0), 0) / 1000, rows.filter((w) => w.front < 3).length,
     rows.filter((w) => w.zs.some((z) => colOf(z) < 8) && !P.some((p) => p.row === w.r && DPS[p.id] && !hard(p))).length, P.filter((p) => JOBS[p.id]?.hold).reduce((a, p) => a + p.hp, 0) / 1000, 0].map(r2); }
@@ -172,25 +175,203 @@ function standing(P, rows, colOf) { const hard = (p) => p.frostStage >= 3, sun =
 const JOBS = { potatomine: { kill: 1800, reach: 0.7, arm: 15 }, primalpotatomine: { kill: 2400, reach: 1.5, arm: 6 }, cherry_bomb: { kill: 1800, reach: 1.5 }, squash: { kill: 1800, reach: 0.6 }, jalapeno: { kill: 1800, reach: 9 }, grapeshot: { kill: 1800, reach: 1.5 },
   chilibean: { kill: 1800, reach: 0.1, stun: 5 }, iceburg: { stun: 9, reach: 0.4 }, stunion: { stun: 8, reach: 1.2 }, stallia: { stun: 9, reach: 1.5 }, springbean: { stun: 5, reach: 0.4 }, garlic: { turn: 1, hold: 300 },
   wallnut: { hold: 3000 }, tallnut: { hold: 6000 }, holonut: { hold: 3000 }, endurian: { hold: 6500 }, chardguard: { hold: 1500, stun: 6 }, sapfling: { hold: 600, stun: 6 }, escaperoot: { hold: 600 } };
+// Optional teacher demonstrations: capture the real engine command before it runs, and
+// only retain it if the command succeeded and existed in the current observation mask.
+// This is a subset (plant/shovel/PF), not fabricated labels for direct deck assignment.
+export function installTeacherTrace(s, state, { observe, emit, waitSeconds = 0.5, recovery = null }) {
+  const restore = [];
+  let active=true, pending=null, nextAt=-Infinity;
+  const cadence=Math.max(0.2, Number(waitSeconds)||0.5);
+  // A wait is supervised only if a FULL, observed interval passed without
+  // any teacher-initiated command. Unsupported and rejected attempts also
+  // invalidate it: absence of a supervised label is not evidence of waiting.
+  function sample(t) {
+    if (!active || t+1e-8 < nextAt || s.outcome || s.endLevelBag || s.battlePhase!=="playing") return;
+    if (pending) emit({...pending,waitSeconds:t-pending.at});
+    const obs=observe(s,state), action=obs.actionSpecs.findIndex((x,i)=>obs.mask[i]&&x.type==="wait");
+    pending=action>=0?{obs,action,t:s.animTime||0,at:t,source:"legacy-teacher"}:null;
+    nextAt=t+cadence;
+  }
+  const invalidate=()=>{pending=null;};
+  const methods=[["tryPlantFromPacket","plant"],["_tryShovelSweepCell","shovel"],
+    ["triggerPlantFoodAt","pf"],["_collectSun","sun"],["_collectPfDrop","pfd"],["_trySwapEscapeRootWith",null]];
+  for (const [method, type] of methods) {
+    const original = s[method];
+    if (typeof original !== "function") continue;
+    const own = Object.prototype.hasOwnProperty.call(s, method);
+    s[method] = function(...args) {
+      if(!active)return original.apply(this,args);
+      invalidate();
+      // Never invent an action for unsupported movement/interaction methods.
+      if(!type)return original.apply(this,args);
+      const obs = observe(s,state), plant = type === "plant", packet = plant ? args[0] : null;
+      const collect=type==="sun"||type==="pfd", item=collect?args[0]:null;
+      const slot=collect?(type==="sun"?s.suns:s.pfDrops||s.plantFoodDrops||[]).indexOf(item):-1;
+      const previouslyCollecting=Boolean(item?.collecting||item?.collected);
+      const row = args[plant ? 2 : 1], col = args[plant ? 1 : 0];
+      const action = obs.actionSpecs.findIndex((x,i) => obs.mask[i] && x.type === type &&
+        (collect ? x.slot===slot : x.row === row && x.col === col && (!plant || x.id === packet?.id &&
+          (x.slot === undefined || x.slot === s.seedPackets.indexOf(packet)))));
+      const branch = action>=0 && recovery ? recovery.replacement({obs,action,type,args,t:s.animTime||0}) : null;
+      const result = original.apply(this, branch ? branch.args : args);
+      // Native collectable functions return void; verify the actual transition.
+      const succeeded=collect ? !previouslyCollecting&&Boolean(item?.collecting||item?.collected) : result===true;
+      if (branch && !succeeded) throw Error("engine rejected recovery action");
+      if (branch) branch.didApply();
+      if (action >= 0 && succeeded) emit({obs, action:branch ? branch.action : action, t:s.animTime || 0, source:"legacy-teacher"});
+      return result;
+    };
+    restore.push(()=>{ if(own)s[method]=original;else delete s[method]; });
+  }
+  const release=()=>{pending=null;restore.reverse().forEach(fn=>fn());};
+  return Object.assign(release,{sample,invalidate,suspend:()=>{active=false;},resume:()=>{active=true;}});
+}
+
+// The teacher may choose the layout, but cannot bypass chooser eligibility.
+// Apply the native-derived Rock-button predicate to an earned-profile view of
+// the actual chooser inventory. No gameplay state or global pool is modified.
+export const strictTeacherChooserPool=strictChooserPool;
+export const strictTeacherCanStart=strictChooserCanStart;
+export function fillStrictTeacherChooser(s,state,profile,desired,preferredTier,trace=null){
+  if(s.seedMode!=="chooser"||s.battlePhase!=="chooser")throw Error("strict deck fill requires actual chooser");
+  const slots=Math.max(1,Number(s.maxSeedSlots)||7), pool=strictTeacherChooserPool(s,state,profile);
+  const requests=[...new Set(desired||[])];
+  const chosen=[];
+  for(let n=0;n<=slots;n++){
+    const obs=trace?.observe(s,state), specs=obs?.actionSpecs||[];
+    const existing=new Set(s.seedPackets.map(p=>String(p.id).toLowerCase()));
+    const options=pool.filter(p=>!existing.has(p.id)).flatMap(p=>p.tiers.map(t=>({type:"deck",id:p.id,tier:t})));
+    const canStart=strictTeacherCanStart(s,pool);
+    if(canStart){
+      if(!trace)return {selected:chosen,startTrace:null};
+      const action=specs.findIndex((x,i)=>obs.mask[i]&&x.type==="start");
+      if(action<0)throw Error("native chooser can start, but strict observation does not permit start");
+      return {selected:chosen,startTrace:{obs,action,t:s.animTime||0,source:"legacy-teacher"}};
+    }
+    if(s.seedPackets.length>=slots||!options.length)throw Error("actual chooser cannot start with available strict profile cards");
+    const legal=trace?options.map(a=>({a,index:specs.findIndex((x,i)=>obs.mask[i]&&x.type==="deck"&&x.id===a.id&&(x.tier??1)===a.tier)})).filter(x=>x.index>=0):options.map(a=>({a,index:-1}));
+    if(!legal.length)throw Error("chooser has no matching legal observation action");
+    // Respect the chosen book where legal; never push a rejected id or tier.
+    let pick;
+    for(const id of requests){
+      if(existing.has(id))continue;
+      const t=preferredTier?.(id);
+      pick=legal.find(x=>x.a.id===id&&x.a.tier===t);
+      if(pick)break;
+    }
+    if(!pick){
+      // Complete missing slots with complementary known roles. This ranking is
+      // optional strategy, not an additional legality rule; unknown cards are
+      // still selected if the actual chooser requires every available packet.
+      const present=s.seedPackets.filter(playerVisibleActor).map(p=>describeDeckTier(s,p.id,p.tier||1));
+      const score=x=>{
+        const d=describeDeckTier(s,x.a.id,x.a.tier), coverage=compareDeckRoles(d,present);
+        const cost=Math.max(0,Number(d.metrics?.cost)||0), dps=Math.max(0,Number(d.metrics?.directDps)||0);
+        const econ=(d.roles||[]).includes("economy"), condition=(d.roles||[]).includes("control");
+        return 4*(coverage.novelRoles?.length||0)+Math.min(3,dps/(Math.sqrt(cost+25)*2))+
+          (condition&&Number(state.challenges?.zombieConditionsCount)>0?1:0)-
+          (econ&&present.some(p=>(p.roles||[]).includes("economy"))?1:0);
+      };
+      pick=[...legal].sort((a,b)=>score(b)-score(a)||a.a.id.localeCompare(b.a.id)||a.a.tier-b.a.tier)[0];
+    }
+    const {a,index}=pick, packet=s._makePacketEntry(a.id,a.tier,false,null,true);
+    if(!packet||String(packet.id).toLowerCase()!==a.id||packet.tier!==a.tier||packet.imitaterOf||packet.locked)throw Error("engine returned invalid voluntary chooser packet");
+    s.seedPackets.push(packet);chosen.push(a);
+    if(trace)trace.emit({obs,action:index,t:s.animTime||0,source:"legacy-teacher"});
+  }
+  throw Error("strict chooser fill exceeded slots");
+}
+
+// Report the actual initial chooser roster, not the requested picker book.
+// Capture before the game can consume or transform packets. Forced and legacy
+// conveyor summary semantics remain unchanged.
+export function reportStartedDeck(s,requestedDeck,strictChooser){
+  return strictChooser?s.seedPackets.map(p=>p.id):requestedDeck.slice();
+}
 export async function play(s, state, geo, book, o = {}) {
   const { LX, CW } = geo, ROWS = 5, COLS = 9, DT = 1 / 30, log = [], say = (m) => o.verbose && log.push(`${Math.round(t)}s ${m}`);
   let t = 0;
-  s.accountUpgrades = book.mine ? Object.fromEntries(Object.keys(accountFor("1-1")).map((k) => [k, true])) : accountFor(state.meta?.name); s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
+  const playerCanSee = (v) => o.visibility !== "player" || (playerVisibleActor(v) && Number(v.row) >= 0 && Number(v.row) < ROWS && (v.col === undefined || (v.col >= 0 && v.col < COLS)));
+  const profile=resolveBotProfile(o.profile);
+  if(book.mine) throw Error("Advanced-account replay is not a legal training profile");
+  if (o.visibility === "player" && (book.troll || book.script || book.name === "user")) throw new Error("Privileged replay plan is not a player-mode policy");
+  const releaseStrict=enterStrictBotRules(s);
+  let releaseTeacher=()=>{};
+  try {
+  s.accountUpgrades = accountFor(state.meta?.name); s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
+  releaseTeacher = o.teacherTrace ? installTeacherTrace(s,state,o.teacherTrace) : () => {};
+  if (o.visibility === "player") {
+    const lock = lockedIn(s, state);
+    state = strategyState(state, "player");
+    Object.defineProperty(state, "__lock", {value: lock, configurable:true});
+  }
   s.objectivesDismissed = true; s.outcome = null; s.battlePhase = "chooser";
   // the level's own rules come before the layout: what the wallet can never hold or the level forbids is swapped for something usable
-  const wallet = Number(s.maxSunCurrency) || 9900, no = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...[...S_REWARDS].filter((id) => !(book.troll && trollMay(id, state.meta?.name)))]), price = (id) => { const e = s._makePacketEntry(id, 1, false, null, true); return e ? e.cost : 1e9; };
+  const wallet = Number(s.maxSunCurrency) || 9900, no = new Set((state.seedBank?.excludePlants || []).map(x=>String(x).toLowerCase()));
+  const chosenTier=(id)=>{const base=id.replace(/^imitater:/,""), opts=allowedTiers(s,base,profile);
+    const requested=book.tiers?.[id]??book.tiers?.[base];
+    return requested===undefined?opts[0]:(opts.includes(Number(requested))?Number(requested):undefined);
+  };
+  const price=(id)=>{const tier=chosenTier(id); if(tier===undefined)return Infinity;
+    const e=s._makePacketEntry(id.replace(/^imitater:/,""),tier,false,null,true);return e?e.cost:Infinity;};
   if (book.troll) book = { ...book, deck: book.deck.filter((id) => trollDeck(id, book.troll)), build: (book.build || []).filter((b) => trollDeck(b.id, book.troll)) };
-  const swap = {}, frail = Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25, usable = (id) => book.mine ? !lockedIn(s, state).has(id) && price(id) <= wallet : /* mine: the user's own finished account, for replaying the user's decks; never a legal win */ !no.has(id) && !lockedIn(s, state).has(id) && !(frail && id === "puffshroom") && /* a puff-shroom that withers counts as a plant lost */ (unlocked(id, state.meta?.name) || Boolean(book.troll) && trollMay(id, state.meta?.name)) && price(id) <= wallet;
+  const swap={}, frail=Number(state.challenges?.maxPlantsLost)>0&&Number(state.challenges.maxPlantsLost)<25;
+  const usable=(id)=>{const base=id.replace(/^imitater:/,"");return (!id.startsWith("imitater:")||allowedPlant(s.imitaterId,state.meta?.name,profile))&&!no.has(base)&&!lockedIn(s,state).has(base)
+    && !(frail&&base==="puffshroom")&&allowedPlant(base,state.meta?.name,profile)
+    && chosenTier(id)!==undefined&&price(id)<=wallet;};
+
   // what the level itself hands out may be planted, whatever its unlock says: 3-2 gives the Sun-shroom it unlocks
   const handed = new Set(s.seedPackets.filter((p) => p.locked).map((p) => p.id));
-  for (const id of book.deck) if (!handed.has(id) && !usable(id.replace(/^imitater:/, ""))) { const kin = SUN_PLANTS.includes(id) ? SUN_PLANTS : DPS[id] ? ["bonkchoy", "nightshade", "peashooter", "cabbagepult", "repeater"] : ["wallnut", "tallnut", "stunion", "chilibean", "squash"]; const sub = kin.find((k) => usable(k) && !book.deck.includes(k) && !Object.values(swap).includes(k)); if (sub) swap[id] = sub; }
+  for (const id of book.deck) if (!handed.has(id) && !usable(id)) { const kin = SUN_PLANTS.includes(id) ? SUN_PLANTS : DPS[id] ? ["bonkchoy", "nightshade", "peashooter", "cabbagepult", "repeater"] : ["wallnut", "tallnut", "stunion", "chilibean", "squash"]; const sub = kin.find((k) => usable(k) && !book.deck.includes(k) && !Object.values(swap).includes(k)); if (sub) swap[id] = sub; }
   if (Object.keys(swap).length) book = { ...book, deck: book.deck.map((d) => swap[d] || d), build: book.build.map((b) => (swap[b.id] ? { ...b, id: swap[b.id] } : b)) };
   const given = state.seedBank?.mode === "preset"; // the level hands out its plants: nothing may be added
-  const preset = given ? [...s.seedPackets] : s.seedPackets.filter((p) => p.locked), deck = given ? preset.map((p) => p.id) : [...preset.map((p) => p.id), ...book.deck.filter((d) => !preset.some((p) => p.id === d))].slice(0, s.maxSeedSlots);
-  const onBelt = s.seedMode === "conveyor"; if (!onBelt) s.seedPackets = [...preset, ...deck.slice(preset.length).map((id) => id.startsWith("imitater:") ? s._makePacketEntry(s.imitaterId, 1, false, id.slice(9), true) : s._makePacketEntry(id, (book.tiers || {})[id] || 1, false, null, true))];
+  const preset = given ? [...s.seedPackets] : s.seedPackets.filter((p) => p.locked), deck = given ? preset.map((p) => p.id) : [...preset.map((p) => p.id), ...book.deck.filter((d) => !preset.some((p) => p.id === d)&&usable(d))].slice(0, s.maxSeedSlots);
+  const onBelt = s.seedMode === "conveyor";
+  let startTrace = null;
+  const strictChooser=s.seedMode==="chooser"&&!given&&(o.teacherTrace||o.visibility==="player");
+  if(strictChooser){
+    s.seedPackets=[...preset];
+    ({startTrace}=fillStrictTeacherChooser(s,state,profile,deck.slice(preset.length),chosenTier,o.teacherTrace||null));
+  } else if (!onBelt) {
+    const extra = deck.slice(preset.length);
+    s.seedPackets = [...preset];
+    for (const id of extra) {
+      const packet = id.startsWith("imitater:") ? s._makePacketEntry(s.imitaterId, chosenTier(id), false, id.slice(9), true) : s._makePacketEntry(id, chosenTier(id), false, null, true);
+      let obs, action = -1;
+      if (o.teacherTrace && s.seedMode === "chooser" && packet && !id.startsWith("imitater:") ) {
+        obs = o.teacherTrace.observe(s,state);
+        action = obs.actionSpecs.findIndex((a,i)=>obs.mask[i] && a.type === "deck" && a.id === id && (a.tier??1)===packet.tier);
+      }
+      s.seedPackets.push(packet); // actual selected packet, not a hypothetical proposal
+      if (action >= 0) o.teacherTrace.emit({obs,action,t:s.animTime||0,source:"legacy-teacher"});
+    }
+  }
   const gift = new Set((state.seedBank?.presetPlants || []).map((x) => String(x.id || x).toLowerCase())), /* a plant the level hands out may still be on its list of plants not to choose (S-9X: Akee) */ banned = onBelt ? new Set() : new Set((state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()).filter((x) => !gift.has(x))); s.seedPackets = s.seedPackets.filter((p) => !banned.has(p.id));
-  if (state.challenges?.lastStand) { s.battlePhase = "last_stand_setup"; for (const p of s.seedPackets) p.cooldownRem = 0; for (const b of book.build) for (const c of b.cols) for (const r of b.rows || [2, 1, 3, 0, 4]) { const k = s.seedPackets.find((p) => p.id === b.id); if (k && s.sun - k.cost >= 300 && s.canPlacePlant(b.id, c, r, 1)) s.tryPlantFromPacket(k, c, r); } }
+  if(strictChooser&&!strictTeacherCanStart(s,strictTeacherChooserPool(s,state,profile)))throw Error("strict chooser became invalid before start");
+  if (o.teacherTrace && (strictChooser||!startTrace)) {
+    const obs = o.teacherTrace.observe(s,state), action = obs.actionSpecs.findIndex((a,i)=>obs.mask[i] && a.type === "start");
+    if (action >= 0) startTrace = {obs,action,t:s.animTime||0,source:"legacy-teacher"};
+    else if(strictChooser)throw Error("strict chooser missing start witness");
+  }
+  const startedDeck=reportStartedDeck(s,deck,strictChooser);
+  let setupTrace=null;
+  if (state.challenges?.lastStand) {
+    s.battlePhase = "last_stand_setup"; for (const p of s.seedPackets) p.cooldownRem = 0;
+    if(startTrace){o.teacherTrace.emit(startTrace);startTrace=null;}
+    for (const b of book.build) for (const c of b.cols) for (const r of b.rows || [2, 1, 3, 0, 4]) {
+      const k = s.seedPackets.find((p) => p.id === b.id); if (k && s.sun - k.cost >= 300 && s.canPlacePlant(b.id, c, r, k.tier||1)) s.tryPlantFromPacket(k, c, r);
+    }
+    if(o.teacherTrace){const obs=o.teacherTrace.observe(s,state),action=obs.actionSpecs.findIndex((a,i)=>obs.mask[i]&&a.type==="setupEnd");
+      if(action>=0)setupTrace={obs,action,t:s.animTime||0,source:"legacy-teacher"};
+      else if(strictChooser)throw Error("last stand missing actual setupEnd witness");}
+  }
+  if(state.challenges?.lastStand&&setupTrace){
+    const {endNativeJoustPlantLocks}=await import("/engine/levelModules/NativeJoustPlantLocks.mjs");
+    endNativeJoustPlantLocks(s);
+  }
   s.battlePhase = "playing"; s._startLawnMowerEntry && s._startLawnMowerEntry();
+  if (startTrace) o.teacherTrace.emit(startTrace);
+  if (setupTrace) o.teacherTrace.emit(setupTrace);
   for (const p of s.seedPackets) p.cooldownRem = p.startingCooldown || 0;
   if (o.mowers !== true) s.mowers = []; // mowers are banned: one zombie through and the game is lost
   const intent = readIntent(state), kindOf = (k) => k.imitaterOf || k.id, pk = (id) => { const own = s.seedPackets.filter((p) => kindOf(p) === id); /* an Imitater copy is a second packet of the same plant */ return own.length > 1 ? own.sort((a, b) => a.cooldownRem - b.cooldownRem)[0] : own[0]; }, startSun = s.sun;
@@ -211,7 +392,7 @@ export async function play(s, state, geo, book, o = {}) {
   function playBelt({ P, Z, rows, ahead, at, free, colOf, hpOf }) {
     const v0 = (id) => (DPS[id] ? DPS[id][0] : 0), belt = s._beltPackets(), B = { jal: 1100, keep: 1, near: 1.5, guns: 34, spare: 2, pen: 4, early: 34, wall: [6, 5, 7], flowerCols: [0, 1, 2], ...(book.beltPlan || {}) };
     // a planted packet leaves the belt, as it does under the mouse
-    const put = (k, c, r) => { if (tooSoon(k.id, c, r, rows)) return false; if (!s._w6c_canBattlePlantAtCell(k.id, c, r) || !s.canPlacePlant(k.id, c, r, 1) || !s.tryPlantFromPacket(k, c, r)) return false; const used = s.seedPackets.indexOf(k); if (used >= 0) s.seedPackets.splice(used, 1); const q = s.plants[s.plants.length - 1]; s._resolvePlantExtraProps && s._resolvePlantExtraProps(q); st.planted[k.id] = (st.planted[k.id] || 0) + 1; return true; };
+    const put = (k, c, r) => { if (tooSoon(k.id, c, r, rows)) return false; if (!s._w6c_canBattlePlantAtCell(k.id, c, r) || !s.canPlacePlant(k.id, c, r, k.tier||1) || !s.tryPlantFromPacket(k, c, r)) return false; const used = s.seedPackets.indexOf(k); if (used >= 0) s.seedPackets.splice(used, 1); const q = s.plants[s.plants.length - 1]; s._resolvePlantExtraProps && s._resolvePlantExtraProps(q); st.planted[k.id] = (st.planted[k.id] || 0) + 1; return true; };
     const wallAt = (r) => P.filter((p) => p.row === r && WALLS.has(p.id)).reduce((a, p) => a + p.hp, 0);
     // Garlic on the belt: the rows without a strong gun are only there to turn zombies away, the others do the killing.
     // Garlic goes into the first, walls and mines into the second (the user's 10-3 layout).
@@ -231,11 +412,11 @@ export async function play(s, state, geo, book, o = {}) {
           const eff = mine.reduce((a, p) => { const near = reach(p.id) || 9; if (p.col > d.w.front && d.n && near < 3) return a; return a + (blocked(p.id, p.col, r) ? 0.1 : near < 2.6 ? 0.5 : 1) * v0(p.id); }, 0);
           const later = d.soon * 400 * (q.later ?? 0.6) + (q.base ?? 120); return { ...d, zs, mine, T, eff, later, need: Math.max(0, d.w.hp + later - eff * T), hot: (d.n ? 1 + (q.rush ?? 10) / (d.left + 2) : 1) * (d.n && d.w.hp > eff * Math.max(0, d.left - 3) ? (q.leak ?? 1) : 1) }; });
         const head = (d) => { const f = d.w.front; return d.zs.filter((z) => colOf(z) < f + 1).reduce((a, z) => a + hpOf(z), 0); };
-        let top = null; const offer = (k, c, d, v) => { if (v > 0 && (!top || v > top.v) && c >= 0 && c < 9 && free(c, d.r) && s._w6c_canBattlePlantAtCell(k.id, c, d.r) && s.canPlacePlant(k.id, c, d.r, 1)) top = { k, c, d, v }; };
+        let top = null; const offer = (k, c, d, v) => { if (v > 0 && (!top || v > top.v) && c >= 0 && c < 9 && free(c, d.r) && s._w6c_canBattlePlantAtCell(k.id, c, d.r) && s.canPlacePlant(k.id, c, d.r, pk(k.id)?.tier||1)) top = { k, c, d, v }; };
         const seen = new Set();
         for (const k of belt) { if (seen.has(k.id)) continue; seen.add(k.id);
           for (const d of R) { const f = d.n ? d.w.front : 9.5, sp = d.n ? Math.max(0.12, Number(d.zs[0].speed) || 0.18) : 0.18, r = d.r;
-            if (k.id === "gravebuster") { for (const g of graves) if (g.row === r && !P.some((p) => p.col === g.col && p.row === r) && (g.col < f - 1.2 || g.col > f + 1)) { const lost = d.mine.filter((p) => isStraight(p.id) && p.col < g.col).reduce((a, p) => a + v0(p.id), 0); const n = graves.filter((h) => h.row === r).length; const v = (40 + Math.min(d.need, lost * d.T)) / n; if (!top || v > top.v) { if (s.canPlacePlant(k.id, g.col, r, 1)) top = { k, c: g.col, d, v }; } } continue; }
+            if (k.id === "gravebuster") { for (const g of graves) if (g.row === r && !P.some((p) => p.col === g.col && p.row === r) && (g.col < f - 1.2 || g.col > f + 1)) { const lost = d.mine.filter((p) => isStraight(p.id) && p.col < g.col).reduce((a, p) => a + v0(p.id), 0); const n = graves.filter((h) => h.row === r).length; const v = (40 + Math.min(d.need, lost * d.T)) / n; if (!top || v > top.v) { if (s.canPlacePlant(k.id, g.col, r, pk(k.id)?.tier||1)) top = { k, c: g.col, d, v }; } } continue; }
             if (k.id === "squash" || k.id === "tanglekelp" || k.id === "chilibean") { if (!d.n || f > 8.6) continue; const v = Math.min(1800, k.id === "squash" ? head(d) : hpOf(d.zs[0])); if (v < (q.bomb ?? 350) && d.left > 9) continue; for (const c of [Math.floor(f - 0.4), Math.floor(f - 1.2)]) offer(k, c, d, Math.min(v, Math.max(d.need, v * 0.3)) * d.hot); continue; }
             if (/potatomine/.test(k.id)) { if (P.some((p) => p.row === r && /potatomine/.test(p.id) && p.col < f)) continue; const arm = k.id === "potatomine" ? 15 : 7; const c = d.n ? Math.min(6, Math.floor(f - sp * arm - 0.3)) : 5; for (const e of [c, c - 1, c + 1]) if (e >= 0 && (!d.n || (f - e) / sp > arm)) offer(k, e, d, Math.min(d.need, 1200) * 0.6 * d.hot); continue; }
             if (k.id === "iceburg" || k.id === "springbean") { if (!d.n || f > 8.4 || d.zs[0].freezeTimer > 0) continue; for (const c of [Math.floor(f - 0.35), Math.floor(f - 1.35)]) offer(k, c, d, (10 * d.eff * Math.min(1, d.w.hp / (d.eff * d.T + 1)) + (d.left < 8 ? 200 : 0)) * d.hot); continue; }
@@ -340,21 +521,34 @@ export async function play(s, state, geo, book, o = {}) {
   }
   let next = 0, wave = -1, known = new Map(), stand = new Map(), err = 0, end = "time", lastPf = -99;
   // see holdsFire. Goals against the clock, and combos, want the killing done at once
-  const tooSoon = (id, c, r, rows) => { if ((book.auto?.pace ?? book.beltPlan?.pace ?? 1) === 0 || !/^(squash|jalapeno|cherry_bomb|grapeshot|chilibean)$/.test(id) || intent.timer || intent.combo || intent.prey || !(r >= 0 && r < 5)) return false;
+  // Evaluate the selected packet tier, not a T1 table. Fallback only for unmodeled jobs.
+  const tierJob=(id,packet)=>{const old=JOBS[id];if(!old)return old;const m=packet&&botTierMetrics(s,id,packet.tier||1);if(!m)return old;return {...old, ...(old.kill?{kill:Math.max(m.damage,m.explodeDamage),flags:m.flags}:{}),...(old.hold?{hold:m.hp}:{}),...(old.stun&&m.stun?{stun:m.stun}:{})};};
+  const cherryValue=(packet,z)=>{const job=tierJob("cherry_bomb",packet);return botHitValue(job.kill,job.flags||[],z);};
+  const tooSoon = (id, c, r, rows) => { if (o.visibility === "player" || (book.auto?.pace ?? book.beltPlan?.pace ?? 1) === 0 || !/^(squash|jalapeno|cherry_bomb|grapeshot|chilibean)$/.test(id) || intent.timer || intent.combo || intent.prey || !(r >= 0 && r < 5)) return false;
     const Z = s.zombies.filter((z) => z.hp > 0 && z.waveIdx === s.currentWaveIdx && !z.hypnotized), left = Z.reduce((a, z) => a + z.hp, 0), full = Number(s.currentWaveMaxHp) || 0, hit = Z.filter((z) => id === "cherry_bomb" || id === "grapeshot" ? Math.abs(z.row - r) <= 1 && Math.abs(colOf(z) - c - 0.5) < 1.6 : z.row === r && (id === "jalapeno" || Math.abs(colOf(z) - c - 0.5) < 1.1)), w = rows[r];
     const no = holdsFire({ left, full, kill: hit.reduce((a, z) => a + Math.max(0, Math.min(z.hp, 1800 - (z.armorHp || 0))), 0), clock: Number(s.waveCountdown) || 0, near: w.front - (w.base ?? 0), front: w.front, giant: w.zs.some((z) => /garg|piano/.test(z.id)), ahead: plan.length - 1 - s.currentWaveIdx }); if (no && t - (st.waited ?? -9) > 3) { st.waited = t; st.waits = (st.waits || 0) + 1; say(`${id} r${r + 1} waits, w${s.currentWaveIdx + 1} has ${Math.round(s.waveCountdown)}s`); } return no; };
   const colOf = (z) => (z.x - LX) / CW, hpOf = (z) => Math.max(0, z.hp) + Math.max(0, z.armorHp || 0);
   while (t < (o.max || 700) && !(o.until && o.until())) {
-    if (loadingPams(s)) await pamsIn(s); if (o.frame) await o.frame(t);
-    try { s.animTime = (s.animTime || 0) + DT; /* the frame loop moves this clock before each step (stepPlayingFrame); the wave meter, the water and the camels read it */ s.step(DT); } catch (e) { if (++err > 5) { end = "err " + e.message + " | " + String(e.stack).split("\n").slice(1, 5).map((x) => x.trim().replace(/https?:\/\/[^/]+/, "")).join(" < "); break; } } t += DT;
+    if (loadingPams(s)) await pamsIn(s);
+    if (loadingPams(s)) { end = "err animation assets did not become ready"; err++; break; }
+    if (o.frame) await o.frame(t);
+    if (o.until && o.until()) break;
+    releaseTeacher.suspend?.();
+    try { s.animTime = (s.animTime || 0) + DT; /* the frame loop moves this clock before each step (stepPlayingFrame); the wave meter, the water and the camels read it */ s.step(DT); } catch (e) { if (++err > 0) { end = "err " + e.message + " | " + String(e.stack).split("\n").slice(1, 5).map((x) => x.trim().replace(/https?:\/\/[^/]+/, "")).join(" < "); break; } } t += DT;
+    releaseTeacher.resume?.();
     if (s.outcome) { end = s.outcome; break; }
+    if (o.visibility === "player" && intent.prey) {
+      const told = bare(state.challenges?.defeatZombieDesc);
+      for (const z of s.zombies || []) { if (!playerCanSee(z)) continue; const id = String(z.id || "").toLowerCase(); if (id && !z.dead && !intent.prey.kinds.includes(id) && bare(id).length > 3 && told.includes(bare(id)) && !intent.prey.makers.includes(id)) intent.prey.makers.push(id); }
+    }
     if (s.endLevelBag) { end = "win"; break; }
+    if (!s.carts?.length) releaseTeacher.sample?.(t);
     for (const u of s.suns) if (!u.collecting && !u.collected && !u.isBomb) s._collectSun(u);
-    for (const f of s.pfDrops || []) if (!f.collecting) s._collectPfDrop(f, true);
+    for (const f of s.pfDrops || []) if (!f.collecting && (s.plantFood || 0) < (s.maxPlantFood ?? 3) && (!s._plantFoodUnlocked || s._plantFoodUnlocked())) s._collectPfDrop(f, true);
     if (t < next) continue; next = t + 0.2;
     if (window.gc && performance.memory.usedJSHeapSize > 480e6) window.gc(); // several pages train side by side: keep each one small
     if (s.currentWaveIdx !== wave) { wave = s.currentWaveIdx; st.marks.push([wave, Math.round(t), s.sun]); }
-    const P = s.plants.filter((p) => p.hp > 0), Z = s.zombies.filter((z) => z.hp > 0 && !z.dead && !z.hypnotized && !z.isHypnotized && !(z.iceBlockCondId === 31 && z.iceBlockTimer > 0) && colOf(z) < 9.6);
+    const P = s.plants.filter((p) => p.hp > 0 && playerCanSee(p)), Z = s.zombies.filter((z) => playerCanSee(z) && z.hp > 0 && !z.dead && !z.hypnotized && !z.isHypnotized && !(z.iceBlockCondId === 31 && z.iceBlockTimer > 0) && colOf(z) < 9.6);
     st.peak = Math.max(st.peak, P.length);
     for (const [p, k] of known) if (!P.includes(p)) { if (!INSTANT.has(k.id)) say(`lost ${k.id} c${k.c + 1} r${k.r + 1} front ${Z.filter((z) => z.row === k.r).map((z) => z.id + "@" + (colOf(z) + 1).toFixed(1)).slice(0, 3)}`); const must = intent.protect.some((q) => q.col === k.c && q.row === k.r); if (!INSTANT.has(k.id) || must) { const z = Z.filter((z) => z.row === k.r).sort((x, y) => Math.abs(colOf(x) - k.c - 0.5) - Math.abs(colOf(y) - k.c - 0.5))[0]; if (z && Math.abs(colOf(z) - k.c - 0.5) < 2.5) st.blame[z.id] = (st.blame[z.id] || 0) + (must ? 400 : pk(k.id)?.cost || 50); if (must) { st.why = `${k.id} to protect c${k.c + 1} r${k.r + 1} t${Math.round(t)}`; say(st.why); } } known.delete(p); }
     for (const p of P) if (!known.has(p)) known.set(p, { id: p.id, c: p.col, r: p.row, t });
@@ -363,7 +557,7 @@ export async function play(s, state, geo, book, o = {}) {
     const at = (c, r) => P.filter((p) => p.col === c && p.row === r && p.id !== "lilypad"), free = (c, r) => !at(c, r).length;
     // a wall thrown down at the back in need (column 3 and before) is no front line
     const armOk = (id, c, r) => !ARMS.has(id) || armFits(id, c, P.filter((p) => p.row === r && p.col > 2 && WALLS.has(p.id) && p.hp > p.maxHp * 0.25 && !Z.some((z) => z.row === r && colOf(z) < p.col)).map((p) => p.col));
-    const mineOk = (id, c, r) => id !== "potatomine" && id !== "primalpotatomine" || Boolean(st.last0) || mineFits(c, P.filter((p) => p.row === r && SUN_PLANTS.includes(p.id)).map((p) => p.col)); const can = (id, c, r) => armOk(id, c, r) && mineOk(id, c, r) && !(c === 0 && book.auto && pk("escaperoot") && !DPS[id] && id !== "escaperoot" && !(st.last0 && id === "potatomine")) /* the seat of the swapping gun */ && !(s.mold && s.mold[r] && s.mold[r][c]) && s._w6c_canBattlePlantAtCell(id, c, r) && (s.canPlacePlant(id, c, r, 1) || (pk("lilypad") && s.canPlacePlant("lilypad", c, r, 1)) || at(c, r).length > 0);
+    const mineOk = (id, c, r) => id !== "potatomine" && id !== "primalpotatomine" || Boolean(st.last0) || mineFits(c, P.filter((p) => p.row === r && SUN_PLANTS.includes(p.id)).map((p) => p.col)); const can = (id, c, r) => armOk(id, c, r) && mineOk(id, c, r) && !(c === 0 && book.auto && pk("escaperoot") && !DPS[id] && id !== "escaperoot" && !(st.last0 && id === "potatomine")) /* the seat of the swapping gun */ && !(s.mold && s.mold[r] && s.mold[r][c]) && s._w6c_canBattlePlantAtCell(id, c, r) && (s.canPlacePlant(id, c, r, pk(id)?.tier||1) || (pk("lilypad") && s.canPlacePlant("lilypad", c, r, pk("lilypad")?.tier||1)) || at(c, r).length > 0);
     const ready = (id) => { const p = pk(id); return p && !(st.quiet?.on && p.cost > 0) && p.cooldownRem <= 0 && s._spendableSun() - (st.purse || 0) >= p.cost && (s.sunUsedTotal || 0) + p.cost <= intent.maxSun; };
     // The next gun is nearly paid: every small purchase now puts it off. Only a row at the point of falling may still take a coin,
     // and a gun frozen solid is thawed, since that is a gun for 50.
@@ -377,12 +571,12 @@ export async function play(s, state, geo, book, o = {}) {
     }
     const plant = (id, c, r) => { if (tooSoon(id, c, r, rows)) return false; if (!armOk(id, c, r) || !mineOk(id, c, r)) return false; if (st.wards?.length && WALLS.has(id) && !st.wards.some((q) => q.row === r)) return false; /* walls are for the plants to protect first */ if (st.goal && r >= 0 && r < 5) { if (JOBS[id]?.kill && st.goal.spare(r)) return false; if (!JOBS[id]?.kill && st.goal.tiles.some((g) => g.col === c && g.row === r) && !mayCover({ short: st.goal.treadShort, open: st.goal.open, c }) && rows[r].front > 2.5) return false; } if (c < 0 || c > 8 || !ready(id) || !mayBuy(id, c, r)) return false;
       // The lawn may hold only so many plants at once and is full: what strikes at once still goes in, a sun plant (the one nearest to them) leaves for it.
-      if (P.length >= intent.maxPlants) { const fl = P.filter((p) => SUN_PLANTS.includes(p.id)).length, bareRow = DPS[id] && id !== "puffshroom" && !P.some((p) => p.row === r && DPS[p.id]), out = (INSTANT.has(id) && !/potatomine|lilypad|gravebuster/.test(id) && (fl > 4 || rows[r]?.front < 4) || bareRow && (fl > 2 || rows[r]?.front < 6 && fl > 1) || DPS[id] && id !== "puffshroom" && fl > 3 && s._spendableSun() >= pk(id).cost + 100) && (at(c, r).length === 0 && s.canPlacePlant(id, c, r, 1)) && P.filter((p) => SUN_PLANTS.includes(p.id) && s._canShovelPlantAt(p.col, p.row)).sort((a, b) => rows[a.row].front - a.col - rows[b.row].front + b.col)[0]; if (!out) return false; s._tryShovelSweepCell(out.col, out.row); P.splice(P.indexOf(out), 1); say(`dig ${out.id} for ${id}`); }
+      if (P.length >= intent.maxPlants) { const fl = P.filter((p) => SUN_PLANTS.includes(p.id)).length, bareRow = DPS[id] && id !== "puffshroom" && !P.some((p) => p.row === r && DPS[p.id]), out = (INSTANT.has(id) && !/potatomine|lilypad|gravebuster/.test(id) && (fl > 4 || rows[r]?.front < 4) || bareRow && (fl > 2 || rows[r]?.front < 6 && fl > 1) || DPS[id] && id !== "puffshroom" && fl > 3 && s._spendableSun() >= pk(id).cost + 100) && (at(c, r).length === 0 && s.canPlacePlant(id, c, r, pk(id)?.tier||1)) && P.filter((p) => SUN_PLANTS.includes(p.id) && s._canShovelPlantAt(p.col, p.row)).sort((a, b) => rows[a.row].front - a.col - rows[b.row].front + b.col)[0]; if (!out) return false; s._tryShovelSweepCell(out.col, out.row); P.splice(P.indexOf(out), 1); say(`dig ${out.id} for ${id}`); }
       // Few plants may be lost, and one that blows itself up is lost as well. So these are rationed over the level, and a third of
       // what is left stays in reserve unless the row is about to fall.
       if (intent.maxLost < 1e6 && (INSTANT.has(id) || id === "puffshroom") && st.counts?.[id] !== false) { const left = intent.maxLost - (s.plantsLostCount || 0) - P.filter((p) => INSTANT.has(p.id) && st.counts?.[p.id] !== false).length, dire = Z.some((z) => z.row === r && colOf(z) < 2.5); if (left <= (dire ? 0 : Math.max(1, intent.maxLost * (1 - (s.currentWaveIdx + 1) / Math.max(1, plan.length)) * 0.67))) return false; }
-      if (id !== "lilypad" && pk("lilypad") && !s.canPlacePlant(id, c, r, 1) && ready("lilypad") && s.canPlacePlant("lilypad", c, r, 1)) return plant("lilypad", c, r);
-      if (!s._w6c_canBattlePlantAtCell(id, c, r) || !s.canPlacePlant(id, c, r, 1) || !s.tryPlantFromPacket(pk(id), c, r)) return false; { const p = s.plants[s.plants.length - 1]; if (p) { if (s._resolvePlantExtraProps) s._resolvePlantExtraProps(p); (st.counts = st.counts || {})[id] = !(p.extraProps?.CountsToPlantLoss === false); } } st.planted[id] = (st.planted[id] || 0) + 1; if (book.auto?.mind && !SUN_PLANTS.includes(id)) say(`put ${id} c${c + 1} r${r + 1}`); return true; };
+      if (id !== "lilypad" && pk("lilypad") && !s.canPlacePlant(id, c, r, pk(id)?.tier||1) && ready("lilypad") && s.canPlacePlant("lilypad", c, r, pk("lilypad")?.tier||1)) return plant("lilypad", c, r);
+      if (!s._w6c_canBattlePlantAtCell(id, c, r) || !s.canPlacePlant(id, c, r, pk(id)?.tier||1) || !s.tryPlantFromPacket(pk(id), c, r)) return false; { const p = s.plants[s.plants.length - 1]; if (p) { if (s._resolvePlantExtraProps) s._resolvePlantExtraProps(p); (st.counts = st.counts || {})[id] = !(p.extraProps?.CountsToPlantLoss === false); } } st.planted[id] = (st.planted[id] || 0) + 1; if (book.auto?.mind && !SUN_PLANTS.includes(id)) say(`put ${id} c${c + 1} r${r + 1}`); return true; };
     const soon = plan.slice(Math.max(0, s.currentWaveIdx + 1), s.currentWaveIdx + 3), ahead = [0, 1, 2, 3, 4].map((r) => soon.reduce((a, w, i) => a + w.hp[r] / (i + 1), 0) / 400), jumps = [0, 1, 2, 3, 4].map((r) => soon.reduce((a, w) => a + w.jump[r], 0));
     const floorCol = intent.line ? intent.line : 0;
     // A plant frozen solid does nothing until something thaws it. A Hot Potato on its cell does, at once and for next to
@@ -392,7 +586,7 @@ export async function play(s, state, geo, book, o = {}) {
       // Thawing burns whoever stands on that cell (HotPotato ProximityDPS 250 for 2.5 s): a frozen wall with a pack at it is an oven
       // an ice block that a troglobite pushes crushes the whole row; a Hot Potato on it melts it. Only once it is near the plants.
       const block = (s.gridItems || []).filter((g) => /ice_?block/i.test(String(g.id)) && !g.removed && !g.targetDestroyedFlag && t - (st.thaw.get(g) ?? -99) > 25 && Z.some((z) => z.row === g.row && /troglobite/.test(z.id) && z.x / 1 > 0 && Math.abs(colOf(z) - g.col) < 2.2) && P.some((p) => p.row === g.row && g.col - p.col < (book.auto?.melt ?? 2.2) && g.col >= p.col - 0.5)).sort((a, b) => a.col - b.col)[0];
-      if (block) { const c = Math.round(block.col); if ([c, c + 1, c - 1].some((c) => c >= 0 && c < 9 && s.canPlacePlant("hotpotato", c, block.row, 1) && (s.gridItems || []).some((g) => g === block && Math.abs(g.col - c) <= 1) && plant("hotpotato", c, block.row))) { st.thaw.set(block, t); say(`melt block c${c + 1} r${block.row + 1}`); continue; } }
+      if (block) { const c = Math.round(block.col); if ([c, c + 1, c - 1].some((c) => c >= 0 && c < 9 && s.canPlacePlant("hotpotato", c, block.row, pk("hotpotato")?.tier||1) && (s.gridItems || []).some((g) => g === block && Math.abs(g.col - c) <= 1) && plant("hotpotato", c, block.row))) { st.thaw.set(block, t); say(`melt block c${c + 1} r${block.row + 1}`); continue; } }
       const oven = P.filter((p) => p.frostStage >= 3 && t - (st.thaw.get(p) ?? -99) > 4).map((p) => ({ p, v: Z.filter((z) => z.row === p.row && colOf(z) - p.col > -0.4 && colOf(z) - p.col < 1.05).reduce((a, z) => a + Math.min(500, hpOf(z)) + (book.auto?.mind && colOf(z) < 3 && hpOf(z) < 620 && !P.some((q) => q.row === p.row && DPS[q.id] && !(q.frostStage >= 3)) ? 1000 : 0), 0) })) /* one that is nearly home and dies of it is worth a pack */.sort((a, b) => b.v - a.v)[0];
       if (oven && oven.v >= (st.mood?.kind === "poor" || /grow|save/.test(st.quota?.kind) ? 1000 : book.auto?.oven ?? 400) && plant("hotpotato", oven.p.col, oven.p.row)) { st.thaw.set(oven.p, t); say(`oven ${oven.p.id} c${oven.p.col + 1} r${oven.p.row + 1} v${Math.round(oven.v)}`); continue; }
       const ice = P.filter((p) => p.frostStage >= 3 && need(p) > (book.auto?.thawMin ?? 0) && t - (st.thaw.get(p) ?? -99) > 6).sort((a, b) => need(b) - need(a))[0]; if (ice && plant("hotpotato", ice.col, ice.row)) { st.thaw.set(ice, t); say(`thaw ${ice.id} c${ice.col + 1} r${ice.row + 1}`); continue; } }
@@ -424,21 +618,21 @@ export async function play(s, state, geo, book, o = {}) {
     if (onBelt && s.carts?.length && s._getRailSegmentBounds && t > (st.cartAt || 0)) { const zs = Z.filter((z) => colOf(z) < 9.6).map((z) => ({ row: z.row, col: colOf(z), hp: hpOf(z), big: /garg|piano/.test(z.id), roll: /piano/.test(z.id) }));
       const W = { ...RIDE, ...(book.beltPlan?.w || {}) }; const kind = (id) => ({ id, dps: id === "starfruit" ? W.star : id === "bowlingbulb" ? W.bulb : DPS[id]?.[0] ? DPS[id][0] : id === "chomper" || id === "springbean" ? 1 : 0, far: id === "bowlingbulb" ? 3.5 : reach(id) || 9 }), C = s.carts.map((ct) => { const row = Math.round(ct.rowPos ?? ct.row), b = s._getRailSegmentBounds(ct.col, row, ct) || { segStart: row, segEnd: row }, on = P.find((p) => p.col === ct.col && p.row === row && p.hp > 0), stuck = Math.abs((ct.rowPos ?? row) - (ct.targetRow ?? row)) > 0.01 || on && (on.sheepedBy || s._isCartLockedByPlant(ct)) || t - (ct._botAt ?? -9) < 1.2; return { ct, on, col: ct.col, row, lo: stuck ? row : b.segStart, hi: stuck ? row : b.segEnd, ...(on ? kind(on.id) : {}), busy: on?.id === "chomper" && (on.m_framework?.m_state ?? 4) !== 4 || on?.id === "springbean" && (on._sbState ?? 10) > 12, stuck }; });
       // the other cart of the column is no wall: standing in the way it is pushed on, as long as there is rail behind it
-      const far = (k, r) => { if (k.stuck) return null; const push = [], d = Math.sign(r - k.row); let edge = r; for (const q of C.filter((q) => q !== k && q.col === k.col && Math.sign(q.row - k.row) === d).sort((a, b) => Math.abs(a.row - k.row) - Math.abs(b.row - k.row))) { if ((q.row - edge) * d > 0) break; edge += d; if (edge < 0 || edge > 4 || q.stuck || !s.railMask?.[k.col]?.[edge]) return null; push.push([q, edge]); } for (let x = k.row; x !== r; x += d) if (!s.railMask?.[k.col]?.[x + d]) return null; return push; }, slide = (k, r, push) => { for (const [q, e] of [...push].reverse()) { q.ct.targetRow = e; q.ct._botAt = t - 0.6; } k.ct.targetRow = r; k.ct._botAt = t; };
+      const far = (k, r) => { if (k.stuck) return null; const push = [], d = Math.sign(r - k.row); let edge = r; for (const q of C.filter((q) => q !== k && q.col === k.col && Math.sign(q.row - k.row) === d).sort((a, b) => Math.abs(a.row - k.row) - Math.abs(b.row - k.row))) { if ((q.row - edge) * d > 0) break; edge += d; if (edge < 0 || edge > 4 || q.stuck || !s.railMask?.[k.col]?.[edge]) return null; push.push([q, edge]); } for (let x = k.row; x !== r; x += d) if (!s.railMask?.[k.col]?.[x + d]) return null; return push; }, slide = (k, r, push) => { for (const [q, e] of [...push].reverse()) { releaseTeacher.invalidate?.(); q.ct.targetRow = e; q.ct._botAt = t - 0.6; } k.ct.targetRow = r; k.ct._botAt = t; };
       const cover = (but) => { const m = new Map(); for (const z of zs) { let n = 0; for (const p of P) { if (p === but || !(p.id === "chomper" || p.id === "springbean" || DPS[p.id]) || p.id === "chomper" && (p.m_framework?.m_state ?? 4) !== 4) continue; if (hitsFrom({ ...kind(p.id), col: p.col }, p.row, z)) n += p.id === "springbean" ? W.covJ : p.id === "chomper" ? W.covC : p.id === "bowlingbulb" ? W.covB : W.covS; } if (n) m.set(z, n); } return m; };
       let top = null; for (const k of C) if (k.on && k.dps) { const cv = cover(k.on), here = cellWorth(k, k.row, zs, cv, W); for (let r = 0; r < 5; r++) if (r !== k.row) { const push = far(k, r); if (!push) continue; const g = cellWorth(k, r, zs, cv, W) - here - push.reduce((a, [q, e]) => a + (q.on && q.dps ? cellWorth(q, q.row, zs, cover(q.on), W) - cellWorth(q, e, zs, cover(q.on), W) : 0), 0); if (g > W.itch && (!top || g > top.g)) top = { k, r, g, push }; } }
       if (top) { slide(top.k, top.r, top.push); st.cartAt = t + 0.25; s._playSfx?.("Play_UI_Game_RailRoadTrack_Move"); say(`cart ${top.k.on.id} c${top.k.col + 1} r${top.k.row + 1} to r${top.r + 1}`); continue; }
       let best = null; const cv = cover(null); for (const pk0 of s._beltPackets()) { const q = kind(pk0.id); if (!q.dps) continue; const want = [W.cM, W.cS, W.cB, W.cJ][pk0.id === "chomper" ? 0 : pk0.id === "starfruit" ? 1 : pk0.id === "springbean" ? 3 : 2]; /* what strikes ahead rides near the house so that nobody gets past it, Star Fruit rides in front and shoots back */
         for (const c of C) if (!c.on) for (let r = 0; r < 5; r++) { const push = r === c.row ? [] : far(c, r); if (!push || push.some(([q]) => q.on)) continue; if (zs.some((z) => z.row === r && z.col > c.col - 0.4 && z.col < c.col + (pk0.id === "chomper" ? 0.9 : z.col < 3.4 && !z.roll && !cv.has(z) ? 0.6 /* at the door and nobody else reaches it: a plant that is bitten there still shoots */ : 2.2))) continue; const v = cellWorth({ ...q, col: c.col }, r, zs, cv, W) - Math.abs(c.col - want) * W.off + (r === c.row ? 0.3 : 0) + (C.filter((q) => q.col === c.col).length === 1 ? W.one : 0) /* alone on its rail it reaches every row */; if (!best || v > best.v) best = { v, c, r, p: pk0, push }; } }
       if (best && (zs.length || s._beltPackets().length > 2)) { if (best.r !== best.c.row) { slide(best.c, best.r, best.push); best.c.ct._botAt = t - 1.2; st.cartAt = st.cartFor = t + 0.4; continue; }
-        const q = best.p; if (s._w6c_canBattlePlantAtCell(q.id, best.c.col, best.r) && s.canPlacePlant(q.id, best.c.col, best.r, 1) && s.tryPlantFromPacket(q, best.c.col, best.r)) { const i = s.seedPackets.indexOf(q); if (i >= 0) s.seedPackets.splice(i, 1); s._resolvePlantExtraProps?.(s.plants[s.plants.length - 1]); st.planted[q.id] = (st.planted[q.id] || 0) + 1; say(`${q.id} on cart c${best.c.col + 1} r${best.r + 1}`); continue; } } }
+        const q = best.p; if (s._w6c_canBattlePlantAtCell(q.id, best.c.col, best.r) && s.canPlacePlant(q.id, best.c.col, best.r, q.tier||1) && s.tryPlantFromPacket(q, best.c.col, best.r)) { const i = s.seedPackets.indexOf(q); if (i >= 0) s.seedPackets.splice(i, 1); s._resolvePlantExtraProps?.(s.plants[s.plants.length - 1]); st.planted[q.id] = (st.planted[q.id] || 0) + 1; say(`${q.id} on cart c${best.c.col + 1} r${best.r + 1}`); continue; } } }
     if (!onBelt && s.carts?.length && t > (st.cartAt || 0) && s._getRailSegmentBounds) { const next = (r) => { const w = plan[s.currentWaveIdx + 1]; return w ? w.hp[r] + (w.loose || 0) / 5 : 0; }, R = rows.map((w) => ({ hp: w.hp, next: next(w.r), front: w.zs.length ? w.front : 9.6, dps: w.dps }));
       const C = s.carts.map((ct) => { const row = Math.round(ct.rowPos ?? ct.row), b = s._getRailSegmentBounds(ct.col, row, ct) || { segStart: row, segEnd: row }, on = P.filter((p) => p.col === ct.col && p.row === row && p.hp > 0), gun = on.find((p) => DPS[p.id]), stuck = Math.abs((ct.rowPos ?? ct.row) - (ct.targetRow ?? row)) > 0.01 || on.some((p) => INSTANT.has(p.id) || p.sheepedBy /* carried out of its cell a sheep never turns back, and keeps its place in the count of plants */) || s._isCartLockedByPlant(ct) || t - (ct._botAt ?? -9) < 2.5;
         return { ct, sheep: on.some((p) => INSTANT.has(p.id) || p.sheepedBy), col: ct.col, row, lo: stuck ? row : b.segStart, hi: stuck ? row : b.segEnd, plant: on.length > 0, dps: gun ? DPS[gun.id][0] : 0, far: gun ? reach(gun.id) || 9 : 0, arm: Boolean(gun && ARMS.has(gun.id)), guarded: P.some((p) => p.row === row && p.col > ct.col && WALLS.has(p.id) && p.hp > 300) }; });
       const D = cartDodge(C.map((k) => { const b = s._getRailSegmentBounds(k.col, k.row, k.ct), free = !k.sheep && !s._isCartLockedByPlant(k.ct) && Math.abs((k.ct.rowPos ?? k.ct.row) - (k.ct.targetRow ?? k.row)) < 0.01; return free && b ? { ...k, lo: b.segStart, hi: b.segEnd } : { ...k, lo: k.row, hi: k.row }; }), rows.flatMap((w) => w.zs.map((z) => ({ row: w.r, col: colOf(z), garg: /garg/.test(z.id), swing: z.m_gargState === 16, charge: Boolean(z._bullCharging), busy: z._bullState === 20 || z._bullState === 17 || z.freezeTimer > 0.5 || z.stunTimer > 0.5 || z.butterTimer > 0.5 }))), P.filter((p) => p.hp > 0));
-      if (D.go) { const k = C[D.go.i]; k.ct.targetRow = D.go.row; k.ct._botAt = t; st.cartAt = t + 0.35; st.dodges = (st.dodges || 0) + 1; s._playSfx?.("Play_UI_Game_RailRoadTrack_Move"); say(`cart c${k.col + 1} r${k.row + 1} ${D.go.why} to r${D.go.row + 1}`); continue; }
+      if (D.go) { const k = C[D.go.i]; releaseTeacher.invalidate?.(); k.ct.targetRow = D.go.row; k.ct._botAt = t; st.cartAt = t + 0.35; st.dodges = (st.dodges || 0) + 1; s._playSfx?.("Play_UI_Game_RailRoadTrack_Move"); say(`cart c${k.col + 1} r${k.row + 1} ${D.go.why} to r${D.go.row + 1}`); continue; }
       for (const i of D.hold) { C[i].lo = C[i].hi = C[i].row; }
-      const go = cartMove(C, R) || P.length < intent.maxPlants && t - (st.parkAt ?? -9) > 6 && s.seedPackets.some((k) => DPS[k.id] && k.cooldownRem < 2 && k.cost <= s._spendableSun() + 25) && cartPark(C, R, [0, 1, 2, 3, 4].map((r) => (intent.maxPlants < 30 ? C.some((k) => !k.plant && k.row === r && k.col < 4) : [0, 1, 2, 3, 4, 5].some((c) => s.canPlacePlant("peashooter", c, r, 1))))); if (go) { const k = C[go.i]; k.ct.targetRow = go.row; k.ct._botAt = t; st.cartAt = t + 0.6; if (!k.plant) st.parkAt = t; st.carts = (st.carts || 0) + 1; s._playSfx?.("Play_UI_Game_RailRoadTrack_Move"); say(`cart c${k.col + 1} r${k.row + 1} to r${go.row + 1}${k.plant ? "" : " empty"}`); continue; } }
+      const go = cartMove(C, R) || P.length < intent.maxPlants && t - (st.parkAt ?? -9) > 6 && s.seedPackets.some((k) => DPS[k.id] && k.cooldownRem < 2 && k.cost <= s._spendableSun() + 25) && cartPark(C, R, [0, 1, 2, 3, 4].map((r) => (intent.maxPlants < 30 ? C.some((k) => !k.plant && k.row === r && k.col < 4) : [0, 1, 2, 3, 4, 5].some((c) => s.canPlacePlant("peashooter", c, r, pk("peashooter")?.tier||1))))); if (go) { const k = C[go.i]; k.ct.targetRow = go.row; k.ct._botAt = t; st.cartAt = t + 0.6; if (!k.plant) st.parkAt = t; st.carts = (st.carts || 0) + 1; s._playSfx?.("Play_UI_Game_RailRoadTrack_Move"); say(`cart c${k.col + 1} r${k.row + 1} to r${go.row + 1}${k.plant ? "" : " empty"}`); continue; } }
     // A Gargantuar (3600 health) shrugs guns off, two mines (1800 each, 25 sun) do not: they are buried far enough ahead to arm in time.
     if (ready("potatomine")) for (const w of rows) { const g = w.zs.filter((z) => /garg/.test(z.id)).sort((a, b) => a.x - b.x)[0]; if (!g) continue; const c = mineSpot({ hp: hpOf(g), at: colOf(g), front: w.front, mines: P.filter((p) => p.row === w.r && p.id === "potatomine" && p.col < colOf(g)).length, free: (c) => !at(c, w.r).length, floor: floorCol }); if (c >= 0) { const keep = st.purse; st.purse = 0; if (plant("potatomine", c, w.r)) say(`mine for ${g.id} c${c + 1} r${w.r + 1}`); st.purse = keep; if (P.length) break; } }
     // Ra turns the closest plant of its row into 150 sun every 15 s (Almanac; TeleportOtherStartTime and TimeBetweenTeleportOther 15).
@@ -448,7 +642,7 @@ export async function play(s, state, geo, book, o = {}) {
       if (bait) { const keep = st.purse; st.purse = 0; if (plant(bait.id, bait.c, w.r)) say(`bait ${bait.id} c${bait.c + 1} r${w.r + 1}`); st.purse = keep; } } }
     if (intent.meter && s.offLawnShooters?.length) { const Q = s.offLawnShooters.filter((q) => q.hit.w > 0 && q.cost > 1), paid = st.paid || 0, q = Q.length && Q[Math.floor(paid / (Q[0].cost || 1)) % Q.length], calm = !rows.some((w) => w.zs.length && (w.front - w.base < 1.2 || w.front - w.base < (book.auto?.payDanger ?? 4) /* who just came in is no danger yet */ && w.hp > w.dps * Math.max(0, w.front - w.base) * 6 /* s a walker needs for a cell, eating the wall aside */));
       if (q) { const m = meterDue({ total: intent.meter, paid, wave: s.currentWaveIdx, waves: plan.length, sun: s._spendableSun(), price: q.cost, calm, from: book.auto?.payFrom, later: standing(P, rows, colOf)[0] * Math.max(0, plan.length - 3 - s.currentWaveIdx) * Math.max(12, t / Math.max(1, s.currentWaveIdx + 1)) * (book.auto?.trust ?? 0.6) }); st.purse = m.purse;
-        if (m.pay && t > (st.tapAt || 0)) { const used0 = s.sunUsedTotal || 0; tapBoard(s, geo.LX + (q.hit.x + q.hit.w / 2 - 200) * geo.CW / 64, geo.LY + (q.hit.y + q.hit.h / 2 - 160) * geo.CH / 76); if ((s.sunUsedTotal || 0) > used0) { st.paid = paid + q.cost; say(`meter ${st.paid}/${intent.meter} wave${s.currentWaveIdx + 1}`); } st.tapAt = t + 1.5; } } }
+        if (m.pay && t > (st.tapAt || 0)) { const used0 = s.sunUsedTotal || 0; releaseTeacher.invalidate?.(); tapBoard(s, geo.LX + (q.hit.x + q.hit.w / 2 - 200) * geo.CW / 64, geo.LY + (q.hit.y + q.hit.h / 2 - 160) * geo.CH / 76); if ((s.sunUsedTotal || 0) > used0) { st.paid = paid + q.cost; say(`meter ${st.paid}/${intent.meter} wave${s.currentWaveIdx + 1}`); } st.tapAt = t + 1.5; } } }
     if (intent.own) { const used = st.used = st.used || new Set(), seen = st.scanned = st.scanned || new Set(); for (const p of P) if (intent.own.name.includes(p.id) && !seen.has(p) && p.hp > 400 && t - (known.get(p)?.t ?? t) > 5) { seen.add(p); used.add(p.col * 10 + p.row); } }
     const countSeen = () => { const key = String(state.challenges?.destroyGridType || "").replace(/^RTID\(([^@)]+).*/, "$1").toLowerCase(); return key ? Object.entries(s.destroyedGridByType || {}).reduce((a, [k, n]) => a + (k.includes(key) ? Number(n) || 0 : 0), 0) + P.filter((p) => intent.own.name.includes(p.id) && !st.scanned.has(p) && !st.used.has(p.col * 10 + p.row)).length : P.filter((p) => intent.own.name.includes(p.id)).length; };
     if (intent.own && (t - (st.quota?.t ?? -9) >= 1)) { const k = s.seedPackets.find((k) => intent.own.name.includes(kindOf(k))); if (k) { const waves = plan.length - 2 - s.currentWaveIdx, have = countSeen(), miss = Math.max(0, intent.own.n - have), left = waves < 0 ? 0 : waves * Math.max(12, t / Math.max(1, s.currentWaveIdx + 1)) * 0.95 + (Number(s.waveCountdown) || 0) - 8, inc = standing(P, rows, colOf)[0], short = miss * k.cost - s.sun, was = st.quota?.kind;
@@ -526,7 +720,7 @@ export async function play(s, state, geo, book, o = {}) {
         if (arrive < K.late) { const soonReady = (id, g) => id && pk(id) && gap > g && pk(id).cooldownRem < arrive ? pk(id).cost : 0, next = [soonReady("celerystalker", 0), wall ? 0 : soonReady(book.wall, 0), soonReady("squash", 350), soonReady("chilibean", 700), soonReady("jalapeno", 900), soonReady(book.rescue, 0)].filter(Boolean); if (next.length) { keep = Math.max(keep, Math.min(...next)); if (arrive < (K.hold ?? 8)) urgent = true; } } } }
     if (did) continue;
     const wantF = Math.min(book.auto?.want ?? 12, 14), grown = (Math.min(1, P.filter((p) => SUN_PLANTS.includes(p.id)).length / wantF) + [0, 1, 2, 3, 4].filter((r) => P.some((p) => p.row === r && DPS[p.id] && (reach(p.id) || 9) > 2.5)).length / 5) / 2;
-    const share = s.currentWaveMaxHp > 0 ? s._h3_currentWaveRemainingHp() / s.currentWaveMaxHp : 0, toCome = plan.length - 1 - s.currentWaveIdx, mayStall = !!book.auto && !book.script && (book.auto.stall ?? 1) && !intent.meter;
+    const share = o.visibility !== "player" && s.currentWaveMaxHp > 0 ? s._h3_currentWaveRemainingHp() / s.currentWaveMaxHp : 0, toCome = plan.length - 1 - s.currentWaveIdx, mayStall = o.visibility !== "player" && !!book.auto && !book.script && (book.auto.stall ?? 1) && !intent.meter;
     const mineAt = (r) => P.some((p) => /potatomine/.test(p.id) && p.row === r);
     for (const w of [...rows].sort((a, b) => (a.front - a.base) - (b.front - b.base))) {
       if (!w.zs.length) continue; const z = w.zs[0], f = w.front, near = f - w.base, h = hpOf(z), c = Math.floor(f), low = w.dps < 25, big = [...w.zs].sort((a, b) => hpOf(b) - hpOf(a))[0];
@@ -539,7 +733,7 @@ export async function play(s, state, geo, book, o = {}) {
       const giant = w.zs.find((q) => /garg/.test(q.id) && colOf(q) < 8.6 && hpOf(q) > 400);
       if (giant) { const g = colOf(giant), k = Math.floor(g), n = [k, k - 1, k + 1].filter((c) => c >= 1 && c < 9), hit = (id, cells) => ready(id) && cells.some((c) => free(c, w.r) && plant(id, c, w.r)) && (say(`${id} r${w.r + 1} for the giant@${(g + 1).toFixed(1)}`), true), left = hpOf(giant);
         if (!(giant.freezeTimer > 0) && !P.some((p) => p.id === "iceburg" && p.row === w.r) && hit("iceburg", [g - k < 0.35 ? k - 1 : k])) { did = true; break; }
-        if (left > 900 && (hit("squash", n) || hit("cherry_bomb", n) || g - w.base < 4 && hit("jalapeno", [8, 7, 6, 5, 4, 3]))) { did = true; break; } }
+        if (left > 900 && (hit("squash", n) || (cherryValue(pk("cherry_bomb"),giant)>=Math.min(900,Number(giant.hp)||900) && hit("cherry_bomb", n)) || g - w.base < 4 && hit("jalapeno", [8, 7, 6, 5, 4, 3]))) { did = true; break; } }
       const panic = near < 1.25 || f < 1.6, here = [c, c - 1, c + 1].filter((k) => k >= 0 && k > w.base - 1), use = (id, cells) => ready(id) && cells.some((k) => free(k, w.r) && plant(id, k, w.r)) && (say(`${id} r${w.r + 1} on ${z.id}@${(f + 1).toFixed(1)}`), true);
       if (f > 8.6) continue;
       if (mayStall && !panic && stallWave({ share, ready: grown, ahead: toCome, near }) && w.zs.some((q) => q.waveIdx === s.currentWaveIdx)) { st.stalls = (st.stalls || 0) + 1;
@@ -547,7 +741,8 @@ export async function play(s, state, geo, book, o = {}) {
         if (w.hp < w.dps * 18 || near > 2.4) continue; }
       if (weak && !panic || copes) continue;
       if (!book.rescue && ((panic && w.hp > 500) || w.hp > 1500 && near < 3.5 || w.hp > 3000) && use("jalapeno", [8, 7, 6, 5, 4, 3, 2, 1, 0])) { did = true; break; }
-      if (ready("cherry_bomb") && near < 4) { const area = Z.filter((q) => Math.abs(q.row - w.r) <= 1 && Math.abs(colOf(q) - f) < 1.5).reduce((a, q) => a + Math.min(1800, hpOf(q)), 0); if ((area > 2800 || panic && area > 900) && use("cherry_bomb", here)) { did = true; break; } }
+      if (ready("cherry_bomb") && near < 4) { const targets=Z.filter((q) => Math.abs(q.row - w.r) <= 1 && Math.abs(colOf(q) - f) < 1.5), card=pk("cherry_bomb"), area=targets.reduce((a,q)=>a+cherryValue(card,q),0), job=tierJob("cherry_bomb",card), killBody=targets.filter(q=>job.flags?.includes("hits_shield_and_body")&&Number(q.hp)>0&&Number(q.hp)<=job.kill).length;
+        if ((area>2800 || panic&&area>900 || killBody>=3 || panic&&killBody>=1) && use("cherry_bomb", here)) { did = true; break; } }
       if (ready("bonkchoy") && w.hp > w.zs.length * 60) { const wl = P.filter((p) => p.row === w.r && p.col > 2 && WALLS.has(p.id) && p.col <= f + 0.2 && f - p.col < 1.6).sort((a, b) => b.col - a.col)[0], k = wl ? wl.col - 1 : -1;
         if (k >= Math.ceil(floorCol) && !at(k, w.r).some((p) => ARMS.has(p.id)) && at(k, w.r).every((p) => SUN_PLANTS.includes(p.id) || p.id === "puffshroom") && mayBuy("bonkchoy", k, w.r) && (free(k, w.r) || P.filter((p) => SUN_PLANTS.includes(p.id)).length > 4)) { if (!free(k, w.r)) s._tryShovelSweepCell(k, w.r); if (plant("bonkchoy", k, w.r)) { say(`arm behind the wall r${w.r + 1}`); did = true; break; } } }
       // a puncher next to whoever got in: cheap, ready every three seconds, hits both ways
@@ -564,7 +759,7 @@ export async function play(s, state, geo, book, o = {}) {
     // free shrooms: they cost nothing, so one goes down whenever the packet is ready, where it shoots and blocks
     if (!did && ready("puffshroom")) for (const w of [...rows].sort((a, b) => book.rescue ? (b.hp + ahead[b.r] * 260 + 30) / (b.dps + 8) - (a.hp + ahead[a.r] * 260 + 30) / (a.dps + 8) : (b.zs.length ? b.need + 0.2 : 0) - (a.zs.length ? a.need + 0.2 : 0))) { const lo = Math.max(0, Math.ceil(floorCol)), shield = Math.max(0, ...P.filter((p) => p.row === w.r && WALLS.has(p.id) && p.col < w.front).map((p) => p.col)), top = Math.min(shield ? shield - 1 : Math.max(lo, book.tune?.puff ?? 4), Math.floor(w.front - (w.front - w.base < 3 ? 1.1 : 2))); let hit = false; for (let k = top; k >= lo; k--) if (free(k, w.r) && !book.build.some((b) => b.cols.includes(k) && !b.over && ready(b.id) && b.id !== "puffshroom" && (!b.rows || b.rows.includes(w.r))) && plant("puffshroom", k, w.r)) { hit = true; break; } if (hit) { did = true; break; } }
     // graves in the way of the plan are eaten first, the row in most trouble ahead of the others
-    if (!did && ready("gravebuster") && s.sun >= 100 && !rows.some((w) => w.front < 8.5 && w.dps < 25) && !P.some((p) => p.id === "gravebuster")) { const cells = new Set(book.build.flatMap((b) => b.cols)), g = (s.gridItems || []).filter((g) => /grave/.test(String(g.id)) && cells.has(g.col) && s.canPlacePlant("gravebuster", g.col, g.row, 1)).sort((a, b) => Math.min(9, rows[a.row].front) - Math.min(9, rows[b.row].front) || a.col - b.col).find((g) => rows[g.row].front > g.col + 1); if (g && plant("gravebuster", g.col, g.row)) did = true; }
+    if (!did && ready("gravebuster") && s.sun >= 100 && !rows.some((w) => w.front < 8.5 && w.dps < 25) && !P.some((p) => p.id === "gravebuster")) { const cells = new Set(book.build.flatMap((b) => b.cols)), g = (s.gridItems || []).filter((g) => /grave/.test(String(g.id)) && cells.has(g.col) && s.canPlacePlant("gravebuster", g.col, g.row, pk("gravebuster")?.tier||1)).sort((a, b) => Math.min(9, rows[a.row].front) - Math.min(9, rows[b.row].front) || a.col - b.col).find((g) => rows[g.row].front > g.col + 1); if (g && plant("gravebuster", g.col, g.row)) did = true; }
     // mines go in early, in front of the line, where nothing will step on them before they are armed
     if (!did && !book.auto?.trail && /* the saver places its own mines */ !(book.rescue && (book.tune?.plan ?? 1) && plan.slice(Math.max(0, s.currentWaveIdx + 1), s.currentWaveIdx + 3).some((x) => x.top.some((h) => h > 600)))) for (const id of ["potatomine", "primalpotatomine"]) if (ready(id)) {
       const w = [...rows].filter((w) => !mineAt(w.r) && (w.zs.length || w.dps > 0)).sort((a, b) => (b.need + (b.dps ? 0 : 1)) - (a.need + (a.dps ? 0 : 1)))[0]; if (!w) continue;
@@ -716,7 +911,7 @@ export async function play(s, state, geo, book, o = {}) {
         let done = false; const put = (id, c, r) => c >= (pk("escaperoot") && !(st.last0 && id === "potatomine") ? 1 : 0) && /* the back column is for the gun and the roots it swaps with */ c < 9 && ready(id) && cellOk(id, c, r) && !at(c, r).length && plant(id, c, r);
         // What matters most, asked anew every moment: which row falls first, what can still kill what is in it before then, and
         // what is the cheapest of those. A row that is covered gets nothing; when all are covered everything goes into sun.
-        if (A.mind) { const inc = flowers * 2.3 + 2, income = (x) => Math.max(0, x - spend) / inc, ARM = 14.8, V = 0.19, cd = (id) => (pk(id) ? pk(id).cooldownRem + income(pk(id).cost) : 999), gunIn = Math.max(dear.cooldownRem, income(dear.cost)), seat = P.some((p) => p.id === dear.id && !(p.frostStage >= 3));
+        if (A.mind) { const inc = P.reduce((sum,p)=>sum+(p.isSunProducer&&p.frostStage<3&&p.sunInterval>0?Number(p.sunAmount||0)/p.sunInterval:0),0)+2, income = (x) => Math.max(0, x - spend) / inc, ARM = 14.8, V = 0.19, cd = (id) => (pk(id) ? pk(id).cooldownRem + income(pk(id).cost) : 999), gunIn = Math.max(dear.cooldownRem, income(dear.cost)), seat = P.some((p) => p.id === dear.id && !(p.frostStage >= 3));
           const T = near.map((d) => { const n = Math.max(1, Math.min(4, d.pack.length)), own = P.filter((p) => p.row === d.r && p.col < d.f + 0.3 && !/potatomine|hotpotato/.test(p.id)), dear0 = Math.max(-1, ...own.filter((p) => SUN_PLANTS.includes(p.id) || p.id === dear.id).map((p) => p.col));
             const chew = (min) => own.filter((p) => p.col > min).reduce((x, p) => x + (p.hp + (p.frostStage >= 3 ? 600 : 0)) / (100 * n), 0) , soon = Math.max(0, d.f - dear0 - 0.9) / V + chew(dear0), house = Math.max(0, d.f + 0.4) / V + chew(-1);
             const mine = P.filter((p) => p.row === d.r && /potatomine/.test(p.id) && p.col < d.f + 0.3)[0], arm = mine ? Math.max(0, ARM - (t - (known.get(mine)?.t ?? t))) : 0, reachMine = mine ? Math.max(0, d.f - mine.col - 0.4) / V + chew(mine.col) : 0, covered = mine && (arm <= reachMine || arm <= 0) ? 1 : d.w.dps > 0 && d.w.dps * 1.4 * Math.max(4, soon) > d.hp ? 1 : 0; return { ...d, n, soon, house, covered, dear0, mine, arm, all: d.w.zs.reduce((x, z) => x + Math.min(3000, hpOf(z)), 0) }; }).filter((d) => !d.covered && !d.w.air).sort((x, y) => x.soon - y.soon);
@@ -743,7 +938,7 @@ export async function play(s, state, geo, book, o = {}) {
         const soonKill = (d, sec) => d.mined || ["potatomine", "jalapeno", "squash", "cherry_bomb"].some((k) => pk(k) && pk(k).cooldownRem < sec) || (dear.cooldownRem < sec && spend > dear.cost - sec * 25) || P.some((p) => p.id === dear.id);
         // time is worth buying only when something that kills is on its way
         if (!A.mind && !done && pk("escaperoot")) for (const d of near) { if (!soonKill(d, 9) || d.w.air || d.f > (A.stray ?? 4.2) || d.f < 0.6 || d.wall && d.wall.hp > 300 || P.some((p) => p.id === "escaperoot" && p.row === d.r && p.col < d.f + 0.3 && d.f - p.col < 1.8)) continue; const c = Math.floor(d.f - 0.5); if ([c, c - 1].some((c) => c >= 0 && ready("escaperoot") && cellOk("escaperoot", c, d.r) && !at(c, d.r).length && plant("escaperoot", c, d.r))) { say(`block r${d.r + 1} c${c + 1}`); done = true; break; } }
-        for (const id of ["cherry_bomb", "grapeshot", "squash", "primalpotatomine"]) if (!done && ready(id)) { const d = near.find((d) => d.hp >= (id === "primalpotatomine" ? 300 : A.bomb ?? 900) && d.f < 8.3); if (d) for (const c of [Math.floor(d.f - 0.3), Math.floor(d.f - 1)]) if (put(id, c, d.r)) { done = true; break; } }
+        for (const id of ["cherry_bomb", "grapeshot", "squash", "primalpotatomine"]) if (!done && ready(id)) { const d = near.find((d) => d.hp >= (id === "primalpotatomine" ? 300 : A.bomb ?? 900) && d.f < 8.3 && (id!=="cherry_bomb"||d.pack?.some(z=>cherryValue(pk(id),z)>=Math.min(Number(z.hp)||900,A.bomb??900)))); if (d) for (const c of [Math.floor(d.f - 0.3), Math.floor(d.f - 1)]) if (put(id, c, d.r)) { done = true; break; } }
         // mineBy 1: the row they walk through first gets it, 0: the row that gets the most
         // mineBy 2: what the mine will kill. Behind a wall it takes the whole pack that has eaten through; bare it takes one or two.
         const pay = (d) => { const v = d.w.zs.map((z) => Math.min(1800, hpOf(z))), sum = v.reduce((a, x) => a + x, 0), next = plan[s.currentWaveIdx + 1]?.hp?.[d.r] || 0; return d.wall ? (d.eta > 13 ? 1.3 : 0.4) * (sum + next * 0.5) : (v[0] || 0) + next * 0.4 + (d.n && d.f < 5 ? 500 : 0); }, last = (d) => d.n && !gunRow(d.r) && !d.mined && d.eta < (A.lastEta ?? 28) ? 1e4 - d.eta * 100 : 0;
@@ -819,7 +1014,7 @@ export async function play(s, state, geo, book, o = {}) {
       if (A.opening && goal && goal.id !== maker?.id && grow && flowers < A.first && !(scared[0] && scared[0].r === goal.r && scared[0].left < 12)) { const over = spend + (2 + flowers * 2.3) * maker.cooldownRem - maker.cost, cost = pk(goal.id)?.cost ?? 0;
         if (cost > over) { const less = DPS[goal.id] && guns.filter((k) => k.cost <= over && (reach(k.id) || 9) > 2.5).sort((a, b) => b.cost - a.cost)[0]; goal = less && D[0] ? { ...goal, id: less.id } : null; } }
       if (!goal && pace > 0 && spend > (book.tune?.rich ?? 400)) for (const d of [...D].sort(D.fair)) { goal = gunFor(d); if (goal) break; }
-      if (o.trace && !goal && spend > 600 && Math.round(t * 5) % 50 === 0) log.push(`  WHY spend${spend} guns ${guns.map((k) => k.id)} pk ${s.seedPackets.map((k) => k.id + (DPS[k.id] ? 1 : 0) + "/" + k.cost + "/" + Math.round(k.cooldownRem))} ` + [0, 1, 2, 3, 4].map((r) => Array.from({ length: 9 }, (_, c) => (s.canPlacePlant("bowlingbulb", c, r, 1) ? "+" : "-") + (at(c, r)[0]?.id || "").slice(0, 3)).join("")).join(" | ") + " " + (s.gridItems || []).map((g) => g.id + g.col + g.row).join());
+      if (o.trace && !goal && spend > 600 && Math.round(t * 5) % 50 === 0) log.push(`  WHY spend${spend} guns ${guns.map((k) => k.id)} pk ${s.seedPackets.map((k) => k.id + (DPS[k.id] ? 1 : 0) + "/" + k.cost + "/" + Math.round(k.cooldownRem))} ` + [0, 1, 2, 3, 4].map((r) => Array.from({ length: 9 }, (_, c) => (s.canPlacePlant("bowlingbulb", c, r, pk("bowlingbulb")?.tier||1) ? "+" : "-") + (at(c, r)[0]?.id || "").slice(0, 3)).join("")).join(" | ") + " " + (s.gridItems || []).map((g) => g.id + g.col + g.row).join());
       if (o.trace && Math.round(t * 5) % 10 === 0) log.push(`  auto due${due.toFixed(0)} fl${flowers} ` + D.map((d) => `${d.r + 1}:L${Math.round(d.left)} g${Math.round(d.gap)} k${Math.round(d.lack)}`).join(' '));
       if (goal && scared.some((d) => d.r === goal.r)) keep = 0;
       if (dear && goal && goal.id !== dear.id && !SUN_PLANTS.includes(goal.id) && !(scared[0] && scared[0].r === goal.r && scared[0].left < (A.panic || 16))) goal = null;
@@ -833,14 +1028,14 @@ export async function play(s, state, geo, book, o = {}) {
           if (spot) { if (spot.h.length) { s._tryShovelSweepCell(spot.c, spot.d.r); say(`dig ${spot.h[0].id} for ${dear.id}`); } goal = { id: dear.id, c: spot.c, r: spot.d.r }; } } }
       // One question for any deck: which row falls before the next gun can stand in it, and which card in hand buys the most
       // seconds there for its price? Killing, holding, stopping and turning away are all counted in seconds.
-      if (A.read && dear && !(ready(dear.id) && !D.some((d) => d.w.front < 2.5))) { const income = Math.max(4, flowers * 2.4), etaGun = Math.max(dear.cooldownRem, (dear.cost - spend) / income, 0) + 3, hard = (r) => gunned(r) && rows[r].dps > 0;
+      if (A.read && dear && !(ready(dear.id) && !D.some((d) => d.w.front < 2.5))) { const income = Math.max(4,P.reduce((sum,p)=>sum+(p.isSunProducer&&p.frostStage<3&&p.sunInterval>0?Number(p.sunAmount||0)/p.sunInterval:0),0)), etaGun = Math.max(dear.cooldownRem, (dear.cost - spend) / income, 0) + 3, hard = (r) => gunned(r) && rows[r].dps > 0;
         const waits = [...D].map((d) => { const r = d.r, zs = d.w.zs, come = nextUp(r, 2); if (!zs.length && !come) return null; const hp = zs.reduce((x, z) => x + hpOf(z), 0) || come, line2 = Math.max(line, Math.min(3, d.w.base) + 0.8), walk = (Math.max(0, (zs.length ? d.w.front : 10.5) - line2)) / 0.19, held = P.filter((p) => p.row === r && JOBS[p.id]?.hold && p.col < d.w.front + 0.3).reduce((x, p) => x + p.hp, 0) / (100 * Math.max(1, Math.min(4, zs.length)));
           const mines = P.filter((p) => p.row === r && JOBS[p.id]?.arm).length, gunEta = hard(r) ? Math.max(0, hp / Math.max(20, d.w.dps) - 6) : etaGun + (gunned(r) ? 0 : 6 * [2, 1, 3, 0, 4].indexOf(r)), short = Math.min(60, gunEta + 12 - walk - held - mines * 18 - (turns(r) ? 25 : 0)); return short > 0 ? { d, r, zs, hp, short, walk } : null; }).filter(Boolean).sort((a, b) => a.walk - b.walk || b.short - a.short).sort((a, b) => (b.zs.length > 0) - (a.zs.length > 0));
-        let best = null; for (const w of waits) for (const k of s.seedPackets) { const id = kindOf(k), J = JOBS[id]; if (!J || !ready(k.id) || !(k.cost <= spend) || goal && goal.id === dear.id) continue; if (id === "escaperoot" && !P.some((p) => p.id === dear.id)) continue;
+        let best = null; for (const w of waits) for (const k of s.seedPackets) { const id = kindOf(k), J = tierJob(id,k); if (!J || !ready(k.id) || !(k.cost <= spend) || goal && goal.id === dear.id) continue; if (id === "escaperoot" && !P.some((p) => p.id === dear.id)) continue;
             const f = w.d.w.front, lead = w.zs[0], near = (c) => w.zs.filter((z) => Math.abs(colOf(z) - c) <= (J.reach || 0) + 0.5), cells = J.arm ? [Math.floor(Math.min(f, 10) - 0.19 * J.arm - 0.6)].flatMap((c) => [c, c - 1, c + 1]) : J.hold ? [Math.floor(Math.min(f, 8) - 1.3)].flatMap((c) => [c, c - 1, c - 2]) : [Math.floor(f - 0.5), Math.floor(f - 1.2)];
             if (!lead && !J.arm && !J.hold) continue; if (J.arm && P.some((p) => p.row === w.r && JOBS[p.id]?.arm)) continue; if (J.arm && !w.zs.length && w.d.w.front < 9) continue;
             const c = cells.find((c) => c >= Math.max(1, Math.ceil(floorCol)) && c <= 7 && cellOk(k.id, c, w.r) && !at(c, w.r).length && (!J.hold && !J.arm || f > c + 1) && mayBuy(k.id, c, w.r)); if (c === undefined) continue;
-            const n = Math.max(1, w.zs.length), each = w.hp / n; let sec = 0; if (J.kill) { const got = J.arm ? Math.min(J.kill, each * Math.min(n, 1.6)) : near(c + (id === "chilibean" ? 0.4 : 0)).slice(0, id === "chilibean" ? 1 : 9).reduce((x, z) => x + Math.min(J.kill, hpOf(z)), 0); sec += 38 * got / Math.max(200, w.hp); }
+            const n = Math.max(1, w.zs.length), each = w.hp / n; let sec = 0; if (J.kill) { const got = J.arm ? Math.min(J.kill, each * Math.min(n, 1.6)) : near(c + (id === "chilibean" ? 0.4 : 0)).slice(0, id === "chilibean" ? 1 : 9).reduce((x, z) => x + botHitValue(J.kill,J.flags||[],z), 0); sec += 38 * got / Math.max(200, w.hp); }
             if (J.hold && !J.turn) sec += J.hold / (100 * Math.min(4, n)); if (J.stun) sec += J.stun * Math.min(1, near(c).length / n || 0.5); if (J.turn) sec += [w.r - 1, w.r + 1].some((q) => q >= 0 && q < 5 && hard(q)) && !turns(w.r) ? 28 : 4;
             const v = Math.min(sec, w.short) / (k.cost + 30) * (w.zs.length ? 1.5 : 0.7) * (w.walk < 14 ? 1.6 : 1); if (sec > 2.5 && (!best || v > best.v)) best = { id: k.id, c, r: w.r, v, sec, short: w.short }; }
         if (best && (!goal || best.v > (SUN_PLANTS.includes(goal.id) ? A.vs ?? 0.12 : 0)) && best.v > (close ? 0.12 : 0.03)) { goal = { id: best.id, c: best.c, r: best.r }; keep = 0; say(`read ${best.id} c${best.c + 1} r${best.r + 1} buys ${best.sec.toFixed(0)}s of ${best.short.toFixed(0)}`); } }
@@ -887,12 +1082,12 @@ export async function play(s, state, geo, book, o = {}) {
     if (goal && keep && (!SUN_PLANTS.includes(goal.id) || book.script && urgent) && s._spendableSun() - cost(goal) < keep) goal = null;
     if (goal && goal.id === big?.id && !goal.fix && at(goal.c, goal.r).length && ready(goal.id)) { // something small holds that cell: the gun goes to the next best free one, it does not wait
       const o = [...rows].filter((w) => !P.some((p) => p.id === big.id && p.row === w.r)).sort((a, b) => b.hp - a.hp).flatMap((w) => [0, 1, 2].filter((c) => w.front > c + 1.8 && !at(c, w.r).length && can(big.id, c, w.r)).slice(0, 1).map((c) => ({ id: big.id, c, r: w.r })))[0]; if (o) goal = o; }
-    if (goal && goal.fix && frail && !s.canPlacePlant(goal.id, goal.c, goal.r, 1)) goal = null; // a plant dug up is a lost plant too (0x1273244 counts every death)
+    if (goal && goal.fix && frail && !s.canPlacePlant(goal.id, goal.c, goal.r, pk(goal.id)?.tier||1)) goal = null; // a plant dug up is a lost plant too (0x1273244 counts every death)
     // Few plants allowed and rails on the lawn: the carts near the house are for guns, the bare column beside the house is for flowers.
     if (goal && !goal.fix && !onBelt && !book.script && intent.maxPlants < 30 && s.carts?.length) { const cartIn = (c, r) => s.carts.find((ct) => ct.col === c && Math.round(ct.rowPos ?? ct.row) === r);
       if (SUN_PLANTS.includes(goal.id)) { if (goal.c > 0 && goal.c < 5) { const r = [0, 1, 2, 3, 4].filter((r) => can(goal.id, 0, r) && !at(0, r).length).sort((a, b) => rows[b].front - rows[a].front)[0]; if (r !== undefined && rows[r].front > 2.5) goal = { id: goal.id, c: 0, r }; } }
       else if (DPS[goal.id] && !cartIn(goal.c, goal.r) && rows[goal.r].front > 4) { const ride = s.carts.map((ct) => ({ ct, row: Math.round(ct.rowPos ?? ct.row) })).filter(({ ct, row }) => ct.col > 0 && ct.col < 4 && rows[goal.r].front > ct.col + 2 && !at(ct.col, row).length && Math.abs((ct.targetRow ?? row) - (ct.rowPos ?? ct.row)) < 0.01 && (() => { const b = s._getRailSegmentBounds(ct.col, row, ct); return b && b.segStart <= goal.r && goal.r <= b.segEnd; })()).sort((a, b) => a.ct.col - b.ct.col)[0];
-        if (ride) { if (ride.row === goal.r) goal = { ...goal, c: ride.ct.col }; else { ride.ct.targetRow = goal.r; ride.ct._botAt = t; say(`cart c${ride.ct.col + 1} r${ride.row + 1} to r${goal.r + 1} for ${goal.id}`); goal = null; } } } }
+        if (ride) { if (ride.row === goal.r) goal = { ...goal, c: ride.ct.col }; else { releaseTeacher.invalidate?.(); ride.ct.targetRow = goal.r; ride.ct._botAt = t; say(`cart c${ride.ct.col + 1} r${ride.row + 1} to r${goal.r + 1} for ${goal.id}`); goal = null; } } } }
     if (goal) { if (goal.fix && s._canShovelPlantAt(goal.c, goal.r) && ready(goal.id)) { if (!plant(goal.id, goal.c, goal.r)) { s._tryShovelSweepCell(goal.c, goal.r); plant(goal.id, goal.c, goal.r); } }
       else { const mine = at(goal.c, goal.r).find((p) => /potatomine|puffshroom/.test(p.id)); if (mine && ready(goal.id) && (!rows[goal.r].zs.length || mine.id === "puffshroom")) s._tryShovelSweepCell(goal.c, goal.r); plant(goal.id, goal.c, goal.r); } }
   }
@@ -900,5 +1095,6 @@ export async function play(s, state, geo, book, o = {}) {
   const board = [0, 1, 2, 3, 4].map((r) => Array.from({ length: 9 }, (_, c) => { const p = s.plants.find((p) => p.col === c && p.row === r && p.hp > 0); return p ? p.id.slice(0, 5).padEnd(5) : "  .  "; }).join(" ") + " | " + s.zombies.filter((z) => z.row === r && z.hp > 0).map((z) => z.id.split("_").slice(-1) + (colOf(z) + 1).toFixed(1)).slice(0, 5).join(" "));
   if (end === "lose") for (const q of intent.protect) if (!s.plants.some((p) => p.hp > 0 && p.col === q.col && p.row === q.row)) { const z = s.zombies.filter((z) => z.hp > 0 && z.row === q.row).sort((x, y) => Math.abs(colOf(x) - q.col) - Math.abs(colOf(y) - q.col))[0]; st.why = `the plant to protect at c${q.col + 1} r${q.row + 1} is gone`; if (z) st.blame[z.id] = (st.blame[z.id] || 0) + 400; break; }
   if (end === "lose") for (const z of s.zombies) if (z.hp > 0 && !z.dead && !z.hypnotized && colOf(z) < 0.8) st.blame[z.id] = (st.blame[z.id] || 0) + 400; // who got through
-  return { name: state.meta?.name || state.meta?.title, end, blame: st.blame, why: end === "lose" ? st.why || "" : "", t: Math.round(t), wave: s.currentWaveIdx, waves: (state.waves || []).length, startSun, sun: s.sun, used: s.sunUsedTotal, made: s.sunProducedTotal, lost: s.plantsLostCount, combo: st.best, pf: st.pf, mowers: (s.mowers || []).filter((m) => m.used).length, objective: { flower: !!s.flowerTrampled, killOk: !!s.killInTimeAchieved }, planted: st.planted, feel: st.feel, led: st.led && Object.fromEntries(Object.entries(st.led).map((e) => [e[0], Math.round(e[1])])), marks: st.marks.map((m) => m.join(":")).join(" "), err, deck, graves, intent: { ...intent, types: undefined }, left: s.zombies.filter((z) => !z.dead).map((z) => `${z.id} r${z.row + 1}@${(colOf(z) + 1).toFixed(1)} hp${Math.round(hpOf(z))}`).sort((a, b) => a.split("@")[1].localeCompare(b.split("@")[1])).slice(0, 4), board, log: log.slice(-(o.tail || 40)) };
+  return { name: state.meta?.name || state.meta?.title, strictGameRules:strictBotRulesActive(s), end, blame: st.blame, why: end === "lose" ? st.why || "" : "", t: Math.round(t), wave: s.currentWaveIdx, waves: (state.waves || []).length, startSun, sun: s.sun, used: s.sunUsedTotal, made: s.sunProducedTotal, lost: s.plantsLostCount, combo: st.best, pf: st.pf, mowers: (s.mowers || []).filter((m) => m.used).length, objective: { flower: !!s.flowerTrampled, killOk: !!s.killInTimeAchieved }, planted: st.planted, feel: st.feel, led: st.led && Object.fromEntries(Object.entries(st.led).map((e) => [e[0], Math.round(e[1])])), marks: st.marks.map((m) => m.join(":")).join(" "), err, deck:startedDeck, graves, intent: { ...intent, types: undefined }, left: s.zombies.filter((z) => !z.dead).map((z) => `${z.id} r${z.row + 1}@${(colOf(z) + 1).toFixed(1)} hp${Math.round(hpOf(z))}`).sort((a, b) => a.split("@")[1].localeCompare(b.split("@")[1])).slice(0, 4), board, log: log.slice(-(o.tail || 40)) };
+  } finally { try{releaseTeacher();}finally{releaseStrict();} }
 }

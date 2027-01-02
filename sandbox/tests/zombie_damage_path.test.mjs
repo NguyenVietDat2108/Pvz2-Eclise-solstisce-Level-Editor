@@ -164,3 +164,15 @@ test("vfunc_55: a Concealmint source takes the data of condition 64, else 65, un
   assert.equal(tagged(2 ** 47), 10);
 });
 
+
+test("Cherry-style 300 fire/ash body+shield hit kills a 200-HP body behind 1500 helm", async()=>{
+  const {botDamageFlags}=await import("../bot/picker.mjs");
+  const f=botDamageFlags({primaryAction:{Type:"explode",Burns:true}});
+  assert.deepEqual(f,["hits_shield_and_body","fire","ash_death"]);
+  const {z}=walker({}, {helmType:2,helmHitpoints:1500});
+  hit(z,300,DamageFlags.HITS_SHIELD_AND_BODY+DamageFlags.FIRE+DamageFlags.ASH_DEATH);
+  assert.ok(z.hp<=0);
+  const {z:plain}=walker({}, {helmType:2,helmHitpoints:1500});
+  hit(plain,300);
+  assert.equal(plain.hp,200);
+});

@@ -1,0 +1,4837 @@
+{
+  "binarySha256": "b4afa77869d54bd8aa31630ad6980ff4ddb4e2e25812fb0c09386615a2ece60a",
+  "rttiSha256": "efcbe9a9da1ef522c06fc809fac026bdeec02d4c124a5536a26389935df12fb0",
+  "architecture": "AArch64",
+  "pointerSize": 8,
+  "relocation": "R_AARCH64_RELATIVE (1027)",
+  "catalogs": {
+    "ZOMBIE": {
+      "catalogSha256": "e0033441bdb20bfb2c04507bb52118b6c94562580a9152140ee7aa4339334b8a",
+      "typeRecords": 934,
+      "classNames": 119,
+      "aliasOccurrences": 945,
+      "uniqueAliases": 945,
+      "recordsWithoutAliases": 0,
+      "base": {
+        "status": "resolved",
+        "vtable": "0x241d430",
+        "rtti": "0x241dac0",
+        "slots": {
+          "20": "0xc4d9ac",
+          "88": "0xc4de78"
+        }
+      },
+      "totals": {
+        "v20=base;v88=base": {
+          "classes": 100,
+          "typeRecords": 825,
+          "aliasOccurrences": 834
+        },
+        "v20=base;v88=override": {
+          "classes": 5,
+          "typeRecords": 17,
+          "aliasOccurrences": 17
+        },
+        "v20=override;v88=base": {
+          "classes": 12,
+          "typeRecords": 85,
+          "aliasOccurrences": 87
+        },
+        "v20=override;v88=override": {
+          "classes": 2,
+          "typeRecords": 7,
+          "aliasOccurrences": 7
+        }
+      },
+      "classes": [
+        {
+          "status": "resolved",
+          "vtable": "0x23defb8",
+          "rtti": "0x23def70",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBasic",
+          "typeRecords": 206,
+          "aliasOccurrences": 210,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d8718",
+          "rtti": "0x23d8db0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBeachFastSwimmer",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d8e78",
+          "rtti": "0x23d95a0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBeachFisherman",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d9848",
+          "rtti": "0x23d9f30",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBeachOctopus",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cbff0",
+          "rtti": "0x23da460",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBeachSnorkel",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cc6c0",
+          "rtti": "0x23da700",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xad2e04"
+          },
+          "className": "ZombieBeachSurfer",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f2498",
+          "rtti": "0x23f2b90",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadAllStar",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f32a0",
+          "rtti": "0x23f39b0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadBalloon",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f72d8",
+          "rtti": "0x23f7990",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadBarrelRoller",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f6508",
+          "rtti": "0x23f6bb0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadBasic",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f6bd8",
+          "rtti": "0x23f72b0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadGargantuar",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f5d98",
+          "rtti": "0x23f64e0",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadImp",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f40d8",
+          "rtti": "0x23f47a0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadNewspaper",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f4e80",
+          "rtti": "0x23f5600",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBigHeadSuperfan",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23db6c8",
+          "rtti": "0x23dbde0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBull",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23dbe28",
+          "rtti": "0x23dc540",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieBullVeteran",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fd838",
+          "rtti": "0x23fdf30",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCakeTank",
+          "typeRecords": 8,
+          "aliasOccurrences": 8,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e6b38",
+          "rtti": "0x23e7230",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCamel",
+          "typeRecords": 17,
+          "aliasOccurrences": 17,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e7978",
+          "rtti": "0x23e80c0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCamelTouch",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2418548",
+          "rtti": "0x2418c70",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCarnieDove",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2418f38",
+          "rtti": "0x24195e0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCarnieFireBreather",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24167f8",
+          "rtti": "0x2416ea0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCarnieGrinderhead",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2415d48",
+          "rtti": "0x2416490",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCarnieImpTwins",
+          "typeRecords": 9,
+          "aliasOccurrences": 9,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2417bb8",
+          "rtti": "0x24182a0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCarnieMagician",
+          "typeRecords": 31,
+          "aliasOccurrences": 33,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24171d8",
+          "rtti": "0x2417870",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCarnieMonkey",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23dc568",
+          "rtti": "0x23dcc00",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieChicken",
+          "typeRecords": 8,
+          "aliasOccurrences": 8,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23dd888",
+          "rtti": "0x23ddf30",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieChickenFarmer",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2404d88",
+          "rtti": "0x2405460",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieCrystalSkull",
+          "typeRecords": 8,
+          "aliasOccurrences": 8,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cdcc8",
+          "rtti": "0x23e1ab0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieDarkJuggler",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e1b98",
+          "rtti": "0x23e2280",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieDarkKing",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e2698",
+          "rtti": "0x23e2d80",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieDarkWizard",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e38a8",
+          "rtti": "0x23e3f80",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieDinoBasic",
+          "typeRecords": 13,
+          "aliasOccurrences": 13,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e42b8",
+          "rtti": "0x23e4990",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieDinoBully",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e4cc8",
+          "rtti": "0x23e53b0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieDinoBullyVeteran",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cf680",
+          "rtti": "0x23ebd10",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesArcade",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23eb5c8",
+          "rtti": "0x23eb580",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesBasic",
+          "typeRecords": 14,
+          "aliasOccurrences": 14,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cfd98",
+          "rtti": "0x23ec370",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesBoombox",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d06d0",
+          "rtti": "0x23ec6d0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesBreakDancer",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d0da0",
+          "rtti": "0x23ecc90",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesGargantuar",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d1480",
+          "rtti": "0x23ecff0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesGlitter",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d1b20",
+          "rtti": "0x23ed5b0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesMC",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ed678",
+          "rtti": "0x23edd40",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieEightiesPunk",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24057c8",
+          "rtti": "0x2405ea0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xba24c4"
+          },
+          "className": "ZombieExcavator",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e80e8",
+          "rtti": "0x23e8780",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xb1d7f0"
+          },
+          "className": "ZombieExplorer",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23eee48",
+          "rtti": "0x23ef5b0",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieFutureImp",
+          "typeRecords": 9,
+          "aliasOccurrences": 9,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23eff98",
+          "rtti": "0x23f0660",
+          "slots": {
+            "20": "0xb44ec4",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieFutureJetpack",
+          "typeRecords": 11,
+          "aliasOccurrences": 11,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d2440",
+          "rtti": "0x23f0920",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieFutureProtector",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e5478",
+          "rtti": "0x23e5b50",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieGargantuar",
+          "typeRecords": 34,
+          "aliasOccurrences": 34,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e5b78",
+          "rtti": "0x23e6280",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieGargantuarMech",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fb1f8",
+          "rtti": "0x23fb8f0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieGeneralCaesar",
+          "typeRecords": 60,
+          "aliasOccurrences": 60,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fc198",
+          "rtti": "0x23fc890",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieGeneralTreadmill",
+          "typeRecords": 40,
+          "aliasOccurrences": 40,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fcde8",
+          "rtti": "0x23fd4e0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieGeneralZmech",
+          "typeRecords": 11,
+          "aliasOccurrences": 11,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d4bd0",
+          "rtti": "0x23ff2f0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieGum",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f9f58",
+          "rtti": "0x23fa620",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieHamsterBall",
+          "typeRecords": 27,
+          "aliasOccurrences": 27,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f8058",
+          "rtti": "0x23f8700",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieHero",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24010e8",
+          "rtti": "0x24017c0",
+          "slots": {
+            "20": "0xb8ab9c",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieIceAgeDodo",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2401b08",
+          "rtti": "0x24021f0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieIceAgeHunter",
+          "typeRecords": 8,
+          "aliasOccurrences": 8,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d5940",
+          "rtti": "0x2402730",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieIceAgeTroglobite",
+          "typeRecords": 21,
+          "aliasOccurrences": 21,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d3480",
+          "rtti": "0x23eee20",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieImp",
+          "typeRecords": 37,
+          "aliasOccurrences": 39,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2406bf8",
+          "rtti": "0x24072a0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieImpPorter",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e7258",
+          "rtti": "0x23e7950",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieLNYDragonWall",
+          "typeRecords": 4,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2403b38",
+          "rtti": "0x24041f0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieLostCityBasic",
+          "typeRecords": 15,
+          "aliasOccurrences": 15,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24045c8",
+          "rtti": "0x2404ca0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieLostCityBug",
+          "typeRecords": 20,
+          "aliasOccurrences": 20,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2406458",
+          "rtti": "0x2406b30",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieLostCityGargantuar",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d68a8",
+          "rtti": "0x2407f00",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieLostCityJane",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2407fc8",
+          "rtti": "0x2408730",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xbaedd0"
+          },
+          "className": "ZombieLostCityLostPilot",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2408b18",
+          "rtti": "0x2409210",
+          "slots": {
+            "20": "0xbd3b74",
+            "88": "0xbd3d60"
+          },
+          "className": "ZombieLostCityRelicHunter",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "override",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f0948",
+          "rtti": "0x23f0900",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieMech",
+          "typeRecords": 11,
+          "aliasOccurrences": 11,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f1298",
+          "rtti": "0x23f1970",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieMechDisco",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d2db0",
+          "rtti": "0x23f1a50",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieMechFootball",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f2bb8",
+          "rtti": "0x23f2b70",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieModernAllStar",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f39d8",
+          "rtti": "0x23f3990",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieModernBalloon",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f47c8",
+          "rtti": "0x23f4780",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieModernNewspaper",
+          "typeRecords": 9,
+          "aliasOccurrences": 9,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f5628",
+          "rtti": "0x23f55e0",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieModernSuperfanImp",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f8748",
+          "rtti": "0x23f8de0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePet",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e8a28",
+          "rtti": "0x23e90d0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePharaoh",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23df668",
+          "rtti": "0x23dfd00",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePiano",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240b978",
+          "rtti": "0x240c040",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePirateBarrel",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f79b8",
+          "rtti": "0x23f7970",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePirateBarrelPusher",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240c0a8",
+          "rtti": "0x240c7a0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePirateCannon",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240c7e8",
+          "rtti": "0x240ce80",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePirateCaptain",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240d128",
+          "rtti": "0x240d850",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePirateParrot",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240dbb8",
+          "rtti": "0x240e250",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePirateSeagull",
+          "typeRecords": 9,
+          "aliasOccurrences": 9,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23dfd28",
+          "rtti": "0x23e03c0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombiePoncho",
+          "typeRecords": 8,
+          "aliasOccurrences": 8,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e06f8",
+          "rtti": "0x23e0df0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieProspector",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e90f8",
+          "rtti": "0x23e97c0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieRa",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2411ec8",
+          "rtti": "0x24125c0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieRomanBallista",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240f158",
+          "rtti": "0x240f840",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieRomanHealer",
+          "typeRecords": 19,
+          "aliasOccurrences": 19,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d7a88",
+          "rtti": "0x2410f00",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieRomanImp",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2411308",
+          "rtti": "0x2411a00",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieRomanMedusa",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2410028",
+          "rtti": "0x2410720",
+          "slots": {
+            "20": "0xbdf2b4",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieRomanShield",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fff98",
+          "rtti": "0x2400630",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieSolarSageEnlightened",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d52a0",
+          "rtti": "0x23ff630",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieStatue",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2419928",
+          "rtti": "0x2419fd0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieStiltWalker",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2409238",
+          "rtti": "0x24091f0",
+          "slots": {
+            "20": "0xbd3b74",
+            "88": "0xbd3d60"
+          },
+          "className": "ZombieSwashbuckler",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "override",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2400658",
+          "rtti": "0x2400d00",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieTigerGrassTiger",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e9a78",
+          "rtti": "0x23ea140",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieTombRaiser",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f9608",
+          "rtti": "0x23f9cb0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieTreasureYeti",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ff8d8",
+          "rtti": "0x23fff70",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieTurkeypultBasic",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23dcc28",
+          "rtti": "0x23dd2c0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieWeasel",
+          "typeRecords": 3,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ddf58",
+          "rtti": "0x23de600",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieWeaselHoarder",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2413418",
+          "rtti": "0x2413ac0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZCorpConsultant",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24b7d58",
+          "rtti": "0x24b8430",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZCorpGargantuar",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2413ea8",
+          "rtti": "0x2414620",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xbaedd0"
+          },
+          "className": "ZombieZCorpHelpdesk",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2412be8",
+          "rtti": "0x2413350",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZCorpImp",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2414b68",
+          "rtti": "0x2415250",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZcorpRacer",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2415298",
+          "rtti": "0x24159e0",
+          "slots": {
+            "20": "0xb570dc",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZcorpRacerZombie",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ccfb8",
+          "rtti": "0x23db6a0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Beach",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23e11d8",
+          "rtti": "0x23e19f0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Cowboy",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ce618",
+          "rtti": "0x23e3880",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Dark",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cee58",
+          "rtti": "0x23e6b10",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Dino",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ea698",
+          "rtti": "0x23eaeb0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Egypt",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23ee528",
+          "rtti": "0x23eed40",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Eighties",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23f1b18",
+          "rtti": "0x23f2330",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Future",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2402d48",
+          "rtti": "0x2403560",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_IceAge",
+          "typeRecords": 7,
+          "aliasOccurrences": 7,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240a048",
+          "rtti": "0x240a860",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_LostCity",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x240e708",
+          "rtti": "0x240ef20",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZombossMech_Pirate",
+          "typeRecords": 8,
+          "aliasOccurrences": 8,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fe1e8",
+          "rtti": "0x23fe890",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZoybeanPodBasic",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fe8d8",
+          "rtti": "0x23fefb0",
+          "slots": {
+            "20": "0xc4d9ac",
+            "88": "0xc4de78"
+          },
+          "className": "ZombieZoybeanPodGargantuar",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base",
+            "88": "base"
+          }
+        }
+      ]
+    },
+    "PLANT": {
+      "catalogSha256": "5e18b2958cbcb3d35b65c79a693e5be054f29405b25ee4656b1f46d2742b4f51",
+      "typeRecords": 291,
+      "classNames": 147,
+      "aliasOccurrences": 291,
+      "uniqueAliases": 290,
+      "recordsWithoutAliases": 0,
+      "base": {
+        "status": "resolved",
+        "vtable": "0x239bda0",
+        "rtti": "0x239c170",
+        "slots": {
+          "20": "0x7c7224"
+        }
+      },
+      "totals": {
+        "v20=base": {
+          "classes": 147,
+          "typeRecords": 291,
+          "aliasOccurrences": 291
+        }
+      },
+      "classes": [
+        {
+          "status": "resolved",
+          "vtable": "0x2440b40",
+          "rtti": "0x246ff20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "HollyBarrierLeaf",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2457e48",
+          "rtti": "0x2458210",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantAkee",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2454548",
+          "rtti": "0x2454910",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantAloe",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24755b8",
+          "rtti": "0x24759b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantAppeasemint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246b958",
+          "rtti": "0x246bd20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantAppleMortar",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24730a8",
+          "rtti": "0x24734a0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantArmamint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2475128",
+          "rtti": "0x24754f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantArmamintPeashooter",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2437fb0",
+          "rtti": "0x2446fd0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBanana",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2486a48",
+          "rtti": "0x2486e10",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBlockoli",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244caf8",
+          "rtti": "0x244cec0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBloomerang",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2469d58",
+          "rtti": "0x246a120",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBloomingHearts",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247f568",
+          "rtti": "0x247f930",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBoingsetta",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246bde8",
+          "rtti": "0x246c1c0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBombegranate",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243a120",
+          "rtti": "0x244dc20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBonkchoy",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2445f78",
+          "rtti": "0x2446340",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBowlingBulb",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2444810",
+          "rtti": "0x2487170",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBrambleBush",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2476a98",
+          "rtti": "0x2476e60",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantBurnade",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2486068",
+          "rtti": "0x2486430",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantButtercup",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244c708",
+          "rtti": "0x244cad0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCabbagepult",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2467368",
+          "rtti": "0x2467730",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCactus",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246e318",
+          "rtti": "0x246e6e0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCaulipower",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243a4f8",
+          "rtti": "0x244eca0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCeleryStalker",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2456e98",
+          "rtti": "0x2457260",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantChardGuard",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245e508",
+          "rtti": "0x245e8d0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCherryBomb",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2438388",
+          "rtti": "0x24478d0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantChilibean",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24631a8",
+          "rtti": "0x2463570",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantChomper",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24512b8",
+          "rtti": "0x2451680",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCitron",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245ce88",
+          "rtti": "0x245d250",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantCoconutCannon",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2472728",
+          "rtti": "0x2472b20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantContainmint",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243ed70",
+          "rtti": "0x24661f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantDandelion",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2442160",
+          "rtti": "0x247b8c0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantDartichoke",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2467a18",
+          "rtti": "0x2467de0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantElectricBlueberry",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24533c8",
+          "rtti": "0x2453790",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantElectricCurrant",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246f1f8",
+          "rtti": "0x246f5c0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantElectricPeashooter",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24782e8",
+          "rtti": "0x24786b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantElectricitea",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2472268",
+          "rtti": "0x2472660",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantEnchantmint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24584d8",
+          "rtti": "0x24588a0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantEndurian",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2472be8",
+          "rtti": "0x2472fe0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantEnforcemint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246a268",
+          "rtti": "0x246a630",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantEscapeRoot",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246b2c8",
+          "rtti": "0x246b690",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantExplodeONut",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247dd38",
+          "rtti": "0x247e100",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantExplodeOVine",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2470528",
+          "rtti": "0x2470920",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantFilamint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245f428",
+          "rtti": "0x245f7f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantFirePeashooter",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2449f48",
+          "rtti": "0x244a310",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantFumeshroom",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244f488",
+          "rtti": "0x244f850",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGarlic",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243dca8",
+          "rtti": "0x2463630",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGhostPepper",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2468f08",
+          "rtti": "0x24692d0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGrapeshot",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244d4d8",
+          "rtti": "0x244d8a0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGraveBuster",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243d108",
+          "rtti": "0x245b610",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGrimrose",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2446698",
+          "rtti": "0x2446a60",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGuacodile",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247bbc8",
+          "rtti": "0x247bf90",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantGumnut",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2442fe0",
+          "rtti": "0x247f210",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHeadbutterLettuce",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246fa58",
+          "rtti": "0x246fe20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHollyKnight",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24521b8",
+          "rtti": "0x2452580",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHolonut",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243e080",
+          "rtti": "0x2463b10",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHomingThistle",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2455b98",
+          "rtti": "0x2455f60",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHotPotato",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24650e8",
+          "rtti": "0x24654b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHurrikale",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2460be8",
+          "rtti": "0x2460fb0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantHypnoShroom",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247aeb8",
+          "rtti": "0x247b280",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantIceBloom",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244d0e8",
+          "rtti": "0x244d4b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantIceburg",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245fc18",
+          "rtti": "0x245ffe0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantImitater",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2479c78",
+          "rtti": "0x247a040",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantImpPear",
+          "typeRecords": 13,
+          "aliasOccurrences": 13,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2483098",
+          "rtti": "0x2483460",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantInferno",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244ffc8",
+          "rtti": "0x2450390",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantIntensiveCarrot",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2460298",
+          "rtti": "0x2460660",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantJalapeno",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245b8e8",
+          "rtti": "0x245bcb0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantKernelpult",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2453af8",
+          "rtti": "0x2453ec0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantKiwiBeast",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2450478",
+          "rtti": "0x2450840",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantLaserBean",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2465618",
+          "rtti": "0x24659e0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantLavaGuava",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2448118",
+          "rtti": "0x24484e0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantLightningReed",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2444ca8",
+          "rtti": "0x2445070",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantLilyPad",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244a7e8",
+          "rtti": "0x244abc0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantMagnetShroom",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243ae48",
+          "rtti": "0x2452830",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantMagnifyingGrass",
+          "typeRecords": 9,
+          "aliasOccurrences": 9,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24549e8",
+          "rtti": "0x2454db0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantMarigold",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2448508",
+          "rtti": "0x24488f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantMelonpult",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243fd70",
+          "rtti": "0x246c5f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantMissileToe",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2459bd8",
+          "rtti": "0x2459fa0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantNightshade",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2484228",
+          "rtti": "0x24845f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantNoctarine",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2484948",
+          "rtti": "0x2484d10",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantNoctarineCloud",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247d358",
+          "rtti": "0x247d720",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantOlivePit",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246cba8",
+          "rtti": "0x246cf70",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantParsnip",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2461308",
+          "rtti": "0x24616e0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPeanut",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2447ba8",
+          "rtti": "0x2447f70",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPeapod",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244bcf8",
+          "rtti": "0x244c0c0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPeashooter",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2441320",
+          "rtti": "0x24709e0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPeppermint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2456a08",
+          "rtti": "0x2456dd0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPepperpult",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244e758",
+          "rtti": "0x244eb20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPhatBeet",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24744d8",
+          "rtti": "0x24748a0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPoisonPeashooter",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2479348",
+          "rtti": "0x2479710",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPokra",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2439cf8",
+          "rtti": "0x244c420",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPotatomine",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24624a8",
+          "rtti": "0x2462870",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPowerLily",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2452ae8",
+          "rtti": "0x2452eb0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPowerPlant",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2443588",
+          "rtti": "0x2483ed0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPowerVine",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244afe8",
+          "rtti": "0x244b3b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPrimalPeashooter",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244b478",
+          "rtti": "0x244b840",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPrimalWallnut",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2438df8",
+          "rtti": "0x2449f00",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPuffshroom",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2482838",
+          "rtti": "0x2482c00",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantPvine",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243c180",
+          "rtti": "0x2457cc0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantRedStinger",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2477698",
+          "rtti": "0x2477a60",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantReincarnation",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2471428",
+          "rtti": "0x2471820",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantReinforcemint",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244ded8",
+          "rtti": "0x244e2a0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantRepeater",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24647a8",
+          "rtti": "0x2464b70",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSapfling",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2473ee8",
+          "rtti": "0x24742b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantShadowPeashooter",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245a088",
+          "rtti": "0x245a450",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantShadowShroom",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2442990",
+          "rtti": "0x247c050",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantShineVine",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2469398",
+          "rtti": "0x2469760",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantShrinkingViolet",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2441740",
+          "rtti": "0x2476300",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSnapPea",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245c008",
+          "rtti": "0x245c3d0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSnapdragon",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243d8d0",
+          "rtti": "0x24607c0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSnowPea",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2483a48",
+          "rtti": "0x2483e10",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSolarSage",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24401c8",
+          "rtti": "0x246ec50",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSolarTomato",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245de68",
+          "rtti": "0x245e250",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSpikerock",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245c3f8",
+          "rtti": "0x245c7e0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSpikeweed",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2447448",
+          "rtti": "0x2447810",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSplitpea",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243a9e8",
+          "rtti": "0x244fee0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSporeshroom",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245c808",
+          "rtti": "0x245cbd0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSpringbean",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2454ed8",
+          "rtti": "0x24552a0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSprout",
+          "typeRecords": 21,
+          "aliasOccurrences": 21,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2461998",
+          "rtti": "0x2461d60",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSquash",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2458bf8",
+          "rtti": "0x2458fc0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantStallia",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2462b28",
+          "rtti": "0x2462ef0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantStarFruit",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2480138",
+          "rtti": "0x2480500",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantStickybombRice",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24668a8",
+          "rtti": "0x2466c70",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantStrawburst",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2457408",
+          "rtti": "0x24577d0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantStunion",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244a358",
+          "rtti": "0x244a720",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSunBean",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2439920",
+          "rtti": "0x2449ec0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSunflower",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24556e8",
+          "rtti": "0x2455ab0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSunpod",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2438a20",
+          "rtti": "0x2449ee0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSunshroom",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2463c18",
+          "rtti": "0x2463ff0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantSweetPotato",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2448bb8",
+          "rtti": "0x2448fa0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTallnut",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24453e8",
+          "rtti": "0x24457b0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTangleKelp",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24859e8",
+          "rtti": "0x2485db0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTeleportatoMine",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245d878",
+          "rtti": "0x245dc40",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantThreepeater",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244f098",
+          "rtti": "0x244f460",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantThymeWarp",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24441d8",
+          "rtti": "0x2485490",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTigerGrass",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243f148",
+          "rtti": "0x2466740",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantToadstool",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2461e28",
+          "rtti": "0x24621f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTorchwood",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247c8e8",
+          "rtti": "0x247ccb0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTumbleweed",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x247eaf8",
+          "rtti": "0x247eec0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTurkeypult",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x244e2c8",
+          "rtti": "0x244e690",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantTwinSunflower",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2441b18",
+          "rtti": "0x247b740",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantUltomato",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2448fc8",
+          "rtti": "0x2448f80",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantWallnut",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246ac38",
+          "rtti": "0x246b000",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantWasabiWhip",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2449438",
+          "rtti": "0x2449820",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantWinterMelon",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2470aa8",
+          "rtti": "0x2470ea0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantWintermint",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x246d758",
+          "rtti": "0x246db20",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantWitchHazel",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24578d8",
+          "rtti": "0x2457ca0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantXShot",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2476f28",
+          "rtti": "0x24772f0",
+          "slots": {
+            "20": "0x7c7224"
+          },
+          "className": "PlantZoybeanPod",
+          "typeRecords": 19,
+          "aliasOccurrences": 19,
+          "slotStatus": {
+            "20": "base"
+          }
+        }
+      ]
+    },
+    "GRIDITEM": {
+      "catalogSha256": "70f1e01584a793719cc652dce85e81952be53ae9c82b7464423027c73a8e8d4b",
+      "typeRecords": 308,
+      "classNames": 49,
+      "aliasOccurrences": 305,
+      "uniqueAliases": 299,
+      "recordsWithoutAliases": 4,
+      "base": {
+        "status": "resolved",
+        "vtable": "0x23a0bc0",
+        "rtti": "0x23a0df0",
+        "slots": {
+          "20": "0x806550"
+        }
+      },
+      "totals": {
+        "v20=override": {
+          "classes": 12,
+          "typeRecords": 87,
+          "aliasOccurrences": 87
+        },
+        "v20=base": {
+          "classes": 35,
+          "typeRecords": 219,
+          "aliasOccurrences": 216
+        },
+        "unresolved_rtti_mapping": {
+          "classes": 2,
+          "typeRecords": 2,
+          "aliasOccurrences": 2
+        }
+      },
+      "classes": [
+        {
+          "status": "resolved",
+          "vtable": "0x2407938",
+          "rtti": "0x2407ba0",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemBackpack",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243faf0",
+          "rtti": "0x246c470",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemBombegranateSeeds",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24b60d8",
+          "rtti": "0x24b6330",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemBoostTile",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24445b0",
+          "rtti": "0x2486980",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemButter",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x238a928",
+          "rtti": "0x238ab80",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemCrater",
+          "typeRecords": 15,
+          "aliasOccurrences": 15,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x238aba8",
+          "rtti": "0x238ae00",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemCraterTimed",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23b4030",
+          "rtti": "0x23b4330",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemDestroyable",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x245a7a8",
+          "rtti": "0x245aa00",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemDusklobberFlower",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23bc640",
+          "rtti": "0x23bc990",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemEightiesArcadeCabinet",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23c0b10",
+          "rtti": "0x23c0f00",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemEntityTargeting",
+          "typeRecords": 19,
+          "aliasOccurrences": 15,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "unresolved_rtti_mapping",
+          "rttiMatches": 0,
+          "className": "GridItemFutureClone",
+          "typeRecords": 1,
+          "aliasOccurrences": 1
+        },
+        {
+          "status": "unresolved_rtti_mapping",
+          "rttiMatches": 0,
+          "className": "GridItemFutureShift",
+          "typeRecords": 1,
+          "aliasOccurrences": 1
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23be2a8",
+          "rtti": "0x23be500",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemGoldTile",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24b5308",
+          "rtti": "0x24b5570",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestone",
+          "typeRecords": 27,
+          "aliasOccurrences": 27,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23bdd48",
+          "rtti": "0x23bdfb0",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestonePlantOnDestruction",
+          "typeRecords": 31,
+          "aliasOccurrences": 31,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2422be0",
+          "rtti": "0x2422e40",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestonePlantfoodOnDestruction",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23cb9d0",
+          "rtti": "0x23cbc30",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestoneShortcut",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23a0928",
+          "rtti": "0x23a0b90",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestoneSunOnDestruction",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2427b50",
+          "rtti": "0x2427db0",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestoneZombieOnDestruction",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24d65b0",
+          "rtti": "0x24d6a10",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemGravestoneZombieTimeSpawner",
+          "typeRecords": 13,
+          "aliasOccurrences": 13,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x241cdd8",
+          "rtti": "0x241d050",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemGridRegionAreaOfEffectTrap",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x249f780",
+          "rtti": "0x249f9f0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemInfinutShieldSegment",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243eb10",
+          "rtti": "0x2465a00",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemLava",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2437d50",
+          "rtti": "0x2444be0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemLilyPad",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2442d80",
+          "rtti": "0x247d9d0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemOil",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24cb0f0",
+          "rtti": "0x24cb320",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemPlank",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2420a30",
+          "rtti": "0x2420cc0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemPlantConditionTarget",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2420368",
+          "rtti": "0x24205c0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemPowerTile",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24b84f8",
+          "rtti": "0x24b8770",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemProjectileTrap",
+          "typeRecords": 35,
+          "aliasOccurrences": 36,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2492e00",
+          "rtti": "0x24930d0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemProtectorShield",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23b7560",
+          "rtti": "0x23b7790",
+          "slots": {
+            "20": "0x96e814"
+          },
+          "className": "GridItemProtectorShieldSegment",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x242ae50",
+          "rtti": "0x242b080",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemRailcart",
+          "typeRecords": 5,
+          "aliasOccurrences": 5,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x243e8b0",
+          "rtti": "0x2465020",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemSap",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23bfa58",
+          "rtti": "0x23bfcb0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemScoreTile",
+          "typeRecords": 6,
+          "aliasOccurrences": 6,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2490090",
+          "rtti": "0x2490310",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemSliderTile",
+          "typeRecords": 4,
+          "aliasOccurrences": 4,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2431560",
+          "rtti": "0x2431880",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemSpeaker",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2431948",
+          "rtti": "0x2431bc0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemSpeakerZomboss",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23daad8",
+          "rtti": "0x23dad40",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemSurfboard",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24075e8",
+          "rtti": "0x2407850",
+          "slots": {
+            "20": "0x1267c24"
+          },
+          "className": "GridItemTent",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "override"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23c3620",
+          "rtti": "0x23c3a40",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemVase",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24a0770",
+          "rtti": "0x24a09c0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemWhackPuddle",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24683e8",
+          "rtti": "0x2468640",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemWisp",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x249dce0",
+          "rtti": "0x249df70",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemZombieConditionTarget",
+          "typeRecords": 3,
+          "aliasOccurrences": 3,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x239dd70",
+          "rtti": "0x239dfc0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemZombiePortal",
+          "typeRecords": 54,
+          "aliasOccurrences": 54,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x242f540",
+          "rtti": "0x242f830",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItemZombiePotion",
+          "typeRecords": 7,
+          "aliasOccurrences": 7,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23d7688",
+          "rtti": "0x240fae0",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "GridItem_HealerStaff",
+          "typeRecords": 21,
+          "aliasOccurrences": 21,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x2474cc8",
+          "rtti": "0x2474f20",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "PoisonGridItem",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x23fbda8",
+          "rtti": "0x23fc030",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "Sauced_GridItemPlantConditionTarget",
+          "typeRecords": 1,
+          "aliasOccurrences": 1,
+          "slotStatus": {
+            "20": "base"
+          }
+        },
+        {
+          "status": "resolved",
+          "vtable": "0x24035a8",
+          "rtti": "0x2403810",
+          "slots": {
+            "20": "0x806550"
+          },
+          "className": "ZombossIceAgeGlacierBlock",
+          "typeRecords": 2,
+          "aliasOccurrences": 2,
+          "slotStatus": {
+            "20": "base"
+          }
+        }
+      ]
+    }
+  },
+  "boardActorCollisionV20": {
+    "BoardEntity": {
+      "status": "resolved",
+      "vtable": "0x237f050",
+      "rtti": "0x237f210",
+      "slots": {
+        "20": "0x10b03a0"
+      }
+    },
+    "Plant": {
+      "status": "resolved",
+      "vtable": "0x24b59a0",
+      "rtti": "0x24b5b90",
+      "slots": {
+        "20": "0x1276dac"
+      }
+    },
+    "GridItem": {
+      "status": "resolved",
+      "vtable": "0x23a0bc0",
+      "rtti": "0x23a0df0",
+      "slots": {
+        "20": "0x806550"
+      }
+    },
+    "Zombie": {
+      "status": "resolved",
+      "vtable": "0x241d430",
+      "rtti": "0x241dac0",
+      "slots": {
+        "20": "0xc4d9ac"
+      }
+    }
+  },
+  "plantActorDerivedClasses": [],
+  "additionalTracedSlots": {
+    "ZombieMechFootball": {
+      "status": "resolved",
+      "vtable": "0x23d2db0",
+      "rtti": "0x23f1a50",
+      "slots": {
+        "20": "0xc4d9ac",
+        "88": "0xc4de78",
+        "103": "0xb51cd8",
+        "108": "0xc41910",
+        "124": "0xb52344",
+        "170": "0xb524e8"
+      }
+    },
+    "Zombie": {
+      "status": "resolved",
+      "vtable": "0x241d430",
+      "rtti": "0x241dac0",
+      "slots": {
+        "20": "0xc4d9ac",
+        "88": "0xc4de78",
+        "103": "0xc4146c",
+        "108": "0xc41910",
+        "124": "0xc506b4",
+        "170": "0xc4fbb0"
+      }
+    },
+    "PlantChardGuard": {
+      "status": "resolved",
+      "vtable": "0x2456e98",
+      "rtti": "0x2457260",
+      "slots": {
+        "20": "0x7c7224",
+        "75": "0x7c9038",
+        "110": "0xe76424"
+      }
+    },
+    "PlantEscapeRoot": {
+      "status": "resolved",
+      "vtable": "0x246a268",
+      "rtti": "0x246a630",
+      "slots": {
+        "20": "0x7c7224",
+        "24": "0x7c8610",
+        "52": "0x7c9e78"
+      }
+    },
+    "PlantPotatomine": {
+      "status": "resolved",
+      "vtable": "0x2439cf8",
+      "rtti": "0x244c420",
+      "slots": {
+        "20": "0x7c7224",
+        "24": "0x7c8610",
+        "52": "0x7c9e78"
+      }
+    }
+  }
+}

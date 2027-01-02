@@ -7,7 +7,7 @@
  * Inherited libSnowie hooks on GridItem base: GridItem::vfunc_29 @ 0x806314 -> libSnowie sub_985cc, GridItem::vfunc_11 @ 0x6bce5c -> libSnowie sub_90d38
  */
 import { GridItem } from "./GridItem.mjs";
-import { hitProtectorShield } from "./ProtectorShieldSystem.mjs";
+import { hitProtectorShield, protectorSegmentGridCell } from "./ProtectorShieldSystem.mjs";
 
 // GridItemProtectorShieldSegment::vfunc_61 @ 0x96e5d8 default HP 0x447a0000 (1000.0f)
 const DEFAULT_SEGMENT_HP = 1000.0;
@@ -32,13 +32,20 @@ function callSegmentBaseSlot(self, slotName, args, fallbackValue = undefined) {
 
 // sub_10b035c @ 0x10b035c + sub_8060c4 @ 0x8060c4: compute and store grid cell coords (+0x120) without re-invoking vfunc_13
 function syncSegmentGridCoords(self) {
-  const px = Number(self.m_posX ?? (self.pos && self.pos.x) ?? 0);
-  const py = Number(self.m_posY ?? (self.pos && self.pos.y) ?? 0);
-  const col = Number.isFinite(Number(self.col)) ? Math.trunc(Number(self.col)) : Math.floor((px - 200.0) / 64.0);
-  const row = Number.isFinite(Number(self.row)) ? Math.trunc(Number(self.row)) : Math.floor((py - 160.0) / 76.0);
-  self.m_gridCol = col;
-  self.m_gridRow = row;
-  return { col, row };
+  const cell=protectorSegmentGridCell(self);
+  if(!cell)return null;
+  self.col=self.m_gridCol=cell.col;
+  self.row=self.m_gridRow=cell.row;
+  return cell;
+}
+// Exact v20 96e814/96e924: binary32 additions then integer
+// truncation; optional parent's authored offsets adjust only X and width.
+export function nativeProtectorShieldSegmentRect(seg,props=seg?.m_props||seg?.props||{}){
+  const f=Math.fround,px=Number(seg?.m_posX??seg?.pos?.x),py=Number(seg?.m_posY??seg?.pos?.y);
+  if(!Number.isFinite(px)||!Number.isFinite(py))return null;
+  return {mX:Math.trunc(f(f(px)+SEG_RECT_OFFSET_X))+Math.trunc(Number(props.HitRectOffsetX??0)),
+    mY:Math.trunc(f(f(f(py)-25)-190)),
+    mWidth:Math.trunc((Math.trunc(Number(props.HitRectOffsetWidth??0))+SEG_RECT_CELL_W)/2),mHeight:SEG_RECT_H};
 }
 
 export class GridItemProtectorShieldSegment extends GridItem {
@@ -71,14 +78,9 @@ export class GridItemProtectorShieldSegment extends GridItem {
 
   // GridItemProtectorShieldSegment::vfunc_20 @ 0x96e814
   getCollisionRect() {
-    const px = Number(this.m_posX ?? (this.pos && this.pos.x) ?? 0);
-    const py = Number(this.m_posY ?? (this.pos && this.pos.y) ?? 0);
-    const props = this.m_props || this.props || {};
-    const mX = Math.trunc(px + SEG_RECT_OFFSET_X) + Math.trunc(Number(props.HitRectOffsetX ?? 0));
-    const mY = Math.trunc(py + SEG_RECT_OFFSET_Y);
-    const mWidth = (Math.trunc(Number(props.HitRectOffsetWidth ?? 0)) + SEG_RECT_CELL_W) >> 1;
-    const mHeight = SEG_RECT_H;
-    this.m_lastCollisionRect = { mX, mY, mWidth, mHeight };
+    const rect=nativeProtectorShieldSegmentRect(this);
+    if(!rect)return null;
+    this.m_lastCollisionRect = rect;
     return this.m_lastCollisionRect;
   }
 

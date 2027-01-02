@@ -1,0 +1,10 @@
+runs/
+local-bot/
+films/
+*.pt
+*.jsonl
+browser_profile_*/
+page_*.js
+page_*.txt
+page.turn
+__pycache__/

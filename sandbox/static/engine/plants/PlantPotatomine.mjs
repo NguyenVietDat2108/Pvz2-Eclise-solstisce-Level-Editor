@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { protectorSegmentGridCell } from "../gridItems/ProtectorShieldSystem.mjs";
 import { planPlantDuplicates, launchPlantDuplicate } from "./PlantDuplication.mjs";
 import { removePlantDirect } from "./NativePlantRemoval.mjs";
 
@@ -63,7 +64,15 @@ function cppCountLiveHostileZombies(board) {
 export function findCellObstacle(board, p) {
   if (!board || !p || !Array.isArray(board.gridItems)) return null;
   return board.gridItems.find((g) => {
-    if (!g || g.isDead || g._dying || g.col !== p.col || g.row !== p.row) return false;
+    if (!g || g.isDead || g._dying || g.removed || g._removed) return false;
+    // Native query 86f180/86eb90 uses actor grid footprint, not its
+    // vertical projectile-hit rectangle. For moving shield segments
+    // derive the 1x1 grid cell from actual board position, even if cached
+    // editor coordinates are stale.
+    const segment=String(g.id||"").toLowerCase()==="protectorshieldsegment"||
+      g.gridClass==="GridItemProtectorShieldSegment"||g.classChain?.includes("GridItemProtectorShieldSegment");
+    const cell=segment?protectorSegmentGridCell(g)??g:g;
+    if(cell.col!==p.col||cell.row!==p.row)return false;
     const meta = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(g) : null;
     // ice blocks and octopuses hold the plant itself, which does nothing while they do (PlantFramework::vfunc_39 gate)
     if (meta && meta.isPlantCondTarget) return false;

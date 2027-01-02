@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {makeDecisionLedger} from "./decision_ledger.mjs";
+const plant={id:"pea",row:1,col:2,hp:100}, replacement={...plant},hidden={...plant,hidden:true};
+const b={sun:175,sunUsedTotal:25,sunProducedTotal:50,plantsLostCount:0,plants:[plant,hidden],zombies:[],animTime:3};
+const snap=makeDecisionLedger(),a=snap(b);assert.equal(a.plants.length,1);assert.equal(a.spent,25);
+plant.hp=50;b.plants=[plant,replacement];b.plantsLostCount=1;
+const v=snap(b);assert.equal(v.plants[0].actor,a.plants[0].actor);assert.notEqual(v.plants[1].actor,v.plants[0].actor);
+assert.equal(a.plants[0].hp,100);assert.equal(v.plants[0].hp,50);assert.equal(v.lost,1);
+assert.notEqual(makeDecisionLedger()(b).plants[0].actor,undefined);
+console.log("decision ledger observations pass");

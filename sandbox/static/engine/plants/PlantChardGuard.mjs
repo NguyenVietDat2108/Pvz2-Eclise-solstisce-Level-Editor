@@ -132,6 +132,26 @@ function cppHasZombieInProximity(self, board, p, tierProps) {
   return false;
 }
 
+// Read-only witness of the actual state-12 collision query. This is geometry
+// and current eligibility only; it does NOT predict the future action event.
+// sub_86f340 default rows -1/-1 (0x86f498..0x86f4e8) derives inclusive
+// nominal grid-row bounds from the integer query rect, then sub_86f5e0
+// checks target grid extent before sub_86f68c checks the real collision rect.
+function chardRectAdmitsZombie(rect,z){
+  const first=Math.trunc((rect.mY-160)/76),last=Math.trunc((rect.mY+rect.mHeight-160)/76);
+  const span=Math.max(1,Number(z.getGridExtents?.()?.mY ?? z.zombossRowSpan ?? 1));
+  return z.row>=first&&z.row+1-span<=last;
+}
+export function readChardGuardBodyContact(self, board, p, z, plantRect = null) {
+  const pRect=plantRect || board?._getPlantCollisionRectBoard?.(p);
+  const zRect=board?._getZombieCollisionRectBoard?.(z);
+  if (!p || !z || !pRect || !zRect || typeof board?._rectsOverlapStrictBoard!=="function") return {known:false};
+  const overlaps=board._rectsOverlapStrictBoard(pRect,zRect);
+  const nominalRowMatch=chardRectAdmitsZombie(pRect,z);
+  const eligible=nominalRowMatch && Boolean(self?.canTriggerAbilityNow?.(z,board));
+  return {known:true,plantRect:pRect,zombieRect:zRect,nominalRowMatch,overlaps,eligible,contact:overlaps&&eligible};
+}
+
 function cppHasZombieTouchingBody(self, board, p) {
   // 0xe75b28..0xe75bf8: queries zombies overlapping m_plant->GetCollisionRect() (0x86f340) that pass canTriggerAbilityNow
   if (!board || !p || !Array.isArray(board.zombies)) return false;
@@ -141,20 +161,10 @@ function cppHasZombieTouchingBody(self, board, p) {
   if (!pRect) return false;
   for (let i = 0; i < board.zombies.length; i++) {
     const z = board.zombies[i];
-    if (!z || z.row !== p.row) continue;
-    if (!self.canTriggerAbilityNow(z, board)) continue;
-    const zHit = typeof board._getZombieCollisionRectBoard === "function"
-      ? board._getZombieCollisionRectBoard(z)
-      : null;
-    if (zHit && typeof board._rectsOverlapStrictBoard === "function" && board._rectsOverlapStrictBoard(pRect, zHit)) {
-      return true;
-    }
-    const zAtk = (!z.flying && typeof board._getZombieAttackRectBoard === "function")
-      ? board._getZombieAttackRectBoard(z)
-      : null;
-    if (zAtk && typeof board._rectsOverlapStrictBoard === "function" && board._rectsOverlapStrictBoard(pRect, zAtk)) {
-      return true;
-    }
+    if (!z) continue;
+    // 0xe75b54 -> 0x86f340 -> 0x86f68c calls target v20 at 0x86f6c8,
+    // not target v88 (attack rectangle). Edge equality is not contact.
+    if (readChardGuardBodyContact(self,board,p,z,pRect).contact) return true;
   }
   return false;
 }
@@ -584,13 +594,11 @@ export class PlantChardGuard extends PlantFramework {
       for (let i = b.zombies.length - 1; i >= 0; i--) {
         const z = b.zombies[i];
         if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) continue;
-        if (Math.abs(Number(z.row || 0) - Number(p.row || 0)) > rowSpan) continue;
+        if (!chardRectAdmitsZombie(actRectB,z)) continue;
         const zHit = typeof b._getZombieCollisionRectBoard === "function" ? b._getZombieCollisionRectBoard(z) : null;
-        const zAtk = (!z.flying && typeof b._getZombieAttackRectBoard === "function") ? b._getZombieAttackRectBoard(z) : null;
-        const overlaps = Boolean(
-          (zHit && typeof b._rectsOverlapStrictBoard === "function" && b._rectsOverlapStrictBoard(actRectB, zHit)) ||
-          (actionIdx === 0 && zAtk && typeof b._rectsOverlapStrictBoard === "function" && b._rectsOverlapStrictBoard(actRectB, zAtk))
-        );
+        // 0xe761bc -> 0x7c96b0 -> 0x86f340 again walks target v20
+        // collision rects, not v88 attack reach.
+        const overlaps = Boolean(zHit && typeof b._rectsOverlapStrictBoard === "function" && b._rectsOverlapStrictBoard(actRectB, zHit));
         if (!overlaps) continue;
 
         this.canPlantFlingZombieTarget(z, b);
@@ -675,3 +683,4 @@ if (typeof queueMicrotask === "function") {
 if (typeof setTimeout === "function") {
   setTimeout(_installSelf, 0);
 }
+

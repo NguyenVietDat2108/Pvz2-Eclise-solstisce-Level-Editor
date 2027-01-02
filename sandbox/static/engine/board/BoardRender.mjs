@@ -7756,6 +7756,9 @@ export function installBoardRender() {
       if (dstCol === erPlant.col && dstRow === erPlant.row) return false;
       if ((this.time || 0) < (erPlant.swapCooldownUntil || 0)) return false;
       if (this.mold && this.mold[dstRow] && this.mold[dstRow][dstCol]) return false;
+      // Match BoardInput's existing native-derived stage-ground veto.
+      if (this.m_stageModule && typeof this.m_stageModule.hasWalkableStageGroundAtCell === "function" &&
+        !this.m_stageModule.hasWalkableStageGroundAtCell(dstCol,dstRow,this)) return false;
       if (this.stageInfo && this.stageInfo.isPirateStage && dstCol >= 5 && Array.isArray(this.plankRows) && !this.plankRows.includes(dstRow)) {
         return false;
       }

@@ -1,6 +1,52 @@
-// Runs inside the sandbox page (bot.py puts the player and ARGS in front): several games of one level, first with the picker's own
-// decks, then with changes to the best games so far.
-const T0=performance.now(),out=[],I=probe.info().lawn,geo={LX:I.LAWN_X,CW:I.CELL_W,LY:I.LAWN_Y,CH:I.CELL_H},hist=ARGS.best,k0=ARGS.played;s.stopLoop&&s.stopLoop();window.requestAnimationFrame=()=>0;const st1=s.step;let idle=false,stepMs=0;s.step=function(d){return idle?undefined:st1.call(this,d)};
-const st=(await(await fetch("/api/levels/load?source=obb&path="+encodeURIComponent(ARGS.level))).json()).state;s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);const belt=s.seedMode==="conveyor",books=belt?[]:pickDecks(s,st).books,legal=belt?[]:legalFor(s,st,[]),BD={hold:1,wallCol:6,slack:8,plain:0,jal:1100,keep:1,near:1.5,guns:34,early:34,spare:2,pen:4,wall:[6,5,7],flowerCols:[0,1,2],petWall:600};
-for(let i=0;i<ARGS.games&&performance.now()-T0<ARGS.secs*1000;i++){const k=k0+i;let g;try{if(ARGS.plan&&k===0)g=ARGS.plan;else if(hist.length>=3&&(k>=5||hist.some(x=>x[2]>1000))){hist.sort((a,b)=>b[0]-a[0]);const from=hist[Math.floor(Math.random()**1.8*Math.min(4,hist.length))];g=mutate(from[1],legal,s.maxSeedSlots,[],{sun:from[2]||0})}else if(belt)g={belt:k?mutate({belt:BD},[],7).belt:BD};else{const b=JSON.parse(JSON.stringify(books[[0,0,3,3,6,1,9,4][k%8]%Math.max(1,books.length)]||null));if(!b)break;b.auto=k?anyAuto():{sec:16,want:12,owe:0,calm:0,slack:12,layers:2,nearMax:5,safe:2.5};if(k%2===0)wallless(b,legal);g={raw:b}}
-let br=0;const t1=performance.now(),first=i===0;const r=await play(s,st,geo,toBook(g),{max:900,until:()=>performance.now()-T0>(ARGS.secs+60)*1000,frame:async t=>{if(t<br)return;br=t+(first?0.5:4);idle=true;await new Promise(r=>setTimeout(r,first?4:0));idle=false}});if(r.end==="time"&&r.t<880)break;const sc=scoreOf(r);hist.push([sc,g,r.sun]);out.push([ARGS.path,r.end,r.wave+1,r.waves,r.t,r.sun,g,r.deck,Math.round(performance.now()-t1),sc,r.lost,r.err||0]);if(r.end==="win")break;}catch(e){idle=false;out.push([ARGS.path,"error "+String(e&&e.stack||e).slice(0,300),0,0,0,0,null]);break}}return out;
+const versionReply=await fetch("/api/bot/version",{cache:"no-store"});
+if(!versionReply.ok||(await versionReply.json()).engine!==ARGS.engine) throw new Error("Engine changed since run was scheduled");
+// One attempt per page: failures cannot silently consume zero tries. Search and evaluation
+// differ only in candidate choice, never in world rules or the simulation step.
+const T0=performance.now.bind(performance),started=T0();
+const st=await attemptLevel(ARGS.level,ARGS.seed), fingerprint=await fingerprintState(st);
+if (ARGS.expectFingerprint && ARGS.expectFingerprint!==fingerprint) throw new Error("Level changed since candidate was selected");
+const I=probe.info().lawn,geo={LX:I.LAWN_X,CW:I.CELL_W,LY:I.LAWN_Y,CH:I.CELL_H};
+let g=ARGS.plan;
+try {
+  if (!g) await seededAttempt(s, (ARGS.seed ^ 0x23cd73ac)>>>0, async()=>{
+    s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);
+    const belt=s.seedMode==="conveyor",books=belt?[]:pickDecks(s,st,ARGS.mode,ARGS.profile).books,legal=belt?[]:legalFor(s,st,[],ARGS.profile);
+    const BD={hold:1,wallCol:6,slack:8,plain:0,jal:1100,keep:1,near:1.5,guns:34,early:34,spare:2,pen:4,wall:[6,5,7],flowerCols:[0,1,2],petWall:600};
+    const hist=(ARGS.best||[]).filter(x=>x.fingerprint===fingerprint&&(x.profile||DEFAULT_BOT_PROFILE)===(ARGS.profile||DEFAULT_BOT_PROFILE)&&x.plan&&(x.outcome==="win"||x.outcome==="lose"));
+    if (!g && ARGS.phase==="eval") { // Zero-shot baseline, no mutation on a held-out level.
+      g=belt?{belt:BD}:books.length?{raw:books[0]}:null;
+    }
+    if (!g && ARGS.phase==="search") {
+      const k=hist.length;
+      if (k>=3) {
+        const from=hist[Math.floor(Math.random()**1.8*Math.min(4,hist.length))];
+        if (from.plan.raw && from.outcome==="lose" && Math.random()<0.5) {
+          const loss=from.result||{},kind=headache([loss.blame])[0]?.kind;
+          const early=(loss.wave+1)/Math.max(1,loss.waves)<0.4;
+          const cure=kind&&cures(kind,from.plan.raw,legal,{early})[0];
+          const b=cure&&treat(from.plan.raw,cure,{slots:s.maxSeedSlots,planted:loss.planted,keep:s.seedPackets.filter(p=>p.locked).map(p=>p.id)});
+          if (b) g={raw:b};
+        }
+        if (!g) g=mutate(from.plan,legal,s.maxSeedSlots,s.seedPackets.filter(p=>p.locked).map(p=>p.id),{sun:from.result?.sun||0});
+      } else if (belt) g={belt:k?mutate({belt:BD},[],7).belt:BD};
+      else if (books.length) { const b=JSON.parse(JSON.stringify(books[k%books.length])); if (!b.auto) b.auto=k?anyAuto():{sec:16,want:12,owe:0,calm:0,slack:12,layers:2,nearMax:5,safe:2.5};g={raw:b}; }
+    }
+    if(g)g=assignPlanTiers(g,s,st,ARGS.profile);
+  });
+  if (!g) throw new Error("no candidate plan");
+  if (!certifiablePlan(g,ARGS.mode,ARGS.profile)) throw new Error("Privileged or malformed profile plan cannot be a certified attempt");
+  if(resolveBotProfile(ARGS.profile).id!==DEFAULT_BOT_PROFILE) await seededAttempt(s,(ARGS.seed ^ 0x23cd73ac)>>>0,async()=>{
+    s.accountUpgrades=accountFor(st.meta?.name);s.setMode("edit",st);s.setMode("battle",st);
+    if(!certifiablePlan(g,ARGS.mode,ARGS.profile,s,st))throw Error("Deck or requested tier is illegal for selected profile and level");
+  });
+  const r=await seededAttempt(s,ARGS.seed,async(realNow)=>{
+    const playStarted=realNow();
+    let br=0;
+    return play(s,st,geo,toBook(g),{...ruleOptions(ARGS.mode,ARGS.profile),max:900,until:()=>realNow()-playStarted>ARGS.secs*1000,frame:async t=>{
+      if(t<br)return;br=t+0.5;await new Promise(r=>setTimeout(r,1));
+    }});
+  });
+  return attemptRecord(ARGS,fingerprint,g,await attemptObjectives(s,st,{...r,profileVerified:!r.err}),T0()-started,attemptLevelSource(st));
+} catch(e) {
+  return attemptRecord(ARGS,fingerprint,g,{end:"error",err:1,message:String(e.stack||e).slice(0,2000)},T0()-started,attemptLevelSource(st));
+}

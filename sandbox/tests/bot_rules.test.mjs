@@ -147,11 +147,12 @@ test("the duel table knows which plant stops which zombie", () => {
   assert.ok(bugs > buckets);
 });
 
-test("with hardly a cell open every row starts with the plant that holds these zombies best for its price", () => {
+test("with hardly a cell open the planner offers direct carry and optional cheap-response variants", () => {
   const tiles = Array.from({ length: 40 }, (_, i) => ({ id: "zombiepotion_1", col: 1 + (i % 8), row: Math.floor(i / 8) }));
   const cells = decksAgainst("lostcity_bug", 40, {}, tiles).filter((b) => /cells/.test(b.name));
   assert.ok(cells.length > 0);
-  for (const b of cells) { assert.equal(b.deck[0], "kernelpult"); assert.ok(b.deck.length <= 6); }
+  assert.ok(cells.some(b=>/cells-direct/.test(b.name)&&b.rescue===null));
+  for (const b of cells) { if(!/cells-direct/.test(b.name))assert.equal(b.deck[0], "kernelpult"); assert.ok(b.deck.length <= 6); }
   assert.ok(!decksAgainst("lostcity_bug").some((b) => /cells/.test(b.name)));
 });
 

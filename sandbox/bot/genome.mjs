@@ -1,4 +1,5 @@
 // Trainable player: a genome is a deck plus the limits and priorities the bot plays it with.
+import { resolveBotProfile, allowedPlant, allowedTiers, DEFAULT_BOT_PROFILE } from "./rules.mjs";
 import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
 const POOL = ["puffshroom", "potatomine", "celerystalker", "wallnut", "iceburg", "chilibean", "squash", "jalapeno", "guacodile", "bonkchoy", "nightshade", "snowpea", "bowlingbulb", "snapdragon", "banana", "primalsunflower", "tallnut", "melonpult", "firepeashooter", "repeater", "cabbagepult", "citron", "peashooter", "pepperpult", "cactus", "lilypad", "gravebuster"];
 const NEAR = new Set(["bonkchoy", "nightshade", "snapdragon"]), ACTS = ["potatomine", "iceburg", "celerystalker", "wall", "chilibean", "squash", "gun", "guacodile", "jalapeno"];
@@ -17,7 +18,7 @@ export function toBook(g) { if (g.raw) return JSON.parse(JSON.stringify(g.raw));
   return { name: g.deck.map((d) => d.slice(0, 5)).join("+"), deck: g.deck, build: L, rescue, wall, flowers: g.flowers, tune: g.tune }; }
 const BELT = { v2: [1], later: [0.2, 0.4, 0.6, 1], rush: [4, 10, 18, 28], base: [40, 80, 120, 220], leak: [1, 2, 3, 5, 8], wait: [0, 30, 60, 120, 250], look: [15, 22, 30, 45], safe: [1.6, 2.2, 3, 4], bomb: [150, 350, 600, 1000], hold: [0, 1, 2, 3], wallCol: [4, 5, 6, 7], slack: [4, 8, 12, 16], plain: [0, 0, 0, 0, 1], slip: [3.5, 4.2, 5, 6], petWall: [300, 600, 1000, 2000], garlic: [[5, 4, 6], [6, 5, 4], [4, 5, 6], [5, 6, 4], [4, 3, 5]], wall: [[6, 5, 4], [5, 6, 4], [6, 5, 7], [4, 5, 6], [5, 4, 6], [7, 6, 5]], mine: [[3, 2, 1], [4, 3, 2], [2, 1, 3], [5, 4, 3]], puff: [[3, 2, 1, 0], [4, 3, 2, 1], [2, 1, 0, 3]], ahead: [0, 1], ice: [0, 1, 2], thin: [10, 20, 30, 45, 60],
   jal: [700, 900, 1100, 1400], keep: [0, 1, 2], near: [1, 1.5, 2, 2.5], guns: [17, 34, 51, 60, 80], early: [17, 34, 51], spare: [1, 2, 3], pen: [2, 3, 4, 5, 6], flowerCols: [[0, 1, 2], [0, 1], [0, 1, 2, 3], [0]] };
-const pick = (a) => a[Math.floor(RND() * a.length)]; let RND = Math.random;
+const pick = (a) => a[Math.floor(RND() * a.length)]; let RND = () => Math.random();
 export const seedGenome = (deck, x = {}) => ({ deck, W: 5, fcols: [0, 1, 2], third: true, prim: false, gunEarly: false, wallEarly: true, flowers: 13, tune: { late: 12, gap: 1, mine: 13, puff: 4, order: [...ACTS] }, ...x });
 export const AUTO = [["spread", [0, 1]], ["idle", [0, 1]], ["safe", [1.5, 2.5, 3.5, 4.5]], ["nearMax", [4, 5, 6, 7]], ["dig", [250, 500, 900]], ["want", [4, 6, 8, 10, 12, 15, 18]], ["sec", [12, 16, 20, 24, 30]], ["rate", [7, 9, 11, 14, 18]], ["slack", [4, 8, 12, 16]], ["flowerCap", [1, 2, 3]], ["wallCol", [4, 5, 6, 7]], ["first", [0, 1, 2, 3, 4]], ["walls", [0, 1, 1]], ["brave", [4, 7, 10, 14, 20]], ["owe", [0, 1, 2, 4, 9]], ["calm", [0, 2, 3, 4, 6, 8]], ["layers", [1, 2, 2, 3]], ["rescue", [0, 0, 0, 1]], ["pace", [0.2, 0.35, 0.5]]];
 // a random way of playing around the usual one
@@ -56,5 +57,68 @@ export function mutate(g0, legal, slots, force = [], why = null) { if (g0.raw) {
 // the same deck without its wall: a second gun, or else something that blows up, takes the slot
 export const wallless = (b, legal) => { const i = b.deck.findIndex((d) => /^(wallnut|tallnut)$/.test(d)); if (i < 0) return b; const free = legal.filter((p) => !b.deck.includes(p)), far = free.filter((p) => GUNS[p] && GUNS[p][4] > 3), boom = free.filter((p) => ["squash", "jalapeno", "cherry_bomb", "potatomine", "iceburg"].includes(p));
   const out = b.deck[i], add = b.deck.filter((d) => GUNS[d]).length < 2 && far.length ? pick(far) : boom.length ? pick(boom) : pick(far); if (add) b.deck[i] = add; else b.deck.splice(i, 1); b.build = (b.build || []).filter((x) => x.id !== out); b.wall = null; b.auto = { ...(b.auto || {}), walls: 0 }; return b; };
-export const legalFor = (s, state, mine) => { const no = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...S_REWARDS]); return POOL.filter((p) => !no.has(p) && !lockedIn(s, state).has(p) && unlocked(p, state.meta?.name) && !mine.includes(p) && s._makePacketEntry(p, 1, false, null, true)); };
-export const scoreOf = (r) => (r.end === "win" ? 1000 + r.startSun * 0 : 0) + (r.wave < 0 ? 0 : r.wave) * 26 * 0.5 + r.t * 0.5 - r.lost * 0.15 + (r.intent?.sunGoal ? Math.min(1, r.made / r.intent.sunGoal) * 150 : 0);
+export const legalFor = (s, state, mine, profile=DEFAULT_BOT_PROFILE) => {
+  const rules=resolveBotProfile(profile), no=new Set((state.seedBank?.excludePlants||[]).map(x=>String(x).toLowerCase())), locked=lockedIn(s,state);
+  const pool=rules.id===DEFAULT_BOT_PROFILE?POOL:[...new Set([...POOL,...(s.plantMap?.keys()||[])])];
+  return pool.filter(p=>!no.has(p)&&!locked.has(p)&&!mine.includes(p)&&allowedPlant(p,state.meta?.name,rules)&&allowedTiers(s,p,rules).some(t=>s._makePacketEntry(p,t,false,null,true)));
+};
+// Mutation changes deck membership; refresh its tier assignment from actual engine
+// possibilities. Do this only for newly authored genomes, not imported/eval plans.
+export function assignPlanTiers(plan,s,state,profile=DEFAULT_BOT_PROFILE) {
+  const rules=resolveBotProfile(profile);
+  if(rules.id===DEFAULT_BOT_PROFILE)return plan;
+  const b=toBook(plan), given=new Set((s.seedPackets||[]).filter(p=>p.locked).map(p=>p.id));
+  if(state.seedBank?.mode==="preset"||s.seedMode==="conveyor")return plan;
+  const tiers={};
+  for(const id of b.deck) {
+    if(given.has(id))continue;
+    const options=allowedTiers(s,id.replace(/^imitater:/,""),rules);
+    if(!options.length)continue;
+    if(options.includes(b.tiers?.[id])&&Math.random()>.2)tiers[id]=b.tiers[id];
+    else tiers[id]=options[Math.floor(Math.random()*options.length)];
+  }
+  b.deck=b.deck.filter(id=>given.has(id)||Object.hasOwn(tiers,id));
+  b.build=(b.build||[]).filter(x=>b.deck.includes(x.id));
+  b.tiers=tiers;
+  return {raw:b};
+};
+// A timeout or invalid step is not a successful gameplay observation. Do not reward wall-clock or idling.
+// Search/evaluation certificates are only for normal progression, tier-1 plans.
+export function certifiablePlan(plan,mode="solver",profile=DEFAULT_BOT_PROFILE,board=null,state=null) {
+  if (!plan || typeof plan!=="object" || Array.isArray(plan)) return false;
+  try {
+    const book=toBook(plan);
+    if (!book || !Array.isArray(book.deck) || book.mine || book.troll) return false;
+    const rules=resolveBotProfile(profile);
+    if (book.tiers!=null && (typeof book.tiers!=="object" || Array.isArray(book.tiers) || Object.values(book.tiers).some(v=>rules.id===DEFAULT_BOT_PROFILE?v!==1:![1,2,3].includes(v)))) return false;
+    if (mode==="player" && (book.script || book.name==="user")) return false;
+    if(board && state && rules.id!==DEFAULT_BOT_PROFILE && board.seedMode!=="conveyor" && state.seedBank?.mode!=="preset") {
+      const given=new Set([...(board.seedPackets||[]).filter(p=>p.locked).map(p=>p.id),...(state.seedBank?.presetPlants||[]).map(p=>p.id)]);
+      const banned=new Set((state.seedBank?.excludePlants||[]).map(x=>String(x).toLowerCase()));
+      const locked=lockedIn(board,state);
+      for(const id of book.deck) {
+        if(given.has(id))continue;
+        const base=id.replace(/^imitater:/,"");
+        const choices=allowedTiers(board,base,rules);
+        const tier=book.tiers?.[id]??book.tiers?.[base];
+        if(banned.has(base)||locked.has(base)||!allowedPlant(base,state.meta?.name,rules)||!choices.length||(tier!==undefined&&!choices.includes(tier)))return false;
+      }
+    }
+    return true;
+  } catch { return false; }
+}
+export const scoreOf = (r) => {
+  if (r.err || !["win", "lose"].includes(r.end) || (r.end==="win" && r.objectives?.some(o=>!o.supported))) return -1;
+  if (r.end === "win") return 1000;
+  const i = r.intent || {}, goals = [], ratio = (x, n) => Math.max(0, Math.min(1, Number(x || 0) / n));
+  if (i.sunGoal > 0) goals.push(ratio(r.made, i.sunGoal));
+  if (i.combo?.count > 0 && r.objective) goals.push(Number(Boolean(r.objective.killOk)));
+  if (Number.isFinite(i.maxLost) && i.maxLost < Infinity && i.maxLost >= 0) goals.push(Number(r.lost <= i.maxLost));
+  if (Number.isFinite(i.maxSun) && i.maxSun < Infinity && i.maxSun >= 0) goals.push(Number(r.used <= i.maxSun));
+  if (i.quiet > 0 && r.objective?.sunHoldoutAchieved !== undefined) goals.push(Number(Boolean(r.objective.sunHoldoutAchieved)));
+  if (Number.isFinite(i.timer) && i.timer > 0 && r.objective?.survivalProgress !== undefined) goals.push(ratio(r.objective.survivalProgress, i.timer));
+  const actual=(r.objectives||[]).filter(o=>o.supported&&Number.isFinite(o.progress)).map(o=>Math.max(0,Math.min(1,o.progress)));
+  const measured=actual.length?actual:goals;
+  const objective = measured.length ? measured.reduce((a,b)=>a+b,0)/measured.length : 0;
+  return Math.max(0, Math.min(1, (r.wave+1)/Math.max(1,r.waves))) * 300 + 500 * objective;
+};

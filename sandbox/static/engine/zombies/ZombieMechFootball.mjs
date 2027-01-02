@@ -10,6 +10,21 @@ import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 
 const STATE_MF_PUSH = 17; // ZombieMechFootball sub_b518a0 (0xb518a0): ZS_MF_Push (slots 207, 208, 209)
 
+// Current contact witness, not a guarantee that the future push command
+// fires. At push time v170/sub_b51d48 re-runs v108; no radius grace for a
+// formerly overlapping plant. Coordinates are integer Board Units.
+export function readFootballPlantContact(mech,board,plant,attackRect=null) {
+  const atk=attackRect || board?._getZombieAttackRectBoard?.(mech);
+  const body=board?._getPlantCollisionRectBoard?.(plant);
+  if(!mech||!plant||!atk||!body||typeof board?._rectsOverlapStrictBoard!=="function")return {known:false};
+  const height=board._h4_plantHeightName?.(plant)??"normal";
+  const overlaps=board._rectsOverlapStrictBoard(atk,body);
+  const eligible=plant.hp>0&&plant.row===mech.row&&!plant.isPad&&
+    (typeof board._isPlantTargetable!=="function"||board._isPlantTargetable(plant))&&
+    Boolean(mech.canTargetPlantHeight?.(height));
+  return {known:true,attackRect:atk,plantRect:body,height,overlaps,eligible,contact:overlaps&&eligible};
+}
+
 export class ZombieMechFootball extends ZombieMech {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -56,8 +71,7 @@ export class ZombieMechFootball extends ZombieMech {
   // Zombie::vfunc_108 (0xc41910) & sub_d82204 (0xd82204): resolves current live target in AttackRect at push check or frame 21
   cppResolveAttackTarget() {
     const b = this.m_board;
-    if (!b) return this._cppLiveEatTarget || null;
-    const cellW = Number(b.CELL_W) || 64;
+    if (!b) return null;
     const isHypno = Boolean(this.hypnotized || this.walkingRight || (typeof this.cppHasCondition === "function" && this.cppHasCondition(23)));
 
     if (isHypno) {
@@ -70,8 +84,6 @@ export class ZombieMechFootball extends ZombieMech {
             if (b._rectsOverlapStrictBoard(atk, b._getZombieCollisionRectBoard(other))) {
               return { kind: "zombie", entity: other };
             }
-          } else if (Math.abs(Number(other.x) - Number(this.x)) <= cellW * 0.85) {
-            return { kind: "zombie", entity: other };
           }
         }
       }
@@ -84,17 +96,7 @@ export class ZombieMechFootball extends ZombieMech {
       let bestCol = -999;
       for (const p of b.plants) {
         if (!p || !(p.hp > 0) || p.row !== this.row || p.isPad) continue;
-        if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) continue;
-        const hName = typeof b._h4_plantHeightName === "function" ? b._h4_plantHeightName(p) : "normal";
-        if (!this.canTargetPlantHeight(hName)) continue;
-        let overlaps = false;
-        if (atk && typeof b._getPlantCollisionRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function") {
-          overlaps = b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p));
-        } else {
-          const px = typeof p.worldX === "number" ? p.worldX : (Number(b.LAWN_X) || 200) + (Number(p.col) + 0.5) * cellW;
-          overlaps = Math.abs(Number(this.x) - px) <= cellW * 0.95;
-        }
-        if (overlaps && Number(p.col) >= bestCol) {
+        if (readFootballPlantContact(this,b,p,atk).contact && Number(p.col) >= bestCol) {
           bestCol = Number(p.col);
           bestPlant = p;
         }
@@ -102,14 +104,8 @@ export class ZombieMechFootball extends ZombieMech {
       if (bestPlant) return { kind: "plant", entity: bestPlant };
     }
 
-    const cached = this._cppLiveEatTarget;
-    if (cached && cached.hp > 0 && Array.isArray(b.plants) && b.plants.includes(cached) && cached.row === this.row) {
-      const hName = typeof b._h4_plantHeightName === "function" ? b._h4_plantHeightName(cached) : "normal";
-      const px = typeof cached.worldX === "number" ? cached.worldX : (Number(b.LAWN_X) || 200) + (Number(cached.col) + 0.5) * cellW;
-      if (this.canTargetPlantHeight(hName) && Math.abs(Number(this.x) - px) <= cellW * 1.15) {
-        return { kind: "plant", entity: cached };
-      }
-    }
+    // The v108 query in 0xb51d80 is repeated at the push event. A
+    // cached plant outside the actual rectangle cannot remain a target.
     return null;
   }
 
@@ -346,3 +342,4 @@ export class ZombieMechFootball extends ZombieMech {
     // Single ret instruction (0xb524e4)
   }
 }
+

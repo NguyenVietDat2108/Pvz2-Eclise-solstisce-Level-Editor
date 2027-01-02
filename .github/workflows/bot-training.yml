@@ -1,0 +1,41 @@
+name: Bot training integrity
+on:
+  pull_request:
+    paths:
+      - 'sandbox/bot/**'
+      - 'sandbox/static/bot_play.mjs'
+      - 'sandbox/server.py'
+      - 'sandbox/static/engine/**'
+      - 'sandbox/tests/*bot*'
+      - 'sandbox/tests/*neural*'
+      - '.github/workflows/bot-training.yml'
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            sandbox/bot
+            sandbox/static/engine
+            sandbox/tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: JS bot regression tests
+        run: node --test sandbox/tests/bot_rules.test.mjs sandbox/tests/bot_pipeline.test.mjs sandbox/tests/bot_visibility.test.mjs sandbox/tests/neural_env.test.mjs
+      - name: Python experiment pipeline
+        run: |
+          python -m unittest discover -s sandbox/tests -p test_bot_pipeline.py
+          python -m unittest discover -s sandbox/tests -p test_neural_runs.py
+      - name: Install CPU training dependency
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu -r sandbox/bot/neural/requirements.txt
+      - name: Neural training and inference regression tests
+        run: python -m unittest discover -s sandbox/bot/neural -t sandbox/bot -p test_policy.py

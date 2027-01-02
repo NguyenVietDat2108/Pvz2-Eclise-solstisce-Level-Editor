@@ -1,3 +1,4 @@
+import { strategyState } from "./rules.mjs";
 // Deck picker: reads what a level gives, forbids and sends, then writes decks and layouts for that level alone.
 // Plants won in the S levels are never used (user rule: they are too strong to prove a level is fair).
 export const S_REWARDS = new Set(["cherry_bomb", "phatbeet", "stickybombrice", "explodeonut", "missiletoe", "escaperoot", "peanut", "shrinkingviolet", "grapeshot", "wintermelon", "thymewarp", "torchwood", "pokra", "stallia", "shinevine", "hypnoshroom", "witchhazel", "coldsnapdragon", "gumnut", "akee"]);
@@ -29,7 +30,8 @@ export const HOLD = {"guns":["peashooter","repeater","cabbagepult","bonkchoy","s
 export const holds = (gun, zombie) => { const i = HOLD.guns.indexOf(gun), row = HOLD.rows[HOLD.same[zombie] || zombie]; return i < 0 || !row ? null : row[i]; };
 // The same for everything a level sends: every kind counts by its number, and nobody is held better than six at a time.
 export function holdsLevel(gun, kinds) { let a = 0, n = 0; for (const [z, c] of kinds) { const q = holds(gun, z); if (q === null) continue; a += c * Math.min(6, q); n += c; } return n ? a / n : null; }
-export function readLevel(s, state) {
+export function readLevel(s, state, visibility = "solver") {
+  state = strategyState(state, visibility);
   const intent = readIntent(state, s), hpOf = (id) => { const z = s.zombieMap.get(String(id).toLowerCase()); return z ? (z.hp || 0) + (z.armorHp || 0) : 300; };
   let n = 0, hp = 0, top = 0; const waves = [], kinds = {}; for (const w of state.waves || []) { let k = 0, h = 0; for (const a of w.actions || []) for (const z of a.zombies || []) { const c = Number(z.count) || 1, q = Math.min(20000, hpOf(z.id)); k += c; h += c * q; { const id = String(z.id).toLowerCase(); kinds[id] = (kinds[id] || 0) + c; } top = Math.max(top, q); } waves.push([k, h]); n += k; hp += h; }
   const mods = JSON.stringify((state.meta && state.meta.modules) || state.modules || state.source?.objects?.[0] || {});
@@ -43,8 +45,8 @@ export function readLevel(s, state) {
 // (nine levels, 2026-12-30: 0.44 against 0.46), so such a deck is offered next to the plain one and the games decide.
 export function roomForTwoSuns(gun, waves) { const hp = waves.map((w) => w[1]), start = hp.slice(0, 4).reduce((a, x) => a + x, 0) / Math.max(1, Math.min(4, hp.length)), peak = Math.max(0, ...hp); return Boolean(gun) && gun[0] >= 300 && hp.length >= 8 && peak > 3 * start; }
 export const FLOWERS = { far: 4, want: 18, first: 12, calm: 12, rate: 4, brave: 5 };
-export function pickDecks(s, state) {
-  const v = readLevel(s, state), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && unlocked(id, state.meta?.name)), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
+export function pickDecks(s, state, visibility = "solver") {
+  const v = readLevel(s, state, visibility), can = (id) => v.preset.includes(id) || (state.seedBank?.mode !== "preset" && !v.bans.has(id) && !lockedIn(s, state).has(id) && !(id === "puffshroom" && Number(state.challenges?.maxPlantsLost) > 0 && Number(state.challenges.maxPlantsLost) < 25) && unlocked(id, state.meta?.name)), S1 = (id, cols, x = {}) => ({ id, cols, ...x }), MID = [2, 1, 3], out = [];
   // A gun that costs a fortune (S-9's Akee, 1800) wins once it stands, so every other card has one job: pay for it, carry it
   // from row to row, undo what the level does to plants, hold a row, kill cheaply until then. Which plant does a job best
   // depends on the level and the account, so each job lists whatever is allowed and the games decide between the decks.

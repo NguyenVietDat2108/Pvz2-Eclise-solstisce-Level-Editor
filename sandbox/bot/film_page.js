@@ -1,12 +1,22 @@
-// Runs inside the sandbox page (bot.py puts the player, the filmer and ARGS in front): plays the same plan until it wins and
-// returns the film of that game. Each game runs on its own seeded clock and dice, so drawing it does not change it.
-const st=(await(await fetch("/api/levels/load?source=obb&path="+encodeURIComponent(ARGS.level))).json()).state;const I=probe.info().lawn,T0=performance.now(),geo={LX:I.LAWN_X,CW:I.CELL_W,LY:I.LAWN_Y,CH:I.CELL_H},G=ARGS.genome;
-const R0=Math.random,D0=Date.now,P0=performance.now.bind(performance);let simT=0;const rng=(a)=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const w=async(seed,o)=>{const r=rng(seed);simT=0;Math.random=r;Date.now=()=>1.7e12+seed*1e6+Math.floor(simT*1000);performance.now=()=>1e6+simT*1000;const st0=s.step;s.stopLoop&&s.stopLoop();window.requestAnimationFrame=()=>0;globalThis.__idle=false;s.step=function(dt){if(globalThis.__idle)return;Math.random=r;const x=st0.call(this,dt);simT+=dt;return x};try{return await play(s,JSON.parse(JSON.stringify(st)),geo,toBook(G),o)}finally{delete s.step;Math.random=R0;Date.now=D0;performance.now=P0}};
-let br=0;await w(0,{max:300,frame:async t=>{if(t<br)return;br=t+0.5;globalThis.__idle=true;await new Promise(r=>setTimeout(r,4));globalThis.__idle=false}});
-const cv=s.canvas||document.querySelector("canvas"),log=[],SP=2.5;
-for(let k=0;P0()-T0<ARGS.secs*1000;k++){const seed=ARGS.seed+k,F=makeFilmer(cv);let ns=0,nb=0;
-const fr=async(t)=>{if(t<ns)return;ns=t+SP/30;const m=Math.random;Math.random=R0;s.levelTitleElapsed=null;s.seedBankSlide=s.hudSlide=s.seedBankSlideTarget=s.hudSlideTarget=1;s.bannerTimer=Math.max(0,(s.bannerTimer||0)-SP/60);s._stepSunBank&&s._stepSunBank(SP/30);s.render();F.add();if(F.busy()||t>nb){nb=t+1;globalThis.__idle=true;do await new Promise(r=>setTimeout(r,2));while(F.busy());globalThis.__idle=false}Math.random=m};
-const r=await w(seed,{max:900,until:()=>P0()-T0>(ARGS.secs+90)*1000,frame:fr});log.push([r.end,r.wave+1,Math.round(r.t),r.sun,Math.round((P0()-T0)/1000)]);if(r.end!=="win"){F.close();continue}
-for(let i=0;i<60;i++){s.animTime+=1/30;s.step(1/30);s.render();F.add();await new Promise(r=>setTimeout(r,3))}const u8=await F.finish();const u=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(new Blob([u8]))});
-return {log,seed,end:r.end,t:r.t,sun:r.sun,lost:r.lost,deck:r.deck,speed:SP,frames:F.frames(),size:u8.length,data:u.split(",")[1]}}return {log};
+const versionReply=await fetch("/api/bot/version",{cache:"no-store"});
+if(!versionReply.ok||(await versionReply.json()).engine!==ARGS.engine) throw new Error("Engine changed since run was scheduled");
+// Film exactly one specific seed and retain its outcome, including defeats. No win selection.
+const st=await attemptLevel(ARGS.level,ARGS.seed),fp=await fingerprintState(st);
+if(fp!==ARGS.expectFingerprint) throw new Error("level changed since evaluation");
+const T0=performance.now.bind(performance),started=T0(),I=probe.info().lawn,geo={LX:I.LAWN_X,CW:I.CELL_W,LY:I.LAWN_Y,CH:I.CELL_H};
+const cv=s.canvas||document.querySelector("canvas"),F=makeFilmer(cv),SP=2.5;
+let ns=0,nb=0; const visualRandom=attemptRng(ARGS.seed ^ 0x67A42F2B);
+try{
+ if (!certifiablePlan(ARGS.plan,ARGS.mode)) throw new Error("Privileged or non-tier-1 plan cannot be a certified attempt");
+ const r=await seededAttempt(s,ARGS.seed,async realNow=>{const playStarted=realNow();return play(s,st,geo,toBook(ARGS.plan),{
+   ...ruleOptions(ARGS.mode),max:900,until:()=>realNow()-playStarted>ARGS.secs*1000,
+   frame:async t=>{if(t<ns)return;ns=t+SP/30;
+     s.levelTitleElapsed=null;s.seedBankSlide=s.hudSlide=s.seedBankSlideTarget=s.hudSlideTarget=1;
+     const gameRandom=Math.random; try { Math.random=visualRandom; s.render();F.add(); } finally { Math.random=gameRandom; } if(F.busy()||t>nb){nb=t+1;do await new Promise(r=>setTimeout(r,2));while(F.busy());}
+   }
+ });});
+ const record=attemptRecord(ARGS,fp,ARGS.plan,await attemptObjectives(s,st,r),T0()-started,attemptLevelSource(st));
+ const u8=await F.finish();
+ const u=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(new Blob([u8]));});
+ return {...record,speed:SP,frames:F.frames(),data:u.split(",")[1]};
+}catch(e){F.close();return attemptRecord(ARGS,fp,ARGS.plan,{end:"error",err:1,message:String(e.stack||e)},T0()-started,attemptLevelSource(st));}

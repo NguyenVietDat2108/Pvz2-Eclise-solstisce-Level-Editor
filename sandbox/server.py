@@ -29,7 +29,9 @@ ROOT_DIR = os.path.dirname(SANDBOX_DIR)
 _NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}  # CREATE_NO_WINDOW
 STATIC_DIR = os.path.join(SANDBOX_DIR, "static")
 # the parts of the test player (sandbox/bot) the page loads to play a level itself
-BOT_FILES = ("/bot/bot.mjs", "/bot/picker.mjs", "/bot/genome.mjs", "/bot/wins.json")
+BOT_FILES = ("/bot/bot.mjs", "/bot/picker.mjs", "/bot/genome.mjs", "/bot/wins.json",
+             "/bot/rules.mjs", "/bot/attempt.mjs", "/bot/neural_env.mjs",
+             "/bot/validated_plans.json")
 DECOMP_ROOT_DIR = os.path.join(ROOT_DIR, "decompiled_apk_obb")
 _DECOMP_LEVELS_DIR = os.path.join(DECOMP_ROOT_DIR, "obb", "compiled", "rton_json", "PACKAGES", "LEVELS")
 OBB_LEVELS_DIR = (
@@ -102,6 +104,57 @@ def _compute_server_build_id() -> str:
 
 
 SERVER_BUILD_ID = _compute_server_build_id()
+
+# A validated bot plan is valid only for the runtime it was evaluated against.
+# Do not hash the plan registry, rollouts, model checkpoints or videos: publishing
+# a plan must not invalidate itself. Hash local game definitions without exposing
+# their paths or contents to the client. Level JSON is separately fingerprinted.
+_bot_version_lock = threading.RLock()
+_bot_version_cache = (None, None)
+
+
+def bot_engine_version():
+    global _bot_version_cache
+    roots = (("engine", os.path.join(STATIC_DIR, "engine")),
+             ("definitions", os.path.join(SANDBOX_DIR, "data")))
+    paths = []
+    for label, root in roots:
+        for dirname, _, names in os.walk(root):
+            for name in names:
+                if name.endswith((".mjs", ".js", ".json")):
+                    full = os.path.join(dirname, name)
+                    paths.append((label + "/" + os.path.relpath(full, root).replace(os.sep, "/"), full))
+    for root, suffixes in (
+        (os.path.join(SANDBOX_DIR, "bot"), (".mjs", ".js")),
+        (STATIC_DIR, ("bot_play.mjs", "app.js", "compiled_editor_schema.json")),
+        (os.path.dirname(OBB_LEVELS_DIR), (".json",)),
+    ):
+        if not os.path.isdir(root):
+            continue
+        for name in os.listdir(root):
+            full = os.path.join(root, name)
+            if name.endswith(suffixes) and os.path.isfile(full):
+                paths.append((os.path.basename(root) + "/" + name, full))
+    inputs = [("compiled/reflection", obb_assets.SCHEMA_PATH),
+              ("compiled/engine", obb_assets.ENGINE_DATA_PATH),
+              ("mod/obb", obb_assets._resolve_obb_path())]
+    inputs.extend(("mod/lib/" + n, os.path.join(obb_assets.LIB_DIR, n))
+                  for n in ("libPVZ2.so", "libSnowie.so"))
+    paths.extend((label, path) for label, path in inputs if os.path.isfile(path))
+    paths.sort()
+    signature = tuple((label, os.stat(full).st_mtime_ns, os.stat(full).st_size) for label, full in paths)
+    with _bot_version_lock:
+        if _bot_version_cache[0] != signature:
+            h = hashlib.sha256(SERVER_BUILD_ID.encode("ascii"))
+            for label, full in paths:
+                h.update(label.encode("utf-8") + b"\0")
+                with open(full, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                        h.update(chunk)
+                h.update(b"\0")
+            _bot_version_cache = (signature, h.hexdigest())
+        return _bot_version_cache[1]
+
 
 _runtime_init_lock = threading.Lock()
 _runtime_loaded = False
@@ -3216,7 +3269,7 @@ def _get_cached_file_bytes(fpath: str):
     return raw, gz, etag
 
 
-def _pick_random_level(raw_doc, rel, base):
+def _pick_random_level(raw_doc, rel, base, seed=None):
     """A danger room or tick-down entry holds only RandomLevelSet: the game plays one of them at random (a name listed
     twice is twice as likely). Returns the picked level and its path under LEVELS."""
     objs = raw_doc.get("objects") if isinstance(raw_doc, dict) else None
@@ -3224,7 +3277,7 @@ def _pick_random_level(raw_doc, rel, base):
     names = ld.get("RandomLevelSet") if ld else None
     if not names or ld.get("Modules"):
         return raw_doc, rel
-    pick = str(random.choice(names)).replace("\\", "/").lower()
+    pick = str((random.Random(seed) if seed is not None else random).choice(names)).replace("\\", "/").lower()
     for root, _dirs, files in os.walk(base):  # top folder first
         for fn in files:
             r = os.path.relpath(os.path.join(root, fn), base).replace("\\", "/")
@@ -3744,6 +3797,11 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 self.send_error(404)
             return
 
+        if path == "/api/bot/version":
+            self._send_json({"engine": bot_engine_version(), "serverBuild": SERVER_BUILD_ID},
+                            cache_control="no-store")
+            return
+
         if path == "/api/health":
             self._send_json(
                 {
@@ -3978,8 +4036,16 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 with open(full, "r", encoding="utf-8") as f:
                     raw_doc = json.load(f)
                 if src == "obb":
-                    raw_doc, rel = _pick_random_level(raw_doc, rel, base)
+                    seed = (qs.get("botSeed") or [None])[0]
+                    if seed is not None:
+                        seed = int(seed)
+                        if not 0 <= seed < 3_000_000_000:
+                            raise ValueError("botSeed out of bounds")
+                    raw_doc, rel = _pick_random_level(raw_doc, rel, base, seed)
                 state = import_level_json(raw_doc)
+                source_fingerprint = hashlib.sha256(json.dumps(
+                    state, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+                ).encode("utf-8")).hexdigest()
                 clean_doc = (
                     state.get("source")
                     if isinstance(state, dict) and state.get("source") is not None
@@ -3989,6 +4055,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 self._send_json({
                     "state": state,
                     "rawJson": raw_doc,
+                    "sourceFingerprint": source_fingerprint,
                     "validation": report,
                     "source": src,
                     "path": rel,

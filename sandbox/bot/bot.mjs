@@ -1,5 +1,6 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
+import { strategyState } from "./rules.mjs";
 import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
@@ -135,7 +136,8 @@ export const upgradeFor = ({ plants, gun, flowersPay }) => { if (!gun) return nu
 // A marked tile may only be built on near the house, and only while enough open ones stay for the rest of the goal
 export const mayCover = ({ short, open, c }) => short <= 0 || (c <= 2 && open - 1 >= short + 4);
 const bare = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, "");
-export function readIntent(state, zmap) {
+export function readIntent(state, zmap, visibility = "solver") {
+  state = strategyState(state, visibility);
   const c = state.challenges || {}, has = (v) => v !== null && v !== undefined && v !== "" && Number(v) >= 0;
   const types = {};
   for (const w of state.waves || []) for (const a of w.actions || []) for (const z of a.zombies || []) { const id = String(z.id || z.type || z.zombie || "").toLowerCase(); if (id) types[id] = (types[id] || 0) + (Number(z.count) || 1); }
@@ -172,10 +174,43 @@ function standing(P, rows, colOf) { const hard = (p) => p.frostStage >= 3, sun =
 const JOBS = { potatomine: { kill: 1800, reach: 0.7, arm: 15 }, primalpotatomine: { kill: 2400, reach: 1.5, arm: 6 }, cherry_bomb: { kill: 1800, reach: 1.5 }, squash: { kill: 1800, reach: 0.6 }, jalapeno: { kill: 1800, reach: 9 }, grapeshot: { kill: 1800, reach: 1.5 },
   chilibean: { kill: 1800, reach: 0.1, stun: 5 }, iceburg: { stun: 9, reach: 0.4 }, stunion: { stun: 8, reach: 1.2 }, stallia: { stun: 9, reach: 1.5 }, springbean: { stun: 5, reach: 0.4 }, garlic: { turn: 1, hold: 300 },
   wallnut: { hold: 3000 }, tallnut: { hold: 6000 }, holonut: { hold: 3000 }, endurian: { hold: 6500 }, chardguard: { hold: 1500, stun: 6 }, sapfling: { hold: 600, stun: 6 }, escaperoot: { hold: 600 } };
+// Optional teacher demonstrations: capture the real engine command before it runs, and
+// only retain it if the command succeeded and existed in the current observation mask.
+// This is a subset (plant/shovel/PF), not fabricated labels for direct deck assignment.
+export function installTeacherTrace(s, state, { observe, emit }) {
+  const restore = [];
+  for (const [method, type] of [["tryPlantFromPacket","plant"],["_tryShovelSweepCell","shovel"],["triggerPlantFoodAt","pf"]]) {
+    const original = s[method];
+    if (typeof original !== "function") continue;
+    const own = Object.prototype.hasOwnProperty.call(s, method);
+    s[method] = function(...args) {
+      const obs = observe(s,state), plant = type === "plant", packet = plant ? args[0] : null;
+      const row = args[plant ? 2 : 1], col = args[plant ? 1 : 0];
+      const action = obs.actionSpecs.findIndex((x,i) => obs.mask[i] && x.type === type &&
+        x.row === row && x.col === col && (!plant || x.id === packet?.id &&
+          (x.slot === undefined || x.slot === s.seedPackets.indexOf(packet))));
+      const result = original.apply(this,args);
+      if (action >= 0 && result === true) emit({obs, action, t:s.animTime || 0, source:"legacy-teacher"});
+      return result;
+    };
+    restore.push(()=>{ if(own)s[method]=original;else delete s[method]; });
+  }
+  return ()=>restore.reverse().forEach(fn=>fn());
+}
+
 export async function play(s, state, geo, book, o = {}) {
   const { LX, CW } = geo, ROWS = 5, COLS = 9, DT = 1 / 30, log = [], say = (m) => o.verbose && log.push(`${Math.round(t)}s ${m}`);
   let t = 0;
+  const playerCanSee = (v) => o.visibility !== "player" || (!v.hidden && !v.hideInViewers && !v.offLawn && Number(v.row) >= 0 && Number(v.row) < ROWS && (v.col === undefined || (v.col >= 0 && v.col < COLS)));
+  if (o.visibility === "player" && (book.mine || book.troll || book.script || book.name === "user")) throw new Error("Privileged replay plan is not a player-mode policy");
   s.accountUpgrades = book.mine ? Object.fromEntries(Object.keys(accountFor("1-1")).map((k) => [k, true])) : accountFor(state.meta?.name); s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
+  const releaseTeacher = o.teacherTrace ? installTeacherTrace(s,state,o.teacherTrace) : () => {};
+  try {
+  if (o.visibility === "player") {
+    const lock = lockedIn(s, state);
+    state = strategyState(state, "player");
+    Object.defineProperty(state, "__lock", {value: lock, configurable:true});
+  }
   s.objectivesDismissed = true; s.outcome = null; s.battlePhase = "chooser";
   // the level's own rules come before the layout: what the wallet can never hold or the level forbids is swapped for something usable
   const wallet = Number(s.maxSunCurrency) || 9900, no = new Set([...(state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()), ...[...S_REWARDS].filter((id) => !(book.troll && trollMay(id, state.meta?.name)))]), price = (id) => { const e = s._makePacketEntry(id, 1, false, null, true); return e ? e.cost : 1e9; };
@@ -187,10 +222,30 @@ export async function play(s, state, geo, book, o = {}) {
   if (Object.keys(swap).length) book = { ...book, deck: book.deck.map((d) => swap[d] || d), build: book.build.map((b) => (swap[b.id] ? { ...b, id: swap[b.id] } : b)) };
   const given = state.seedBank?.mode === "preset"; // the level hands out its plants: nothing may be added
   const preset = given ? [...s.seedPackets] : s.seedPackets.filter((p) => p.locked), deck = given ? preset.map((p) => p.id) : [...preset.map((p) => p.id), ...book.deck.filter((d) => !preset.some((p) => p.id === d))].slice(0, s.maxSeedSlots);
-  const onBelt = s.seedMode === "conveyor"; if (!onBelt) s.seedPackets = [...preset, ...deck.slice(preset.length).map((id) => id.startsWith("imitater:") ? s._makePacketEntry(s.imitaterId, 1, false, id.slice(9), true) : s._makePacketEntry(id, (book.tiers || {})[id] || 1, false, null, true))];
+  const onBelt = s.seedMode === "conveyor";
+  if (!onBelt) {
+    const extra = deck.slice(preset.length);
+    s.seedPackets = [...preset];
+    for (const id of extra) {
+      const packet = id.startsWith("imitater:") ? s._makePacketEntry(s.imitaterId, 1, false, id.slice(9), true) : s._makePacketEntry(id, (book.tiers || {})[id] || 1, false, null, true);
+      let obs, action = -1;
+      if (o.teacherTrace && s.seedMode === "chooser" && packet && !id.startsWith("imitater:") && ((book.tiers || {})[id] || 1) === 1) {
+        obs = o.teacherTrace.observe(s,state);
+        action = obs.actionSpecs.findIndex((a,i)=>obs.mask[i] && a.type === "deck" && a.id === id);
+      }
+      s.seedPackets.push(packet); // actual selected packet, not a hypothetical proposal
+      if (action >= 0) o.teacherTrace.emit({obs,action,t:s.animTime||0,source:"legacy-teacher"});
+    }
+  }
   const gift = new Set((state.seedBank?.presetPlants || []).map((x) => String(x.id || x).toLowerCase())), /* a plant the level hands out may still be on its list of plants not to choose (S-9X: Akee) */ banned = onBelt ? new Set() : new Set((state.seedBank?.excludePlants || []).map((x) => String(x).toLowerCase()).filter((x) => !gift.has(x))); s.seedPackets = s.seedPackets.filter((p) => !banned.has(p.id));
+  let startTrace = null;
+  if (o.teacherTrace && !state.challenges?.lastStand) {
+    const obs = o.teacherTrace.observe(s,state), action = obs.actionSpecs.findIndex((a,i)=>obs.mask[i] && a.type === "start");
+    if (action >= 0) startTrace = {obs,action,t:s.animTime||0,source:"legacy-teacher"};
+  }
   if (state.challenges?.lastStand) { s.battlePhase = "last_stand_setup"; for (const p of s.seedPackets) p.cooldownRem = 0; for (const b of book.build) for (const c of b.cols) for (const r of b.rows || [2, 1, 3, 0, 4]) { const k = s.seedPackets.find((p) => p.id === b.id); if (k && s.sun - k.cost >= 300 && s.canPlacePlant(b.id, c, r, 1)) s.tryPlantFromPacket(k, c, r); } }
   s.battlePhase = "playing"; s._startLawnMowerEntry && s._startLawnMowerEntry();
+  if (startTrace) o.teacherTrace.emit(startTrace);
   for (const p of s.seedPackets) p.cooldownRem = p.startingCooldown || 0;
   if (o.mowers !== true) s.mowers = []; // mowers are banned: one zombie through and the game is lost
   const intent = readIntent(state), kindOf = (k) => k.imitaterOf || k.id, pk = (id) => { const own = s.seedPackets.filter((p) => kindOf(p) === id); /* an Imitater copy is a second packet of the same plant */ return own.length > 1 ? own.sort((a, b) => a.cooldownRem - b.cooldownRem)[0] : own[0]; }, startSun = s.sun;
@@ -340,21 +395,28 @@ export async function play(s, state, geo, book, o = {}) {
   }
   let next = 0, wave = -1, known = new Map(), stand = new Map(), err = 0, end = "time", lastPf = -99;
   // see holdsFire. Goals against the clock, and combos, want the killing done at once
-  const tooSoon = (id, c, r, rows) => { if ((book.auto?.pace ?? book.beltPlan?.pace ?? 1) === 0 || !/^(squash|jalapeno|cherry_bomb|grapeshot|chilibean)$/.test(id) || intent.timer || intent.combo || intent.prey || !(r >= 0 && r < 5)) return false;
+  const tooSoon = (id, c, r, rows) => { if (o.visibility === "player" || (book.auto?.pace ?? book.beltPlan?.pace ?? 1) === 0 || !/^(squash|jalapeno|cherry_bomb|grapeshot|chilibean)$/.test(id) || intent.timer || intent.combo || intent.prey || !(r >= 0 && r < 5)) return false;
     const Z = s.zombies.filter((z) => z.hp > 0 && z.waveIdx === s.currentWaveIdx && !z.hypnotized), left = Z.reduce((a, z) => a + z.hp, 0), full = Number(s.currentWaveMaxHp) || 0, hit = Z.filter((z) => id === "cherry_bomb" || id === "grapeshot" ? Math.abs(z.row - r) <= 1 && Math.abs(colOf(z) - c - 0.5) < 1.6 : z.row === r && (id === "jalapeno" || Math.abs(colOf(z) - c - 0.5) < 1.1)), w = rows[r];
     const no = holdsFire({ left, full, kill: hit.reduce((a, z) => a + Math.max(0, Math.min(z.hp, 1800 - (z.armorHp || 0))), 0), clock: Number(s.waveCountdown) || 0, near: w.front - (w.base ?? 0), front: w.front, giant: w.zs.some((z) => /garg|piano/.test(z.id)), ahead: plan.length - 1 - s.currentWaveIdx }); if (no && t - (st.waited ?? -9) > 3) { st.waited = t; st.waits = (st.waits || 0) + 1; say(`${id} r${r + 1} waits, w${s.currentWaveIdx + 1} has ${Math.round(s.waveCountdown)}s`); } return no; };
   const colOf = (z) => (z.x - LX) / CW, hpOf = (z) => Math.max(0, z.hp) + Math.max(0, z.armorHp || 0);
   while (t < (o.max || 700) && !(o.until && o.until())) {
-    if (loadingPams(s)) await pamsIn(s); if (o.frame) await o.frame(t);
-    try { s.animTime = (s.animTime || 0) + DT; /* the frame loop moves this clock before each step (stepPlayingFrame); the wave meter, the water and the camels read it */ s.step(DT); } catch (e) { if (++err > 5) { end = "err " + e.message + " | " + String(e.stack).split("\n").slice(1, 5).map((x) => x.trim().replace(/https?:\/\/[^/]+/, "")).join(" < "); break; } } t += DT;
+    if (loadingPams(s)) await pamsIn(s);
+    if (loadingPams(s)) { end = "err animation assets did not become ready"; err++; break; }
+    if (o.frame) await o.frame(t);
+    if (o.until && o.until()) break;
+    try { s.animTime = (s.animTime || 0) + DT; /* the frame loop moves this clock before each step (stepPlayingFrame); the wave meter, the water and the camels read it */ s.step(DT); } catch (e) { if (++err > 0) { end = "err " + e.message + " | " + String(e.stack).split("\n").slice(1, 5).map((x) => x.trim().replace(/https?:\/\/[^/]+/, "")).join(" < "); break; } } t += DT;
     if (s.outcome) { end = s.outcome; break; }
+    if (o.visibility === "player" && intent.prey) {
+      const told = bare(state.challenges?.defeatZombieDesc);
+      for (const z of s.zombies || []) { if (!playerCanSee(z)) continue; const id = String(z.id || "").toLowerCase(); if (id && !z.dead && !intent.prey.kinds.includes(id) && bare(id).length > 3 && told.includes(bare(id)) && !intent.prey.makers.includes(id)) intent.prey.makers.push(id); }
+    }
     if (s.endLevelBag) { end = "win"; break; }
     for (const u of s.suns) if (!u.collecting && !u.collected && !u.isBomb) s._collectSun(u);
     for (const f of s.pfDrops || []) if (!f.collecting) s._collectPfDrop(f, true);
     if (t < next) continue; next = t + 0.2;
     if (window.gc && performance.memory.usedJSHeapSize > 480e6) window.gc(); // several pages train side by side: keep each one small
     if (s.currentWaveIdx !== wave) { wave = s.currentWaveIdx; st.marks.push([wave, Math.round(t), s.sun]); }
-    const P = s.plants.filter((p) => p.hp > 0), Z = s.zombies.filter((z) => z.hp > 0 && !z.dead && !z.hypnotized && !z.isHypnotized && !(z.iceBlockCondId === 31 && z.iceBlockTimer > 0) && colOf(z) < 9.6);
+    const P = s.plants.filter((p) => p.hp > 0 && playerCanSee(p)), Z = s.zombies.filter((z) => playerCanSee(z) && z.hp > 0 && !z.dead && !z.hypnotized && !z.isHypnotized && !(z.iceBlockCondId === 31 && z.iceBlockTimer > 0) && colOf(z) < 9.6);
     st.peak = Math.max(st.peak, P.length);
     for (const [p, k] of known) if (!P.includes(p)) { if (!INSTANT.has(k.id)) say(`lost ${k.id} c${k.c + 1} r${k.r + 1} front ${Z.filter((z) => z.row === k.r).map((z) => z.id + "@" + (colOf(z) + 1).toFixed(1)).slice(0, 3)}`); const must = intent.protect.some((q) => q.col === k.c && q.row === k.r); if (!INSTANT.has(k.id) || must) { const z = Z.filter((z) => z.row === k.r).sort((x, y) => Math.abs(colOf(x) - k.c - 0.5) - Math.abs(colOf(y) - k.c - 0.5))[0]; if (z && Math.abs(colOf(z) - k.c - 0.5) < 2.5) st.blame[z.id] = (st.blame[z.id] || 0) + (must ? 400 : pk(k.id)?.cost || 50); if (must) { st.why = `${k.id} to protect c${k.c + 1} r${k.r + 1} t${Math.round(t)}`; say(st.why); } } known.delete(p); }
     for (const p of P) if (!known.has(p)) known.set(p, { id: p.id, c: p.col, r: p.row, t });
@@ -526,7 +588,7 @@ export async function play(s, state, geo, book, o = {}) {
         if (arrive < K.late) { const soonReady = (id, g) => id && pk(id) && gap > g && pk(id).cooldownRem < arrive ? pk(id).cost : 0, next = [soonReady("celerystalker", 0), wall ? 0 : soonReady(book.wall, 0), soonReady("squash", 350), soonReady("chilibean", 700), soonReady("jalapeno", 900), soonReady(book.rescue, 0)].filter(Boolean); if (next.length) { keep = Math.max(keep, Math.min(...next)); if (arrive < (K.hold ?? 8)) urgent = true; } } } }
     if (did) continue;
     const wantF = Math.min(book.auto?.want ?? 12, 14), grown = (Math.min(1, P.filter((p) => SUN_PLANTS.includes(p.id)).length / wantF) + [0, 1, 2, 3, 4].filter((r) => P.some((p) => p.row === r && DPS[p.id] && (reach(p.id) || 9) > 2.5)).length / 5) / 2;
-    const share = s.currentWaveMaxHp > 0 ? s._h3_currentWaveRemainingHp() / s.currentWaveMaxHp : 0, toCome = plan.length - 1 - s.currentWaveIdx, mayStall = !!book.auto && !book.script && (book.auto.stall ?? 1) && !intent.meter;
+    const share = o.visibility !== "player" && s.currentWaveMaxHp > 0 ? s._h3_currentWaveRemainingHp() / s.currentWaveMaxHp : 0, toCome = plan.length - 1 - s.currentWaveIdx, mayStall = o.visibility !== "player" && !!book.auto && !book.script && (book.auto.stall ?? 1) && !intent.meter;
     const mineAt = (r) => P.some((p) => /potatomine/.test(p.id) && p.row === r);
     for (const w of [...rows].sort((a, b) => (a.front - a.base) - (b.front - b.base))) {
       if (!w.zs.length) continue; const z = w.zs[0], f = w.front, near = f - w.base, h = hpOf(z), c = Math.floor(f), low = w.dps < 25, big = [...w.zs].sort((a, b) => hpOf(b) - hpOf(a))[0];
@@ -901,4 +963,5 @@ export async function play(s, state, geo, book, o = {}) {
   if (end === "lose") for (const q of intent.protect) if (!s.plants.some((p) => p.hp > 0 && p.col === q.col && p.row === q.row)) { const z = s.zombies.filter((z) => z.hp > 0 && z.row === q.row).sort((x, y) => Math.abs(colOf(x) - q.col) - Math.abs(colOf(y) - q.col))[0]; st.why = `the plant to protect at c${q.col + 1} r${q.row + 1} is gone`; if (z) st.blame[z.id] = (st.blame[z.id] || 0) + 400; break; }
   if (end === "lose") for (const z of s.zombies) if (z.hp > 0 && !z.dead && !z.hypnotized && colOf(z) < 0.8) st.blame[z.id] = (st.blame[z.id] || 0) + 400; // who got through
   return { name: state.meta?.name || state.meta?.title, end, blame: st.blame, why: end === "lose" ? st.why || "" : "", t: Math.round(t), wave: s.currentWaveIdx, waves: (state.waves || []).length, startSun, sun: s.sun, used: s.sunUsedTotal, made: s.sunProducedTotal, lost: s.plantsLostCount, combo: st.best, pf: st.pf, mowers: (s.mowers || []).filter((m) => m.used).length, objective: { flower: !!s.flowerTrampled, killOk: !!s.killInTimeAchieved }, planted: st.planted, feel: st.feel, led: st.led && Object.fromEntries(Object.entries(st.led).map((e) => [e[0], Math.round(e[1])])), marks: st.marks.map((m) => m.join(":")).join(" "), err, deck, graves, intent: { ...intent, types: undefined }, left: s.zombies.filter((z) => !z.dead).map((z) => `${z.id} r${z.row + 1}@${(colOf(z) + 1).toFixed(1)} hp${Math.round(hpOf(z))}`).sort((a, b) => a.split("@")[1].localeCompare(b.split("@")[1])).slice(0, 4), board, log: log.slice(-(o.tail || 40)) };
+  } finally { releaseTeacher(); }
 }

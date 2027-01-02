@@ -16,11 +16,17 @@ sim.stopLoop?.(); window.__botProbe = { sim, info: () => ({ lawn: window.PvZ2Apk
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const [url, scenarioFile, portArg] = process.argv.slice(2);
 const port = Number(portArg || 9471);
-const exe = [
+const candidates = [
+  process.env.BOT_BROWSER,
+  ...["chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "msedge", "chrome.exe"].flatMap(n => (process.env.PATH || "").split(path.delimiter).filter(Boolean).map(d => path.join(d,n))),
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
-].find((p) => fs.existsSync(p));
+];
+const exe = process.env.BOT_BROWSER || candidates.find(p => p && fs.existsSync(p));
+if (!exe || !fs.existsSync(exe)) throw new Error("No Chromium browser found; set BOT_BROWSER or pass --browser /path/to/browser.");
 
 // The machine has other work: a page needs over 2 GB while it loads a level and 1 GB later, so pages open one at a time.
 const TURN = path.join(WORK, "page.turn");
@@ -32,11 +38,12 @@ for (let i = 0; i < 300; i++) {
 const profile = path.join(WORK, "browser_profile_" + port);
 fs.mkdirSync(profile, { recursive: true });
 const proc = spawn(exe, [
-  "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
+  "--headless=new", ...(process.env.BOT_NO_SANDBOX === "1" ? ["--no-sandbox"] : []), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
   "--no-default-browser-check", "--mute-audio", "--enable-precise-memory-info", "--js-flags=--expose-gc --single-threaded-gc", "--memory-pressure-off", "--window-size=1600,1000", "--disable-background-timer-throttling",
   "--disable-renderer-backgrounding", "--disable-extensions", "--disable-component-extensions-with-background-pages", "--disable-component-update", "--disable-sync", "--disable-background-networking", "--disable-features=SpareRendererForSitePerProcess,msEdgeSidebarV2,msUndersideButton,msEntityExtraction,EdgeSearchIndexer,Translate,OptimizationHints,MediaRouter", ...(process.env.BOT_NO_IMAGES ? ["--disable-gpu", "--disable-software-rasterizer", "--in-process-gpu"] : []), "--disable-backgrounding-occluded-windows", "about:blank",
 ], { stdio: "ignore" });
 
+let startupError = null; proc.on("error", e => { startupError = e; });
 let ws = null;
 let nextId = 0;
 const pending = new Map();
@@ -58,10 +65,11 @@ const evaluate = async (expression) => {
 try {
   let ver = null;
   for (let i = 0; i < 150 && !ver; i++) {
+    if (startupError || proc.exitCode !== null) throw startupError || new Error("Browser exited " + proc.exitCode);
     try { const r = await fetch(`http://127.0.0.1:${port}/json/version`); if (r.ok) ver = await r.json(); } catch (_) {}
     if (!ver) await sleep(150);
   }
-  if (!ver) throw new Error("DevTools did not open");
+  if (!ver) throw startupError || new Error("DevTools did not open");
   const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${"about:blank"}`, { method: "PUT" })).json();
   ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("ws error")); });

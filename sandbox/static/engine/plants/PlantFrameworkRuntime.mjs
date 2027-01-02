@@ -1781,7 +1781,7 @@ export function installPlantFrameworkRuntime() {
 
     _resolveHotPotatoTargetSpec(col, row, pPropsOd = null) {
       const pOffY = Number((pPropsOd && pPropsOd.PlantingOffsetY) ?? 15);
-      const endOffBU = 10.0;
+      const endOffBU = 0;
       const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
       let hasZombieIce = false;
       let hasPlantIce = false;
@@ -1817,10 +1817,10 @@ export function installPlantFrameworkRuntime() {
           else if (fs > 0) hasChilledPlant = true;
         }
       }
-      const UNIFIED_START_OFF_BU = -42.0;
+      const UNIFIED_START_OFF_BU = -54.0;
 
       if (hasZombieIce) {
-        return { kind: "zombie_iceblock", isIceBlock: true, startOffBU: UNIFIED_START_OFF_BU, endOffBU };
+        return { kind: "zombie_iceblock", isIceBlock: true, startOffBU: -80.0, endOffBU };
       }
       if (hasPlantIce) {
         return { kind: "plant_iceblock", isIceBlock: true, startOffBU: UNIFIED_START_OFF_BU, endOffBU };
@@ -2470,8 +2470,7 @@ export function installPlantFrameworkRuntime() {
             if (g.col !== col || g.row !== row) return false;
             const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
             return Boolean(gm && (gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget));
-          }) ||
-          this.plants.some((tp) => tp.col === col && tp.row === row && (tp.frostStage || 0) > 0);
+          });
         if (!hasHotTarget && checkOccupancy) return false;
       }
 

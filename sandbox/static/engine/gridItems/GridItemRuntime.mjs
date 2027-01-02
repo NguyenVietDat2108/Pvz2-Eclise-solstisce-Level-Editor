@@ -2410,7 +2410,7 @@ export function installGridItemRuntime() {
         for (const tp of this.plants) {
           if (tp.encasedIceRef === g || (tp.col === g.col && tp.row === g.row)) {
             tp.encasedIceRef = null;
-            setNativeFrostStage(tp,fromWarmThaw ? 2 : 0);
+            setNativeFrostStage(tp,0);
             tp.thawProgress = 0;
           }
         }

@@ -193,7 +193,7 @@ function cppFinishMeltingTarget(board, p, pProps) {
   if (Array.isArray(board.plants)) {
     for (let pi = 0; pi < board.plants.length; pi++) {
       const tp = board.plants[pi];
-      if (tp && tp !== p && tp.col === p.col && tp.row === p.row && Number(tp.frostStage || 0) > 0) {
+      if (tp && tp !== p && tp.col === p.col && tp.row === p.row && Number(tp.frostStage || 0) >= 3) {        
         tp.encasedIceRef = null;
         setNativeFrostStage(tp,0);
         tp.thawProgress = 0;

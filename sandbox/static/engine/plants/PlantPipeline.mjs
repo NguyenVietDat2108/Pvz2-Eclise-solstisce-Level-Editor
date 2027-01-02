@@ -1478,7 +1478,7 @@ export function stepPlants(sim, dt, caches) {
       if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
       continue;
     } else if (p.frostStage === 3) {
-      setNativeFrostStage(p,2);
+      setNativeFrostStage(p,0);
       p.thawProgress = 0;
     }
 

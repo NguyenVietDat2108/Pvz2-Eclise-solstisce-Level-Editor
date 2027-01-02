@@ -8,12 +8,12 @@ From `sandbox/bot` in a CUDA-capable Python environment:
 
 ```sh
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
-python -m neural.train bc --architecture v2 --device cuda --episodes teacher-train.jsonl --validation teacher-heldout.jsonl --epochs 10 --out checkpoint.pt
+python -m neural.train bc --architecture v3 --capacity expert --thinking double --device cuda --episodes teacher-train.jsonl --validation teacher-heldout.jsonl --epochs 10 --out checkpoint.pt
 ```
 
 The default `--device cpu` runs everywhere that PyTorch supports; `--device auto`
 uses CUDA only when available. Explicit `cuda` fails rather than falling back.
-Checkpoints save CPU tensors, optimizer state and available GPU RNG state. Resume
+Use `--capacity standard` or `wide` for smaller comparisons; Expert routes two of eight experts per state and exposes actual router utilization. Checkpoints save CPU tensors, optimizer state and available GPU RNG state. Resume
 BC using `--checkpoint checkpoint.pt`; checkpoints are written atomically at
 every completed epoch. New PPO iterations must collect fresh stochastic policy
 episodes from the **exact** checkpoint and use that checkpoint as input; stale

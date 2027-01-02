@@ -30,12 +30,13 @@ jobs:
         with:
           python-version: '3.11'
       - name: JS bot regression tests
-        run: node --test sandbox/tests/bot_rules.test.mjs sandbox/tests/bot_pipeline.test.mjs sandbox/tests/bot_visibility.test.mjs sandbox/tests/neural_env.test.mjs
+        run: node --test sandbox/tests/bot_rules.test.mjs sandbox/tests/bot_pipeline.test.mjs sandbox/tests/bot_visibility.test.mjs sandbox/tests/neural_env.test.mjs sandbox/tests/teacher_rewards.test.mjs
       - name: Python experiment pipeline
         run: |
           python -m unittest discover -s sandbox/tests -p test_bot_pipeline.py
           python -m unittest discover -s sandbox/tests -p test_neural_runs.py
           python -m unittest discover -s sandbox/tests -p test_neural_collection.py
+          python -m unittest discover -s sandbox/tests -p test_neural_thinking.py
       - name: Install CPU training dependency
         run: |
           python -m pip install "numpy>=1.26,<3"

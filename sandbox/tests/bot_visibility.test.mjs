@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readIntent, installTeacherTrace } from "../bot/bot.mjs";
 import { readLevel, pickDecks, UNLOCK } from "../bot/picker.mjs";
-import { strategyState, ruleOptions, fingerprintState, findValidatedPlan, BOT_ENGINE_VERSION, BOT_RULES_VERSION, resolveBotProfile, allowedPlant, allowedTiers, BOT_PROFILES } from "../bot/rules.mjs";
+import { enterStrictBotRules, strictBotRulesActive, playerVisibleActor, strategyState, ruleOptions, fingerprintState, findValidatedPlan, BOT_ENGINE_VERSION, BOT_RULES_VERSION, resolveBotProfile, allowedPlant, allowedTiers, BOT_PROFILES } from "../bot/rules.mjs";
 globalThis.readIntent = readIntent;
 const ids = Object.keys(UNLOCK);
 const sim = () => ({ _buildChooserPool(){this._chooserRawPool=[]}, _makePacketEntry:id=>({id,cost:100}), plantMap:new Map(ids.map(id=>[id,{}])), zombieMap:new Map(), maxSeedSlots:6, gridItems:[], tideCol:9,catalog:{plants:ids.map(id=>({id}))}});
@@ -26,8 +26,9 @@ test("canonical level identity is independent of object key ordering, but never 
 });
 test("validated plans require exact content, mode, rules, engine and independent complete wins",async()=>{
  const a=level("mummy"), key=await fingerprintState(a), plan={raw:{deck:["peashooter"]}};
- const valid={plan,rulesVersion:BOT_RULES_VERSION,mode:"player",engine:BOT_ENGINE_VERSION,evaluation:{seeds:[1000000017,1000000018,1000000019],wins:3,games:3,attemptIds:["a","b","c"]}};
+ const valid={plan,rulesVersion:BOT_RULES_VERSION,strictGameRules:true,mode:"player",engine:BOT_ENGINE_VERSION,evaluation:{seeds:[1000000017,1000000018,1000000019],wins:3,games:3,attemptIds:["a","b","c"]}};
  const lookup=(rec,state=a,mode="player")=>findValidatedPlan(state,{mode,registry:{version:1,entries:{[key]:rec}}});
+ assert.equal(await lookup({...valid,strictGameRules:false}),null);
  assert.deepEqual(await lookup(valid),plan);
  assert.equal(await lookup(valid,level("mummy",2)),null);
  assert.equal(await lookup(valid,a,"solver"),null);
@@ -123,7 +124,7 @@ test("picker tier profiles annotate exact tier of optional packets and preserve 
 });
 test("legacy validated plans cannot cross training profiles",async()=>{
  const state=level("mummy"),key=await fingerprintState(state),plan={raw:{deck:["peashooter"]}};
- const v={plan,rulesVersion:BOT_RULES_VERSION,mode:"player",engine:BOT_ENGINE_VERSION,
+ const v={plan,rulesVersion:BOT_RULES_VERSION,strictGameRules:true,mode:"player",engine:BOT_ENGINE_VERSION,
    evaluation:{seeds:[1000000011,1000000012,1000000013],attemptIds:["a","b","c"],wins:3,games:3}};
  const legacy={version:1,entries:{[key+":player"]:v}};
  assert.deepEqual(await findValidatedPlan(state,{mode:"player",registry:legacy}),plan);
@@ -131,4 +132,27 @@ test("legacy validated plans cannot cross training profiles",async()=>{
  const profiled={version:1,entries:{[key+":player:t2-no-s"]:{...v,profile:"t2-no-s"}}};
  assert.deepEqual(await findValidatedPlan(state,{mode:"player",registry:profiled,profile:"t2-no-s"}),plan);
  assert.equal(await findValidatedPlan(state,{mode:"player",registry:profiled}),null);
+});
+
+test("strict bot scope disables editor cheats throughout nested attempts and restores user flags",()=>{
+ const board={godSandbox:true,autoSun:true,infSun:true};
+ const outer=enterStrictBotRules(board);
+ assert.equal(strictBotRulesActive(board),true);
+ for(const name of ["godSandbox","autoSun","infSun"]){assert.equal(board[name],false);board[name]=true;assert.equal(board[name],false);}
+ const inner=enterStrictBotRules(board);
+ inner();inner();assert.equal(strictBotRulesActive(board),true);
+ outer();assert.equal(strictBotRulesActive(board),false);
+ assert.deepEqual(board,{godSandbox:true,autoSun:true,infSun:true});
+});
+test("strict scope fails closed instead of accepting a board whose cheat toggle cannot be disabled",()=>{
+ const board={godSandbox:true};
+ Object.defineProperty(board,"autoSun",{value:true,configurable:false});
+ assert.throws(()=>enterStrictBotRules(board),/Cannot enforce strict/);
+ assert.equal(board.godSandbox,true);assert.equal(board.autoSun,true);
+ assert.equal(strictBotRulesActive(board),false);
+});
+
+test("teacher and neural bridge share actual render-hidden actor predicate",()=>{
+ assert.equal(playerVisibleActor({id:"mummy",hp:190}),true);
+ for(const p of [{isUnderDancerPiano:true},{isVisible:false},{_sheepLost:true},{offLawn:true},{_offLawnNativeActor:true},{extraProps:{IsVisible:false}},{hidden:true}]) assert.equal(playerVisibleActor(p),false);
 });

@@ -1,7 +1,7 @@
 import { UNLOCK, S_REWARDS, S_OF, levelRank, trollMay } from "./picker.mjs";
 // Shared ruleset for training, held-out evaluation and editor replay.
 // This marker identifies the interface/rules ABI, not a source or game binary hash.
-export const BOT_RULES_VERSION = "1";
+export const BOT_RULES_VERSION = "2";
 export const BOT_ENGINE_VERSION = "sandbox-js-bot-v1";
 export const DEFAULT_BOT_PROFILE = "t1-no-s";
 export const BOT_PROFILES = Object.freeze(Object.fromEntries(
@@ -18,6 +18,46 @@ export function resolveBotProfile(profile=DEFAULT_BOT_PROFILE) {
 export function ruleOptions(mode = "solver", profile=DEFAULT_BOT_PROFILE) {
   if (!["solver","player"].includes(mode)) throw new Error("Unknown bot visibility: " + mode);
   return { mowers: false, visibility: mode, profile: resolveBotProfile(profile).id };
+}
+
+// Shared renderer-visible actor predicate for the scripted teacher and learned
+// input/action bridge. This is a human-observability filter, not a tactical rule.
+export const playerVisibleActor=p=>Boolean(p&&!p.hidden&&!p.hideInViewers&&p.isVisible!==false&&!p._sheepLost&&!p.isUnderDancerPiano&&!p.offLawn&&!p._offLawnNativeActor&&p.extraProps?.IsVisible!==false&&p.extraProps?.isVisible!==false);
+
+// Sandbox constructor defaults godSandbox on, which bypasses e.g. fixed-level tier
+// and First Aid checks. Never let a certified bot trial inherit those editor toggles.
+// Nested callers (GUI -> seededAttempt -> play/environment) retain the strict regime
+// continuously. Restore the previous user flags only when the outermost run ends.
+const botStrictScopes = new WeakMap();
+const botStrictFlags = ["godSandbox","autoSun","infSun"];
+export function strictBotRulesActive(board) {
+  return botStrictScopes.has(board) && botStrictFlags.every(k=>board[k]===false);
+}
+export function enterStrictBotRules(board) {
+  let scope=botStrictScopes.get(board);
+  if(!scope){
+    scope={depth:0,original:botStrictFlags.map(k=>[k,Object.getOwnPropertyDescriptor(board,k)])};
+    const changed=[];
+    try {
+      for(const [key,old] of scope.original){
+        Object.defineProperty(board,key,{configurable:true,enumerable:old?.enumerable??true,get:()=>false,set:()=>{}});
+        changed.push([key,old]);
+      }
+    } catch(error) {
+      for(const [key,old] of changed.reverse()) { if(old)Object.defineProperty(board,key,old);else delete board[key]; }
+      throw new Error("Cannot enforce strict bot game flags: "+error.message);
+    }
+    botStrictScopes.set(board,scope);
+  }
+  scope.depth++;
+  let released=false;
+  return ()=>{
+    if(released)return;
+    released=true;
+    if(--scope.depth>0)return;
+    for(const [key,old] of scope.original){if(old)Object.defineProperty(board,key,old);else delete board[key];}
+    botStrictScopes.delete(board);
+  };
 }
 
 // Player progression is a hard constraint in both visibility modes and every tier profile.
@@ -87,7 +127,7 @@ export async function findValidatedPlan(state, {mode,engine=BOT_ENGINE_VERSION,r
   const p=resolveBotProfile(profile).id, fingerprint = await fingerprintState(state);
   const rec = registry.entries?.[fingerprint+":"+mode+":"+p] ||
     (p===DEFAULT_BOT_PROFILE?(registry.entries?.[fingerprint+":"+mode] || registry.entries?.[fingerprint]):null), e=rec?.evaluation;
-  if (!rec || (rec.profile||DEFAULT_BOT_PROFILE)!==p || rec.rulesVersion !== BOT_RULES_VERSION || rec.engine !== engine || rec.mode !== mode ||
+  if (!rec || (rec.profile||DEFAULT_BOT_PROFILE)!==p || rec.rulesVersion !== BOT_RULES_VERSION || rec.strictGameRules!==true || rec.engine !== engine || rec.mode !== mode ||
       !rec.plan || !Array.isArray(e?.seeds) || e.seeds.length<3 ||
       e.seeds.some(s=>!Number.isSafeInteger(s)||s<1000000000||s>=2000000000) || new Set(e.seeds).size!==e.seeds.length ||
       !Array.isArray(e.attemptIds)||e.attemptIds.length!==e.seeds.length||new Set(e.attemptIds).size!==e.seeds.length||e.attemptIds.some(x=>typeof x!=="string"||!x)||

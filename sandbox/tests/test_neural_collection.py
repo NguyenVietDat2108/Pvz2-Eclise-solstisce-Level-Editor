@@ -21,7 +21,7 @@ class Collection(unittest.TestCase):
             time.sleep(.03)
             with lock:ports.remove(port)
             return {**{k:args[k] for k in ("engine","path","seed","phase","behavior")},"policy_id":None,"sourceFingerprint":"a"*64,
-                    "end":"lose","valid":True,"result":{"wave":1,"waves":2},"steps":[{"done":True,"reward":-1}]}
+                    "end":"lose","valid":True,"strictGameRules":True,"rulesVersion":"2","result":{"wave":1,"waves":2},"steps":[{"done":True,"reward":-1}]}
         with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"request_json",return_value={"engine":"b"*64}), patch.object(r,"level_info",return_value=("a"*64,"survive","EGYPT1.json")), patch.object(r,"run_page",side_effect=fake_run), patch.object(r,"ResourceBudget",side_effect=lambda n,**kw:ResourceBudget(n,info=lambda:{"logicalCores":12,"memoryTotalBytes":16*GIB,"memoryAvailableBytes":14*GIB},**kw)):
             args=["train","1-1","--behavior","teacher","--work",d,"--episodes","6","--jobs","3","--holdout-world","DARK","--holdout-world","BEACH"]
             self.assertEqual(r.main(args),0)
@@ -31,6 +31,34 @@ class Collection(unittest.TestCase):
             self.assertEqual(len(Path(d,"neural-attempts-v1.jsonl").read_text().splitlines()),6)
             self.assertEqual(len(Path(d,"teacher.jsonl").read_text().splitlines()),6)
             self.assertFalse(Path(d,"neural-all-traces-v1.jsonl").exists())
+    def test_development_is_reserved_never_training(self):
+        level={"path":"PACKAGES/LEVELS/FUTURE7.json","name":"9-7"}
+        def fake_run(opt,page,scripts,args,port,*a,**kw):
+            return {**{k:args[k] for k in ("engine","path","seed","phase","behavior")},"policy_id":None,"sourceFingerprint":"a"*64,
+                    "end":"lose","valid":True,"strictGameRules":True,"rulesVersion":"2",
+                    "result":{"wave":1,"waves":4,"objectives":[{"key":"protect","supported":True,"progress":.5}]},
+                    "steps":[{"done":True,"reward":-1,"obs":{"mask":[True]},"action":0}]}
+        host=lambda:{"logicalCores":9,"memoryTotalBytes":10*GIB,"memoryAvailableBytes":9*GIB}
+        with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"request_json",return_value={"engine":"b"*64}), patch.object(r,"level_info",return_value=("a"*64,"protectPlants","FUTURE7.json")), patch.object(r,"run_page",side_effect=fake_run) as runner, patch.object(r,"ResourceBudget",side_effect=lambda n,**kw:ResourceBudget(n,info=host,**kw)):
+            self.assertEqual(r.main(["development","9-7","--development","9-7","--holdout-world","SECRET","--behavior","teacher","--work",d]),0)
+            ep=json.loads(Path(d,"teacher-development.jsonl").read_text())
+            self.assertEqual(ep["phase"],"development")
+            self.assertEqual(ep["trajectory"]["outcomeStratum"],"lose")
+            self.assertEqual(ep["trajectory"]["goalProgressMean"],.5)
+            self.assertFalse(Path(d,"teacher.jsonl").exists())
+            self.assertGreaterEqual(ep["seed"],2_000_000_000)
+            with self.assertRaises(SystemExit):
+                r.main(["train","9-7","--behavior","teacher","--work",d])
+            self.assertEqual(runner.call_count,1)
+    def test_trajectory_metrics_never_relabel_loss_as_win(self):
+        result={"valid":True,"end":"lose","goals":"maxPlantsLost","world":"DINO","result":{"wave":8,"waves":10,"objectives":[{"supported":True,"progress":1},{"supported":False,"progress":0}]}}
+        steps=[{"reward":.1,"done":False,"obs":{"mask":[True]}},{"reward":-1,"done":True,"obs":{"mask":[True]}}]
+        measured=r.trajectory_metrics(result,steps)
+        self.assertEqual(measured["outcomeStratum"],"lose")
+        self.assertEqual(measured["return"],-.9)
+        self.assertEqual(measured["goalProgressMean"],1)
+        self.assertEqual(measured["unsupportedObjectives"],1)
+        self.assertEqual(steps[0]["obs"],{"mask":[True]})
     def test_auto_budget_memory_and_cpu(self):
         host={"logicalCores":9,"memoryTotalBytes":10*GIB,"memoryAvailableBytes":9*GIB}
         budget=ResourceBudget("auto",info=lambda:host)

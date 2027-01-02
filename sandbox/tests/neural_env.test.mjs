@@ -76,3 +76,66 @@ test("irreversible maxSunUsed constraint masks overspending, exact cap/free belt
   s.seedMode="conveyor";
   assert.ok(observe(s,st).actionSpecs.some(a=>a.type==="plant"));
 });
+
+test("V3 uses actual spendable sun incl flying and unavailable packet state without future data",()=>{
+ const s=fixture(), st={...state,challenges:{maxSunUsed:2000}};
+ s.sun=25;s.sunUsedTotal=1000;s.suns=[{x:150,y:150,val:50,collecting:true,life:8},{x:250,y:150,val:25,life:3}];
+ s._spendableSun=()=>75;s.seedPackets=[{id:"peashooter",cost:100,tier:1,cooldownRem:10,cooldownMax:20,startingCooldown:4}];
+ s.runtimeWaves=[{secret:"spawn1"},{secret:"spawn2"},{secret:"spawn3"}];
+ const ob=observe(s,st);assert.equal(ob.schemaVersion,3);assert.equal(ob.economy.length,12);
+ assert.equal(ob.economy[0],.075);assert.equal(ob.economy[1],.05);assert.equal(ob.economy[2],.025);assert.equal(ob.economy[3],.05);assert.equal(ob.economy[4],.15);
+ assert.equal(ob.economy[6],.1);assert.equal(ob.economy[7],1);assert.equal(ob.economy[8],.06);
+ const idx=ob.entityIds.indexOf("plant:peashooter"), p=ob.packetState[idx];assert.equal(p[0],1);assert.equal(p[1],.1);
+ assert.equal(p[2],10/30);assert.equal(p[3],20/30);assert.equal(p[4],4/30);assert.equal(p[5],.5);assert.equal(p[6],.025);assert.equal(p[7],0);
+ assert.equal(ob.packetState.length,ob.entities.length);assert.equal(ob.candidateContext.length,ob.candidates.length);
+ assert.ok(ob.packetState.every(r=>r.length===12&&r.every(Number.isFinite)));assert.ok(ob.candidateContext.every(r=>r.length===12&&r.every(Number.isFinite)));
+ s.runtimeWaves=[{different:"all"},{different:"secret"},{different:"future"}];assert.deepEqual(ob,observe(s,{...st,waves:[{actions:[{zombies:[{id:"future-secret",row:4}]}]}]}));
+});
+
+test("V3 actual visible lane ahead/behind pressure, hp ratio and engine fire/sun timers",()=>{
+ const s=fixture();s.plants=[{id:"peashooter",row:0,col:2,hp:150,maxHp:300,dmg:24,fireTimer:1,attackAnimTimer:.5},{id:"sunflower",row:0,col:2,hp:300,maxHp:300,isSunProducer:true,sunTimer:6}];
+ s.zombies=[{id:"mummy",row:0,col:1,hp:250,armorHp:0,speed:.2},{id:"conehead",row:0,col:3,hp:300,armorHp:500,speed:.15},{id:"hidden",row:0,col:2,hp:9999,isUnderDancerPiano:true}];
+ const o=observe(s,state), c=o.tacticalContext[0][2];assert.equal(c.length,8);assert.equal(c[0],.5);assert.equal(c[1],.1);assert.equal(c[2],.05);assert.equal(c[3],.2);assert.equal(c[4],.16);assert.equal(c[5],.05);
+ assert.ok(!o.entityIds.includes("zombie:hidden"));assert.deepEqual(o.cellContext[0][2].slice(4,6),[.21,-1/9]);
+ assert.ok(o.tacticalContext.flat().every(row=>row.length===8&&row.every(Number.isFinite)));
+});
+
+test("renderer-hidden plants do not leak into V2/V3 entities, cells, or targeted actions",()=>{
+ const s=fixture();s.plants=[{id:"hidden-helper",row:0,col:0,hp:300,maxHp:300,isVisible:false},{id:"sheeplost",row:0,col:1,hp:300,maxHp:300,_sheepLost:true}];
+ s._canShovelPlantAt=()=>true;s._canApplyPlantFoodAt=()=>true;s.plantFood=1;
+ s._tryShovelSweepCell=()=>{throw Error("hidden plant targeted");};s.triggerPlantFoodAt=s._tryShovelSweepCell;
+ const a=observe(s,state);assert.ok(!a.entityIds.includes("plant:hidden-helper"));assert.ok(!a.entityIds.includes("plant:sheeplost"));
+ assert.equal(a.board[0][0][0],0);assert.equal(a.tacticalContext[0][0][0],0);assert.ok(!a.actionSpecs.some(x=>x.type==="shovel"||x.type==="pf"));
+ assert.equal(execute(s,state,{type:"shovel",row:0,col:0}),false);assert.equal(execute(s,state,{type:"pf",row:0,col:1}),false);
+ s.plants.push({id:"visible",row:0,col:2,hp:300,maxHp:300});assert.ok(observe(s,state).actionSpecs.some(x=>x.type==="shovel"&&x.col===2));
+});
+
+test("V3 candidate range normalized from native rect and direct spending exactly",()=>{
+ const s=fixture();s.plantMap=new Map([["peashooter",{id:"peashooter",tiers:[{tier:1,cost:100,cooldown:5,startingCooldown:2}]}]]);
+ s._h2_resolvePlantTierProfile=()=>({primaryAction:{RectTriggerRange:{mX:64,mWidth:128}},armTime:3});
+ s.seedPackets[0].cooldownMax=5;s.seedPackets[0].startingCooldown=2;
+ const o=observe(s,state), i=o.actionSpecs.findIndex(x=>x.type==="plant"), c=o.candidateContext[i];
+ assert.equal(c[0],.1);assert.equal(c[1],.1);assert.equal(c[3],5/30);assert.equal(c[4],2/30);assert.equal(c[5],2/9);assert.equal(c[6],1/9);assert.equal(c[7],.1);
+});
+
+test("direct environment enforces strict game flags before reset/step and restores on close or terminal",async()=>{
+ const s=fixture();Object.assign(s,{godSandbox:true,autoSun:true,infSun:true});
+ s.setMode=()=>{assert.equal(s.godSandbox,false);assert.equal(s.autoSun,false);assert.equal(s.infSun,false);s.godSandbox=s.autoSun=s.infSun=true;assert.equal(s.godSandbox,false);};
+ const e=createEnvironment(s,state), a=await e.reset();
+ assert.equal(s.infSun,false);assert.equal(s.godSandbox,false);assert.equal(s.autoSun,false);
+ const b=await e.step(a.actionSpecs.findIndex(x=>x.type==="start"));
+ const tr=await e.step(b.obs.actionSpecs.findIndex(x=>x.type==="wait"));assert.equal(tr.outcome,"win");
+ assert.equal(s.godSandbox,true);assert.equal(s.autoSun,true);assert.equal(s.infSun,true);
+ await e.reset();e.close();e.close();assert.equal(s.godSandbox,true);assert.equal(s.autoSun,true);assert.equal(s.infSun,true);
+ await assert.rejects(()=>e.step(0),/episode already ended/);
+});
+test("environment reset failure restores flags; outer strict guard remains owned by runner",async()=>{
+ const {enterStrictBotRules,strictBotRulesActive}=await import("../bot/rules.mjs");
+ const a=fixture();a.godSandbox=true;a.autoSun=false;a.infSun=true;
+ a.setMode=()=>{throw Error("reset failed");};const bad=createEnvironment(a,state);
+ await assert.rejects(()=>bad.reset(),/reset failed/);assert.deepEqual([a.godSandbox,a.autoSun,a.infSun],[true,false,true]);
+ const s=fixture();s.godSandbox=true;s.autoSun=true;s.infSun=false;
+ const release=enterStrictBotRules(s);const env=createEnvironment(s,state);await env.reset();env.close();
+ assert.ok(strictBotRulesActive(s));assert.equal(s.godSandbox,false);release();
+ assert.deepEqual([s.godSandbox,s.autoSun,s.infSun],[true,true,false]);
+});

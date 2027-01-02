@@ -70,13 +70,14 @@ Optional dependency: PyTorch (CPU is enough for the first model). From
 sandbox/bot:
 
     python -m pip install -r neural/requirements.txt
-    python -m neural.train init --architecture v2 --profile t1-no-s --out runs/start.pt --seed 123
+    python -m neural.train init --architecture v3 --capacity standard --profile t1-no-s --out runs/start.pt --seed 123
 
 With the sandbox server running, collect demonstrations from the existing
 player-mode bot. Choose **level holdouts before collecting**:
 
-    python neural_runs.py train 1-1 1-2 2-1 --behavior teacher --profile t1-no-s --work runs --holdout-world DARK --holdout-world BEACH --holdout-goals maxSunUsed --seed 1 --episodes 3 --jobs auto
-    python -m neural.train bc --checkpoint runs/start.pt --profile t1-no-s --episodes runs/teacher.jsonl --out runs/bc.pt --balance active --type-loss-weight 2 --epochs 3
+    python neural_runs.py train 1-1 1-2 2-1 --behavior teacher --profile t1-no-s --work runs --development 4-1 --holdout-world DARK --holdout-world BEACH --holdout-world SECRET --holdout-goals maxSunUsed --seed 1 --episodes 3 --jobs auto
+    python neural_runs.py development 4-1 --behavior teacher --profile t1-no-s --work runs --seed 1 --episodes 2 --jobs auto
+    python -m neural.train bc --checkpoint runs/start.pt --profile t1-no-s --episodes runs/teacher.jsonl --validation runs/teacher-development.jsonl --out runs/bc.pt --thinking double --balance active --type-loss-weight 2 --quality goal-wave --epochs 3
 
 Teacher demonstrations capture actual selected deck cards, successful planting,
 shovelling, Plant Food and resource collection, and actual 0.5-second no-command
@@ -84,12 +85,17 @@ intervals. Wait labels use pre-interval observations and are suppressed if the
 teacher performed an action (including an unsupported action) in that window.
 Engine automation is not labelled as a teacher command. Complete losses may
 provide useful choices but are lower weighted, not "winning experts". These
-are **not** PPO rollouts. MP4 is not training input.
+are **not** PPO rollouts. MP4 is not training input. Rule version 2 disables the
+sandbox free-placement, infinite-sun and automatic-sun toggles for the full bot
+attempt and restores the editor's prior settings on stop. Strict trials use the same existing no-mower training/evaluation rule for teacher and neural policies. Only strict rule v2 attempts can certify new promoted plans. Version 1 traces are
+historical data rather than strict-rule certificates. V3 teacher traces record
+actual objective/wave potential changes between observed states and true terminal
+reward. No terminal outcome or unobserved plan enters the model input.
 
 V2 corrects class imbalance (WAIT can dominate a dense episode even when all
 plants are missed), uses action-type marginal and conditional targets, and
 reports per-type precision/recall on an explicitly unseen development set.
-Use --balance active and optional --type-loss-weight 2 on development data,
+Use --balance active, optional --type-loss-weight 2 and --quality goal-wave on development data,
 not on final held-out worlds. Trainer indexes JSONL and loads one episode
 at a time, instead of expanding hundreds of megabytes into RAM. Checkpoints
 are saved atomically after each epoch; validation levels cannot have appeared
@@ -104,9 +110,9 @@ In another terminal collect stochastic rollouts from that exact model:
     python neural_runs.py train 1-1 1-2 2-1 --behavior policy --profile t1-no-s --work runs --seed 2 --episodes 4 --jobs auto
 
 The command prints the policy identity. Its complete valid trajectories go in
-policy-<policy_id>-<runtime_id>.jsonl. Stop the frozen server after collection and update:
+policy-<policy_id>-<runtime_id>-<thinking>.jsonl. Stop the frozen server after collection and update:
 
-    python -m neural.train ppo --checkpoint runs/bc.pt --profile t1-no-s --episodes runs/policy-<policy_id>-<runtime_id>.jsonl --out runs/ppo.pt --epochs 2
+    python -m neural.train ppo --checkpoint runs/bc.pt --profile t1-no-s --episodes runs/policy-<policy_id>-<runtime_id>-<thinking>.jsonl --out runs/ppo.pt --epochs 2
 
 Replace the placeholder with the printed filename. Serve the new checkpoint,
 collect new on-policy rollouts, then update again. Older rollouts cannot be
@@ -138,9 +144,60 @@ single writer; the collector manages its own isolated worker concurrency.
 
 ## Architecture
 
-Default V2 network: **211,103 trainable parameters** (~825 KiB FP32 weights
-before optimizer, activations and trajectories). V1 (154,938 parameters) remains
-loadable for baseline comparisons.
+V3 has three selectable capacities:
+
+| Capacity | Total trainable weights | Maximum shared + selected expert weights per state |
+| --- | ---: | ---: |
+| Standard | 710,422 | 710,422 |
+| Wide | 1,179,462 | 1,179,462 |
+| Expert | 5,934,638 | 2,383,022 |
+
+Expert is 28.1x V2's 211,103 weights. Its learned sparse mixture-of-experts
+router chooses two of eight 192→1536→192 context experts, rather than executing
+all eight for each state/candidate. The router receives current goals/board/
+recurrent context, learns through action/return/terminal labels, and uses a
+load-balancing auxiliary term; training reports actual selected expert counts,
+soft mass and entropy. The active-parameter bound is not a FLOP or speed claim.
+V1 (154,938 parameters) and V2 remain loadable. More parameters alone do not
+prove stronger gameplay.
+
+V3 adds current economic/packet state, visible tactical/lane context and legal
+action context, filtering actors the board does not render. Its learned
+**double thinking** first proposes a masked type/target distribution, then
+compares all legal proposals by their within-type and global contexts and learns
+corrections using demonstrated actions plus chosen-action return and terminal
+success heads. These are actual trajectory labels, not counterfactual targets,
+future-wave information or exact simulated lookahead. A `single` mode skips the
+second pass for a controlled ablation of the same checkpoint. V3 initialization
+from V2 preserves the original outputs before training its new residual paths.
+
+To expand an existing V2 checkpoint (optimizer starts fresh):
+
+    python -m neural.train bc --architecture v3 --capacity standard --warm-from-v2 runs/v2.pt --thinking double --profile t1-no-s --episodes runs/teacher.jsonl --validation runs/teacher-development.jsonl --out runs/v3.pt --lr 0.0001 --balance active --type-loss-weight 2 --quality goal-wave --epochs 3
+
+Use `--capacity wide` for a dense larger candidate. To add the sparse expert
+bank to a trained Wide checkpoint while preserving the initial shared outputs:
+
+    python -m neural.train bc --architecture v3 --capacity expert --warm-from-wide runs/wide.pt --thinking double --profile t1-no-s --episodes runs/teacher.jsonl --validation runs/teacher-development.jsonl --out runs/expert.pt --router-weight .02 --lr 0.00008 --balance active --type-loss-weight 1.5 --quality goal-wave --epochs 3
+
+For an auditable strict-recent + historical success/near-miss replay curriculum,
+select explicit training files; historical records are not strict rule certificates.
+No validation/final data or technical failure is accepted; selected original
+records are preserved with a manifest and SHA-256:
+
+    python -m neural.replay --recent runs/new-strict-teacher.jsonl --historical runs/old-teacher.jsonl --reserve-world SECRET --reserve-world DARK --reserve-world BEACH --reserve-level PIRATE1 --reserve-goal maxSunUsed --out runs/replay.jsonl
+
+Select model capacity/checkpoint on development gameplay,
+not final holdout performance. Do not call single/double a different model if
+the same weights are loaded. Compare matched legal gameplay, including losses,
+timeouts and errors:
+
+    python neural_runs.py eval S-4 S-8 S-15 --behavior policy --thinking single --profile t1-no-s --work runs --seed 4 --episodes 2 --jobs auto
+    python neural_runs.py eval S-4 S-8 S-15 --behavior policy --thinking double --profile t1-no-s --work runs --seed 4 --episodes 2 --jobs auto
+    python neural_benchmark.py runs/neural-attempts-v1.jsonl --policy-id <id> --runtime-id <id> --ablation
+
+Ensure all evaluation levels/seed suites are genuinely held out before starting
+training. Never promote a checkpoint using its final test-set outcomes.
 
 - CNN preserves local cell/row/column context; semantic engine descriptors and
   categorical IDs distinguish plants, zombies, actions and goals. Variable-size
@@ -164,7 +221,7 @@ loadable for baseline comparisons.
   setup does not advance the game clock.
 
 In the editor, choose **Bot: neural (local)** beside **Để bot chơi** while the
-checkpoint server is running on port 8898. This is explicit opt-in; no random
+checkpoint server is running on port 8898. V3 defaults to double thinking, and single-pass mode is available for ablation. This is explicit opt-in; no random
 initial network or hidden scripted fallback is selected. A trained checkpoint
 is not automatically a strong or validated model. Player and solver remain
 available as baselines. Enter a recorded seed in the toolbar to replay that

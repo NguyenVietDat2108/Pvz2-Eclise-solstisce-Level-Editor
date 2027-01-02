@@ -123,6 +123,8 @@ def run_attempt(opt, level, args, port, rev, film=False):
         r = run_page(opt, "film_page.js" if film else "sweep_page.js", ["filmer.mjs"] if film else [], args, port, opt.secs + 420, film, telemetry=telemetry)
         if not isinstance(r, dict) or r.get("seed") != args["seed"] or r.get("path") != args["path"] or r.get("engine") != args["engine"] or profile_of(r)!=args["profile"]:
             raise ValueError("runner returned no matching attempt")
+        if r.get("outcome") in ("win","lose") and (r.get("strictGameRules") is not True or r.get("rulesVersion")!="2"):
+            raise ValueError("terminal attempt lacks strict bot rules v2 certificate")
         if r.get("outcome") == "win" and (r.get("result", {}).get("err") or r.get("result", {}).get("end") != "win"):
             raise ValueError("invalid win")
     except Exception as e:
@@ -147,7 +149,7 @@ def certifiable_plan(plan, mode="solver",profile=DEFAULT_PROFILE):
     return True
 
 def valid(r):
-    return r.get("outcome") == "win" and r.get("fingerprint") and r.get("result",{}).get("end") == "win" and not r.get("result",{}).get("err") and not any(not o.get("supported") for o in r.get("result",{}).get("objectives",[])) and certifiable_plan(r.get("plan"),r.get("mode","solver"),profile_of(r)) and (profile_of(r)==DEFAULT_PROFILE or r.get("profileVerified") is True)
+    return r.get("outcome") == "win" and r.get("strictGameRules") is True and r.get("rulesVersion")=="2" and r.get("fingerprint") and r.get("result",{}).get("end") == "win" and not r.get("result",{}).get("err") and not any(not o.get("supported") for o in r.get("result",{}).get("objectives",[])) and certifiable_plan(r.get("plan"),r.get("mode","solver"),profile_of(r)) and (profile_of(r)==DEFAULT_PROFILE or r.get("profileVerified") is True)
 
 def candidates(rows, level, rev, opt):
     current=[r for r in rows if r.get("phase")=="search" and r.get("path")==level["path"] and r.get("implementation")==rev and r.get("engine")==opt.engine
@@ -258,7 +260,7 @@ def promote(opt, levels, rows, rev):
         rs=eligible_evaluation(opt,level,rows,rev)
         if not rs:print("Not eligible:",level["path"]);continue
         r=rs[0]
-        registry["entries"][r["fingerprint"]+":"+r["mode"]+":"+profile_of(r)]={"path":r["path"],"rulesVersion":r["rulesVersion"],"mode":r["mode"],"profile":profile_of(r),"engine":r["engine"],"implementation":rev,"plan":r["plan"],
+        registry["entries"][r["fingerprint"]+":"+r["mode"]+":"+profile_of(r)]={"path":r["path"],"rulesVersion":r["rulesVersion"],"strictGameRules":True,"mode":r["mode"],"profile":profile_of(r),"engine":r["engine"],"implementation":rev,"plan":r["plan"],
             "evaluation":{"seeds":[x["seed"] for x in rs],"wins":len(rs),"games":len(rs),"attemptIds":[x["attemptId"] for x in rs]}}
         count+=1
     if count:dump(opt.registry,registry)

@@ -127,7 +127,7 @@ class SpatialActorCritic(ActorCritic):
     def prepare(self,obs):
         return prepare(obs,next(self.parameters()).device)
 
-    def forward_chunk(self, records, hidden=None):
+    def _encode_chunk(self, records, hidden=None):
         """Batched encoders/convolutions/candidates + sequential GRU for one
         contiguous episode chunk. Never mix recurrent memory between episodes.
         """
@@ -166,20 +166,12 @@ class SpatialActorCritic(ActorCritic):
         types=torch.cat(ty)
         cand=self.candidate(torch.cat((torch.cat(c),self.id_emb(torch.cat(ci)),self.type_emb(types),loc),-1))
         scores=(cand*q[ix]).sum(-1)/math.sqrt(HIDDEN)+self.candidate_bias(cand).squeeze(-1)
-        # Factor policy into type and target. A giant set of plant cells cannot
-        # acquire more prior mass just because it contains more legal choices.
-        # Compute exact joint log probability, incl. mask, for PPO.
-        joint=scores.new_full(scores.shape,-torch.inf)
-        legal=torch.cat(mask)
-        group=ix*len(TYPES)+types
-        lg=group[legal]
-        maxima=scores.new_full((n*len(TYPES),),-torch.inf).scatter_reduce(0,lg,scores[legal],reduce="amax",include_self=True)
-        exp=(scores[legal]-maxima[lg]).exp()
-        sums=scores.new_zeros(n*len(TYPES)).scatter_add(0,lg,exp)
-        available=sums.reshape(n,len(TYPES))>0
-        tl=self.action_type(hs).masked_fill(~available,-torch.inf).log_softmax(1).reshape(-1)
-        joint[legal]=tl[lg]+scores[legal]-maxima[lg]-sums[lg].log()
-        return list(joint.split(candidate_count)),self.critic(hs).squeeze(-1),hs
+        return cand,scores,hs,ix,types,torch.cat(mask),candidate_count,goals,entities,gctx
+
+    def forward_chunk(self, records, hidden=None):
+        cand,scores,hs,ix,types,legal,counts,*_ = self._encode_chunk(records,hidden)
+        joint,_=factor_joint(scores,self.action_type(hs),ix,types,legal)
+        return list(joint.split(counts)),self.critic(hs).squeeze(-1),hs
 
     def greedy_index(self,obs,logits):
         return hierarchical_greedy(logits,action_types(obs,len(logits),logits.device))
@@ -187,3 +179,20 @@ class SpatialActorCritic(ActorCritic):
     def forward(self,obs,hidden=None):
         l,v,h=self.forward_chunk([self.prepare(obs)],hidden)
         return l[0],v[0],h[0]
+
+
+def factor_joint(scores,type_logits,ix,types,legal):
+    """Exact masked log P(type) + log P(candidate | type)."""
+    n=type_logits.shape[0]
+    joint=scores.new_full(scores.shape,-torch.inf)
+    group=ix*len(TYPES)+types
+    lg=group[legal]
+    maxima=scores.new_full((n*len(TYPES),),-torch.inf).scatter_reduce(0,lg,scores[legal],reduce="amax",include_self=True)
+    exp=(scores[legal]-maxima[lg]).exp()
+    sums=scores.new_zeros(n*len(TYPES)).scatter_add(0,lg,exp)
+    available=sums.reshape(n,len(TYPES))>0
+    tl=type_logits.masked_fill(~available,-torch.inf).log_softmax(1).reshape(-1)
+    conditional=scores.new_zeros(scores.shape)
+    conditional[legal]=exp/sums[lg]
+    joint[legal]=tl[lg]+scores[legal]-maxima[lg]-sums[lg].log()
+    return joint,conditional

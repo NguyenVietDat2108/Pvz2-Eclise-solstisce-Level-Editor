@@ -20,6 +20,7 @@ from torch.nn.utils import clip_grad_norm_
 
 from .policy import ActorCritic, HIDDEN, load, policy_id, save, PROFILES, DEFAULT_PROFILE
 from .spatial import SpatialActorCritic, action_types
+from .deliberation import DeliberativeActorCritic, CAPACITIES
 
 CHUNK = 32
 
@@ -123,13 +124,13 @@ def gae(steps, gamma, lam):
     return adv, [a + s["value"] for a, s in zip(adv, steps)]
 
 
-def verify_behavior(model, steps):
+def verify_behavior(model, steps, thinking=None):
     """Recompute frozen behavior in chronological batches before any update."""
     hidden = None
     with torch.no_grad():
         for start in range(0,len(steps),CHUNK):
             batch=steps[start:start+CHUNK]
-            logits,values,hs=run_chunk(model,batch,hidden)
+            logits,values,hs=run_chunk(model,batch,hidden,thinking=thinking)
             for j,(s,logit,value) in enumerate(zip(batch,logits,values)):
                 previous=hs[j-1] if j else hidden
                 if previous is not None and not torch.allclose(previous,torch.tensor(s["hidden"]),rtol=1e-4,atol=1e-5):
@@ -180,7 +181,14 @@ def class_weights(counts, mode, balance, power, overrides):
     return {k:v/normalizer for k,v in base.items()}
 
 
-def run_chunk(model, steps, hidden=None):
+def run_chunk(model, steps, hidden=None, thinking=None, return_aux=False):
+    if model.version==3:
+        return model.forward_chunk([model.prepare(s["obs"]) for s in steps],hidden,
+                                   thinking=thinking or "double",return_aux=return_aux)
+    if thinking not in (None,"single"):
+        raise ValueError("V1/V2 have no double-thinking mode")
+    if return_aux:
+        raise ValueError("auxiliary heads require V3")
     if hasattr(model,"forward_chunk"):
         return model.forward_chunk([model.prepare(s["obs"]) for s in steps],hidden)
     logits, values, hs = [], [], []
@@ -193,7 +201,7 @@ def run_chunk(model, steps, hidden=None):
 
 
 @torch.no_grad()
-def validate_teacher(model, episodes):
+def validate_teacher(model, episodes, thinking=None):
     """Accuracy/NLL, per decision type. This is imitation quality, not gameplay."""
     per=defaultdict(lambda:[0,0,0.,0]); predicted_counts=Counter()
     for ref in episodes:
@@ -206,7 +214,7 @@ def validate_teacher(model, episodes):
         hidden=None
         for start in range(0,len(steps),CHUNK):
             batch=steps[start:start+CHUNK]
-            logits,_,hs=run_chunk(model,batch,hidden)
+            logits,_,hs=run_chunk(model,batch,hidden,thinking=thinking)
             hidden=hs[-1]
             for s,l in zip(batch,logits):
                 i=s["action"]; lp=l.log_softmax(0); got=model.greedy_index(s["obs"],l)
@@ -237,13 +245,52 @@ def bc_objective(model, step, logp, type_loss_weight):
     return -(action_logp+(type_loss_weight-1)*marginal)
 
 
-def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1.):
+def trajectory_quality(ep,mode,scheme):
+    if scheme not in ("terminal","goal","goal-wave"):
+        raise ValueError("unknown trajectory quality scheme")
+    if mode=="ppo" or ep.get("end")=="win":
+        return 1.
+    if scheme=="terminal":
+        return .5
+    # Observed terminal counters only. Unsupported goals, absent metrics and
+    # invalid progress do not get fabricated values.
+    result=ep.get("result") or {}
+    progress=[]
+    for goal in result.get("objectives") or []:
+        x=goal.get("progress")
+        if goal.get("supported") is True and isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x):
+            progress.append(max(0.,min(1.,x)))
+    wave,waves=result.get("wave"),result.get("waves")
+    wave_fraction=(max(0.,min(1.,(wave+1)/waves)) if isinstance(wave,(int,float)) and isinstance(waves,(int,float)) and waves>0 and math.isfinite(wave) and math.isfinite(waves) else None)
+    if progress:
+        goal_progress=sum(progress)/len(progress)
+        # A constraint may still be satisfied when a bot dies on wave 1.
+        # Do not give that loss the same imitation weight as a near-complete
+        # battle. Both labels are terminal observations, not policy inputs.
+        if scheme=="goal-wave" and wave_fraction is not None:
+            goal_progress=.5*goal_progress+.5*wave_fraction
+        return .25+.5*goal_progress
+    if (ep.get("goals")=="survive" or scheme=="goal-wave") and wave_fraction is not None:
+        return .25+.5*wave_fraction
+    return .5
+
+
+def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2, seed=0, validation=None, balanced=True, on_epoch=None, profile=None, type_weights=None, balance_power=.5, balance=None, type_loss_weight=1., thinking=None, proposal_weight=.2, outcome_weight=.25, return_weight=.25, quality_scheme="terminal", router_weight=.02):
     if mode not in {"ppo", "bc"} or epochs < 1:
         raise ValueError("invalid training mode/epochs")
     if not math.isfinite(type_loss_weight) or not 0<type_loss_weight<=10:
         raise ValueError("type loss weight must be finite in (0,10]")
-    if type_loss_weight!=1 and (mode!="bc" or model.version!=2):
-        raise ValueError("nondefault type loss weight is V2 BC only")
+    if type_loss_weight!=1 and (mode!="bc" or model.version not in (2,3)):
+        raise ValueError("nondefault type loss weight is V2/V3 BC only")
+    thinking=thinking or ("double" if model.version==3 else "single")
+    if thinking not in ("single","double") or (thinking=="double" and model.version!=3):
+        raise ValueError("unsupported training thinking mode")
+    if any(not math.isfinite(x) or not 0<=x<=10 for x in (proposal_weight,outcome_weight,return_weight)):
+        raise ValueError("auxiliary loss weights must be finite in [0,10]")
+    deliberation=model.version==3 and thinking=="double"
+    expert=getattr(model,"capacity",None)=="expert"
+    if not math.isfinite(router_weight) or not 0<=router_weight<=10:
+        raise ValueError("invalid router weight")
     balance=balance or ("sqrt" if balanced else "none")
     if balance not in {"sqrt","active","none"}:
         raise ValueError("unsupported balance mode")
@@ -263,11 +310,17 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
             raise ValueError("training episodes must share one immutable rules profile")
         steps = valid(ep, mode, pid)
         if mode == "ppo":
-            verify_behavior(verification_model, steps)
+            if model.version==3 and ep.get("thinking")!=thinking:
+                raise ValueError("V3 PPO data must explicitly record matching thinking mode")
+            if model.version!=3 and ep.get("thinking","single")!="single":
+                raise ValueError("legacy PPO episode has invalid thinking mode")
+            verify_behavior(verification_model, steps,thinking=thinking)
             adv, targets = gae(steps, gamma, lam)
         else:
             adv, targets = [0.] * len(steps), [0.] * len(steps)
-        data.append((ref, adv, targets, 1. if mode=="ppo" or ep.get("end")=="win" else .5,
+        if deliberation and ep.get("end") not in ("win","lose","lost"):
+            raise ValueError("deliberation outcome learning needs observed win or loss")
+        data.append((ref, adv, targets, trajectory_quality(ep,mode,quality_scheme),
                      len(steps),Counter(decision_bucket(s,balance) for s in steps)))
         del ep,steps
     if not data:
@@ -294,12 +347,31 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
     quality_normalizer=max(quality_normalizer,1e-6)
     rng = random.Random(seed)
     updates, total_loss, losses, clip_count = 0, 0., 0, 0
-    approximate_kl=0.; progress=[]
+    approximate_kl=0.; progress=[]; aux_total=defaultdict(float); aux_count=0
+    route_counts=None; route_soft=None; route_states=0; route_entropy=0.; route_balance=0.
+    def route_metrics():
+        if route_counts is None:
+            return {}
+        return {"selected_counts":route_counts.tolist(),
+                "selected_fraction":(route_counts/route_counts.sum()).tolist(),
+                "mean_soft_probability":(route_soft/route_states).tolist(),
+                "entropy_nats":route_entropy/route_states,
+                "load_balance":route_balance/route_states,
+                "states":route_states,"top_k":model.moe.top_k,"router_weight":router_weight}
     for epoch in range(epochs):
         rng.shuffle(data)
         epoch_kl=0.; epoch_samples=0
         for source, adv, targets, quality, count, _ in data:
-            steps=materialize(source)["steps"]
+            ep=materialize(source)
+            steps=ep["steps"]
+            success_target=float(ep.get("end")=="win")
+            returns=[]
+            carry=0.
+            if model.version==3:
+                for item in reversed(steps):
+                    carry=float(item["reward"])+gamma*carry
+                    returns.append(carry)
+                returns.reverse()
             hidden = None
             for start in range(0, len(steps), CHUNK):
                 batch=steps[start:start+CHUNK]
@@ -307,7 +379,11 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                 # carries its freshly computed recurrent state across chunks.
                 if mode=="ppo":
                     hidden=torch.tensor(batch[0]["hidden"]) if batch[0].get("hidden") is not None else None
-                ll,vv,hs=run_chunk(model,batch,hidden)
+                if deliberation or expert:
+                    ll,vv,hs,aux=run_chunk(model,batch,hidden,thinking=thinking,return_aux=True)
+                else:
+                    ll,vv,hs=run_chunk(model,batch,hidden,thinking=thinking)
+                    aux=None
                 loss = []
                 for offset,(s,logits,value) in enumerate(zip(batch,ll,vv)):
                     j=start+offset
@@ -329,9 +405,39 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                         clip_count += int(abs(ratio.item() - 1) > clip)
                         kl=(ratio-1-delta).detach().item()
                         approximate_kl+=kl; epoch_kl+=kl; epoch_samples+=1
+                    if model.version==3:
+                        # Outcomes are labels only, never policy inputs. Do not
+                        # label unchosen actions or invent counterfactual targets.
+                        rt=value.new_tensor(returns[j])
+                        if mode=="bc":
+                            c_loss=torch.nn.functional.smooth_l1_loss(value,rt)
+                            loss[-1]=loss[-1]+.25*c_loss
+                            aux_total["bc_value"]+=c_loss.detach().item()
+                        if aux is not None and "return" in aux:
+                            chosen=s["action"]
+                            q_loss=torch.nn.functional.smooth_l1_loss(aux["return"][offset][chosen],rt)
+                            win_loss=torch.nn.functional.binary_cross_entropy_with_logits(aux["success"][offset][chosen],value.new_tensor(success_target))
+                            loss[-1]=loss[-1]+return_weight*q_loss+outcome_weight*win_loss
+                            aux_total["chosen_return"]+=q_loss.detach().item()
+                            aux_total["chosen_success"]+=win_loss.detach().item()
+                            if mode=="bc":
+                                p_loss=bc_objective(model,s,aux["proposal"][offset].log_softmax(0),type_loss_weight)
+                                loss[-1]=loss[-1]+proposal_weight*p_loss*weights[decision_bucket(s,balance)]*quality/quality_normalizer
+                                aux_total["proposal_imitation"]+=p_loss.detach().item()
+                        aux_count+=1
                     losses += 1
                 if loss:
                     combined = torch.stack(loss).mean()
+                    if expert:
+                        rr=aux["router"]
+                        combined=combined+router_weight*(rr["balance"]+.001*rr["z_loss"])
+                        rc=rr["counts"].cpu()
+                        rs=rr["soft_mass"].cpu()*rr["states"]
+                        route_counts=rc if route_counts is None else route_counts+rc
+                        route_soft=rs if route_soft is None else route_soft+rs
+                        route_states+=rr["states"]
+                        route_entropy+=rr["entropy"].item()*rr["states"]
+                        route_balance+=rr["balance"].detach().item()*rr["states"]
                     if not torch.isfinite(combined):
                         raise ValueError("non-finite training loss")
                     opt.zero_grad(set_to_none=True)
@@ -342,19 +448,23 @@ def train(model, opt, episodes, mode, *, epochs=2, gamma=.995, lam=.95, clip=.2,
                     total_loss += combined.item()
                     updates += 1
         row={"epoch":epoch+1, "approx_kl":epoch_kl/max(1,epoch_samples)}
+        if expert:
+            row["router"]=route_metrics()
         if validation:
-            row["validation"]=validate_teacher(model,validation)
+            row["validation"]=validate_teacher(model,validation,thinking=thinking)
+            if deliberation:
+                row["single_ablation"]=validate_teacher(model,validation,thinking="single")
         progress.append(row)
         if on_epoch:
             on_epoch({"updates":updates,"episodes":len(data),"steps":n,"loss":total_loss/updates,
                       "after":policy_id(model),"before":pid,"epochs":list(progress),
-                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight})
+                      "action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()}})
         # Do not keep stepping far away from the sampled policy.
         if mode=="ppo" and row["approx_kl"]>.03:
             break
     return {"updates": updates, "episodes": len(data), "steps": n,
             "loss": total_loss / updates, "clip_fraction": clip_count / max(1, losses),
-            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,
+            "approx_kl":approximate_kl/max(1,losses),"action_counts":dict(counts),"action_weights":weights,"balance":balance,"type_loss_weight":type_loss_weight,"thinking":thinking,"quality_scheme":quality_scheme,"router":route_metrics(),"auxiliary_loss":{k:v/max(1,aux_count) for k,v in aux_total.items()},
             "epochs":progress,"before": pid, "after": policy_id(model),"streamed":all(isinstance(row[0],EpisodeRef) for row in data)}
 
 
@@ -385,14 +495,24 @@ def main():
     p.add_argument("--episodes", type=Path, nargs="+")
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--seed", type=int, default=123)
-    p.add_argument("--architecture",choices=("v1","v2"),default="v2")
+    p.add_argument("--architecture",choices=("v1","v2","v3"),default="v3")
+    p.add_argument("--capacity",choices=tuple(CAPACITIES),default="standard")
+    p.add_argument("--thinking",choices=("single","double"))
+    p.add_argument("--warm-from-v2",type=Path,help="transfer V2 weights, reset optimizer for V3")
+    p.add_argument("--warm-from-wide",type=Path,help="transfer V3 Wide shared weights to Expert; reset optimizer")
+    p.add_argument("--router-weight",type=float,default=.02,help="Expert load-balancing loss coefficient")
+    p.add_argument("--proposal-weight",type=float,default=.2)
+    p.add_argument("--outcome-weight",type=float,default=.25)
+    p.add_argument("--return-weight",type=float,default=.25)
+    p.add_argument("--quality",choices=("terminal","goal","goal-wave"),default="terminal")
+    p.add_argument("--lr",type=float,help="override AdamW learning rate for warm transfer/resume")
     p.add_argument("--threads",type=int,default=1)
     p.add_argument("--device",choices=("cpu","cuda","auto"),default="cpu")
     p.add_argument("--validation",type=Path,nargs="+")
     p.add_argument("--unbalanced",action="store_true")
     p.add_argument("--balance",choices=("sqrt","active","none"),default="sqrt",help="BC class balance; active equalizes discretionary wait and active labels")
     p.add_argument("--balance-power",type=float,default=.5,help="BC inverse frequency exponent (0..1)")
-    p.add_argument("--type-loss-weight",type=float,default=1.,help="V2 BC marginal action type NLL multiplier; conditional target NLL stays 1")
+    p.add_argument("--type-loss-weight",type=float,default=1.,help="V2/V3 BC marginal action type NLL multiplier; conditional target NLL stays 1")
     p.add_argument("--type-weights",default="",help="BC action type multipliers, e.g. wait=.35,plant=2,shovel=.3")
     p.add_argument("--profile",choices=PROFILES)
     a = p.parse_args()
@@ -408,11 +528,43 @@ def main():
     torch.manual_seed(a.seed)
     if device.type=="cuda":
         torch.cuda.manual_seed_all(a.seed)
-    if a.checkpoint:
+    warm_id=None
+    if sum(bool(x) for x in (a.checkpoint,a.warm_from_v2,a.warm_from_wide))>1:
+        p.error("choose --checkpoint or one warm source")
+    if a.warm_from_wide:
+        if a.mode=="ppo" or a.architecture!="v3" or a.capacity!="expert":
+            p.error("Wide warm transfer requires V3 Expert init/BC, not PPO")
+        base,_,old=load(a.warm_from_wide)
+        if base.version!=3 or getattr(base,"capacity",None)!="wide":
+            p.error("warm source must be V3 Wide")
+        warm_id=old["policy_id"]
+        model=DeliberativeActorCritic.from_wide(base)
+        info={"metadata":old.get("metadata",{})}
+        opt=torch.optim.AdamW(model.parameters(),lr=3e-4)
+    elif a.warm_from_v2:
+        if a.mode=="ppo" or a.architecture!="v3":
+            p.error("V2 warm transfer requires V3 init or BC, not PPO")
+        base,_,old=load(a.warm_from_v2)
+        if base.version!=2:
+            p.error("warm source must be V2")
+        warm_id=old["policy_id"]
+        model=DeliberativeActorCritic.from_v2(base,a.capacity)
+        info={"metadata":old.get("metadata",{})}
+        opt=torch.optim.AdamW(model.parameters(),lr=3e-4)
+    elif a.checkpoint:
         model, opt, info = load(a.checkpoint, optimizer=True)
+        warm_id=info.get("metadata",{}).get("warm_from_policy_id")
     else:
-        model = SpatialActorCritic() if a.architecture == 'v2' else ActorCritic()
+        model=DeliberativeActorCritic(a.capacity) if a.architecture=="v3" else SpatialActorCritic() if a.architecture=="v2" else ActorCritic()
         opt, info = torch.optim.AdamW(model.parameters(), lr=3e-4), {}
+    if a.lr is not None:
+        if not math.isfinite(a.lr) or a.lr<=0:
+            p.error("learning rate must be finite and positive")
+        for group in opt.param_groups:
+            group["lr"]=a.lr
+    thinking=a.thinking or ("double" if model.version==3 else "single")
+    if thinking=="double" and model.version!=3:
+        p.error("double-thinking requires V3")
     model.to(device)
     optimizer_to(opt,device)
     if device.type=="cuda" and info.get("cuda_rng"):
@@ -422,13 +574,13 @@ def main():
     if a.mode == "ppo" and not a.checkpoint:
         p.error("PPO requires behavior checkpoint")
     history = list(info.get("metadata", {}).get("training_sources", []))
-    checkpoint_profile=info.get("metadata",{}).get("profile",DEFAULT_PROFILE) if a.checkpoint else None
+    checkpoint_profile=info.get("metadata",{}).get("profile",DEFAULT_PROFILE) if a.checkpoint or a.warm_from_v2 or a.warm_from_wide else None
     if checkpoint_profile and a.profile and checkpoint_profile!=a.profile:
         p.error("checkpoint rules profile incompatible with request")
     profile=a.profile or checkpoint_profile
     if a.mode == "init":
         profile=profile or DEFAULT_PROFILE
-        report = {"updates": 0, "after": policy_id(model), "device": str(device)}
+        report = {"updates": 0, "after": policy_id(model), "device": str(device),"thinking":thinking,"parameters":sum(p.numel() for p in model.parameters()),"capacity":getattr(model,"capacity",None),"parameter_counts":model.parameter_counts() if model.version==3 else None}
     else:
         if not a.episodes:
             p.error("training requires --episodes")
@@ -459,13 +611,13 @@ def main():
         def epoch_checkpoint(stats):
             stats["device"]=str(device)
             save(a.out,model,opt,info.get("updates",0)+stats["updates"],
-                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile})
+                 {"training":a.mode,"report":stats,"training_sources":history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking})
             print(json.dumps({"epoch_checkpoint":stats}),flush=True)
         report=train(model,opt,episodes,a.mode,epochs=a.epochs,seed=a.seed,
-                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight)
+                     validation=validation,balanced=not a.unbalanced,on_epoch=epoch_checkpoint,profile=profile,type_weights=weights,balance_power=a.balance_power,balance=("none" if a.unbalanced else a.balance),type_loss_weight=a.type_loss_weight,thinking=thinking,proposal_weight=a.proposal_weight,outcome_weight=a.outcome_weight,return_weight=a.return_weight,quality_scheme=a.quality,router_weight=a.router_weight)
         report["device"]=str(device)
     save(a.out, model, opt, info.get("updates", 0) + report["updates"],
-         {"training": a.mode, "report": report, "training_sources": history,"profile":profile})
+         {"training": a.mode, "report": report, "training_sources": history,"profile":profile,"warm_from_policy_id":warm_id,"thinking":thinking})
     print(json.dumps(report))
 
 

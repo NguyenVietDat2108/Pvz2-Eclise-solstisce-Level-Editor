@@ -10,6 +10,10 @@ from urllib.parse import urlsplit
 import torch
 
 from .policy import load, DEFAULT_PROFILE
+try:
+    from ..profiles import resolve_thinking, supported_thinking
+except ImportError:  # also support python -m neural.serve from sandbox/bot
+    from profiles import resolve_thinking, supported_thinking
 
 
 def local_origin(origin):
@@ -30,9 +34,20 @@ def run(checkpoint, port):
     # Weight ID remains stable for PPO; runtime ID invalidates cached scores
     # whenever inference implementation or numerical runtime changes.
     h=hashlib.sha256(f"{model.version}:{torch.__version__}:cpu".encode())
-    for name in ("policy.py","spatial.py","serve.py"):
-        h.update((Path(__file__).parent/name).read_bytes())
+    source_dir=Path(__file__).parent
+    for path in sorted(source_dir.glob("*.py")):
+        if path.name=="train.py" or path.name.startswith("test_"):
+            continue
+        h.update(path.name.encode()+b"\0")
+        h.update(path.read_bytes())
+    h.update((source_dir.parent/"profiles.py").read_bytes())
     runtime_id=h.hexdigest()
+    model_version=model.version
+    capacity=getattr(model,"capacity",None)
+    parameters=sum(p.numel() for p in model.parameters())
+    routing=model.parameter_counts() if hasattr(model,"parameter_counts") else {"total":parameters,"active_upper_bound":parameters}
+    modes=supported_thinking(model_version)
+    default_thinking=resolve_thinking(model_version)
     model.eval()
 
     class Handler(BaseHTTPRequestHandler):
@@ -68,7 +83,8 @@ def run(checkpoint, port):
         def do_GET(self):
             if self.authorized():
                 if self.path == "/health":
-                    self.reply(200, {"policy_id": identity,"runtime_id":runtime_id, "updates": info["updates"], "version": info["version"],"profile":profile, "training_sources": info.get("metadata",{}).get("training_sources",[])})
+                    self.reply(200, {"policy_id": identity,"runtime_id":runtime_id, "updates": info["updates"], "version": model_version,"profile":profile,
+                                     "supported_thinking":list(modes),"default_thinking":default_thinking,"capacity":capacity,"parameters":parameters,"routing":routing, "training_sources": info.get("metadata",{}).get("training_sources",[])})
                 else:
                     self.reply(404, {"error": "not found"})
 
@@ -94,8 +110,11 @@ def run(checkpoint, port):
                     raise ValueError("policy runtime changed")
                 if req.get("profile",DEFAULT_PROFILE)!=profile:
                     raise ValueError("rules profile mismatch")
-                result = model.act(req["obs"], req.get("hidden"), deterministic, req.get("seed"))
-                self.reply(200, {**result, "policy_id": identity,"runtime_id":runtime_id})
+                thinking=resolve_thinking(model_version,req.get("thinking"))
+                result = (model.act(req["obs"],req.get("hidden"),deterministic,req.get("seed"),thinking=thinking)
+                          if model_version==3 else model.act(req["obs"],req.get("hidden"),deterministic,req.get("seed")))
+                self.reply(200, {**result, "policy_id": identity,"runtime_id":runtime_id,
+                                 "version": model_version,"thinking":thinking,"capacity":capacity})
             except (ValueError, TypeError, RuntimeError, KeyError, OverflowError) as exc:
                 self.reply(400, {"error": str(exc)})
 

@@ -14,7 +14,7 @@ import tempfile
 import torch
 from torch import nn
 
-VERSION = 2
+VERSION = 3
 HIDDEN = 64
 PROFILES=tuple(f"{tier}-{reward}" for tier in ("t1","t2","t3","any-tier") for reward in ("no-s","with-s"))
 DEFAULT_PROFILE="t1-no-s"
@@ -155,7 +155,7 @@ def save(path, model, optimizer=None, updates=0, metadata=None):
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".pt.tmp")
     os.close(fd)
     try:
-        torch.save({"version": model.version, "model": cpu_tree(model.state_dict()), "optimizer": cpu_tree(optimizer.state_dict()) if optimizer else None,
+        torch.save({"version": model.version, "capacity":getattr(model,"capacity",None), "model": cpu_tree(model.state_dict()), "optimizer": cpu_tree(optimizer.state_dict()) if optimizer else None,
                     "updates": updates, "rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all() if next(model.parameters()).is_cuda else None, "policy_id": policy_id(model), "metadata": metadata or {}}, tmp)
         os.replace(tmp, path)
     finally:
@@ -168,9 +168,12 @@ def load(path, optimizer=False):
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     if checkpoint["version"] == 1:
         model = ActorCritic()
-    elif checkpoint["version"] == VERSION:
+    elif checkpoint["version"] == 2:
         from .spatial import SpatialActorCritic
         model = SpatialActorCritic()
+    elif checkpoint["version"] == VERSION:
+        from .deliberation import DeliberativeActorCritic
+        model = DeliberativeActorCritic(checkpoint.get("capacity") or "standard")
     else:
         raise ValueError("checkpoint schema unsupported")
     model.load_state_dict(checkpoint["model"], strict=True)

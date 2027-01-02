@@ -36,9 +36,11 @@ class Pipeline(TestCase):
             level={"path":"PACKAGES/LEVELS/X.json"}
             key=bot.digest(["rev",o.mode,"t1-no-s",level["path"],o.seed])
             plan={"raw":{"deck":["sunflower"]}}
-            base={"path":level["path"],"phase":"eval","suite":key,"fingerprint":"b"*64,"rulesVersion":"1","engine":o.engine,"mode":o.mode,"implementation":"rev","plan":plan,"planId":bot.digest(plan),"outcome":"win","result":{"err":0,"end":"win"}}
+            base={"path":level["path"],"phase":"eval","suite":key,"fingerprint":"b"*64,"rulesVersion":"2","strictGameRules":True,"engine":o.engine,"mode":o.mode,"implementation":"rev","plan":plan,"planId":bot.digest(plan),"outcome":"win","result":{"err":0,"end":"win"}}
             rs=[dict(base,seed=bot.seed_for("eval",i,o.seed),attemptId=str(i)) for i in range(3)]
             self.assertEqual(bot.promote(o,[level],rs[:1],"rev"),0)
+            self.assertEqual(bot.promote(o,[level],[dict(r,strictGameRules=False) for r in rs],"rev"),0)
+            self.assertEqual(bot.promote(o,[level],[dict(r,rulesVersion="1") for r in rs],"rev"),0)
             self.assertEqual(bot.promote(o,[level],rs+[rs[-1]],"rev"),0)
             self.assertEqual(bot.promote(o,[level],[*rs[:2],dict(rs[-1],outcome="error")],"rev"),0)
             for privileged in ({"mine":True},{"troll":True},{"tiers":{"sunflower":2}},{"tiers":{"sunflower":"1"}}):

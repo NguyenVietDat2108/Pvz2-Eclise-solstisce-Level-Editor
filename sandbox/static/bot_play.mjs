@@ -18,15 +18,22 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
     const option=document.createElement("option");option.value=tier+"-"+suffix;option.textContent=(tier==="any-tier"?"Mọi tier":tier.toUpperCase())+" · "+title;profileSelector.append(option);
   }
   selector.insertAdjacentElement("afterend",profileSelector);
+  const thinkingSelector=document.createElement("select");
+  thinkingSelector.setAttribute("aria-label","Neural thinking");
+  thinkingSelector.title="Tự động: V3 suy nghĩ kép; V1/V2 một lượt. Hai lựa chọn dùng chung checkpoint để so sánh.";
+  for(const [value,title] of [["auto","Neural: tự động"],["single","Neural: một lượt"],["double","Neural: suy nghĩ kép"]]){
+    const option=document.createElement("option");option.value=value;option.textContent=title;thinkingSelector.append(option);
+  }
+  profileSelector.insertAdjacentElement("afterend",thinkingSelector);
   const seedInput=document.createElement("input");
   seedInput.type="number";seedInput.min="0";seedInput.max="2999999999";seedInput.step="1";
   seedInput.placeholder="Seed (tự chọn)";seedInput.title="Nhập seed để phát lại một lượt đã ghi";
   seedInput.setAttribute("aria-label","Seed bot");seedInput.style.width="9em";
-  profileSelector.insertAdjacentElement("afterend",seedInput);
+  thinkingSelector.insertAdjacentElement("afterend",seedInput);
 
   const label = (on) => {
     button.querySelector(".bot-label").textContent = on ? "Dừng bot" : "Để bot chơi";
-    button.classList.toggle("active", on); selector.disabled = on; profileSelector.disabled=on; seedInput.disabled=on;
+    button.classList.toggle("active", on); selector.disabled = on; profileSelector.disabled=on; thinkingSelector.disabled=on; seedInput.disabled=on;
   };
 
   async function load() {
@@ -73,10 +80,14 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
     let result = null;
     let swapped = false;
     let key = null;
-    let neuralController, seed;
+    let neuralController, seed, releaseStrict=()=>{}, neuralEnv=null;
+    const cheatControls=["chkGodSandbox","chkAutoSun","chkInfSun","btnSimClearZombies","btnSimNextWave","selSimTestAmbush"].map(id=>document.getElementById(id)).filter(Boolean);
+    const oldControls=cheatControls.map(el=>({el,disabled:el.disabled,checked:el.checked}));
     try {
       const mod = await load();
       if (mine.stopped || getState() !== state) return;
+      releaseStrict=mod.rules.enterStrictBotRules(sim);
+      for(const {el} of oldControls){el.disabled=true;if(el.type==="checkbox")el.checked=false;}
       const mode = selector.value, profile=mod.rules.resolveBotProfile(profileSelector.value).id;
       const explicitSeed=seedInput.value!=="";
       seed=explicitSeed?Number(seedInput.value):(crypto.getRandomValues(new Uint32Array(1))[0]%3000000000);
@@ -95,6 +106,12 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         if (!health.policy_id || !(health.updates > 0)) throw new Error("Neural service chưa nạp checkpoint đã huấn luyện");
         const loadedProfile=health.profile||"t1-no-s";
         const runtimeId=health.runtime_id||"legacy-runtime-v1";
+        const modelVersion=health.version??1;
+        if(![1,2,3].includes(modelVersion))throw Error("Phiên bản neural chưa được hỗ trợ");
+        const thinking=thinkingSelector.value==="auto"?(modelVersion===3?"double":"single"):thinkingSelector.value;
+        const supported=health.supported_thinking??["single"];
+        if(!supported.includes(thinking)||modelVersion!==3&&thinking==="double"||modelVersion===3&&(health.default_thinking!=="double"||!["standard","wide","expert"].includes(health.capacity)))
+          throw Error("Checkpoint/service này không hỗ trợ chế độ suy nghĩ đã chọn.");
         if(loadedProfile!==profile)throw Error("Checkpoint profile "+loadedProfile+" không khớp luật bot "+profile+". Chọn đúng profile hoặc nạp checkpoint tương ứng.");
 
         const { createEnvironment } = await import("/bot/neural_env.mjs");
@@ -104,7 +121,7 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         enterBattle();
         const until = () => mine.stopped || getState() !== state || sim.mode !== "battle";
         let renderBudget=0, shownTime=0, frameClock=performance.now();
-        const env = createEnvironment(sim,state,{
+        const env = neuralEnv = createEnvironment(sim,state,{
           ...mod.rules.ruleOptions("player",profile),
           until,
           frame: async t => {
@@ -129,14 +146,14 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
         neuralController = new AbortController();
         mine.abort = () => neuralController.abort();
         let obs = await env.reset(), hidden = null;
-        setStatus("Neural bot thử nghiệm đang chơi (seed "+seed+"). Bấm Dừng bot để tự chơi tiếp.");
+        setStatus("Neural V"+modelVersion+(health.capacity?" "+health.capacity:"")+" · "+thinking+" thử nghiệm đang chơi (seed "+seed+"). Bấm Dừng bot để tự chơi tiếp.");
         while (!until()) {
           const response = await fetch(endpoint+"/act",{method:"POST",headers:{"Content-Type":"application/json"},signal:neuralController.signal,
-            body:JSON.stringify({obs,hidden,profile,runtime_id:runtimeId,deterministic:true,policy_id:health.policy_id})});
+            body:JSON.stringify({obs,hidden,profile,runtime_id:runtimeId,thinking,deterministic:true,policy_id:health.policy_id})});
           if (!response.ok) throw new Error("Neural inference lỗi: " + response.status);
           const reply = await response.json();
-          if (reply.policy_id!==health.policy_id||(reply.runtime_id||"legacy-runtime-v1")!==runtimeId)
-            throw new Error("Neural checkpoint/runtime changed during the game");
+          if (reply.policy_id!==health.policy_id||(reply.runtime_id||"legacy-runtime-v1")!==runtimeId || (reply.thinking??(modelVersion<3?"single":null))!==thinking || (reply.version??(modelVersion<3?modelVersion:null))!==modelVersion || (reply.capacity??null)!==(health.capacity??null))
+            throw new Error("Neural checkpoint/runtime/thinking changed during the game");
           if (!Number.isInteger(reply.action) || !obs.mask[reply.action]) throw new Error("Neural policy trả hành động không hợp lệ");
           hidden = reply.hidden;
           const next = await env.step(reply.action); obs = next.obs;
@@ -191,6 +208,8 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
       console.error(err);
       setStatus(`Bot không chơi được màn này: ${err.message || err}`, true);
     } finally {
+      try{neuralEnv?.close?.();}finally{releaseStrict();}
+      for(const {el,disabled,checked} of oldControls){el.disabled=disabled;if(el.type==="checkbox")el.checked=checked;}
       if (swapped) {
         if (ownStep) sim.step = ownStep;
         else delete sim.step;
@@ -200,7 +219,8 @@ export function initBotPlay({ getSim, getState, button, setStatus, enterBattle, 
       if (!sim.running) sim.startLoop();
       run = null;
       label(false);
-      if (result && result.end === "win" && !result.err && !result.objectives?.some(o=>!o.supported)) {
+      if (mine.stopped) setStatus("Bot đã dừng, bạn chơi tiếp được.");
+      else if (result && result.end === "win" && !result.err && !result.objectives?.some(o=>!o.supported)) {
         if (key) tries.set(key, 0);
         setStatus("Bot đã thắng màn này (seed "+seed+").");
       } else if (result && result.end === "lose") setStatus("Bot thua màn này (seed "+seed+"). Bấm lại để bot thử đội hình khác.", true);

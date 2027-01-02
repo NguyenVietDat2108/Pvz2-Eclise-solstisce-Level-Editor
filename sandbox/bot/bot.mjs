@@ -1,6 +1,6 @@
 // All-round player for headless runs: it reads what a level asks for, picks seeds and a layout for it, then plays with the
 // level's own sun, prices and recharge times through the same calls a click makes. No free sun, no free plants.
-import { strategyState, resolveBotProfile, allowedPlant, allowedTiers } from "./rules.mjs";
+import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, enterStrictBotRules, strictBotRulesActive, playerVisibleActor } from "./rules.mjs";
 import { GUNS, STRAIGHT, S_REWARDS, accountFor, lockedIn, trollMay, unlocked } from "./picker.mjs";
 export const SUN_PLANTS = ["sunflower", "primalsunflower", "twinsunflower", "sunshroom"];
 const INSTANT = new Set(["potatomine", "primalpotatomine", "iceburg", "squash", "jalapeno", "cherry_bomb", "chilibean", "springbean", "shrinkingviolet", "gravebuster", "hotpotato", "lilypad", "stunion", "guacodile"]);
@@ -226,13 +226,15 @@ export function installTeacherTrace(s, state, { observe, emit, waitSeconds = 0.5
 export async function play(s, state, geo, book, o = {}) {
   const { LX, CW } = geo, ROWS = 5, COLS = 9, DT = 1 / 30, log = [], say = (m) => o.verbose && log.push(`${Math.round(t)}s ${m}`);
   let t = 0;
-  const playerCanSee = (v) => o.visibility !== "player" || (!v.hidden && !v.hideInViewers && !v.offLawn && Number(v.row) >= 0 && Number(v.row) < ROWS && (v.col === undefined || (v.col >= 0 && v.col < COLS)));
+  const playerCanSee = (v) => o.visibility !== "player" || (playerVisibleActor(v) && Number(v.row) >= 0 && Number(v.row) < ROWS && (v.col === undefined || (v.col >= 0 && v.col < COLS)));
   const profile=resolveBotProfile(o.profile);
   if(book.mine) throw Error("Advanced-account replay is not a legal training profile");
   if (o.visibility === "player" && (book.troll || book.script || book.name === "user")) throw new Error("Privileged replay plan is not a player-mode policy");
-  s.accountUpgrades = accountFor(state.meta?.name); s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
-  const releaseTeacher = o.teacherTrace ? installTeacherTrace(s,state,o.teacherTrace) : () => {};
+  const releaseStrict=enterStrictBotRules(s);
+  let releaseTeacher=()=>{};
   try {
+  s.accountUpgrades = accountFor(state.meta?.name); s.setMode("edit", state); s.setMode("battle", state); s.stopLoop && s.stopLoop();
+  releaseTeacher = o.teacherTrace ? installTeacherTrace(s,state,o.teacherTrace) : () => {};
   if (o.visibility === "player") {
     const lock = lockedIn(s, state);
     state = strategyState(state, "player");
@@ -1002,6 +1004,6 @@ export async function play(s, state, geo, book, o = {}) {
   const board = [0, 1, 2, 3, 4].map((r) => Array.from({ length: 9 }, (_, c) => { const p = s.plants.find((p) => p.col === c && p.row === r && p.hp > 0); return p ? p.id.slice(0, 5).padEnd(5) : "  .  "; }).join(" ") + " | " + s.zombies.filter((z) => z.row === r && z.hp > 0).map((z) => z.id.split("_").slice(-1) + (colOf(z) + 1).toFixed(1)).slice(0, 5).join(" "));
   if (end === "lose") for (const q of intent.protect) if (!s.plants.some((p) => p.hp > 0 && p.col === q.col && p.row === q.row)) { const z = s.zombies.filter((z) => z.hp > 0 && z.row === q.row).sort((x, y) => Math.abs(colOf(x) - q.col) - Math.abs(colOf(y) - q.col))[0]; st.why = `the plant to protect at c${q.col + 1} r${q.row + 1} is gone`; if (z) st.blame[z.id] = (st.blame[z.id] || 0) + 400; break; }
   if (end === "lose") for (const z of s.zombies) if (z.hp > 0 && !z.dead && !z.hypnotized && colOf(z) < 0.8) st.blame[z.id] = (st.blame[z.id] || 0) + 400; // who got through
-  return { name: state.meta?.name || state.meta?.title, end, blame: st.blame, why: end === "lose" ? st.why || "" : "", t: Math.round(t), wave: s.currentWaveIdx, waves: (state.waves || []).length, startSun, sun: s.sun, used: s.sunUsedTotal, made: s.sunProducedTotal, lost: s.plantsLostCount, combo: st.best, pf: st.pf, mowers: (s.mowers || []).filter((m) => m.used).length, objective: { flower: !!s.flowerTrampled, killOk: !!s.killInTimeAchieved }, planted: st.planted, feel: st.feel, led: st.led && Object.fromEntries(Object.entries(st.led).map((e) => [e[0], Math.round(e[1])])), marks: st.marks.map((m) => m.join(":")).join(" "), err, deck, graves, intent: { ...intent, types: undefined }, left: s.zombies.filter((z) => !z.dead).map((z) => `${z.id} r${z.row + 1}@${(colOf(z) + 1).toFixed(1)} hp${Math.round(hpOf(z))}`).sort((a, b) => a.split("@")[1].localeCompare(b.split("@")[1])).slice(0, 4), board, log: log.slice(-(o.tail || 40)) };
-  } finally { releaseTeacher(); }
+  return { name: state.meta?.name || state.meta?.title, strictGameRules:strictBotRulesActive(s), end, blame: st.blame, why: end === "lose" ? st.why || "" : "", t: Math.round(t), wave: s.currentWaveIdx, waves: (state.waves || []).length, startSun, sun: s.sun, used: s.sunUsedTotal, made: s.sunProducedTotal, lost: s.plantsLostCount, combo: st.best, pf: st.pf, mowers: (s.mowers || []).filter((m) => m.used).length, objective: { flower: !!s.flowerTrampled, killOk: !!s.killInTimeAchieved }, planted: st.planted, feel: st.feel, led: st.led && Object.fromEntries(Object.entries(st.led).map((e) => [e[0], Math.round(e[1])])), marks: st.marks.map((m) => m.join(":")).join(" "), err, deck, graves, intent: { ...intent, types: undefined }, left: s.zombies.filter((z) => !z.dead).map((z) => `${z.id} r${z.row + 1}@${(colOf(z) + 1).toFixed(1)} hp${Math.round(hpOf(z))}`).sort((a, b) => a.split("@")[1].localeCompare(b.split("@")[1])).slice(0, 4), board, log: log.slice(-(o.tail || 40)) };
+  } finally { try{releaseTeacher();}finally{releaseStrict();} }
 }

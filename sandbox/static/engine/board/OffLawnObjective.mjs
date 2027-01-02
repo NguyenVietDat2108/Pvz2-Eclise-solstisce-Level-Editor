@@ -200,6 +200,9 @@ function adopt(sim, source) {
     damagePhases: meta.damagePhases, destructible:meta.destructible,
     timer:0,_hazardCreatedAt:Number(sim.time||0),spawnElapsed:10, animOffset:0,
   };
+  // sub_8065b4 reads the actor's own sheet. A slot like custom_spend_N gets that sheet from the level, so its
+  // HitRectOffsetX must not come from the catalog record of the type (the DARK2 meter never filled).
+  Object.defineProperty(item, "m_props", { value: item.props, writable: true, configurable: true, enumerable: false });
   const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
   item.gridExtents = ctor.prototype.getGridExtents?.call(item) ?? item.props.GridExtents ?? { mX: 1, mY: 1 };
   // Read native slot20 geometry without creating a second actor / listeners.
@@ -219,6 +222,12 @@ function removeOffLawnEntry(sim, entry) {
   sim.offLawnItems = (sim.offLawnItems || []).filter(e => e !== entry);
   sim.offLawnTraps = (sim.offLawnTraps || []).filter(e => e !== entry);
   sim.offLawnSimGrids = (sim.offLawnSimGrids || []).filter(s => s !== entry.source);
+}
+
+/** Snowie spawn_plant wrapper 0xaee4c -> Board::0x9bb46c: with IgnoreGridLayers a plant grows on any cell, off the lawn
+ *  too. Nothing reaches it there, but the board counts it like any other (0xabafa4), which the conveyor belt asks for. */
+export function growOffLawnPlant(sim, id, col, row) {
+  (sim.offLawnPlants ||= []).push({ id, col, row });
 }
 
 /** Snowie spawn_grid wrapper 0xaeee8 -> Board::sub_aa230c -> sub_aa2550.
@@ -263,6 +272,19 @@ export function tapOffLawnObjective(sim, wx, wy) {
   return false;
 }
 
+/** The same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime). */
+export function stepHiddenTraps(sim, dt) {
+  for (const {item,meta} of sim.offLawnTraps || []) {
+    if (meta.isProjectileTrap) sim._r4_stepProjectileTrap(item,meta,item.props,dt);
+    else if (meta.isAoeTrap) sim._stepGridRegionTrap(item,item.props,dt);
+    else if (meta.isSlider) {
+      for (const z of nativeSliderTargets(sim,item,item.props)) sim._slideZombieOnSliderTile(z,item,item.props);
+      stepSliderTileAnimation(sim,item);
+    }
+  }
+  hitByTrapShots(sim);
+}
+
 export function stepOffLawnObjective(sim, dt) {
   if (dt > 0 && sim.battlePhase === "playing") {
     stepOffLawnLilies(sim, dt);
@@ -277,16 +299,7 @@ export function stepOffLawnObjective(sim, dt) {
       // including the actual off-lawn protectionrune/EntityTargeting actors.
       if((meta.isEntityTargeting||meta.isHealerStaff)&&item.hp>0)sim._stepGridEntityTargeting?.(item,meta,item.props,dt);
     }
-    // the same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime)
-    for (const {item,meta} of sim.offLawnTraps || []) {
-      if (meta.isProjectileTrap) sim._r4_stepProjectileTrap(item,meta,item.props,dt);
-      else if (meta.isAoeTrap) sim._stepGridRegionTrap(item,item.props,dt);
-      else if (meta.isSlider) {
-        for (const z of nativeSliderTargets(sim,item,item.props)) sim._slideZombieOnSliderTile(z,item,item.props);
-        stepSliderTileAnimation(sim,item);
-      }
-    }
-    hitByTrapShots(sim);
+    stepHiddenTraps(sim,dt);
   }
   for (const s of sim.offLawnShooters || []) {
     if (s.wait < 0) continue;
@@ -485,6 +498,7 @@ export function damageOffLawnGridEntry(sim, entry, amount,opts={}) {
   counts[typeName] = (counts[typeName] || 0) + 1;
   sim.challengeModule?.notifyGridItemDestroyed?.(item, sim);
   if (meta.isGravePlantOnDestruction) { // gravestone_containmintX29Y5 plants a mint over the shooter of its column
+    if (item.props?.BreakEffectSound) sim._playSfx(item.props.BreakEffectSound);
     sim.offLawnShooters = sim.offLawnShooters.filter((s) => s.col !== item.col);
     return;
   }

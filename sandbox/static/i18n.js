@@ -799,6 +799,7 @@
     "Mở tệp màn chơi (Workspace & OBB Levels)": "Open level file (Workspace & OBB levels)",
     "Thư mục máy (Custom)": "Local folder (Custom)",
     "Gói OBB gốc (1,513 màn)": "Original OBB package (1,513 levels)",
+    "Minigame có sẵn": "Built-in minigames",
     "Nhập tên tệp màn chơi...": "Enter level file name...",
     "Chọn tệp...": "Choose file...",
     "Chọn thư mục...": "Choose folder...",

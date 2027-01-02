@@ -1386,6 +1386,10 @@ export function installWaveManagerModule() {
           // the plants in the cell are moved to another one before the item appears (sub_1336828); without
           // RandomPlacement and DisplacePlants the item appears under them (Lost City gold tiles)
           if (displacePlants) throwPlantsOut(this, cell.col, cell.row);
+          if (this._h2_ensureGridIndex().byId.get(gid.toLowerCase())?.isRailcart) {   // carts live in this.carts
+            if (!this._getCartAt(cell.col, cell.row)) (this.carts ??= []).push({ col: cell.col, row: cell.row, rowPos: cell.row, targetRow: cell.row });
+            continue;
+          }
           // sub_d03960 -> sub_aa2550 adds the item next to what is on the cell (MEATSHIELD_EASY stacks two traps)
           const grid=this.spawnGridItem(gid,cell.col,cell.row,{keepExisting:true});
           spawnNativeGridWaveEffect(this,grid,fxPam,fxClip);

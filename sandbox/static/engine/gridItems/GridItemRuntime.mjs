@@ -1259,6 +1259,13 @@ export function installGridItemRuntime() {
         ...(extra && extra.vaseCollectableId ? { vaseCollectableId: extra.vaseCollectableId } : {}),
         ...(extra && extra.vaseColorKind ? { vaseColorKind: extra.vaseColorKind } : {}),
       };
+      // sub_8065b4 reads the actor's own sheet: a type of the level's own can share its TypeName with one of the game, whose
+      // sheet must not stand in for it
+      if (gm.gridClass === "GridItem_HealerStaff" || gm.isEntityTargeting) {
+        Object.defineProperty(item, "m_props", { value: mergedItemProps, writable: true, configurable: true, enumerable: false });
+        // A hit rect moved off the lawn is not a target of the row; splash still finds it by its rect.
+        if (Math.abs(Number(mergedItemProps.HitRectOffsetX || 0)) >= 1000) item.hasDirectHitRect = false;
+      }
       noteNativeGridBirth(this,item);
       if (gm.isVase) {
         const vKind = (extra && extra.vaseColorKind) || "normal";
@@ -1408,32 +1415,34 @@ export function installGridItemRuntime() {
       }
     },
 
+    /** CollectableSeedPacketPlantable: a free tier 1 packet on the lawn at a world point. It is gone after `life` seconds. */
+    _dropPlantablePacket(x, y, plantId, life = 999999) {
+      const drop = typeof this._spawnSeedPacketCollectable === "function" ? this._spawnSeedPacketCollectable(x, y, plantId, 1) : null;
+      if (typeof this._makePacketEntry !== "function" || !Array.isArray(this.seedPackets)) return { drop, packet: null };
+      const packet = {
+        ...this._makePacketEntry(plantId, 1, true, null, false),
+        cost: 0,
+        startingCooldown: 0,
+        cooldownMax: 0,
+        cooldownRem: 0,
+        consumableDrop: true,
+        fromVase: true,
+        vaseDropRef: drop,
+      };
+      if (drop) {
+        drop.vasePacketRef = packet;
+        drop.life = life;
+      }
+      this.seedPackets.push(packet);
+      return { drop, packet };
+    },
+
     _w6c_spawnVaseContents(g, gx, gy) {
       if (!g) return null;
       if (g.vasePlantId && this.plantMap && this.plantMap.has(String(g.vasePlantId).toLowerCase())) {
         const pid = String(g.vasePlantId);
-        const drop = typeof this._spawnSeedPacketCollectable === "function"
-          ? this._spawnSeedPacketCollectable(gx, gy, pid, 1)
-          : null;
-        let pkt = null;
-        if (typeof this._makePacketEntry === "function" && Array.isArray(this.seedPackets)) {
-          pkt = {
-            ...this._makePacketEntry(pid, 1, true, null, false),
-            cost: 0,
-            startingCooldown: 0,
-            cooldownMax: 0,
-            cooldownRem: 0,
-            consumableDrop: true,
-            fromVase: true,
-            vaseDropRef: drop,
-          };
-          if (drop) {
-            drop.vasePacketRef = pkt;
-            drop.life = 999999;
-          }
-          this.seedPackets.push(pkt);
-          this.maxSeedSlots = Math.max(this.maxSeedSlots || 7, this.seedPackets.length);
-        }
+        const { drop, packet: pkt } = this._dropPlantablePacket(gx, gy, pid);
+        if (pkt) this.maxSeedSlots = Math.max(this.maxSeedSlots || 7, this.seedPackets.length);
         return { kind: "plant", id: pid, drop, packet: pkt };
       }
       if (g.vaseCollectableId) {
@@ -1772,6 +1781,10 @@ export function installGridItemRuntime() {
         impactPam,
         impactClip,
         impactClips,
+        // sub_c9f570: a trap's shot plays its sheet's impact sound like any other
+        impactSound: String(projDef.getField("ImpactSoundEvent") || ""),
+        impactSoundThrottle: Number(projDef.getField("ImpactSoundThrottleTimer") || 0),
+        impactSoundForce: projDef.getField("ImpactSoundForce") === true,
         scale: attScale,
         age: 0,
         rot: 0,

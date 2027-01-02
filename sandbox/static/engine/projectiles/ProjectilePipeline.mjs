@@ -80,7 +80,7 @@ import { throwPlantsOut } from "../gridItems/PortalSystem.mjs";
 import { applySnowieActionState, snowieActionGuards, snowieActionPosition, parseSnowieActionArgs, snowieFlag, applySnowieBoardAction, snowieSpawnTeam, applySnowieSpawnTeam, applySnowieAnimPrefix, snowieClipName } from "../core/SnowieActionEventSubsystem.mjs";
 import { spawnNativeProjectileFromSheet,fireNativeIndexedPlantAction } from "./NativeProjectileSpawn.mjs";
 import { copyNativePlantConditions, applySnowieProjectilePlantConditions } from "../plants/PlantConditionTracker.mjs";
-import { addOffLawnGridItem, offLawnGridRect, damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
+import { addOffLawnGridItem, growOffLawnPlant, offLawnGridRect, damageOffLawnGridEntry } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
 // Projectile::vfunc_42 @ 0xc9ff2c calls sub_86fae0 with sqrt(SplashRadius)*64,
@@ -735,7 +735,7 @@ export function execSnowieActorAction(sim, owner, kind, command, rawArgs, preche
         applySnowieSpawnTeam(sim.plants.find(p=>!prior.has(p)),team,"plant");
     } else {
       // outside the lawn it is only counted: the belt's MinCount / MaxCount count every plant of the board (0xabafa4)
-      (sim.offLawnPlants ||= []).push({id:type.toLowerCase(),col:spot.col,row:spot.row});
+      growOffLawnPlant(sim,type,spot.col,spot.row);
     }
   } else if((command==="spawn_grid"||command==="spawn_griditem")&&type) {
     const g=spawnActionGridItem(sim,type,spot.col,spot.row,snowieFlag(args,"IgnoreGridLayers"),snowieFlag(args,"DisplacePlant"));

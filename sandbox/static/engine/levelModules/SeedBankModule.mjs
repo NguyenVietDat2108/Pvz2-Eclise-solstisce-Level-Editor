@@ -476,8 +476,7 @@ export function installSeedBankModule() {
       const minC = Number(item.minCount ?? 0);
       const low = String(item.id || "").toLowerCase();
       if (maxC > 0 || minC >= 1) {
-        const onLawn = this.plants.filter((pl) => String(pl.id || "").toLowerCase() === low).length +
-          (this.offLawnPlants || []).filter((pl) => pl.id === low).length;
+        const onLawn = [...this.plants, ...(this.offLawnPlants || [])].filter((pl) => String(pl.id || "").toLowerCase() === low).length;
         const n = this._beltTypeCount(low) + onLawn;
         if (maxC >= 1 && n >= maxC) w = Math.trunc(Number(item.maxWeightFactor ?? 0.1) * w);
         if (n < minC) w = Math.trunc(Number(item.minWeightFactor ?? 10) * w);

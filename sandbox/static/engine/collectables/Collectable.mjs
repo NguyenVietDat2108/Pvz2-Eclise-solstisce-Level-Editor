@@ -284,6 +284,8 @@ export function installCollectable() {
           }
           if (sd.life <= 0) {
             this.seedDrops.splice(i, 1);
+            const at = sd.vasePacketRef && Array.isArray(this.seedPackets) ? this.seedPackets.indexOf(sd.vasePacketRef) : -1;
+            if (at >= 0) this.seedPackets.splice(at, 1);
           }
         }
       }

@@ -31,7 +31,9 @@ import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "../anim/EffectsS
 import { dropRomanHealerStaffAt, landSurfboard, stepMinecartsAndGridItems } from "../gridItems/GridItemSystem.mjs";
 import { stepMowers } from "../boardEntities/MowerSystem.mjs";
 import { stepPortals } from "../gridItems/PortalSystem.mjs";
-import { stepTide } from "../levelModules/TideRuntime.mjs";
+import { sinkIntoTideWater, stepTide } from "../levelModules/TideRuntime.mjs";
+import { isTideRegionAtPoint } from "./BoardTerrain.mjs";
+import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
 import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 import { launchRewardBag } from "../collectables/RewardBag.mjs";
@@ -214,6 +216,15 @@ export function stepBoard(sim, dt) {
       // m_shouldUseTideEffect = 0: vfunc_107 (0xac7c24) then answers ground effect 4, which has no ripple (sub_13eef00)
       dz._tideRippleOff = true;
       spawnFishermanBubbles(sim, dz);
+    }
+    // "hit_ground" ends the flight (0xb43ef8, 0xbd0b28); a body down in deep water is gone with a splash (0xc3e460)
+    if (dz.hitGroundSec != null && dz.elapsed >= dz.hitGroundSec) {
+      dz.hitGroundSec = null;
+      dz.flying = false;
+      if (sim._checkZombieWaterDropDrown(dz)) {
+        sim.dyingZombies.splice(i, 1);
+        continue;
+      }
     }
     if (dz._surferBoardDropPending && dz.elapsed >= (dz.boardDropSec || 0.45)) {
       dz._surferBoardDropPending = false;
@@ -405,6 +416,15 @@ export function stepBoard(sim, dt) {
     pd.y += pd.vy * dt;
     pd.rot += pd.vr * dt;
     if (pd.y >= pd.groundY && pd.vy > 0) {
+      // 0x899e48: a part that lands in tide water or deep water makes a splash and is gone
+      const landX = sim._screenToBoardX(pd.x);
+      const landY = 160.0 + ((pd.shadowY - LAWN_Y) / CELL_H) * 76.0;
+      const inTide = isTideRegionAtPoint(sim, landX, landY);
+      if (inTide) sinkIntoTideWater(sim, landX, landY);
+      if (splashIntoDeepWater(sim, landX, landY) || inTide) {
+        sim.partDrops.splice(i, 1);
+        continue;
+      }
       pd.y = pd.groundY;
       pd.vx *= 0.381966;
       pd.vr *= 0.381966;

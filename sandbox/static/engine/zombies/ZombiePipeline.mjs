@@ -1300,6 +1300,9 @@ export function stepZombies(sim, dt, ch, caches) {
         // ZombieBeachFisherman::vfunc_170 (0xacac98): bubbles at the death clip's "use_action"; the land rig has none
         fishBubbleSec: hasExact(zChain, "ZombieBeachFisherman") && !isAshDeath && !isZapDeath
           ? (rigApi?.getClipEventTime?.(pam, dieKey, ["use_action"], null) ?? null) : null,
+        // the moment a shot down flyer reaches the ground (BoardStep.mjs)
+        hitGroundSec: hasExact(zChain, "ZombieFutureJetpack") || hasExact(zChain, "ZombiePirateSeagull")
+          ? (rigApi?.getClipEventTime?.(pam, dieKey, ["hit_ground"], null) ?? null) : null,
         bugRiderId: (!z._suppressDeathSpawns && !z._sporeShrinkSpec) ? (z._bugPendingRiderId || "") : "",
 
         _cannonBurstPending: Boolean(z._cannonFinalBurst && !z._suppressDeathSpawns),

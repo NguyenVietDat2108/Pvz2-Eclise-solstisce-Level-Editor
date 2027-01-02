@@ -6321,14 +6321,17 @@ export function installZombieRuntime() {
         ancY = Number(acDrop.y ?? 125) * unitScaleDrop;
       }
       const startX = z.x + (startCentre.x - ancX) * baseScale * flipX;
-      const startY = footY + (startCentre.y - ancY) * baseScale;
+      // 0x89907c: the part starts on the zombie, lowered while it wades, at least 1 BU above its rest height on the lawn
+      const restY = LAWN_Y + (zRow + ZOMBIE_CELL_Y) * CELL_H - restPx;
+      const wade = this._h5_zombieTideSubmersion?.(z, Boolean(z.flying || z.isSpawnedFlying));
+      const startY = Math.min(footY + (startCentre.y - ancY) * baseScale + (wade ? wade.lowerPx : 0), restY - CELL_H / 76.0);
 
       this.partDrops.push({
         kind,
         pieces,
         x: startX,
         y: startY,
-        groundY: footY - restPx,
+        groundY: restY,
         shadowY: LAWN_Y + (zRow + ZOMBIE_CELL_Y) * CELL_H, // ZombieParticle::vfunc_28 (0x89a340)
         shadowScale: zScale,
         vx: vxVal,

@@ -2009,9 +2009,11 @@ export function installBoardRender() {
       const chain = Array.isArray(z.classChain) ? z.classChain : ((zc && zc.classChain) || []);
       const isGarg = Boolean(z.isGarg || (zc && zc.isGarg) || chain.includes("ZombieGargantuar"));
       const isImp = !isGarg && Boolean(z.isImp || (zc && zc.isImp) || chain.includes("ZombieImp"));
+      // 0xacea94: a submerged Snorkel lies 33 BU deeper, alive, dying or burnt
+      const diveBU = -Number((typeof z.updateSubmergedDepthOffset === "function" ? z.updateSubmergedDepthOffset(this) : z._snorkelCurrentOffset) || 0);
       return {
         depthFrac,
-        lowerPx: depthFrac * pct * hBU * (CELL_H / 76.0) * scale,
+        lowerPx: depthFrac * (pct * hBU + diveBU) * (CELL_H / 76.0) * scale,
         rippleId: isGarg ? "POPANIM_BACKGROUNDS_WATER_GARGANTUAR_RIPPLE"
           : (isImp ? "POPANIM_BACKGROUNDS_WATER_IMP_RIPPLE" : "POPANIM_BACKGROUNDS_WATER_ZOMBIE_RIPPLE"),
       };
@@ -7029,16 +7031,6 @@ export function installBoardRender() {
       );
       if (isInvisiHidden) {
         zAlpha = 0.0;
-      }
-      // ZombieBeachSnorkel::vfunc_32 (0xacea94) & sub_acd9c4 (0xacd9c4): -33.0 BU vertical dive while submerged, smoothly emerging over 0.5s (vfunc_208 @ 0xace41c)
-      const snorkelDiveBu = (z.isSnorkel || (Array.isArray(z.classChain) && z.classChain.includes("ZombieBeachSnorkel"))) && !isPreviewZombies && !forceIdle
-        ? (typeof z.updateSubmergedDepthOffset === "function"
-            ? -z.updateSubmergedDepthOffset(this)
-            : (typeof z._snorkelSubmergeRatio === "number" ? z._snorkelSubmergeRatio * 33.0 : 0.0))
-        : 0.0;
-      const snorkelDivePx = snorkelDiveBu * (CELL_H / 76.0);
-      if (snorkelDivePx > 0.1) {
-        footY += snorkelDivePx;
       }
       if (!isGlitterJamming && z) {
         z._glitterJamStartTime = null;

@@ -113,3 +113,45 @@ export function compareDeckRoles(candidate,existing=[]){
  return {novelRoles,sharedRoles,coverage,sameRole:roles.length>0&&novelRoles.length===0,complementaryPairs:[...new Map(pairs.map(p=>[p.with+":"+p.kind,p])).values()]};
 }
 
+
+// Bounded normal fixed-height projectile check, as in ProjectilePipeline's
+// height interval. "compatible" means only this check passes, never a hit
+// guarantee (other target restrictions, direction, grid obstacles, PF, torchwood,
+// special trajectories and runtime vfuncs are deliberately not inferred).
+const zeroRange=x=>typeof x==="number"?x===0:!!x&&x.Min===0&&x.Max===0;
+const SIMPLE_STANDING_CLASSES=new Set(["Zombie","ZombieBasic","ZombieChicken","ZombieImp"]);
+const unknownCompat=reason=>({status:"unknown",reason});
+export function normalStraightCompatibility(prof,z,{dryGround=false,depthFrac=null,standing=false}={}){
+ const act=prof?.primaryAction,spec=prof?.activeProjSpec;
+ // Restrict this adapter to the verified normal basic Peashooter framework.
+ // Other projectile classes/subclasses may override launch origin/kinematics,
+ // sweep, add vertical motion or aim at a target despite nominal spec fields.
+ if(!prof||prof.fwChain?.[0]!=="PlantPeashooter"||act?.Type!=="projectile"||!spec)return unknownCompat("unverified normal fixed-height framework");
+ const flags=spec.damageFlags,coll=spec.collisionFlags;
+ if(!Array.isArray(flags)||!Array.isArray(coll)||!coll.some(f=>String(f).toLowerCase()==="ground_zombies"))return unknownCompat("unknown target flags");
+ if(spec.className&&spec.className!=="Projectile"||spec.followsGround||spec.retargetRadius>0||spec.splashDamage>0||spec.pierces||flags.some(f=>["lobbed","catapult"].includes(String(f).toLowerCase())))return unknownCompat("special projectile");
+ const vel=spec.initVelSpec,acc=spec.initAccSpec;
+ if(!Array.isArray(vel)||!zeroRange(vel[1])||!zeroRange(vel[2])||
+    !(Array.isArray(acc)?zeroRange(acc[1])&&zeroRange(acc[2]):spec.accY===0&&spec.accZ===0))return unknownCompat("unknown vertical kinematics");
+ const chain=z?.classChain;
+ if(!standing||!Array.isArray(chain)||!SIMPLE_STANDING_CLASSES.has(chain[0])||z.flying||z.isSpawnedFlying||z.isGarg||z.shrunk||z.shrunken||z.zHeightBoard>0||z.launchArc||z.isUnderDancerPiano)return unknownCompat("dynamic or unverified target");
+ const hit=z.hitRect??z.obb?.props?.objdata?.HitRect;
+ const rect=spec.collisionRect,offset=spec.spawnOffset;
+ // Profile resolver copies actual tier action.SpawnOffset into projSpec.
+ // Require the two sources agree; unknown launch-height override stays unknown.
+ if(!finite(act.SpawnOffset?.y)||act.SpawnOffset.y!==offset?.[1]||Number(prof.fireHeight)>0)return unknownCompat("unconfirmed effective launch offset");
+ if(![hit?.mY,hit?.mHeight,hit?.mWidth,rect?.mY,rect?.mHeight,offset?.[1]].every(finite)||hit.mHeight<=0||hit.mWidth<=0||rect.mHeight<=0)return unknownCompat("missing exact collision geometry");
+ // Existing sandbox compatibility rule (ProjectilePipeline): a deeply wading
+ // Imp skips an ordinary straight shot. depthFrac must be supplied by a caller
+ // with observed current depth; never derive it from hidden future waves.
+ // This explicit gate in sandbox is not independently certified native parity.
+ if((z.isImp||chain.includes("ZombieImp"))&&finite(depthFrac)&&depthFrac>=.5&&!flags.some(f=>["hits_submerged","catapult","lobbed"].includes(String(f).toLowerCase())))
+   return {status:"blocked",reason:"sandbox-imp-depth-gate",evidence:"sandbox-only compatibility rule"};
+ if(!dryGround)return unknownCompat("no confirmed dry ground");
+ // Same-row board units: plant origin 212, zombie origin 222. Compare strict
+ // overlap (touching boundaries is a miss) exactly as ProjectilePipeline.
+ const shotTop=212+offset[1]+rect.mY,shotBottom=shotTop+rect.mHeight;
+ const targetTop=222-hit.mHeight+hit.mY,targetBottom=targetTop+hit.mHeight;
+ const blocked=shotTop>=targetBottom||shotBottom<=targetTop;
+ return {status:blocked?"blocked":"compatible",reason:"dry-fixed-height-interval",shotInterval:[shotTop,shotBottom],targetInterval:[targetTop,targetBottom],evidence:"sandbox normal dry projectile height check only"};
+}

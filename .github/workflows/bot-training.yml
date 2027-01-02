@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: JS bot regression tests
-        run: node --test sandbox/tests/bot_rules.test.mjs sandbox/tests/bot_pipeline.test.mjs sandbox/tests/bot_visibility.test.mjs sandbox/tests/neural_env.test.mjs sandbox/tests/teacher_rewards.test.mjs sandbox/tests/zombie_damage_path.test.mjs sandbox/tests/deck_semantics.test.mjs sandbox/tests/semantic_picker.test.mjs sandbox/tests/teacher_chooser.test.mjs sandbox/tests/teacher_footprint.test.mjs sandbox/bot/test_recovery.mjs sandbox/bot/test_decision_ledger.mjs
+        run: node --test sandbox/tests/bot_rules.test.mjs sandbox/tests/bot_pipeline.test.mjs sandbox/tests/bot_visibility.test.mjs sandbox/tests/neural_env.test.mjs sandbox/tests/teacher_rewards.test.mjs sandbox/tests/zombie_damage_path.test.mjs sandbox/tests/native_live_damage_collision.test.mjs sandbox/tests/deck_semantics.test.mjs sandbox/tests/semantic_picker.test.mjs sandbox/tests/teacher_chooser.test.mjs sandbox/tests/teacher_footprint.test.mjs sandbox/bot/test_recovery.mjs sandbox/bot/test_decision_ledger.mjs
       - name: Python experiment pipeline
         run: |
           python -m unittest discover -s sandbox/tests -p test_bot_pipeline.py

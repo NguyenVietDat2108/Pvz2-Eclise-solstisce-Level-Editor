@@ -90,3 +90,14 @@ test("expensive Melon carry offers instant cover instead of forcing Bonkchoy; pe
  const constrained=planComplementaryBooks(ds,{...ctx,slots:5,preview:[{hp:200}],maxLost:4});
  assert.ok(constrained.length&&constrained.every(b=>b.semantic.openingKind!=="instant-response"));
 });
+
+test("confirmed preview height miss lowers carry priority; unknown remains eligible and no card is banned",()=>{
+ const ds=descriptors.map(d=>({...d}));
+ const pea=ds.find(d=>d.id==="peashooter"),cabbage=ds.find(d=>d.id==="cabbagepult"),rep=ds.find(d=>d.id==="repeater");
+ // Explicit fixture compatibility observations; not hidden spawns.
+ pea.previewCompatibility=[{status:"blocked",reason:"dry-fixed-height-interval"}];rep.previewCompatibility=pea.previewCompatibility;
+ cabbage.previewCompatibility=[{status:"unknown"}];
+ const books=planComplementaryBooks(ds,{...ctx,slots:7});
+ assert.ok(books.length);assert.ok(!["peashooter","repeater"].includes(books[0].semantic.primary));
+ assert.ok(books.some(b=>b.deck.includes("peashooter")),"legal alternative is not masked or banned");
+});

@@ -560,3 +560,44 @@ P(wait)=0.366166 with 164 greedy plant decisions, but this is not gameplay
 re-evaluation or proof of winning. Independently reserved development
 trials are still needed before checkpoint promotion. No held-out state was
 used as a training example.
+
+### Known fixed-height projectile compatibility (bounded teacher evidence)
+
+The simulator already intersects actual projectile and zombie collision
+rectangles, including native swept-rectangle dispatch and class-specific
+projectile permission. The supplied Peashooter normal launch offset is
+y=-32 BU; PeaDefault collision rectangle y=-15 / height30, fixed vertical
+velocity/acceleration. Normal dry same-row plant and zombie origins are
+212 and 222 BU respectively. Pea interval [165,195] does not intersect
+ChickenDefault HitRect y4/height26 => [200,226]. BeachImpDefault y4/height50
+=> [176,226] does intersect on dry ground. This does not establish every
+projectile's ability to reach every live actor.
+
+Ten live engine integration cases (default and CPP) use a dry Peashooter T1
+source, actual resolved damage24/speed300, generated Chicken/BeachImp
+actors and full tide target (sea edge between source and target). Chicken
+is unaffected in both cases, dry Imp 190→166 HP, full tide Imp remains 190.
+A test-only hits_submerged flag bypasses the current sandbox Imp depth gate
+and damages the full-tide Imp to166. This confirms current simulator, NOT
+exact original Android collision through intermediate water depths. The
+existing depthFrac>=.5 straight-shot Imp gate is a compatibility rule,
+not a fully native-certified collision derivation. No physics changed.
+
+A conservative teacher-only normal-straight compatibility helper now uses
+the resolved Peashooter normal projectile data and publicly revealed base
+standing target geometry for dry stage preview. Confirmed blocked cases
+reduce effective candidate ranking, including its carry comparison; unknown
+geometry is not treated as a miss or a hit guarantee. Water/future landing,
+custom trajectories, flying/transforming targets and unsupported class
+paths stay unknown. The helper can describe current explicit sandbox Imp
+depth-gate behavior only with a supplied depth, which chooser cannot infer
+from hidden waves. No hard legality ban or inference-time NN rule. A real
+loaded-catalog browser probe resolved the exact current T1 Peashooter
+profile and returned blocked for Chicken, compatible for dry BeachImp,
+with those exact intervals and zero browser errors.
+
+Schema5 still lacks separate exact projectile/hitbox/height/depth and
+per-plant-target compatibility tensors. The teacher adapter does not
+silently repurpose its vector or claim that the student has learned these
+mechanics. A new negotiated observation revision, live candidate geometry
+and verified new-schema data are required to complete that scope.

@@ -272,3 +272,51 @@ test("matching reflected high flag names use raw registered index0; internal bit
   }
   assert.equal(unionDamageFlags(2**47,DamageFlags.FIRE),2**47+DamageFlags.FIRE);
 });
+
+// Supplied normal Pea/Chicken/BeachImp geometry. The full-tide imp gate is
+// an existing compatibility rule, not proof of exact native partial-depth collision.
+const propsChicken={Hitpoints:5,Speed:2,SpeedVariance:0,HitRect:{mX:0,mY:4,mWidth:20,mHeight:26},AttackRect:{mX:5,mY:0,mWidth:5,mHeight:7}};
+const propsImp={Hitpoints:190,Speed:.18,HitRect:{mX:3,mY:4,mWidth:30,mHeight:50},AttackRect:{mX:0,mY:0,mWidth:10,mHeight:40}};
+const pea={BaseDamage:20,DamageFlags:["shooter"],CollisionFlags:["griditems","ground_zombies","off_ground_zombies"],InitialVelocity:[{Min:320,Max:320},{Min:0,Max:0},{Min:0,Max:0}],CollisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30}};
+function setup(cpp,id,water,bypass=false){
+ window.PvZ2Apk.cppCoresOn=cpp;
+ const entries=[["chicken","ZombieChicken",propsChicken],["beach_imp","ZombieImp",propsImp]];
+ const zombies=entries.map(([name,c,props])=>({id:name,typeName:name,zombieClass:c,classChain:[c,"Zombie","BoardEntity"],propsClass:c==="ZombieChicken"?"ZombieChickenProps":"ZombiePropertySheet",animRigClass:"ZombieAnimRig_Tutorial",hp:props.Hitpoints,speed:props.Speed,obb:{type:{objdata:{TypeName:name,ZombieClass:c,AnimRigClass:"ZombieAnimRig_Tutorial"}},props:{objdata:props}}}));
+ const act={Type:"projectile",Projectile:"RTID(PeaDefault@ProjectileTypes)",InitialMinCooldownTime:0,CooldownTimeMin:1.35,CooldownTimeMax:1.45,SpawnOffset:{x:35,y:-32}};
+ const plant={id:"peashooter",typeName:"peashooter",name:"peashooter",plantFramework:"PlantPeashooter",frameworkChain:["PlantPeashooter","PlantFramework"],typeClassChain:["PlantType"],propsClass:"PeashooterProps",hp:300,cost:100,tiers:[{tier:1,hp:300,cost:100,cooldown:3}],actions:[act],obb:{type:{objdata:{TypeName:"peashooter",PlantFramework:"PlantPeashooter"}},props:{objdata:{Hitpoints:300,Cost:100,PacketCooldown:3,Actions:[act]}}}};
+ const board=new Board(element(),{plants:[plant],zombies,classDefaults:{ZombiePropertySheet:{CanTriggerZombieWin:true}}});
+ board.mode="battle";board.battlePhase="playing";board.godSandbox=false;board._playSfx=noop;board._getPam=()=>null;
+ const row=2,z=board.spawnZombie(id,row,board._boardToScreenX(500),false);
+ if(water)board._tideSeaEdgeX=board._boardToScreenX(425);
+ else board._tideSeaEdgeX=undefined;
+ assert.equal(board.spawnPlant("peashooter",2,row,1,false,false,false,true),true);
+ const p=board.plants.find(p=>p.id==="peashooter");
+ assert.ok(p);
+ // Raw normal spawn offset and resolved tier1 ActionXVelocity/ActionDamageNormal
+ // from provided PLANTPROPERTIES and PLANTLEVELS. Source stays on dry ground.
+ const plantX=board._boardToScreenX(200+64*p.col+32);
+ const x=plantX+(board._boardToScreenX(act.SpawnOffset.x)-board._boardToScreenX(0));
+ if(water)assert.ok(plantX<board._tideSeaEdgeX&&x<board._tideSeaEdgeX&&z.x>board._tideSeaEdgeX);
+ const gy=board._boardToScreenY(212+row*76),py=board._boardToScreenY(212+row*76+act.SpawnOffset.y);
+ const vx=board._boardToScreenX(300)-board._boardToScreenX(0);
+ board.projectiles.push({_h4Hydrated:true,projClassName:"Projectile",projAlias:"PeaDefault",projFields:pea,
+   x,y:py,groundY:gy,row,vx,vy:0,age:0,dmg:24,ownerPlant:p,damageFlags:bypass?[...pea.DamageFlags,"hits_submerged"]:pea.DamageFlags,collisionFlags:pea.CollisionFlags,collisionRect:pea.CollisionRect,hitSet:new Set()});
+ return {board,z};
+}
+for(const cpp of [false,true]){
+ for(const id of ["chicken","beach_imp"])for(const water of [false,true]){
+  test(`${cpp?"cpp":"default"}: normal Pea ${id} ${water?"full tide":"dry ground"}`,()=>{
+    const {board,z}=setup(cpp,id,water); assert.ok(z);const before=z.hp;
+    if(water)assert.equal(board._h5_zombieTideSubmersion(z,false).depthFrac,1);
+    for(let i=0;i<50;i++)stepProjectiles(board,1/60,ensureUpdateCaches(board));
+    if(id==="beach_imp"&&!water)assert.equal(z.hp,before-24);
+    else assert.equal(z.hp,before);
+  });
+ }
+}
+
+for(const cpp of [false,true])test(`${cpp?"cpp":"default"}: explicit hits_submerged flag bypasses compatibility gate (test-only non-stock shot)`,()=>{
+ const {board,z}=setup(cpp,"beach_imp",true,true);const before=z.hp;
+ for(let i=0;i<50;i++)stepProjectiles(board,1/60,ensureUpdateCaches(board));
+ assert.equal(z.hp,before-24);
+});

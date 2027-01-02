@@ -63,3 +63,27 @@ test("generic engine heal/chew defaults and PF shield capacity don't fabricate r
  assert.ok(!d("vine").roles.includes("armor"));assert.equal(d("vine").traits.isVine,true);
  assert.ok(d("chew").roles.includes("melee_attack"));
 });
+
+test("fixed-height Peashooter normal dry interval uses supplied raw projectile and target rectangles",async()=>{
+ const {normalStraightCompatibility}=await import("../bot/deck_semantics.mjs");
+ // Exact PeaDefault initial velocity and collision rectangle, PeashooterDefault
+ // normal action y offset, and ZombieChickenDefault/ ZombieBeachImpDefault
+ // HitRects from the supplied PACKAGES; no simulated outcome claimed.
+ const prof={fwChain:["PlantPeashooter"],primaryAction:{Type:"projectile",SpawnOffset:{x:35,y:-32}},activeProjSpec:{
+   spawnOffset:[35,-32],collisionRect:{mX:-15,mY:-15,mWidth:30,mHeight:30},damageFlags:["shooter"],collisionFlags:["griditems","ground_zombies","off_ground_zombies"],
+   initVelSpec:[{Min:320,Max:320},{Min:0,Max:0},{Min:0,Max:0}],initAccSpec:null,accY:0,accZ:0}};
+ const chicken={classChain:["ZombieChicken","Zombie"],hitRect:{mX:0,mY:4,mWidth:20,mHeight:26}};
+ const imp={classChain:["ZombieImp","ZombieBasic","Zombie"],isImp:true,hitRect:{mX:3,mY:4,mWidth:30,mHeight:50}};
+ assert.deepEqual(normalStraightCompatibility(prof,chicken,{dryGround:true,standing:true}),{
+   status:"blocked",reason:"dry-fixed-height-interval",shotInterval:[165,195],targetInterval:[200,226],evidence:"sandbox normal dry projectile height check only"});
+ assert.equal(normalStraightCompatibility(prof,imp,{dryGround:true,standing:true}).status,"compatible");
+ assert.equal(normalStraightCompatibility(prof,imp,{standing:true}).status,"unknown");
+ assert.equal(normalStraightCompatibility(prof,imp,{standing:true,depthFrac:.5}).reason,"sandbox-imp-depth-gate");
+ assert.equal(normalStraightCompatibility(prof,imp,{standing:true,depthFrac:.49}).status,"unknown");
+ assert.equal(normalStraightCompatibility(prof,{...chicken,flying:true},{dryGround:true,standing:true}).status,"unknown");
+ const lob={...prof,activeProjSpec:{...prof.activeProjSpec,damageFlags:["lobbed","catapult"]}};
+ assert.equal(normalStraightCompatibility(lob,chicken,{dryGround:true,standing:true}).status,"unknown");
+ const absent={...prof,activeProjSpec:{...prof.activeProjSpec,initVelSpec:null}};
+ assert.equal(normalStraightCompatibility(absent,chicken,{dryGround:true,standing:true}).status,"unknown");
+ assert.equal(normalStraightCompatibility(prof,{...chicken,hitRect:undefined},{dryGround:true,standing:true}).status,"unknown");
+});

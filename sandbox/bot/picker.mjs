@@ -1,4 +1,4 @@
-import { describeDeckTier, compareDeckRoles } from "./deck_semantics.mjs";
+import { describeDeckTier, compareDeckRoles, normalStraightCompatibility } from "./deck_semantics.mjs";
 import { strategyState, resolveBotProfile, allowedPlant, allowedTiers, knownBotProgressionLevel, playerVisibleActor } from "./rules.mjs";
 // Deck picker: reads what a level gives, forbids and sends, then writes decks and layouts for that level alone.
 // Plants won in the S levels are never used (user rule: they are too strong to prove a level is fair).
@@ -166,7 +166,8 @@ export function planComplementaryBooks(descriptors,context,gifts=[],limit=8){
   const armored=Boolean((v.preview||[]).some(z=>Number(z.armorHp||0)>0));
   const directPool=optional.filter(d=>deckDamage(d)&&!d.traits?.manualAim&&deckCost(d)<=cap);
   if(!directPool.length&&!authored.some(deckDamage))return [];
-  const mainScore=d=>deckDirectDps(d)*(deckRanged(d)?1:.65)*(armored&&d.traits?.antiArmor?1.25:1)*(1+Math.min(v.comboGoal?.45:.25,deckMetric(d,"splashDamage")/Math.max(1,deckMetric(d,"damage"))*.05))/(1+(deckCost(d)/(cheapGame?125:300))**.6);
+  const previewCoverage=d=>{const rows=d.previewCompatibility||[];return rows.length?rows.filter(r=>r.status!=="blocked").length/rows.length:1;};
+  const mainScore=d=>previewCoverage(d)*deckDirectDps(d)*(deckRanged(d)?1:.65)*(armored&&d.traits?.antiArmor?1.25:1)*(1+Math.min(v.comboGoal?.45:.25,deckMetric(d,"splashDamage")/Math.max(1,deckMetric(d,"damage"))*.05))/(1+(deckCost(d)/(cheapGame?125:300))**.6);
   // Compare different *opening functions*, not only persistent DPS. Use a
   // short nominal action window for a rough damage/cost comparison and actual
   // preview body/armor when available. This is not a simulation or win chance.
@@ -180,15 +181,18 @@ export function planComplementaryBooks(descriptors,context,gifts=[],limit=8){
     const reach=oneShot?(deckHasRole(d,"area_attack")||deckHasRole(d,"lane_attack")?1.1:1):(deckRanged(d)?1:.65);
     const affordable=deckCost(d)<=bank?1:1/(1+(deckCost(d)-bank)/100);
     const repeat=1/Math.sqrt(1+deckRecharge(d)/20);
-    const hitScore=effect*reach*armDelay*repeat*affordable/(deckCost(d)+25);
+    const hitScore=previewCoverage(d)*effect*reach*armDelay*repeat*affordable/(deckCost(d)+25);
     // Control can be its own opening candidate. No fabricated HP conversion:
     // it is ranked separately as a complementary response to the carry.
     return hitScore;
   };
   const controlScore=d=>(deckControl(d)+deckMetric(d,"controlDuration")/20)/(1+deckCost(d)/50)*(deckCost(d)<=bank?1:.6);
   const peakDirect=Math.max(0,...directPool.map(deckDirectDps)), earlyLimit=Math.max(100,Math.min(250,(Number(v.sun)||50)+125,v.wallet,cap));
-  const carries=directPool.filter(d=>deckDirectDps(d)>=peakDirect*.5&&(!deckHasRole(d,"control")||deckDirectDps(d)>=peakDirect*.7));
-  const selectableMain=deckRankBy(carries.length?carries:directPool,mainScore);
+  const covering=directPool.filter(d=>previewCoverage(d)>0), mainPool=covering.length?covering:directPool;
+  const coverOutput=d=>previewCoverage(d)*deckDirectDps(d);
+  const coveringPeak=Math.max(0,...mainPool.map(coverOutput));
+  const carries=mainPool.filter(d=>coverOutput(d)>=coveringPeak*.5&&(!deckHasRole(d,"control")||coverOutput(d)>=coveringPeak*.7));
+  const selectableMain=deckRankBy(carries.length?carries:mainPool,mainScore);
   const cheap=deckRankBy(directPool.filter(d=>deckCost(d)<=earlyLimit),earlyScore);
   const affordableResponses=optional.filter(d=>deckCost(d)<=earlyLimit&&deckCost(d)<=cap&&!d.traits?.manualAim&&(!restrictive||!deckOneShot(d)));
   const instantEarly=deckRankBy(affordableResponses.filter(d=>deckOneShot(d)&&deckBurst(d)>0),earlyScore);
@@ -221,8 +225,8 @@ export function planComplementaryBooks(descriptors,context,gifts=[],limit=8){
     const add=(d)=>{if(!d||ids.has(d.id)||ids.size>=slots||deckCost(d)>cap||(!wantSun&&deckProduction(d)>0))return false;ids.add(d.id);selected.push(d);return true;};
     const pick=(ranked)=>ranked.find(d=>!ids.has(d.id)&&deckCost(d)<=cap);
     const choosePrimary=()=>{
-      if(authored.some(deckDamage)&&deckDirectDps(deckRankBy(authored.filter(deckDamage),mainScore)[0])>=peakDirect*.7)return deckRankBy(authored.filter(deckDamage),mainScore)[0];
-      const ranked=style.high?deckRankBy(carries.length?carries:directPool,d=>deckDirectDps(d)*(deckRanged(d)?1:.6)):selectableMain;
+      if(authored.some(deckDamage)&&coverOutput(deckRankBy(authored.filter(deckDamage),mainScore)[0])>=coveringPeak*.7)return deckRankBy(authored.filter(deckDamage),mainScore)[0];
+      const ranked=style.high?deckRankBy(carries.length?carries:mainPool,d=>previewCoverage(d)*deckDirectDps(d)*(deckRanged(d)?1:.6)):selectableMain;
       return ranked[style.primary%Math.max(1,ranked.length)]||ranked[0]||cheap[0];
     };
     for(const step of style.order){
@@ -321,7 +325,14 @@ function semanticPickerBooks(s,state,v,profile,can){
     // selected descriptor is carried in the semantic book without remapping.
     for(const tier of options){
       const d=teacherDeckDescriptor(s,id,tier);
-      if(d&&d.metrics&&Array.isArray(d.roles))desc.push(d);
+      if(d&&d.metrics&&Array.isArray(d.roles)){
+        // Only the publicly previewed type's normal standing base HitRect
+        // on a dry non-pirate board. No future water state or live trajectory.
+        const dryGround=s.tideCol===99&&!v.water&&!s.stageInfo?.isPirateStage&&!s.m_stageModule?.isKindOf?.("PirateStage")&&!s.railMask?.some?.(col=>col?.some?.(Boolean))&&!s.nativeGroundTypes?.some?.(col=>col?.some?.(v=>v!==1));
+        const prof=dryGround?s._h2_resolvePlantTierProfile?.(s.plantMap.get(id),tier):null;
+        d.previewCompatibility=preview.map(z=>normalStraightCompatibility(prof,z,{dryGround,standing:true}));
+        desc.push(d);
+      }
     }
   }
   return planComplementaryBooks(desc,{...v,preview,slots:s.maxSeedSlots,noSunPlants:!!v.stand||!desc.some(d=>deckHasRole(d,"economy")),conditionGoal:Number(state.challenges?.zombieConditionsCount)>0,comboGoal:Number(state.challenges?.killCount)>0},gifts,8);

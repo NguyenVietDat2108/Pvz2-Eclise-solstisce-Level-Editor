@@ -23,7 +23,7 @@ class Collection(unittest.TestCase):
             return {**{k:args[k] for k in ("engine","path","seed","phase","behavior")},"policy_id":None,"sourceFingerprint":"a"*64,
                     "end":"lose","valid":True,"strictGameRules":True,"rulesVersion":"2","result":{"wave":1,"waves":2},"steps":[{"done":True,"reward":-1}]}
         with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"request_json",return_value={"engine":"b"*64}), patch.object(r,"level_info",return_value=("a"*64,"survive","EGYPT1.json")), patch.object(r,"run_page",side_effect=fake_run), patch.object(r,"ResourceBudget",side_effect=lambda n,**kw:ResourceBudget(n,info=lambda:{"logicalCores":12,"memoryTotalBytes":16*GIB,"memoryAvailableBytes":14*GIB},**kw)):
-            args=["train","1-1","--behavior","teacher","--work",d,"--episodes","6","--jobs","3","--holdout-world","DARK","--holdout-world","BEACH"]
+            args=["train","1-1","--behavior","teacher","--observation-schema","5","--work",d,"--episodes","6","--jobs","3","--holdout-world","DARK","--holdout-world","BEACH"]
             self.assertEqual(r.main(args),0)
             self.assertGreaterEqual(max(counts),2)
             self.assertLessEqual(max(counts),3)
@@ -40,7 +40,7 @@ class Collection(unittest.TestCase):
                     "steps":[{"done":True,"reward":-1,"obs":{"mask":[True]},"action":0}]}
         host=lambda:{"logicalCores":9,"memoryTotalBytes":10*GIB,"memoryAvailableBytes":9*GIB}
         with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"request_json",return_value={"engine":"b"*64}), patch.object(r,"level_info",return_value=("a"*64,"protectPlants","FUTURE7.json")), patch.object(r,"run_page",side_effect=fake_run) as runner, patch.object(r,"ResourceBudget",side_effect=lambda n,**kw:ResourceBudget(n,info=host,**kw)):
-            self.assertEqual(r.main(["development","9-7","--development","9-7","--holdout-world","SECRET","--behavior","teacher","--work",d]),0)
+            self.assertEqual(r.main(["development","9-7","--development","9-7","--holdout-world","SECRET","--behavior","teacher","--observation-schema","5","--work",d]),0)
             ep=json.loads(Path(d,"teacher-development.jsonl").read_text())
             self.assertEqual(ep["phase"],"development")
             self.assertEqual(ep["trajectory"]["outcomeStratum"],"lose")
@@ -48,7 +48,7 @@ class Collection(unittest.TestCase):
             self.assertFalse(Path(d,"teacher.jsonl").exists())
             self.assertGreaterEqual(ep["seed"],2_000_000_000)
             with self.assertRaises(SystemExit):
-                r.main(["train","9-7","--behavior","teacher","--work",d])
+                r.main(["train","9-7","--behavior","teacher","--observation-schema","5","--work",d])
             self.assertEqual(runner.call_count,1)
     def test_trajectory_metrics_never_relabel_loss_as_win(self):
         result={"valid":True,"end":"lose","goals":"maxPlantsLost","world":"DINO","result":{"wave":8,"waves":10,"objectives":[{"supported":True,"progress":1},{"supported":False,"progress":0}]}}
@@ -74,7 +74,7 @@ class Collection(unittest.TestCase):
         low={"logicalCores":9,"memoryTotalBytes":10*GIB,"memoryAvailableBytes":1*GIB}
         level={"path":"PACKAGES/LEVELS/EGYPT1.json","name":"1-1"}
         with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"request_json",return_value={"engine":"b"*64}), patch.object(r,"level_info",return_value=("a"*64,"survive","EGYPT1.json")), patch.object(r,"run_page") as runner, patch.object(r,"ResourceBudget",side_effect=lambda n,**kw:ResourceBudget(n,info=lambda:low,**kw)):
-            self.assertEqual(r.main(["train","1-1","--behavior","teacher","--work",d,"--ram-wait-seconds","1"]),1)
+            self.assertEqual(r.main(["train","1-1","--behavior","teacher","--observation-schema","5","--work",d,"--ram-wait-seconds","1"]),1)
             runner.assert_not_called()
             rs=[json.loads(l) for l in Path(d,"neural-attempts-v1.jsonl").read_text().splitlines()]
             self.assertEqual(len(rs),1);self.assertTrue(rs[0]["resourceBlocked"])
@@ -82,7 +82,7 @@ class Collection(unittest.TestCase):
         level={"path":"PACKAGES/LEVELS/DARK1.json","name":"3-1"}
         with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"request_json",return_value={"engine":"b"*64}), patch.object(r,"level_info",return_value=("a"*64,"survive","DARK1.json")), patch.object(r,"run_page") as runner:
             with self.assertRaises(SystemExit):
-                r.main(["train","3-1","--behavior","teacher","--work",d,"--holdout-world","DARK"])
+                r.main(["train","3-1","--behavior","teacher","--observation-schema","5","--work",d,"--holdout-world","DARK"])
             runner.assert_not_called()
     def test_pair_only_same_variant_engine_budget(self):
         b={"phase":"eval","path":"BEACH4","resolvedPath":"BEACH4","world":"BEACH","goals":"survive","sourceFingerprint":"a","engine":"b","seed":9,
@@ -110,3 +110,25 @@ class Collection(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 r.main(["eval","X","--behavior","policy","--work",d,"--profile","t2-no-s"])
             runner.assert_not_called()
+
+
+    def test_schema6_requires_complete_catalog_and_matching_trace_provenance(self):
+        level={"path":"PACKAGES/LEVELS/EGYPT1.json","name":"1-1"}
+        good={"valid":True,"reflection":True,"stages":70,"plants":291,"zombies":934,"gridItems":308}
+        def request(url):
+            if "?schema=6" in url:return {"engine":"b"*64,"geometryCatalog":good}
+            return {"engine":"b"*64}
+        def fake_run(opt,page,scripts,args,port,*a,**kw):
+            self.assertEqual(args["geometryCatalog"],good)
+            return {**{k:args[k] for k in ("engine","path","seed","phase","behavior","observationSchemaVersion","geometryCatalog")},"policy_id":None,"sourceFingerprint":"a"*64,
+                    "end":"win","valid":True,"strictGameRules":True,"rulesVersion":"2","result":{"wave":1,"waves":2},"steps":[{"done":True,"reward":1}]}
+        host=lambda:{"logicalCores":9,"memoryTotalBytes":10*GIB,"memoryAvailableBytes":9*GIB}
+        with tempfile.TemporaryDirectory() as d, patch.object(r,"select_one",return_value=level), patch.object(r,"level_info",return_value=("a"*64,"survive","EGYPT1.json")), patch.object(r,"run_page",side_effect=fake_run) as runner, patch.object(r,"ResourceBudget",side_effect=lambda n,**kw:ResourceBudget(n,info=host,**kw)):
+            args=["train","1-1","--behavior","teacher","--observation-schema","6","--work",d,"--jobs","1"]
+            with patch.object(r,"request_json",return_value={"engine":"b"*64}):
+                with self.assertRaises(SystemExit):r.main(args)
+                runner.assert_not_called()
+            with patch.object(r,"request_json",side_effect=request):
+                self.assertEqual(r.main(args),0)
+                ep=json.loads(Path(d,"teacher.jsonl").read_text())
+                self.assertEqual(ep["geometryCatalog"],good)
